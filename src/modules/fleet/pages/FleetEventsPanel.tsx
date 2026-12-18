@@ -345,7 +345,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
         </div>
         <div className="flex flex-wrap gap-2">
           {canExport && <Button size="sm" variant="outline" onClick={exportEvents} disabled={eventsQuery.isLoading || eventsQuery.isError || filteredEvents.length === 0}><Download className="mr-2 h-4 w-4" />Exportar histórico</Button>}
-          {canManage && <Button size="sm" onClick={() => setDialogOpen(true)} disabled={assets.length === 0}><Plus className="mr-2 h-4 w-4" />Registar evento</Button>}
+          {canManage && <Button size="sm" onClick={() => { setAssetId(''); setEventType('maintenance'); setTitle(''); setDescription(''); setOccurredAt(localDateTimeValue(new Date())); setOdometer(''); setAmount(''); setDialogOpen(true); }} disabled={assets.length === 0}><Plus className="mr-2 h-4 w-4" />Registar evento</Button>}
           {canManage && <Button size="sm" variant="outline" onClick={() => downloadFleetImportTemplate('events')}>Modelo CSV de eventos</Button>}
           {canManage && <Button size="sm" variant="secondary" onClick={() => downloadFleetImportExample('events')}>Exemplo fictício de eventos</Button>}
           {canManage && <label className="inline-flex cursor-pointer items-center"><input type="file" accept=".csv,text/csv" className="sr-only" disabled={importingCsv} onChange={event => { const file = event.target.files?.[0]; if (file) void importEventsCsv(file); event.currentTarget.value = ''; }} /><span className="inline-flex h-9 items-center rounded-md border px-3 text-sm hover:bg-accent"><Upload className="mr-2 h-4 w-4" />{importingCsv ? 'A importar…' : 'Importar CSV'}</span></label>}
@@ -407,7 +407,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
             </CardContent>
           </Card>
         ))}</div>}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <Dialog open={dialogOpen} onOpenChange={open => { setDialogOpen(open); if (!open) { setAssetId(''); setEventType('maintenance'); setTitle(''); setDescription(''); setOccurredAt(localDateTimeValue(new Date())); setOdometer(''); setAmount(''); } }}>
         <DialogContent>
           <DialogHeader><DialogTitle>Registar evento operacional</DialogTitle><DialogDescription>O registo fica associado ao activo e é preservado no histórico. Depois de criado, não pode ser editado nem eliminado nesta versão.</DialogDescription></DialogHeader>
           <div className="space-y-3">
