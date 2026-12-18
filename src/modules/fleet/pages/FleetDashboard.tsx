@@ -349,9 +349,9 @@ export default function FleetDashboard() {
   const upcomingMaintenance = maintenancePlans.filter(plan => plan.status === 'planned'
     && plan.due_date !== null && plan.due_date >= todayFleet && plan.due_date <= maintenanceAlertThrough
     && !overdueMaintenance.some(overdue => overdue.id === plan.id));
-  const expiringContractVersions = contractVersions.filter(version => version.valid_from <= todayFleet
+  const expiringContractCount = new Set(contractVersions.filter(version => version.valid_from <= todayFleet
     && version.valid_until !== null && version.valid_until >= todayFleet
-    && version.valid_until <= maintenanceAlertThrough);
+    && version.valid_until <= maintenanceAlertThrough).map(version => version.contract_id)).size;
   const activeAssignments = assignments.filter(item => item.status === 'active' && !item.ends_at);
   const filteredAssignments = useMemo(() => {
     return assignments.filter(item => assignmentStatusFilter === 'all' || item.status === assignmentStatusFilter);
