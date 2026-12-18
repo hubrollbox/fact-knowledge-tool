@@ -1,6 +1,6 @@
 # FKT Perito — modelo de dados lógico e contrato de segurança
 
-**Estado:** Fases 1–3 SQL criadas na PR #388; ainda não executadas nem validadas por Supabase CLI/pgTAP. Não aplicadas à base de dados remota.  
+**Estado actualizado em 18/12/2026:** Fases 1–3 integradas na `main`; as migrações Perito de fundação, RLS, RPCs, Storage, participantes, relatórios e rectificações/adendas foram confirmadas no histórico da única BD Supabase FKT na reconciliação read-only de 03/12/2026. CI e Supabase Database Tests pós-merge passaram nas integrações relevantes. Isto não substitui validação funcional autenticada em browser. Não executar novamente nem reaplicar estas migrações.  
 **Âmbito:** vistoria e inspecção técnica imobiliária.
 
 ## 1. Unidade central e relações
