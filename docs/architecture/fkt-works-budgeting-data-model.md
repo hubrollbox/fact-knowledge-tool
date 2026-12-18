@@ -7,9 +7,10 @@ Esta decisão prevalece sobre referências históricas a perfis profissionais po
 - Fiscal e Empreiteiro são modalidades comerciais de utilização do Works, não papéis de segurança nem identidades de autorização.
 - **Solo** destina-se ao percurso Fiscal; **Pro** destina-se ao percurso Empreiteiro.
 - Em ambos os casos, o subscritor é o **Owner/Proprietário do workspace** e mantém os mesmos poderes Core de Owner.
-- O plano é escolhido no onboarding e associado à subscrição do workspace. Não se atribui um perfil Empreiteiro/Fiscal por obra ou por membro.
-- As capacidades diferenciadas entre Solo e Pro devem ser verificadas por entitlement de subscrição no servidor/RLS/RPC; nunca por workspace_members.role, por um perfil profissional editável na obra ou por uma etiqueta apresentada no frontend.
-- Não está definida uma diferença funcional entre Solo e Pro relativa à decomposição de custos internos. Não associar esta capacidade a qualquer plano sem decisão comercial explícita. A migração das RPCs/RLS que ainda consultam `obras_perfis_profissionais` deve ser tratada como uma questão de autorização técnica independente, preservando a confidencialidade dos dados e sem presumir um entitlement comercial.
+- O plano é escolhido no onboarding e associado à subscrição do workspace. O modelo-alvo não atribui um perfil Empreiteiro/Fiscal por obra ou por membro.
+- As capacidades diferenciadas entre Solo e Pro devem ser verificadas por entitlement de subscrição no servidor/RLS/RPC; nunca por `workspace_members.role` nem por uma etiqueta apresentada no frontend.
+- **Excepção técnica legada actualmente presente no código:** os custos internos ainda usam `obras_perfis_profissionais` como gate adicional: exigem permissão de escrita no workspace e perfil `empreiteiro` na obra. A gestão desses perfis está limitada ao Owner/Administrador Global. Isto descreve a implementação existente e não valida o perfil profissional como papel Core ou modelo-alvo.
+- Não está definida uma diferença funcional entre Solo e Pro relativa à decomposição de custos internos, nem está decidida a autorização futura Owner-only vs Owner+Editors. Não associar custos a um plano nem alterar as RPCs/RLS actuais antes de decisão funcional explícita. A migração técnica deve preservar a confidencialidade dos dados e incluir testes RLS/RPC.
 - Editor e Viewer continuam a ser membros convidados pelo Owner; não se tornam Owner por escolherem um plano ou uma modalidade profissional.
 - A aprovação de orçamentos continua a ser uma atribuição funcional explícita por obra, sem transformar Fiscal/Empreiteiro em papéis Core.
 
@@ -120,7 +121,7 @@ Uma ou mais componentes ligadas a uma linha:
 
 Não é necessária para criar uma linha simples. A soma dos componentes permite calcular custo interno estimado e margem, mas não altera automaticamente o preço proposto ao cliente.
 
-**Segurança específica:** RLS mais restritiva. Só utilizadores com permissão de escrita no workspace e perfil profissional Empreiteiro na obra podem consultar/alterar custos internos. O perfil Fiscal não recebe acesso por defeito. A interface nunca deve incluir custos internos em PDFs ou exportações destinadas ao cliente/fiscal sem uma acção explícita e autorizada.
+**Implementação técnica actual (legada, não decisão final):** RLS/RPC exige permissão de escrita no workspace e perfil profissional Empreiteiro na obra para consultar/alterar custos internos; o perfil Fiscal não recebe acesso por defeito. A regra futura de autorização (Owner-only ou Owner+Editors) permanece por decidir. A interface nunca deve incluir custos internos em PDFs ou exportações destinadas ao cliente/fiscal sem uma acção explícita e autorizada.
 
 ### 3.5 `obras_orcamento_aprovacoes` — decisões sobre versões
 
@@ -154,7 +155,7 @@ Sem UPDATE/DELETE para utilizadores normais. Os eventos complementam `obras_hist
 
 Unicidade proposta de `(obra_id, user_id)`, com alteração de perfil auditada. A mesma pessoa pode ter perfis diferentes em obras diferentes.
 
-Este perfil é contextual e não concede acesso por si só. A autorização exige também pertença e papel válido no workspace, mais acesso à obra. A atribuição é feita por utilizador autorizado do workspace.
+Este é o modelo legado ainda presente no esquema e em fluxos específicos de orçamento/custos. Não constitui o modelo-alvo de autorização Core. A autorização técnica actual exige também permissão de escrita no workspace; a migração deste perfil só deve ocorrer depois de substituídos e testados todos os consumidores.
 
 ## 4. Taxas de IVA e valores
 
@@ -172,8 +173,8 @@ Este perfil é contextual e não concede acesso por si só. A autorização exig
 - FKs compostas asseguram que orçamento, versão, linha, custo, aprovação e evento pertencem à mesma obra/workspace.
 - Índices nas FKs e nas pesquisas usuais por obra, estado, número de versão e data.
 - RLS em todas as tabelas públicas, alinhada com `private.obras_can_read(workspace_id)` e `private.obras_can_write(workspace_id)`.
-- A tabela de custos internos tem política adicional por perfil profissional Empreiteiro.
-- O perfil profissional não substitui `owner/editor/viewer` nem contorna RLS.
+- **Implementação actual legada:** a tabela de custos internos tem política adicional pelo perfil profissional Empreiteiro, além da permissão de escrita no workspace.
+- O perfil profissional não substitui `owner/editor/viewer` nem deve ser interpretado como papel Core. A sua utilização como gate técnico está pendente de substituição após decisão funcional sobre quem pode aceder aos custos internos.
 - RPCs transaccionais para criar orçamento+primeira versão+linhas, submeter, aprovar/rejeitar e criar nova versão. Preferir SECURITY INVOKER; qualquer excepção exige justificação e revisão de segurança.
 - Validar actor com `auth.uid()`; nunca aceitar actor, workspace, estado ou totais como verdade vindos do cliente.
 - Triggers/RPCs impedem alteração ou eliminação de versões submetidas/aprovadas, linhas associadas, aprovações e eventos.
