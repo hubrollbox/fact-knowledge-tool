@@ -31,6 +31,16 @@ type FleetAsset = {
   created_at: string;
 };
 
+type FleetContract = {
+  id: string;
+  workspace_id: string;
+  counterparty_entity_id: string;
+  contract_type: string;
+  reference: string | null;
+  status: string;
+  created_at: string;
+};
+
 type FleetAssignment = {
   id: string;
   asset_id: string;
@@ -48,7 +58,7 @@ type FleetQuery<T> = PromiseLike<{ data: T | null; error: { message: string } | 
   insert: (values: Record<string, unknown>) => FleetQuery<unknown>;
 };
 
-type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments') => FleetQuery<FleetAsset[] | FleetAssignment[]> };
+type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts') => FleetQuery<FleetAsset[] | FleetAssignment[] | FleetContract[]> };
 type FleetCapabilityClient = { rpc: (fn: 'fkt_fleet_can', args: { _workspace_id: string; _capability: 'view_fleet' | 'manage_fleet' }) => PromiseLike<{ data: boolean | null; error: { message: string } | null }> };
 const fleetDb = supabase as unknown as FleetDataClient;
 const capabilityDb = supabase as unknown as FleetCapabilityClient;
@@ -88,6 +98,10 @@ export default function FleetDashboard() {
   const [search, setSearch] = useState('');
   const [assetDialogOpen, setAssetDialogOpen] = useState(false);
   const [assignmentDialogOpen, setAssignmentDialogOpen] = useState(false);
+  const [contractDialogOpen, setContractDialogOpen] = useState(false);
+  const [counterpartyId, setCounterpartyId] = useState('');
+  const [contractType, setContractType] = useState('');
+  const [contractReference, setContractReference] = useState('');
   const [name, setName] = useState('');
   const [registration, setRegistration] = useState('');
   const [make, setMake] = useState('');
@@ -122,6 +136,32 @@ export default function FleetDashboard() {
     },
   });
 
+  const contractsQuery = useQuery({
+    queryKey: ['fleet-contracts', workspace?.id],
+    enabled: !!workspace?.id && activeModules.includes('fleet'),
+    queryFn: async () => {
+      const { data, error } = await fleetDb.from('fleet_contracts')
+        .select('id,workspace_id,counterparty_entity_id,contract_type,reference,status,created_at')
+        .eq('workspace_id', workspace!.id)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as FleetContract[];
+    },
+  });
+
+  const counterpartiesQuery = useQuery({
+    queryKey: ['fleet-counterparties', workspace?.id],
+    enabled: !!workspace?.id && activeModules.includes('fleet'),
+    queryFn: async () => {
+      const { data, error } = await supabase.from('core_entities')
+        .select('id,name,entity_type')
+        .eq('workspace_id', workspace!.id)
+        .order('name');
+      if (error) throw error;
+      return (data ?? []) as Person[];
+    },
+  });
+
   const peopleQuery = useQuery({
     queryKey: ['fleet-people', workspace?.id],
     enabled: !!workspace?.id && activeModules.includes('fleet'),
@@ -139,6 +179,8 @@ export default function FleetDashboard() {
   const assets = assetsQuery.data ?? [];
   const assignments = assignmentsQuery.data ?? [];
   const people = peopleQuery.data ?? [];
+  const counterparties = counterpartiesQuery.data ?? [];
+  const contracts = contractsQuery.data ?? [];
   const activeAssignments = assignments.filter(item => item.status === 'active' && !item.ends_at);
   const filteredAssets = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-PT');
@@ -150,6 +192,7 @@ export default function FleetDashboard() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['fleet-assets', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-assignments', workspace?.id] }),
+      queryClient.invalidateQueries({ queryKey: ['fleet-contracts', workspace?.id] }),
     ]);
   };
 
@@ -187,6 +230,22 @@ export default function FleetDashboard() {
     await refresh();
   };
 
+  const createContract = async () => {
+    if (!workspace?.id || !canManageFleet || !counterpartyId || !contractType.trim()) return;
+    const { error } = await fleetDb.from('fleet_contracts').insert({
+      workspace_id: workspace.id,
+      counterparty_entity_id: counterpartyId,
+      contract_type: contractType.trim(),
+      reference: contractReference.trim() || null,
+      status: 'draft',
+    });
+    if (error) { toast.error('Não foi possível registar o contrato: ' + error.message); return; }
+    toast.success('Contrato registado como rascunho.');
+    setContractDialogOpen(false); setCounterpartyId(''); setContractType(''); setContractReference('');
+    await refresh();
+  };
+
+  const counterpartyName = (id: string) => counterparties.find(entity => entity.id === id)?.name ?? 'Contraparte não encontrada';
   const personName = (id: string) => people.find(person => person.id === id)?.name ?? 'Pessoa não encontrada';
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
 
@@ -201,7 +260,7 @@ export default function FleetDashboard() {
       <PageHeader
         title="FKT Fleet"
         description="Activos, pessoas e afectações operacionais num único espaço de trabalho."
-        actions={canManageFleet && <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setAssignmentDialogOpen(true)} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></div>}
+        actions={canManageFleet && <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setContractDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo contrato</Button><Button variant="outline" onClick={() => setAssignmentDialogOpen(true)} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></div>}
       />
 
       <section aria-label="Indicadores Fleet" className="grid gap-3 sm:grid-cols-3">
@@ -231,6 +290,14 @@ export default function FleetDashboard() {
           <div className="space-y-2">{assignments.map(item => <Card key={item.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><UserRound className="h-4 w-4 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{personName(item.person_entity_id)}</p><p className="text-sm text-muted-foreground">{assetName(item.asset_id)} · Desde {new Date(item.starts_at).toLocaleDateString('pt-PT')}</p></div><Badge variant={item.status === 'active' ? 'default' : 'outline'}>{item.status === 'active' ? 'Activa' : item.status}</Badge></CardContent></Card>)}</div>}
       </section>
 
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-3"><h2 className="font-semibold">Contratos e contrapartes</h2><Badge variant="outline">{contracts.length}</Badge></div>
+        {contractsQuery.isLoading || counterpartiesQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
+          contractsQuery.isError || counterpartiesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os contratos.</p> :
+          contracts.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem contratos registados.</p> :
+          <div className="space-y-2">{contracts.map(contract => <Card key={contract.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><div className="min-w-0 flex-1"><p className="font-medium">{contract.contract_type}</p><p className="text-sm text-muted-foreground">{counterpartyName(contract.counterparty_entity_id)}{contract.reference ? ' · ' + contract.reference : ''}</p></div><Badge variant="outline">{contract.status === 'draft' ? 'Rascunho' : contract.status}</Badge></CardContent></Card>)}</div>}
+      </section>
+
       {people.length === 0 && <p className="text-xs text-muted-foreground">Para criar afectações, registe primeiro as pessoas em Core → Entidades, com o tipo «Pessoa».</p>}
 
       <Dialog open={assetDialogOpen} onOpenChange={setAssetDialogOpen}>
@@ -243,6 +310,18 @@ export default function FleetDashboard() {
             <div className="space-y-2"><Label htmlFor="fleet-asset-notes">Notas</Label><Textarea id="fleet-asset-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={2000} rows={2} /></div>
           </div>
           <DialogFooter><Button variant="outline" onClick={() => setAssetDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createAsset()} disabled={!canManageFleet || !name.trim()}>Registar activo</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={contractDialogOpen} onOpenChange={setContractDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Novo contrato</DialogTitle><DialogDescription>Registe a contraparte e a identificação do contrato. As condições versionadas serão acrescentadas numa etapa própria.</DialogDescription></DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-2"><Label>Contraparte</Label><Select value={counterpartyId} onValueChange={setCounterpartyId}><SelectTrigger><SelectValue placeholder="Seleccionar entidade Core" /></SelectTrigger><SelectContent>{counterparties.map(entity => <SelectItem key={entity.id} value={entity.id}>{entity.name}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-2"><Label htmlFor="fleet-contract-type">Tipo de contrato *</Label><Input id="fleet-contract-type" value={contractType} onChange={event => setContractType(event.target.value)} maxLength={80} placeholder="Ex.: Prestação de serviços" /></div>
+            <div className="space-y-2"><Label htmlFor="fleet-contract-reference">Referência</Label><Input id="fleet-contract-reference" value={contractReference} onChange={event => setContractReference(event.target.value)} maxLength={120} /></div>
+          </div>
+          <DialogFooter><Button variant="outline" onClick={() => setContractDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createContract()} disabled={!canManageFleet || !counterpartyId || !contractType.trim()}>Registar contrato</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
