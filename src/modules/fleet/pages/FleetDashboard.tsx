@@ -508,7 +508,7 @@ export default function FleetDashboard() {
         : ['archived', 'arquivado', 'arquivada'].includes(statusText) ? 'archived' : 'draft') as 'draft' | 'active' | 'expired' | 'terminated' | 'archived';
       const validFrom = parseDate(value('valid_from'));
       const validUntil = parseDate(value('valid_until'));
-      if ((value('valid_from') && !validFrom) || (value('valid_until') && !validUntil) || (validUntil && validFrom && validUntil < validFrom) || (validUntil && !validFrom)) { invalid += 1; return; }
+      if ((value('valid_from') && !validFrom) || (value('valid_until') && !validUntil) || (validUntil && validFrom && validUntil < validFrom) || (validUntil && !validFrom) || ((validFrom || value('summary') || value('notes')) && !canCreateContractVersion)) { invalid += 1; return; }
       if (normalizedReference) pendingReferences.add(normalizedReference);
       prepared.push({ counterpartyId: matches[0].id, type: contractType, reference, status, validFrom, validUntil, summary: value('summary'), notes: value('notes') || null });
     });
@@ -519,6 +519,7 @@ export default function FleetDashboard() {
     setCsvContractsImporting(true);
     let imported = 0;
     let failed = 0;
+    let contractsCreatedWithoutVersion = 0;
     for (const item of prepared) {
       const { data, error } = await supabase.from('fleet_contracts').insert({
         workspace_id: workspace.id,
@@ -538,18 +539,18 @@ export default function FleetDashboard() {
           terms: { summary: item.summary || item.type },
           notes: item.notes,
         });
-        if (versionError) { failed += 1; continue; }
+        if (versionError) { failed += 1; contractsCreatedWithoutVersion += 1; continue; }
       }
       imported += 1;
     }
     setCsvContractsImporting(false);
     if (imported > 0) {
-      toast.success(imported + ' contratos importados. Ignorados: ' + skipped + '; inválidos: ' + invalid + '; falhas: ' + failed + '.');
+      toast.success(imported + ' contratos importados. Ignorados: ' + skipped + '; inválidos: ' + invalid + '; falhas: ' + failed + (contractsCreatedWithoutVersion ? '; contratos criados sem versão: ' + contractsCreatedWithoutVersion : '') + '.');
       await refresh();
       setCsvPreview(null);
       setCsvFileName('');
     } else {
-      toast.error('Nenhum contrato foi importado. Falhas: ' + failed + '; ignorados: ' + skipped + '; inválidos: ' + invalid + '.');
+      toast.error('Nenhum contrato foi totalmente importado. Falhas: ' + failed + (contractsCreatedWithoutVersion ? '; contratos criados sem versão: ' + contractsCreatedWithoutVersion : '') + '; ignorados: ' + skipped + '; inválidos: ' + invalid + '.');
     }
   };
 
