@@ -145,13 +145,14 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
       if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     };
-    const headers = ['Activo', 'Intervenção', 'Data prevista', 'Odómetro previsto', 'Estado', 'Concluída em', 'Notas'];
+    const headers = ['Activo', 'Intervenção', 'Data prevista', 'Odómetro previsto', 'Última leitura registada', 'Estado', 'Concluída em', 'Notas'];
     const rows = plans.map(plan => [
       assetName(plan.asset_id), plan.title, plan.due_date, plan.due_odometer,
+      latestOdometerByAsset.get(plan.asset_id)?.odometer_reading ?? null,
       plan.status === 'planned' ? 'Planeada' : plan.status === 'completed' ? 'Concluída' : 'Cancelada',
       plan.completed_at ? new Date(plan.completed_at).toLocaleString('pt-PT') : '', plan.notes,
     ]);
-    const csv = '\\uFEFF' + [headers, ...rows].map(row => row.map(cell).join(';')).join('\\r\\n');
+    const csv = '\uFEFF' + [headers, ...rows].map(row => row.map(cell).join(';')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     const link = document.createElement('a');
     link.href = url;
