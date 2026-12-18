@@ -171,6 +171,12 @@ export default function FleetDashboard() {
   const [notes, setNotes] = useState('');
   const [personId, setPersonId] = useState('');
   const [assetId, setAssetId] = useState('');
+  const [assignmentType, setAssignmentType] = useState<'operator' | 'keeper' | 'other'>('operator');
+  const [assignmentStartsAt, setAssignmentStartsAt] = useState(() => {
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 16);
+  });
 
   const assetsQuery = useQuery({
     queryKey: ['fleet-assets', workspace?.id],
@@ -344,13 +350,14 @@ export default function FleetDashboard() {
       workspace_id: workspace.id,
       asset_id: assetId,
       person_entity_id: personId,
-      assignment_type: 'operator',
-      starts_at: new Date().toISOString(),
+      assignment_type: assignmentType,
+      starts_at: new Date(assignmentStartsAt).toISOString(),
       status: 'active',
     });
     if (error) { toast.error('Não foi possível registar a afectação: ' + error.message); return; }
     toast.success('Afectação registada.');
     setAssignmentDialogOpen(false); setAssetId(''); setPersonId('');
+    setAssignmentType('operator');
     await refresh();
   };
 
@@ -570,7 +577,7 @@ export default function FleetDashboard() {
         {assignmentsQuery.isLoading || peopleQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           assignmentsQuery.isError || peopleQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as afectações.</p> :
           assignments.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem afectações registadas.</p> :
-          <div className="space-y-2">{assignments.map(item => <Card key={item.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><UserRound className="h-4 w-4 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{personName(item.person_entity_id)}</p><p className="text-sm text-muted-foreground">{assetName(item.asset_id)} · Desde {new Date(item.starts_at).toLocaleDateString('pt-PT')}</p></div><div className="flex items-center gap-2"><Badge variant={item.status === 'active' ? 'default' : 'outline'}>{item.status === 'active' ? 'Activa' : item.status}</Badge>{canManageFleet && item.status === 'active' && <Button size="sm" variant="outline" onClick={() => void endAssignment(item)}><CheckCircle2 className="mr-1 h-3.5 w-3.5" />Terminar</Button>}</div></CardContent></Card>)}</div>}
+          <div className="space-y-2">{assignments.map(item => <Card key={item.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><UserRound className="h-4 w-4 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{personName(item.person_entity_id)}</p><p className="text-sm text-muted-foreground">{assetName(item.asset_id)} · {item.assignment_type === 'operator' ? 'Condutor / operador' : item.assignment_type === 'keeper' ? 'Responsável' : 'Outra afectação'} · Desde {new Date(item.starts_at).toLocaleString('pt-PT')}{item.ends_at ? ' · Até ' + new Date(item.ends_at).toLocaleString('pt-PT') : ''}</p></div><div className="flex items-center gap-2"><Badge variant={item.status === 'active' ? 'default' : 'outline'}>{item.status === 'active' ? 'Activa' : item.status}</Badge>{canManageFleet && item.status === 'active' && <Button size="sm" variant="outline" onClick={() => void endAssignment(item)}><CheckCircle2 className="mr-1 h-3.5 w-3.5" />Terminar</Button>}</div></CardContent></Card>)}</div>}
       </section>
 
       <section className="space-y-3">
@@ -660,8 +667,10 @@ export default function FleetDashboard() {
           <div className="space-y-3">
             <div className="space-y-2"><Label>Activo</Label><Select value={assetId} onValueChange={setAssetId}><SelectTrigger><SelectValue placeholder="Seleccionar activo" /></SelectTrigger><SelectContent>{assets.filter(item => item.status !== 'archived').map(item => <SelectItem key={item.id} value={item.id}>{item.display_name}</SelectItem>)}</SelectContent></Select></div>
             <div className="space-y-2"><Label>Pessoa</Label><Select value={personId} onValueChange={setPersonId}><SelectTrigger><SelectValue placeholder="Seleccionar pessoa" /></SelectTrigger><SelectContent>{people.map(item => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-2"><Label>Tipo de afectação</Label><Select value={assignmentType} onValueChange={value => setAssignmentType(value as typeof assignmentType)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="operator">Condutor / operador</SelectItem><SelectItem value="keeper">Responsável</SelectItem><SelectItem value="other">Outra afectação</SelectItem></SelectContent></Select></div>
+            <div className="space-y-2"><Label htmlFor="fleet-assignment-start">Início da afectação</Label><Input id="fleet-assignment-start" type="datetime-local" value={assignmentStartsAt} onChange={event => setAssignmentStartsAt(event.target.value)} /></div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setAssignmentDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createAssignment()} disabled={!canManageFleet || !assetId || !personId}>Registar afectação</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setAssignmentDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createAssignment()} disabled={!canManageFleet || !assetId || !personId || !assignmentStartsAt || Number.isNaN(new Date(assignmentStartsAt).getTime())}>Registar afectação</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
