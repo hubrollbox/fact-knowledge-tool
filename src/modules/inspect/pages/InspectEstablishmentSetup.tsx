@@ -227,11 +227,13 @@ function EstablishmentSetup() {
         <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Users className="h-5 w-5" /> Equipa e responsabilidades</CardTitle></CardHeader>
         <CardContent className="space-y-4">{hasOwnerAccess && !hasManager && <p className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">Ainda não existe gerente neste estabelecimento. O titular do workspace ou o Administrador Global pode atribuir o primeiro gerente.</p>}
           <div className="divide-y">{activeMemberships.map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-medium">{inspectRoleLabel(item.role)}</p><p className="text-xs text-muted-foreground">{item.user_id}</p></div>{item.user_id !== user?.id && ((item.role === 'manager' && hasOwnerAccess) || (item.role !== 'manager' && isManager)) && <Button variant="ghost" size="sm" disabled={busy} onClick={() => revokeMembership(item)}><XCircle className="mr-1 h-4 w-4" />Terminar função</Button>}</div>)}{activeMemberships.length === 0 && <p className="py-3 text-sm text-muted-foreground">Não há funções activas visíveis para esta conta.</p>}</div>
+          {canManageTeam && (canGrantManager || canGrantOtherRoles) && (
           <form onSubmit={grantMembership} className="grid gap-3 md:grid-cols-[1.4fr_1fr_auto]">
               <div className="space-y-1"><Label>Utilizador do workspace</Label><Select value={memberUserId} onValueChange={setMemberUserId}><SelectTrigger><SelectValue placeholder="Seleccionar utilizador" /></SelectTrigger><SelectContent>{members.filter(item => item.user_id !== user?.id && !activeMemberships.some(active => active.user_id === item.user_id && active.role === memberRole)).map(item => <SelectItem key={item.user_id} value={item.user_id}>{item.role} · {item.user_id.slice(0, 8)}…</SelectItem>)}</SelectContent></Select></div>
               <div className="space-y-1"><Label>Função Inspect</Label><Select value={roleForForm} onValueChange={value => setMemberRole(value as typeof memberRole)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{availableRoles.includes('manager') && <SelectItem value="manager">Gerente</SelectItem>}{availableRoles.includes('haccp_responsible') && <SelectItem value="haccp_responsible">Responsável HACCP</SelectItem>}{availableRoles.includes('staff') && <SelectItem value="staff">Colaborador</SelectItem>}{availableRoles.includes('viewer') && <SelectItem value="viewer">Consulta (só leitura)</SelectItem>}</SelectContent></Select></div>
               <div className="flex items-end"><Button type="submit" disabled={busy || !memberUserId}><Plus className="mr-1 h-4 w-4" />Atribuir</Button></div>
-            </form>
+                      </form>
+          )}
           {memberships.some(item => item.valid_until) && <details className="text-sm"><summary className="cursor-pointer text-muted-foreground">Ver histórico de funções terminadas</summary><div className="mt-2 divide-y">{memberships.filter(item => item.valid_until).map(item => <div key={item.id} className="py-2"><p>{inspectRoleLabel(item.role)} · {item.user_id}</p><p className="text-xs text-muted-foreground">Terminada em {new Date(item.valid_until!).toLocaleString('pt-PT')}</p></div>)}</div></details>}
         </CardContent>
       </Card>
@@ -239,11 +241,14 @@ function EstablishmentSetup() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><MapPin className="h-5 w-5" /> Áreas</CardTitle></CardHeader><CardContent className="space-y-4">
 <div className="divide-y">{(areasQuery.data ?? []).map(area => <div key={area.id} className="py-3"><p className="font-medium">{area.name}</p><p className="text-xs text-muted-foreground">{area.code} · {area.status === 'active' ? 'Activa' : area.status}</p>{area.description && <p className="mt-1 text-sm text-muted-foreground">{area.description}</p>}</div>)}{(areasQuery.data ?? []).length === 0 && <p className="py-3 text-sm text-muted-foreground">Ainda não foram registadas áreas.</p>}</div>
+          {canCreateStructure && (
           <form onSubmit={createArea} className="space-y-2"><div className="grid gap-2 sm:grid-cols-[1fr_2fr]"><div className="space-y-1"><Label>Código</Label><Input value={areaCode} onChange={e => setAreaCode(e.target.value)} maxLength={40} required /></div><div className="space-y-1"><Label>Nome da área</Label><Input value={areaName} onChange={e => setAreaName(e.target.value)} minLength={2} maxLength={120} required /></div></div><div className="space-y-1"><Label>Descrição (opcional)</Label><Textarea value={areaDescription} onChange={e => setAreaDescription(e.target.value)} maxLength={500} rows={2} /></div><Button type="submit" disabled={busy || areaCode.trim().length < 1 || areaName.trim().length < 2}><Plus className="mr-1 h-4 w-4" />Adicionar área</Button></form>
+          )}
         </CardContent></Card>
 
         <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Wrench className="h-5 w-5" /> Equipamentos</CardTitle></CardHeader><CardContent className="space-y-4">
 <div className="divide-y">{(equipmentQuery.data ?? []).map(item => <div key={item.id} className="py-3"><p className="font-medium">{item.name}</p><p className="text-xs text-muted-foreground">{item.code} · {item.equipment_type} · {item.status === 'active' ? 'Activo' : item.status}</p><p className="text-xs text-muted-foreground">{[item.manufacturer, item.model, item.serial_number].filter(Boolean).join(' · ') || 'Sem dados de fabricante'}</p></div>)}{(equipmentQuery.data ?? []).length === 0 && <p className="py-3 text-sm text-muted-foreground">Ainda não foram registados equipamentos.</p>}</div>
+          {canCreateStructure && (
           <form onSubmit={createEquipment} className="space-y-2">
             <div className="grid gap-2 sm:grid-cols-2"><div className="space-y-1"><Label>Tipo</Label><Input value={equipmentType} onChange={e => setEquipmentType(e.target.value)} maxLength={80} required placeholder="Ex.: Câmara frigorífica" /></div><div className="space-y-1"><Label>Código</Label><Input value={equipmentCode} onChange={e => setEquipmentCode(e.target.value)} maxLength={40} required /></div></div>
             <div className="space-y-1"><Label>Designação</Label><Input value={equipmentName} onChange={e => setEquipmentName(e.target.value)} minLength={2} maxLength={120} required /></div>
@@ -252,6 +257,7 @@ function EstablishmentSetup() {
             <div className="grid gap-2 sm:grid-cols-2"><Input aria-label="Número de série" placeholder="N.º de série (opcional)" value={serialNumber} onChange={e => setSerialNumber(e.target.value)} maxLength={120} /><div className="space-y-1"><Label>Data de instalação</Label><Input type="date" value={installedAt} onChange={e => setInstalledAt(e.target.value)} /></div></div>
             <Button type="submit" disabled={busy || equipmentType.trim().length < 2 || equipmentCode.trim().length < 1 || equipmentName.trim().length < 2}><Plus className="mr-1 h-4 w-4" />Adicionar equipamento</Button>
           </form>
+          )}
         </CardContent></Card>
       </div>
     </div>
