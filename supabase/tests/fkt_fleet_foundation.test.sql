@@ -3,18 +3,20 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(23);
+SELECT plan(28);
 
 SELECT has_table('public','fleet_assets','Fleet assets table exists');
 SELECT has_table('public','fleet_assignments','Fleet assignments table exists');
 SELECT has_table('public','fleet_contracts','Fleet contracts table exists');
 SELECT has_table('public','fleet_contract_versions','Fleet contract versions table exists');
+SELECT has_table('public','fleet_sources','Fleet source registry table exists');
 SELECT has_table('private','fleet_member_capability_grants','Fleet capability grants are private');
 
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_assets'::regclass),'Fleet assets has RLS enabled');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_assignments'::regclass),'Fleet assignments has RLS enabled');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_contracts'::regclass),'Fleet contracts has RLS enabled');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_contract_versions'::regclass),'Fleet contract versions has RLS enabled');
+SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_sources'::regclass),'Fleet sources has RLS enabled');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='private.fleet_member_capability_grants'::regclass),'Fleet grants have RLS enabled');
 
 SELECT has_function('private','fleet_has_capability',ARRAY['uuid','text'],'Fleet capability helper exists');
@@ -27,6 +29,9 @@ SELECT has_policy('public','fleet_assignments','fleet_assignments_insert','Fleet
 SELECT has_policy('public','fleet_contracts','fleet_contracts_update','Fleet contracts have an explicit update policy');
 SELECT has_policy('public','fleet_contract_versions','fleet_contract_versions_select','Fleet contract terms have a restricted read policy');
 SELECT has_policy('public','fleet_contract_versions','fleet_contract_versions_insert','Fleet contract versions have an explicit write policy');
+SELECT has_policy('public','fleet_sources','fleet_sources_select','Fleet sources have an explicit read policy');
+SELECT has_policy('public','fleet_sources','fleet_sources_insert','Fleet sources have an explicit insert policy');
+SELECT has_policy('public','fleet_sources','fleet_sources_update','Fleet sources have an explicit update policy');
 SELECT ok(
   position('view_economics' in COALESCE((
     SELECT pg_get_expr(polwithcheck,polrelid)
