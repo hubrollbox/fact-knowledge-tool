@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { parseFleetCsv, type FleetCsvPreview } from '../lib/parseFleetCsv';
+import { FleetEventsPanel } from './FleetEventsPanel';
 
 type FleetAsset = {
   id: string;
@@ -479,6 +480,8 @@ export default function FleetDashboard() {
             {filteredAssets.map(asset => <Card key={asset.id}><CardHeader className="pb-2"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><CardTitle className="text-base">{asset.display_name}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{[asset.make, asset.model, asset.registration_number].filter(Boolean).join(' · ') || 'Sem identificação complementar'}</p></div>{canManageFleet ? <Select value={asset.status} onValueChange={value => void updateAssetStatus(asset, value as 'active' | 'inactive' | 'maintenance' | 'archived')}><SelectTrigger className="h-8 w-[150px]" aria-label={'Estado de ' + asset.display_name}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Activo</SelectItem><SelectItem value="inactive">Inactivo</SelectItem><SelectItem value="maintenance">Em manutenção</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select> : <Badge variant="outline">{statusLabels[asset.status]}</Badge>}</div></CardHeader><CardContent className="text-sm text-muted-foreground">{asset.internal_reference && <p>Referência: {asset.internal_reference}</p>}{asset.notes && <p className="mt-2 line-clamp-2">{asset.notes}</p>}</CardContent></Card>)}
           </div>}
       </section>
+
+      <FleetEventsPanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name }))} canManage={canManageFleet} />
 
       <section className="space-y-3">
         <h2 className="font-semibold">Afectações</h2>
