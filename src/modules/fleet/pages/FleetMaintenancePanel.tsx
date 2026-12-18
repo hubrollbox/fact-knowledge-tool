@@ -236,7 +236,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
         </div>
         <div className="flex flex-wrap gap-2">
           {canExport && <Button size="sm" variant="outline" onClick={exportPlans} disabled={plansQuery.isLoading || plansQuery.isError || plans.length === 0}><Download className="mr-2 h-4 w-4" />Exportar planeamento</Button>}
-          {canManage && <Button size="sm" onClick={() => setDialogOpen(true)} disabled={assets.length === 0}><Plus className="mr-2 h-4 w-4" />Agendar manutenção</Button>}
+          {canManage && <Button size="sm" onClick={() => { setEditingPlan(null); setAssetId(''); setTitle(''); setDueDate(''); setDueOdometer(''); setNotes(''); setDialogOpen(true); }} disabled={assets.length === 0}><Plus className="mr-2 h-4 w-4" />Agendar manutenção</Button>}
         </div>
       </div>
       {odometerQuery.isError && plans.some(plan => plan.status === 'planned' && plan.due_odometer !== null) && <p role="status" className="rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-sm text-amber-800">Não foi possível verificar os limites de odómetro. Os alertas por data continuam disponíveis, mas os planos dependentes de quilometragem podem não estar correctamente classificados.</p>}
@@ -294,7 +294,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
             <p className="text-xs text-muted-foreground">Pode definir uma data, um valor de odómetro ou ambos. Se usar ambos, o plano fica associado aos dois critérios.</p>
             <div className="space-y-1"><Label htmlFor="fleet-maintenance-notes">Notas</Label><Textarea id="fleet-maintenance-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={2000} /></div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => { setDialogOpen(false); setEditingPlan(null); }}>Fechar</Button><Button onClick={() => void (editingPlan ? savePlanChanges() : createPlan())} disabled={!assetId || !title.trim() || (!dueDate && !dueOdometer.trim())}>{editingPlan ? 'Guardar alterações' : 'Agendar'}</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => { setDialogOpen(false); setEditingPlan(null); setAssetId(''); setTitle(''); setDueDate(''); setDueOdometer(''); setNotes(''); }}>Fechar</Button><Button onClick={() => void (editingPlan ? savePlanChanges() : createPlan())} disabled={!assetId || !title.trim() || (!dueDate && !dueOdometer.trim())}>{editingPlan ? 'Guardar alterações' : 'Agendar'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </section>
