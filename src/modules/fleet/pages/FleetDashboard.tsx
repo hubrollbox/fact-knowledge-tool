@@ -1455,3 +1455,6 @@ export default function FleetDashboard() {
           <DialogFooter><Button variant="outline" onClick={() => setAssignmentDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createAssignment()} disabled={!canManageFleet || !assetId || !personId || !assignmentStartsAt || Number.isNaN(new Date(assignmentStartsAt).getTime())}>Registar afectação</Button></DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
