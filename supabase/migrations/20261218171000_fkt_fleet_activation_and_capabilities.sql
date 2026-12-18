@@ -20,7 +20,7 @@ BEGIN
     RAISE EXCEPTION 'Acesso reservado ao Administrador Global'
       USING ERRCODE = '42501';
   END IF;
-  IF _module_slug IS NULL OR _module_slug NOT IN ('obras','inspect','perito','juridico','canil','fleet') THEN
+  IF _module_slug IS NULL OR _module_slug NOT IN ('obras','inspect','perito','juridico','canil','compliance','fleet') THEN
     RAISE EXCEPTION 'Módulo não disponível para activação de piloto'
       USING ERRCODE = '22023';
   END IF;
