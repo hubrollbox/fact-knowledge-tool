@@ -102,27 +102,6 @@ export function FilaAcoes() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader><CardTitle className="text-base">Ocorrências com lacunas de análise</CardTitle></CardHeader>
-        <CardContent className="space-y-2">
-          {lacunasLoading ? (
-            <p role="status" className="text-sm text-muted-foreground">A carregar ocorrências com lacunas de análise…</p>
-          ) : lacunasError ? (
-            <p role="alert" className="text-sm text-destructive">Não foi possível carregar as ocorrências com lacunas de análise. Tente recarregar a página.</p>
-          ) : !ocorrenciasLacunas.length ? (
-            <p className="text-sm text-muted-foreground">Não existem ocorrências abertas com lacunas de análise identificadas.</p>
-          ) : ocorrenciasLacunas.map(o => (
-            <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
-              <div><div className="text-sm font-medium">{o.titulo}</div><div className="text-xs text-muted-foreground">{o.obras?.nome ?? 'Obra'}</div></div>
-              <div className="flex flex-wrap items-center gap-2">
-                {!o.analise || (!o.analise.interpretacao && !o.analise.conclusao && !o.analise.recomendacao) ? <Badge variant="destructive">Sem análise</Badge> : <>{!o.analise.conclusao && <Badge variant="outline">Sem conclusão</Badge>}{!o.analise.recomendacao && <Badge variant="outline">Sem recomendação</Badge>}</>}
-                <Button asChild size="sm" variant="outline"><Link to={`/obras/${o.obra_id}/ocorrencia/${o.id}`}>Abrir dossier</Link></Button>
-              </div>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-
       {isLoading ? <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A carregar acções…</div> : isError ? <p className="text-sm text-destructive">Não foi possível carregar a fila: {(error as Error)?.message}</p> : !filtradas.length ? <Card><CardContent className="py-10 text-center text-sm text-muted-foreground"><ClipboardList className="mx-auto mb-2 h-7 w-7" />Não existem acções para os filtros seleccionados.</CardContent></Card> : (
         <div className="space-y-3">
           {filtradas.map(a => (
@@ -148,6 +127,27 @@ export function FilaAcoes() {
           ))}
         </div>
       )}
+      <Card>
+        <CardHeader><CardTitle className="text-base">Ocorrências com lacunas de análise</CardTitle></CardHeader>
+        <CardContent className="space-y-2">
+          {lacunasLoading ? (
+            <p role="status" className="text-sm text-muted-foreground">A carregar ocorrências com lacunas de análise…</p>
+          ) : lacunasError ? (
+            <p role="alert" className="text-sm text-destructive">Não foi possível carregar as ocorrências com lacunas de análise. Tente recarregar a página.</p>
+          ) : !ocorrenciasLacunas.length ? (
+            <p className="text-sm text-muted-foreground">Não existem ocorrências abertas com lacunas de análise identificadas.</p>
+          ) : ocorrenciasLacunas.map(o => (
+            <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
+              <div><div className="text-sm font-medium">{o.titulo}</div><div className="text-xs text-muted-foreground">{o.obras?.nome ?? 'Obra'}</div></div>
+              <div className="flex flex-wrap items-center gap-2">
+                {!o.analise || (!o.analise.interpretacao && !o.analise.conclusao && !o.analise.recomendacao) ? <Badge variant="destructive">Sem análise</Badge> : <>{!o.analise.conclusao && <Badge variant="outline">Sem conclusão</Badge>}{!o.analise.recomendacao && <Badge variant="outline">Sem recomendação</Badge>}</>}
+                <Button asChild size="sm" variant="outline"><Link to={`/obras/${o.obra_id}/ocorrencia/${o.id}`}>Abrir dossier</Link></Button>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
     </main>
   );
 }
