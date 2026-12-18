@@ -157,6 +157,7 @@ export default function FleetDashboard() {
   const [editingAsset, setEditingAsset] = useState<FleetAsset | null>(null);
   const [assignmentDialogOpen, setAssignmentDialogOpen] = useState(false);
   const [contractDialogOpen, setContractDialogOpen] = useState(false);
+  const [editingContract, setEditingContract] = useState<FleetContract | null>(null);
   const [counterpartyId, setCounterpartyId] = useState('');
   const [contractType, setContractType] = useState('');
   const [contractReference, setContractReference] = useState('');
@@ -499,6 +500,27 @@ export default function FleetDashboard() {
     await refresh();
   };
 
+  const openContractEditor = (contract: FleetContract) => {
+    setEditingContract(contract);
+    setCounterpartyId(contract.counterparty_entity_id);
+    setContractType(contract.contract_type);
+    setContractReference(contract.reference ?? '');
+    setContractDialogOpen(true);
+  };
+
+  const saveContractDetails = async () => {
+    if (!workspace?.id || !canManageFleet || !editingContract || !counterpartyId || !contractType.trim()) return;
+    const { error } = await fleetDb.from('fleet_contracts').update({
+      counterparty_entity_id: counterpartyId,
+      contract_type: contractType.trim(),
+      reference: contractReference.trim() || null,
+    }).eq('id', editingContract.id).eq('workspace_id', workspace.id);
+    if (error) { toast.error('Não foi possível actualizar o contrato: ' + error.message); return; }
+    toast.success('Identificação do contrato actualizada. O histórico de versões foi preservado.');
+    setContractDialogOpen(false); setEditingContract(null); setCounterpartyId(''); setContractType(''); setContractReference('');
+    await refresh();
+  };
+
   const updateContractStatus = async (contract: FleetContract, status: 'draft' | 'active' | 'expired' | 'terminated' | 'archived') => {
     if (!workspace?.id || !canManageFleet || contract.status === status) return;
     const { error } = await fleetDb.from('fleet_contracts')
@@ -685,7 +707,7 @@ export default function FleetDashboard() {
         {contractsQuery.isLoading || counterpartiesQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           contractsQuery.isError || counterpartiesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os contratos.</p> :
           contracts.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem contratos registados.</p> : filteredContracts.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Não existem contratos com este estado.</p> :
-          <div className="space-y-2">{filteredContracts.map(contract => <Card key={contract.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><div className="min-w-0 flex-1"><p className="font-medium">{contract.contract_type}</p><p className="text-sm text-muted-foreground">{counterpartyName(contract.counterparty_entity_id)}{contract.reference ? ' · ' + contract.reference : ''}</p></div>{canManageFleet ? <Select value={contract.status} onValueChange={value => void updateContractStatus(contract, value as 'draft' | 'active' | 'expired' | 'terminated' | 'archived')}><SelectTrigger className="h-8 w-[150px]" aria-label={'Estado do contrato ' + contract.contract_type}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="draft">Rascunho</SelectItem><SelectItem value="active">Activo</SelectItem><SelectItem value="expired">Expirado</SelectItem><SelectItem value="terminated">Terminado</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select> : <Badge variant="outline">{contract.status === 'draft' ? 'Rascunho' : contract.status}</Badge>}</CardContent></Card>)}</div>}
+          <div className="space-y-2">{filteredContracts.map(contract => <Card key={contract.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><div className="min-w-0 flex-1"><p className="font-medium">{contract.contract_type}</p><p className="text-sm text-muted-foreground">{counterpartyName(contract.counterparty_entity_id)}{contract.reference ? ' · ' + contract.reference : ''}</p></div>{canManageFleet && <Button size="sm" variant="outline" onClick={() => openContractEditor(contract)} aria-label={"Editar contrato " + contract.contract_type}><Pencil className="mr-1 h-3.5 w-3.5" />Editar</Button>}{canManageFleet ? <Select value={contract.status} onValueChange={value => void updateContractStatus(contract, value as 'draft' | 'active' | 'expired' | 'terminated' | 'archived')}><SelectTrigger className="h-8 w-[150px]" aria-label={'Estado do contrato ' + contract.contract_type}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="draft">Rascunho</SelectItem><SelectItem value="active">Activo</SelectItem><SelectItem value="expired">Expirado</SelectItem><SelectItem value="terminated">Terminado</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select> : <Badge variant="outline">{contract.status === 'draft' ? 'Rascunho' : contract.status}</Badge>}</CardContent></Card>)}</div>}
       </section>
 
       {canViewContractVersions && <section className="space-y-3">
@@ -729,13 +751,13 @@ export default function FleetDashboard() {
 
       <Dialog open={contractDialogOpen} onOpenChange={setContractDialogOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Novo contrato</DialogTitle><DialogDescription>Registe a contraparte e a identificação do contrato. As condições versionadas serão acrescentadas numa etapa própria.</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>{editingContract ? 'Editar identificação do contrato' : 'Novo contrato'}</DialogTitle><DialogDescription>Altere a contraparte ou a identificação. As versões e respectivas condições contratuais não são modificadas.</DialogDescription></DialogHeader>
           <div className="space-y-3">
             <div className="space-y-2"><Label>Contraparte</Label><Select value={counterpartyId} onValueChange={setCounterpartyId}><SelectTrigger><SelectValue placeholder="Seleccionar entidade Core" /></SelectTrigger><SelectContent>{counterparties.map(entity => <SelectItem key={entity.id} value={entity.id}>{entity.name}</SelectItem>)}</SelectContent></Select></div>
             <div className="space-y-2"><Label htmlFor="fleet-contract-type">Tipo de contrato *</Label><Input id="fleet-contract-type" value={contractType} onChange={event => setContractType(event.target.value)} maxLength={80} placeholder="Ex.: Prestação de serviços" /></div>
             <div className="space-y-2"><Label htmlFor="fleet-contract-reference">Referência</Label><Input id="fleet-contract-reference" value={contractReference} onChange={event => setContractReference(event.target.value)} maxLength={120} /></div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setContractDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createContract()} disabled={!canManageFleet || !counterpartyId || !contractType.trim()}>Registar contrato</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => { setContractDialogOpen(false); setEditingContract(null); }}>Cancelar</Button><Button onClick={() => void (editingContract ? saveContractDetails() : createContract())} disabled={!canManageFleet || !counterpartyId || !contractType.trim()}>{editingContract ? 'Guardar alterações' : 'Registar contrato'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
