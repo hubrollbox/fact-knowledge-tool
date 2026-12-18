@@ -33,7 +33,10 @@ type EventsQuery = PromiseLike<{ data: FleetEvent[] | null; error: { message: st
   order: (column: string, options?: { ascending?: boolean }) => EventsQuery;
   insert: (values: Record<string, unknown>) => PromiseLike<{ error: { message: string } | null }>;
 };
-type EventsClient = { from: (table: 'fleet_events') => EventsQuery };
+type EventsClient = {
+  from: (table: 'fleet_events') => EventsQuery;
+  rpc: (fn: 'fkt_fleet_event_economics', args: { _workspace_id: string }) => PromiseLike<{ data: { event_id: string; amount: number | null; currency: string }[] | null; error: { message: string } | null }>;
+};
 const eventsDb = supabase as unknown as EventsClient;
 
 const eventLabels: Record<FleetEventType, string> = {
@@ -74,13 +77,20 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
     enabled: !!workspaceId,
     queryFn: async () => {
       const { data, error } = await eventsDb.from('fleet_events')
-        .select(canViewEconomics
-          ? 'id,asset_id,event_type,title,description,occurred_at,odometer_reading,amount,currency,created_at'
-          : 'id,asset_id,event_type,title,description,occurred_at,odometer_reading,currency,created_at')
+        .select('id,asset_id,event_type,title,description,occurred_at,odometer_reading,created_at')
         .eq('workspace_id', workspaceId)
         .order('occurred_at', { ascending: false });
       if (error) throw error;
-      return data ?? [];
+      const events = data ?? [];
+      if (!canViewEconomics || events.length === 0) return events;
+      const { data: economics, error: economicsError } = await eventsDb.rpc('fkt_fleet_event_economics', { _workspace_id: workspaceId });
+      if (economicsError) throw economicsError;
+      const byEvent = new Map((economics ?? []).map(item => [item.event_id, item]));
+      return events.map(event => ({
+        ...event,
+        amount: byEvent.get(event.id)?.amount ?? null,
+        currency: byEvent.get(event.id)?.currency ?? 'EUR',
+      }));
     },
   });
 
