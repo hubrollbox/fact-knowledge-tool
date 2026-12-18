@@ -282,7 +282,7 @@ export const modulos: Modulo[] = [
   {
     slug: 'fleet',
     nome: 'FKT Fleet',
-    descricao: 'Gestão integrada de activos, pessoas, operações e rentabilidade de frotas',
+    descricao: 'Gestão de activos, pessoas, afectações, contratos, eventos e manutenção de frotas',
     icone: 'CarFront',
     publicStatus: 'preparing',
     availability: 'info',
@@ -296,15 +296,17 @@ export const modulos: Modulo[] = [
     rotaPrincipal: '/fleet',
     descricaoLonga: [
       'O FKT Fleet organiza activos, pessoas, afectações, contratos, actividade e informação económica no mesmo workspace FKT Core.',
-      'O módulo procura relacionar cada activo e operação com a respectiva fonte, evidência, análise, decisão e histórico. A importação de plataformas externas e a reconciliação económica serão disponibilizadas de forma faseada, após validação dos formatos e das permissões.',
+      'O módulo inclui registo de activos e pessoas, afectações, contratos e versões, histórico de eventos operacionais, importação e exportação CSV, planeamento de manutenção e alertas por data e odómetro. A integração automática com plataformas externas e a reconciliação económica avançada não estão disponíveis.',
       'O FKT Fleet não é um sistema de rastreamento GPS, despacho ou contabilidade certificada. Os apuramentos e decisões económicas exigem revisão humana.',
     ],
     funcionalidades: [
       { icone: 'CarFront', titulo: 'Activos', descricao: 'Registo e acompanhamento de veículos e outros activos operacionais.' },
       { icone: 'Users', titulo: 'Pessoas e afectações', descricao: 'Associação temporal de pessoas a activos e operações.' },
       { icone: 'FileText', titulo: 'Contratos', descricao: 'Organização de contrapartes, contratos e versões.' },
-      { icone: 'Activity', titulo: 'Actividade e fontes', descricao: 'Preparação para importar e relacionar dados de plataformas e outras fontes.' },
-      { icone: 'Wallet', titulo: 'Economia operacional', descricao: 'Estruturação futura de custos, apuramentos, obrigações e liquidações com o FKT Core.' },
+      { icone: 'Activity', titulo: 'Eventos operacionais', descricao: 'Histórico de manutenção, avarias, inspecções, abastecimentos, sinistros e outros eventos, com odómetro e exportação CSV.' },
+      { icone: 'CalendarClock', titulo: 'Manutenção', descricao: 'Planeamento por data e odómetro, acompanhamento de leituras e alertas de manutenção em atraso.' },
+      { icone: 'FileSpreadsheet', titulo: 'Importação e exportação', descricao: 'Modelos CSV e importação de activos, pessoas, afectações, contratos e eventos, com validação e prevenção de duplicados.' },
+      { icone: 'Wallet', titulo: 'Custos registados', descricao: 'Registo e consulta de custos associados a eventos, sujeitos às permissões económicas. Não constitui contabilidade nem cálculo de lucro.' },
     ],
     faq: [
       { q: 'O que é o FKT Fleet?', a: 'É um módulo de gestão integrada de frotas que relaciona activos, pessoas, afectações, contratos, actividade e informação económica no mesmo workspace FKT Core.' },
@@ -312,7 +314,10 @@ export const modulos: Modulo[] = [
       { q: 'Posso importar relatórios da Uber e da Bolt?', a: 'A integração está a ser preparada com base em relatórios exportados pelos portais de frota. Os formatos concretos têm de ser validados com amostras legítimas antes de disponibilizar importações. Não anunciamos sincronização automática nem acesso por API nesta fase.' },
       { q: 'O FKT Fleet calcula automaticamente o lucro?', a: 'Não deve ser interpretado como contabilidade certificada nem apresentar lucro líquido sem bases completas. Os componentes económicos, custos, pagamentos e apuramentos serão separados e sujeitos a revisão humana.' },
       { q: 'O FKT Fleet inclui GPS, despacho ou pagamentos automáticos?', a: 'Não. Rastreamento GPS em tempo real, despacho e rotas, pagamentos automáticos e contabilidade certificada não fazem parte do âmbito anunciado.' },
-      { q: 'Já está disponível?', a: 'O FKT Fleet está em preparação e validação. Ainda não está aberto para utilização nem para candidatura a piloto.' },
+      { q: 'Que operações estão incluídas na versão de testes?', a: 'A implementação inclui activos, pessoas, afectações, contratos e versões, eventos operacionais, importação e exportação CSV, planeamento de manutenção e alertas por data e odómetro. A disponibilidade efectiva depende da preparação e validação do ambiente de testes.' },
+      { q: 'Como são actualizados os alertas de manutenção?', a: 'Os alertas por odómetro utilizam a leitura mais recente registada no histórico de eventos do activo. Os alertas por data usam a data prevista no plano. O sistema não estima quilometragem futura.' },
+      { q: 'Posso importar dados por CSV?', a: 'A implementação inclui importação CSV de activos, pessoas, afectações, contratos e eventos. Os ficheiros devem respeitar os modelos disponibilizados; os exemplos são fictícios e destinam-se apenas a ambientes de demonstração isolados.' },
+      { q: 'Já está disponível?', a: 'O FKT Fleet está em preparação para testes controlados. Não está disponível para contratação nem para activação pública. O acesso a um ambiente de teste depende de validação prévia e activação pelo Administrador Global.' },
     ],
     fluxo: [
       { titulo: 'Regista os activos e as pessoas', descricao: 'Organiza os recursos da operação no workspace.' },
