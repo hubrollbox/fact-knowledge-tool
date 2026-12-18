@@ -60,7 +60,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
   const [dueDate, setDueDate] = useState('');
   const [dueOdometer, setDueOdometer] = useState('');
   const [notes, setNotes] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'planned' | 'overdue' | 'completed' | 'cancelled'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'planned' | 'upcoming' | 'overdue' | 'completed' | 'cancelled'>('all');
   const [search, setSearch] = useState('');
 
   const plansQuery = useQuery({
@@ -201,6 +201,11 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
     URL.revokeObjectURL(url);
   };
   const today = localDateValue(new Date());
+  const upcomingLimit = new Date();
+  upcomingLimit.setDate(upcomingLimit.getDate() + 30);
+  const upcomingThrough = localDateValue(upcomingLimit);
+  const isPlanUpcoming = (plan: MaintenancePlan) => plan.status === 'planned'
+    && plan.due_date !== null && plan.due_date >= today && plan.due_date <= upcomingThrough;
   const isPlanOverdue = (plan: MaintenancePlan) => {
     if (plan.status !== 'planned') return false;
     const latestReading = latestOdometerByAsset.get(plan.asset_id);
@@ -212,7 +217,9 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
   const visiblePlans = plans.filter(plan => {
     const matchesStatus = statusFilter === 'all' || (statusFilter === 'overdue'
       ? isPlanOverdue(plan)
-      : plan.status === statusFilter);
+      : statusFilter === 'upcoming'
+        ? isPlanUpcoming(plan)
+        : plan.status === statusFilter);
     const searchText = search.trim().toLocaleLowerCase('pt-PT');
     const matchesSearch = !searchText || [plan.title, assetName(plan.asset_id), plan.notes ?? '']
       .some(value => value.toLocaleLowerCase('pt-PT').includes(searchText));
@@ -225,7 +232,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
         <div>
           <h2 className="font-semibold">Manutenção planeada</h2>
           <p className="text-sm text-muted-foreground">Agende intervenções por data e/ou leitura de odómetro e acompanhe a sua conclusão.</p>
-          <p className="mt-1 text-xs text-muted-foreground">{plans.filter(plan => plan.status === 'planned').length} planeada(s) · {plans.filter(isPlanOverdue).length} em atraso · {plans.filter(plan => plan.status === 'completed').length} concluída(s)</p>
+          <p className="mt-1 text-xs text-muted-foreground">{plans.filter(plan => plan.status === 'planned').length} planeada(s) · {plans.filter(isPlanUpcoming).length} nos próximos 30 dias · {plans.filter(isPlanOverdue).length} em atraso · {plans.filter(plan => plan.status === 'completed').length} concluída(s)</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {canExport && <Button size="sm" variant="outline" onClick={exportPlans} disabled={plansQuery.isLoading || plansQuery.isError || plans.length === 0}><Download className="mr-2 h-4 w-4" />Exportar planeamento</Button>}
@@ -238,6 +245,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
         <select id="fleet-maintenance-filter" className="h-9 rounded-md border bg-background px-3 text-sm" value={statusFilter} onChange={event => setStatusFilter(event.target.value as typeof statusFilter)}>
           <option value="all">Todas ({plans.length})</option>
           <option value="planned">Planeadas ({plans.filter(plan => plan.status === 'planned').length})</option>
+          <option value="upcoming">Próximas 30 dias ({plans.filter(isPlanUpcoming).length})</option>
           <option value="overdue">Em atraso ({plans.filter(isPlanOverdue).length})</option>
           <option value="completed">Concluídas ({plans.filter(plan => plan.status === 'completed').length})</option>
           <option value="cancelled">Canceladas ({plans.filter(plan => plan.status === 'cancelled').length})</option>
