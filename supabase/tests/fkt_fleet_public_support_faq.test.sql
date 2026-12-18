@@ -35,7 +35,7 @@ SELECT ok(
     WHERE module='fleet' AND is_published
       AND question='Posso importar relatórios da Uber e da Bolt?'
       AND answer ILIKE '%formatos concretos têm de ser validados%'
-      AND answer NOT ILIKE '%sincronização automática%'),
+      AND answer ILIKE '%Não anunciamos sincronização automática%'),
   'Fleet FAQ does not promise unvalidated integrations'
 );
 
@@ -53,7 +53,7 @@ SELECT ok(
     WHERE module='fleet' AND is_published
       AND question='O FKT Fleet calcula automaticamente o lucro?'
       AND answer ILIKE '%revisão humana%'
-      AND answer NOT ILIKE '%lucro líquido%'),
+      AND answer ILIKE '%sem bases completas%'),
   'Fleet FAQ avoids unsupported profit claims'
 );
 
