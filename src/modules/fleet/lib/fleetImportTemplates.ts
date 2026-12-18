@@ -1,8 +1,8 @@
 const templates = {
   assets: ['Designação;Matrícula;Referência interna;Marca;Modelo;Ano de fabrico'],
   people: ['Nome;Email;Telefone'],
-  assignments: ['Activo;Pessoa;Data de início;Tipo de afectação'],
-  contracts: ['Contraparte;Tipo de contrato;Referência;Estado;Data de início;Data de fim;Resumo;Notas'],
+  assignments: ['Activo;Pessoa;Data início;Tipo'],
+  contracts: ['Contraparte;Tipo;Referência;Estado;Início;Fim;Resumo;Notas'],
   events: ['Activo;Tipo de evento;Evento;Data;Odómetro;Detalhes;Custo'],
 } as const;
 
