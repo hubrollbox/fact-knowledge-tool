@@ -33,13 +33,25 @@ SELECT has_policy('public','fleet_sources','fleet_sources_select','Fleet sources
 SELECT has_policy('public','fleet_sources','fleet_sources_insert','Fleet sources have an explicit insert policy');
 SELECT has_policy('public','fleet_sources','fleet_sources_update','Fleet sources have an explicit update policy');
 SELECT ok(
-  position('view_economics' in COALESCE((
+  position('view_fleet' in COALESCE((
+    SELECT pg_get_expr(polwithcheck,polrelid)
+    FROM pg_policy
+    WHERE polrelid='public.fleet_contract_versions'::regclass
+      AND polname='fleet_contract_versions_insert'
+  ),''))>0
+  AND position('manage_fleet' in COALESCE((
+    SELECT pg_get_expr(polwithcheck,polrelid)
+    FROM pg_policy
+    WHERE polrelid='public.fleet_contract_versions'::regclass
+      AND polname='fleet_contract_versions_insert'
+  ),''))>0
+  AND position('view_economics' in COALESCE((
     SELECT pg_get_expr(polwithcheck,polrelid)
     FROM pg_policy
     WHERE polrelid='public.fleet_contract_versions'::regclass
       AND polname='fleet_contract_versions_insert'
   ),''))>0,
-  'Creating contract versions requires economics capability'
+  'Creating contract versions requires Fleet visibility, management and economics capabilities'
 );
 
 SELECT ok(
