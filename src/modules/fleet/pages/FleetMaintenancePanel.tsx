@@ -34,6 +34,10 @@ type PlanQuery = PromiseLike<{ data: MaintenancePlan[] | null; error: { message:
 type PlanClient = { from: (table: 'fleet_maintenance_plans') => PlanQuery };
 const plansDb = supabase as unknown as PlanClient;
 
+function localDateValue(date: Date) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
 export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExport }: {
   workspaceId: string;
   assets: AssetOption[];
