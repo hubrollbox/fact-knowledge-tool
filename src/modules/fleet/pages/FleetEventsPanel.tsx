@@ -135,7 +135,12 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
     setOdometer('');
     setAmount('');
     setOccurredAt(localDateTimeValue(new Date()));
-    await Promise.all([queryClient.invalidateQueries({ queryKey: ['fleet-events', workspaceId] }), queryClient.invalidateQueries({ queryKey: ['fleet-odometer-summary', workspaceId] })]);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['fleet-events', workspaceId] }),
+      queryClient.invalidateQueries({ queryKey: ['fleet-odometer-summary', workspaceId] }),
+      queryClient.invalidateQueries({ queryKey: ['fleet-odometer-readings', workspaceId] }),
+      queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-summary', workspaceId] }),
+    ]);
   };
 
   const importEventsCsv = async (file: File) => {
@@ -261,6 +266,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['fleet-events', workspaceId] }),
         queryClient.invalidateQueries({ queryKey: ['fleet-odometer-summary', workspaceId] }),
+        queryClient.invalidateQueries({ queryKey: ['fleet-odometer-readings', workspaceId] }),
         queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-summary', workspaceId] }),
       ]);
     } catch (error) {
