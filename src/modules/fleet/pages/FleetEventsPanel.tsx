@@ -139,6 +139,10 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
 
   const importEventsCsv = async (file: File) => {
     if (!canManage) return;
+    if (eventsQuery.isLoading || eventsQuery.isError) {
+      toast.error('Aguarde pelo carregamento do histórico antes de importar.');
+      return;
+    }
     if (file.size > 10 * 1024 * 1024) {
       toast.error('O ficheiro não pode exceder 10 MiB.');
       return;
@@ -203,7 +207,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
         const types: Record<string, FleetEventType> = {
           manutencao: 'maintenance', maintenance: 'maintenance', revisao: 'maintenance',
           avaria: 'breakdown', breakdown: 'breakdown',
-          inspecao: 'inspection', inspection: 'inspection',
+          inspecao: 'inspection', inspeccao: 'inspection', inspection: 'inspection',
           abastecimento: 'refuelling', fuel: 'refuelling', refuelling: 'refuelling',
           sinistro: 'accident', acidente: 'accident', accident: 'accident',
           limpeza: 'cleaning', cleaning: 'cleaning',
@@ -245,6 +249,8 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
         toast.error('Não existem eventos válidos para importar. Ignorados: ' + skipped + '; inválidos: ' + invalid + '.');
         return;
       }
+      const confirmed = window.confirm('Importar ' + rows.length + ' eventos? Ignorados: ' + skipped + '; inválidos: ' + invalid + '. A importação será registada no histórico e não poderá ser editada ou eliminada.');
+      if (!confirmed) return;
       const { error } = await eventsDb.from('fleet_events').insert(rows);
       if (error) {
         toast.error('A importação não foi concluída: ' + error.message);
