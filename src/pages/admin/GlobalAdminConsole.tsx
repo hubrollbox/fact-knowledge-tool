@@ -95,16 +95,18 @@ export default function GlobalAdminConsole() {
   if (access.isError || access.data !== true) return <Navigate to="/" replace />;
 
   return (
-    <AdminShell onSignOut={async () => { await signOut(); }}>
+    <AdminShell>
       <div className="space-y-8">
-        <GlobalAdminOverview
+        <div id="overview" className="scroll-mt-24">
+          <GlobalAdminOverview
           usersTotal={overview.data?.users_total}
           workspacesTotal={overview.data?.workspaces_total}
           isLoading={overview.isLoading}
           isError={overview.isError}
           supportPending={supportTickets.data}
           onOpenSupport={() => navigate("/ajuda-suporte?tab=manage#support")}
-        />
+          />
+        </div>
 
         <section aria-labelledby="admin-management-heading" className="space-y-4">
           <header className="border-b pb-3">
@@ -112,7 +114,8 @@ export default function GlobalAdminConsole() {
             <p className="mt-1 text-sm text-muted-foreground">Contas, workspaces, suporte, demonstrações e disponibilização de módulos.</p>
           </header>
 
-          <GlobalAdminDirectory
+          <div id="users-workspaces" className="scroll-mt-24">
+            <GlobalAdminDirectory
             data={overview.data}
             isLoading={overview.isLoading}
             isError={overview.isError}
@@ -124,7 +127,8 @@ export default function GlobalAdminConsole() {
             onWorkspacesSearchChange={(value) => { setWorkspacesSearch(value); setWorkspacesPage(0); }}
             workspacesPage={workspacesPage}
             onWorkspacesPageChange={setWorkspacesPage}
-          />
+            />
+          </div>
 
           <div className="grid gap-4 xl:grid-cols-2">
             <Card id="support" className="scroll-mt-24">
@@ -148,8 +152,11 @@ export default function GlobalAdminConsole() {
             </Card>
           </div>
 
-          <GlobalAdminModuleActivationRequests />
+          <div id="module-activation-requests" className="scroll-mt-24">
+            <GlobalAdminModuleActivationRequests />
+          </div>
 
+          <div id="modules" className="scroll-mt-24">
           <GlobalAdminModuleActivation
             moduleSlug={adminModule}
             onModuleChange={setAdminModule}
@@ -165,6 +172,7 @@ export default function GlobalAdminConsole() {
               }
             }}
           />
+          </div>
         </section>
 
         <section aria-labelledby="admin-core-trial-heading" className="space-y-4">
@@ -181,12 +189,14 @@ export default function GlobalAdminConsole() {
             <p className="mt-1 text-sm text-muted-foreground">Titularidade administrativa, configuração fiscal e registos de auditoria.</p>
           </header>
 
-          <GlobalAdminAccountPanel
-            currentAdmin={currentAdmin}
-            adminCount={admins.data?.length ?? 0}
-            isLoading={admins.isLoading}
-            isError={admins.isError}
-          />
+          <div id="account" className="scroll-mt-24">
+            <GlobalAdminAccountPanel
+              currentAdmin={currentAdmin}
+              adminCount={admins.data?.length ?? 0}
+              isLoading={admins.isLoading}
+              isError={admins.isError}
+            />
+          </div>
 
           <section aria-labelledby="admin-vat-heading" className="space-y-3">
             <h3 id="admin-vat-heading" className="text-base font-semibold">Configuração fiscal</h3>
@@ -194,8 +204,10 @@ export default function GlobalAdminConsole() {
             <GlobalAdminVatAudit entries={vatAudit.data} isLoading={vatAudit.isLoading} isError={vatAudit.isError} />
           </section>
 
-          <GlobalAdminAccountAudit entries={audit.data} isLoading={audit.isLoading} isError={audit.isError} />
-          <GlobalAdminAccountDecisionHistory />
+          <div id="audit" className="scroll-mt-24 space-y-4">
+            <GlobalAdminAccountAudit entries={audit.data} isLoading={audit.isLoading} isError={audit.isError} />
+            <GlobalAdminAccountDecisionHistory />
+          </div>
         </section>
       </div>
     </AdminShell>
