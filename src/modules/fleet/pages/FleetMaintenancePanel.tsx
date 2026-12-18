@@ -33,6 +33,14 @@ type PlanQuery = PromiseLike<{ data: MaintenancePlan[] | null; error: { message:
 };
 type PlanClient = { from: (table: 'fleet_maintenance_plans') => PlanQuery };
 const plansDb = supabase as unknown as PlanClient;
+type OdometerReading = { asset_id: string; odometer_reading: number | null; occurred_at: string };
+type OdometerQuery = PromiseLike<{ data: OdometerReading[] | null; error: { message: string } | null }> & {
+  select: (columns: string) => OdometerQuery;
+  eq: (column: string, value: string) => OdometerQuery;
+  order: (column: string, options?: { ascending?: boolean }) => OdometerQuery;
+};
+type OdometerClient = { from: (table: 'fleet_events') => OdometerQuery };
+const odometerDb = supabase as unknown as OdometerClient;
 
 function localDateValue(date: Date) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -60,6 +68,19 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
         .select('id,asset_id,title,due_date,due_odometer,notes,status,completed_at,created_at')
         .eq('workspace_id', workspaceId)
         .order('due_date', { ascending: true });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const odometerQuery = useQuery({
+    queryKey: ['fleet-odometer-readings', workspaceId],
+    enabled: !!workspaceId,
+    queryFn: async () => {
+      const { data, error } = await odometerDb.from('fleet_events')
+        .select('asset_id,odometer_reading,occurred_at')
+        .eq('workspace_id', workspaceId)
+        .order('occurred_at', { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
@@ -110,6 +131,12 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
   };
 
   const plans = plansQuery.data ?? [];
+  const latestOdometerByAsset = new Map<string, OdometerReading>();
+  for (const reading of odometerQuery.data ?? []) {
+    if (reading.odometer_reading !== null && !latestOdometerByAsset.has(reading.asset_id)) {
+      latestOdometerByAsset.set(reading.asset_id, reading);
+    }
+  }
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
   const exportPlans = () => {
     if (!canExport || plansQuery.isLoading || plansQuery.isError || plans.length === 0) return;
@@ -150,12 +177,19 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
         plansQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar o planeamento de manutenção.</p> :
         plans.length === 0 ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground"><CalendarClock className="mx-auto mb-2 h-7 w-7 opacity-50" />Ainda não existem manutenções planeadas.</CardContent></Card> :
         <div className="space-y-2">{plans.map(plan => {
-          const overdue = plan.status === 'planned' && plan.due_date !== null && plan.due_date < today;
+          const latestReading = latestOdometerByAsset.get(plan.asset_id);
+          const dateOverdue = plan.due_date !== null && plan.due_date < today;
+          const odometerReached = plan.due_odometer !== null && latestReading !== undefined && Number(latestReading.odometer_reading) >= Number(plan.due_odometer);
+          const overdue = plan.status === 'planned' && (dateOverdue || odometerReached);
+          const overdueReasons = [dateOverdue ? 'data ultrapassada' : '', odometerReached ? 'odómetro atingido' : ''].filter(Boolean).join(' · ');
           return <Card key={plan.id}><CardContent className="flex flex-wrap items-center gap-3 p-4">
             <CalendarClock className="h-4 w-4 text-muted-foreground" />
             <div className="min-w-0 flex-1">
               <p className="font-medium">{plan.title}</p>
               <p className="text-sm text-muted-foreground">{assetName(plan.asset_id)}{plan.due_date ? ' · Data: ' + new Date(plan.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : ''}{plan.due_odometer !== null ? ' · Odómetro: ' + plan.due_odometer.toLocaleString('pt-PT') : ''}</p>
+              {plan.due_odometer !== null && <p className="mt-1 text-xs text-muted-foreground">{latestReading ? 'Última leitura: ' + Number(latestReading.odometer_reading).toLocaleString('pt-PT') + ' · ' + new Date(latestReading.occurred_at).toLocaleDateString('pt-PT') : 'Sem leitura de odómetro registada.'}</p>}
+              {overdue && <p className="mt-1 text-xs font-medium text-destructive">Motivo: {overdueReasons}.</p>}
+              {odometerQuery.isError && plan.due_odometer !== null && <p className="mt-1 text-xs text-destructive">Não foi possível verificar o odómetro.</p>}
               {plan.notes && <p className="mt-1 text-xs text-muted-foreground">{plan.notes}</p>}
               {plan.completed_at && <p className="mt-1 text-xs text-muted-foreground">Concluída em {new Date(plan.completed_at).toLocaleString('pt-PT')}</p>}
             </div>
