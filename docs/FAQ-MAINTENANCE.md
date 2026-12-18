@@ -117,6 +117,15 @@ Foi criada a migração `supabase/migrations/20261204000400_align_public_faq_wit
 - [ ] A issue regista as FAQ revistas/alteradas ou «Sem impacto nas FAQ»?
 - [ ] A publicação foi feita pelo Administrador Global?
 
+## Regra específica do FKT Fleet
+
+- O Fleet está em preparação para testes controlados; não está disponível para contratação nem activação pública. A presença de código no repositório não prova disponibilidade operacional: confirmar migrações aplicadas, ambiente validado e activação pelo Administrador Global antes de publicar instruções de utilização.
+- A página pública do módulo, preços, selector de suporte, FAQ da Base de Conhecimento, README e manual devem usar a mesma descrição: activos, pessoas, afectações, contratos e versões, eventos operacionais, importação/exportação CSV, manutenção planeada e alertas por data/odómetro.
+- Não anunciar sincronização automática com Uber, Bolt ou outras plataformas, rastreamento GPS, despacho, pagamentos automáticos, contabilidade certificada ou cálculo de lucro.
+- Os exemplos CSV são fictícios e destinam-se a ambientes de demonstração isolados. Não instruir a sua importação em workspaces com dados reais.
+- Os alertas por odómetro utilizam a leitura mais recente registada em eventos; não estimam quilometragem futura. Os custos de eventos dependem das permissões económicas.
+- Não publicar FAQ operacionais como disponíveis em produção enquanto as migrações Fleet não estiverem aplicadas e os percursos autenticados não forem validados. A migração no repositório não comprova publicação na Base de Conhecimento.
+
 ## Regra específica do FKT Lex
 
 - O Product Brief canónico é `docs/product/FKT-LEX-PRODUCT-BRIEF.md`; o rascunho editorial de Ajuda e Suporte é `docs/support/FKT-LEX-FAQ-DRAFT.md`. O manual transversal é `docs/support/FKT-GUIA-DO-UTILIZADOR.md`.
