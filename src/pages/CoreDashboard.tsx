@@ -11,7 +11,7 @@ export default function CoreDashboard() {
     <AppLayout>
       <div className="space-y-6">
         <PageHeader
-          title={`Hoje · ${new Date().toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' })}`}
+          title="Hoje"
           description="FKT Core · O que exige a sua atenção no espaço de trabalho."
         />
 
