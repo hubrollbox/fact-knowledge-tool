@@ -16,6 +16,7 @@ const moduleThemeClasses: Record<string, string> = {
   inspect: 'fkt-inspect-theme',
   perito: 'fkt-perito-theme',
   compliance: 'fkt-compliance-theme',
+  fleet: 'fkt-fleet-theme',
 };
 
 export default function ModulosHub() {
