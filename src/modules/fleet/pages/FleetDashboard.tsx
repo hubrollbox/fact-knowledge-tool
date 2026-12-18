@@ -584,6 +584,40 @@ export default function FleetDashboard() {
   const counterpartyNameForFilter = (id: string) => counterparties.find(entity => entity.id === id)?.name ?? '';
   const personName = (id: string) => people.find(person => person.id === id)?.name ?? 'Pessoa não encontrada';
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
+  const exportContractVersions = () => {
+    if (!canExportFleet || !canViewContractVersions || contractVersionsQuery.isError || contractsQuery.isError || counterpartiesQuery.isError) {
+      toast.error('Não foi possível confirmar os dados e a permissão de exportação.');
+      return;
+    }
+    const columns = ['Contrato', 'Contraparte', 'Referência', 'Versão', 'Válida desde', 'Válida até', 'Resumo das condições', 'Notas'];
+    const escapeCell = (value: unknown) => {
+      let text = value == null ? '' : String(value);
+      if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+    const rows = contractVersions.map(version => {
+      const contract = contracts.find(item => item.id === version.contract_id);
+      return [
+        contract?.contract_type ?? 'Contrato não encontrado',
+        contract ? counterpartyName(contract.counterparty_entity_id) : '',
+        contract?.reference ?? '',
+        version.version_number,
+        version.valid_from,
+        version.valid_until ?? '',
+        version.terms?.summary ?? '',
+        version.notes ?? '',
+      ];
+    });
+    const csv = '\\uFEFF' + [columns, ...rows].map(row => row.map(escapeCell).join(';')).join('\\r\\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'fkt-fleet-versoes-contratuais-' + new Date().toISOString().slice(0, 10) + '.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const exportAssignments = () => {
     if (!canExportFleet || assignmentsQuery.isError || assetsQuery.isError || peopleQuery.isError) {
       toast.error('Não foi possível confirmar os dados e a permissão de exportação.');
@@ -730,7 +764,7 @@ export default function FleetDashboard() {
       </section>
 
       {canViewContractVersions && <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Versões contratuais</h2>{canCreateContractVersion && <Button size="sm" variant="outline" onClick={() => setVersionDialogOpen(true)} disabled={contracts.length === 0}><Plus className="mr-2 h-4 w-4" />Nova versão</Button>}</div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Versões contratuais</h2><div className="flex flex-wrap items-center gap-2">{canExportFleet && <Button size="sm" variant="outline" onClick={exportContractVersions} disabled={contractVersionsQuery.isLoading || contractVersionsQuery.isError || contractsQuery.isError || counterpartiesQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar versões</Button>}{canCreateContractVersion && <Button size="sm" variant="outline" onClick={() => setVersionDialogOpen(true)} disabled={contracts.length === 0}><Plus className="mr-2 h-4 w-4" />Nova versão</Button>}</div></div>
         <Card><CardContent className="space-y-3 p-4">
           <div className="space-y-1"><p className="font-medium">Consultar condições numa data</p><p className="text-sm text-muted-foreground">Identifique as versões cuja vigência inclui a data seleccionada.</p></div>
           <div className="flex flex-wrap items-end gap-3"><div className="space-y-1"><Label htmlFor="fleet-contract-reference-date">Data de referência</Label><Input id="fleet-contract-reference-date" type="date" value={contractReferenceDate} onChange={event => setContractReferenceDate(event.target.value)} /></div><Badge variant="outline">{applicableContractVersions.length} contrato(s) com versão aplicável</Badge></div>
