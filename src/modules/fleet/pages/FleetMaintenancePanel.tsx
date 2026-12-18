@@ -61,6 +61,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
   const [dueOdometer, setDueOdometer] = useState('');
   const [notes, setNotes] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'planned' | 'overdue' | 'completed' | 'cancelled'>('all');
+  const [search, setSearch] = useState('');
 
   const plansQuery = useQuery({
     queryKey: ['fleet-maintenance-plans', workspaceId],
@@ -209,9 +210,13 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
     return dateOverdue || odometerReached;
   };
   const visiblePlans = plans.filter(plan => {
-    if (statusFilter === 'all') return true;
-    if (statusFilter === 'overdue') return isPlanOverdue(plan);
-    return plan.status === statusFilter;
+    const matchesStatus = statusFilter === 'all' || (statusFilter === 'overdue'
+      ? isPlanOverdue(plan)
+      : plan.status === statusFilter);
+    const searchText = search.trim().toLocaleLowerCase('pt-PT');
+    const matchesSearch = !searchText || [plan.title, assetName(plan.asset_id), plan.notes ?? '']
+      .some(value => value.toLocaleLowerCase('pt-PT').includes(searchText));
+    return matchesStatus && matchesSearch;
   });
 
   return (
@@ -228,6 +233,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
         </div>
       </div>
       {!plansQuery.isLoading && !plansQuery.isError && plans.length > 0 && <div className="flex flex-wrap items-center gap-2">
+        <Input aria-label="Pesquisar manutenção" placeholder="Pesquisar intervenção, activo ou notas" value={search} onChange={event => setSearch(event.target.value)} className="max-w-sm" />
         <Label htmlFor="fleet-maintenance-filter">Mostrar</Label>
         <select id="fleet-maintenance-filter" className="h-9 rounded-md border bg-background px-3 text-sm" value={statusFilter} onChange={event => setStatusFilter(event.target.value as typeof statusFilter)}>
           <option value="all">Todas ({plans.length})</option>
@@ -240,7 +246,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
       {plansQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
         plansQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar o planeamento de manutenção.</p> :
         plans.length === 0 ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground"><CalendarClock className="mx-auto mb-2 h-7 w-7 opacity-50" />Ainda não existem manutenções planeadas.</CardContent></Card> :
-        visiblePlans.length === 0 ? <p className="rounded-lg border border-dashed p-5 text-center text-sm text-muted-foreground">Não existem manutenções neste filtro.</p> :
+        visiblePlans.length === 0 ? <p className="rounded-lg border border-dashed p-5 text-center text-sm text-muted-foreground">Não existem manutenções que correspondam à pesquisa e ao filtro seleccionados.</p> :
         <div className="space-y-2">{visiblePlans.map(plan => {
           const latestReading = latestOdometerByAsset.get(plan.asset_id);
           const dateOverdue = plan.due_date !== null && plan.due_date < today;
