@@ -1223,7 +1223,7 @@ export default function FleetDashboard() {
       <PageHeader
         title="FKT Fleet"
         description="Activos, pessoas e afectações operacionais num único espaço de trabalho."
-        actions={<div className="flex flex-wrap gap-2">{canExportFleet && <Button variant="outline" onClick={exportAssetRegister} disabled={assetsQuery.isLoading || assignmentsQuery.isLoading || peopleQuery.isLoading}><Download className="mr-2 h-4 w-4" />Exportar frota</Button>}{canManageFleet && <><Button variant="outline" onClick={() => setPersonDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Nova pessoa</Button><Button variant="outline" onClick={() => setContractDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo contrato</Button><Button variant="outline" onClick={() => setAssignmentDialogOpen(true)} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></>}</div>}
+        actions={<div className="flex flex-wrap gap-2">{canExportFleet && <Button variant="outline" onClick={exportAssetRegister} disabled={assetsQuery.isLoading || assignmentsQuery.isLoading || peopleQuery.isLoading}><Download className="mr-2 h-4 w-4" />Exportar frota</Button>}{canManageFleet && <><Button variant="outline" onClick={() => setPersonDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Nova pessoa</Button><Button variant="outline" onClick={() => setContractDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo contrato</Button><Button variant="outline" onClick={() => { setAssetId(''); setPersonId(''); setAssignmentType('operator'); const now = new Date(); setAssignmentStartsAt(new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16)); setAssignmentDialogOpen(true); }} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => { setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setNotes(''); setAssetDialogOpen(true); }}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></>}</div>}
       />
 
       <section aria-label="Percurso de demonstração Fleet" className="rounded-lg border p-4 space-y-3">
@@ -1377,7 +1377,7 @@ export default function FleetDashboard() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={assetDialogOpen} onOpenChange={setAssetDialogOpen}>
+      <Dialog open={assetDialogOpen} onOpenChange={open => { setAssetDialogOpen(open); if (!open) { setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setNotes(''); } }}>
         <DialogContent>
           <DialogHeader><DialogTitle>Novo activo</DialogTitle><DialogDescription>Registe um veículo ou outro activo operacional. Os restantes dados podem ser completados posteriormente.</DialogDescription></DialogHeader>
           <div className="space-y-3">
@@ -1418,7 +1418,7 @@ export default function FleetDashboard() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={sourceDialogOpen} onOpenChange={setSourceDialogOpen}>
+      <Dialog open={sourceDialogOpen} onOpenChange={open => { setSourceDialogOpen(open); if (!open) { setSourceProvider('uber_fleet_portal'); setSourceLabel(''); setSourceReportType(''); } }}>
         <DialogContent>
           <DialogHeader><DialogTitle>Registar fonte</DialogTitle><DialogDescription>Identifique a origem e o tipo de relatório. Não são guardadas credenciais nem ligações à plataforma.</DialogDescription></DialogHeader>
           <div className="space-y-3">
@@ -1443,7 +1443,7 @@ export default function FleetDashboard() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={assignmentDialogOpen} onOpenChange={setAssignmentDialogOpen}>
+      <Dialog open={assignmentDialogOpen} onOpenChange={open => { setAssignmentDialogOpen(open); if (!open) { setAssetId(''); setPersonId(''); setAssignmentType('operator'); const now = new Date(); setAssignmentStartsAt(new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16)); } }}>
         <DialogContent>
           <DialogHeader><DialogTitle>Nova afectação</DialogTitle><DialogDescription>Associe uma pessoa já registada no Core a um activo desta frota.</DialogDescription></DialogHeader>
           <div className="space-y-3">
