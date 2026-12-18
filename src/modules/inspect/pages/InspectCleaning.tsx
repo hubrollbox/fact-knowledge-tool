@@ -348,19 +348,7 @@ function CleaningWorkspace() {
         <Button variant="ghost" size="sm" asChild><Link to={fieldMode ? '/inspect/campo' : `/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-2 h-4 w-4" />{fieldMode ? 'Campo' : 'Voltar ao estabelecimento'}</Link></Button>
         <p className="text-sm font-medium text-muted-foreground">FKT Inspect · Higienização</p>
         <div className="flex flex-wrap items-center justify-between gap-3"><PageHeader title={<>{establishment.display_name}</>} description={fieldMode ? <>Executar tarefas de higienização atribuídas.</> : <>Planos, tarefas e registos de higienização definidos para este estabelecimento.</>} /><Badge variant="outline">{canManage ? 'Gestão HACCP' : canRecord ? 'Colaborador' : 'Consulta (só leitura)'}</Badge></div>
-      </div>
-
-      
-
-      
-
-      {isManager && !fieldMode && }
-
-      
-
-      
-
-<Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ClipboardList className="h-5 w-5" />Tarefas previstas</CardTitle></CardHeader><CardContent className="space-y-3">
+      </div><Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ClipboardList className="h-5 w-5" />Tarefas previstas</CardTitle></CardHeader><CardContent className="space-y-3">
         {tasksQuery.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : tasks.map(task => {
           const plan = taskPlan(task); const snapshot = task.instruction_snapshot ?? {}; const open = activeTask?.id === task.id;
           return <div key={task.id} className="space-y-2 rounded-lg border p-3">
@@ -431,11 +419,11 @@ function CleaningWorkspace() {
         {plans.filter(p => p.is_active).length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem planos activos.</p>}
       </CardContent></Card>
 
-<Card><CardHeader><CardTitle className="text-lg">Atribuir responsável</CardTitle></CardHeader><CardContent><form onSubmit={assignMember} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+{isManager && !fieldMode && (<Card><CardHeader><CardTitle className="text-lg">Atribuir responsável</CardTitle></CardHeader><CardContent><form onSubmit={assignMember} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
         <Select value={assignmentPlan} onValueChange={setAssignmentPlan}><SelectTrigger><SelectValue placeholder="Plano" /></SelectTrigger><SelectContent>{plans.filter(p => p.is_active).map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select>
         <Select value={assignmentUser} onValueChange={setAssignmentUser}><SelectTrigger><SelectValue placeholder="Colaborador" /></SelectTrigger><SelectContent>{members.map(m => <SelectItem key={m.user_id} value={m.user_id}>{m.role} · {m.user_id.slice(0,8)}…</SelectItem>)}</SelectContent></Select>
         <Button type="submit" disabled={busy || !assignmentPlan || !assignmentUser}>Atribuir</Button>
-      </form><div className="mt-3 space-y-1">{assignments.map(a => <p key={a.id} className="text-xs text-muted-foreground">{plans.find(p => p.id === a.cleaning_plan_id)?.name ?? 'Plano'} · {a.user_id}</p>)}</div></CardContent></Card>
+      </form><div className="mt-3 space-y-1">{assignments.map(a => <p key={a.id} className="text-xs text-muted-foreground">{plans.find(p => p.id === a.cleaning_plan_id)?.name ?? 'Plano'} · {a.user_id}</p>)}</div></CardContent></Card>)}
 
       <div className="flex gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-muted-foreground"><ShieldAlert className="h-5 w-5 shrink-0" />O FKT não define produtos, concentrações, tempos de contacto ou frequências universais. Os procedimentos devem corresponder ao plano e às instruções aplicáveis no estabelecimento.</div>
     </div>
