@@ -355,10 +355,10 @@ export default function FleetDashboard() {
       person_entity_id: personId,
       assignment_type: assignmentType,
       starts_at: new Date(assignmentStartsAt).toISOString(),
-      status: 'active',
+      status: new Date(assignmentStartsAt).getTime() > Date.now() ? 'planned' : 'active',
     });
     if (error) { toast.error('Não foi possível registar a afectação: ' + error.message); return; }
-    toast.success('Afectação registada.');
+    toast.success(new Date(assignmentStartsAt).getTime() > Date.now() ? 'Afectação futura agendada.' : 'Afectação registada.');
     setAssignmentDialogOpen(false); setAssetId(''); setPersonId('');
     setAssignmentType('operator');
     await refresh();
@@ -402,6 +402,21 @@ export default function FleetDashboard() {
       .eq('workspace_id', workspace.id);
     if (error) { toast.error('Não foi possível actualizar o estado do activo: ' + error.message); return; }
     toast.success('Estado do activo actualizado.');
+    await refresh();
+  };
+
+  const startAssignment = async (assignment: FleetAssignment) => {
+    if (!workspace?.id || !canManageFleet || assignment.status !== 'planned') return;
+    if (new Date(assignment.starts_at).getTime() > Date.now()) {
+      toast.error('A data de início desta afectação ainda não foi atingida.');
+      return;
+    }
+    const { error } = await fleetDb.from('fleet_assignments')
+      .update({ status: 'active' })
+      .eq('id', assignment.id)
+      .eq('workspace_id', workspace.id);
+    if (error) { toast.error('Não foi possível activar a afectação: ' + error.message); return; }
+    toast.success('Afectação activada.');
     await refresh();
   };
 
@@ -594,7 +609,7 @@ export default function FleetDashboard() {
         {assignmentsQuery.isLoading || peopleQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           assignmentsQuery.isError || peopleQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as afectações.</p> :
           assignments.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem afectações registadas.</p> :
-          <div className="space-y-2">{assignments.map(item => <Card key={item.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><UserRound className="h-4 w-4 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{personName(item.person_entity_id)}</p><p className="text-sm text-muted-foreground">{assetName(item.asset_id)} · {item.assignment_type === 'operator' ? 'Condutor / operador' : item.assignment_type === 'keeper' ? 'Responsável' : 'Outra afectação'} · Desde {new Date(item.starts_at).toLocaleString('pt-PT')}{item.ends_at ? ' · Até ' + new Date(item.ends_at).toLocaleString('pt-PT') : ''}</p></div><div className="flex items-center gap-2"><Badge variant={item.status === 'active' ? 'default' : 'outline'}>{item.status === 'active' ? 'Activa' : item.status}</Badge>{canManageFleet && item.status === 'active' && <Button size="sm" variant="outline" onClick={() => void endAssignment(item)}><CheckCircle2 className="mr-1 h-3.5 w-3.5" />Terminar</Button>}</div></CardContent></Card>)}</div>}
+          <div className="space-y-2">{assignments.map(item => <Card key={item.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><UserRound className="h-4 w-4 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{personName(item.person_entity_id)}</p><p className="text-sm text-muted-foreground">{assetName(item.asset_id)} · {item.assignment_type === 'operator' ? 'Condutor / operador' : item.assignment_type === 'keeper' ? 'Responsável' : 'Outra afectação'} · Desde {new Date(item.starts_at).toLocaleString('pt-PT')}{item.ends_at ? ' · Até ' + new Date(item.ends_at).toLocaleString('pt-PT') : ''}</p></div><div className="flex items-center gap-2"><Badge variant={item.status === 'active' ? 'default' : 'outline'}>{item.status === 'active' ? 'Activa' : item.status === 'planned' ? 'Agendada' : item.status === 'ended' ? 'Terminada' : 'Cancelada'}</Badge>{canManageFleet && item.status === 'planned' && <Button size="sm" variant="outline" onClick={() => void startAssignment(item)} disabled={new Date(item.starts_at).getTime() > Date.now()}>Activar</Button>}{canManageFleet && item.status === 'active' && <Button size="sm" variant="outline" onClick={() => void endAssignment(item)}><CheckCircle2 className="mr-1 h-3.5 w-3.5" />Terminar</Button>}</div></CardContent></Card>)}</div>}
       </section>
 
       <section className="space-y-3">
