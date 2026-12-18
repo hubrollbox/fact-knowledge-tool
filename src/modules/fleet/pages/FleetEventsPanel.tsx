@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { QueryState } from '@/components/common/QueryState';
 import { toast } from 'sonner';
 import { parseFleetCsv } from '../lib/parseFleetCsv';
+import { downloadFleetImportTemplate } from '../lib/fleetImportTemplates';
 
 type FleetAssetOption = { id: string; display_name: string; registration_number?: string | null; internal_reference?: string | null };
 type FleetEventType = 'maintenance' | 'breakdown' | 'inspection' | 'refuelling' | 'accident' | 'cleaning' | 'other';
@@ -318,6 +319,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
         <div className="flex flex-wrap gap-2">
           {canExport && <Button size="sm" variant="outline" onClick={exportEvents} disabled={eventsQuery.isLoading || eventsQuery.isError || filteredEvents.length === 0}><Download className="mr-2 h-4 w-4" />Exportar histórico</Button>}
           {canManage && <Button size="sm" onClick={() => setDialogOpen(true)} disabled={assets.length === 0}><Plus className="mr-2 h-4 w-4" />Registar evento</Button>}
+          {canManage && <Button size="sm" variant="outline" onClick={() => downloadFleetImportTemplate('events')}>Modelo CSV de eventos</Button>}
           {canManage && <label className="inline-flex cursor-pointer items-center"><input type="file" accept=".csv,text/csv" className="sr-only" disabled={importingCsv} onChange={event => { const file = event.target.files?.[0]; if (file) void importEventsCsv(file); event.currentTarget.value = ''; }} /><span className="inline-flex h-9 items-center rounded-md border px-3 text-sm hover:bg-accent"><Upload className="mr-2 h-4 w-4" />{importingCsv ? 'A importar…' : 'Importar CSV'}</span></label>}
         </div>
       </div>
