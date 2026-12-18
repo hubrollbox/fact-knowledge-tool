@@ -439,6 +439,90 @@ export default function FleetDashboard() {
     }
   };
 
+  const importFleetAssignmentsFromCsv = async () => {
+    if (!workspace?.id || !canManageFleet || !csvPreview) return;
+    const normalizeHeader = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('en').replace(/[^a-z0-9]/g, '');
+    const aliases: Record<string, string[]> = {
+      asset: ['activo', 'ativo', 'viatura', 'matricula', 'registration', 'asset', 'referenciainterna'],
+      person: ['pessoa', 'nome', 'motorista', 'condutor', 'driver', 'person'],
+      starts_at: ['datainicio', 'inicio', 'startsat', 'startdate', 'data'],
+      assignment_type: ['tipo', 'tipodeafectacao', 'assignmenttype', 'role'],
+    };
+    const columns = new Map<string, number>();
+    csvPreview.headers.forEach((header, index) => {
+      const normalized = normalizeHeader(header);
+      for (const [field, names] of Object.entries(aliases)) {
+        if (!columns.has(field) && names.includes(normalized)) columns.set(field, index);
+      }
+    });
+    const assetColumn = columns.get('asset');
+    const personColumn = columns.get('person');
+    const startColumn = columns.get('starts_at');
+    if (assetColumn === undefined || personColumn === undefined || startColumn === undefined) {
+      toast.error('O CSV de afectações tem de incluir Activo/Matrícula, Pessoa/Motorista e Data de início.');
+      return;
+    }
+    const assetIndex = new Map<string, FleetAsset[]>();
+    assets.forEach(asset => {
+      [asset.registration_number, asset.internal_reference, asset.display_name].filter(Boolean).forEach(value => {
+        const key = value!.trim().toLocaleLowerCase('pt-PT');
+        assetIndex.set(key, [...(assetIndex.get(key) ?? []), asset]);
+      });
+    });
+    const peopleIndex = new Map<string, Person[]>();
+    people.forEach(person => {
+      const key = person.name.trim().toLocaleLowerCase('pt-PT');
+      peopleIndex.set(key, [...(peopleIndex.get(key) ?? []), person]);
+    });
+    const rows: Record<string, unknown>[] = [];
+    let skipped = 0;
+    let invalid = 0;
+    const seen = new Set<string>();
+    csvPreview.rows.forEach((values, index) => {
+      const line = index + 2;
+      if (csvPreview.malformedRows.includes(line) || !values.some(value => value.trim())) { skipped += 1; return; }
+      const assetKey = (values[assetColumn] ?? '').trim().toLocaleLowerCase('pt-PT');
+      const personKey = (values[personColumn] ?? '').trim().toLocaleLowerCase('pt-PT');
+      const assetMatches = assetIndex.get(assetKey) ?? [];
+      const personMatches = peopleIndex.get(personKey) ?? [];
+      const startValue = (values[startColumn] ?? '').trim();
+      const startsAtDate = new Date(startValue);
+      if (!assetKey || !personKey || assetMatches.length !== 1 || personMatches.length !== 1 || !startValue || Number.isNaN(startsAtDate.getTime())) { invalid += 1; return; }
+      const typeValue = columns.has('assignment_type') ? normalizeHeader(values[columns.get('assignment_type')!] ?? '') : '';
+      const assignmentType = ['responsavel', 'keeper', 'responsible'].includes(typeValue) ? 'keeper'
+        : ['outro', 'other'].includes(typeValue) ? 'other' : 'operator';
+      const asset = assetMatches[0];
+      const person = personMatches[0];
+      const startsAt = startsAtDate.toISOString();
+      const key = [asset.id, person.id, assignmentType, startsAt].join('|');
+      if (seen.has(key)) { skipped += 1; return; }
+      seen.add(key);
+      rows.push({
+        workspace_id: workspace.id,
+        asset_id: asset.id,
+        person_entity_id: person.id,
+        assignment_type: assignmentType,
+        starts_at: startsAt,
+        status: startsAtDate.getTime() > Date.now() ? 'planned' : 'active',
+      });
+    });
+    if (rows.length === 0) {
+      toast.error('Não existem afectações válidas para importar. Ignoradas: ' + skipped + '; inválidas: ' + invalid + '.');
+      return;
+    }
+    setCsvImporting(true);
+    const { error } = await fleetDb.from('fleet_assignments').insert(rows);
+    setCsvImporting(false);
+    if (error) {
+      toast.error('A importação de afectações não foi concluída: ' + error.message);
+      return;
+    }
+    toast.success(rows.length + ' afectações importadas. Ignoradas: ' + skipped + '; inválidas: ' + invalid + '.');
+    await refresh();
+    setCsvPreview(null);
+    setCsvFileName('');
+  };
+
   const importFleetPeopleFromCsv = async () => {
     if (!workspace?.id || !canManageFleet || !csvPreview) return;
     const normalizeHeader = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('en').replace(/[^a-z0-9]/g, '');
@@ -1022,7 +1106,7 @@ export default function FleetDashboard() {
           <div className="overflow-x-auto rounded-md border"><table className="w-full min-w-[560px] text-left text-xs"><thead className="bg-muted/60"><tr>{csvPreview.headers.map((header, index) => <th key={index} className="px-3 py-2 font-semibold">{header || '(sem nome)'}</th>)}</tr></thead><tbody>{csvPreview.previewRows.map((row, rowIndex) => <tr key={rowIndex} className="border-t">{csvPreview.headers.map((_, columnIndex) => <td key={columnIndex} className="max-w-[240px] truncate px-3 py-2">{row[columnIndex] ?? '—'}</td>)}</tr>)}</tbody></table></div>
           {csvPreview.totalRows > csvPreview.previewRows.length && <p className="text-xs text-muted-foreground">A mostrar {csvPreview.previewRows.length} das {csvPreview.totalRows} linhas.</p>}
           {csvPreview.malformedRows.length > 0 && <p className="text-xs text-destructive">Registos com número de colunas diferente do cabeçalho: {csvPreview.malformedRows.slice(0, 10).join(', ')}{csvPreview.malformedRows.length > 10 ? '…' : ''}.</p>}
-          {canManageFleet && <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"><p className="text-xs text-muted-foreground">A importação usa as colunas de designação, matrícula, referência, marca, modelo e ano reconhecidas no CSV. Os duplicados existentes no workspace são ignorados.</p><Button onClick={() => void importFleetAssetsFromCsv()} disabled={csvImporting || !csvAssetAnalysis || csvAssetAnalysis.suggestedMapping.display_name === undefined}>{csvImporting ? 'A importar…' : 'Importar activos'}</Button><Button variant="outline" onClick={() => void importFleetPeopleFromCsv()} disabled={csvPeopleImporting || !csvPreview || !canManageFleet}>{csvPeopleImporting ? 'A importar…' : 'Importar pessoas'}</Button></div>}
+          {canManageFleet && <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"><p className="text-xs text-muted-foreground">A importação usa as colunas de designação, matrícula, referência, marca, modelo e ano reconhecidas no CSV. Os duplicados existentes no workspace são ignorados.</p><Button onClick={() => void importFleetAssetsFromCsv()} disabled={csvImporting || !csvAssetAnalysis || csvAssetAnalysis.suggestedMapping.display_name === undefined}>{csvImporting ? 'A importar…' : 'Importar activos'}</Button><Button variant="outline" onClick={() => void importFleetPeopleFromCsv()} disabled={csvPeopleImporting || !csvPreview || !canManageFleet}>{csvPeopleImporting ? 'A importar…' : 'Importar pessoas'}</Button><Button variant="outline" onClick={() => void importFleetAssignmentsFromCsv()} disabled={csvImporting || !csvPreview || !canManageFleet}>{csvImporting ? 'A importar…' : 'Importar afectações'}</Button></div>}
         </div>}
       </section>
 
