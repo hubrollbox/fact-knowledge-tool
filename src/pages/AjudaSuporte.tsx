@@ -42,7 +42,7 @@ const modules: { value: ModuleKey; label: string; description: string; status: s
   { value: 'lex', label: 'FKT Lex', description: 'Dossiers, clientes e conflitos, factos, documentos, análise FIRAC, prazos e cronologia.', status: 'Avaliação por convite' },
   { value: 'vet', label: 'FKT Vet', description: 'Fichas de animais, histórico sanitário, ninhadas e alojamento.', status: 'Acesso não aberto' },
   { value: 'compliance', label: 'FKT Compliance', description: 'Organização de obrigações, controlos, evidências e avaliações humanas no âmbito RGPD e Lei n.º 58/2019.', status: 'Não disponível para pedido de activação' },
-  { value: 'fleet', label: 'FKT Fleet', description: 'Activos, pessoas, contratos, actividade e gestão económica de frotas.', status: 'Em preparação' },
+  { value: 'fleet', label: 'FKT Fleet', description: 'Activos, pessoas, afectações, contratos, eventos operacionais e manutenção.', status: 'Em preparação para testes controlados; acesso sujeito a validação e activação' },
   { value: 'dev', label: 'FKT Dev (histórico)', description: 'Classificação preservada apenas para consultar pedidos e FAQ históricos.', status: 'Histórico · não disponível para novos pedidos' },
 ];
 const ticketModules = modules.filter(item => item.value !== 'dev');
