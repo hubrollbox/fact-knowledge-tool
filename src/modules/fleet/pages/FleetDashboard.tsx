@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CarFront, Plus, Search, UserRound, Link2, Pencil } from 'lucide-react';
+import { CarFront, Plus, Search, UserRound, Link2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
