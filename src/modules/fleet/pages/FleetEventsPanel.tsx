@@ -1,0 +1,169 @@
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { CalendarClock, ClipboardList, Plus } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { QueryState } from '@/components/common/QueryState';
+import { toast } from 'sonner';
+
+type FleetAssetOption = { id: string; display_name: string };
+type FleetEventType = 'maintenance' | 'breakdown' | 'inspection' | 'refuelling' | 'accident' | 'cleaning' | 'other';
+type FleetEvent = {
+  id: string;
+  asset_id: string;
+  event_type: FleetEventType;
+  title: string;
+  description: string | null;
+  occurred_at: string;
+  odometer_reading: number | null;
+  amount: number | null;
+  currency: string;
+  created_at: string;
+};
+type EventsQuery = PromiseLike<{ data: FleetEvent[] | null; error: { message: string } | null }> & {
+  select: (columns: string) => EventsQuery;
+  eq: (column: string, value: string) => EventsQuery;
+  order: (column: string, options?: { ascending?: boolean }) => EventsQuery;
+  insert: (values: Record<string, unknown>) => PromiseLike<{ error: { message: string } | null }>;
+};
+type EventsClient = { from: (table: 'fleet_events') => EventsQuery };
+const eventsDb = supabase as unknown as EventsClient;
+
+const eventLabels: Record<FleetEventType, string> = {
+  maintenance: 'Manutenção',
+  breakdown: 'Avaria',
+  inspection: 'Inspecção',
+  refuelling: 'Abastecimento',
+  accident: 'Sinistro',
+  cleaning: 'Limpeza',
+  other: 'Outro',
+};
+
+function localDateTimeValue(date: Date) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+export function FleetEventsPanel({ workspaceId, assets, canManage }: {
+  workspaceId: string;
+  assets: FleetAssetOption[];
+  canManage: boolean;
+}) {
+  const queryClient = useQueryClient();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [assetId, setAssetId] = useState('');
+  const [eventType, setEventType] = useState<FleetEventType>('maintenance');
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [occurredAt, setOccurredAt] = useState(() => localDateTimeValue(new Date()));
+  const [odometer, setOdometer] = useState('');
+  const [amount, setAmount] = useState('');
+
+  const eventsQuery = useQuery({
+    queryKey: ['fleet-events', workspaceId],
+    enabled: !!workspaceId,
+    queryFn: async () => {
+      const { data, error } = await eventsDb.from('fleet_events')
+        .select('id,asset_id,event_type,title,description,occurred_at,odometer_reading,amount,currency,created_at')
+        .eq('workspace_id', workspaceId)
+        .order('occurred_at', { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const createEvent = async () => {
+    if (!canManage || !assetId || !title.trim() || !occurredAt) return;
+    const parsedAmount = amount.trim() ? Number(amount.replace(',', '.')) : null;
+    const parsedOdometer = odometer.trim() ? Number(odometer.replace(',', '.')) : null;
+    if (parsedAmount !== null && (!Number.isFinite(parsedAmount) || parsedAmount < 0)) {
+      toast.error('Indique um custo válido, igual ou superior a zero.');
+      return;
+    }
+    if (parsedOdometer !== null && (!Number.isFinite(parsedOdometer) || parsedOdometer < 0)) {
+      toast.error('Indique uma leitura de odómetro válida.');
+      return;
+    }
+    const { error } = await eventsDb.from('fleet_events').insert({
+      workspace_id: workspaceId,
+      asset_id: assetId,
+      event_type: eventType,
+      title: title.trim(),
+      description: description.trim() || null,
+      occurred_at: new Date(occurredAt).toISOString(),
+      odometer_reading: parsedOdometer,
+      amount: parsedAmount,
+      currency: 'EUR',
+    });
+    if (error) {
+      toast.error('Não foi possível registar o evento: ' + error.message);
+      return;
+    }
+    toast.success('Evento registado no histórico do activo.');
+    setDialogOpen(false);
+    setAssetId('');
+    setTitle('');
+    setDescription('');
+    setOdometer('');
+    setAmount('');
+    setOccurredAt(localDateTimeValue(new Date()));
+    await queryClient.invalidateQueries({ queryKey: ['fleet-events', workspaceId] });
+  };
+
+  const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
+  const events = eventsQuery.data ?? [];
+
+  return (
+    <section className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-semibold">Histórico operacional</h2>
+          <p className="text-sm text-muted-foreground">Manutenção, avarias, inspecções e outros eventos associados a cada activo.</p>
+        </div>
+        {canManage && <Button size="sm" onClick={() => setDialogOpen(true)} disabled={assets.length === 0}><Plus className="mr-2 h-4 w-4" />Registar evento</Button>}
+      </div>
+      {eventsQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
+        eventsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar o histórico operacional.</p> :
+        events.length === 0 ? <Card><CardContent className="py-8 text-center"><ClipboardList className="mx-auto mb-2 h-8 w-8 text-muted-foreground/50" /><p className="font-medium">Ainda não existem eventos</p><p className="mt-1 text-sm text-muted-foreground">Registe uma manutenção, avaria, inspecção ou abastecimento para iniciar o histórico.</p></CardContent></Card> :
+        <div className="space-y-2">{events.map(event => (
+          <Card key={event.id}>
+            <CardContent className="flex flex-wrap items-start gap-3 p-4">
+              <div className="rounded-md bg-muted p-2"><CalendarClock className="h-4 w-4" /></div>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2"><p className="font-medium">{event.title}</p><Badge variant="outline">{eventLabels[event.event_type]}</Badge></div>
+                <p className="mt-1 text-xs text-muted-foreground">{assetName(event.asset_id)} · {new Date(event.occurred_at).toLocaleString('pt-PT')}</p>
+                {event.description && <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{event.description}</p>}
+                <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
+                  {event.odometer_reading !== null && <span>Odómetro: {Number(event.odometer_reading).toLocaleString('pt-PT')} km</span>}
+                  {event.amount !== null && <span>Custo: {new Intl.NumberFormat('pt-PT', { style: 'currency', currency: event.currency }).format(Number(event.amount))}</span>}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}</div>}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Registar evento operacional</DialogTitle><DialogDescription>O registo fica associado ao activo e é preservado no histórico. Depois de criado, não pode ser editado nem eliminado nesta versão.</DialogDescription></DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-2"><Label>Activo *</Label><Select value={assetId} onValueChange={setAssetId}><SelectTrigger><SelectValue placeholder="Seleccionar activo" /></SelectTrigger><SelectContent>{assets.map(asset => <SelectItem key={asset.id} value={asset.id}>{asset.display_name}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-2"><Label>Tipo de evento *</Label><Select value={eventType} onValueChange={value => setEventType(value as FleetEventType)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(eventLabels).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-2"><Label htmlFor="fleet-event-title">Descrição curta *</Label><Input id="fleet-event-title" value={title} onChange={event => setTitle(event.target.value)} maxLength={180} placeholder="Ex.: Revisão periódica" /></div>
+            <div className="space-y-2"><Label htmlFor="fleet-event-date">Data e hora *</Label><Input id="fleet-event-date" type="datetime-local" value={occurredAt} onChange={event => setOccurredAt(event.target.value)} /></div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2"><Label htmlFor="fleet-event-odometer">Odómetro (km)</Label><Input id="fleet-event-odometer" inputMode="decimal" value={odometer} onChange={event => setOdometer(event.target.value)} placeholder="Ex.: 85000" /></div>
+              <div className="space-y-2"><Label htmlFor="fleet-event-amount">Custo (€)</Label><Input id="fleet-event-amount" inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value)} placeholder="Ex.: 145,50" /></div>
+            </div>
+            <div className="space-y-2"><Label htmlFor="fleet-event-description">Notas e evidência de referência</Label><Textarea id="fleet-event-description" value={description} onChange={event => setDescription(event.target.value)} maxLength={4000} rows={3} placeholder="Descreva o ocorrido e identifique a referência documental, se existir." /></div>
+          </div>
+          <DialogFooter><Button variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createEvent()} disabled={!canManage || !assetId || !title.trim() || !occurredAt}>Guardar no histórico</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}
