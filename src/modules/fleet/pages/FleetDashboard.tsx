@@ -143,6 +143,7 @@ export default function FleetDashboard() {
   const canViewContractVersions = viewCapabilityQuery.data === true && canViewEconomics;
   const canCreateContractVersion = canViewContractVersions && canManageFleet;
   const [search, setSearch] = useState('');
+  const [contractStatusFilter, setContractStatusFilter] = useState('all');
   const [csvPreview, setCsvPreview] = useState<FleetCsvPreview | null>(null);
   const [csvFileName, setCsvFileName] = useState('');
   const [selectedSourceId, setSelectedSourceId] = useState('');
@@ -287,6 +288,9 @@ export default function FleetDashboard() {
     amount: 'Valor', currency: 'Moeda', registration_number: 'Matrícula', person_name: 'Pessoa / motorista',
   };
   const activeAssignments = assignments.filter(item => item.status === 'active' && !item.ends_at);
+  const filteredContracts = useMemo(() => {
+    return contracts.filter(contract => contractStatusFilter === 'all' || contract.status === contractStatusFilter);
+  }, [contracts, contractStatusFilter]);
   const filteredAssets = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-PT');
     return assets.filter(item => [item.display_name, item.registration_number ?? '', item.internal_reference ?? '', item.make ?? '', item.model ?? '']
@@ -673,11 +677,11 @@ export default function FleetDashboard() {
       </section>
 
       <section className="space-y-3">
-        <div className="flex items-center justify-between gap-3"><h2 className="font-semibold">Contratos e contrapartes</h2><Badge variant="outline">{contracts.length}</Badge></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Contratos e contrapartes</h2><div className="flex items-center gap-2"><Select value={contractStatusFilter} onValueChange={setContractStatusFilter}><SelectTrigger className="h-8 w-[160px]" aria-label="Filtrar contratos por estado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os estados</SelectItem><SelectItem value="draft">Rascunho</SelectItem><SelectItem value="active">Activo</SelectItem><SelectItem value="expired">Expirado</SelectItem><SelectItem value="terminated">Terminado</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select><Badge variant="outline">{filteredContracts.length} / {contracts.length}</Badge></div></div>
         {contractsQuery.isLoading || counterpartiesQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           contractsQuery.isError || counterpartiesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os contratos.</p> :
-          contracts.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem contratos registados.</p> :
-          <div className="space-y-2">{contracts.map(contract => <Card key={contract.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><div className="min-w-0 flex-1"><p className="font-medium">{contract.contract_type}</p><p className="text-sm text-muted-foreground">{counterpartyName(contract.counterparty_entity_id)}{contract.reference ? ' · ' + contract.reference : ''}</p></div>{canManageFleet ? <Select value={contract.status} onValueChange={value => void updateContractStatus(contract, value as 'draft' | 'active' | 'expired' | 'terminated' | 'archived')}><SelectTrigger className="h-8 w-[150px]" aria-label={'Estado do contrato ' + contract.contract_type}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="draft">Rascunho</SelectItem><SelectItem value="active">Activo</SelectItem><SelectItem value="expired">Expirado</SelectItem><SelectItem value="terminated">Terminado</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select> : <Badge variant="outline">{contract.status === 'draft' ? 'Rascunho' : contract.status}</Badge>}</CardContent></Card>)}</div>}
+          contracts.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem contratos registados.</p> : filteredContracts.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Não existem contratos com este estado.</p> :
+          <div className="space-y-2">{filteredContracts.map(contract => <Card key={contract.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><div className="min-w-0 flex-1"><p className="font-medium">{contract.contract_type}</p><p className="text-sm text-muted-foreground">{counterpartyName(contract.counterparty_entity_id)}{contract.reference ? ' · ' + contract.reference : ''}</p></div>{canManageFleet ? <Select value={contract.status} onValueChange={value => void updateContractStatus(contract, value as 'draft' | 'active' | 'expired' | 'terminated' | 'archived')}><SelectTrigger className="h-8 w-[150px]" aria-label={'Estado do contrato ' + contract.contract_type}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="draft">Rascunho</SelectItem><SelectItem value="active">Activo</SelectItem><SelectItem value="expired">Expirado</SelectItem><SelectItem value="terminated">Terminado</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select> : <Badge variant="outline">{contract.status === 'draft' ? 'Rascunho' : contract.status}</Badge>}</CardContent></Card>)}</div>}
       </section>
 
       {canViewContractVersions && <section className="space-y-3">
