@@ -154,7 +154,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
       const normalize = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('pt-PT').replace(/[^a-z0-9]/g, '');
       const aliases: Record<string, string[]> = {
         asset: ['activo', 'ativo', 'viatura', 'matricula', 'registration', 'asset', 'referenciainterna'],
-        type: ['tipo', 'tipoevento', 'eventtype'],
+        type: ['tipo', 'tipoevento', 'tipodeevento', 'eventtype'],
         title: ['titulo', 'descricao', 'evento', 'intervencao', 'title', 'description'],
         occurred_at: ['data', 'datahora', 'datadoevento', 'occurredat', 'datetime', 'date'],
         odometer: ['odometro', 'quilometragem', 'km', 'odometer', 'mileage'],
