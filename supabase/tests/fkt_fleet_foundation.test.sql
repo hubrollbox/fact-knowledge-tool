@@ -28,16 +28,96 @@ SELECT has_function('public','fkt_fleet_grant_capability',ARRAY['uuid','uuid','t
 SELECT has_function('public','fkt_fleet_revoke_capability',ARRAY['uuid','uuid','text'],'Fleet revoke RPC exists');
 SELECT has_function('public','fkt_fleet_can',ARRAY['uuid','text'],'Fleet capability check RPC exists');
 
-SELECT has_policy('public','fleet_assets','fleet_assets_select','Fleet assets have an explicit read policy');
-SELECT has_policy('public','fleet_assignments','fleet_assignments_insert','Fleet assignments have an explicit write policy');
-SELECT has_policy('public','fleet_contracts','fleet_contracts_update','Fleet contracts have an explicit update policy');
-SELECT has_policy('public','fleet_contract_versions','fleet_contract_versions_select','Fleet contract terms have a restricted read policy');
-SELECT has_policy('public','fleet_contract_versions','fleet_contract_versions_insert','Fleet contract versions have an explicit write policy');
-SELECT has_policy('public','fleet_sources','fleet_sources_select','Fleet sources have an explicit read policy');
-SELECT has_policy('public','fleet_sources','fleet_sources_insert','Fleet sources have an explicit insert policy');
-SELECT has_policy('public','fleet_sources','fleet_sources_update','Fleet sources have an explicit update policy');
-SELECT has_policy('public','fleet_import_batches','fleet_import_batches_select','Fleet import batches have a read policy');
-SELECT has_policy('public','fleet_import_rows','fleet_import_rows_select','Fleet import rows have a read policy');
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policy p
+    JOIN pg_class c ON c.oid=p.polrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='fleet_assets' AND p.polname='fleet_assets_select'
+  ),
+  'Fleet assets have an explicit read policy'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policy p
+    JOIN pg_class c ON c.oid=p.polrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='fleet_assignments' AND p.polname='fleet_assignments_insert'
+  ),
+  'Fleet assignments have an explicit write policy'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policy p
+    JOIN pg_class c ON c.oid=p.polrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='fleet_contracts' AND p.polname='fleet_contracts_update'
+  ),
+  'Fleet contracts have an explicit update policy'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policy p
+    JOIN pg_class c ON c.oid=p.polrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='fleet_contract_versions' AND p.polname='fleet_contract_versions_select'
+  ),
+  'Fleet contract terms have a restricted read policy'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policy p
+    JOIN pg_class c ON c.oid=p.polrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='fleet_contract_versions' AND p.polname='fleet_contract_versions_insert'
+  ),
+  'Fleet contract versions have an explicit write policy'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policy p
+    JOIN pg_class c ON c.oid=p.polrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='fleet_sources' AND p.polname='fleet_sources_select'
+  ),
+  'Fleet sources have an explicit read policy'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policy p
+    JOIN pg_class c ON c.oid=p.polrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='fleet_sources' AND p.polname='fleet_sources_insert'
+  ),
+  'Fleet sources have an explicit insert policy'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policy p
+    JOIN pg_class c ON c.oid=p.polrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='fleet_sources' AND p.polname='fleet_sources_update'
+  ),
+  'Fleet sources have an explicit update policy'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policy p
+    JOIN pg_class c ON c.oid=p.polrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='fleet_import_batches' AND p.polname='fleet_import_batches_select'
+  ),
+  'Fleet import batches have a read policy'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policy p
+    JOIN pg_class c ON c.oid=p.polrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='fleet_import_rows' AND p.polname='fleet_import_rows_select'
+  ),
+  'Fleet import rows have a read policy'
+);
 SELECT ok(NOT has_table_privilege('authenticated','public.fleet_import_batches','INSERT'),'Authenticated clients cannot create import batches directly');
 SELECT ok(NOT has_table_privilege('authenticated','public.fleet_import_batches','UPDATE'),'Authenticated clients cannot change import batch state directly');
 SELECT ok(NOT has_table_privilege('authenticated','public.fleet_import_rows','INSERT'),'Authenticated clients cannot create import rows directly');
