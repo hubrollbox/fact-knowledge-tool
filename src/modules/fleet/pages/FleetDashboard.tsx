@@ -144,6 +144,7 @@ export default function FleetDashboard() {
   const canCreateContractVersion = canViewContractVersions && canManageFleet;
   const [search, setSearch] = useState('');
   const [contractStatusFilter, setContractStatusFilter] = useState('all');
+  const [assignmentStatusFilter, setAssignmentStatusFilter] = useState('all');
   const [csvPreview, setCsvPreview] = useState<FleetCsvPreview | null>(null);
   const [csvFileName, setCsvFileName] = useState('');
   const [selectedSourceId, setSelectedSourceId] = useState('');
@@ -288,6 +289,9 @@ export default function FleetDashboard() {
     amount: 'Valor', currency: 'Moeda', registration_number: 'Matrícula', person_name: 'Pessoa / motorista',
   };
   const activeAssignments = assignments.filter(item => item.status === 'active' && !item.ends_at);
+  const filteredAssignments = useMemo(() => {
+    return assignments.filter(item => assignmentStatusFilter === 'all' || item.status === assignmentStatusFilter);
+  }, [assignments, assignmentStatusFilter]);
   const filteredContracts = useMemo(() => {
     return contracts.filter(contract => contractStatusFilter === 'all' || contract.status === contractStatusFilter);
   }, [contracts, contractStatusFilter]);
@@ -669,11 +673,11 @@ export default function FleetDashboard() {
       <FleetEventsPanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name }))} canManage={canManageFleet} canViewEconomics={canViewEconomics} canExport={canExportFleet} />
 
       <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Afectações</h2>{canExportFleet && <Button size="sm" variant="outline" onClick={exportAssignments} disabled={assignmentsQuery.isLoading || assignmentsQuery.isError || assetsQuery.isError || peopleQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar afectações</Button>}</div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Afectações</h2><div className="flex items-center gap-2"><Select value={assignmentStatusFilter} onValueChange={setAssignmentStatusFilter}><SelectTrigger className="h-8 w-[150px]" aria-label="Filtrar afectações por estado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os estados</SelectItem><SelectItem value="active">Activas</SelectItem><SelectItem value="planned">Agendadas</SelectItem><SelectItem value="ended">Terminadas</SelectItem><SelectItem value="cancelled">Canceladas</SelectItem></SelectContent></Select><Badge variant="outline">{filteredAssignments.length} / {assignments.length}</Badge></div>{canExportFleet && <Button size="sm" variant="outline" onClick={exportAssignments} disabled={assignmentsQuery.isLoading || assignmentsQuery.isError || assetsQuery.isError || peopleQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar afectações</Button>}</div>
         {assignmentsQuery.isLoading || peopleQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           assignmentsQuery.isError || peopleQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as afectações.</p> :
-          assignments.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem afectações registadas.</p> :
-          <div className="space-y-2">{assignments.map(item => <Card key={item.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><UserRound className="h-4 w-4 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{personName(item.person_entity_id)}</p><p className="text-sm text-muted-foreground">{assetName(item.asset_id)} · {item.assignment_type === 'operator' ? 'Condutor / operador' : item.assignment_type === 'keeper' ? 'Responsável' : 'Outra afectação'} · Desde {new Date(item.starts_at).toLocaleString('pt-PT')}{item.ends_at ? ' · Até ' + new Date(item.ends_at).toLocaleString('pt-PT') : ''}</p></div><div className="flex items-center gap-2"><Badge variant={item.status === 'active' ? 'default' : 'outline'}>{item.status === 'active' ? 'Activa' : item.status === 'planned' ? 'Agendada' : item.status === 'ended' ? 'Terminada' : 'Cancelada'}</Badge>{canManageFleet && item.status === 'planned' && <Button size="sm" variant="outline" onClick={() => void startAssignment(item)} disabled={new Date(item.starts_at).getTime() > Date.now()}>Activar</Button>}{canManageFleet && item.status === 'active' && <Button size="sm" variant="outline" onClick={() => void endAssignment(item)}><CheckCircle2 className="mr-1 h-3.5 w-3.5" />Terminar</Button>}</div></CardContent></Card>)}</div>}
+          assignments.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem afectações registadas.</p> : filteredAssignments.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Não existem afectações com este estado.</p> :
+          <div className="space-y-2">{filteredAssignments.map(item => <Card key={item.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><UserRound className="h-4 w-4 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{personName(item.person_entity_id)}</p><p className="text-sm text-muted-foreground">{assetName(item.asset_id)} · {item.assignment_type === 'operator' ? 'Condutor / operador' : item.assignment_type === 'keeper' ? 'Responsável' : 'Outra afectação'} · Desde {new Date(item.starts_at).toLocaleString('pt-PT')}{item.ends_at ? ' · Até ' + new Date(item.ends_at).toLocaleString('pt-PT') : ''}</p></div><div className="flex items-center gap-2"><Badge variant={item.status === 'active' ? 'default' : 'outline'}>{item.status === 'active' ? 'Activa' : item.status === 'planned' ? 'Agendada' : item.status === 'ended' ? 'Terminada' : 'Cancelada'}</Badge>{canManageFleet && item.status === 'planned' && <Button size="sm" variant="outline" onClick={() => void startAssignment(item)} disabled={new Date(item.starts_at).getTime() > Date.now()}>Activar</Button>}{canManageFleet && item.status === 'active' && <Button size="sm" variant="outline" onClick={() => void endAssignment(item)}><CheckCircle2 className="mr-1 h-3.5 w-3.5" />Terminar</Button>}</div></CardContent></Card>)}</div>}
       </section>
 
       <section className="space-y-3">
