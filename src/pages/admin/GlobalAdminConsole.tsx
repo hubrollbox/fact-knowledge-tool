@@ -21,7 +21,7 @@ import { GlobalAdminCoreTrialManagement } from '@/components/admin/GlobalAdminCo
 import { GlobalAdminModuleActivationRequests } from '@/components/admin/GlobalAdminModuleActivationRequests';
 
 export default function GlobalAdminConsole() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, signOut } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [adminModule, setAdminModule] = useState<AdminModuleSlug>('obras');
