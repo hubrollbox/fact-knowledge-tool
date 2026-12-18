@@ -3,7 +3,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(40);
+SELECT plan(41);
 
 SELECT has_table('public','fleet_assets','Fleet assets table exists');
 SELECT has_table('public','fleet_assignments','Fleet assignments table exists');
@@ -172,9 +172,12 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('fleet' in pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure))>0
-  AND position('compliance' in pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure))>0,
-  'Global Admin activation retains Compliance and adds Fleet'
+  position('fleet' in lower(pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)))>0,
+  'Global Admin activation adds Fleet'
+);
+SELECT ok(
+  position('compliance' in lower(pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)))>0,
+  'Global Admin activation retains Compliance'
 );
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_constraint
