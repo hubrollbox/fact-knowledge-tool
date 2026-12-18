@@ -393,13 +393,14 @@ function HACCPPlanEditor() {
       {membershipQuery.isError && <p className="text-sm text-destructive">Não foi possível confirmar o teu papel neste estabelecimento. A edição fica bloqueada.</p>}
       <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
         <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ClipboardList className="h-5 w-5" /> Planos</CardTitle></CardHeader><CardContent className="space-y-4">
-          {canEdit && <form onSubmit={createPlan} className="space-y-2 border-b pb-4">
+          {canEdit && }
+          <div className="space-y-2">{plans.map(p => <button key={p.id} type="button" onClick={() => { setPlanId(p.id); setVersionId(''); }} className={`w-full rounded-md border p-3 text-left ${planId === p.id ? 'border-primary bg-muted/50' : 'hover:bg-muted/30'}`}><span className="block font-medium">{p.title}</span><span className="text-xs text-muted-foreground">{p.plan_code} · {p.status}</span></button>)}{plans.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem planos neste estabelecimento.</p>}</div>
+          <form onSubmit={createPlan} className="space-y-2 border-b pb-4">
             <Label>Código do plano</Label><Input value={planCode} onChange={e => setPlanCode(e.target.value)} maxLength={40} required />
             <Label>Designação</Label><Input value={planTitle} onChange={e => setPlanTitle(e.target.value)} minLength={2} maxLength={180} required />
             <Label>Âmbito e actividade</Label><Textarea value={planScope} onChange={e => setPlanScope(e.target.value)} maxLength={3000} />
             <Button type="submit" disabled={busy || planCode.trim().length < 1 || planTitle.trim().length < 2}><Plus className="mr-1 h-4 w-4" />Criar plano e versão 1</Button>
-          </form>}
-          <div className="space-y-2">{plans.map(p => <button key={p.id} type="button" onClick={() => { setPlanId(p.id); setVersionId(''); }} className={`w-full rounded-md border p-3 text-left ${planId === p.id ? 'border-primary bg-muted/50' : 'hover:bg-muted/30'}`}><span className="block font-medium">{p.title}</span><span className="text-xs text-muted-foreground">{p.plan_code} · {p.status}</span></button>)}{plans.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem planos neste estabelecimento.</p>}</div>
+          </form>
         </CardContent></Card>
         <div className="space-y-5">
           {!selectedPlan ? <Card><CardContent className="p-8 text-sm text-muted-foreground">Selecciona um plano ou cria o primeiro.</CardContent></Card> : <>
