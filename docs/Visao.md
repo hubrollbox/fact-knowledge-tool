@@ -66,15 +66,15 @@ Nem todos os módulos utilizam todas as etapas da mesma forma. A sequência e os
 
 ## 4. Módulos
 
-### FKT Works — fiscalização e acompanhamento de obras
+### FKT Obras — fiscalização e acompanhamento de obras
 
 Destina-se a fiscais de obra independentes e pequenas equipas técnicas. Organiza a informação da obra e liga o trabalho no terreno ao acompanhamento no escritório.
 
 O âmbito do produto inclui obras e intervenientes, visitas, Diário de Obra, ocorrências, fotografias e documentos, análise, decisões, ações, orçamentos, medições, execução reportada e relatórios.
 
-É essencial distinguir execução reportada pelo Empreiteiro, medição física e decisão do Fiscal. Estes registos não equivalem a faturação, certificação ou pagamento. O Works não pretende substituir um ERP nem o planeamento global da empreitada.
+É essencial distinguir execução reportada pelo Empreiteiro, medição física e decisão do Fiscal. Estes registos não equivalem a faturação, certificação ou pagamento. O FKT Obras não pretende substituir um ERP nem o planeamento global da empreitada.
 
-### FKT Inspect — segurança alimentar
+### FKT Inspeção — segurança alimentar
 
 Destina-se a estabelecimentos e profissionais que organizam e acompanham procedimentos de segurança alimentar.
 
@@ -82,7 +82,7 @@ O âmbito do produto inclui planos HACCP e respetivas versões, etapas, perigos,
 
 Os limites e frequências dependem do estabelecimento, da avaliação de perigos e das fontes aplicáveis. O sistema apoia o registo e o acompanhamento; não substitui a avaliação de um profissional competente nem atua como entidade certificadora ou autoridade inspetiva.
 
-### FKT Compliance — organização da conformidade
+### FKT Conformidade — organização da conformidade
 
 Destina-se inicialmente a micro e pequenas empresas portuguesas que precisam de organizar o trabalho de privacidade e proteção de dados.
 
@@ -90,7 +90,7 @@ O âmbito inicial centra-se no RGPD e na Lei n.º 58/2019. A cadeia funcional li
 
 A aplicabilidade de um requisito e a avaliação da conformidade são decisões humanas, fundamentadas e rastreáveis. A ausência de evidência não significa conformidade. O módulo não promete certificação, garantia de cumprimento ou aconselhamento jurídico automático.
 
-### FKT Perito — vistorias técnicas imobiliárias
+### FKT Vistoria — vistorias técnicas imobiliárias
 
 Destina-se a profissionais independentes e pequenas empresas que realizam vistorias e inspeções técnicas a imóveis.
 
@@ -100,13 +100,13 @@ O fluxo central é:
 
 O produto deve distinguir factos observados, evidências, hipóteses ainda não confirmadas, análise técnica, conclusões e recomendações. Uma hipótese não pode ser apresentada como facto nem uma sugestão automática como conclusão profissional.
 
-### FKT Lex — organização de processos jurídicos
+### FKT Jurídico — organização de processos jurídicos
 
 Destina-se a profissionais que precisam de estruturar informação de processos jurídicos. Organiza factos, intervenientes, documentos, fontes, prazos e relações entre elementos do processo.
 
 A análise FIRAC apoia a estruturação do raciocínio — factos, questão, regra, aplicação e conclusão — mantendo visíveis as fontes e os fundamentos utilizados. Não substitui a decisão nem a responsabilidade do profissional jurídico e não constitui aconselhamento jurídico automático.
 
-### FKT Vet — informação e operações veterinárias
+### FKT Veterinária — informação e operações veterinárias
 
 Destina-se a profissionais e organizações que precisam de organizar informação de animais e acompanhar os respetivos registos e operações.
 
