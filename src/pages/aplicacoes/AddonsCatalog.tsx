@@ -8,8 +8,8 @@ import { setPublicPageMetadata } from '@/lib/seo';
 export default function AddonsCatalog() {
   useEffect(() => {
     setPublicPageMetadata(
-      'Add-ons e Integrações — Aplicações FKT',
-      'Catálogo de add-ons e integrações e integrações do FKT, com indicação do estado e das condições de activação.',
+      'Complementos e Integrações — Aplicações FKT',
+      'Catálogo de complementos e integrações do FKT, com indicação do estado e das condições de activação.',
     );
   }, []);
 
@@ -19,27 +19,27 @@ export default function AddonsCatalog() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
         <nav aria-label="Categorias de aplicações" className="mb-10 flex flex-wrap justify-center gap-2">
           <Link to="/aplicacoes" className="rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Módulos</Link>
-          <Link to="/aplicacoes/addons" aria-current="page" className="rounded-md border border-primary bg-primary/10 px-4 py-2 text-sm font-medium">Add-ons e Integrações</Link>
+          <Link to="/aplicacoes/addons" aria-current="page" className="rounded-md border border-primary bg-primary/10 px-4 py-2 text-sm font-medium">Complementos e Integrações</Link>
         </nav>
 
         <header className="mx-auto mb-12 max-w-3xl space-y-4 text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Ecossistema FKT</p>
-          <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Add-ons e Integrações</h1>
+          <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Complementos e Integrações</h1>
           <p className="text-lg leading-relaxed text-muted-foreground">
-            Add-ons e integrações que complementam o FKT Core e os módulos especializados,
+            Complementos e integrações que complementam o FKT Core e os módulos especializados,
             sem fragmentar o trabalho por plataformas ou espaços de trabalho.
           </p>
         </header>
 
-        <section className="space-y-5" aria-label="Catálogo de add-ons e integrações">
+        <section className="space-y-5" aria-label="Catálogo de complementos e integrações">
           <article className="rounded-xl border border-border bg-card p-6">
             <div className="mb-4 flex items-center gap-3">
               <Blocks className="h-6 w-6 text-primary" />
-              <h2 className="text-xl font-semibold">Add-ons</h2>
+              <h2 className="text-xl font-semibold">Complementos</h2>
             </div>
             <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
-              Add-ons comerciais que complementam o FKT. O FKT Core mantém-se gratuito;
-              os add-ons abaixo são prioridades de produto já identificadas, mas ainda não
+              Complementos comerciais que complementam o FKT. O FKT Core mantém-se gratuito;
+              os complementos abaixo são prioridades de produto já identificadas, mas ainda não
               estão disponíveis para activação ou compra.
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -95,8 +95,8 @@ export default function AddonsCatalog() {
               <h2 className="font-semibold">Activação e compra</h2>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                 Nesta versão, não existe checkout nem activação comercial automática.
-                Os add-ons planeados não têm ainda preços ou condições comerciais publicados.
-                Os integrações Google e iCloud estão previstos como gratuitos, mas continuam
+                Os complementos planeados não têm ainda preços ou condições comerciais publicados.
+                As integrações Google e iCloud estão previstos como gratuitos, mas continuam
                 em desenvolvimento. Só será possível ligar, activar ou comprar cada item
                 quando o respectivo estado mudar para disponível.
               </p>
