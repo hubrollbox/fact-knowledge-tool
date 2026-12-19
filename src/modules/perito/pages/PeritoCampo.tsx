@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { CampoHeader } from '@/core/campo/CampoHeader';
+import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito schema is not yet included in generated Supabase types.
 const db = supabase as any;
@@ -49,7 +50,7 @@ type Analysis = {
   rationale: string | null;
   limitations: string | null;
 };
-type Evidence = { id: string; observation_id: string; storage_path: string; media_type: string; caption: string | null; signedUrl: string };
+type Evidence = { id: string; observation_id: string; storage_path: string; media_type: string; caption: string | null };
 
 
 type CaptureProps = { workspaceId: string; inspectionId: string; onCreated: () => void };
@@ -310,13 +311,7 @@ export function PeritoCampoVistoria() {
         .select('id,observation_id,storage_path,media_type,caption')
         .eq('workspace_id', inspection!.workspace_id).in('observation_id', observationIds);
       if (error) throw error;
-      const records = data ?? [];
-      return Promise.all(records.map(async (record: Omit<Evidence, 'signedUrl'>) => {
-        const { data: signed, error: signedError } = await supabase.storage
-          .from('fkt-perito-evidence').createSignedUrl(record.storage_path, 300);
-        if (signedError) throw signedError;
-        return { ...record, signedUrl: signed.signedUrl } as Evidence;
-      }));
+      return (data ?? []) as Evidence[];
     },
   });
 
@@ -367,7 +362,7 @@ export function PeritoCampoVistoria() {
                 onUploaded={() => { void queryClient.invalidateQueries({ queryKey: ['perito-field-evidence', inspection.workspace_id, observationIds.join(',')] }); }}
               />
               {analyses.filter(item => item.observation_id === observation.id).map(item => <div key={item.id} className="rounded-md border p-3 text-sm"><p className="font-medium">{item.entry_type}</p><p className="whitespace-pre-wrap">{item.content}</p>{item.rationale && <p className="mt-1 text-muted-foreground">Fundamentação: {item.rationale}</p>}{item.limitations && <p className="mt-1 text-muted-foreground">Limitações: {item.limitations}</p>}</div>)}
-              {evidence.filter(item => item.observation_id === observation.id).map(item => item.media_type.startsWith('image/') ? <a key={item.id} href={item.signedUrl} target="_blank" rel="noreferrer" className="block"><img src={item.signedUrl} alt={item.caption ?? 'Evidência fotográfica'} className="max-h-80 w-full rounded-md border object-contain" /><span className="text-xs text-muted-foreground">{item.caption ?? 'Evidência fotográfica'}</span></a> : <a key={item.id} href={item.signedUrl} target="_blank" rel="noreferrer" className="text-sm underline">{item.caption ?? 'Abrir documento'}</a>)}
+              {evidence.filter(item => item.observation_id === observation.id).map(item => <button key={item.id} type="button" onClick={() => { void openPrivateStorageFile('fkt-perito-evidence', item.storage_path); }} className="block w-full text-left text-sm text-primary underline-offset-4 hover:underline">{item.media_type.startsWith('image/') ? 'Abrir fotografia' : 'Abrir documento'} · {item.caption ?? item.media_type}</button>)}
             </CardContent>
           </Card>
         ))}
