@@ -1,70 +1,54 @@
 # Cloudflare scanner gateway — isolated spike
 
-This directory contains a contract prototype only. It is not deployed and is not wired into the FKT upload or document flows.
+Este directório contém um protótipo isolado do runtime Cloudflare Worker para o gateway antimalware. Não está ligado aos uploads, ao Cofre ou a qualquer fluxo da aplicação FKT.
 
-## Intended boundary
+## Objectivo e fronteira
 
-- Accept only `POST /v1/scan`.
-- Require a Cloudflare Access JWT assertion.
-- Delegate signature, issuer, audience and expiry verification to an explicit verifier.
-- Forward to one configured scanner URL; callers cannot select the destination.
-- Stream the request body and enforce the byte limit while reading it (the Content-Length check is only an early rejection).
-- Forward only the small allowlist of scanner metadata headers.
-- Accept only the scanner result states `clean`, `infected`, `unsupported` or `error`.
-- Apply a configurable forwarding timeout (60 seconds by default in this spike).
-- Return an error for unavailable scanners, timeouts or malformed responses. Never infer `clean`.
+- Aceitar exclusivamente `POST /v1/scan`, sem parâmetros de query.
+- Validar criptograficamente o `Cf-Access-Jwt-Assertion` através do JWKS de Cloudflare Access: RS256, `kid`, issuer, audience, expiração e not-before.
+- Encaminhar para um único serviço scanner configurado; o pedido não escolhe o destino.
+- Encaminhar apenas os cabeçalhos de metadados permitidos.
+- Transmitir o corpo em streaming, com limite de 25 MiB e timeout de 60 segundos.
+- Falhar de forma fechada perante autenticação inválida, scanner indisponível, timeout, erro de stream ou resposta inválida.
+- Nunca inferir o estado `clean`.
 
-## Important limitations
+## Contrato de resposta
 
-1. The Access JWT verifier is injected. This prototype does **not** implement or prove cryptographic JWKS validation. A deployment must validate signature, issuer, audience and expiry against the correct Cloudflare Access JWKS and must not trust the header merely because it exists.
-2. The scanner URL is supplied as trusted configuration. Production configuration must be fixed to the one private Cloud Run service and must not be derived from request data.
-3. The tests are contract tests with mocked authentication and scanner responses. They cannot prove Cloudflare Access, Federated Credentials, Google IAM or private Cloud Run integration.
-4. The prototype does not write logs. Production observability must use opaque request IDs and status/error codes only; never log file bytes, filenames, tokens or personal data.
-5. The 25 MiB limit is a proposed starting ceiling from issue #570, not yet validated against all FKT upload paths.
+O Worker exige os campos `request_id`, `status`, `sha256`, `size_bytes`, `detected_type`, `engine`, `engine_version` e `signature_version`.
 
-## Not authorised / not done
+Compara `request_id`, SHA-256 e tamanho com os valores esperados recebidos no pedido. Qualquer divergência ou metadado obrigatório em falta resulta em erro; não é encaminhada como `clean`. Os estados reconhecidos são `clean`, `infected`, `unsupported` e `error`.
 
-No Worker, Access application, service token, Google Cloud resource, WIF pool/provider, service account, Cloud Run service, secret, deployment, Supabase migration or production configuration has been created or changed.
+## Testes automatizados
 
-## Local verification still required
+`worker.test.ts` usa chaves RSA efémeras, JWKS simulado e respostas do scanner simuladas. Abrange validação JWT, destino fixo, allowlist de cabeçalhos, integridade da resposta, preservação dos metadados e falhas fechadas.
 
-Run the repository's existing Vitest suite against `src/lib/security/cloudflareScannerGateway.test.ts`, then typecheck. No result is claimed until those commands have actually run. Even passing local tests would not validate real Cloudflare-to-Cloud Run authentication.
+Validação do commit `59c7cab778f520b891ff9cc68d4c13da690ca728`:
+- CI #5389: sucesso — build/prerender, typecheck, lint e testes da aplicação.
+- Supabase Database Tests #5126: sucesso integral, incluindo pgTAP, Finance e Works.
 
+Estes resultados não provam a integração com serviços remotos.
 
-## Worker runtime spike — 19/12/2026
+## Configuração prevista para um teste remoto isolado
 
-`worker.ts` is an isolated Cloudflare Worker entrypoint. It is not connected to FKT uploads and has not been deployed.
+- `ACCESS_TEAM_DOMAIN`: origem HTTPS exacta da equipa Cloudflare Access.
+- `ACCESS_AUD`: AUD tag da aplicação Access.
+- `SCANNER_ORIGIN`: origem HTTPS exacta do serviço Cloud Run privado.
+- `SCANNER`: binding `federated_credentials` para Google Cloud, com provider WIF, service account dedicada e `target_url` fixo à origem do scanner.
 
-### Implemented in source
+A aplicação Access deverá exigir Service Auth ao chamador. Os endereços `workers.dev` e URLs de preview também terão de ficar protegidos por política equivalente ou desactivados. O Worker valida o JWT independentemente dessa configuração.
 
-- Accepts only `POST /v1/scan`; rejects other paths/methods and query strings.
-- Verifies `Cf-Access-Jwt-Assertion` itself using the Access JWKS endpoint, matching `kid`, RS256 signature, exact issuer, configured audience, expiry and not-before.
-- Uses the Access team domain and audience as configuration; never trusts claims before signature verification.
-- Fixes the downstream path to `/v1/scan`; callers cannot supply a destination.
-- Forwards only content type and opaque scanner metadata headers; does not forward Authorization or the Access assertion.
-- Uses a 25 MiB streamed byte ceiling and 60-second scanner timeout.
-- Calls a typed `SCANNER` binding. The intended deployment binding must use Cloudflare `federated_credentials` for Google Cloud with `service_account` and `target_url` fixed to the private Cloud Run service origin. The binding itself restricts outbound requests to that configured origin.
-- Validates the scanner response and fails closed on malformed responses, HTTP errors, timeouts and stream errors. It preserves `infected`, `unsupported` and `error` outcomes.
+## Estado real e limitações
 
-### Required runtime configuration (not created)
+- O Worker de teste `fkt-scanner-test-bridge` **não está implantado**. A listagem actual da conta Cloudflare mostra apenas o Worker `fact-knowledge-tool`; não foi alterado.
+- Foi criado um provider WIF de teste e uma policy de workload identity para uma service account dedicada no projecto Google Cloud de teste.
+- Existe um serviço Cloud Run de teste com imagem de exemplo e autenticação obrigatória. A aplicação efectiva de `roles/run.invoker` não foi confirmada.
+- Não existe um scanner ClamAV operacional ligado ao serviço.
+- Não foi demonstrada uma invocação real Cloudflare → WIF/IAM → Cloud Run.
+- O JWKS é consultado em cada pedido nesta versão; qualquer cache/rotação exige decisão e teste próprios.
+- O limite de 25 MiB é um valor inicial proposto, ainda não validado contra todos os percursos de upload FKT.
 
-- `ACCESS_TEAM_DOMAIN`: exact HTTPS Cloudflare Access team origin, e.g. `https://<team>.cloudflareaccess.com`.
-- `ACCESS_AUD`: Access application's AUD tag.
-- `SCANNER_ORIGIN`: exact HTTPS origin of the private Cloud Run service.
-- `SCANNER`: federated credential binding configured with provider `gcp`, the dedicated WIF provider, dedicated service account and `target_url` equal to `SCANNER_ORIGIN`.
+## Segurança e âmbito
 
-The Access application must enforce Service Auth for the calling Edge Function. Protect `workers.dev` and preview hostnames with equivalent Access policy or disable public bypasses. The Worker still verifies the JWT cryptographically as defence in depth.
+Os recursos Google Cloud referidos são exclusivos de teste. Não foram alterados recursos de produção, o Worker principal, os buckets/policies Supabase ou os fluxos de upload FKT. A PR #1072 mantém-se em draft e não deve ser integrada enquanto a autenticação e a invocação remotas não forem demonstradas.
 
-### Verification and limitations
-
-- `worker.test.ts` exercises valid signed JWT verification against a mocked JWKS, rejection without a token, fixed destination/header allowlist, preservation of infected/unsupported results and fail-closed malformed scanner responses.
-- Tests use generated ephemeral RSA keys and mocked scanner responses; they do not prove Access policy configuration, live JWKS rotation, the Cloudflare federated binding, Google WIF/IAM or Cloud Run.
-- JWKS is fetched on each request in this first spike to avoid stale key caching. This is safe but may add latency; caching/rotation behavior requires a separate measured decision before production.
-- No Worker configuration, Access application, token, secret, WIF pool/provider, service account, Cloud Run service, deployment, Supabase migration or production setting was created or changed.
-
-
-### Scanner response integrity contract
-
-The Worker now requires the caller's expected SHA-256, byte size and opaque request ID. It rejects a scanner response unless all three values match, and requires the complete result metadata: detected MIME type, engine name, engine version and signature version. Those metadata fields are preserved in the response to the FKT consumer. Missing metadata or any request-ID/hash/size mismatch returns an error; a mismatched result is never forwarded as `clean`.
-
-The tests cover valid metadata preservation, missing metadata, missing expected digest/size, and request-ID/hash/size mismatches. These remain mocked contract tests and do not prove a live ClamAV service or real Cloudflare/Google integration.
+**Este protótipo não constitui protecção antimalware activa para a plataforma.**
