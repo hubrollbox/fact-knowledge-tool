@@ -27,7 +27,7 @@ export function GlobalAdminOverview({ usersTotal, workspacesTotal, isLoading, is
         )}
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-md border p-4">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground"><Blocks className="h-4 w-4" />Módulos activos</div>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground"><Blocks className="h-4 w-4" />Activações de módulos</div>
             {modulesLoading ? <p className="mt-1 text-sm text-muted-foreground">A carregar…</p> : modulesError ? <p className="mt-1 text-sm text-destructive">Não foi possível carregar.</p> : <><p className="mt-1 text-2xl font-semibold tabular-nums">{activeModuleAssignments ?? '—'}</p><p className="text-xs text-muted-foreground">{activeModuleTypes ?? 0} tipos de módulo activos</p></>}
           </div>
         </div>
