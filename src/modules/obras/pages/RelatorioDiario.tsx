@@ -178,7 +178,7 @@ export function RelatorioDiario() {
         })}
       </section>
       <footer className="report-footer">
-        <span>FKT Works · Diário de obra · {obra.nome}</span>
+        <span>FKT Obras · Diário de obra · {obra.nome}</span>
         <span>Gerado em {new Date().toLocaleString('pt-PT')}</span>
       </footer>
     </main>
