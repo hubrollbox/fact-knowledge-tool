@@ -32,9 +32,9 @@ Os módulos mantêm os seus registos de domínio (obra, processo, observação, 
 Este quadro é um mapa inicial baseado nos modelos e fluxos encontrados; não substitui o inventário integral de consumidores de Storage e RPCs. O inventário antimalware existente em #569 deve ser reutilizado e actualizado apenas para diferenças relevantes. A migração Finance de 15/12/2026 introduziu o bucket `fkt-finance-documents` e a tabela `finance_documents`, pelo que a matriz #569 tem de receber esta adenda, sem repetir o inventário anterior.
 
 
-## 2.1 Reconciliation with existing evidence contracts
+## 2.1 Reconciliação com os contratos de evidência existentes
 
-A targeted repository search after the initial draft confirmed additional constraints that must be preserved:
+Uma pesquisa dirigida ao repositório, após o primeiro desenho, confirmou restrições adicionais que têm de ser preservadas:
 
 - **Compliance:** the existing F1b specification defines a domain-owned `compliance_evidence` entity and typed link tables (`compliance_control_evidence`, `compliance_assessment_evidence`, `compliance_action_evidence`). It explicitly rejects a generic polymorphic `entity_type/entity_id` relation for this domain. The Core service must therefore support typed adapters/links and must not force Compliance into an unvalidated polymorphic association.
 - **Finance:** preserve the existing one-parent rule (exactly one `finance_item` or `finance_transaction`) and the independent `view_documents` / `manage_documents` permissions. Do not infer document access from general finance access.
