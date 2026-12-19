@@ -6,6 +6,7 @@ describe('buildFleetAssetsCsv', () => {
     const csv = buildFleetAssetsCsv([{
       display_name: 'Viatura 01',
       registration_number: 'AA-00-BB',
+      internal_reference: 'FROTA-001',
       asset_type: 'vehicle',
       make: 'Marca',
       model: 'Modelo',
@@ -14,7 +15,7 @@ describe('buildFleetAssetsCsv', () => {
       assigned_people: ['Ana Silva'],
     }]);
     expect(csv.startsWith('\uFEFF')).toBe(true);
-    expect(csv).toContain('"Viatura 01";"AA-00-BB";"vehicle"');
+    expect(csv).toContain('"Viatura 01";"AA-00-BB";"FROTA-001";"vehicle"');
     expect(csv).toContain('"Ana Silva"');
   });
 
@@ -22,6 +23,7 @@ describe('buildFleetAssetsCsv', () => {
     const csv = buildFleetAssetsCsv([{
       display_name: '=HYPERLINK("https://example.com")',
       registration_number: null,
+      internal_reference: null,
       asset_type: 'vehicle',
       make: null,
       model: null,
