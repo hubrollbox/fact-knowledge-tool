@@ -138,7 +138,8 @@ export function useGlobalAdminConsoleData({
           _module_slug: moduleSlug,
         });
         if (error) throw error;
-        return (data ?? []).filter((workspace) => workspace.module_active).length;
+        const rows = (data ?? []) as { module_active: boolean }[];
+        return rows.filter((workspace) => workspace.module_active).length;
       }));
       return {
         activeAssignments: results.reduce((total, count) => total + count, 0),
