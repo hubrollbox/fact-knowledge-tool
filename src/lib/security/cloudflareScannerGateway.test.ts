@@ -11,6 +11,10 @@ function request(body = "sample", headers: Record<string, string> = {}) {
   });
 }
 
+async function consumeScannerRequest(init: RequestInit) {
+  if (init.body) await new Response(init.body).arrayBuffer();
+}
+
 function scannerResponse(status = "clean") {
   return new Response(JSON.stringify({
     request_id: "opaque-request",
@@ -55,8 +59,9 @@ describe("Cloudflare scanner gateway contract prototype", () => {
     const gateway = createScannerGateway({
       scannerUrl: "https://private-scanner.example/v1/scan",
       verifyAccessAssertion: async (assertion) => assertion === "test-assertion",
-      fetchScanner: async (url) => {
+      fetchScanner: async (url, init) => {
         forwardedUrl = url;
+        await consumeScannerRequest(init);
         return scannerResponse();
       },
     });
@@ -100,14 +105,20 @@ describe("Cloudflare scanner gateway contract prototype", () => {
     const unavailable = createScannerGateway({
       scannerUrl: "https://private-scanner.example/v1/scan",
       verifyAccessAssertion: async () => true,
-      fetchScanner: async () => new Response("unavailable", { status: 503 }),
+      fetchScanner: async (_url, init) => {
+        await consumeScannerRequest(init);
+        return new Response("unavailable", { status: 503 });
+      },
     });
     expect((await unavailable(request())).status).toBe(502);
 
     const malformed = createScannerGateway({
       scannerUrl: "https://private-scanner.example/v1/scan",
       verifyAccessAssertion: async () => true,
-      fetchScanner: async () => new Response(JSON.stringify({ status: "clean" }), { status: 200 }),
+      fetchScanner: async (_url, init) => {
+        await consumeScannerRequest(init);
+        return new Response(JSON.stringify({ status: "clean" }), { status: 200 });
+      },
     });
     expect((await malformed(request())).status).toBe(502);
   });
@@ -132,7 +143,10 @@ describe("Cloudflare scanner gateway contract prototype", () => {
       const gateway = createScannerGateway({
         scannerUrl: "https://private-scanner.example/v1/scan",
         verifyAccessAssertion: async () => true,
-        fetchScanner: async () => scannerResponse(status),
+        fetchScanner: async (_url, init) => {
+          await consumeScannerRequest(init);
+          return scannerResponse(status);
+        },
       });
       const response = await gateway(request());
       expect((await response.json()).status).toBe(status);
