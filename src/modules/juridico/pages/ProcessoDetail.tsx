@@ -96,7 +96,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
   return (
     <div className="space-y-6">
       <PageHeader title={processo.titulo} onBack={handleBack}
-        breadcrumbs={[{ label: 'Início', href: '/dashboard' }, { label: 'FKT Lex', href: '/juridico' }, { label: processo.titulo }]}
+        breadcrumbs={[{ label: 'Início', href: '/dashboard' }, { label: 'FKT Jurídico', href: '/juridico' }, { label: processo.titulo }]}
         titleAside={<Badge className={estadoCores[processo.estado] ?? ''}>{processo.estado}</Badge>}
         description={processo.numero_processo ? `Proc. ${processo.numero_processo}` : undefined}
         actions={<Button variant="outline" size="sm" asChild><Link to={`/juridico/${processoId}/relatorio`}><FileText className="mr-1.5 h-4 w-4" />Relatório PDF</Link></Button>}
