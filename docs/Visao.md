@@ -6,11 +6,11 @@ O FKT posiciona-se como **software de gestão técnica com evidência**, orienta
 
 A proposta central é ligar quatro elementos que muitas vezes ficam separados: **contexto, evidência, decisão e ação**. O FKT procura preservar a relação entre o trabalho realizado, os registos que o documentam, as evidências que o suportam e as decisões ou ações que dele resultam.
 
-**Direção de marca:** «Gestão com prova.» Esta é a formulação curta de trabalho para orientar a comunicação; a validação como assinatura comercial definitiva permanece pendente.
+**Assinatura oficial:** «FKT — Gestão técnica com evidência.»
 
 O FKT não é um produto fechado num único setor. O FKT Core fornece a gestão transversal e os módulos aplicam-na a atividades profissionais distintas. A marca deve comunicar uma solução integrada, sem se apresentar como ERP universal nem como suite indiferenciada para qualquer empresa.
 
-A direção estratégica e as decisões de marca estão registadas em [FKT — Posicionamento e direção de marca](strategy/FKT-POSICIONAMENTO-E-DIRECAO-DE-MARCA.md).
+A direção estratégica e as decisões de marca estão registadas em [FKT — Documento Oficial de Marca e Comunicação](strategy/FKT-MARCA-COMUNICACAO-NOMENCLATURA.md).
 
 ## 2. O problema que resolve
 
@@ -153,7 +153,7 @@ O modelo de produto combina:
 
 A gratuitidade do Core não deve ser descrita como ilimitada enquanto não estiverem definidos e publicados os limites, condições e política de utilização. Os preços dos módulos não devem ser inventados nem antecipados sem decisão comercial.
 
-A assinatura de trabalho da marca é «Gestão com prova.». A sua adoção definitiva como assinatura publicitária continua pendente de validação.
+A assinatura oficial da marca é «FKT — Gestão técnica com evidência.», conforme o Documento Oficial de Marca e Comunicação.
 
 ## 8. Limites do produto
 

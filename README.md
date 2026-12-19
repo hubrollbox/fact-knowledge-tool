@@ -1,6 +1,6 @@
-# FKT — Fact Knowledge Tool
+# FKT
 
-**Gestão com prova.**
+**Gestão técnica com evidência.**
 
 O FKT é software de gestão técnica com evidência, orientado para pequenas empresas e escritórios técnicos. Os profissionais técnicos independentes são um público complementar. O FKT liga clientes, trabalho, assuntos, documentos, evidências, decisões e ações, mantendo o contexto e o histórico associados.
 
@@ -51,15 +51,15 @@ Não são produtos nem espaços de trabalho separados. A disponibilidade de oper
 
 | Módulo | Área de aplicação |
 |---|---|
-| **FKT Works** | Fiscalização e acompanhamento de obras: visitas, diário, ocorrências, evidências, orçamentos, medições, execução reportada, ações e relatórios. |
-| **FKT Inspect** | Segurança alimentar: HACCP, procedimentos, monitorização, higienização, receção, lotes, rastreabilidade, desvios e ações corretivas. |
-| **FKT Compliance** | Organização da conformidade, inicialmente centrada no RGPD e na Lei n.º 58/2019: requisitos, controlos, evidências, avaliações humanas e ações. |
-| **FKT Perito** | Vistorias técnicas imobiliárias: processos, imóveis, zonas, observações, evidências, medições, análise, conclusões e relatórios. |
-| **FKT Lex** | Organização de processos jurídicos: factos, intervenientes, documentos, fontes, prazos e análise estruturada, incluindo FIRAC. |
-| **FKT Vet** | Informação e operações relacionadas com animais, ninhadas, agenda, alojamento e histórico. |
-| **FKT Fleet** | Gestão de frotas e activos: veículos e equipamentos, pessoas e afectações, contratos e versões, eventos operacionais, manutenção planeada, alertas por data/odómetro e importação/exportação CSV. |
+| **FKT Obras** | Fiscalização e acompanhamento de obras: visitas, diário, ocorrências, evidências, orçamentos, medições, execução reportada, ações e relatórios. |
+| **FKT Inspeção** | Segurança alimentar: HACCP, procedimentos, monitorização, higienização, receção, lotes, rastreabilidade, desvios e ações corretivas. |
+| **FKT Conformidade** | Organização da conformidade, inicialmente centrada no RGPD e na Lei n.º 58/2019: requisitos, controlos, evidências, avaliações humanas e ações. |
+| **FKT Vistoria** | Vistorias técnicas imobiliárias: processos, imóveis, zonas, observações, evidências, medições, análise, conclusões e relatórios. |
+| **FKT Jurídico** | Organização de processos jurídicos: factos, intervenientes, documentos, fontes, prazos e análise estruturada, incluindo FIRAC. |
+| **FKT Veterinária** | Informação e operações relacionadas com animais, ninhadas, agenda, alojamento e histórico. |
+| **FKT Frotas** | Gestão de frotas e activos: veículos e equipamentos, pessoas e afectações, contratos e versões, eventos operacionais, manutenção planeada, alertas por data/odómetro e importação/exportação CSV. |
 
-O FKT Fleet encontra-se em preparação para testes controlados e não está disponível para contratação ou activação pública. A implementação no repositório inclui os fluxos descritos acima, mas a utilização num workspace real depende da aplicação e validação das migrações de base de dados e da activação pelo Administrador Global. Não existe sincronização automática com Uber, Bolt ou outras plataformas, nem cálculo de lucro ou contabilidade certificada.
+O FKT Frotas encontra-se em preparação para testes controlados e não está disponível para contratação ou activação pública. A implementação no repositório inclui os fluxos descritos acima, mas a utilização num workspace real depende da aplicação e validação das migrações de base de dados e da activação pelo Administrador Global. Não existe sincronização automática com Uber, Bolt ou outras plataformas, nem cálculo de lucro ou contabilidade certificada.
 
 O catálogo público da aplicação apresenta o estado de acesso de cada módulo. A descrição de uma área funcional não significa, por si só, que todas as operações estejam disponíveis em todos os módulos.
 
@@ -79,14 +79,14 @@ O FKT não é um ERP universal, não substitui sistemas especializados por defin
 
 - [Visão do produto e modelo funcional](docs/Visao.md)
 - [Estratégia oficial de entrada no mercado](docs/strategy/FKT-ESTRATEGIA-DE-ENTRADA-NO-MERCADO.md)
-- [Posicionamento e direção de marca](docs/strategy/FKT-POSICIONAMENTO-E-DIRECAO-DE-MARCA.md)
+- [Documento oficial de marca, comunicação e nomenclatura](docs/strategy/FKT-MARCA-COMUNICACAO-NOMENCLATURA.md)
 - [Modelo comercial — Solo, Pro e Enterprise](docs/product/FKT-MODELO-COMERCIAL.md)
 - [Manual de utilizador](docs/support/FKT-GUIA-DO-UTILIZADOR.md)
-- [Definição do FKT Lex](docs/product/FKT-LEX-PRODUCT-BRIEF.md)
-- [FAQ de preparação do FKT Lex](docs/support/FKT-LEX-FAQ-DRAFT.md)
+- [Definição do FKT Jurídico](docs/product/FKT-LEX-PRODUCT-BRIEF.md)
+- [FAQ de preparação do FKT Jurídico](docs/support/FKT-LEX-FAQ-DRAFT.md)
 - [Base de Conhecimento e regras editoriais](docs/FAQ-MAINTENANCE.md)
-- [Definição do FKT Perito](docs/product/FKT-PERITO-PRODUCT-BRIEF.md)
-- [Definição do FKT Compliance](docs/product/FKT-COMPLIANCE-PRODUCT-BRIEF.md)
+- [Definição do FKT Vistoria](docs/product/FKT-PERITO-PRODUCT-BRIEF.md)
+- [Definição do FKT Conformidade](docs/product/FKT-COMPLIANCE-PRODUCT-BRIEF.md)
 - [Arquitetura de registo e onboarding modular](docs/architecture/FKT-MODULAR-ONBOARDING.md)
 
 ## Desenvolvimento
