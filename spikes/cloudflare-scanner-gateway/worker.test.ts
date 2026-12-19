@@ -41,12 +41,17 @@ async function makeAccessToken() {
   return { token: `${signingInput}.${base64Url(new Uint8Array(signature))}`, publicJwk };
 }
 
-function scannerResponse(status = "clean") {
+function scannerResponse(status = "clean", overrides: Record<string, unknown> = {}) {
   return Response.json({
     request_id: "opaque-request",
     status,
     sha256: digest,
     size_bytes: 6,
+    detected_type: "text/plain",
+    engine: "ClamAV",
+    engine_version: "1.4.2",
+    signature_version: "20261219",
+    ...overrides,
   });
 }
 
@@ -56,6 +61,16 @@ function makeEnv(scannerFetch: Env["SCANNER"]["fetch"]): Env {
     ACCESS_AUD: audience,
     SCANNER_ORIGIN: "https://private-scanner.example",
     SCANNER: { fetch: scannerFetch },
+  };
+}
+
+function requestHeaders(token: string, extra: Record<string, string> = {}) {
+  return {
+    "cf-access-jwt-assertion": token,
+    "x-request-id": "opaque-request",
+    "x-expected-sha256": digest,
+    "x-expected-size": "6",
+    ...extra,
   };
 }
 
@@ -84,20 +99,29 @@ describe("isolated Cloudflare scanner Worker", () => {
     const response = await worker.fetch(
       new Request("https://worker.example/v1/scan", {
         method: "POST",
-        headers: { "cf-access-jwt-assertion": token, "x-request-id": "opaque-id", authorization: "must-not-forward" },
+        headers: { ...requestHeaders(token), authorization: "must-not-forward" },
         body: "sample",
       }),
       makeEnv(scannerFetch),
     );
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ status: "clean", request_id: "opaque-request" });
+    expect(await response.json()).toMatchObject({
+      status: "clean",
+      request_id: "opaque-request",
+      sha256: digest,
+      size_bytes: 6,
+      detected_type: "text/plain",
+      engine: "ClamAV",
+      engine_version: "1.4.2",
+      signature_version: "20261219",
+    });
     expect(globalFetch).toHaveBeenCalledOnce();
     expect(scannerFetch).toHaveBeenCalledOnce();
     const [target, init] = scannerFetch.mock.calls[0];
     expect(String(target)).toBe("https://private-scanner.example/v1/scan");
     expect(new Headers(init?.headers).has("authorization")).toBe(false);
-    expect(new Headers(init?.headers).get("x-request-id")).toBe("opaque-id");
+    expect(new Headers(init?.headers).get("x-request-id")).toBe("opaque-request");
   });
 
   it("preserves infected and unsupported scanner outcomes", async () => {
@@ -112,7 +136,7 @@ describe("isolated Cloudflare scanner Worker", () => {
       const response = await worker.fetch(
         new Request("https://worker.example/v1/scan", {
           method: "POST",
-          headers: { "cf-access-jwt-assertion": token },
+          headers: requestHeaders(token),
           body: "sample",
         }),
         makeEnv(scannerFetch),
@@ -127,7 +151,7 @@ describe("isolated Cloudflare scanner Worker", () => {
     const response = await worker.fetch(
       new Request("https://worker.example/v1/scan", {
         method: "POST",
-        headers: { "cf-access-jwt-assertion": token },
+        headers: requestHeaders(token),
         body: "sample",
       }),
       makeEnv(async (_input, init) => {
@@ -137,5 +161,71 @@ describe("isolated Cloudflare scanner Worker", () => {
     );
     expect(response.status).toBe(502);
     expect(await response.json()).toMatchObject({ status: "error", code: "INVALID_SCANNER_RESPONSE" });
+  });
+
+  it("rejects a scanner result whose hash or size differs from the submitted file", async () => {
+    const { token, publicJwk } = await makeAccessToken();
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ keys: [publicJwk] })));
+
+    for (const overrides of [
+      { sha256: "b".repeat(64) },
+      { size_bytes: 5 },
+    ]) {
+      const scannerFetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+        if (init?.body) await new Response(init.body).arrayBuffer();
+        return scannerResponse("clean", overrides);
+      });
+      const response = await worker.fetch(
+        new Request("https://worker.example/v1/scan", {
+          method: "POST",
+          headers: requestHeaders(token),
+          body: "sample",
+        }),
+        makeEnv(scannerFetch),
+      );
+      expect(response.status).toBe(502);
+      expect(await response.json()).toMatchObject({
+        status: "error",
+        code: "SCANNER_INTEGRITY_MISMATCH",
+      });
+    }
+  });
+
+  it("rejects scanner metadata omissions, including engine and signature versions", async () => {
+    const { token, publicJwk } = await makeAccessToken();
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ keys: [publicJwk] })));
+    const scannerFetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.body) await new Response(init.body).arrayBuffer();
+      return scannerResponse("clean", { signature_version: undefined });
+    });
+    const response = await worker.fetch(
+      new Request("https://worker.example/v1/scan", {
+        method: "POST",
+        headers: requestHeaders(token),
+        body: "sample",
+      }),
+      makeEnv(scannerFetch),
+    );
+    expect(response.status).toBe(502);
+    expect(await response.json()).toMatchObject({
+      status: "error",
+      code: "INVALID_SCANNER_RESPONSE",
+    });
+  });
+
+  it("rejects requests without expected digest and size before calling the scanner", async () => {
+    const { token, publicJwk } = await makeAccessToken();
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ keys: [publicJwk] })));
+    const scannerFetch = vi.fn();
+    const response = await worker.fetch(
+      new Request("https://worker.example/v1/scan", {
+        method: "POST",
+        headers: { "cf-access-jwt-assertion": token },
+        body: "sample",
+      }),
+      makeEnv(scannerFetch),
+    );
+    expect(response.status).toBe(400);
+    expect(scannerFetch).not.toHaveBeenCalled();
   });
 });
