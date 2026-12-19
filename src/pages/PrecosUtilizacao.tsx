@@ -209,7 +209,7 @@ export default function PrecosUtilizacao() {
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">O que inclui o Finance na primeira versão?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">O Finance integra o FKT Core e inclui contas Banco/Caixa/Outra, compromissos em aberto, movimentos manuais e transferências internas, com permissões por workspace. Não inclui, nesta versão, importação de extratos, reconciliação bancária, Open Banking nem emissão de documentos fiscais.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">O Finance integra o FKT Core e inclui contas Banco/Caixa/Outra, compromissos em aberto, movimentos, transferências internas e importação manual de extratos bancários CSV. A importação permite validar e pré-visualizar até 1000 linhas de dados por lote (máximo 10 MB); os movimentos só são criados após confirmação. A reconciliação assistida pode sugerir correspondências com compromissos, mas exige confirmação humana. Não inclui ligação bancária directa, Open Banking, recolha de credenciais de homebanking nem emissão de documentos fiscais.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Tenho de contratar ou pedir a activação do Finance?</summary>
