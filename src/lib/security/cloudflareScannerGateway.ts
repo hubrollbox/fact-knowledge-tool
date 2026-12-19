@@ -7,6 +7,7 @@ export interface ScannerGatewayDependencies {
   verifyAccessAssertion: (assertion: string) => Promise<boolean>;
   fetchScanner: (request: Request) => Promise<Response>;
   maxBytes?: number;
+  timeoutMs?: number;
 }
 
 function json(status: number, body: Record<string, unknown>): Response {
@@ -52,6 +53,7 @@ function countedStream(source: ReadableStream<Uint8Array>, maxBytes: number): Re
  */
 export function createScannerGateway(deps: ScannerGatewayDependencies) {
   const maxBytes = deps.maxBytes ?? SCANNER_MAX_BYTES;
+  const timeoutMs = deps.timeoutMs ?? 60_000;
 
   return async function handle(request: Request): Promise<Response> {
     const incomingUrl = new URL(request.url);
@@ -89,6 +91,7 @@ export function createScannerGateway(deps: ScannerGatewayDependencies) {
         method: "POST",
         headers,
         body: countedStream(request.body, maxBytes),
+        signal: AbortSignal.timeout(timeoutMs),
         duplex: "half",
       } as RequestInit);
       const scannerResponse = await deps.fetchScanner(scannerRequest);
