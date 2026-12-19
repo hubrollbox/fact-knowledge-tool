@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 
 type FinanceDocument = {
   id: string;
@@ -95,13 +96,11 @@ export function FinanceDocumentsPanel({
 
   const openDocument = async (document: FinanceDocument) => {
     setOpeningId(document.id);
-    const { data, error } = await supabase.storage.from('fkt-finance-documents').createSignedUrl(document.storage_path, 60);
-    setOpeningId(null);
-    if (error || !data?.signedUrl) {
-      toast({ title: 'Não foi possível abrir o documento', description: error?.message ?? 'Ligação indisponível.', variant: 'destructive' });
-      return;
+    try {
+      await openPrivateStorageFile('fkt-finance-documents', document.storage_path);
+    } finally {
+      setOpeningId(null);
     }
-    window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
   };
 
   if (permissionsQuery.isLoading) return null;
