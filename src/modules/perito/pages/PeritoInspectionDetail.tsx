@@ -14,11 +14,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
+import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 
 type Area = { id: string; name: string; area_type: string; description: string | null; sort_order: number; parent_area_id: string | null };
 type Observation = { id: string; area_id: string | null; title: string; description: string; anomaly_type: string | null; severity: string; observed_at: string; created_at: string };
 type Inspection = { id: string; case_id: string; status: string; scheduled_at: string | null; performed_at: string | null; methodology: string | null; limitations: string | null; created_at: string };
-type Evidence = { id: string; observation_id: string; storage_path: string; media_type: string; caption: string | null; created_at: string; signedUrl: string };
+type Evidence = { id: string; observation_id: string; storage_path: string; media_type: string; caption: string | null; created_at: string };
 type Measurement = { id: string; observation_id: string; metric: string; measured_value: number; unit: string; method: string | null; instrument: string | null; measured_at: string };
 type AnalysisEntry = { id: string; observation_id: string; entry_type: string; content: string; rationale: string | null; limitations: string | null; created_at: string };
 type RecordChange = { id: string; observation_id: string | null; measurement_id: string | null; analysis_entry_id: string | null; change_type: 'correction' | 'addendum'; reason: string; content: string; created_by: string; created_at: string };
@@ -105,13 +106,7 @@ export function PeritoInspectionDetail() {
         .eq('workspace_id', workspace!.id).in('observation_id', observationIds)
         .order('created_at', { ascending: false });
       if (error) throw error;
-      const records = data ?? [];
-      return Promise.all(records.map(async (record: Omit<Evidence, 'signedUrl'>) => {
-        const { data: signed, error: signedError } = await supabase.storage
-          .from('fkt-perito-evidence').createSignedUrl(record.storage_path, 300);
-        if (signedError) throw signedError;
-        return { ...record, signedUrl: signed.signedUrl } as Evidence;
-      }));
+      return (data ?? []) as Evidence[];
     },
   });
 
@@ -385,7 +380,7 @@ export function PeritoInspectionDetail() {
             {renderRecordChangeEditor('observation', item.id)}
             <div className="space-y-2 border-t pt-3">
               <div className="flex items-center gap-2 text-sm font-medium"><Paperclip className="h-4 w-4" />Evidências</div>
-              {(evidenceQuery.data ?? []).filter((evidence) => evidence.observation_id === item.id).map((evidence) => <a key={evidence.id} href={evidence.signedUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-primary underline-offset-4 hover:underline">{evidence.media_type === 'application/pdf' ? <FileText className="h-4 w-4" /> : <ImageIcon className="h-4 w-4" />}{evidence.caption || 'Abrir ficheiro'}<span className="text-xs text-muted-foreground">({evidence.media_type})</span></a>)}
+              {(evidenceQuery.data ?? []).filter((evidence) => evidence.observation_id === item.id).map((evidence) => <button key={evidence.id} type="button" onClick={() => { void openPrivateStorageFile('fkt-perito-evidence', evidence.storage_path); }} className="flex items-center gap-2 text-left text-sm text-primary underline-offset-4 hover:underline">{evidence.media_type === 'application/pdf' ? <FileText className="h-4 w-4" /> : <ImageIcon className="h-4 w-4" />}{evidence.caption || 'Abrir ficheiro'}<span className="text-xs text-muted-foreground">({evidence.media_type})</span></button>)}
               <div className="space-y-2 border-t pt-3">
                 <p className="text-sm font-medium">Medições</p>
                 {(measurementsQuery.data ?? []).filter((entry) => entry.observation_id === item.id).map((entry) => <div key={entry.id} className="rounded-md bg-muted/50 p-2 text-sm"><p className="font-medium">{entry.metric}: {entry.measured_value} {entry.unit}</p><p className="text-xs text-muted-foreground">{[entry.method, entry.instrument && `Instrumento: ${entry.instrument}`, new Date(entry.measured_at).toLocaleString('pt-PT')].filter(Boolean).join(' · ')}</p>{canWrite && <div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => openRecordChange('measurement', entry.id, 'correction')}>Rectificar medição</Button><Button size="sm" variant="outline" onClick={() => openRecordChange('measurement', entry.id, 'addendum')}>Adicionar adenda</Button></div>}{renderRecordChangeEditor('measurement', entry.id)}</div>)}
