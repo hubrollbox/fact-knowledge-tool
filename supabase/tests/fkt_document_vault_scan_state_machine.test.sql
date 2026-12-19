@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(7);
+SELECT plan(8);
 
 SELECT has_function(
   'private',
@@ -36,7 +36,15 @@ SELECT ok(
       AND tgname = 'fkt_document_versions_scan_transition'
       AND NOT tgisinternal
   ),
-  'Version status updates invoke the transition guard'
+  'Version updates invoke the transition guard'
+);
+
+SELECT ok(
+  (SELECT array_length(t.tgattr::smallint[], 1) IS NULL
+   FROM pg_trigger t
+   WHERE t.tgrelid = 'private.fkt_document_versions'::regclass
+     AND t.tgname = 'fkt_document_versions_scan_transition'),
+  'Guard runs for every update, preventing isolated scanner metadata changes'
 );
 
 SELECT has_column(
