@@ -1,6 +1,6 @@
-# FKT — Fact Knowledge Tool
+## FKT
 
-**Gestão com prova.**
+**Gestão técnica com evidência.**
 
 O FKT é software de gestão técnica com evidência, orientado para pequenas empresas e escritórios técnicos. Os profissionais técnicos independentes são um público complementar. O FKT liga clientes, trabalho, assuntos, documentos, evidências, decisões e ações, mantendo o contexto e o histórico associados.
 
@@ -79,7 +79,7 @@ O FKT não é um ERP universal, não substitui sistemas especializados por defin
 
 - [Visão do produto e modelo funcional](docs/Visao.md)
 - [Estratégia oficial de entrada no mercado](docs/strategy/FKT-ESTRATEGIA-DE-ENTRADA-NO-MERCADO.md)
-- [Posicionamento e direção de marca](docs/strategy/FKT-POSICIONAMENTO-E-DIRECAO-DE-MARCA.md)
+- [Documento oficial de marca, comunicação e nomenclatura](docs/strategy/FKT-MARCA-COMUNICACAO-NOMENCLATURA.md)
 - [Modelo comercial — Solo, Pro e Enterprise](docs/product/FKT-MODELO-COMERCIAL.md)
 - [Manual de utilizador](docs/support/FKT-GUIA-DO-UTILIZADOR.md)
 - [Definição do FKT Lex](docs/product/FKT-LEX-PRODUCT-BRIEF.md)
