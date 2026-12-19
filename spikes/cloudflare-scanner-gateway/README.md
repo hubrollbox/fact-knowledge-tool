@@ -11,7 +11,8 @@ This directory contains a contract prototype only. It is not deployed and is not
 - Stream the request body and enforce the byte limit while reading it (the Content-Length check is only an early rejection).
 - Forward only the small allowlist of scanner metadata headers.
 - Accept only the scanner result states `clean`, `infected`, `unsupported` or `error`.
-- Return an error for unavailable scanners or malformed responses. Never infer `clean`.
+- Apply a configurable forwarding timeout (60 seconds by default in this spike).
+- Return an error for unavailable scanners, timeouts or malformed responses. Never infer `clean`.
 
 ## Important limitations
 
