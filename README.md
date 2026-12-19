@@ -4,7 +4,7 @@
 
 O FKT é software de gestão técnica com evidência, orientado para pequenas empresas e escritórios técnicos. Os profissionais técnicos independentes são um público complementar. O FKT liga clientes, trabalho, assuntos, documentos, evidências, decisões e ações, mantendo o contexto e o histórico associados.
 
-O **FKT Core é gratuito** e assegura a gestão transversal; os módulos especializados acrescentam fluxos e capacidades próprios para diferentes atividades profissionais. Os limites e condições da oferta gratuita devem ser consultados na informação comercial aplicável.
+O **FKT Core inclui um período inicial de utilização gratuita de 12 meses**; a continuidade após esse período depende das condições aplicáveis e de eventual extensão autorizada pelo Administrador Global. Os módulos especializados acrescentam fluxos e capacidades próprios para diferentes atividades profissionais.
 
 A versão 1 estabelece uma experiência integrada: uma conta, um espaço de trabalho e um dashboard comum, onde o utilizador acompanha o trabalho e as pendências dos módulos a que tem acesso.
 
@@ -32,11 +32,11 @@ O Core é um produto autónomo de gestão diária, não apenas o dashboard ou a 
 
 O Core dá continuidade à operação transversal — agenda e prazos, documentos, comunicação, decisões, aprovações, pesquisa e gestão do espaço de trabalho. O Painel Hoje sintetiza o que exige atenção; não substitui estas áreas de trabalho. Cada módulo mantém os seus processos e regras especializadas.
 
-## FKT Cofre — evolução futura
+## FKT Cofre — requisito da Release 1.0 em implementação
 
-O FKT Cofre é uma evolução planeada para uma versão posterior à Release 1.0. A proposta prevê um serviço documental transversal, com identidade documental comum, associação a vários contextos autorizados, gestão de versões, proveniência, pesquisa e histórico de operações.
+O FKT Cofre integra o âmbito obrigatório de fecho da Release 1.0 como serviço documental transversal do Core. A proposta prevê uma identidade documental comum, associação tipada a vários contextos autorizados, gestão de versões, proveniência, pesquisa e histórico de operações.
 
-**O FKT Cofre não é apresentado como funcionalidade disponível na V1.** A existência de documentos e anexos nas áreas actuais não significa que exista já um serviço documental unificado, nem que todos os módulos partilhem um modelo canónico de documentos. A arquitectura e os contratos técnicos estão em estudo; a implementação depende de validação, migração coordenada dos fluxos existentes e dos controlos de segurança necessários.
+**O FKT Cofre ainda não está disponível nem operacional.** A existência de documentos e anexos nas áreas actuais não significa que exista já um serviço documental unificado. A implementação e a migração coordenada dos fluxos existentes dependem da conclusão e validação dos controlos de segurança, incluindo análise antimalware, quarentena, integridade e recuperação de ficheiros. Até esses critérios estarem comprovados, o Cofre não deve ser utilizado como repositório operacional para dados reais de clientes.
 
 ## Terreno e Escritório
 
