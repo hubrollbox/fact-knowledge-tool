@@ -171,3 +171,24 @@ O modelo de domínio define três relações tipadas: `compliance_control_eviden
 **Decisão de integração:** quando Compliance for implementado, a entidade de evidência e as relações tipadas devem integrar o serviço documental Core desde o início, evitando criar um segundo repositório. O bucket dedicado proposto pode ser preservado como backend físico inicial se a arquitectura Core suportar múltiplos buckets privados; a identidade lógica, versionamento, autorização, eventos e resolução de acesso devem pertencer ao contrato Core. Não forçar consolidação física para um bucket único nem criar uma tabela Core paralela que duplique `compliance_evidence`.
 
 **Limite de execução:** não criar agora tabelas, bucket, policies, RPCs, UI ou migrations para Compliance, porque o módulo ainda não está implementado e os gates F1b não estão fechados. A decisão Cofre V1 significa que o contrato de integração fica estabelecido antes da implementação de Compliance, não que se deva antecipar um domínio incompleto. Não foram alterados código funcional, migrations, Storage, policies ou dados remotos nesta reconciliação.
+
+## 2.6 Fleet — reconciliação do modelo documental (19/12/2026)
+
+A revisão das migrations Fleet e dos consumidores localizados confirmou que o módulo já tem um modelo operacional por workspace, mas **não foi identificado um modelo de documentos, evidências, anexos ou bucket Storage próprio**. As pesquisas no repositório por `fleet_documents`, `fleet_evidence`, `fleet_attachments` e referências a bucket/Storage Fleet não devolveram implementações.
+
+O modelo existente inclui:
+
+- `fleet_assets`: activos, com identidade e `workspace_id`.
+- `fleet_assignments`: afectações temporais de pessoas Core a activos; FKs compostas preservam workspace.
+- `fleet_contracts` e `fleet_contract_versions`: contratos e versões/condições, com FKs compostas por workspace. As versões guardam datas, termos JSON e notas, mas **não** um ficheiro ou path documental.
+- `fleet_events`: eventos operacionais ligados a activos, com histórico e dados de odómetro/custo.
+- `fleet_maintenance_plans`: manutenção planeada associada a activos.
+- `fleet_sources` e registos de importação: origens de dados e lotes CSV.
+
+Os consumidores Fleet identificados consultam e alteram estas tabelas; a importação/exportação CSV gera ficheiros temporários no browser. Isso não constitui arquivo documental persistente. Em particular, o painel de eventos permite escrever notas e referências documentais em texto, mas não carrega nem associa ficheiros.
+
+O acesso Fleet é controlado por entitlement activo, membership real e capacidades explícitas (por exemplo, `view_fleet`, `manage_fleet`, `view_economics` e `export_fleet_data`). O adaptador documental futuro tem de preservar estas verificações e a autorização do registo de destino; não pode inferir acesso só pela pertença ao workspace.
+
+**Decisão para o Cofre:** não criar agora tabelas Fleet de documentos, evidências ou versões paralelas. Quando o módulo passar a suportar anexos reais, os documentos devem ser criados/geridos pelo Cofre Core e ligados, através de adaptadores tipados, a activos, contratos/versões, eventos e planos de manutenção conforme os casos de uso aprovados. As FKs compostas existentes confirmam a fronteira workspace dos principais destinos; as regras de acesso devem continuar a chamar a capacidade Fleet correspondente.
+
+**Limite da verificação:** esta reconciliação cobre os modelos/migrations e consumidores Fleet encontrados na branch da PR #1068. Não prova que o módulo tenha sido aplicado na Supabase remota nem que existam dados reais; não foram alterados código funcional, migrations, Storage, policies ou dados remotos, e não foram executados testes/deploys.
