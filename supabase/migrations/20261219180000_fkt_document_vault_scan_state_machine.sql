@@ -1,5 +1,10 @@
 BEGIN;
 
+-- Persist the digest returned by the scanner separately from the upload digest.
+ALTER TABLE private.fkt_document_versions
+  ADD COLUMN scan_sha256 text
+    CHECK (scan_sha256 IS NULL OR scan_sha256 ~ '^[0-9a-f]{64}$');
+
 -- Enforce the scanner lifecycle centrally. This is a database guard only:
 -- it does not upload, scan, promote, or expose Storage objects.
 CREATE OR REPLACE FUNCTION private.fkt_document_versions_enforce_scan_transition()
@@ -19,15 +24,18 @@ BEGIN
      AND NEW.security_status = 'scanning' THEN
     NEW.scan_started_at := clock_timestamp();
     NEW.scan_finished_at := NULL;
+    NEW.scan_sha256 := NULL;
     v_event_type := 'scan_started';
 
   ELSIF OLD.security_status = 'scanning'
         AND NEW.security_status = 'clean' THEN
     IF NEW.checksum_sha256 IS NULL
+       OR NEW.scan_sha256 IS NULL
+       OR NEW.scan_sha256 IS DISTINCT FROM NEW.checksum_sha256
        OR NEW.detected_mime_type IS NULL
        OR NULLIF(btrim(NEW.scan_engine), '') IS NULL
        OR NULLIF(btrim(NEW.scan_signature_version), '') IS NULL THEN
-      RAISE EXCEPTION 'A clean result requires scanner hash, detected MIME, engine and signature version'
+      RAISE EXCEPTION 'A clean result requires matching upload/scanner hashes, detected MIME, engine and signature version'
         USING ERRCODE = '23514';
     END IF;
     NEW.scan_finished_at := clock_timestamp();
@@ -88,6 +96,6 @@ CREATE TRIGGER fkt_document_versions_scan_transition
   EXECUTE FUNCTION private.fkt_document_versions_enforce_scan_transition();
 
 COMMENT ON FUNCTION private.fkt_document_versions_enforce_scan_transition() IS
-  'FKT Cofre: valida transições antimalware e regista cada transição no histórico append-only. Não promove objectos Storage.';
+  'FKT Cofre: valida transições antimalware, exige igualdade dos hashes e regista cada transição no histórico append-only. Não promove objectos Storage.';
 
 COMMIT;
