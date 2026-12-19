@@ -1,4 +1,4 @@
--- Ensure internal Core trial details are not disclosed in the public FAQ.
+-- Verify the public Core FAQ states the approved initial free period and is reviewed.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
@@ -11,14 +11,12 @@ SELECT ok(
     WHERE module = 'core'
       AND question = 'Durante quanto tempo posso utilizar o FKT Core gratuitamente?'
       AND is_published
-      AND answer ILIKE '%FKT Core é gratuito%'
-      AND answer ILIKE '%Termos e Condições%'
-      AND answer NOT ILIKE '%12 meses%'
-      AND answer NOT ILIKE '%Administrador Global%'
-      AND answer NOT ILIKE '%prorrogação%'
+      AND answer ILIKE '%período inicial de 12 meses%'
+      AND answer ILIKE '%continuidade depende das condições aplicáveis%'
+      AND answer ILIKE '%extensão autorizada pelo Administrador Global%'
       AND answer NOT ILIKE '%módulo operacional%'
   ),
-  'Public Core FAQ refers to the Terms without exposing internal trial or admin rules'
+  'Public Core FAQ states the approved initial free period and continuity rule'
 );
 
 SELECT ok(
@@ -28,9 +26,9 @@ SELECT ok(
     WHERE module = 'core'
       AND question = 'Durante quanto tempo posso utilizar o FKT Core gratuitamente?'
       AND is_published
-      AND reviewed_at IS NULL
+      AND reviewed_at IS NOT NULL
   ),
-  'Changed public FAQ is not marked as reviewed before functional validation'
+  'Changed public FAQ is marked as reviewed'
 );
 
 SELECT * FROM finish();
