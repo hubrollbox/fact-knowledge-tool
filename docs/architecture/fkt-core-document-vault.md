@@ -143,3 +143,18 @@ Matriz de adaptadores:
 ## 7. Critério de passagem para implementação SQL
 
 A migração inicial só deve ser escrita depois de os pontos de segurança e integridade acima estarem resolvidos com evidência no código/migrações. Não criar uma migração genérica baseada em suposições sobre IDs, workspaces ou permissões. O próximo passo de implementação é concretizar um adaptador piloto num domínio com relações e permissões já comprovadas, sem activar uploads/downloads Core nem alterar a Supabase remota enquanto o gate antimalware estiver pendente.
+
+
+## 2.4 Inspect — reconciliação dos fluxos (19/12/2026)
+
+A inspecção do código e das migrations confirmou os seguintes percursos:
+
+- **Evidência operacional:** `inspect_record_evidence` agrega evidências de registos operacionais (monitorização, higienização e, após migrations posteriores, recepção/itens recebidos). As FKs compostas preservam organização e estabelecimento; o caminho Storage inclui actor, organização, estabelecimento, tipo e ID do registo. O upload é feito por `upload-inspect-record-evidence`, com JWT, verificação de conta aprovada, preflight RPC de autorização, leitura limitada a 10 MiB, detecção da assinatura do ficheiro e registo final por RPC. Em falha de registo, a função tenta remover o objecto recém-carregado.
+- **Evidência de auditoria:** `inspect_audit_evidence` é uma entidade separada, com FK composta para auditoria/organização/estabelecimento. Reutiliza o mesmo bucket e a mesma Edge Function de upload, com autorização própria: atribuição activa de auditor para anexar; leitura de bytes condicionada a atribuição activa, embora gestores possam consultar metadados. Não colapsar esta autorização com a evidência operacional.
+- **Leitura de evidência operacional:** o componente `InspectRecordEvidenceList` consulta metadados tipados e descarrega os bytes por `storage.download`; a policy Storage revalida a autorização no pedido. O percurso de auditoria também consulta metadados em `InspectAudits.tsx` e descarrega através do Storage privado, sujeito à policy de atribuição.
+- **Relatórios de auditoria:** `inspect_reports` regista artefactos PDF gerados no servidor. `generate-inspect-audit-report` cria/reutiliza o PDF e guarda hash SHA-256 e dimensão; a descarga passa por `download-inspect-audit-report`, que revalida a autorização actual da submissão, descarrega com service role, confirma dimensão e SHA-256 e transmite os bytes sem URL Storage reutilizável. Não tratar estes relatórios como uploads normais nem contornar as Edge Functions.
+- **Separação de ciclos de vida:** evidências anexadas e relatórios PDF imutáveis são classes distintas. O relatório representa um snapshot/submissão; evidência pode ser adicionada no período permitido e tem atribuições próprias. Retenção, arquivo e purga dos dois percursos não estão comprovados como política implementada.
+
+**Implicação para o adaptador Core:** manter adaptadores Inspect tipados distintos para evidência operacional, evidência de auditoria e artefacto de relatório. Preservar FKs compostas, organização/estabelecimento, atribuições, imutabilidade do snapshot, geração e verificação de integridade. Não converter estes três percursos numa associação polimórfica sem validação do destino e não migrar apenas os metadados enquanto os consumidores e Edge Functions existentes não forem adaptados em conjunto.
+
+**Bloqueios confirmados:** o upload de evidência Inspect ainda não integra o scanner antimalware; a detecção de assinatura/MIME não substitui análise antimalware. A migração para o Cofre Core depende do pipeline de análise aprovado e de uma estratégia de compatibilidade que preserve as autorizações actuais. Não foram alterados código, migrations, buckets, policies ou dados remotos nesta reconciliação.
