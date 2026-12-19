@@ -164,7 +164,7 @@ export default function LandingPage() {
             <p className="leading-relaxed text-muted-foreground">O FKT Core assegura a identidade, o workspace e as capacidades transversais, incluindo Finance. Works, Inspect, Lex, Vet, Perito, Compliance e Fleet são módulos especializados, cada um com processos próprios, que partilham a mesma base comum.</p>
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
               <Button asChild size="lg"><Link to="/login?mode=register">Criar conta FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-              <Button asChild size="lg" variant="outline"><Link to="/modulos">Explorar os módulos</Link></Button>
+              <Button asChild size="lg" variant="outline"><Link to="/modulos">Explorar as aplicações</Link></Button>
             </div>
           </div>
         </section>

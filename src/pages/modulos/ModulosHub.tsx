@@ -22,8 +22,8 @@ const moduleThemeClasses: Record<string, string> = {
 export default function ModulosHub() {
   useEffect(() => {
     setPublicPageMetadata(
-      'Módulos FKT — Especialização por actividade',
-      'Conheça os módulos especializados do FKT, o âmbito de cada um e o respectivo estado de disponibilidade e acesso.',
+      'Aplicações FKT — Módulos, complementos e integrações',
+      'Explore os módulos especializados, complementos e integrações do ecossistema FKT e consulte o respectivo estado de disponibilidade.',
     );
   }, []);
 
@@ -31,10 +31,10 @@ export default function ModulosHub() {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <PublicHeader />
 
-      <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-16">
+      <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-10"><nav aria-label="Categorias de aplicações" className="mb-10 flex flex-wrap justify-center gap-2"><Link to="/aplicacoes" aria-current="page" className="rounded-md border border-primary bg-primary/10 px-4 py-2 text-sm font-medium">Módulos</Link><Link to="/aplicacoes/addons" className="rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Complementos e Integrações</Link></nav>
         <section className="text-center max-w-3xl mx-auto space-y-5 mb-16">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-            FKT CORE · MÓDULOS AUTÓNOMOS
+            FKT · APLICAÇÕES
           </p>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
             Uma base comum para diferentes áreas de trabalho.
@@ -80,7 +80,7 @@ export default function ModulosHub() {
 
         <section>
           <div className="text-center mb-8 space-y-3">
-            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Conheça os módulos especializados</h2>
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Módulos especializados</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               O catálogo apresenta o âmbito de cada módulo e o respetivo estado de acesso. As funcionalidades descritas nas páginas de módulos ainda não abertos são âmbito previsto, não disponibilidade operacional.
             </p>
