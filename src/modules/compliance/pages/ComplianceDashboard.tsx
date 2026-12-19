@@ -233,7 +233,7 @@ export default function ComplianceDashboard() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="FKT Compliance"
+        title="FKT Conformidade"
         description="Perfil organizacional e registo de actividades de tratamento."
         actions={canWrite && <Button onClick={() => { setEditingId(null); setFormOpen(true); setForm(emptyTreatment); setChangeReason(''); }}><Plus className="mr-2 h-4 w-4" />Nova actividade</Button>}
       />
