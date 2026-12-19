@@ -337,7 +337,7 @@ export function RelatorioVisita() {
       </section>
 
       <footer className="report-footer">
-        <span>FKT Works · Relatório de visita</span>
+        <span>FKT Obras · Relatório de visita</span>
         <span>Documento gerado em {geradoEm.toLocaleString('pt-PT')}</span>
       </footer>
     </main>
