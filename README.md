@@ -36,7 +36,7 @@ O Core dá continuidade à operação transversal — agenda e prazos, documento
 
 O FKT Core disponibiliza um **Cofre documental único e transversal**. Cada documento tem uma identidade, versões e histórico canónicos no workspace e pode ser associado a vários contextos autorizados — entidades, projectos, assuntos/processos, tarefas e registos dos módulos — sem duplicar ficheiros ou registos documentais. Os módulos mantêm os seus processos e dados próprios, mas utilizam o serviço documental comum do Core.
 
-O Cofre inclui gestão de metadados, proveniência, autoria, histórico de versões e operações, pesquisa, controlo de acesso e, quando aplicável, validade, renovação e alertas. O armazenamento é privado e o acesso a preview/download depende de autorização actual e dos controlos de segurança dos ficheiros. A implementação integra a Release 1.0; a normalização dos modelos e fluxos existentes deve anteceder a entrada de dados reais de clientes. A execução está acompanhada na [issue #1067](https://github.com/hubrollbox/fact-knowledge-tool/issues/1067).
+O Cofre inclui gestão de metadados, proveniência, autoria, histórico de versões e operações, pesquisa, controlo de acesso e, quando aplicável, validade, renovação e alertas. O armazenamento é privado e o acesso a preview/download depende de autorização actual e dos controlos de segurança dos ficheiros. A implementação integra a Release 1.0; a normalização dos modelos e fluxos existentes deve anteceder a entrada de dados reais de clientes. A execução está acompanhada na [issue #1067](https://github.com/hubrollbox/fact-knowledge-tool/issues/511).
 
 ## Terreno e Escritório
 
