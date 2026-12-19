@@ -19,12 +19,15 @@ Deno.test("validates JPEG, PNG and WebP signatures and basic structure", () => {
   const jpeg = bytes([0xff, 0xd8, 0xff, 0x00, 0xff, 0xd9]);
   assert(validateFktFile(jpeg, "foto.jpg", 1024).ok, "JPEG should pass");
 
-  const png = new Uint8Array(45);
+  const png = new Uint8Array(57);
   png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  new DataView(png.buffer).setUint32(12, 0x49484452, false);
-  new DataView(png.buffer).setUint32(33, 0, false);
-  new DataView(png.buffer).setUint32(37, 0, false);
-  new DataView(png.buffer).setUint32(41, 0x49454e44, false);
+  const view = new DataView(png.buffer);
+  view.setUint32(8, 13, false);
+  view.setUint32(12, 0x49484452, false);
+  view.setUint32(33, 0, false);
+  view.setUint32(37, 0x49444154, false);
+  view.setUint32(45, 0, false);
+  view.setUint32(49, 0x49454e44, false);
   assert(validateFktFile(png, "foto.png", 1024).ok, "PNG structure should pass");
 
   const webp = bytes([0x52, 0x49, 0x46, 0x46, 0x04, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50]);
