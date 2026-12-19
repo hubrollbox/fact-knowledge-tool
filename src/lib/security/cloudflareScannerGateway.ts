@@ -5,6 +5,7 @@ const ALLOWED_STATUSES = new Set(["clean", "infected", "unsupported", "error"]);
 export interface ScannerGatewayDependencies {
   scannerUrl: string;
   verifyAccessAssertion: (assertion: string) => Promise<boolean>;
+  /** Must consume the request body as fetch does before resolving with the scanner response. */
   fetchScanner: (url: string, init: RequestInit) => Promise<Response>;
   maxBytes?: number;
   timeoutMs?: number;
@@ -78,8 +79,8 @@ export function createScannerGateway(deps: ScannerGatewayDependencies) {
     if (!request.body) return json(400, { status: "error", code: "EMPTY_BODY" });
 
     const declaredLength = request.headers.get("content-length");
-    if (declaredLength !== null) {
-      if (!/^\\d+$/.test(declaredLength)) return json(400, { status: "error", code: "INVALID_LENGTH" });
+    if (declaredLength !== null && declaredLength.trim() !== "") {
+      if (!/^\d+$/.test(declaredLength)) return json(400, { status: "error", code: "INVALID_LENGTH" });
       if (Number(declaredLength) > maxBytes) return json(413, { status: "error", code: "PAYLOAD_TOO_LARGE" });
     }
 
