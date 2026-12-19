@@ -112,6 +112,21 @@ describe("Cloudflare scanner gateway contract prototype", () => {
     expect((await malformed(request())).status).toBe(502);
   });
 
+  it("fails closed when the scanner request times out", async () => {
+    const gateway = createScannerGateway({
+      scannerUrl: "https://private-scanner.example/v1/scan",
+      verifyAccessAssertion: async () => true,
+      timeoutMs: 1,
+      fetchScanner: async (outgoing) => new Promise((_, reject) => {
+        outgoing.signal.addEventListener("abort", () => reject(outgoing.signal.reason), { once: true });
+      }),
+    });
+
+    const response = await gateway(request());
+    expect(response.status).toBe(502);
+    expect(await response.json()).toMatchObject({ status: "error", code: "SCANNER_UNAVAILABLE" });
+  });
+
   it("does not convert unsupported or infected results into clean", async () => {
     for (const status of ["infected", "unsupported", "error"]) {
       const gateway = createScannerGateway({
