@@ -22,6 +22,17 @@ type AccessClaims = {
   nbf?: unknown;
 };
 
+type ScannerResult = {
+  request_id: string;
+  status: string;
+  sha256: string;
+  size_bytes: number;
+  detected_type: string;
+  engine: string;
+  engine_version: string;
+  signature_version: string;
+};
+
 function json(status: number, body: Record<string, unknown>): Response {
   return Response.json(body, {
     status,
@@ -140,16 +151,12 @@ function limitedStream(
   });
 }
 
-function validScannerResult(value: unknown): value is {
-  request_id: string;
-  status: string;
-  sha256: string;
-  size_bytes: number;
-} {
+function validScannerResult(value: unknown): value is ScannerResult {
   if (typeof value !== "object" || value === null) return false;
   const result = value as Record<string, unknown>;
   return (
     typeof result.request_id === "string" &&
+    result.request_id.length > 0 &&
     typeof result.status === "string" &&
     SCANNER_STATUSES.has(result.status) &&
     typeof result.sha256 === "string" &&
@@ -157,7 +164,15 @@ function validScannerResult(value: unknown): value is {
     typeof result.size_bytes === "number" &&
     Number.isSafeInteger(result.size_bytes) &&
     result.size_bytes >= 0 &&
-    result.size_bytes <= MAX_BYTES
+    result.size_bytes <= MAX_BYTES &&
+    typeof result.detected_type === "string" &&
+    result.detected_type.length > 0 &&
+    typeof result.engine === "string" &&
+    result.engine.length > 0 &&
+    typeof result.engine_version === "string" &&
+    result.engine_version.length > 0 &&
+    typeof result.signature_version === "string" &&
+    result.signature_version.length > 0
   );
 }
 
@@ -186,6 +201,19 @@ export default {
 
     const endpoint = scannerEndpoint(env.SCANNER_ORIGIN);
     if (!endpoint) return json(500, { status: "error", code: "INVALID_SCANNER_CONFIGURATION" });
+
+    const expectedSha256 = request.headers.get("x-expected-sha256");
+    const expectedSizeHeader = request.headers.get("x-expected-size");
+    if (!expectedSha256 || !/^[a-f0-9]{64}$/i.test(expectedSha256)) {
+      return json(400, { status: "error", code: "INVALID_EXPECTED_SHA256" });
+    }
+    if (!expectedSizeHeader || !/^\d+$/.test(expectedSizeHeader)) {
+      return json(400, { status: "error", code: "INVALID_EXPECTED_SIZE" });
+    }
+    const expectedSize = Number(expectedSizeHeader);
+    if (!Number.isSafeInteger(expectedSize) || expectedSize < 0 || expectedSize > MAX_BYTES) {
+      return json(400, { status: "error", code: "INVALID_EXPECTED_SIZE" });
+    }
 
     const declaredLength = request.headers.get("content-length");
     if (declaredLength !== null && declaredLength.trim() !== "") {
@@ -217,12 +245,19 @@ export default {
 
       const result: unknown = await scannerResponse.json();
       if (!validScannerResult(result)) return json(502, { status: "error", code: "INVALID_SCANNER_RESPONSE" });
+      if (result.sha256.toLowerCase() !== expectedSha256.toLowerCase() || result.size_bytes !== expectedSize) {
+        return json(502, { status: "error", code: "SCANNER_INTEGRITY_MISMATCH" });
+      }
 
       return json(200, {
         request_id: result.request_id,
         status: result.status,
         sha256: result.sha256,
         size_bytes: result.size_bytes,
+        detected_type: result.detected_type,
+        engine: result.engine,
+        engine_version: result.engine_version,
+        signature_version: result.signature_version,
       });
     } catch {
       return json(payloadTooLarge ? 413 : 502, {
