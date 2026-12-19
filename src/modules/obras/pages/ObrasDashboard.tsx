@@ -26,7 +26,7 @@ export function ObrasDashboard() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="FKT Works"
+        title="FKT Obras"
         description="Visitas, ocorrências, fotografias e acções no terreno."
         actions={canWrite && <Button asChild size="sm"><Link to="/obras/nova"><Plus className="h-4 w-4 mr-1" />Nova obra</Link></Button>}
       />
