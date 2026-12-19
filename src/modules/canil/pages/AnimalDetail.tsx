@@ -84,7 +84,7 @@ export function AnimalDetail() {
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link to="/canil">FKT Vet</Link>
+                <Link to="/canil">FKT Veterinária</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
