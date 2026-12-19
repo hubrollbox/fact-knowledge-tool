@@ -188,3 +188,14 @@ O Core deve assegurar a gestão diária destas relações e das capacidades tran
 A navegação deve reflectir áreas de trabalho reais e conduzir a operações funcionais. Não devem ser criados separadores que apenas apontem para páginas inexistentes, nem expostas como capacidades transversais páginas legadas cuja propriedade e autorização ainda sejam pessoais em vez de pertencerem ao workspace. Antes de promover cada área a navegação principal, devem ser confirmados o modelo de dados, o isolamento por workspace, as permissões e os percursos existentes.
 
 O Painel Hoje é a entrada operacional e a síntese do que exige atenção; não substitui as áreas de gestão do Core. A gestão de membros, papéis e configurações do workspace permanece separada da administração global da plataforma.
+
+
+### 3.3.2. Cofre documental transversal — Release 1.0
+
+O FKT Core é proprietário de um serviço documental único, utilizado por todos os módulos. Cada documento pertence a um workspace e tem identidade, metadados, versões, proveniência e histórico canónicos. A associação a entidades, projectos, assuntos/processos, tarefas e objectos especializados é feita por relações tipadas e autorizadas; a mesma evidência pode surgir em vários contextos sem duplicar o ficheiro ou o documento.
+
+Os módulos mantêm os seus modelos de domínio e regras próprias, mas não mantêm repositórios documentais paralelos. Upload, validação, quarentena/análise, consulta, preview, download, versionamento e auditoria são capacidades comuns do Core. A autorização é validada no servidor e respeita workspace, papel/permissão e entitlement do módulo quando aplicável. O Storage é privado e os links assinados não são persistidos.
+
+O Cofre suporta metadados de emissão, validade e renovação e alertas quando aplicáveis. A integração antimalware e o comportamento fail-closed fazem parte do ciclo documental. A localização física dos objectos em Storage será decidida após mapeamento técnico; a unidade obrigatória é o modelo lógico e o contrato comum, não uma decisão prematura sobre buckets.
+
+**Decisão de âmbito:** implementação obrigatória na Release 1.0, antes da entrada de dados reais de clientes. Os modelos, uploads e consumidores existentes devem ser normalizados e migrados sem perda de proveniência. A execução e os critérios de aceitação estão na issue [#1067](https://github.com/hubrollbox/fact-knowledge-tool/issues/1067).
