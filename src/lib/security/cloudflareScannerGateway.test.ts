@@ -55,8 +55,8 @@ describe("Cloudflare scanner gateway contract prototype", () => {
     const gateway = createScannerGateway({
       scannerUrl: "https://private-scanner.example/v1/scan",
       verifyAccessAssertion: async (assertion) => assertion === "test-assertion",
-      fetchScanner: async (outgoing) => {
-        forwardedUrl = outgoing.url;
+      fetchScanner: async (url) => {
+        forwardedUrl = url;
         return scannerResponse();
       },
     });
@@ -85,8 +85,8 @@ describe("Cloudflare scanner gateway contract prototype", () => {
     const gateway = createScannerGateway({
       scannerUrl: "https://private-scanner.example/v1/scan",
       verifyAccessAssertion: async () => true,
-      fetchScanner: async (outgoing) => {
-        await outgoing.arrayBuffer();
+      fetchScanner: async (_url, init) => {
+        await new Response(init.body).arrayBuffer();
         return scannerResponse();
       },
       maxBytes: 4,
@@ -117,8 +117,8 @@ describe("Cloudflare scanner gateway contract prototype", () => {
       scannerUrl: "https://private-scanner.example/v1/scan",
       verifyAccessAssertion: async () => true,
       timeoutMs: 1,
-      fetchScanner: async (outgoing) => new Promise((_, reject) => {
-        outgoing.signal.addEventListener("abort", () => reject(outgoing.signal.reason), { once: true });
+      fetchScanner: async (_url, init) => new Promise((_, reject) => {
+        init.signal?.addEventListener("abort", () => reject(init.signal?.reason), { once: true });
       }),
     });
 
