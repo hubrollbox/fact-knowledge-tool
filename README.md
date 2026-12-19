@@ -32,6 +32,12 @@ O Core é um produto autónomo de gestão diária, não apenas o dashboard ou a 
 
 O Core dá continuidade à operação transversal — agenda e prazos, documentos, comunicação, decisões, aprovações, pesquisa e gestão do espaço de trabalho. O Painel Hoje sintetiza o que exige atenção; não substitui estas áreas de trabalho. Cada módulo mantém os seus processos e regras especializadas.
 
+## FKT Cofre — documentos transversais
+
+O FKT Core disponibiliza um **Cofre documental único e transversal**. Cada documento tem uma identidade, versões e histórico canónicos no workspace e pode ser associado a vários contextos autorizados — entidades, projectos, assuntos/processos, tarefas e registos dos módulos — sem duplicar ficheiros ou registos documentais. Os módulos mantêm os seus processos e dados próprios, mas utilizam o serviço documental comum do Core.
+
+O Cofre inclui gestão de metadados, proveniência, autoria, histórico de versões e operações, pesquisa, controlo de acesso e, quando aplicável, validade, renovação e alertas. O armazenamento é privado e o acesso a preview/download depende de autorização actual e dos controlos de segurança dos ficheiros. A implementação integra a Release 1.0; a normalização dos modelos e fluxos existentes deve anteceder a entrada de dados reais de clientes. A execução está acompanhada na [issue #1067](https://github.com/hubrollbox/fact-knowledge-tool/issues/1067).
+
 ## Terreno e Escritório
 
 O FKT acompanha duas dimensões complementares do trabalho:
