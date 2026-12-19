@@ -89,7 +89,8 @@ export function createScannerGateway(deps: ScannerGatewayDependencies) {
         method: "POST",
         headers,
         body: countedStream(request.body, maxBytes),
-      });
+        duplex: "half",
+      } as RequestInit);
       const scannerResponse = await deps.fetchScanner(scannerRequest);
       if (!scannerResponse.ok) return json(502, { status: "error", code: "SCANNER_UNAVAILABLE" });
 
