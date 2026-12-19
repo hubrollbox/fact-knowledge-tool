@@ -1,6 +1,6 @@
 # FKT Core — Cofre documental transversal (Release 1.0)
 
-**Estado:** desenho técnico inicial; não implementado.  
+**Estado:** desenho técnico; ainda não implementado.  
 **Issue de execução:** [#511](https://github.com/hubrollbox/fact-knowledge-tool/issues/511)  
 **Branch de trabalho:** `feat/fkt-core-document-vault-v1`
 
@@ -15,131 +15,131 @@ Os módulos mantêm os seus registos de domínio (obra, processo, observação, 
 | Área | Modelo/fluxo actual identificado | Contexto e observações |
 |---|---|---|
 | Works | `obras_documentos`, `obras_documento_versoes`, `obras_documentos_ligacoes`; bucket `obras-documentos` | Documento associado a obra; ligações a visita/ocorrência. Versões têm path, nome, MIME, tamanho, uploader e número. |
-| Works — anexos de acções | `obras_acoes_anexos` e referência a `obras_documento_versoes`; bucket `obras-acoes-anexos` | Anexo específico de acção; tem de ser representado como associação/contexto ou tipo documental sem perder a semântica da acção. |
-| Lex | `juridico_documentos`; upload para bucket `documentos` | Metadados ligados a processo e workspace; o hook faz upload directo e insere metadados. |
-| Dossiers legado | `documentos`; bucket `documentos` | Percurso legado distinto, com path de duas pastas; não deve ser confundido com o percurso Lex de três pastas. |
+| Works — anexos de acções | `obras_acoes_anexos` e referência a `obras_documento_versoes`; bucket `obras-acoes-anexos` | Anexo específico de acção; preservar a semântica da acção. |
+| Lex | `juridico_documentos`; bucket `documentos` | Metadados ligados a processo e workspace; o hook faz upload directo e insere metadados. |
+| Dossiers legado | `documentos`; bucket `documentos` | Percurso legado distinto, com path de duas pastas; não confundir com o percurso Lex de três pastas. |
 | Perito | `perito_evidence`; bucket `fkt-perito-evidence` | Evidência ligada a observação e workspace; registo via RPC. |
 | Inspect — registos | `inspect_record_evidence`; bucket `inspect-evidencias` | Evidência ligada a registo operacional e a organização/estabelecimento Inspect. |
 | Inspect — auditorias | `inspect_audit_evidence`; bucket `inspect-evidencias` | Evidência ligada a auditoria, organização e estabelecimento; partilha bucket com evidência operacional. |
 | Inspect — relatórios | `inspect_reports`; bucket `inspect-relatorios` | PDF gerado pelo servidor, com hash e dimensão; manter distinção entre documento carregado e artefacto gerado. |
-| Finanças (Core) | `finance_documents`; bucket `fkt-finance-documents` | Documentos ligados exactamente a um compromisso (`finance_items`) ou movimento (`finance_transactions`); permissões documentais separadas (`view_documents` / `manage_documents`). A migração é posterior ao inventário inicial #569 e tem de ser integrada no mapeamento. |
+| Finanças (Core) | `finance_documents`; bucket `fkt-finance-documents` | Documentos ligados exactamente a um compromisso (`finance_items`) ou movimento (`finance_transactions`); permissões documentais separadas (`view_documents` / `manage_documents`). |
 | Suporte | `fkt_support_attachments`; bucket `fkt-support-attachments` | Anexo ligado a ticket; retenção e ciclo de vida próprios de suporte. |
 | Fleet, Vet, Compliance e outros fluxos | Não mapeados integralmente neste desenho inicial | Confirmar consumidores e referências antes de definir a migração. Não assumir ausência de ficheiros. |
 | Works — fotografias | `obras_fotos`; bucket `obras-fotos` | Fotografias de visitas/ocorrências, incluindo fila offline IndexedDB; fluxo de imagem distinto do arquivo documental, mas deve consumir o mesmo serviço de ficheiros e segurança. |
-| Works — anexos de acções | `obras_acoes_anexos`; bucket `obras-acoes-anexos` | Upload server-side pela Edge Function; associação a acção e a versão documental Works. |
-| Inspect — relatórios | `inspect_reports`; bucket `inspect-relatorios` | PDF gerado pelo servidor; manter semântica de artefacto gerado e versão do relatório, não tratar como upload comum. |
 
-Este quadro é um mapa inicial baseado nos modelos e fluxos encontrados; não substitui o inventário integral de consumidores de Storage e RPCs. O inventário antimalware existente em #569 deve ser reutilizado e actualizado apenas para diferenças relevantes. A migração Finance de 15/12/2026 introduziu o bucket `fkt-finance-documents` e a tabela `finance_documents`, pelo que a matriz #569 tem de receber esta adenda, sem repetir o inventário anterior.
+O quadro é um mapa inicial. Não prova que todos os consumidores, buckets, policies ou RPCs estejam integralmente mapeados. A matriz #569 deve ser reutilizada e actualizada apenas com diferenças confirmadas.
 
+## 2.1 Restrições dos contratos existentes
 
-## 2.1 Reconciliação com os contratos de evidência existentes
+- **Compliance:** o contrato F1b define a entidade de domínio `compliance_evidence` e ligações tipadas (`compliance_control_evidence`, `compliance_assessment_evidence`, `compliance_action_evidence`). Rejeita uma relação polimórfica genérica `entity_type/entity_id`. O Core tem de suportar adaptadores tipados sem substituir estas relações por uma associação genérica não validada.
+- **Finance:** preservar a regra de exactamente um pai (`finance_item` ou `finance_transaction`) e as permissões independentes `view_documents` / `manage_documents`. Não inferir acesso documental a partir do acesso geral às finanças.
+- **Consumidores directos de Storage:** foram identificadas operações directas em Lex (`useDocumentos.ts`), dossiers legados (`DocumentosTab.tsx`), fotografias Works offline (`useWorksOfflineQueue.ts`), fotografias Works (`useFotosObra.ts`), Perito (`PeritoCampo.tsx`), Finance (`FinanceDocumentsPanel.tsx`) e Suporte (`AjudaSuporte.tsx`). São consumidores a migrar; não podem ser substituídos por uma tabela de metadados enquanto os caminhos de leitura/download directos permanecerem.
+- **Evidência gerada:** geração e download dos relatórios Inspect usam Edge Functions dedicadas e bucket privado. Preservar o ciclo de vida do artefacto gerado e as verificações server-side de autorização/integridade.
+- **Inspect:** `inspect_organisations.workspace_id` é a relação conhecida com workspace para o gate da organização. Não prova, por si só, a validade de converter todas as ligações de evidência/auditoria.
 
-Uma pesquisa dirigida ao repositório, após o primeiro desenho, confirmou restrições adicionais que têm de ser preservadas:
+## 2.2 Gate antimalware
 
-- **Compliance:** the existing F1b specification defines a domain-owned `compliance_evidence` entity and typed link tables (`compliance_control_evidence`, `compliance_assessment_evidence`, `compliance_action_evidence`). It explicitly rejects a generic polymorphic `entity_type/entity_id` relation for this domain. The Core service must therefore support typed adapters/links and must not force Compliance into an unvalidated polymorphic association.
-- **Finance:** preserve the existing one-parent rule (exactly one `finance_item` or `finance_transaction`) and the independent `view_documents` / `manage_documents` permissions. Do not infer document access from general finance access.
-- **Direct Storage consumers:** repository search confirms direct client operations in Lex (`useDocumentos.ts`), legacy dossiers (`DocumentosTab.tsx`), Works offline photos (`useWorksOfflineQueue.ts`), Works photos (`useFotosObra.ts`), Perito (`PeritoCampo.tsx`), Finance (`FinanceDocumentsPanel.tsx`) and Support (`AjudaSuporte.tsx`). These are migration consumers, not safe to replace by a metadata-only table while direct read/download paths remain.
-- **Generated evidence:** Inspect report generation and download use dedicated Edge Functions and a private report bucket. Keep the generated-artifact lifecycle and its server-side authorization/integrity checks; do not convert it to a generic browser upload.
-- **Inspect:** `inspect_organisations.workspace_id` is the established workspace relation for the organisation gate. This does not by itself prove that every evidence/audit association can be converted without checking its exact FK and authorization path.
+O modelo Core não pode ser apresentado como Cofre operacional seguro até existir um caminho transversal de segurança de ficheiros. As issues #568–#573 continuam abertas. A identidade de serviço do scanner está por resolver; a quarentena fail-closed, a análise de objectos históricos e a recuperação testada também não estão concluídas.
 
-These findings refine the migration contract; they do not prove that all consumers, buckets, policies or module entities have been exhaustively mapped. Reuse #569 and add only newly confirmed differences.
+Não criar migração de produção que marque ficheiros existentes como limpos, não expor URLs assinados pelo novo modelo e não encaminhar leituras/uploads existentes através de um scanner incompleto. Estados desconhecidos, pendentes, infectados, não suportados ou em erro permanecem inacessíveis.
 
-## 2.2 Antimalware dependency — implementation gate
+## 2.3 Autenticação do scanner — suspensa para avaliação (19/12/2026)
 
-The Core document model must not be presented as a secure operational vault until the transversal file-security path is implemented. Issues #568–#573 remain open. In particular:
+A alternativa Cloudflare Workers Federated Credentials + Access Service Auth + Cloud Run privado foi documentada e não testada no ambiente FKT. Por decisão do responsável do projecto, fica **suspensa para avaliação**.
 
-- #570 has no deployed scanner and its private Cloud Run authentication path remains unresolved. Supabase Edge Functions do not yet have a proven short-lived workload identity for invoking private Cloud Run.
-- #571 contains a proposed fail-closed state machine, not an implemented quarantine/promotion pipeline.
-- #572 has no completed scan of historical objects.
-- #573 has no proven database-and-Storage recovery procedure or restore test.
-
-Consequently, do not implement a production-facing migration that marks existing files as clean, expose signed URLs from the new model, or route existing downloads through a partially implemented scanner. A future additive schema may store scan state, but all non-clean/unknown states must remain inaccessible and the scanner identity/promotion contract must be settled before enabling uploads or reads through the Core service.
-
-
-## 2.3 Autenticação do scanner — alternativa documentada (19/12/2026)
-
-A documentação oficial actual da Cloudflare descreve uma integração nativa que não existia no desenho inicial: **Cloudflare Workers Federated Credentials para Google Cloud**, incluindo invocação de um serviço Cloud Run privado.
-
-Fluxo candidato:
-1. A Edge Function Supabase valida o utilizador, workspace, entitlement, limites e estado do documento.
-2. A Edge Function envia o conteúdo em stream para um Worker dedicado, protegido por Cloudflare Access com política **Service Auth** restrita a um token de serviço específico.
-3. O Worker chama exclusivamente o URL fixo do scanner através de um binding `federated_credentials` Google Cloud configurado com `service_account` e `target_url`.
-4. A Cloudflare obtém e envia o ID token de curta duração para o serviço Cloud Run privado. O Cloud Run continua sem invocação anónima e concede `roles/run.invoker` apenas à service account dedicada.
-5. O Worker devolve apenas a resposta do scanner, sem guardar bytes nem emitir URLs de Storage.
-
-A documentação Cloudflare confirma que `target_url` é específico para a origem de um Cloud Run privado, que o binding envia o ID token em `X-Serverless-Authorization`, e que o token/audience ficam limitados a esse serviço. A identidade federada é vinculada ao Worker implantado e não requer chave JSON de service account.
-
-**Limitação importante:** a chamada Supabase → Worker ainda exige autenticação de entrada. Cloudflare Access suporta Service Auth com Client ID/Secret próprios, revogáveis e com duração configurável. Isto é uma credencial de serviço persistente entre Supabase e Access, mas não é uma chave Google nem concede permissões IAM directas. Deve ficar guardada apenas como secret da Edge Function, ser rotacionável e enviada apenas ao hostname protegido. Se esta credencial de entrada não for aceitável, esta arquitectura ainda não está aprovada.
-
-**Estado:** alternativa tecnicamente suportada pela documentação oficial; ainda não testada no ambiente FKT. Não foram criados Workers, Access applications, service tokens, pools/providers WIF, service accounts ou serviços Cloud Run. É necessário um spike isolado com Worker de teste, Access Service Auth, pool/provider WIF e Cloud Run não produtivo, sem dados reais. Confirmar também compatibilidade de streaming e limites de tamanho/timeout de ponta a ponta.
-
-Referências oficiais:
-- Cloudflare — [Google Cloud federated credentials](https://developers.cloudflare.com/workers/configuration/federated-credentials/google-cloud/), incluindo a secção “Call a private Cloud Run service”.
-- Cloudflare — [Federated credentials (OIDC)](https://developers.cloudflare.com/workers/configuration/federated-credentials/).
-- Cloudflare — [Service tokens](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/).
-- Cloudflare — [Access for Workers](https://developers.cloudflare.com/workers/configuration/cloudflare-access/).
+Não criar Workers, Access applications/tokens, pools/providers WIF, service accounts ou serviços Cloud Run; não guardar/configurar credenciais na Supabase. A decisão não aprova a arquitectura nem desbloqueia a issue #571.
 
 ## 3. Modelo lógico proposto
 
 ### 3.1 `fkt_documents` — identidade canónica
 
-- `id`, `workspace_id`.
-- `title`, `category`, `description`/notes e metadados comuns.
-- `origin_module` e `origin_entity_type` como proveniência inicial, não como autorização.
-- `created_by`, `created_at`, `updated_at`, estado de arquivo.
-- Metadados opcionais: entidade emissora, referência/número, data de emissão, data de validade, data de renovação.
+- `id`, `workspace_id`, título, categoria e descrição.
+- Proveniência de origem (módulo e tipo de entidade), sem a usar como autorização.
+- Autor e timestamps; estado de arquivo.
+- Metadados opcionais de emissão, referência, validade e renovação.
 
 ### 3.2 `fkt_document_versions` — bytes e revisões
 
-- `id`, `document_id`, `workspace_id`, `version_number`.
-- Bucket/path privado, nome original sanitizado, MIME detectado, tamanho e SHA-256.
-- Estado de segurança/análise, motor/assinaturas e timestamps relevantes.
-- `uploaded_by`, `created_at`, notas da versão.
-- Versões anteriores preservadas; substituir conteúdo cria versão nova e nova análise.
+- `id`, `document_id`, `workspace_id`, número de versão.
+- Bucket/path privado, nome sanitizado, MIME detectado, tamanho e SHA-256.
+- Estado de segurança/análise, motor/assinaturas e timestamps.
+- Actor de upload, data e notas.
+- Versões anteriores preservadas; novo conteúdo cria versão nova e exige nova análise.
 
-### 3.3 `fkt_document_links` — relações contextuais
+### 3.3 `fkt_document_links` — associações
 
-- `id`, `document_id`, `workspace_id`.
-- `module_key`, `entity_type`, `entity_id`, `relation_type`, actor e timestamp.
-- Unicidade adequada para impedir ligações duplicadas.
-- A validação da entidade de destino deve confirmar, no servidor/BD, que existe e pertence ao mesmo workspace. Uma FK polimórfica sem validação não é suficiente.
-- Um documento pode ter várias ligações; a remoção de uma ligação não elimina o documento nem as outras ligações.
+- Identidade do documento, workspace, módulo, tipo/ID de destino, tipo de relação, actor e timestamp.
+- A validação do destino deve confirmar no servidor/BD a existência, o workspace e a autorização efectiva.
+- Uma associação não pode ser criada apenas porque o utilizador pertence ao workspace; exige entitlement activo e autorização do domínio.
+- Remover uma associação não elimina o documento nem as restantes associações.
+
+**Limite:** esta estrutura é um modelo lógico, não autorização para criar uma tabela polimórfica sem integridade referencial. Os adaptadores abaixo podem persistir ligações nas tabelas tipadas já existentes.
 
 ### 3.4 `fkt_document_events` — histórico append-only
 
-Eventos de criação, upload, análise, promoção, nova versão, associação, desassociação, consulta/download, alteração de metadados, arquivo e eliminação. Registar actor, workspace, documento/versão, timestamp e tipo de operação; não registar conteúdo do ficheiro nem dados pessoais desnecessários.
+Eventos de criação, upload, análise, promoção, nova versão, associação, desassociação, consulta/download, alteração de metadados, arquivo e eliminação. Registar actor, workspace, documento/versão, timestamp e operação; não registar conteúdo do ficheiro nem dados pessoais desnecessários.
+
+### 3.5 Contrato de adaptadores tipados por domínio
+
+O Core expõe operações documentais comuns, mas cada domínio conserva a validação do seu alvo e a forma física da associação. O adaptador não recebe autorização implícita do Core: devolve resultado apenas depois de confirmar a autorização de domínio e entitlement.
+
+Contrato lógico mínimo (não é ainda código executável nem API aprovada):
+
+- `resolveTarget(context, actor)`: resolve o destino a partir de identificadores tipados; confirma workspace e existência; rejeita IDs ambíguos ou incompatíveis.
+- `authorize(context, actor, operation)`: valida entitlement, papel/capacidade e regras próprias do domínio para `read`, `attach`, `detach` ou `manage`.
+- `listDocumentRefs(context, actor)`: devolve apenas referências documentais autorizadas, nunca paths nem URLs assinados.
+- `attach(documentRef, context, actor)`: cria a ligação no mecanismo tipado existente ou no mecanismo Core aprovado; impede duplicados e cross-workspace.
+- `detach(linkRef, context, actor)`: remove apenas a ligação autorizada; não apaga bytes nem a identidade documental.
+- `resolveStorage(documentRef, actor)`: operação interna do serviço; revalida autorização e estado de segurança antes de emitir acesso temporário. Fica desactivada até o pipeline antimalware estar aprovado e operacional.
+
+Matriz de adaptadores:
+
+| Domínio | Destino/ligação a preservar | Regra que o adaptador não pode enfraquecer |
+|---|---|---|
+| Works | Obra, visita/ocorrência e acção; reutilizar relações e versões Works existentes durante a transição | Preservar a ligação da acção à versão documental; fotografias offline têm fluxo próprio e não podem perder metadados de captura/remoção lógica. |
+| Lex | Processo jurídico e workspace | Preservar autorização de processo, workspace e módulo; migrar em conjunto upload, leitura, preview e download do hook. |
+| Dossiers legado | Dossier e percurso pessoal legado | Não misturar o path legado de duas pastas com o path Lex de três; validar titular e regras de legado separadamente. |
+| Perito | Observação/evidência e workspace | Preservar RPC, imutabilidade da evidência formal e gate do módulo. |
+| Inspect | Registo operacional ou auditoria, organização e estabelecimento | Preservar tabelas/FKs tipadas e autorização Inspect; não inferir workspace apenas a partir de um ID de organização sem confirmar a relação. |
+| Inspect — relatório | Submissão de auditoria e artefacto gerado | Manter Edge Functions dedicadas, hash/dimensão e verificação de autorização no download. |
+| Finance | Exactamente um pai: item ou transacção | Manter `view_documents` e `manage_documents` independentes e validação server-side do pai/path/metadados. |
+| Compliance | Evidência ligada a controlos, avaliações e acções | Preservar `compliance_evidence` e as três tabelas de ligação tipadas; não criar ligação polimórfica genérica. |
+| Suporte | Ticket | Preservar o ciclo de vida e retenção específicos de suporte; não tratar anexos como documentos comuns sem regra de retenção aprovada. |
+| Fleet/Vet | Por mapear | Não criar adaptador nem tabela até identificar entidades, FKs, workspace, consumidores e permissões reais. |
+
+**Regra de implementação:** nenhum adaptador pode fazer upload directo para Storage, criar URL assinada ou escrever metadados fora do serviço Core depois da migração desse fluxo. Durante a transição, compatibilidade temporária tem de ser explícita e observável; não podem coexistir duas fontes canónicas de versões para o mesmo documento.
 
 ## 4. Fronteira de segurança
 
 - Workspace é a fronteira primária do documento Core.
 - O serviço valida identidade, workspace, papel/permissão e estado do documento em cada operação.
-- A associação a entidade de módulo exige entitlement activo e autorização de domínio do módulo; a membership no workspace, por si só, não basta para aceder a contexto de módulo bloqueado.
-- Inspect usa organização/estabelecimento e atribuições próprias. Antes da migração, é obrigatório confirmar a relação efectiva destes identificadores com workspace e o modelo de autorização; não converter IDs por inferência.
+- A associação a entidade de módulo exige entitlement activo e autorização de domínio do módulo; membership no workspace, por si só, não basta.
+- Inspect usa organização/estabelecimento e atribuições próprias. Confirmar a relação efectiva destes identificadores com workspace e o modelo de autorização; não converter IDs por inferência.
 - Os bytes ficam em Storage privado. Não persistir URLs assinadas. Preview, download, exportação e processamento revalidam autorização e estado antimalware.
-- Uploads pendentes, infectados, não suportados ou em erro não podem ser lidos.
-- Serviço e modelo comuns não eliminam regras de retenção específicas (por exemplo, suporte, auditoria imutável ou evidência pericial).
+- Uploads não limpos ou com estado desconhecido não podem ser lidos.
+- Serviço e modelo comuns não eliminam regras de retenção específicas.
 
-## 5. Estratégia de migração
+## 5. Sequência de migração
 
-1. Fechar matriz origem → documento Core → versão → associação, incluindo FKs, RPCs, funções Edge, jobs, URLs e consumidores.
-2. Identificar a relação real de Inspect a workspace e mapear Vet, Fleet, Compliance e ficheiros gerados.
-3. Criar tabelas e funções Core com RLS, constraints compostas de workspace, privilégios mínimos e testes negativos.
-4. Introduzir migração aditiva e idempotente: criar identidades/versões/associações correspondentes aos registos existentes, preservando IDs de origem, paths, hashes, autoria e timestamps. Não copiar bytes quando um objecto existente puder ser referenciado e validado.
-5. Manter temporariamente compatibilidade de leitura/escrita através de adaptadores controlados; impedir novos fluxos paralelos quando o consumidor Core estiver activo.
-6. Migrar os consumidores de forma coordenada; só depois retirar tabelas/paths legados, numa migração posterior e após prova de que não existem referências.
-7. Testar isolamento, cross-workspace, entitlements, revogação, ligações múltiplas, versionamento, falhas de análise, URLs antigas e recuperação.
+1. **Contrato e adaptadores:** aprovar a interface tipada e identificar, para cada domínio, o destino, autorização, ligação física e consumidor de Storage.
+2. **Fundação Core:** só depois dos gates de segurança e integridade, criar tabelas/funções Core com RLS, constraints compostas de workspace e privilégios mínimos.
+3. **Migração aditiva:** criar identidades/versões/associações correspondentes aos registos existentes, preservando IDs de origem, paths, hashes, autoria e timestamps. Não copiar bytes quando um objecto existente puder ser referenciado e validado.
+4. **Compatibilidade controlada:** manter adaptadores temporários de leitura/escrita, com fonte canónica única e sem duplicar versões.
+5. **Migração de consumidores:** mover em conjunto upload, listagem, preview, download, geração e filas offline relevantes; não basta alterar a tabela de metadados.
+6. **Descontinuação:** só retirar tabelas/paths legados após prova de ausência de referências e decisão de retenção.
+7. **Validação:** testar isolamento, cross-workspace, entitlements, revogação, ligações múltiplas, versionamento, falhas de análise e recuperação. Não repetir testes sem alteração relevante.
 
 **Não executar DDL, mover/apagar objectos, alterar buckets/policies remotos nem publicar Edge Functions sem autorização expressa.**
 
-## 6. Pontos que não ficam decididos por antecipação
+## 6. Decisões em aberto
 
-- Se todos os bytes serão consolidados num único bucket físico ou se o serviço Core suportará inicialmente múltiplos buckets privados por origem. O contrato lógico é único; a consolidação física depende de migração segura e integração antimalware.
+- Consolidação física num bucket ou suporte inicial de múltiplos buckets privados por origem.
 - Política de retenção/eliminação por classe documental.
 - Taxonomia global de categorias e limites finais de tamanho/MIME.
 - Relação de Inspect entre `inspect_organisation_id`, `establishment_id` e `workspace_id`.
-- Modelos documentais completos de Fleet, Vet e Compliance.
-- Se documentos Finance devem suportar associação a mais do que um registo (o modelo actual exige exactamente um pai: item ou transacção); a migração deve preservar este vínculo e só alargar cardinalidade mediante decisão explícita.
+- Modelos documentais completos de Fleet e Vet.
+- Se Finance deve permitir associação a mais do que um registo; o modelo actual exige exactamente um pai e deve manter essa regra até decisão explícita.
 
 ## 7. Critério de passagem para implementação SQL
 
-A migração inicial só deve ser escrita depois de os pontos de segurança e integridade acima estarem resolvidos com evidência no código/migrações. Não criar uma migração genérica baseada em suposições sobre IDs, workspaces ou permissões. A próxima entrega técnica é fechar os adaptadores tipados por domínio e as funções Core de autorização/associação. A migração aditiva e os testes SQL vêm depois; o acesso a ficheiros permanece bloqueado até o pipeline antimalware fail-closed estar operacional.
+A migração inicial só deve ser escrita depois de os pontos de segurança e integridade acima estarem resolvidos com evidência no código/migrações. Não criar uma migração genérica baseada em suposições sobre IDs, workspaces ou permissões. O próximo passo de implementação é concretizar um adaptador piloto num domínio com relações e permissões já comprovadas, sem activar uploads/downloads Core nem alterar a Supabase remota enquanto o gate antimalware estiver pendente.
