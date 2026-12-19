@@ -90,7 +90,7 @@ export function GlobalAdminModuleActivationRequests() {
       <Card id="module-activation-requests" className="scroll-mt-24">
         <CardHeader>
           <CardTitle>Pedidos de activação e avaliação de módulos</CardTitle>
-          <p className="text-sm text-muted-foreground">Os pedidos são analisados pelo Administrador Global. Nos módulos com activação normal, a aprovação activa o módulo no workspace. No Lex, a decisão aprova apenas a avaliação de elegibilidade e não concede acesso.</p>
+          <p className="text-sm text-muted-foreground">Os pedidos são analisados pelo Administrador Global. Nos módulos com activação normal, a aprovação activa o módulo no workspace. No FKT Jurídico, a decisão aprova apenas a avaliação de elegibilidade e não concede acesso.</p>
         </CardHeader>
         <CardContent className="space-y-3">
           {requests.isLoading ? (
