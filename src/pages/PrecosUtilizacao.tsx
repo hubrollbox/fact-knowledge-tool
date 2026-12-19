@@ -33,13 +33,13 @@ const plans = [
 ];
 
 const moduleAddons = [
-  { slug: 'obras', name: 'Works', description: 'Gestão e acompanhamento de trabalhos e obras.' },
-  { slug: 'inspect', name: 'Inspect', description: 'Processos de inspecção, controlo e conformidade operacional.' },
-  { slug: 'perito', name: 'Perito', description: 'Ferramentas especializadas para actividade pericial.' },
-  { slug: 'juridico', name: 'Lex', description: 'Apoio a processos de análise e trabalho jurídico.' },
-  { slug: 'vet', name: 'Vet', description: 'Ferramentas especializadas para actividade veterinária.' },
-  { slug: 'compliance', name: 'Compliance', description: 'Organização e acompanhamento de obrigações de conformidade.' },
-  { slug: 'fleet', name: 'Fleet', description: 'Gestão de activos, pessoas, afectações, contratos, eventos e manutenção de frotas. Em preparação para testes controlados; ainda não disponível para contratação.' },
+  { slug: 'obras', name: 'FKT Obras', description: 'Gestão e acompanhamento de trabalhos e obras.' },
+  { slug: 'inspect', name: 'FKT Inspeção', description: 'Processos de inspecção, controlo e conformidade operacional.' },
+  { slug: 'perito', name: 'FKT Vistoria', description: 'Ferramentas especializadas para actividade pericial.' },
+  { slug: 'juridico', name: 'FKT Jurídico', description: 'Apoio a processos de análise e trabalho jurídico.' },
+  { slug: 'vet', name: 'FKT Veterinária', description: 'Ferramentas especializadas para actividade veterinária.' },
+  { slug: 'compliance', name: 'FKT Conformidade', description: 'Organização e acompanhamento de obrigações de conformidade.' },
+  { slug: 'fleet', name: 'FKT Frotas', description: 'Gestão de activos, pessoas, afectações, contratos, eventos e manutenção de frotas. Em preparação para testes controlados; ainda não disponível para contratação.' },
 ];
 
 const moduleThemeClasses: Record<string, string> = {
@@ -224,8 +224,8 @@ export default function PrecosUtilizacao() {
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">O FKT Core inclui 12 meses de utilização gratuita inicial e não tem subscrição própria durante esse período. A continuidade após os 12 meses depende das condições aplicáveis e de eventual extensão autorizada pelo Administrador Global. Solo, Pro e Enterprise são os níveis comerciais transversais; os módulos especializados são add-ons contratados separadamente. Os preços e limites ainda estão por definir.</p>
               </details>
               <details className="p-4">
-                <summary className="cursor-pointer font-medium">O que é o FKT Fleet?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">O FKT Fleet está em preparação para testes controlados. A implementação inclui gestão de activos, pessoas, afectações, contratos e versões, eventos operacionais, importação/exportação CSV e manutenção planeada com alertas por data e odómetro. A utilização num workspace real depende da aplicação e validação das migrações necessárias e da activação pelo Administrador Global. Ainda não está disponível para contratação nem activação pública.</p>
+                <summary className="cursor-pointer font-medium">O que é o FKT Frotas?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">O FKT Frotas está em preparação para testes controlados. A implementação inclui gestão de activos, pessoas, afectações, contratos e versões, eventos operacionais, importação/exportação CSV e manutenção planeada com alertas por data e odómetro. A utilização num workspace real depende da aplicação e validação das migrações necessárias e da activação pelo Administrador Global. Ainda não está disponível para contratação nem activação pública.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Que outros add-ons poderão existir?</summary>

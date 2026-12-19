@@ -143,7 +143,7 @@ export function NinhadaDetail() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Ninhada" description={`Mãe: ${ninhada.mae?.nome ?? '—'} · Pai: ${ninhada.pai?.nome ?? '—'}`} backTo="/canil/ninhadas" breadcrumbs={[{ label: 'FKT Vet', href: '/canil' }, { label: 'Ninhadas', href: '/canil/ninhadas' }, { label: 'Detalhe' }]} />
+      <PageHeader title="Ninhada" description={`Mãe: ${ninhada.mae?.nome ?? '—'} · Pai: ${ninhada.pai?.nome ?? '—'}`} backTo="/canil/ninhadas" breadcrumbs={[{ label: 'FKT Veterinária', href: '/canil' }, { label: 'Ninhadas', href: '/canil/ninhadas' }, { label: 'Detalhe' }]} />
       <Card><CardContent className="space-y-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2"><div className="font-medium">Resumo da ninhada</div>{canWrite && <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => { setLitterForm({ mae_id: ninhada.mae_id ?? '', pai_id: ninhada.pai_id ?? '', data_cobertura: ninhada.data_cobertura ?? '', data_parto: ninhada.data_parto ?? '', observacoes: ninhada.observacoes ?? '' }); setEditingLitter((v) => !v); }}>Editar ninhada</Button><Button size="sm" variant="outline" onClick={() => { setCounts({ numero_cachorros: ninhada.numero_cachorros?.toString() ?? '', numero_sobreviventes: ninhada.numero_sobreviventes?.toString() ?? '' }); setEditingCounts((v) => !v); }}>Editar totais</Button></div>}</div>
         {editingLitter && <form onSubmit={saveLitter} className="grid gap-3 sm:grid-cols-2">

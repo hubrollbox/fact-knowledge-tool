@@ -33,7 +33,7 @@ function renderActivation(moduleSlug: 'obras' | 'compliance' | 'juridico' | 'fle
 describe('GlobalAdminModuleActivation', () => {
   it('offers Compliance in the module selector', () => {
     const { onModuleChange } = renderActivation();
-    expect(screen.getByRole('option', { name: 'FKT Compliance' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'FKT Conformidade' })).toBeInTheDocument();
     fireEvent.change(screen.getByRole('combobox', { name: 'Módulo' }), {
       target: { value: 'compliance' },
     });
@@ -42,7 +42,7 @@ describe('GlobalAdminModuleActivation', () => {
 
   it('offers Fleet in the module selector', () => {
     const { onModuleChange } = renderActivation();
-    expect(screen.getByRole('option', { name: 'FKT Fleet' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'FKT Frotas' })).toBeInTheDocument();
     fireEvent.change(screen.getByRole('combobox', { name: 'Módulo' }), {
       target: { value: 'fleet' },
     });

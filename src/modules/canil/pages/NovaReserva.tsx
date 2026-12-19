@@ -53,7 +53,7 @@ export function NovaReserva() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Nova reserva" backTo="/canil" breadcrumbs={[{ label: "FKT Vet", href: "/canil" }, { label: "Nova reserva" }]} />
+      <PageHeader title="Nova reserva" backTo="/canil" breadcrumbs={[{ label: "FKT Veterinária", href: "/canil" }, { label: "Nova reserva" }]} />
 
       <Card>
         <CardContent className="p-6">

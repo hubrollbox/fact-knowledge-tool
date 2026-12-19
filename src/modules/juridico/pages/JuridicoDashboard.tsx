@@ -37,7 +37,7 @@ export function JuridicoDashboard() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="FKT Lex"
+        title="FKT Jurídico"
         description="Gestão de processos jurídicos."
         actions={
           <Button onClick={() => setNovoOpen(true)}>

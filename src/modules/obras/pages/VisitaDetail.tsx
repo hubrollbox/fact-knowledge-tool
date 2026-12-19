@@ -29,7 +29,7 @@ export function VisitaDetail() {
       <PageHeader
         title={`Visita de ${new Date(visita.data_visita).toLocaleDateString('pt-PT')}`}
         backTo={`/obras/${visita.obra_id}`}
-        breadcrumbs={[{ label: 'FKT Works', href: '/obras' }, { label: obra?.nome ?? 'Obra', href: `/obras/${visita.obra_id}` }, { label: 'Visita' }]}
+        breadcrumbs={[{ label: 'FKT Obras', href: '/obras' }, { label: obra?.nome ?? 'Obra', href: `/obras/${visita.obra_id}` }, { label: 'Visita' }]}
         description={[visita.hora_inicio?.slice(0, 5), visita.tecnico, visita.condicoes_meteo].filter(Boolean).join(' · ')}
         actions={<>{canWrite && <EditarRegistoDialog entity="visita" record={visita} obraId={visita.obra_id} />}<Button asChild size="sm"><Link to={`/obras/${visita.obra_id}/visita/${visita.id}/relatorio`}><FileText className="h-4 w-4 mr-2" />Gerar relatório PDF</Link></Button></>}
       >

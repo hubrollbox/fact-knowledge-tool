@@ -22,9 +22,9 @@ type SearchResult = {
 
 const MODULES = [
   { value: '', label: 'Todos os módulos' },
-  { value: 'works', label: 'FKT Works' },
-  { value: 'lex', label: 'FKT Lex' },
-  { value: 'vet', label: 'FKT Vet' },
+  { value: 'works', label: 'FKT Obras' },
+  { value: 'lex', label: 'FKT Jurídico' },
+  { value: 'vet', label: 'FKT Veterinária' },
   { value: 'core', label: 'Conhecimento e dossiers' },
 ];
 
@@ -47,7 +47,7 @@ const TYPES = [
 ];
 
 const MODULE_LABELS: Record<string, string> = {
-  works: 'FKT Works', lex: 'FKT Lex', vet: 'FKT Vet', core: 'Core',
+  works: 'FKT Obras', lex: 'FKT Jurídico', vet: 'FKT Veterinária', core: 'Core',
 };
 
 export function GlobalSearch() {

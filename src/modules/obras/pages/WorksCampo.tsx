@@ -171,7 +171,7 @@ export function WorksCampo() {
   if (!acaoId) {
     return (
       <main className="mx-auto min-h-screen w-full max-w-3xl space-y-5 px-4 py-6 sm:px-6">
-        <CampoHeader moduleName="FKT Works" title="Acções atribuídas" description="Trabalho autorizado para executar no terreno." />
+        <CampoHeader moduleName="FKT Obras" title="Acções atribuídas" description="Trabalho autorizado para executar no terreno." />
         {acoes.isLoading ? <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A carregar acções…</div> : null}
         {acoes.isError ? <p role="alert" className="text-sm text-destructive">Não foi possível consultar as acções atribuídas.</p> : null}
         {!acoes.isLoading && !acoes.isError && !acoes.data?.length ? (
@@ -214,7 +214,7 @@ export function WorksCampo() {
       {contexto.isLoading ? <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A carregar contexto…</div> : null}
       {contexto.isError || !contexto.data ? <Card><CardContent className="py-6 text-sm text-destructive">A acção não está atribuída ou o acesso Campo foi revogado.</CardContent></Card> : (
         <>
-          <CampoHeader moduleName="FKT Works" title={contexto.data.obra_nome} description={contexto.data.descricao} />
+          <CampoHeader moduleName="FKT Obras" title={contexto.data.obra_nome} description={contexto.data.descricao} />
           {(offlineQueue.pendingCount > 0 || offlineQueue.syncError) ? (
             <div role="status" className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-sm">
               <p className="font-medium">

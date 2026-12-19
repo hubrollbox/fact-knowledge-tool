@@ -26,11 +26,11 @@ type HistoryRow = RequestRow & {
 };
 
 const moduleNames: Record<string, string> = {
-  obras: 'FKT Works',
-  inspect: 'FKT Inspect',
-  perito: 'FKT Perito',
-  juridico: 'FKT Lex',
-  canil: 'FKT Vet',
+  obras: 'FKT Obras',
+  inspect: 'FKT Inspeção',
+  perito: 'FKT Vistoria',
+  juridico: 'FKT Jurídico',
+  canil: 'FKT Veterinária',
 };
 
 const formatDate = (value: string | null) =>
@@ -70,7 +70,7 @@ export function GlobalAdminModuleActivationRequests() {
         variables.decision === 'reject'
           ? 'Pedido recusado.'
           : variables.row.module_slug === 'juridico'
-            ? 'Avaliação de elegibilidade aprovada. O Lex continua bloqueado e não foi concedido acesso.'
+            ? 'Avaliação de elegibilidade aprovada. O FKT Jurídico continua bloqueado e não foi concedido acesso.'
             : 'Pedido aprovado e módulo activado.',
       );
       setNotes(current => ({ ...current, [variables.row.request_id]: '' }));
@@ -90,7 +90,7 @@ export function GlobalAdminModuleActivationRequests() {
       <Card id="module-activation-requests" className="scroll-mt-24">
         <CardHeader>
           <CardTitle>Pedidos de activação e avaliação de módulos</CardTitle>
-          <p className="text-sm text-muted-foreground">Os pedidos são analisados pelo Administrador Global. Nos módulos com activação normal, a aprovação activa o módulo no workspace. No Lex, a decisão aprova apenas a avaliação de elegibilidade e não concede acesso.</p>
+          <p className="text-sm text-muted-foreground">Os pedidos são analisados pelo Administrador Global. Nos módulos com activação normal, a aprovação activa o módulo no workspace. No FKT Jurídico, a decisão aprova apenas a avaliação de elegibilidade e não concede acesso.</p>
         </CardHeader>
         <CardContent className="space-y-3">
           {requests.isLoading ? (

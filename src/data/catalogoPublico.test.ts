@@ -20,8 +20,8 @@ describe('public module catalogue', () => {
   });
 
   it('resolves detail pages for public modules', () => {
-    expect(getModuloPublico('obras')?.nome).toBe('FKT Works');
-    expect(getModuloPublico('compliance')?.nome).toBe('FKT Compliance');
+    expect(getModuloPublico('obras')?.nome).toBe('FKT Obras');
+    expect(getModuloPublico('compliance')?.nome).toBe('FKT Conformidade');
   });
 
   it('uses vet as the canonical public slug while preserving the internal canil identifier', () => {

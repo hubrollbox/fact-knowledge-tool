@@ -54,7 +54,7 @@ export function CanilDashboard() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="FKT Vet"
+        title="FKT Veterinária"
         description="Gestão e consulta de animais."
         actions={
           <>

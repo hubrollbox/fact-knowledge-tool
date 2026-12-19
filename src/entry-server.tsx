@@ -107,7 +107,7 @@ export function getPublicPageMetadata(path: string) {
 
   if (path === "/modulos/obras") {
     const modulo = getModuloPublico("obras");
-    if (!modulo) throw new Error("FKT Works is missing from the public module catalogue.");
+    if (!modulo) throw new Error("FKT Obras is missing from the public module catalogue.");
     return { title: modulo.nome + " — FKT", description: modulo.tagline ?? modulo.descricao };
   }
 

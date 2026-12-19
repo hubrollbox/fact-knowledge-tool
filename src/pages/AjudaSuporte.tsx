@@ -36,13 +36,13 @@ type TicketEvent = { id: string; ticket_id: string; actor_id: string | null; eve
 const db = supabase as unknown as SupabaseClient;
 const modules: { value: ModuleKey; label: string; description: string; status: string }[] = [
   { value: 'core', label: 'FKT Core (inclui Finance)', description: 'Conta, workspace, equipa, permissões e tesouraria Finance.', status: 'Base comum' },
-  { value: 'works', label: 'FKT Works', description: 'Diário da obra, ocorrências, fotografias, decisões e ações de fiscalização.', status: 'Piloto controlado' },
-  { value: 'inspect', label: 'FKT Inspect', description: 'Organização e acompanhamento dos processos HACCP, procedimentos, monitorização, higienização, receção, rastreabilidade e ações corretivas.', status: 'Acesso não aberto' },
-  { value: 'perito', label: 'FKT Perito', description: 'Vistorias imobiliárias, observações, evidências e relatórios técnicos.', status: 'Acesso não aberto' },
-  { value: 'lex', label: 'FKT Lex', description: 'Dossiers, clientes e conflitos, factos, documentos, análise FIRAC, prazos e cronologia.', status: 'Avaliação por convite' },
-  { value: 'vet', label: 'FKT Vet', description: 'Fichas de animais, histórico sanitário, ninhadas e alojamento.', status: 'Acesso não aberto' },
-  { value: 'compliance', label: 'FKT Compliance', description: 'Organização de obrigações, controlos, evidências e avaliações humanas no âmbito RGPD e Lei n.º 58/2019.', status: 'Não disponível para pedido de activação' },
-  { value: 'fleet', label: 'FKT Fleet', description: 'Activos, pessoas, afectações, contratos, eventos operacionais e manutenção.', status: 'Em preparação para testes controlados; acesso sujeito a validação e activação' },
+  { value: 'works', label: 'FKT Obras', description: 'Diário da obra, ocorrências, fotografias, decisões e ações de fiscalização.', status: 'Piloto controlado' },
+  { value: 'inspect', label: 'FKT Inspeção', description: 'Organização e acompanhamento dos processos HACCP, procedimentos, monitorização, higienização, receção, rastreabilidade e ações corretivas.', status: 'Acesso não aberto' },
+  { value: 'perito', label: 'FKT Vistoria', description: 'Vistorias imobiliárias, observações, evidências e relatórios técnicos.', status: 'Acesso não aberto' },
+  { value: 'lex', label: 'FKT Jurídico', description: 'Dossiers, clientes e conflitos, factos, documentos, análise FIRAC, prazos e cronologia.', status: 'Avaliação por convite' },
+  { value: 'vet', label: 'FKT Veterinária', description: 'Fichas de animais, histórico sanitário, ninhadas e alojamento.', status: 'Acesso não aberto' },
+  { value: 'compliance', label: 'FKT Conformidade', description: 'Organização de obrigações, controlos, evidências e avaliações humanas no âmbito RGPD e Lei n.º 58/2019.', status: 'Não disponível para pedido de activação' },
+  { value: 'fleet', label: 'FKT Frotas', description: 'Activos, pessoas, afectações, contratos, eventos operacionais e manutenção.', status: 'Em preparação para testes controlados; acesso sujeito a validação e activação' },
   { value: 'dev', label: 'FKT Dev (histórico)', description: 'Classificação preservada apenas para consultar pedidos e FAQ históricos.', status: 'Histórico · não disponível para novos pedidos' },
 ];
 const ticketModules = modules.filter(item => item.value !== 'dev');
@@ -358,7 +358,7 @@ export default function AjudaSuporte() {
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Está a conhecer o FKT?</p>
               <h2 id="visitor-help-title" className="text-xl font-semibold tracking-tight sm:text-2xl">Ainda não utiliza o FKT?</h2>
               <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-                Veja como funciona o acesso, conheça o Works e peça uma conversa sobre o piloto. Esta informação é dirigida a quem ainda está a avaliar a plataforma; o manual e o suporte operacional destinam-se aos utilizadores com conta.
+                Veja como funciona o acesso, conheça o FKT Obras e peça uma conversa sobre o piloto. Esta informação é dirigida a quem ainda está a avaliar a plataforma; o manual e o suporte operacional destinam-se aos utilizadores com conta.
               </p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">

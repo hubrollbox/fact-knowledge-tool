@@ -50,12 +50,12 @@ const PAGE_SIZE = 25;
 
 const MODULE_LABELS: Record<string, string> = {
   core: 'FKT Core',
-  obras: 'FKT Works',
-  inspect: 'FKT Inspect',
-  perito: 'FKT Perito',
-  juridico: 'FKT Lex',
-  canil: 'FKT Vet',
-  compliance: 'FKT Compliance',
+  obras: 'FKT Obras',
+  inspect: 'FKT Inspeção',
+  perito: 'FKT Vistoria',
+  juridico: 'FKT Jurídico',
+  canil: 'FKT Veterinária',
+  compliance: 'FKT Conformidade',
 };
 
 function Pagination({ page, total, onPageChange }: { page: number; total: number; onPageChange: (page: number) => void }) {

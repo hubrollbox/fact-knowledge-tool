@@ -199,7 +199,7 @@ export function RelatorioOrcamento() {
       </section>
 
       <footer className="report-footer">
-        <span>FKT Works · {title} · Versão {version.numero_versao}</span>
+        <span>FKT Obras · {title} · Versão {version.numero_versao}</span>
         <span>Gerado em {geradoEm.toLocaleString('pt-PT')}</span>
       </footer>
     </main>

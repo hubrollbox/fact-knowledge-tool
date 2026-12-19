@@ -98,7 +98,7 @@ export function GlobalAdminVatRates({ isGlobalAdmin }: { isGlobalAdmin: boolean 
 
   return (
     <Card id="vat" className="scroll-mt-24">
-      <CardHeader><CardTitle>Taxas de IVA — FKT Works</CardTitle></CardHeader>
+      <CardHeader><CardTitle>Taxas de IVA — FKT Obras</CardTitle></CardHeader>
       <CardContent className="space-y-5">
         <p className="text-sm text-muted-foreground">Configuração por país, região e período de vigência. Introduza apenas taxas confirmadas em fonte oficial. Os registos não são apagados; podem ser desactivados.</p>
         <form className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" onSubmit={e => { e.preventDefault(); if (vatFim && vatFim < vatInicio) { toast.error('A data final não pode anteceder a data inicial.'); return; } addVatRate.mutate(); }}>

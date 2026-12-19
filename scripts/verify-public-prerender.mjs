@@ -53,7 +53,7 @@ try {
   const publicPages = [
     { path: "/", title: "FKT — Gestão técnica com evidência" },
     { path: "/modulos", title: "Módulos FKT — Especialização por actividade" },
-    { path: "/modulos/obras", title: "FKT Works — FKT" },
+    { path: "/modulos/obras", title: "FKT Obras — FKT" },
     { path: "/precos", title: "Planos e utilização FKT — Core gratuito e módulos" },
     { path: "/seguranca", title: "Segurança no FKT — Controlos e transparência" },
     { path: "/termos", title: "Termos e Condições de Utilização — FKT" },
