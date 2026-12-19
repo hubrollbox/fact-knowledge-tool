@@ -192,3 +192,23 @@ O acesso Fleet é controlado por entitlement activo, membership real e capacidad
 **Decisão para o Cofre:** não criar agora tabelas Fleet de documentos, evidências ou versões paralelas. Quando o módulo passar a suportar anexos reais, os documentos devem ser criados/geridos pelo Cofre Core e ligados, através de adaptadores tipados, a activos, contratos/versões, eventos e planos de manutenção conforme os casos de uso aprovados. As FKs compostas existentes confirmam a fronteira workspace dos principais destinos; as regras de acesso devem continuar a chamar a capacidade Fleet correspondente.
 
 **Limite da verificação:** esta reconciliação cobre os modelos/migrations e consumidores Fleet encontrados na branch da PR #1068. Não prova que o módulo tenha sido aplicado na Supabase remota nem que existam dados reais; não foram alterados código funcional, migrations, Storage, policies ou dados remotos, e não foram executados testes/deploys.
+
+## 2.7 Vet — reconciliação do modelo documental (19/12/2026)
+
+A revisão das migrations e dos consumidores do módulo (slug/directório legado `canil`, nome de produto FKT Vet) confirmou cinco tabelas de domínio:
+
+- `canil_animais`: ficha do animal, identificação, microchip/LOP, proprietário/contacto, observações e campo textual `foto_url`.
+- `canil_registos_clinicos`: registos clínicos ligados a animal e workspace, com tipo, descrição, datas, produto, veterinário, custo e estado de acompanhamento.
+- `canil_ninhadas`: progenitores, datas, contagens e observações.
+- `canil_cachorros`: registos de cachorros ligados à ninhada e, quando aplicável, a um animal.
+- `canil_reservas`: estadias/reservas ligadas a animal e workspace, com datas, box, instruções, preço e estado.
+
+Os hooks e páginas localizados consultam e alteram estas tabelas directamente. Não foi encontrado, nos consumidores Vet pesquisados, fluxo de upload/download Storage, tabela de metadados documentais, entidade de evidência ou bucket próprio. O campo `canil_animais.foto_url` é apenas texto no esquema; o código apresenta-o como `img src`, mas não demonstra a origem, o controlo de acesso, a persistência nem a existência de um objecto Storage. Não o migrar nem o classificar como ficheiro do Cofre sem identificar a proveniência dos valores existentes.
+
+A integridade de workspace foi reforçada por FKs compostas e triggers: registos clínicos e reservas apontam para animais do mesmo workspace; ninhadas apontam para progenitores do mesmo workspace; cachorros herdam workspace da ninhada e mantêm relações coerentes. A migration também impede a eliminação de ninhadas com progenitores ou cachorros registados. Estas relações devem ser preservadas pelos adaptadores.
+
+As policies Vet consultadas usam proprietário do workspace ou membro; a escrita é limitada a proprietário e membros com papel `editor`/`admin`. As policies não demonstram atribuição individual por animal, consulta clínica, ninhada ou reserva. O adaptador documental não deve inventar uma granularidade de autorização que o domínio não tem: deve preservar o gate de workspace/role existente e exigir entitlement activo do módulo, sem enfraquecer os controlos Core.
+
+**Decisão para o Cofre:** não criar tabelas documentais Vet paralelas nem migrar `foto_url` por suposição. Quando forem aprovados anexos clínicos, certificados, documentos de identificação ou fotografias geridas pela plataforma, estes devem ser registados no Cofre Core e ligados por adaptadores tipados ao animal, registo clínico, ninhada, cachorro ou reserva. Cada associação tem de validar o workspace e a autorização Vet do destino. Se `foto_url` vier a ser confirmado como referência a ficheiro gerido, a migração deverá preservar a origem, URL/path, autoria e disponibilidade, com inventário dos valores antes de qualquer conversão.
+
+**Limite da verificação:** a conclusão cobre as cinco tabelas e os hooks/páginas Vet encontrados na branch da PR #1068. Não prova que todas as imagens existentes sejam externas, nem que as migrations estejam aplicadas na Supabase remota ou que existam registos reais. Não foram alterados código funcional, migrations, Storage, policies ou dados remotos; não foram executados testes/deploys.
