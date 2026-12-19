@@ -26,7 +26,7 @@ export default function AddonsCatalog() {
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Ecossistema FKT</p>
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Complementos e Integrações</h1>
           <p className="text-lg leading-relaxed text-muted-foreground">
-            Complementos e integrações que complementam o FKT Core e os módulos especializados,
+            Capacidades adicionais e ligações a serviços externos, integradas com o FKT Core e os módulos especializados,
             sem fragmentar o trabalho por plataformas ou espaços de trabalho.
           </p>
         </header>
@@ -38,7 +38,7 @@ export default function AddonsCatalog() {
               <h2 className="text-xl font-semibold">Complementos</h2>
             </div>
             <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
-              Complementos comerciais que complementam o FKT. O FKT Core mantém-se gratuito;
+              Capacidades opcionais que acrescentam funcionalidades ao FKT. O FKT Core mantém-se gratuito;
               os complementos abaixo são prioridades de produto já identificadas, mas ainda não
               estão disponíveis para activação ou compra.
             </p>
