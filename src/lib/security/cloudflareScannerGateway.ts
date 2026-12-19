@@ -5,6 +5,7 @@ const ALLOWED_STATUSES = new Set(["clean", "infected", "unsupported", "error"]);
 export interface ScannerGatewayDependencies {
   scannerUrl: string;
   verifyAccessAssertion: (assertion: string) => Promise<boolean>;
+  /** Must consume the request body as fetch does before resolving with the scanner response. */
   fetchScanner: (url: string, init: RequestInit) => Promise<Response>;
   maxBytes?: number;
   timeoutMs?: number;
