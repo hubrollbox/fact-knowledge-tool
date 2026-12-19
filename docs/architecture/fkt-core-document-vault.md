@@ -22,10 +22,14 @@ Os módulos mantêm os seus registos de domínio (obra, processo, observação, 
 | Inspect — registos | `inspect_record_evidence`; bucket `inspect-evidencias` | Evidência ligada a registo operacional e a organização/estabelecimento Inspect. |
 | Inspect — auditorias | `inspect_audit_evidence`; bucket `inspect-evidencias` | Evidência ligada a auditoria, organização e estabelecimento; partilha bucket com evidência operacional. |
 | Inspect — relatórios | `inspect_reports`; bucket `inspect-relatorios` | PDF gerado pelo servidor, com hash e dimensão; manter distinção entre documento carregado e artefacto gerado. |
+| Finanças (Core) | `finance_documents`; bucket `fkt-finance-documents` | Documentos ligados exactamente a um compromisso (`finance_items`) ou movimento (`finance_transactions`); permissões documentais separadas (`view_documents` / `manage_documents`). A migração é posterior ao inventário inicial #569 e tem de ser integrada no mapeamento. |
 | Suporte | `fkt_support_attachments`; bucket `fkt-support-attachments` | Anexo ligado a ticket; retenção e ciclo de vida próprios de suporte. |
 | Fleet, Vet, Compliance e outros fluxos | Não mapeados integralmente neste desenho inicial | Confirmar consumidores e referências antes de definir a migração. Não assumir ausência de ficheiros. |
+| Works — fotografias | `obras_fotos`; bucket `obras-fotos` | Fotografias de visitas/ocorrências, incluindo fila offline IndexedDB; fluxo de imagem distinto do arquivo documental, mas deve consumir o mesmo serviço de ficheiros e segurança. |
+| Works — anexos de acções | `obras_acoes_anexos`; bucket `obras-acoes-anexos` | Upload server-side pela Edge Function; associação a acção e a versão documental Works. |
+| Inspect — relatórios | `inspect_reports`; bucket `inspect-relatorios` | PDF gerado pelo servidor; manter semântica de artefacto gerado e versão do relatório, não tratar como upload comum. |
 
-Este quadro é um mapa inicial baseado nos modelos e fluxos encontrados; não substitui o inventário integral de consumidores de Storage e RPCs. O inventário antimalware existente em #569 deve ser reutilizado e actualizado apenas para diferenças relevantes.
+Este quadro é um mapa inicial baseado nos modelos e fluxos encontrados; não substitui o inventário integral de consumidores de Storage e RPCs. O inventário antimalware existente em #569 deve ser reutilizado e actualizado apenas para diferenças relevantes. A migração Finance de 15/12/2026 introduziu o bucket `fkt-finance-documents` e a tabela `finance_documents`, pelo que a matriz #569 tem de receber esta adenda, sem repetir o inventário anterior.
 
 ## 3. Modelo lógico proposto
 
@@ -86,6 +90,7 @@ Eventos de criação, upload, análise, promoção, nova versão, associação, 
 - Taxonomia global de categorias e limites finais de tamanho/MIME.
 - Relação de Inspect entre `inspect_organisation_id`, `establishment_id` e `workspace_id`.
 - Modelos documentais completos de Fleet, Vet e Compliance.
+- Se documentos Finance devem suportar associação a mais do que um registo (o modelo actual exige exactamente um pai: item ou transacção); a migração deve preservar este vínculo e só alargar cardinalidade mediante decisão explícita.
 
 ## 7. Critério de passagem para implementação SQL
 
