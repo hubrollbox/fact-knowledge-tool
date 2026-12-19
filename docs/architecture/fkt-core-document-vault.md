@@ -1,7 +1,7 @@
 # FKT Core — Cofre documental transversal (Release 1.0)
 
 **Estado:** desenho técnico inicial; não implementado.  
-**Issue de execução:** [#1067](https://github.com/hubrollbox/fact-knowledge-tool/issues/1067)  
+**Issue de execução:** [#1067](https://github.com/hubrollbox/fact-knowledge-tool/issues/511)  
 **Branch de trabalho:** `feat/fkt-core-document-vault-v1`
 
 ## 1. Decisão
