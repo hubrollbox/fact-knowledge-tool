@@ -92,7 +92,7 @@ describe("Cloudflare scanner gateway contract prototype", () => {
       maxBytes: 4,
     });
 
-    const response = await gateway(request());
+    const response = await gateway(request("sample", { "content-length": "" }));
     expect(response.status).toBe(413);
   });
 
