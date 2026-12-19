@@ -22,8 +22,8 @@ const moduleThemeClasses: Record<string, string> = {
 export default function ModulosHub() {
   useEffect(() => {
     setPublicPageMetadata(
-      'Aplicações FKT — Módulos, add-ons e conectores',
-      'Explore os módulos especializados, add-ons e conectores do ecossistema FKT e consulte o respectivo estado de disponibilidade.',
+      'Aplicações FKT — Módulos, add-ons e integrações',
+      'Explore os módulos especializados, add-ons e integrações do ecossistema FKT e consulte o respectivo estado de disponibilidade.',
     );
   }, []);
 
@@ -31,7 +31,7 @@ export default function ModulosHub() {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <PublicHeader />
 
-      <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-10"><nav aria-label="Famílias de aplicações" className="mb-10 flex flex-wrap justify-center gap-2"><Link to="/aplicacoes" aria-current="page" className="rounded-md border border-primary bg-primary/10 px-4 py-2 text-sm font-medium">Módulos</Link><Link to="/aplicacoes/addons" className="rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Add-ons e Conectores</Link></nav>
+      <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-10"><nav aria-label="Categorias de aplicações" className="mb-10 flex flex-wrap justify-center gap-2"><Link to="/aplicacoes" aria-current="page" className="rounded-md border border-primary bg-primary/10 px-4 py-2 text-sm font-medium">Módulos</Link><Link to="/aplicacoes/addons" className="rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Add-ons e Integrações</Link></nav>
         <section className="text-center max-w-3xl mx-auto space-y-5 mb-16">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
             FKT · APLICAÇÕES
