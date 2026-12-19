@@ -90,7 +90,7 @@ export default function InspectCampo() {
   return (
     <main className="mx-auto min-h-screen w-full max-w-3xl space-y-5 px-4 py-6">
       <CampoHeader
-        moduleName="FKT Inspect"
+        moduleName="FKT Inspeção"
         title="Tarefas atribuídas"
         description="Monitorizações pendentes e atrasadas. A lista depende das permissões e atribuições validadas pelo servidor."
       />
