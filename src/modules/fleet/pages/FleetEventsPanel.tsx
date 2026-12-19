@@ -41,6 +41,19 @@ type EventsClient = {
 };
 const eventsDb = supabase as unknown as EventsClient;
 
+type CoreTask = { id: string };
+type CoreTaskSelectQuery = PromiseLike<{ data: CoreTask[] | null; error: { message: string } | null }> & {
+  select: (columns: string) => CoreTaskSelectQuery;
+  eq: (column: string, value: string) => CoreTaskSelectQuery;
+};
+type CoreTaskClient = {
+  from: (table: 'core_tasks') => {
+    select: (columns: string) => CoreTaskSelectQuery;
+    insert: (values: Record<string, unknown>) => PromiseLike<{ error: { message: string } | null }>;
+  };
+};
+const coreTasksDb = supabase as unknown as CoreTaskClient;
+
 const eventLabels: Record<FleetEventType, string> = {
   maintenance: 'Manutenção',
   breakdown: 'Avaria',
@@ -77,6 +90,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
   const [dateTo, setDateTo] = useState('');
   const [search, setSearch] = useState('');
   const [importingCsv, setImportingCsv] = useState(false);
+  const [taskCreatingId, setTaskCreatingId] = useState<string | null>(null);
 
   const eventsQuery = useQuery({
     queryKey: ['fleet-events', workspaceId],
@@ -141,6 +155,44 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
       queryClient.invalidateQueries({ queryKey: ['fleet-odometer-readings', workspaceId] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-summary', workspaceId] }),
     ]);
+  };
+
+  const createCoreTask = async (event: FleetEvent) => {
+    if (!canManage || taskCreatingId) return;
+    setTaskCreatingId(event.id);
+    try {
+      const existing = await coreTasksDb.from('core_tasks')
+        .select('id')
+        .eq('workspace_id', workspaceId)
+        .eq('related_module', 'fleet')
+        .eq('related_record_id', event.id);
+      if (existing.error) throw existing.error;
+      if ((existing.data ?? []).length > 0) {
+        toast.info('Já existe uma tarefa do Core associada a este evento.');
+        return;
+      }
+      const { error } = await coreTasksDb.from('core_tasks').insert({
+        workspace_id: workspaceId,
+        title: 'Acompanhar evento Fleet: ' + event.title,
+        description: [
+          'Evento Fleet: ' + eventLabels[event.event_type],
+          'Activo: ' + assetName(event.asset_id),
+          'Data: ' + new Date(event.occurred_at).toLocaleString('pt-PT'),
+          event.odometer_reading !== null ? 'Odómetro: ' + Number(event.odometer_reading).toLocaleString('pt-PT') + ' km' : '',
+          event.description?.trim() || '',
+        ].filter(Boolean).join('\n'),
+        priority: event.event_type === 'breakdown' || event.event_type === 'accident' ? 'high' : 'normal',
+        status: 'open',
+        related_module: 'fleet',
+        related_record_id: event.id,
+      });
+      if (error) throw error;
+      toast.success('Tarefa criada no FKT Core.');
+    } catch (error) {
+      toast.error('Não foi possível criar a tarefa no Core: ' + (error instanceof Error ? error.message : 'erro desconhecido'));
+    } finally {
+      setTaskCreatingId(null);
+    }
   };
 
   const importEventsCsv = async (file: File) => {
@@ -399,6 +451,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
                 <div className="flex flex-wrap items-center gap-2"><p className="font-medium">{event.title}</p><Badge variant="outline">{eventLabels[event.event_type]}</Badge></div>
                 <p className="mt-1 text-xs text-muted-foreground">{assetName(event.asset_id)} · {new Date(event.occurred_at).toLocaleString('pt-PT')}</p>
                 {event.description && <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{event.description}</p>}
+                {canManage && <div className="mt-3"><Button size="sm" variant="outline" onClick={() => void createCoreTask(event)} disabled={taskCreatingId !== null}><ClipboardList className="mr-2 h-4 w-4" />{taskCreatingId === event.id ? 'A criar tarefa…' : 'Criar tarefa Core'}</Button></div>}
                 <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
                   {event.odometer_reading !== null && <span>Odómetro: {Number(event.odometer_reading).toLocaleString('pt-PT')} km</span>}
                   {canViewEconomics && event.amount != null && <span>Custo: {new Intl.NumberFormat('pt-PT', { style: 'currency', currency: event.currency }).format(Number(event.amount))}</span>}
