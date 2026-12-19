@@ -84,11 +84,12 @@ type FleetQuery<T> = PromiseLike<{ data: T | null; error: { message: string } | 
   select: (columns: string) => FleetQuery<T>;
   eq: (column: string, value: string) => FleetQuery<T>;
   order: (column: string, options?: { ascending?: boolean }) => FleetQuery<T>;
-  insert: (values: Record<string, unknown> | Record<string, unknown>[]) => FleetQuery<unknown>;
+  insert: (values: Record<string, unknown> | Record<string, unknown>[]) => FleetQuery<{ id: string }>;
   update: (values: Record<string, unknown>) => FleetQuery<unknown>;
+  single: () => FleetQuery<{ id: string }>;
 };
 
-type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions' | 'fleet_sources' | 'fleet_maintenance_plans' | 'fleet_events') => FleetQuery<FleetAsset[] | FleetAssignment[] | FleetContract[] | FleetContractVersion[] | FleetSource[] | FleetMaintenanceSummary[] | FleetOdometerSummary[]> };
+type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions' | 'fleet_sources' | 'fleet_maintenance_plans' | 'fleet_events') => FleetQuery<unknown> };
 type FleetCapabilityClient = { rpc: (fn: 'fkt_fleet_can', args: { _workspace_id: string; _capability: 'view_fleet' | 'manage_fleet' | 'view_economics' | 'export_fleet_data' }) => PromiseLike<{ data: boolean | null; error: { message: string } | null }> };
 const fleetDb = supabase as unknown as FleetDataClient;
 const capabilityDb = supabase as unknown as FleetCapabilityClient;
@@ -527,7 +528,7 @@ export default function FleetDashboard() {
     let failed = 0;
     let contractsCreatedWithoutVersion = 0;
     for (const item of prepared) {
-      const { data, error } = await supabase.from('fleet_contracts').insert({
+      const { data, error } = await fleetDb.from('fleet_contracts').insert({
         workspace_id: workspace.id,
         counterparty_entity_id: item.counterpartyId,
         contract_type: item.type,
@@ -536,7 +537,7 @@ export default function FleetDashboard() {
       }).select('id').single();
       if (error || !data?.id) { failed += 1; continue; }
       if (item.validFrom) {
-        const { error: versionError } = await supabase.from('fleet_contract_versions').insert({
+        const { error: versionError } = await fleetDb.from('fleet_contract_versions').insert({
           workspace_id: workspace.id,
           contract_id: data.id,
           version_number: 1,
@@ -704,7 +705,7 @@ export default function FleetDashboard() {
     }
     const existing = new Set(people.map(person => person.name.trim().toLocaleLowerCase('pt-PT')));
     const seen = new Set<string>();
-    const rows: Record<string, unknown>[] = [];
+    const rows: Array<{ workspace_id: string; entity_type: 'person'; name: string; email: string | null; phone: string | null }> = [];
     let skipped = 0;
     let invalid = 0;
     csvPreview.rows.forEach((values, index) => {
@@ -1326,7 +1327,7 @@ export default function FleetDashboard() {
         {assignmentsQuery.isLoading || peopleQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           assignmentsQuery.isError || peopleQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as afectações.</p> :
           assignments.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem afectações registadas.</p> : filteredAssignments.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Não existem afectações com este estado.</p> :
-          <div className="space-y-2">{filteredAssignments.map(item => <Card key={item.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><UserRound className="h-4 w-4 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{personName(item.person_entity_id)}</p><p className="text-sm text-muted-foreground">{assetName(item.asset_id)} · {item.assignment_type === 'operator' ? 'Condutor / operador' : item.assignment_type === 'keeper' ? 'Responsável' : 'Outra afectação'} · Desde {new Date(item.starts_at).toLocaleString('pt-PT')}{item.ends_at ? ' · Até ' + new Date(item.ends_at).toLocaleString('pt-PT') : ''}</p></div><div className="flex items-center gap-2"><Badge variant={item.status === 'active' ? 'default' : 'outline'}>{item.status === 'active' ? 'Activa' : item.status === 'planned' ? 'Agendada' : item.status === 'ended' ? 'Terminada' : 'Cancelada'}</Badge>{canManageFleet && item.status === 'planned' && <><Button size="sm" variant="outline" onClick={() => void startAssignment(item)} disabled={new Date(item.starts_at).getTime() > Date.now()}>Activar</Button><Button size="sm" variant="ghost" onClick={() => void cancelAssignment(item)}><Ban className="mr-1 h-3.5 w-3.5" />Cancelar</Button></>}{canManageFleet && item.status === 'active' && <Button size="sm" variant="outline" onClick={() => void endAssignment(item)}><CheckCircle2 className="mr-1 h-3.5 w-3.5" />Terminar</Button>}</div></CardContent></Card>)}</div>}
+          <div className="space-y-2">{filteredAssignments.map(item => <Card key={item.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><UserRound className="h-4 w-4 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{people.find(person => person.id === item.person_entity_id)?.name ?? 'Pessoa não encontrada'}</p><p className="text-sm text-muted-foreground">{assetName(item.asset_id)} · {item.assignment_type === 'operator' ? 'Condutor / operador' : item.assignment_type === 'keeper' ? 'Responsável' : 'Outra afectação'} · Desde {new Date(item.starts_at).toLocaleString('pt-PT')}{item.ends_at ? ' · Até ' + new Date(item.ends_at).toLocaleString('pt-PT') : ''}</p></div><div className="flex items-center gap-2"><Badge variant={item.status === 'active' ? 'default' : 'outline'}>{item.status === 'active' ? 'Activa' : item.status === 'planned' ? 'Agendada' : item.status === 'ended' ? 'Terminada' : 'Cancelada'}</Badge>{canManageFleet && item.status === 'planned' && <><Button size="sm" variant="outline" onClick={() => void startAssignment(item)} disabled={new Date(item.starts_at).getTime() > Date.now()}>Activar</Button><Button size="sm" variant="ghost" onClick={() => void cancelAssignment(item)}><Ban className="mr-1 h-3.5 w-3.5" />Cancelar</Button></>}{canManageFleet && item.status === 'active' && <Button size="sm" variant="outline" onClick={() => void endAssignment(item)}><CheckCircle2 className="mr-1 h-3.5 w-3.5" />Terminar</Button>}</div></CardContent></Card>)}</div>}
       </section>
 
       <section id="fleet-contracts" className="space-y-3">
