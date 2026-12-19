@@ -1,7 +1,7 @@
 # FKT Core — Cofre documental transversal (Release 1.0)
 
 **Estado:** desenho técnico inicial; não implementado.  
-**Issue de execução:** [#1067](https://github.com/hubrollbox/fact-knowledge-tool/issues/511)  
+**Issue de execução:** [#511](https://github.com/hubrollbox/fact-knowledge-tool/issues/511)  
 **Branch de trabalho:** `feat/fkt-core-document-vault-v1`
 
 ## 1. Decisão
@@ -30,6 +30,30 @@ Os módulos mantêm os seus registos de domínio (obra, processo, observação, 
 | Inspect — relatórios | `inspect_reports`; bucket `inspect-relatorios` | PDF gerado pelo servidor; manter semântica de artefacto gerado e versão do relatório, não tratar como upload comum. |
 
 Este quadro é um mapa inicial baseado nos modelos e fluxos encontrados; não substitui o inventário integral de consumidores de Storage e RPCs. O inventário antimalware existente em #569 deve ser reutilizado e actualizado apenas para diferenças relevantes. A migração Finance de 15/12/2026 introduziu o bucket `fkt-finance-documents` e a tabela `finance_documents`, pelo que a matriz #569 tem de receber esta adenda, sem repetir o inventário anterior.
+
+
+## 2.1 Reconciliation with existing evidence contracts
+
+A targeted repository search after the initial draft confirmed additional constraints that must be preserved:
+
+- **Compliance:** the existing F1b specification defines a domain-owned `compliance_evidence` entity and typed link tables (`compliance_control_evidence`, `compliance_assessment_evidence`, `compliance_action_evidence`). It explicitly rejects a generic polymorphic `entity_type/entity_id` relation for this domain. The Core service must therefore support typed adapters/links and must not force Compliance into an unvalidated polymorphic association.
+- **Finance:** preserve the existing one-parent rule (exactly one `finance_item` or `finance_transaction`) and the independent `view_documents` / `manage_documents` permissions. Do not infer document access from general finance access.
+- **Direct Storage consumers:** repository search confirms direct client operations in Lex (`useDocumentos.ts`), legacy dossiers (`DocumentosTab.tsx`), Works offline photos (`useWorksOfflineQueue.ts`), Works photos (`useFotosObra.ts`), Perito (`PeritoCampo.tsx`), Finance (`FinanceDocumentsPanel.tsx`) and Support (`AjudaSuporte.tsx`). These are migration consumers, not safe to replace by a metadata-only table while direct read/download paths remain.
+- **Generated evidence:** Inspect report generation and download use dedicated Edge Functions and a private report bucket. Keep the generated-artifact lifecycle and its server-side authorization/integrity checks; do not convert it to a generic browser upload.
+- **Inspect:** `inspect_organisations.workspace_id` is the established workspace relation for the organisation gate. This does not by itself prove that every evidence/audit association can be converted without checking its exact FK and authorization path.
+
+These findings refine the migration contract; they do not prove that all consumers, buckets, policies or module entities have been exhaustively mapped. Reuse #569 and add only newly confirmed differences.
+
+## 2.2 Antimalware dependency — implementation gate
+
+The Core document model must not be presented as a secure operational vault until the transversal file-security path is implemented. Issues #568–#573 remain open. In particular:
+
+- #570 has no deployed scanner and its private Cloud Run authentication path remains unresolved. Supabase Edge Functions do not yet have a proven short-lived workload identity for invoking private Cloud Run.
+- #571 contains a proposed fail-closed state machine, not an implemented quarantine/promotion pipeline.
+- #572 has no completed scan of historical objects.
+- #573 has no proven database-and-Storage recovery procedure or restore test.
+
+Consequently, do not implement a production-facing migration that marks existing files as clean, expose signed URLs from the new model, or route existing downloads through a partially implemented scanner. A future additive schema may store scan state, but all non-clean/unknown states must remain inaccessible and the scanner identity/promotion contract must be settled before enabling uploads or reads through the Core service.
 
 ## 3. Modelo lógico proposto
 
@@ -94,4 +118,4 @@ Eventos de criação, upload, análise, promoção, nova versão, associação, 
 
 ## 7. Critério de passagem para implementação SQL
 
-A migração inicial só deve ser escrita depois de os pontos de segurança e integridade acima estarem resolvidos com evidência no código/migrações. Não criar uma migração genérica baseada em suposições sobre IDs, workspaces ou permissões. A próxima entrega técnica deve ser a matriz completa de entidades e o contrato das funções Core, seguida de migração aditiva e testes SQL.
+A migração inicial só deve ser escrita depois de os pontos de segurança e integridade acima estarem resolvidos com evidência no código/migrações. Não criar uma migração genérica baseada em suposições sobre IDs, workspaces ou permissões. A próxima entrega técnica é fechar os adaptadores tipados por domínio e as funções Core de autorização/associação. A migração aditiva e os testes SQL vêm depois; o acesso a ficheiros permanece bloqueado até o pipeline antimalware fail-closed estar operacional.
