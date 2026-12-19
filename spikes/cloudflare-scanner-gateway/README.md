@@ -29,3 +29,35 @@ No Worker, Access application, service token, Google Cloud resource, WIF pool/pr
 ## Local verification still required
 
 Run the repository's existing Vitest suite against `src/lib/security/cloudflareScannerGateway.test.ts`, then typecheck. No result is claimed until those commands have actually run. Even passing local tests would not validate real Cloudflare-to-Cloud Run authentication.
+
+
+## Worker runtime spike — 19/12/2026
+
+`worker.ts` is an isolated Cloudflare Worker entrypoint. It is not connected to FKT uploads and has not been deployed.
+
+### Implemented in source
+
+- Accepts only `POST /v1/scan`; rejects other paths/methods and query strings.
+- Verifies `Cf-Access-Jwt-Assertion` itself using the Access JWKS endpoint, matching `kid`, RS256 signature, exact issuer, configured audience, expiry and not-before.
+- Uses the Access team domain and audience as configuration; never trusts claims before signature verification.
+- Fixes the downstream path to `/v1/scan`; callers cannot supply a destination.
+- Forwards only content type and opaque scanner metadata headers; does not forward Authorization or the Access assertion.
+- Uses a 25 MiB streamed byte ceiling and 60-second scanner timeout.
+- Calls a typed `SCANNER` binding. The intended deployment binding must use Cloudflare `federated_credentials` for Google Cloud with `service_account` and `target_url` fixed to the private Cloud Run service origin. The binding itself restricts outbound requests to that configured origin.
+- Validates the scanner response and fails closed on malformed responses, HTTP errors, timeouts and stream errors. It preserves `infected`, `unsupported` and `error` outcomes.
+
+### Required runtime configuration (not created)
+
+- `ACCESS_TEAM_DOMAIN`: exact HTTPS Cloudflare Access team origin, e.g. `https://<team>.cloudflareaccess.com`.
+- `ACCESS_AUD`: Access application's AUD tag.
+- `SCANNER_ORIGIN`: exact HTTPS origin of the private Cloud Run service.
+- `SCANNER`: federated credential binding configured with provider `gcp`, the dedicated WIF provider, dedicated service account and `target_url` equal to `SCANNER_ORIGIN`.
+
+The Access application must enforce Service Auth for the calling Edge Function. Protect `workers.dev` and preview hostnames with equivalent Access policy or disable public bypasses. The Worker still verifies the JWT cryptographically as defence in depth.
+
+### Verification and limitations
+
+- `worker.test.ts` exercises valid signed JWT verification against a mocked JWKS, rejection without a token, fixed destination/header allowlist, preservation of infected/unsupported results and fail-closed malformed scanner responses.
+- Tests use generated ephemeral RSA keys and mocked scanner responses; they do not prove Access policy configuration, live JWKS rotation, the Cloudflare federated binding, Google WIF/IAM or Cloud Run.
+- JWKS is fetched on each request in this first spike to avoid stale key caching. This is safe but may add latency; caching/rotation behavior requires a separate measured decision before production.
+- No Worker configuration, Access application, token, secret, WIF pool/provider, service account, Cloud Run service, deployment, Supabase migration or production setting was created or changed.
