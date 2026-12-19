@@ -1,0 +1,92 @@
+# FKT Core — Cofre documental transversal (Release 1.0)
+
+**Estado:** desenho técnico inicial; não implementado.  
+**Issue de execução:** [#1067](https://github.com/hubrollbox/fact-knowledge-tool/issues/1067)  
+**Branch de trabalho:** `feat/fkt-core-document-vault-v1`
+
+## 1. Decisão
+
+O Core passa a ser o único proprietário do modelo e serviço documental. Um documento tem uma identidade canónica por workspace, uma ou mais versões e zero ou mais associações a contextos. Associar o mesmo documento a vários contextos não cria outro documento nem copia o objecto Storage.
+
+Os módulos mantêm os seus registos de domínio (obra, processo, observação, auditoria, ticket, etc.) e as respectivas regras de autorização. Referenciam o documento Core através de associações tipadas; não mantêm um segundo ciclo de vida documental.
+
+## 2. Estado actual verificado no código
+
+| Área | Modelo/fluxo actual identificado | Contexto e observações |
+|---|---|---|
+| Works | `obras_documentos`, `obras_documento_versoes`, `obras_documentos_ligacoes`; bucket `obras-documentos` | Documento associado a obra; ligações a visita/ocorrência. Versões têm path, nome, MIME, tamanho, uploader e número. |
+| Works — anexos de acções | `obras_acoes_anexos` e referência a `obras_documento_versoes`; bucket `obras-acoes-anexos` | Anexo específico de acção; tem de ser representado como associação/contexto ou tipo documental sem perder a semântica da acção. |
+| Lex | `juridico_documentos`; upload para bucket `documentos` | Metadados ligados a processo e workspace; o hook faz upload directo e insere metadados. |
+| Dossiers legado | `documentos`; bucket `documentos` | Percurso legado distinto, com path de duas pastas; não deve ser confundido com o percurso Lex de três pastas. |
+| Perito | `perito_evidence`; bucket `fkt-perito-evidence` | Evidência ligada a observação e workspace; registo via RPC. |
+| Inspect — registos | `inspect_record_evidence`; bucket `inspect-evidencias` | Evidência ligada a registo operacional e a organização/estabelecimento Inspect. |
+| Inspect — auditorias | `inspect_audit_evidence`; bucket `inspect-evidencias` | Evidência ligada a auditoria, organização e estabelecimento; partilha bucket com evidência operacional. |
+| Inspect — relatórios | `inspect_reports`; bucket `inspect-relatorios` | PDF gerado pelo servidor, com hash e dimensão; manter distinção entre documento carregado e artefacto gerado. |
+| Suporte | `fkt_support_attachments`; bucket `fkt-support-attachments` | Anexo ligado a ticket; retenção e ciclo de vida próprios de suporte. |
+| Fleet, Vet, Compliance e outros fluxos | Não mapeados integralmente neste desenho inicial | Confirmar consumidores e referências antes de definir a migração. Não assumir ausência de ficheiros. |
+
+Este quadro é um mapa inicial baseado nos modelos e fluxos encontrados; não substitui o inventário integral de consumidores de Storage e RPCs. O inventário antimalware existente em #569 deve ser reutilizado e actualizado apenas para diferenças relevantes.
+
+## 3. Modelo lógico proposto
+
+### 3.1 `fkt_documents` — identidade canónica
+
+- `id`, `workspace_id`.
+- `title`, `category`, `description`/notes e metadados comuns.
+- `origin_module` e `origin_entity_type` como proveniência inicial, não como autorização.
+- `created_by`, `created_at`, `updated_at`, estado de arquivo.
+- Metadados opcionais: entidade emissora, referência/número, data de emissão, data de validade, data de renovação.
+
+### 3.2 `fkt_document_versions` — bytes e revisões
+
+- `id`, `document_id`, `workspace_id`, `version_number`.
+- Bucket/path privado, nome original sanitizado, MIME detectado, tamanho e SHA-256.
+- Estado de segurança/análise, motor/assinaturas e timestamps relevantes.
+- `uploaded_by`, `created_at`, notas da versão.
+- Versões anteriores preservadas; substituir conteúdo cria versão nova e nova análise.
+
+### 3.3 `fkt_document_links` — relações contextuais
+
+- `id`, `document_id`, `workspace_id`.
+- `module_key`, `entity_type`, `entity_id`, `relation_type`, actor e timestamp.
+- Unicidade adequada para impedir ligações duplicadas.
+- A validação da entidade de destino deve confirmar, no servidor/BD, que existe e pertence ao mesmo workspace. Uma FK polimórfica sem validação não é suficiente.
+- Um documento pode ter várias ligações; a remoção de uma ligação não elimina o documento nem as outras ligações.
+
+### 3.4 `fkt_document_events` — histórico append-only
+
+Eventos de criação, upload, análise, promoção, nova versão, associação, desassociação, consulta/download, alteração de metadados, arquivo e eliminação. Registar actor, workspace, documento/versão, timestamp e tipo de operação; não registar conteúdo do ficheiro nem dados pessoais desnecessários.
+
+## 4. Fronteira de segurança
+
+- Workspace é a fronteira primária do documento Core.
+- O serviço valida identidade, workspace, papel/permissão e estado do documento em cada operação.
+- A associação a entidade de módulo exige entitlement activo e autorização de domínio do módulo; a membership no workspace, por si só, não basta para aceder a contexto de módulo bloqueado.
+- Inspect usa organização/estabelecimento e atribuições próprias. Antes da migração, é obrigatório confirmar a relação efectiva destes identificadores com workspace e o modelo de autorização; não converter IDs por inferência.
+- Os bytes ficam em Storage privado. Não persistir URLs assinadas. Preview, download, exportação e processamento revalidam autorização e estado antimalware.
+- Uploads pendentes, infectados, não suportados ou em erro não podem ser lidos.
+- Serviço e modelo comuns não eliminam regras de retenção específicas (por exemplo, suporte, auditoria imutável ou evidência pericial).
+
+## 5. Estratégia de migração
+
+1. Fechar matriz origem → documento Core → versão → associação, incluindo FKs, RPCs, funções Edge, jobs, URLs e consumidores.
+2. Identificar a relação real de Inspect a workspace e mapear Vet, Fleet, Compliance e ficheiros gerados.
+3. Criar tabelas e funções Core com RLS, constraints compostas de workspace, privilégios mínimos e testes negativos.
+4. Introduzir migração aditiva e idempotente: criar identidades/versões/associações correspondentes aos registos existentes, preservando IDs de origem, paths, hashes, autoria e timestamps. Não copiar bytes quando um objecto existente puder ser referenciado e validado.
+5. Manter temporariamente compatibilidade de leitura/escrita através de adaptadores controlados; impedir novos fluxos paralelos quando o consumidor Core estiver activo.
+6. Migrar os consumidores de forma coordenada; só depois retirar tabelas/paths legados, numa migração posterior e após prova de que não existem referências.
+7. Testar isolamento, cross-workspace, entitlements, revogação, ligações múltiplas, versionamento, falhas de análise, URLs antigas e recuperação.
+
+**Não executar DDL, mover/apagar objectos, alterar buckets/policies remotos nem publicar Edge Functions sem autorização expressa.**
+
+## 6. Pontos que não ficam decididos por antecipação
+
+- Se todos os bytes serão consolidados num único bucket físico ou se o serviço Core suportará inicialmente múltiplos buckets privados por origem. O contrato lógico é único; a consolidação física depende de migração segura e integração antimalware.
+- Política de retenção/eliminação por classe documental.
+- Taxonomia global de categorias e limites finais de tamanho/MIME.
+- Relação de Inspect entre `inspect_organisation_id`, `establishment_id` e `workspace_id`.
+- Modelos documentais completos de Fleet, Vet e Compliance.
+
+## 7. Critério de passagem para implementação SQL
+
+A migração inicial só deve ser escrita depois de os pontos de segurança e integridade acima estarem resolvidos com evidência no código/migrações. Não criar uma migração genérica baseada em suposições sobre IDs, workspaces ou permissões. A próxima entrega técnica deve ser a matriz completa de entidades e o contrato das funções Core, seguida de migração aditiva e testes SQL.
