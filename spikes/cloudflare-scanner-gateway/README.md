@@ -61,3 +61,10 @@ The Access application must enforce Service Auth for the calling Edge Function. 
 - Tests use generated ephemeral RSA keys and mocked scanner responses; they do not prove Access policy configuration, live JWKS rotation, the Cloudflare federated binding, Google WIF/IAM or Cloud Run.
 - JWKS is fetched on each request in this first spike to avoid stale key caching. This is safe but may add latency; caching/rotation behavior requires a separate measured decision before production.
 - No Worker configuration, Access application, token, secret, WIF pool/provider, service account, Cloud Run service, deployment, Supabase migration or production setting was created or changed.
+
+
+### Scanner response integrity contract
+
+The Worker now requires the caller's expected SHA-256, byte size and opaque request ID. It rejects a scanner response unless all three values match, and requires the complete result metadata: detected MIME type, engine name, engine version and signature version. Those metadata fields are preserved in the response to the FKT consumer. Missing metadata or any request-ID/hash/size mismatch returns an error; a mismatched result is never forwarded as `clean`.
+
+The tests cover valid metadata preservation, missing metadata, missing expected digest/size, and request-ID/hash/size mismatches. These remain mocked contract tests and do not prove a live ClamAV service or real Cloudflare/Google integration.
