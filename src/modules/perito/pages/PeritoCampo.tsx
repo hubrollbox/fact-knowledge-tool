@@ -213,7 +213,7 @@ export function PeritoCampo() {
   return (
     <main className="mx-auto min-h-screen w-full max-w-2xl space-y-5 px-4 py-6">
       <CampoHeader
-        moduleName="FKT Perito"
+        moduleName="FKT Vistoria"
         title="As minhas vistorias"
         description="Só são apresentadas vistorias atribuídas à sua conta. O acesso é validado no servidor."
       />
@@ -332,7 +332,7 @@ export function PeritoCampoVistoria() {
     <main className="mx-auto min-h-screen w-full max-w-2xl space-y-5 px-4 py-6">
       <Button asChild variant="ghost" className="-ml-3"><Link to="/campo/perito"><ArrowLeft className="mr-2 h-4 w-4" />As minhas vistorias</Link></Button>
       <CampoHeader
-        moduleName="FKT Perito"
+        moduleName="FKT Vistoria"
         title={record?.title ?? 'Vistoria atribuída'}
         description={[record?.reference, statusLabels[inspection.status] ?? inspection.status].filter(Boolean).join(' · ')}
       />
