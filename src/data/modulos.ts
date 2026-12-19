@@ -95,7 +95,7 @@ export const modulos: Modulo[] = [
   },
   {
     slug: 'canil',
-    nome: 'FKT Veterinária',
+    nome: 'FKT Veterináriaerinária',
     descricao: 'Animais, ninhadas e alojamento',
     icone: 'Dog',
     publicStatus: 'preparing',
@@ -109,10 +109,10 @@ export const modulos: Modulo[] = [
     ],
     rotaPrincipal: '/canil',
     descricaoLonga: [
-      'O FKT Veterinária está a ser preparado para estruturas que acompanham animais ao longo do tempo, como centros de alojamento, criadores, associações e unidades veterinárias. O âmbito previsto organiza a informação de cada animal numa ficha longitudinal e relaciona-a com os acontecimentos e actividades relevantes.',
+      'O FKT Veterináriaerinária está a ser preparado para estruturas que acompanham animais ao longo do tempo, como centros de alojamento, criadores, associações e unidades veterinárias. O âmbito previsto organiza a informação de cada animal numa ficha longitudinal e relaciona-a com os acontecimentos e actividades relevantes.',
       'A experiência prevista para o terreno deverá permitir consultar fichas, registar ocorrências e cuidados, consultar tarefas e acompanhar entradas e saídas de alojamento. No escritório, o âmbito funcional prevê organizar a identificação, o histórico sanitário e documental, as ninhadas, a agenda e as estadias.',
       'O modelo funcional prevê organizar a informação por animal e relacioná-la com ninhadas, estadias ou acompanhamentos. O objectivo é manter o percurso do animal acessível e coerente, sem duplicar registos em suportes dispersos.',
-      'O FKT Veterinária organiza informação e registos. Não substitui actos clínicos, decisões médico-veterinárias nem os sistemas oficiais de identificação e registo animal. A intervenção clínica e a responsabilidade profissional permanecem nos profissionais habilitados.',
+      'O FKT Veterináriaerinária organiza informação e registos. Não substitui actos clínicos, decisões médico-veterinárias nem os sistemas oficiais de identificação e registo animal. A intervenção clínica e a responsabilidade profissional permanecem nos profissionais habilitados.',
     ],
     funcionalidades: [
       { icone: 'Dog', titulo: 'Fichas de animais', descricao: 'Identificação, origem, raça, microchip e informação essencial de cada animal.' },
@@ -130,13 +130,13 @@ export const modulos: Modulo[] = [
       { titulo: 'Consulta o percurso', descricao: 'Reúne a informação relevante na ficha longitudinal do animal.' },
     ],
     faq: [
-      { q: 'A quem se destina o FKT Veterinária?', a: 'O primeiro público a validar inclui centros de alojamento, criadores, associações e unidades veterinárias que acompanham animais ao longo do tempo.' },
+      { q: 'A quem se destina o FKT Veterináriaerinária?', a: 'O primeiro público a validar inclui centros de alojamento, criadores, associações e unidades veterinárias que acompanham animais ao longo do tempo.' },
       { q: 'Que informação está prevista por animal?', a: 'O âmbito funcional em preparação inclui identificação, origem, microchip, documentos, histórico sanitário, ocorrências e informação relacionada com ninhadas ou estadias.' },
       { q: 'Está prevista a gestão de ninhadas?', a: 'Sim. O âmbito funcional prevê o registo de gestações, partos e crias, mas esta descrição não confirma disponibilidade operacional.' },
-      { q: 'Substitui um sistema oficial de identificação animal ou o médico-veterinário?', a: 'Não. O FKT Veterinária organiza informação e registos, mas não substitui sistemas oficiais, actos clínicos nem decisões médico-veterinárias.' },
+      { q: 'Substitui um sistema oficial de identificação animal ou o médico-veterinário?', a: 'Não. O FKT Veterináriaerinária organiza informação e registos, mas não substitui sistemas oficiais, actos clínicos nem decisões médico-veterinárias.' },
       { q: 'Permite editar registos clínicos e acompanhar cuidados vencidos?', a: 'Existem componentes e alterações de código para edição de registos e alertas de acompanhamento. Contudo, a validação autenticada em desktop e telemóvel continua pendente; não apresentamos estes percursos como funcionalidade pronta para utilização.' },
       { q: 'Tem documentos privados e medições estruturadas?', a: 'Ainda não. O plano de prontidão identifica anexos privados associados a registos clínicos e medições estruturadas como lacunas.' },
-      { q: 'Está integrado com o SIAC ou emite documentos oficiais?', a: 'Não anunciamos integração com o SIAC nem emissão de documentos oficiais ou PEMV. O FKT Veterinária não substitui os sistemas oficiais nem a intervenção médico-veterinária.' },
+      { q: 'Está integrado com o SIAC ou emite documentos oficiais?', a: 'Não anunciamos integração com o SIAC nem emissão de documentos oficiais ou PEMV. O FKT Veterináriaerinária não substitui os sistemas oficiais nem a intervenção médico-veterinária.' },
       { q: 'Já está disponível?', a: 'O acesso ainda não está aberto. Esta página descreve o âmbito funcional previsto, não uma declaração de disponibilidade operacional.' },
     ],
   },
