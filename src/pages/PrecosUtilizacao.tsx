@@ -124,7 +124,7 @@ export default function PrecosUtilizacao() {
                 O Finance é uma capacidade transversal do Core, não um módulo especializado nem um add-on pago. A primeira versão contempla contas Banco/Caixa/Outra, compromissos em aberto, movimentos manuais e transferências internas, com permissões por workspace.
               </p>
               <p className="leading-relaxed text-muted-foreground">
-                Esta versão não inclui importação de extratos bancários, reconciliação bancária, Open Banking nem emissão de facturas ou documentos fiscais. A área é disponibilizada nos workspaces em que a versão esteja tecnicamente activa; o acesso respeita o Owner e as permissões financeiras atribuídas. Não existe activação comercial separada.
+                A versão permite importar manualmente extratos bancários em ficheiros CSV e efectuar reconciliação assistida, com confirmação humana das associações. Não inclui ligação bancária directa, Open Banking, recolha de credenciais de homebanking nem emissão de facturas ou documentos fiscais. A importação está sujeita aos limites e validações apresentados na própria área Finance. A área é disponibilizada nos workspaces em que a versão esteja tecnicamente activa; o acesso respeita o Owner e as permissões financeiras atribuídas. Não existe activação comercial separada.
               </p>
             </div>
           </div>
