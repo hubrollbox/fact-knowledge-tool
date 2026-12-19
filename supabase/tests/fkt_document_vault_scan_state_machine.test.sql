@@ -40,7 +40,7 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT array_length(t.tgattr::smallint[], 1) IS NULL
+  (SELECT t.tgattr::text = ''
    FROM pg_trigger t
    WHERE t.tgrelid = 'private.fkt_document_versions'::regclass
      AND t.tgname = 'fkt_document_versions_scan_transition'),
