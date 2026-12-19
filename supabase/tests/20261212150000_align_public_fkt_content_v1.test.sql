@@ -78,21 +78,19 @@ SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module='core' AND is_published
      AND question='Durante quanto tempo posso utilizar o FKT Core gratuitamente?'
-     AND answer ILIKE '%FKT Core é gratuito%'
-     AND answer ILIKE '%Termos e Condições%'
-     AND answer NOT ILIKE '%12 meses%'
-     AND answer NOT ILIKE '%Administrador Global%'
-     AND answer NOT ILIKE '%prorrogação%'
+     AND answer ILIKE '%período inicial de 12 meses%'
+     AND answer ILIKE '%continuidade depende das condições aplicáveis%'
+     AND answer ILIKE '%extensão autorizada pelo Administrador Global%'
      AND answer NOT ILIKE '%módulo operacional%'),
-  'public Core FAQ describes free access without disclosing internal trial rules'
+  'public Core FAQ accurately describes the approved initial free period and continuity rule'
 );
 
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module='core' AND is_published
      AND question='Durante quanto tempo posso utilizar o FKT Core gratuitamente?'
-     AND reviewed_at IS NULL),
-  'changed public Core FAQ is not marked reviewed before functional validation'
+     AND reviewed_at IS NOT NULL),
+  'updated public Core FAQ is marked as reviewed'
 );
 
 SELECT ok(
