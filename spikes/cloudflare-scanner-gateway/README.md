@@ -1,0 +1,30 @@
+# Cloudflare scanner gateway — isolated spike
+
+This directory contains a contract prototype only. It is not deployed and is not wired into the FKT upload or document flows.
+
+## Intended boundary
+
+- Accept only `POST /v1/scan`.
+- Require a Cloudflare Access JWT assertion.
+- Delegate signature, issuer, audience and expiry verification to an explicit verifier.
+- Forward to one configured scanner URL; callers cannot select the destination.
+- Stream the request body and enforce the byte limit while reading it (the Content-Length check is only an early rejection).
+- Forward only the small allowlist of scanner metadata headers.
+- Accept only the scanner result states `clean`, `infected`, `unsupported` or `error`.
+- Return an error for unavailable scanners or malformed responses. Never infer `clean`.
+
+## Important limitations
+
+1. The Access JWT verifier is injected. This prototype does **not** implement or prove cryptographic JWKS validation. A deployment must validate signature, issuer, audience and expiry against the correct Cloudflare Access JWKS and must not trust the header merely because it exists.
+2. The scanner URL is supplied as trusted configuration. Production configuration must be fixed to the one private Cloud Run service and must not be derived from request data.
+3. The tests are contract tests with mocked authentication and scanner responses. They cannot prove Cloudflare Access, Federated Credentials, Google IAM or private Cloud Run integration.
+4. The prototype does not write logs. Production observability must use opaque request IDs and status/error codes only; never log file bytes, filenames, tokens or personal data.
+5. The 25 MiB limit is a proposed starting ceiling from issue #570, not yet validated against all FKT upload paths.
+
+## Not authorised / not done
+
+No Worker, Access application, service token, Google Cloud resource, WIF pool/provider, service account, Cloud Run service, secret, deployment, Supabase migration or production configuration has been created or changed.
+
+## Local verification still required
+
+Run the repository's existing Vitest suite against `src/lib/security/cloudflareScannerGateway.test.ts`, then typecheck. No result is claimed until those commands have actually run. Even passing local tests would not validate real Cloudflare-to-Cloud Run authentication.
