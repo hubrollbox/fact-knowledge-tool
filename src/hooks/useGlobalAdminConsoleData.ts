@@ -54,6 +54,13 @@ type DirectoryData = {
   workspaces_total: number;
 };
 
+export type GlobalAdminModuleActivity = {
+  activeAssignments: number;
+  activeModuleTypes: number;
+};
+
+const adminModuleSlugs = ['obras', 'inspect', 'perito', 'juridico', 'canil', 'compliance', 'fleet'] as const;
+
 type Params = {
   isGlobalAdmin: boolean;
   adminModule: AdminModuleSlug;
@@ -122,6 +129,27 @@ export function useGlobalAdminConsoleData({
     },
   });
 
+  const moduleActivity = useQuery({
+    queryKey: ['global-admin-active-module-overview'],
+    enabled: isGlobalAdmin,
+    queryFn: async (): Promise<GlobalAdminModuleActivity> => {
+      const results = await Promise.all(adminModuleSlugs.map(async (moduleSlug) => {
+        const { data, error } = await supabase.rpc('fkt_global_admin_module_workspaces', {
+          _module_slug: moduleSlug,
+        });
+        if (error) throw error;
+        const rows = (data ?? []) as { module_active: boolean }[];
+        return rows.filter((workspace) => workspace.module_active).length;
+      }));
+      return {
+        activeAssignments: results.reduce((total, count) => total + count, 0),
+        activeModuleTypes: results.filter((count) => count > 0).length,
+      };
+    },
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  });
+
   const moduleWorkspaces = useQuery({
     queryKey: ['global-admin-module-workspaces', adminModule],
     enabled: isGlobalAdmin,
@@ -134,5 +162,5 @@ export function useGlobalAdminConsoleData({
     },
   });
 
-  return { admins, audit, vatAudit, overview, moduleWorkspaces };
+  return { admins, audit, vatAudit, overview, moduleWorkspaces, moduleActivity };
 }

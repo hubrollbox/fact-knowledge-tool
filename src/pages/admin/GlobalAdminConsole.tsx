@@ -52,7 +52,7 @@ export default function GlobalAdminConsole() {
     },
   });
 
-  const { admins, audit, vatAudit, overview, moduleWorkspaces } = useGlobalAdminConsoleData({
+  const { admins, audit, vatAudit, overview, moduleWorkspaces, moduleActivity } = useGlobalAdminConsoleData({
     isGlobalAdmin: access.data === true,
     adminModule,
     usersPage,
@@ -135,6 +135,10 @@ export default function GlobalAdminConsole() {
             isLoading={overview.isLoading}
             isError={overview.isError}
             supportPending={supportTickets.data}
+            activeModuleAssignments={moduleActivity.data?.activeAssignments}
+            activeModuleTypes={moduleActivity.data?.activeModuleTypes}
+            modulesLoading={moduleActivity.isLoading}
+            modulesError={moduleActivity.isError}
             onOpenSupport={() => navigate('/ajuda-suporte?tab=manage#support')}
           />
 
