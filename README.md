@@ -32,11 +32,11 @@ O Core é um produto autónomo de gestão diária, não apenas o dashboard ou a 
 
 O Core dá continuidade à operação transversal — agenda e prazos, documentos, comunicação, decisões, aprovações, pesquisa e gestão do espaço de trabalho. O Painel Hoje sintetiza o que exige atenção; não substitui estas áreas de trabalho. Cada módulo mantém os seus processos e regras especializadas.
 
-## FKT Cofre — documentos transversais
+## FKT Cofre — evolução futura
 
-O FKT Core disponibiliza um **Cofre documental único e transversal**. Cada documento tem uma identidade, versões e histórico canónicos no workspace e pode ser associado a vários contextos autorizados — entidades, projectos, assuntos/processos, tarefas e registos dos módulos — sem duplicar ficheiros ou registos documentais. Os módulos mantêm os seus processos e dados próprios, mas utilizam o serviço documental comum do Core.
+O FKT Cofre é uma evolução planeada para uma versão posterior à Release 1.0. A proposta prevê um serviço documental transversal, com identidade documental comum, associação a vários contextos autorizados, gestão de versões, proveniência, pesquisa e histórico de operações.
 
-O Cofre inclui gestão de metadados, proveniência, autoria, histórico de versões e operações, pesquisa, controlo de acesso e, quando aplicável, validade, renovação e alertas. O armazenamento é privado e o acesso a preview/download depende de autorização actual e dos controlos de segurança dos ficheiros. A implementação integra a Release 1.0; a normalização dos modelos e fluxos existentes deve anteceder a entrada de dados reais de clientes. A execução está acompanhada na [issue #1067](https://github.com/hubrollbox/fact-knowledge-tool/issues/511).
+**O FKT Cofre não é apresentado como funcionalidade disponível na V1.** A existência de documentos e anexos nas áreas actuais não significa que exista já um serviço documental unificado, nem que todos os módulos partilhem um modelo canónico de documentos. A arquitectura e os contratos técnicos estão em estudo; a implementação depende de validação, migração coordenada dos fluxos existentes e dos controlos de segurança necessários.
 
 ## Terreno e Escritório
 
