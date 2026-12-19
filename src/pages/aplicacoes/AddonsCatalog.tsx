@@ -31,19 +31,33 @@ export default function AddonsCatalog() {
           </p>
         </header>
 
-        <section className="grid gap-5 md:grid-cols-2" aria-label="Catálogo de extensões">
+        <section className="space-y-5" aria-label="Catálogo de extensões">
           <article className="rounded-xl border border-border bg-card p-6">
             <div className="mb-4 flex items-center gap-3">
               <Blocks className="h-6 w-6 text-primary" />
               <h2 className="text-xl font-semibold">Add-ons</h2>
             </div>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Funcionalidades complementares que acrescentam capacidade à plataforma.
-              Cada add-on será apresentado com o seu âmbito, compatibilidade, condições e
-              modalidade de activação ou compra, quando estas estiverem definidas.
+            <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
+              Extensões comerciais que complementam o FKT. O FKT Core mantém-se gratuito;
+              os add-ons abaixo são prioridades de produto já identificadas, mas ainda não
+              estão disponíveis para activação ou compra.
             </p>
-            <div className="mt-5 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-              Não há, nesta versão do catálogo, add-ons com condições de activação ou compra confirmadas para publicação.
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                ['Passe por obra', 'Planeado', 'Acesso ou utilização associado a uma obra.'],
+                ['Armazenamento extra', 'Planeado', 'Capacidade adicional de armazenamento.'],
+                ['Assinatura digital nos autos', 'Planeado', 'Assinatura digital aplicada aos autos.'],
+                ['Implementação assistida', 'Planeado', 'Apoio na configuração e entrada em utilização.'],
+              ].map(([name, status, description]) => (
+                <div key={name} className="rounded-lg border border-border p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-medium">{name}</h3>
+                    <span className="rounded-full border border-border px-2 py-1 text-xs text-muted-foreground">{status}</span>
+                  </div>
+                  <p className="mt-2 text-sm text-muted-foreground">{description}</p>
+                  <p className="mt-3 text-xs text-muted-foreground">Preço e condições por definir · Activação/compra ainda não disponível.</p>
+                </div>
+              ))}
             </div>
           </article>
 
@@ -52,13 +66,24 @@ export default function AddonsCatalog() {
               <Cable className="h-6 w-6 text-primary" />
               <h2 className="text-xl font-semibold">Conectores</h2>
             </div>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Integrações com serviços externos. A publicação de cada conector depende
-              da validação técnica, das permissões necessárias, dos termos do fornecedor
-              e da definição do modelo de acesso.
+            <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
+              Integrações gratuitas previstas. Ainda não estão disponíveis para ligação
+              nem devem ser interpretadas como integrações operacionais.
             </p>
-            <div className="mt-5 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-              Não há, nesta versão do catálogo, conectores com disponibilidade e processo de ligação confirmados para publicação.
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                ['Google', 'Em desenvolvimento', 'Integração com serviços Google.'],
+                ['iCloud', 'Em desenvolvimento', 'Integração com serviços iCloud.'],
+              ].map(([name, status, description]) => (
+                <div key={name} className="rounded-lg border border-border p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-medium">{name}</h3>
+                    <span className="rounded-full border border-border px-2 py-1 text-xs text-muted-foreground">{status}</span>
+                  </div>
+                  <p className="mt-2 text-sm text-muted-foreground">{description}</p>
+                  <p className="mt-3 text-xs text-muted-foreground">Gratuito · Ligação ainda não disponível.</p>
+                </div>
+              ))}
             </div>
           </article>
         </section>
@@ -67,11 +92,13 @@ export default function AddonsCatalog() {
           <div className="flex items-start gap-3">
             <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
             <div>
-              <h2 className="font-semibold">Em desenvolvimento e planeamento</h2>
+              <h2 className="font-semibold">Activação e compra</h2>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Os itens só serão identificados individualmente nesta área quando existir
-                uma definição verificável do âmbito e do estado. Não são apresentados
-                como disponíveis nem passíveis de compra enquanto não estiverem validados.
+                Nesta versão, não existe checkout nem activação comercial automática.
+                Os add-ons planeados não têm ainda preços ou condições comerciais publicados.
+                Os conectores Google e iCloud estão previstos como gratuitos, mas continuam
+                em desenvolvimento. Só será possível ligar, activar ou comprar cada item
+                quando o respectivo estado mudar para disponível.
               </p>
             </div>
           </div>
