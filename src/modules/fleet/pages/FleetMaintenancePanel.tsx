@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { QueryState } from '@/components/common/QueryState';
 import { toast } from 'sonner';
+import { ClipboardList } from 'lucide-react';
 
 type AssetOption = { id: string; display_name: string };
 type MaintenancePlan = {
@@ -42,6 +43,20 @@ type OdometerQuery = PromiseLike<{ data: OdometerReading[] | null; error: { mess
 type OdometerClient = { from: (table: 'fleet_events') => OdometerQuery };
 const odometerDb = supabase as unknown as OdometerClient;
 
+type CoreTask = { id: string };
+type CoreTaskSelectQuery = PromiseLike<{ data: CoreTask[] | null; error: { message: string } | null }> & {
+  select: (columns: string) => CoreTaskSelectQuery;
+  eq: (column: string, value: string) => CoreTaskSelectQuery;
+};
+type CoreTaskClient = {
+  from: (table: 'core_tasks') => {
+    select: (columns: string) => CoreTaskSelectQuery;
+    insert: (values: Record<string, unknown>) => PromiseLike<{ error: { message: string } | null }>;
+  };
+};
+const coreTasksDb = supabase as unknown as CoreTaskClient;
+
+
 function localDateValue(date: Date) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
@@ -62,6 +77,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
   const [notes, setNotes] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'planned' | 'upcoming' | 'overdue' | 'completed' | 'cancelled'>('all');
   const [search, setSearch] = useState('');
+  const [taskCreatingId, setTaskCreatingId] = useState<string | null>(null);
 
   const plansQuery = useQuery({
     queryKey: ['fleet-maintenance-plans', workspaceId],
@@ -178,6 +194,46 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
     }
   }
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
+  const createCoreTask = async (plan: MaintenancePlan) => {
+    if (!canManage || plan.status !== 'planned' || taskCreatingId) return;
+    setTaskCreatingId(plan.id);
+    try {
+      const existing = await coreTasksDb.from('core_tasks')
+        .select('id')
+        .eq('workspace_id', workspaceId)
+        .eq('related_module', 'fleet')
+        .eq('related_record_id', plan.id);
+      if (existing.error) throw existing.error;
+      if ((existing.data ?? []).length > 0) {
+        toast.info('Já existe uma tarefa do Core associada a esta manutenção.');
+        return;
+      }
+      const assetLabel = assetName(plan.asset_id);
+      const dueDescription = [
+        'Manutenção Fleet: ' + assetLabel,
+        plan.due_date ? 'Data prevista: ' + new Date(plan.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : '',
+        plan.due_odometer !== null ? 'Odómetro previsto: ' + Number(plan.due_odometer).toLocaleString('pt-PT') + ' km' : '',
+        plan.notes?.trim() || '',
+      ].filter(Boolean).join('\\n');
+      const { error } = await coreTasksDb.from('core_tasks').insert({
+        workspace_id: workspaceId,
+        title: 'Manutenção: ' + plan.title,
+        description: dueDescription,
+        due_date: plan.due_date,
+        priority: isPlanOverdue(plan) ? 'high' : 'normal',
+        status: 'open',
+        related_module: 'fleet',
+        related_record_id: plan.id,
+      });
+      if (error) throw error;
+      toast.success('Tarefa criada no FKT Core.');
+    } catch (error) {
+      toast.error('Não foi possível criar a tarefa no Core: ' + (error instanceof Error ? error.message : 'erro desconhecido'));
+    } finally {
+      setTaskCreatingId(null);
+    }
+  };
+
   const exportPlans = () => {
     if (!canExport || plansQuery.isLoading || plansQuery.isError || visiblePlans.length === 0) return;
     const cell = (value: string | number | null | undefined) => {
@@ -276,6 +332,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
             <div className="flex items-center gap-2">
               <Badge variant={overdue ? 'destructive' : plan.status === 'completed' ? 'default' : 'outline'}>{overdue ? 'Em atraso' : plan.status === 'planned' ? 'Planeada' : plan.status === 'completed' ? 'Concluída' : 'Cancelada'}</Badge>
               {canManage && plan.status === 'planned' && <Button size="sm" variant="ghost" onClick={() => openPlanEditor(plan)}><Pencil className="mr-1 h-3.5 w-3.5" />Editar</Button>}
+              {canManage && plan.status === 'planned' && <Button size="sm" variant="outline" onClick={() => void createCoreTask(plan)} disabled={taskCreatingId !== null}><ClipboardList className="mr-1 h-3.5 w-3.5" />{taskCreatingId === plan.id ? 'A criar…' : 'Criar tarefa Core'}</Button>}
               {canManage && plan.status === 'planned' && <Button size="sm" variant="outline" onClick={() => void updateStatus(plan, 'completed')}><CheckCircle2 className="mr-1 h-3.5 w-3.5" />Concluir</Button>}
               {canManage && plan.status === 'planned' && <Button size="sm" variant="ghost" onClick={() => void updateStatus(plan, 'cancelled')}>Cancelar</Button>}
             </div>
