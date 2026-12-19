@@ -32,10 +32,13 @@ function validPdf(bytes: Uint8Array): boolean {
 }
 
 function validJpeg(bytes: Uint8Array): boolean {
-  return bytes.length >= 4 &&
-    startsWith(bytes, [0xff, 0xd8, 0xff]) &&
-    bytes[bytes.length - 2] === 0xff &&
-    bytes[bytes.length - 1] === 0xd9;
+  if (bytes.length < 12 || !startsWith(bytes, [0xff, 0xd8]) ||
+      bytes[bytes.length - 2] !== 0xff || bytes[bytes.length - 1] !== 0xd9) return false;
+  const frameMarkers = new Set([0xffc0, 0xffc1, 0xffc2, 0xffc3, 0xffc5, 0xffc6, 0xffc7, 0xffca, 0xffcb, 0xffcd, 0xffce, 0xffcf]);
+  for (let offset = 2; offset + 1 < bytes.length - 2; offset++) {
+    if (frameMarkers.has((bytes[offset] << 8) | bytes[offset + 1])) return true;
+  }
+  return false;
 }
 
 function validPng(bytes: Uint8Array): boolean {
@@ -68,11 +71,20 @@ function validPng(bytes: Uint8Array): boolean {
 }
 
 function validWebp(bytes: Uint8Array): boolean {
-  if (bytes.length < 12) return false;
+  if (bytes.length < 20) return false;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  return view.getUint32(0, false) === 0x52494646 &&
-    view.getUint32(8, false) === 0x57454250 &&
-    view.getUint32(4, true) + 8 === bytes.length;
+  if (view.getUint32(0, false) !== 0x52494646 ||
+      view.getUint32(8, false) !== 0x57454250 ||
+      view.getUint32(4, true) + 8 !== bytes.length) return false;
+
+  const chunkType = view.getUint32(12, false);
+  const chunkSize = view.getUint32(16, true);
+  const validChunkType = chunkType === 0x56503820 || chunkType === 0x5650384c || chunkType === 0x56503858;
+  if (!validChunkType || chunkSize === 0) return false;
+  if (chunkType === 0x56503858 && chunkSize !== 10) return false;
+  if (chunkType === 0x5650384c && chunkSize < 5) return false;
+  if (chunkType === 0x56503820 && chunkSize < 10) return false;
+  return 20 + chunkSize + (chunkSize % 2) === bytes.length;
 }
 
 function officeEntries(bytes: Uint8Array): Set<string> | null {
