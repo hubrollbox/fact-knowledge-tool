@@ -198,4 +198,4 @@ Os módulos mantêm os seus modelos de domínio e regras próprias, mas não man
 
 O Cofre suporta metadados de emissão, validade e renovação e alertas quando aplicáveis. A integração antimalware e o comportamento fail-closed fazem parte do ciclo documental. A localização física dos objectos em Storage será decidida após mapeamento técnico; a unidade obrigatória é o modelo lógico e o contrato comum, não uma decisão prematura sobre buckets.
 
-**Decisão de âmbito:** implementação obrigatória na Release 1.0, antes da entrada de dados reais de clientes. Os modelos, uploads e consumidores existentes devem ser normalizados e migrados sem perda de proveniência. A execução e os critérios de aceitação estão na issue [#1067](https://github.com/hubrollbox/fact-knowledge-tool/issues/1067).
+**Decisão de âmbito:** implementação obrigatória na Release 1.0, antes da entrada de dados reais de clientes. Os modelos, uploads e consumidores existentes devem ser normalizados e migrados sem perda de proveniência. A execução e os critérios de aceitação estão na issue [#1067](https://github.com/hubrollbox/fact-knowledge-tool/issues/511).
