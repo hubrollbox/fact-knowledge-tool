@@ -1,6 +1,6 @@
 BEGIN;
 
--- Persist the digest returned by the scanner separately from the upload digest.
+-- Keep the digest returned by the scanner distinct from the upload digest.
 ALTER TABLE private.fkt_document_versions
   ADD COLUMN scan_sha256 text
     CHECK (scan_sha256 IS NULL OR scan_sha256 ~ '^[0-9a-f]{64}$');
@@ -17,6 +17,15 @@ DECLARE
   v_event_type text;
 BEGIN
   IF NEW.security_status IS NOT DISTINCT FROM OLD.security_status THEN
+    IF NEW.scan_sha256 IS DISTINCT FROM OLD.scan_sha256
+       OR NEW.scan_engine IS DISTINCT FROM OLD.scan_engine
+       OR NEW.scan_signature_version IS DISTINCT FROM OLD.scan_signature_version
+       OR NEW.scan_started_at IS DISTINCT FROM OLD.scan_started_at
+       OR NEW.scan_finished_at IS DISTINCT FROM OLD.scan_finished_at
+       OR NEW.detected_mime_type IS DISTINCT FROM OLD.detected_mime_type THEN
+      RAISE EXCEPTION 'Scanner metadata can only change during a valid scan transition'
+        USING ERRCODE = '23514';
+    END IF;
     RETURN NEW;
   END IF;
 
@@ -25,6 +34,9 @@ BEGIN
     NEW.scan_started_at := clock_timestamp();
     NEW.scan_finished_at := NULL;
     NEW.scan_sha256 := NULL;
+    NEW.scan_engine := NULL;
+    NEW.scan_signature_version := NULL;
+    NEW.detected_mime_type := NULL;
     v_event_type := 'scan_started';
 
   ELSIF OLD.security_status = 'scanning'
@@ -91,11 +103,11 @@ REVOKE ALL ON FUNCTION private.fkt_document_versions_enforce_scan_transition()
   FROM PUBLIC, anon, authenticated, service_role;
 
 CREATE TRIGGER fkt_document_versions_scan_transition
-  BEFORE UPDATE OF security_status ON private.fkt_document_versions
+  BEFORE UPDATE ON private.fkt_document_versions
   FOR EACH ROW
   EXECUTE FUNCTION private.fkt_document_versions_enforce_scan_transition();
 
 COMMENT ON FUNCTION private.fkt_document_versions_enforce_scan_transition() IS
-  'FKT Cofre: valida transições antimalware, exige igualdade dos hashes e regista cada transição no histórico append-only. Não promove objectos Storage.';
+  'FKT Cofre: valida transições antimalware, impede alteração isolada de metadados de análise, exige igualdade dos hashes e regista cada transição no histórico append-only. Não promove objectos Storage.';
 
 COMMIT;
