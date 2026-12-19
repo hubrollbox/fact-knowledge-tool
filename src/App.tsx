@@ -58,6 +58,7 @@ const Licenca = lazy(() => import("./pages/Licenca"));
 const Seguranca = lazy(() => import("./pages/Seguranca"));
 const Analytics = lazy(() => import("./pages/Analytics"));
 const ModulosHub = lazy(() => import("./pages/modulos/ModulosHub"));
+const AddonsCatalog = lazy(() => import("./pages/aplicacoes/AddonsCatalog"));
 const ModuloDetalhe = lazy(() => import("./pages/modulos/ModuloDetalhe"));
 
 const JuridicoDashboard = lazy(() => import("./modules/juridico/pages/JuridicoDashboard").then((module) => ({ default: module.JuridicoDashboard })));
@@ -205,7 +206,9 @@ const App = () => (
             <Route path="/obras/:id/visita/:visitaId/relatorio" element={<ProtectedRoute module="obras"><RelatorioVisita /></ProtectedRoute>} />
             <Route path="/obras/:id/ocorrencia/:ocorrenciaId" element={<ProtectedRoute module="obras"><AppLayout><OcorrenciaDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/obras/:id/visita/:visitaId" element={<ProtectedRoute module="obras"><AppLayout><VisitaDetail /></AppLayout></ProtectedRoute>} />
-            <Route path="/modulos" element={<ModulosHub />} />
+            <Route path="/aplicacoes" element={<ModulosHub />} />
+            <Route path="/aplicacoes/addons" element={<AddonsCatalog />} />
+            <Route path="/modulos" element={<Navigate to="/aplicacoes" replace />} />
             <Route path="/modulos/canil" element={<Navigate to="/modulos/vet" replace />} />
             <Route path="/modulos/:slug" element={<ModuloDetalhe />} />
             <Route path="/termos" element={<Termos />} />
