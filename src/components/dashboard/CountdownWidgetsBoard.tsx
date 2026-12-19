@@ -174,7 +174,7 @@ export function CountdownWidgetsBoard() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-semibold">Contagens decrescentes</h2>
-          <p className="text-sm text-muted-foreground">Marcos e datas importantes partilhados neste workspace.</p>
+          
         </div>
         {canWrite && <Button onClick={openCreate}>
           <Plus className="h-4 w-4 mr-2" />

@@ -44,7 +44,7 @@ export default function ModuloDetalhe() {
 
       <main className="flex-1">
         <div className="max-w-4xl mx-auto px-6 py-6 text-sm text-muted-foreground flex items-center gap-2">
-          <Link to="/modulos" className="hover:text-foreground">Módulos</Link>
+          <Link to="/aplicacoes" className="hover:text-foreground">Aplicações</Link>
           <ChevronRight className="h-3 w-3" />
           <span className="text-foreground">{modulo.nome}</span>
         </div>
@@ -59,6 +59,23 @@ export default function ModuloDetalhe() {
           )}
           <div className="flex justify-center pt-2"><ModuloCTA modulo={modulo} /></div>
           <ModuloEstadoPublico modulo={modulo} variant="notice" />
+        </section>
+
+        <section className="border-y border-border bg-secondary/30 px-6 py-14">
+          <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
+            <article className="space-y-2">
+              <h2 className="font-semibold">Uma base comum</h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">O módulo integra-se no FKT Core, partilhando a conta, o workspace, as permissões e as capacidades transversais da plataforma.</p>
+            </article>
+            <article className="space-y-2">
+              <h2 className="font-semibold">Especialização por actividade</h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">Os processos específicos desta área coexistem com os restantes módulos autorizados, sem criar um espaço de trabalho isolado.</p>
+            </article>
+            <article className="space-y-2">
+              <h2 className="font-semibold">Trabalho com contexto</h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">A abordagem FKT procura manter os registos, as responsabilidades e as evidências ligados ao assunto ou actividade a que dizem respeito.</p>
+            </article>
+          </div>
         </section>
 
         {modulo.descricaoLonga && (
