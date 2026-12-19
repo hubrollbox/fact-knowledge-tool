@@ -5,7 +5,7 @@ const ALLOWED_STATUSES = new Set(["clean", "infected", "unsupported", "error"]);
 export interface ScannerGatewayDependencies {
   scannerUrl: string;
   verifyAccessAssertion: (assertion: string) => Promise<boolean>;
-  fetchScanner: (request: Request) => Promise<Response>;
+  fetchScanner: (url: string, init: RequestInit) => Promise<Response>;
   maxBytes?: number;
   timeoutMs?: number;
 }
@@ -17,7 +17,11 @@ function json(status: number, body: Record<string, unknown>): Response {
   });
 }
 
-function countedStream(source: ReadableStream<Uint8Array>, maxBytes: number): ReadableStream<Uint8Array> {
+function countedStream(
+  source: ReadableStream<Uint8Array>,
+  maxBytes: number,
+  onTooLarge: () => void,
+): ReadableStream<Uint8Array> {
   let total = 0;
   const reader = source.getReader();
 
@@ -31,7 +35,8 @@ function countedStream(source: ReadableStream<Uint8Array>, maxBytes: number): Re
         }
         total += value.byteLength;
         if (total > maxBytes) {
-          await reader.cancel("scanner request exceeds configured limit");
+          onTooLarge();
+          void reader.cancel("scanner request exceeds configured limit");
           controller.error(new Error("PAYLOAD_TOO_LARGE"));
           return;
         }
@@ -47,8 +52,7 @@ function countedStream(source: ReadableStream<Uint8Array>, maxBytes: number): Re
 }
 
 /**
- * Isolated Cloudflare Worker gateway contract.
- * Authentication is delegated to a verifier that must validate the Access JWT
+ * Isolated gateway contract. The injected verifier must validate Access JWT
  * signature, issuer, audience and expiry against the account's Access JWKS.
  */
 export function createScannerGateway(deps: ScannerGatewayDependencies) {
@@ -71,12 +75,11 @@ export function createScannerGateway(deps: ScannerGatewayDependencies) {
       authenticated = false;
     }
     if (!authenticated) return json(401, { status: "error", code: "UNAUTHENTICATED" });
-
     if (!request.body) return json(400, { status: "error", code: "EMPTY_BODY" });
 
     const declaredLength = request.headers.get("content-length");
     if (declaredLength !== null) {
-      if (!/^\d+$/.test(declaredLength)) return json(400, { status: "error", code: "INVALID_LENGTH" });
+      if (!/^\\d+$/.test(declaredLength)) return json(400, { status: "error", code: "INVALID_LENGTH" });
       if (Number(declaredLength) > maxBytes) return json(413, { status: "error", code: "PAYLOAD_TOO_LARGE" });
     }
 
@@ -86,15 +89,15 @@ export function createScannerGateway(deps: ScannerGatewayDependencies) {
       if (value) headers.set(name, value);
     }
 
+    let payloadTooLarge = false;
     try {
-      const scannerRequest = new Request(deps.scannerUrl, {
+      const scannerResponse = await deps.fetchScanner(deps.scannerUrl, {
         method: "POST",
         headers,
-        body: countedStream(request.body, maxBytes),
+        body: countedStream(request.body, maxBytes, () => { payloadTooLarge = true; }),
         signal: AbortSignal.timeout(timeoutMs),
         duplex: "half",
       } as RequestInit);
-      const scannerResponse = await deps.fetchScanner(scannerRequest);
       if (!scannerResponse.ok) return json(502, { status: "error", code: "SCANNER_UNAVAILABLE" });
 
       const result: unknown = await scannerResponse.json();
@@ -124,10 +127,8 @@ export function createScannerGateway(deps: ScannerGatewayDependencies) {
         sha256: result.sha256,
         size_bytes: result.size_bytes,
       });
-    } catch (error) {
-      if (error instanceof Error && error.message === "PAYLOAD_TOO_LARGE") {
-        return json(413, { status: "error", code: "PAYLOAD_TOO_LARGE" });
-      }
+    } catch {
+      if (payloadTooLarge) return json(413, { status: "error", code: "PAYLOAD_TOO_LARGE" });
       return json(502, { status: "error", code: "SCANNER_UNAVAILABLE" });
     }
   };
