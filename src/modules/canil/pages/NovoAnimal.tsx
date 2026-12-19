@@ -56,7 +56,7 @@ export function NovoAnimal() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Novo animal" backTo="/canil" breadcrumbs={[{ label: "FKT Vet", href: "/canil" }, { label: "Novo animal" }]} />
+      <PageHeader title="Novo animal" backTo="/canil" breadcrumbs={[{ label: "FKT Veterinária", href: "/canil" }, { label: "Novo animal" }]} />
 
       <Card>
         <CardContent className="p-6">
