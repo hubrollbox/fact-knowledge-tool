@@ -1,0 +1,234 @@
+export interface ScannerBinding {
+  fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
+}
+
+export interface Env {
+  ACCESS_TEAM_DOMAIN: string;
+  ACCESS_AUD: string;
+  SCANNER_ORIGIN: string;
+  SCANNER: ScannerBinding;
+}
+
+const MAX_BYTES = 25 * 1024 * 1024;
+const SCAN_PATH = "/v1/scan";
+const SCANNER_STATUSES = new Set(["clean", "infected", "unsupported", "error"]);
+const JWKS_TIMEOUT_MS = 5_000;
+const SCAN_TIMEOUT_MS = 60_000;
+
+type AccessClaims = {
+  iss?: unknown;
+  aud?: unknown;
+  exp?: unknown;
+  nbf?: unknown;
+};
+
+function json(status: number, body: Record<string, unknown>): Response {
+  return Response.json(body, {
+    status,
+    headers: { "cache-control": "no-store" },
+  });
+}
+
+function decodeBase64Url(value: string): Uint8Array {
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+  const binary = atob(padded);
+  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
+}
+
+function decodeJsonSegment<T>(segment: string): T {
+  return JSON.parse(new TextDecoder().decode(decodeBase64Url(segment))) as T;
+}
+
+function validTeamDomain(value: string): URL | null {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password || url.port || url.pathname !== "/" || url.search || url.hash) return null;
+    return url;
+  } catch {
+    return null;
+  }
+}
+
+async function verifyAccessJwt(token: string, env: Env): Promise<boolean> {
+  const teamDomain = validTeamDomain(env.ACCESS_TEAM_DOMAIN);
+  if (!teamDomain || !env.ACCESS_AUD) return false;
+
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+
+  try {
+    const header = decodeJsonSegment<{ alg?: unknown; kid?: unknown }>(parts[0]);
+    const claims = decodeJsonSegment<AccessClaims>(parts[1]);
+    if (header.alg !== "RS256" || typeof header.kid !== "string") return false;
+
+    const issuer = teamDomain.origin;
+    const audience = claims.aud;
+    const audienceMatches = Array.isArray(audience)
+      ? audience.includes(env.ACCESS_AUD)
+      : audience === env.ACCESS_AUD;
+    const now = Math.floor(Date.now() / 1000);
+
+    if (
+      claims.iss !== issuer ||
+      !audienceMatches ||
+      typeof claims.exp !== "number" ||
+      claims.exp <= now ||
+      (typeof claims.nbf === "number" && claims.nbf > now)
+    ) return false;
+
+    const certsUrl = new URL("/cdn-cgi/access/certs", issuer);
+    const certsResponse = await fetch(certsUrl, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(JWKS_TIMEOUT_MS),
+      cf: { cacheTtl: 0, cacheEverything: false },
+    } as RequestInit);
+    if (!certsResponse.ok) return false;
+
+    const jwks = await certsResponse.json() as { keys?: JsonWebKey[] };
+    const jwk = jwks.keys?.find((key) => (key as JsonWebKey & { kid?: string }).kid === header.kid);
+    if (!jwk || jwk.kty !== "RSA" || jwk.alg && jwk.alg !== "RS256") return false;
+
+    const publicKey = await crypto.subtle.importKey(
+      "jwk",
+      jwk,
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["verify"],
+    );
+    return crypto.subtle.verify(
+      "RSASSA-PKCS1-v1_5",
+      publicKey,
+      decodeBase64Url(parts[2]),
+      new TextEncoder().encode(`${parts[0]}.${parts[1]}`),
+    );
+  } catch {
+    return false;
+  }
+}
+
+function limitedStream(
+  source: ReadableStream<Uint8Array>,
+  onTooLarge: () => void,
+): ReadableStream<Uint8Array> {
+  const reader = source.getReader();
+  let total = 0;
+
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        const { done, value } = await reader.read();
+        if (done) {
+          controller.close();
+          return;
+        }
+        total += value.byteLength;
+        if (total > MAX_BYTES) {
+          onTooLarge();
+          void reader.cancel("payload exceeds scanner limit");
+          controller.error(new Error("PAYLOAD_TOO_LARGE"));
+          return;
+        }
+        controller.enqueue(value);
+      } catch {
+        controller.error(new Error("REQUEST_STREAM_FAILED"));
+      }
+    },
+    cancel(reason) {
+      return reader.cancel(reason);
+    },
+  });
+}
+
+function validScannerResult(value: unknown): value is {
+  request_id: string;
+  status: string;
+  sha256: string;
+  size_bytes: number;
+} {
+  if (typeof value !== "object" || value === null) return false;
+  const result = value as Record<string, unknown>;
+  return (
+    typeof result.request_id === "string" &&
+    typeof result.status === "string" &&
+    SCANNER_STATUSES.has(result.status) &&
+    typeof result.sha256 === "string" &&
+    /^[a-f0-9]{64}$/i.test(result.sha256) &&
+    typeof result.size_bytes === "number" &&
+    Number.isSafeInteger(result.size_bytes) &&
+    result.size_bytes >= 0 &&
+    result.size_bytes <= MAX_BYTES
+  );
+}
+
+function scannerEndpoint(originValue: string): URL | null {
+  try {
+    const origin = new URL(originValue);
+    if (origin.protocol !== "https:" || origin.username || origin.password || origin.port || origin.pathname !== "/" || origin.search || origin.hash) return null;
+    return new URL(SCAN_PATH, origin);
+  } catch {
+    return null;
+  }
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const incoming = new URL(request.url);
+    if (request.method !== "POST" || incoming.pathname !== SCAN_PATH || incoming.search) {
+      return json(404, { status: "error", code: "NOT_FOUND" });
+    }
+
+    const assertion = request.headers.get("cf-access-jwt-assertion");
+    if (!assertion || !(await verifyAccessJwt(assertion, env))) {
+      return json(401, { status: "error", code: "UNAUTHENTICATED" });
+    }
+    if (!request.body) return json(400, { status: "error", code: "EMPTY_BODY" });
+
+    const endpoint = scannerEndpoint(env.SCANNER_ORIGIN);
+    if (!endpoint) return json(500, { status: "error", code: "INVALID_SCANNER_CONFIGURATION" });
+
+    const declaredLength = request.headers.get("content-length");
+    if (declaredLength !== null && declaredLength.trim() !== "") {
+      if (!/^\d+$/.test(declaredLength)) return json(400, { status: "error", code: "INVALID_LENGTH" });
+      if (Number(declaredLength) > MAX_BYTES) return json(413, { status: "error", code: "PAYLOAD_TOO_LARGE" });
+    }
+
+    const headers = new Headers();
+    for (const name of ["content-type", "x-request-id", "x-expected-sha256", "x-expected-size"]) {
+      const value = request.headers.get(name);
+      if (value) headers.set(name, value);
+    }
+
+    let payloadTooLarge = false;
+    try {
+      const scannerResponse = await env.SCANNER.fetch(new Request(endpoint, {
+        method: "POST",
+        headers,
+        body: limitedStream(request.body, () => { payloadTooLarge = true; }),
+        signal: AbortSignal.timeout(SCAN_TIMEOUT_MS),
+        // Cloudflare Workers supports streaming request bodies.
+        duplex: "half",
+      } as RequestInit));
+
+      if (!scannerResponse.ok) return json(payloadTooLarge ? 413 : 502, {
+        status: "error",
+        code: payloadTooLarge ? "PAYLOAD_TOO_LARGE" : "SCANNER_UNAVAILABLE",
+      });
+
+      const result: unknown = await scannerResponse.json();
+      if (!validScannerResult(result)) return json(502, { status: "error", code: "INVALID_SCANNER_RESPONSE" });
+
+      return json(200, {
+        request_id: result.request_id,
+        status: result.status,
+        sha256: result.sha256,
+        size_bytes: result.size_bytes,
+      });
+    } catch {
+      return json(payloadTooLarge ? 413 : 502, {
+        status: "error",
+        code: payloadTooLarge ? "PAYLOAD_TOO_LARGE" : "SCANNER_UNAVAILABLE",
+      });
+    }
+  },
+};

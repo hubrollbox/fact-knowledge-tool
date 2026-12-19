@@ -1,0 +1,141 @@
+// @vitest-environment node
+import { afterEach, describe, expect, it, vi } from "vitest";
+import worker, { type Env } from "./worker";
+
+const issuer = "https://fkt-test.cloudflareaccess.com";
+const audience = "test-access-audience";
+const kid = "test-key-1";
+const digest = "a".repeat(64);
+
+function base64Url(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+}
+
+function encodeJson(value: unknown): string {
+  return base64Url(new TextEncoder().encode(JSON.stringify(value)));
+}
+
+async function makeAccessToken() {
+  const pair = await crypto.subtle.generateKey(
+    { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
+    true,
+    ["sign", "verify"],
+  );
+  const jwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
+  const publicJwk = { ...jwk, kid, alg: "RS256", use: "sig" };
+  const header = encodeJson({ alg: "RS256", typ: "JWT", kid });
+  const payload = encodeJson({
+    iss: issuer,
+    aud: audience,
+    iat: Math.floor(Date.now() / 1000),
+    exp: Math.floor(Date.now() / 1000) + 300,
+  });
+  const signingInput = `${header}.${payload}`;
+  const signature = await crypto.subtle.sign(
+    "RSASSA-PKCS1-v1_5",
+    pair.privateKey,
+    new TextEncoder().encode(signingInput),
+  );
+  return { token: `${signingInput}.${base64Url(new Uint8Array(signature))}`, publicJwk };
+}
+
+function scannerResponse(status = "clean") {
+  return Response.json({
+    request_id: "opaque-request",
+    status,
+    sha256: digest,
+    size_bytes: 6,
+  });
+}
+
+function makeEnv(scannerFetch: Env["SCANNER"]["fetch"]): Env {
+  return {
+    ACCESS_TEAM_DOMAIN: issuer,
+    ACCESS_AUD: audience,
+    SCANNER_ORIGIN: "https://private-scanner.example",
+    SCANNER: { fetch: scannerFetch },
+  };
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("isolated Cloudflare scanner Worker", () => {
+  it("rejects requests without Access JWT before calling the scanner", async () => {
+    const scannerFetch = vi.fn();
+    const response = await worker.fetch(
+      new Request("https://worker.example/v1/scan", { method: "POST", body: "sample" }),
+      makeEnv(scannerFetch),
+    );
+    expect(response.status).toBe(401);
+    expect(scannerFetch).not.toHaveBeenCalled();
+  });
+
+  it("verifies the Access signature, issuer and audience before forwarding", async () => {
+    const { token, publicJwk } = await makeAccessToken();
+    const globalFetch = vi.fn(async () => Response.json({ keys: [publicJwk] }));
+    vi.stubGlobal("fetch", globalFetch);
+    const scannerFetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.body) await new Response(init.body).arrayBuffer();
+      return scannerResponse();
+    });
+
+    const response = await worker.fetch(
+      new Request("https://worker.example/v1/scan", {
+        method: "POST",
+        headers: { "cf-access-jwt-assertion": token, "x-request-id": "opaque-id", authorization: "must-not-forward" },
+        body: "sample",
+      }),
+      makeEnv(scannerFetch),
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ status: "clean", request_id: "opaque-request" });
+    expect(globalFetch).toHaveBeenCalledOnce();
+    expect(scannerFetch).toHaveBeenCalledOnce();
+    const [target, init] = scannerFetch.mock.calls[0];
+    expect(String(target)).toBe("https://private-scanner.example/v1/scan");
+    expect(new Headers(init?.headers).has("authorization")).toBe(false);
+    expect(new Headers(init?.headers).get("x-request-id")).toBe("opaque-id");
+  });
+
+  it("preserves infected and unsupported scanner outcomes", async () => {
+    const { token, publicJwk } = await makeAccessToken();
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ keys: [publicJwk] })));
+
+    for (const status of ["infected", "unsupported"]) {
+      const scannerFetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+        if (init?.body) await new Response(init.body).arrayBuffer();
+        return scannerResponse(status);
+      });
+      const response = await worker.fetch(
+        new Request("https://worker.example/v1/scan", {
+          method: "POST",
+          headers: { "cf-access-jwt-assertion": token },
+          body: "sample",
+        }),
+        makeEnv(scannerFetch),
+      );
+      expect((await response.json()).status).toBe(status);
+    }
+  });
+
+  it("rejects malformed scanner responses and fails closed", async () => {
+    const { token, publicJwk } = await makeAccessToken();
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ keys: [publicJwk] })));
+    const response = await worker.fetch(
+      new Request("https://worker.example/v1/scan", {
+        method: "POST",
+        headers: { "cf-access-jwt-assertion": token },
+        body: "sample",
+      }),
+      makeEnv(async (_input, init) => {
+        if (init?.body) await new Response(init.body).arrayBuffer();
+        return Response.json({ status: "clean" });
+      }),
+    );
+    expect(response.status).toBe(502);
+    expect(await response.json()).toMatchObject({ status: "error", code: "INVALID_SCANNER_RESPONSE" });
+  });
+});
