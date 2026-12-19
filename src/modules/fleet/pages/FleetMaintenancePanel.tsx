@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarClock, CheckCircle2, Download, Pencil, Plus } from 'lucide-react';
+import { CalendarClock, CheckCircle2, ClipboardList, Download, Pencil, Plus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +11,6 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { QueryState } from '@/components/common/QueryState';
 import { toast } from 'sonner';
-import { ClipboardList } from 'lucide-react';
 
 type AssetOption = { id: string; display_name: string };
 type MaintenancePlan = {
@@ -55,7 +54,6 @@ type CoreTaskClient = {
   };
 };
 const coreTasksDb = supabase as unknown as CoreTaskClient;
-
 
 function localDateValue(date: Date) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -214,7 +212,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
         plan.due_date ? 'Data prevista: ' + new Date(plan.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : '',
         plan.due_odometer !== null ? 'Odómetro previsto: ' + Number(plan.due_odometer).toLocaleString('pt-PT') + ' km' : '',
         plan.notes?.trim() || '',
-      ].filter(Boolean).join('\\n');
+      ].filter(Boolean).join('\n');
       const { error } = await coreTasksDb.from('core_tasks').insert({
         workspace_id: workspaceId,
         title: 'Manutenção: ' + plan.title,
