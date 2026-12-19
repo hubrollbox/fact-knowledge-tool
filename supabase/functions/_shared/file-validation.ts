@@ -39,11 +39,32 @@ function validJpeg(bytes: Uint8Array): boolean {
 }
 
 function validPng(bytes: Uint8Array): boolean {
-  if (bytes.length < 45 || !startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return false;
+  if (bytes.length < 57 || !startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return false;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  return view.getUint32(12, false) === 0x49484452 &&
-    view.getUint32(bytes.length - 8, false) === 0x49454e44 &&
-    view.getUint32(bytes.length - 12, false) === 0;
+  let offset = 8;
+  let sawHeader = false;
+  let sawImageData = false;
+
+  while (offset + 12 <= bytes.length) {
+    const length = view.getUint32(offset, false);
+    const type = view.getUint32(offset + 4, false);
+    const end = offset + 12 + length;
+    if (end > bytes.length) return false;
+
+    if (!sawHeader) {
+      if (type !== 0x49484452 || length !== 13) return false;
+      sawHeader = true;
+    } else if (type === 0x49484452) {
+      return false;
+    }
+
+    if (type === 0x49444154) sawImageData = true;
+    if (type === 0x49454e44) {
+      return length === 0 && sawHeader && sawImageData && end === bytes.length;
+    }
+    offset = end;
+  }
+  return false;
 }
 
 function validWebp(bytes: Uint8Array): boolean {
