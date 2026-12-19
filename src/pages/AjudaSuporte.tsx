@@ -349,12 +349,10 @@ export default function AjudaSuporte() {
 
 
   const page = (
-    <div className={user ? "space-y-6" : "mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6"}>
-      <PageHeader title="Ajuda e Suporte" description={user ? "Consulte o manual, as respostas frequentes e os seus pedidos de suporte." : "Consulte as respostas públicas sobre o FKT. O manual operacional e os pedidos de suporte estão disponíveis após iniciar sessão."}
-        actions={user ? (tab === 'help' ? <Button onClick={() => setTab('tickets')}><Ticket className="h-4 w-4" />Pedidos de suporte</Button> : <Button onClick={() => { setNewTicketOpen(true); setTab('tickets'); }}><Plus className="h-4 w-4" />Novo pedido</Button>) : <Button asChild><Link to="/login">Entrar para pedir suporte</Link></Button>}
-      />
+    <div className={user ? "flex flex-col space-y-6" : "mx-auto flex w-full max-w-6xl flex-col space-y-6 px-4 py-6 sm:px-6"}>
+      <PageHeader title="Ajuda e Suporte" description={user ? "Consulte o manual, as respostas frequentes e os seus pedidos de suporte." : "Consulte as respostas públicas sobre o FKT. O manual operacional e os pedidos de suporte estão disponíveis após iniciar sessão."} />
       {!user && (
-        <section aria-labelledby="visitor-help-title" className="rounded-xl border border-border bg-secondary/30 p-5 sm:p-7">
+        <section aria-labelledby="visitor-help-title" className="order-last rounded-xl border border-border bg-secondary/30 p-5 sm:p-7">
           <div className="mx-auto max-w-4xl space-y-4">
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Está a conhecer o FKT?</p>
@@ -484,6 +482,7 @@ export default function AjudaSuporte() {
         </section>
       )}
       </QueryState>
+      {user && tab === "help" && <div className="flex justify-end"><Button onClick={() => setTab("tickets")}><Ticket className="h-4 w-4" />Pedidos de suporte</Button></div>}
     </div>
   );
 
