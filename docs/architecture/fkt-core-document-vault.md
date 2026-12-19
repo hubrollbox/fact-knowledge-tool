@@ -55,6 +55,30 @@ The Core document model must not be presented as a secure operational vault unti
 
 Consequently, do not implement a production-facing migration that marks existing files as clean, expose signed URLs from the new model, or route existing downloads through a partially implemented scanner. A future additive schema may store scan state, but all non-clean/unknown states must remain inaccessible and the scanner identity/promotion contract must be settled before enabling uploads or reads through the Core service.
 
+
+## 2.3 Autenticação do scanner — alternativa documentada (19/12/2026)
+
+A documentação oficial actual da Cloudflare descreve uma integração nativa que não existia no desenho inicial: **Cloudflare Workers Federated Credentials para Google Cloud**, incluindo invocação de um serviço Cloud Run privado.
+
+Fluxo candidato:
+1. A Edge Function Supabase valida o utilizador, workspace, entitlement, limites e estado do documento.
+2. A Edge Function envia o conteúdo em stream para um Worker dedicado, protegido por Cloudflare Access com política **Service Auth** restrita a um token de serviço específico.
+3. O Worker chama exclusivamente o URL fixo do scanner através de um binding `federated_credentials` Google Cloud configurado com `service_account` e `target_url`.
+4. A Cloudflare obtém e envia o ID token de curta duração para o serviço Cloud Run privado. O Cloud Run continua sem invocação anónima e concede `roles/run.invoker` apenas à service account dedicada.
+5. O Worker devolve apenas a resposta do scanner, sem guardar bytes nem emitir URLs de Storage.
+
+A documentação Cloudflare confirma que `target_url` é específico para a origem de um Cloud Run privado, que o binding envia o ID token em `X-Serverless-Authorization`, e que o token/audience ficam limitados a esse serviço. A identidade federada é vinculada ao Worker implantado e não requer chave JSON de service account.
+
+**Limitação importante:** a chamada Supabase → Worker ainda exige autenticação de entrada. Cloudflare Access suporta Service Auth com Client ID/Secret próprios, revogáveis e com duração configurável. Isto é uma credencial de serviço persistente entre Supabase e Access, mas não é uma chave Google nem concede permissões IAM directas. Deve ficar guardada apenas como secret da Edge Function, ser rotacionável e enviada apenas ao hostname protegido. Se esta credencial de entrada não for aceitável, esta arquitectura ainda não está aprovada.
+
+**Estado:** alternativa tecnicamente suportada pela documentação oficial; ainda não testada no ambiente FKT. Não foram criados Workers, Access applications, service tokens, pools/providers WIF, service accounts ou serviços Cloud Run. É necessário um spike isolado com Worker de teste, Access Service Auth, pool/provider WIF e Cloud Run não produtivo, sem dados reais. Confirmar também compatibilidade de streaming e limites de tamanho/timeout de ponta a ponta.
+
+Referências oficiais:
+- Cloudflare — [Google Cloud federated credentials](https://developers.cloudflare.com/workers/configuration/federated-credentials/google-cloud/), incluindo a secção “Call a private Cloud Run service”.
+- Cloudflare — [Federated credentials (OIDC)](https://developers.cloudflare.com/workers/configuration/federated-credentials/).
+- Cloudflare — [Service tokens](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/).
+- Cloudflare — [Access for Workers](https://developers.cloudflare.com/workers/configuration/cloudflare-access/).
+
 ## 3. Modelo lógico proposto
 
 ### 3.1 `fkt_documents` — identidade canónica
