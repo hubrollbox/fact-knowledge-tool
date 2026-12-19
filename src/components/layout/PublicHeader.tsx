@@ -10,10 +10,10 @@ export function PublicHeader() {
         <Link to="/" className="text-lg font-bold tracking-tight" aria-label="FKT — Fact Knowledge Tool">FKT</Link>
         <nav className="flex flex-wrap items-center gap-1 text-sm" aria-label="Navegação principal">
           <Button asChild variant="ghost" size="sm"><Link to="/#core">Plataforma</Link></Button>
-          <Button asChild variant="ghost" size="sm"><Link to="/modulos">Módulos</Link></Button>
+          <Button asChild variant="ghost" size="sm"><Link to="/aplicacoes">Aplicações</Link></Button>
           <Button asChild variant="ghost" size="sm"><Link to="/precos">Preços</Link></Button>
           <Button asChild variant="ghost" size="sm"><Link to="/ajuda-suporte">Suporte</Link></Button>
-          {!user && <Button asChild variant="ghost" size="sm"><Link to="/login">Entrar</Link></Button>}
+          {!user && <Button asChild variant="outline" size="sm" className="border-primary/60 font-semibold"><Link to="/login">Entrar</Link></Button>}
           {user && <Button asChild size="sm"><Link to="/dashboard">Abrir aplicação</Link></Button>}
         </nav>
       </div>
