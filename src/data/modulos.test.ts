@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getModulo, modulos } from './modulos';
 
 describe('public module catalogue', () => {
-  it('presents FKT Works as an autonomous module with its own activation request', () => {
+  it('presents FKT Obras as an autonomous module with its own activation request', () => {
     const works = getModulo('obras');
 
     expect(works).toBeDefined();
@@ -10,7 +10,7 @@ describe('public module catalogue', () => {
     expect(works?.activationStatus).toBe('enabled');
   });
 
-  it('presents FKT Lex as eligible for workspace activation requests', () => {
+  it('presents FKT Jurídico as eligible for workspace activation requests', () => {
     const lex = getModulo('juridico');
 
     expect(lex).toBeDefined();
@@ -19,25 +19,25 @@ describe('public module catalogue', () => {
     expect(lex?.rotaPrincipal).toBe('/juridico');
   });
 
-  it('presents FKT Inspect as planned and not activatable', () => {
+  it('presents FKT Inspeção as planned and not activatable', () => {
     const inspect = getModulo('inspect');
 
     expect(inspect).toBeDefined();
-    expect(inspect?.nome).toBe('FKT Inspect');
+    expect(inspect?.nome).toBe('FKT Inspeção');
     expect(inspect?.availability).toBe('info');
     expect(inspect?.activationStatus).toBe('disabled');
     expect(inspect?.rotaPrincipal).toBeUndefined();
   });
 
-  it('presents FKT Compliance as preparation scope and not activatable', () => {
+  it('presents FKT Conformidade as preparation scope and not activatable', () => {
     const compliance = getModulo('compliance');
 
     expect(compliance).toBeDefined();
-    expect(compliance?.nome).toBe('FKT Compliance');
+    expect(compliance?.nome).toBe('FKT Conformidade');
     expect(compliance?.availability).toBe('info');
     expect(compliance?.activationStatus).toBe('disabled');
     expect(compliance?.rotaPrincipal).toBeUndefined();
-    expect(compliance?.faq?.some((item) => item.q === 'O FKT Compliance garante conformidade com o RGPD?')).toBe(true);
+    expect(compliance?.faq?.some((item) => item.q === 'O FKT Conformidade garante conformidade com o RGPD?')).toBe(true);
   });
 
   it('does not mark preparation modules as available for activation', () => {
