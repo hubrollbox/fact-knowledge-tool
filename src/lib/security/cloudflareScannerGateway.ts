@@ -79,7 +79,7 @@ export function createScannerGateway(deps: ScannerGatewayDependencies) {
 
     const declaredLength = request.headers.get("content-length");
     if (declaredLength !== null) {
-      if (!/^\\d+$/.test(declaredLength)) return json(400, { status: "error", code: "INVALID_LENGTH" });
+      if (!/^\d+$/.test(declaredLength)) return json(400, { status: "error", code: "INVALID_LENGTH" });
       if (Number(declaredLength) > maxBytes) return json(413, { status: "error", code: "PAYLOAD_TOO_LARGE" });
     }
 
