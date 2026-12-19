@@ -1,8 +1,8 @@
 # FKT Core — Cofre documental transversal (Release 1.0)
 
-**Estado:** desenho técnico; ainda não implementado.  
+**Estado:** fundação SQL privada integrada em `main` pela PR #1076; máquina de estados antimalware em revisão na PR #1077. O serviço documental, quarentena Storage, scanner, promoção e operações de leitura/download continuam por implementar.  
 **Issue de execução:** [#511](https://github.com/hubrollbox/fact-knowledge-tool/issues/511)  
-**Branch de trabalho:** `feat/fkt-core-document-vault-v1`
+**Branch de trabalho:** `feat/fkt-vault-scan-state-machine`
 
 ## 1. Decisão
 
