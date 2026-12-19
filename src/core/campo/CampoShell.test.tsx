@@ -7,14 +7,14 @@ describe('CampoShell', () => {
   it('renders the shared Campo identity, module and workspace context', () => {
     render(
       <MemoryRouter>
-        <CampoShell moduleName="FKT Works" workspaceName="Obra Norte" onSignOut={vi.fn()}>
+        <CampoShell moduleName="FKT Obras" workspaceName="Obra Norte" onSignOut={vi.fn()}>
           <p>Conteúdo operacional</p>
         </CampoShell>
       </MemoryRouter>,
     );
 
     expect(screen.getByText('FKT · CAMPO')).toBeInTheDocument();
-    expect(screen.getByText('FKT Works')).toBeInTheDocument();
+    expect(screen.getByText('FKT Obras')).toBeInTheDocument();
     expect(screen.getByText('Obra Norte')).toBeInTheDocument();
     expect(screen.getByText('Conteúdo operacional')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ajuda' })).toHaveAttribute('href', '/ajuda-suporte');
@@ -24,7 +24,7 @@ describe('CampoShell', () => {
     const onSignOut = vi.fn();
     render(
       <MemoryRouter>
-        <CampoShell moduleName="FKT Inspect" onSignOut={onSignOut}>
+        <CampoShell moduleName="FKT Inspeção" onSignOut={onSignOut}>
           <p>Conteúdo</p>
         </CampoShell>
       </MemoryRouter>,
