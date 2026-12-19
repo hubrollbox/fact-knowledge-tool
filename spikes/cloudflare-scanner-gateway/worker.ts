@@ -202,8 +202,12 @@ export default {
     const endpoint = scannerEndpoint(env.SCANNER_ORIGIN);
     if (!endpoint) return json(500, { status: "error", code: "INVALID_SCANNER_CONFIGURATION" });
 
+    const requestId = request.headers.get("x-request-id");
     const expectedSha256 = request.headers.get("x-expected-sha256");
     const expectedSizeHeader = request.headers.get("x-expected-size");
+    if (!requestId || requestId.trim() === "") {
+      return json(400, { status: "error", code: "INVALID_REQUEST_ID" });
+    }
     if (!expectedSha256 || !/^[a-f0-9]{64}$/i.test(expectedSha256)) {
       return json(400, { status: "error", code: "INVALID_EXPECTED_SHA256" });
     }
@@ -245,7 +249,7 @@ export default {
 
       const result: unknown = await scannerResponse.json();
       if (!validScannerResult(result)) return json(502, { status: "error", code: "INVALID_SCANNER_RESPONSE" });
-      if (result.sha256.toLowerCase() !== expectedSha256.toLowerCase() || result.size_bytes !== expectedSize) {
+      if (result.request_id !== requestId || result.sha256.toLowerCase() !== expectedSha256.toLowerCase() || result.size_bytes !== expectedSize) {
         return json(502, { status: "error", code: "SCANNER_INTEGRITY_MISMATCH" });
       }
 
