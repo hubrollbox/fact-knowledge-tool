@@ -1214,7 +1214,7 @@ export default function FleetDashboard() {
 
 
   if (!workspace) return <p className="text-sm text-muted-foreground">Seleccione um espaço de trabalho para utilizar o Fleet.</p>;
-  if (!activeModules.includes('fleet')) return <p className="text-sm text-muted-foreground">O FKT Fleet ainda não está activado neste espaço de trabalho.</p>;
+  if (!activeModules.includes('fleet')) return <p className="text-sm text-muted-foreground">O FKT Frotas ainda não está activado neste espaço de trabalho.</p>;
   if (viewCapabilityQuery.isLoading || manageCapabilityQuery.isLoading || economicsCapabilityQuery.isLoading) return <QueryState loading>{null}</QueryState>;
   if (viewCapabilityQuery.isError || manageCapabilityQuery.isError || economicsCapabilityQuery.isError) return <p className="text-sm text-destructive">Não foi possível confirmar as permissões Fleet.</p>;
   if (!canViewFleet) return <p className="text-sm text-muted-foreground">Não tem permissões de consulta Fleet neste workspace.</p>;
@@ -1222,7 +1222,7 @@ export default function FleetDashboard() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="FKT Fleet"
+        title="FKT Frotas"
         description="Activos, pessoas e afectações operacionais num único espaço de trabalho."
         actions={<div className="flex flex-wrap gap-2">{canExportFleet && <Button variant="outline" onClick={exportAssetRegister} disabled={assetsQuery.isLoading || assignmentsQuery.isLoading || peopleQuery.isLoading}><Download className="mr-2 h-4 w-4" />Exportar frota</Button>}{canManageFleet && <><Button variant="outline" onClick={() => setPersonDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Nova pessoa</Button><Button variant="outline" onClick={() => { setEditingContract(null); setCounterpartyId(''); setContractType(''); setContractReference(''); setContractDialogOpen(true); }}><Plus className="mr-2 h-4 w-4" />Novo contrato</Button><Button variant="outline" onClick={() => { setAssetId(''); setPersonId(''); setAssignmentType('operator'); const now = new Date(); setAssignmentStartsAt(new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16)); setAssignmentDialogOpen(true); }} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => { setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setNotes(''); setAssetDialogOpen(true); }}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></>}</div>}
       />
