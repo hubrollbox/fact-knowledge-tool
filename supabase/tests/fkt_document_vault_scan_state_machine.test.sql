@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(6);
+SELECT plan(7);
 
 SELECT has_function(
   'private',
@@ -37,6 +37,13 @@ SELECT ok(
       AND NOT tgisinternal
   ),
   'Version status updates invoke the transition guard'
+);
+
+SELECT has_column(
+  'private',
+  'fkt_document_versions',
+  'scan_sha256',
+  'Scanner digest is stored separately from the upload digest'
 );
 
 SELECT ok(
