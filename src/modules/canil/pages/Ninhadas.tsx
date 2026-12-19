@@ -52,7 +52,7 @@ export function Ninhadas() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Ninhadas" description="Registo de ninhadas, progenitores e acompanhamento dos cachorros." backTo="/canil" breadcrumbs={[{ label: 'FKT Vet', href: '/canil' }, { label: 'Ninhadas' }]} />
+      <PageHeader title="Ninhadas" description="Registo de ninhadas, progenitores e acompanhamento dos cachorros." backTo="/canil" breadcrumbs={[{ label: 'FKT Veterinária', href: '/canil' }, { label: 'Ninhadas' }]} />
       {canWrite && <div className="flex justify-end"><Button onClick={() => setShowForm((value) => !value)}>{showForm ? 'Fechar formulário' : 'Nova ninhada'}</Button></div>}
       {showForm && canWrite && (
         <Card><CardContent className="p-5">
