@@ -58,7 +58,7 @@ const plannedAddons = [
 
 export default function PrecosUtilizacao() {
   useEffect(() => {
-    setPublicPageMetadata('Planos e utilização FKT — Core gratuito e módulos', 'Conheça o FKT Core gratuito, os níveis comerciais previstos e os módulos especializados. Preços e condições são apresentados antes de qualquer contratação.');
+    setPublicPageMetadata('Planos e utilização FKT — Core gratuito durante 12 meses e módulos', 'Conheça o período inicial de 12 meses de utilização gratuita do FKT Core, os níveis comerciais previstos e os módulos especializados. Preços e condições são apresentados antes de qualquer contratação.');
   }, []);
 
   return (
@@ -68,12 +68,12 @@ export default function PrecosUtilizacao() {
         <section className="px-6 py-20 md:py-24">
           <div className="mx-auto max-w-4xl space-y-6 text-center">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">FKT · Planos e utilização</p>
-            <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Comece pelo FKT Core. Uma base gratuita para organizar o trabalho.</h1>
+            <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Comece pelo FKT Core. 12 meses de utilização gratuita.</h1>
             <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">
-              O FKT Core é a base gratuita da plataforma para organizar e acompanhar o trabalho. Quando a actividade exige processos especializados, podem ser acrescentados módulos e serviços adequados à organização, de acordo com a disponibilidade e as condições aplicáveis.
+              O FKT Core permite organizar e acompanhar o trabalho durante um período inicial de 12 meses sem custos. Após esse período, a continuidade depende das condições aplicáveis e de eventual extensão autorizada pelo Administrador Global. Quando a actividade exige processos especializados, podem ser acrescentados módulos e serviços, de acordo com a disponibilidade e as condições comunicadas.
             </p>
             <p className="mx-auto max-w-3xl leading-relaxed text-muted-foreground">
-              O FKT Core é gratuito. As condições de acesso e continuidade são reguladas pelos Termos e Condições.
+              O período inicial de utilização gratuita do FKT Core é de 12 meses. A continuidade após esse período depende das condições aplicáveis e de eventual extensão autorizada pelo Administrador Global.
             </p>
           </div>
         </section>
@@ -105,9 +105,9 @@ export default function PrecosUtilizacao() {
 
         <section className="border-y border-border bg-secondary/30 px-6 py-16">
           <div className="mx-auto max-w-4xl space-y-5 text-center">
-            <h2 className="text-2xl font-bold tracking-tight">Uma base gratuita. Especialização à medida.</h2>
+            <h2 className="text-2xl font-bold tracking-tight">12 meses de Core. Especialização à medida.</h2>
             <p className="leading-relaxed text-muted-foreground">
-              O FKT Core é a base gratuita da plataforma. Solo, Pro e Enterprise são níveis comerciais transversais; os módulos especializados são add-ons contratados separadamente. Os preços, limites e condições comerciais ainda estão por definir e serão comunicados antes da contratação.
+              O FKT Core inclui um período inicial de 12 meses sem custos. A continuidade após esse período depende das condições aplicáveis e de eventual extensão autorizada pelo Administrador Global. Solo, Pro e Enterprise são níveis comerciais transversais; os módulos especializados são add-ons contratados separadamente. Os preços, limites e condições comerciais ainda estão por definir e serão comunicados antes da contratação.
             </p>
             <p className="leading-relaxed text-muted-foreground">
               A activação dos módulos especializados depende de pedido e aprovação administrativa; a respectiva subscrição é independente do nível Solo, Pro ou Enterprise. O Finance é uma capacidade do FKT Core: não é um módulo comercial, não é um add-on e não exige compra nem pedido de activação comercial. O acesso efectivo depende da versão tecnicamente disponibilizada e das permissões do workspace.
@@ -124,7 +124,7 @@ export default function PrecosUtilizacao() {
                 O Finance é uma capacidade transversal do Core, não um módulo especializado nem um add-on pago. A primeira versão contempla contas Banco/Caixa/Outra, compromissos em aberto, movimentos manuais e transferências internas, com permissões por workspace.
               </p>
               <p className="leading-relaxed text-muted-foreground">
-                Esta versão não inclui importação de extratos bancários, reconciliação bancária, Open Banking nem emissão de facturas ou documentos fiscais. A área é disponibilizada nos workspaces em que a versão esteja tecnicamente activa; o acesso respeita o Owner e as permissões financeiras atribuídas. Não existe activação comercial separada.
+                A versão permite importar manualmente extratos bancários em ficheiros CSV e efectuar reconciliação assistida, com confirmação humana das associações. Não inclui ligação bancária directa, Open Banking, recolha de credenciais de homebanking nem emissão de facturas ou documentos fiscais. A importação está sujeita aos limites e validações apresentados na própria área Finance. A área é disponibilizada nos workspaces em que a versão esteja tecnicamente activa; o acesso respeita o Owner e as permissões financeiras atribuídas. Não existe activação comercial separada.
               </p>
             </div>
           </div>
@@ -169,7 +169,7 @@ export default function PrecosUtilizacao() {
             <Card>
               <CardHeader><CardTitle>O FKT Core é a base comum</CardTitle></CardHeader>
               <CardContent className="space-y-3 text-sm leading-6 text-muted-foreground">
-                <p>O FKT Core é a base gratuita da plataforma. No espaço de trabalho, o dashboard reúne tarefas partilhadas, contagens decrescentes e pendências dos módulos activos a que o utilizador tem acesso.</p>
+                <p>O FKT Core inclui um período inicial de 12 meses sem custos. No espaço de trabalho, o dashboard reúne tarefas partilhadas, contagens decrescentes e pendências dos módulos activos a que o utilizador tem acesso.</p>
                 <p>A criação de conta exige confirmação do endereço de email. A activação dos módulos especializados é tratada separadamente, mediante o processo aplicável.</p>
               </CardContent>
             </Card>
@@ -209,7 +209,7 @@ export default function PrecosUtilizacao() {
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">O que inclui o Finance na primeira versão?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">O Finance integra o FKT Core e inclui contas Banco/Caixa/Outra, compromissos em aberto, movimentos manuais e transferências internas, com permissões por workspace. Não inclui, nesta versão, importação de extratos, reconciliação bancária, Open Banking nem emissão de documentos fiscais.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">O Finance integra o FKT Core e inclui contas Banco/Caixa/Outra, compromissos em aberto, movimentos, transferências internas e importação manual de extratos bancários CSV. A importação permite validar e pré-visualizar até 1000 linhas de dados por lote (máximo 10 MB); os movimentos só são criados após confirmação. A reconciliação assistida pode sugerir correspondências com compromissos, mas exige confirmação humana. Não inclui ligação bancária directa, Open Banking, recolha de credenciais de homebanking nem emissão de documentos fiscais.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Tenho de contratar ou pedir a activação do Finance?</summary>
@@ -221,7 +221,7 @@ export default function PrecosUtilizacao() {
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">O FKT Core tem uma subscrição própria?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">O FKT Core é gratuito e não tem subscrição própria. Solo, Pro e Enterprise são os níveis comerciais transversais; os módulos especializados são add-ons contratados separadamente. Os preços e limites ainda estão por definir.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">O FKT Core inclui 12 meses de utilização gratuita inicial e não tem subscrição própria durante esse período. A continuidade após os 12 meses depende das condições aplicáveis e de eventual extensão autorizada pelo Administrador Global. Solo, Pro e Enterprise são os níveis comerciais transversais; os módulos especializados são add-ons contratados separadamente. Os preços e limites ainda estão por definir.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">O que é o FKT Fleet?</summary>
@@ -237,7 +237,7 @@ export default function PrecosUtilizacao() {
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">A criação de conta implica pagamento?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não é exigido pagamento para iniciar a utilização do FKT Core, que é gratuito. A contratação de níveis comerciais e módulos especializados seguirá condições próprias, comunicadas antes de qualquer compromisso. Não existe checkout nem cobrança automática nesta versão.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não é exigido pagamento para iniciar o período gratuito de 12 meses do FKT Core. A continuidade após esse período depende das condições aplicáveis e de eventual extensão autorizada pelo Administrador Global. A contratação de níveis comerciais e módulos especializados seguirá condições próprias, comunicadas antes de qualquer compromisso. Não existe checkout nem cobrança automática nesta versão.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Como são tratados os meus dados e onde obtenho ajuda?</summary>
