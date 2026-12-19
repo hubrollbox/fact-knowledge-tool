@@ -8,8 +8,8 @@ import { setPublicPageMetadata } from '@/lib/seo';
 export default function AddonsCatalog() {
   useEffect(() => {
     setPublicPageMetadata(
-      'Add-ons e Conectores — Aplicações FKT',
-      'Catálogo de extensões e integrações do FKT, com indicação do estado e das condições de activação.',
+      'Add-ons e Integrações — Aplicações FKT',
+      'Catálogo de add-ons e integrações e integrações do FKT, com indicação do estado e das condições de activação.',
     );
   }, []);
 
@@ -17,28 +17,28 @@ export default function AddonsCatalog() {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <PublicHeader />
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
-        <nav aria-label="Famílias de aplicações" className="mb-10 flex flex-wrap justify-center gap-2">
+        <nav aria-label="Categorias de aplicações" className="mb-10 flex flex-wrap justify-center gap-2">
           <Link to="/aplicacoes" className="rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Módulos</Link>
-          <Link to="/aplicacoes/addons" aria-current="page" className="rounded-md border border-primary bg-primary/10 px-4 py-2 text-sm font-medium">Add-ons e Conectores</Link>
+          <Link to="/aplicacoes/addons" aria-current="page" className="rounded-md border border-primary bg-primary/10 px-4 py-2 text-sm font-medium">Add-ons e Integrações</Link>
         </nav>
 
         <header className="mx-auto mb-12 max-w-3xl space-y-4 text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Ecossistema FKT</p>
-          <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Add-ons e Conectores</h1>
+          <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Add-ons e Integrações</h1>
           <p className="text-lg leading-relaxed text-muted-foreground">
-            Extensões e integrações que complementam o FKT Core e os módulos especializados,
+            Add-ons e integrações que complementam o FKT Core e os módulos especializados,
             sem fragmentar o trabalho por plataformas ou espaços de trabalho.
           </p>
         </header>
 
-        <section className="space-y-5" aria-label="Catálogo de extensões">
+        <section className="space-y-5" aria-label="Catálogo de add-ons e integrações">
           <article className="rounded-xl border border-border bg-card p-6">
             <div className="mb-4 flex items-center gap-3">
               <Blocks className="h-6 w-6 text-primary" />
               <h2 className="text-xl font-semibold">Add-ons</h2>
             </div>
             <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
-              Extensões comerciais que complementam o FKT. O FKT Core mantém-se gratuito;
+              Add-ons comerciais que complementam o FKT. O FKT Core mantém-se gratuito;
               os add-ons abaixo são prioridades de produto já identificadas, mas ainda não
               estão disponíveis para activação ou compra.
             </p>
@@ -64,7 +64,7 @@ export default function AddonsCatalog() {
           <article className="rounded-xl border border-border bg-card p-6">
             <div className="mb-4 flex items-center gap-3">
               <Cable className="h-6 w-6 text-primary" />
-              <h2 className="text-xl font-semibold">Conectores</h2>
+              <h2 className="text-xl font-semibold">Integrações</h2>
             </div>
             <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
               Integrações gratuitas previstas. Ainda não estão disponíveis para ligação
@@ -96,7 +96,7 @@ export default function AddonsCatalog() {
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                 Nesta versão, não existe checkout nem activação comercial automática.
                 Os add-ons planeados não têm ainda preços ou condições comerciais publicados.
-                Os conectores Google e iCloud estão previstos como gratuitos, mas continuam
+                Os integrações Google e iCloud estão previstos como gratuitos, mas continuam
                 em desenvolvimento. Só será possível ligar, activar ou comprar cada item
                 quando o respectivo estado mudar para disponível.
               </p>
