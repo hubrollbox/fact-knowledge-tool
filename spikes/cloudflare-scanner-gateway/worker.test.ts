@@ -170,6 +170,7 @@ describe("isolated Cloudflare scanner Worker", () => {
     for (const overrides of [
       { sha256: "b".repeat(64) },
       { size_bytes: 5 },
+      { request_id: "different-request" },
     ]) {
       const scannerFetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
         if (init?.body) await new Response(init.body).arrayBuffer();
