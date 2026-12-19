@@ -6,7 +6,7 @@ describe('CampoHeader', () => {
   it('renders the shared Campo identity and the module-specific task context', () => {
     render(
       <CampoHeader
-        moduleName="FKT Works"
+        moduleName="FKT Obras"
         title="Acções atribuídas"
         description="Trabalho autorizado para executar no terreno."
       />,
@@ -15,7 +15,7 @@ describe('CampoHeader', () => {
     expect(screen.getByRole('banner', { name: 'Cabeçalho FKT Campo' })).toBeInTheDocument();
     expect(screen.getByText('FKT · CAMPO')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Acções atribuídas' })).toBeInTheDocument();
-    expect(screen.getByText('FKT Works')).toBeInTheDocument();
+    expect(screen.getByText('FKT Obras')).toBeInTheDocument();
     expect(screen.getByText('Trabalho autorizado para executar no terreno.')).toBeInTheDocument();
   });
 });
