@@ -13,7 +13,7 @@ describe('Preços e utilização — FKT', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
     const main = screen.getByRole('main');
-    expect(main).toHaveTextContent(/FKT Core é gratuito/i);
+    expect(main).toHaveTextContent(/12 meses de utilização gratuita/i);
     expect(main).toHaveTextContent(/Solo/);
     expect(main).toHaveTextContent(/Pro/);
     expect(main).toHaveTextContent(/Enterprise/);
@@ -24,11 +24,12 @@ describe('Preços e utilização — FKT', () => {
     expect(main).not.toHaveTextContent(/5 GB|50 GB|10 utilizadores/i);
   });
 
-  it('não divulga prazos internos nem condições comerciais não aprovadas', () => {
+  it('divulga o período inicial aprovado sem expor condições comerciais não aprovadas', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
     const main = screen.getByRole('main');
-    expect(main).not.toHaveTextContent(/12 meses/i);
+    expect(main).toHaveTextContent(/período inicial de 12 meses/i);
+    expect(main).toHaveTextContent(/continuidade depende das condições aplicáveis/i);
     expect(main).not.toHaveTextContent(/10 mensalidades por ano/i);
     expect(main).not.toHaveTextContent(/janela de 30 dias após o cancelamento/i);
     expect(main).toHaveTextContent(/Não existe checkout nem cobrança automática/i);
