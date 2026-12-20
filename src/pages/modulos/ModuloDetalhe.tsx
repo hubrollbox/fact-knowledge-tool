@@ -56,7 +56,7 @@ export default function ModuloDetalhe() {
           <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
             <article className="space-y-2">
               <h2 className="font-semibold">Uma base comum</h2>
-              <p className="text-sm leading-relaxed text-muted-foreground">O módulo integra-se no FKT Core, partilhando a conta, o workspace, as permissões e as capacidades transversais da plataforma.</p>
+              <p className="text-sm leading-relaxed text-muted-foreground">O módulo é acrescentado à subscrição base quando estiver disponível e for contratado. Partilha a base comum do FKT, as permissões e o contexto do espaço de trabalho.</p>
             </article>
             <article className="space-y-2">
               <h2 className="font-semibold">Especialização por actividade</h2>
