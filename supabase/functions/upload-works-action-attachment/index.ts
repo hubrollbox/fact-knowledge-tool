@@ -436,39 +436,31 @@ Deno.serve(async (req: Request) => {
       throw promotionError;
     }
 
-    const { error: finishScanError } = await admin.rpc("fkt_vault_finish_document_scan", {
-      _version_id: versionId,
-      _status: "clean",
-      _scan_sha256: scanResult.sha256,
-      _detected_mime_type: detected.mime,
-      _engine: scanResult.engine,
-      _engine_version: scanResult.engine_version,
-      _signature_version: scanResult.signature_version,
-      _promoted_storage_bucket: BUCKET,
-      _promoted_storage_path: storagePath,
-    });
-    if (finishScanError) {
-      // The RPC may have committed before a transport failure. Keep the
-      // promoted object; deleting it could break a clean vault version.
-      throw finishScanError;
+    const { data: attachmentId, error: finishAttachmentError } = await admin.rpc(
+      "fkt_vault_finish_works_attachment_scan",
+      {
+        _version_id: versionId,
+        _action_id: action.id,
+        _actor_id: userId,
+        _scan_sha256: scanResult.sha256,
+        _detected_mime_type: detected.mime,
+        _engine: scanResult.engine,
+        _engine_version: scanResult.engine_version,
+        _signature_version: scanResult.signature_version,
+        _promoted_storage_bucket: BUCKET,
+        _promoted_storage_path: storagePath,
+      },
+    );
+    if (finishAttachmentError) {
+      // The transaction may have committed before a transport failure. Keep
+      // both storage objects until the database outcome can be established.
+      throw finishAttachmentError;
     }
 
     const { error: quarantineCleanupError } = await admin.storage.from(QUARANTINE_BUCKET).remove([storagePath]);
     if (quarantineCleanupError) {
       console.error("works_quarantine_cleanup_failed_after_promotion", { failed: true });
     }
-
-    const { data: attachmentId, error: attachmentError } = await admin.rpc("create_obras_acao_anexo", {
-      _acao_id: action.id,
-      _documento_id: documentId,
-      _versao_id: versionId,
-      _storage_path: storagePath,
-      _nome_ficheiro: file.name,
-      _mime_type: detected.mime,
-      _tamanho_bytes: bytes.byteLength,
-      _actor_id: userId,
-    });
-    if (attachmentError) throw attachmentError;
 
     return response({ id: attachmentId, security_status: "clean" });
   } catch (error) {
