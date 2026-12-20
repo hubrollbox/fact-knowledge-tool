@@ -1,6 +1,6 @@
 import { getModuloPublico } from "@/data/catalogoPublico";
 
-export const PUBLIC_SITE_URL = "https://fkt-fact-knowledge-tool-rollbox.vercel.app";
+export const PUBLIC_SITE_URL = "https://v0-fact-knowledge-tool.vercel.app";
 const ORGANIZATION_ID = `${PUBLIC_SITE_URL}/#organization`;
 
 const organization = {
