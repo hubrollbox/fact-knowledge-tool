@@ -53,10 +53,10 @@ export default function LandingPage() {
               <span className="text-muted-foreground">O trabalho organizado. A evidência ligada.</span>
             </h1>
             <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-              O FKT reúne a gestão do trabalho, os registos e as evidências num único espaço. Organize clientes, projectos, assuntos e tarefas, acompanhe responsabilidades e mantenha o contexto necessário para compreender o que foi feito e fundamentar decisões.
+              O FKT liga a gestão do trabalho à informação que lhe dá contexto. Organize clientes, projectos, assuntos e tarefas, acompanhe responsabilidades e mantenha os registos e as evidências associados a cada actividade e decisão.
             </p>
             <p className="mx-auto max-w-3xl leading-relaxed text-muted-foreground">
-              Comece pelo FKT Core, gratuito. Organize o trabalho e utilize as capacidades transversais da plataforma, incluindo Tesouraria. Quando precisar de processos especializados, pode solicitar os módulos adequados à sua actividade.
+              Comece pelo FKT Core, gratuito. Organize a actividade e utilize as capacidades transversais da plataforma, incluindo Tesouraria. Quando precisar de processos especializados, acrescente os módulos adequados à sua actividade, sujeitos à respectiva disponibilidade.
             </p>
             <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
               <Button asChild size="lg"><Link to="/login?mode=register">Criar conta gratuita <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
@@ -95,7 +95,7 @@ export default function LandingPage() {
             <div className="mx-auto max-w-3xl space-y-4 text-center">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">O ponto de partida</p>
               <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Core. A base gratuita da plataforma.</h2>
-              <p className="leading-relaxed text-muted-foreground">O FKT Core permite organizar e acompanhar o trabalho sem contratar módulos especializados. Inclui capacidades transversais para gerir entidades, projectos, assuntos, tarefas e actividade. Os módulos acrescentam processos próprios a cada área profissional, de acordo com a sua disponibilidade.</p>
+              <p className="leading-relaxed text-muted-foreground">O FKT Core é um produto de gestão operacional com utilidade própria. Permite organizar entidades, projectos, assuntos, tarefas e actividade, mantendo registos e evidências relacionados. Os módulos acrescentam processos especializados à mesma plataforma, de acordo com a respectiva disponibilidade.</p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {corePillars.map(({ icon: Icon, title, description }) => (
@@ -106,7 +106,7 @@ export default function LandingPage() {
                 </article>
               ))}
             </div>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">O mesmo ambiente reúne as capacidades do Core — incluindo Tesouraria — e os módulos especializados autorizados. A visão transversal ajuda a acompanhar o trabalho e as pendências sem perder a ligação entre a gestão comum e os processos especializados. O acesso a cada capacidade depende das permissões atribuídas e, no caso dos módulos, da respectiva activação.</p>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">O mesmo ambiente reúne o Core — incluindo Tesouraria — e os módulos especializados activados. A visão transversal permite acompanhar o trabalho sem separar a gestão comum dos processos específicos. O acesso depende das permissões atribuídas e da activação de cada módulo.</p>
           </div>
         </section>
 
@@ -160,11 +160,11 @@ export default function LandingPage() {
         <section className="px-6 py-20 md:py-24">
           <div className="mx-auto max-w-3xl space-y-5 text-center">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Uma plataforma. Vários módulos especializados.</p>
-            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Uma conta. Um espaço de trabalho. Vários módulos.</h2>
-            <p className="leading-relaxed text-muted-foreground">O FKT Core assegura a base comum da plataforma. Os módulos especializados acrescentam processos próprios, mantendo a conta, o espaço de trabalho e as capacidades transversais partilhadas.</p>
+            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Uma plataforma. Uma base comum. Vários módulos especializados.</h2>
+            <p className="leading-relaxed text-muted-foreground">O FKT Core assegura a gestão transversal. Os módulos especializados acrescentam processos próprios, partilhando a mesma plataforma, conta e espaço de trabalho.</p>
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
               <Button asChild size="lg"><Link to="/login?mode=register">Criar conta FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-              <Button asChild size="lg" variant="outline"><Link to="/modulos">Explorar as aplicações</Link></Button>
+              <Button asChild size="lg" variant="outline"><Link to="/modulos">Conhecer os módulos</Link></Button>
             </div>
           </div>
         </section>
