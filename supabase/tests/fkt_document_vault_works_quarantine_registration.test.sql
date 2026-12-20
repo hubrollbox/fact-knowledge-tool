@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(21);
+SELECT plan(26);
 
 SELECT has_function(
   'public',
@@ -147,6 +147,40 @@ SELECT ok(
   AND NOT has_function_privilege('authenticated', 'public.fkt_vault_fail_document_scan(uuid)', 'EXECUTE')
   AND has_function_privilege('service_role', 'public.fkt_vault_fail_document_scan(uuid)', 'EXECUTE'),
   'Only service_role can mark a scan as failed'
+);
+
+SELECT has_function(
+  'public', 'fkt_vault_finish_works_attachment_scan',
+  ARRAY['uuid','uuid','uuid','text','text','text','text','text','text','text'],
+  'Atomic Works clean-completion RPC exists'
+);
+
+SELECT ok(
+  (SELECT p.prosecdef FROM pg_proc p
+   WHERE p.oid = 'public.fkt_vault_finish_works_attachment_scan(uuid,uuid,uuid,text,text,text,text,text,text,text)'::regprocedure)
+  AND (SELECT 'search_path=""' = ANY (coalesce(p.proconfig, ARRAY[]::text[]))
+       FROM pg_proc p
+       WHERE p.oid = 'public.fkt_vault_finish_works_attachment_scan(uuid,uuid,uuid,text,text,text,text,text,text,text)'::regprocedure),
+  'Atomic Works completion RPC uses SECURITY DEFINER and empty search_path'
+);
+
+SELECT ok(
+  NOT has_function_privilege('anon', 'public.fkt_vault_finish_works_attachment_scan(uuid,uuid,uuid,text,text,text,text,text,text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.fkt_vault_finish_works_attachment_scan(uuid,uuid,uuid,text,text,text,text,text,text,text)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.fkt_vault_finish_works_attachment_scan(uuid,uuid,uuid,text,text,text,text,text,text,text)', 'EXECUTE'),
+  'Only service_role can complete and associate a clean Works attachment'
+);
+
+SELECT ok(
+  position('fkt_vault_finish_document_scan' IN pg_get_functiondef('public.fkt_vault_finish_works_attachment_scan(uuid,uuid,uuid,text,text,text,text,text,text,text)'::regprocedure)) > 0
+  AND position('INSERT INTO public.obras_acoes_anexos' IN pg_get_functiondef('public.fkt_vault_finish_works_attachment_scan(uuid,uuid,uuid,text,text,text,text,text,text,text)'::regprocedure)) > 0,
+  'Clean scan transition and Works attachment association execute inside one RPC transaction'
+);
+
+SELECT ok(
+  position('source_entity_id' IN pg_get_functiondef('public.fkt_vault_finish_works_attachment_scan(uuid,uuid,uuid,text,text,text,text,text,text,text)'::regprocedure)) > 0
+  AND position('workspace_modules' IN pg_get_functiondef('public.fkt_vault_finish_works_attachment_scan(uuid,uuid,uuid,text,text,text,text,text,text,text)'::regprocedure)) > 0,
+  'Atomic completion verifies the source action and active Works entitlement'
 );
 
 SELECT * FROM finish();
