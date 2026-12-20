@@ -147,7 +147,8 @@ BEGIN
       scan_engine=btrim(_engine)||' '||btrim(_engine_version),scan_signature_version=btrim(_signature_version),
       storage_bucket=CASE WHEN _status='clean' THEN 'inspect-evidencias' ELSE storage_bucket END,
       storage_path=CASE WHEN _status='clean' THEN _promoted_storage_path ELSE storage_path END
-  WHERE id=_version_id AND security_status='scanning' AND checksum_sha256=_scan_sha256;
+  WHERE id=_version_id AND security_status='scanning' AND checksum_sha256=_scan_sha256
+    AND lower(detected_mime_type)=lower(_detected_mime_type);
   IF NOT FOUND THEN RAISE EXCEPTION 'Estado/hash da análise não coincidem' USING ERRCODE='23514'; END IF;
   SELECT document_id INTO v_doc FROM private.fkt_document_versions WHERE id=_version_id;
   IF _status='clean' THEN
