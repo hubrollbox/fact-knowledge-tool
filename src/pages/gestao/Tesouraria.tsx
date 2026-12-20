@@ -111,19 +111,19 @@ export default function Tesouraria() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['finance-member-capabilities', workspaceId] });
-      toast({ title: 'Permissões Finance actualizadas.' });
+      toast({ title: 'Permissões da Tesouraria actualizadas.' });
     },
     onError: error => toast({ title: 'Não foi possível actualizar as permissões', description: error.message, variant: 'destructive' }),
   });
   const financePermissionOptions = [
-    { key: 'view_finance', label: 'Consultar Finance' },
+    { key: 'view_finance', label: 'Consultar Tesouraria' },
     { key: 'manage_accounts', label: 'Gerir contas' },
     { key: 'manage_items', label: 'Gerir compromissos' },
     { key: 'manage_transactions', label: 'Registar movimentos e transferências' },
     { key: 'view_documents', label: 'Consultar anexos financeiros' },
     { key: 'manage_documents', label: 'Anexar documentos financeiros' },
-    { key: 'manage_imports', label: 'Importar extratos bancários (requer Consultar Finance)' },
-    { key: 'reconcile_transactions', label: 'Reconciliar movimentos bancários (requer Consultar Finance)' },
+    { key: 'manage_imports', label: 'Importar extratos bancários (requer Consultar Tesouraria)' },
+    { key: 'reconcile_transactions', label: 'Reconciliar movimentos bancários (requer Consultar Tesouraria)' },
   ];
 
   const assetsQuery = useQuery({
@@ -423,7 +423,7 @@ export default function Tesouraria() {
     const generatedAt = new Date().toISOString();
     const columns = ['tipo_registo', 'data', 'descricao', 'entidade', 'conta', 'activo', 'montante', 'montante_liquidado', 'saldo', 'vencimento', 'estado', 'previsao_30_dias', 'previsao_60_dias', 'previsao_90_dias'];
     const rows: Array<Array<string | number | null>> = [
-      ['relatorio', generatedAt, 'FKT Finance — relatório operacional; não substitui contabilidade nem documentos fiscais.', '', '', '', '', '', '', '', 'snapshot', '', '', ''],
+      ['relatorio', generatedAt, 'FKT Tesouraria — relatório operacional; não substitui contabilidade nem documentos fiscais.', '', '', '', '', '', '', '', 'snapshot', '', '', ''],
       columns,
       ...accountBalances.map(account => ['conta', account.opening_balance_date, account.name, '', account.name, account.asset_code, account.opening_balance, '', account.balance, '', account.is_active ? 'activa' : 'inactiva', null, null, null]),
       ...transactions.map(transaction => ['movimento', transaction.transaction_date, transaction.description, '', accounts.find(account => account.id === transaction.account_id)?.name ?? '', transaction.asset_code, transaction.amount, '', '', '', transaction.transaction_type, null, null, null]),
@@ -443,7 +443,7 @@ export default function Tesouraria() {
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    toast({ title: 'Relatório Finance exportado.' });
+    toast({ title: 'Relatório da Tesouraria exportado.' });
   };
 
 
@@ -465,13 +465,13 @@ export default function Tesouraria() {
   }, [requestedTab, searchParams, setSearchParams]);
 
   if (!workspaceId) {
-    return <AppLayout><div className="space-y-4"><PageHeader title="Finance" /><p className="text-sm text-muted-foreground">Não existe um workspace selecionado.</p></div></AppLayout>;
+    return <AppLayout><div className="space-y-4"><PageHeader title="Tesouraria" /><p className="text-sm text-muted-foreground">Não existe um workspace selecionado.</p></div></AppLayout>;
   }
 
   return (
     <AppLayout>
       <div className="space-y-6">
-        <PageHeader title="Finance" />
+        <PageHeader title="Tesouraria" />
         <p className="text-sm text-muted-foreground">Valores operacionais. Não substitui contabilidade nem emite documentos fiscais. A exportação inclui os dados carregados neste workspace e identifica previsões como estimativas.</p>
                 {loadError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os dados financeiros: {(loadError as Error).message}</p>}
         {busy && <p className="text-sm text-muted-foreground">A carregar dados financeiros…</p>}
@@ -688,13 +688,13 @@ export default function Tesouraria() {
           </Card>
             </section>
             <details className="rounded-lg border p-4">
-              <summary className="cursor-pointer font-medium">Acessos Finance da equipa</summary>
+              <summary className="cursor-pointer font-medium">Acessos à Tesouraria da equipa</summary>
               <div className="mt-4">
                         {hasOwnerAccess && (
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" /> Acessos Finance da equipa</CardTitle>
-              <CardDescription>O Owner concede e revoga capacidades Finance aos membros deste workspace. Estas permissões não substituem o acesso global à conta nem permitem acesso a contas rejeitadas.</CardDescription>
+              <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" /> Acessos à Tesouraria da equipa</CardTitle>
+              <CardDescription>O Owner concede e revoga capacidades da Tesouraria aos membros deste workspace. Estas permissões não substituem o acesso global à conta nem permitem acesso a contas rejeitadas.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {financeMembersQuery.isLoading || financeCapabilitiesQuery.isLoading ? (
@@ -704,7 +704,7 @@ export default function Tesouraria() {
               ) : financeCapabilitiesQuery.isError ? (
                 <p role="alert" className="text-sm text-destructive">{financeCapabilitiesQuery.error.message}</p>
               ) : (financeMembersQuery.data?.members.length ?? 0) === 0 ? (
-                <p className="text-sm text-muted-foreground">Ainda não existem membros adicionais no workspace. Convide membros em Gestão para lhes poder conceder acesso Finance.</p>
+                <p className="text-sm text-muted-foreground">Ainda não existem membros adicionais no workspace. Convide membros em Gestão para lhes poder conceder acesso à Tesouraria.</p>
               ) : financeMembersQuery.data?.members.map(member => (
                 <div key={member.user_id} className="rounded-md border p-3">
                   <p className="mb-3 break-all text-sm font-medium">{member.email ?? member.user_id}</p>
