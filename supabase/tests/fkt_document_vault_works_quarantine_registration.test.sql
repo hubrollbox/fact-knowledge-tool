@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(18);
+SELECT plan(21);
 
 SELECT has_function(
   'public',
@@ -125,6 +125,28 @@ SELECT ok(
   position('obras-acoes-anexos' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0
   AND position('storage.objects' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0,
   'A clean result requires a promoted Works object with matching metadata'
+);
+
+
+SELECT has_function(
+  'public', 'fkt_vault_fail_document_scan', ARRAY['uuid'],
+  'Trusted scan-failure RPC exists'
+);
+
+SELECT ok(
+  (SELECT p.prosecdef FROM pg_proc p
+   WHERE p.oid = 'public.fkt_vault_fail_document_scan(uuid)'::regprocedure)
+  AND (SELECT 'search_path=""' = ANY (coalesce(p.proconfig, ARRAY[]::text[]))
+       FROM pg_proc p
+       WHERE p.oid = 'public.fkt_vault_fail_document_scan(uuid)'::regprocedure),
+  'Scan-failure RPC uses SECURITY DEFINER and empty search_path'
+);
+
+SELECT ok(
+  NOT has_function_privilege('anon', 'public.fkt_vault_fail_document_scan(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.fkt_vault_fail_document_scan(uuid)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.fkt_vault_fail_document_scan(uuid)', 'EXECUTE'),
+  'Only service_role can mark a scan as failed'
 );
 
 SELECT * FROM finish();
