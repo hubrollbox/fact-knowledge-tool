@@ -12,6 +12,22 @@ const FINAL_BUCKET = "obras-fotos";
 const MAX_SIZE = 20 * 1024 * 1024;
 
 type DetectedImage = { mime: "image/jpeg" | "image/png" | "image/webp"; extension: "jpg" | "png" | "webp" };
+type AdminClient = ReturnType<typeof createClient>;
+type RpcError = { message: string; code?: string };
+type RpcResult<T> = { data: T | null; error: RpcError | null };
+type PhotoUploadStatus = {
+  document_id: string;
+  version_id: string;
+  security_status: string;
+  storage_path: string;
+  workspace_id: string;
+  visita_id: string | null;
+  ocorrencia_id: string | null;
+};
+function callRpc<T>(client: AdminClient, name: string, args: Record<string, unknown>): Promise<RpcResult<T>> {
+  const invoke = client.rpc as unknown as (rpcName: string, rpcArgs: Record<string, unknown>) => Promise<RpcResult<T>>;
+  return invoke(name, args);
+}
 
 function response(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -71,7 +87,7 @@ function safeName(name: string): string {
   return name.normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120) || "fotografia";
 }
 async function storageObjectMatchesChecksum(
-  client: ReturnType<typeof createClient<any>>,
+  client: AdminClient,
   bucket: string,
   path: string,
   expectedSha256: string,
@@ -87,7 +103,7 @@ async function storageObjectMatchesChecksum(
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return response({ error: "Método não permitido." }, 405);
-  let admin: ReturnType<typeof createClient<any>> | null = null;
+  let admin: AdminClient | null = null;
   let quarantinePath: string | null = null;
   let quarantineCreated = false;
   let finalPath: string | null = null;
@@ -169,7 +185,7 @@ Deno.serve(async (req: Request) => {
     const captured = capturedAt === null ? null : new Date(String(capturedAt));
     if (captured && Number.isNaN(captured.getTime())) return response({ error: "Data de captura inválida." }, 400);
 
-    admin = createClient<any>(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const bytes = new Uint8Array(await file.arrayBuffer());
     const detected = detectImage(bytes, file.name);
     if (!detected) return response({ error: "O conteúdo não corresponde a JPEG, PNG ou WebP válido." }, 415);
@@ -178,23 +194,27 @@ Deno.serve(async (req: Request) => {
     const photoId = String(photoIdValue);
     const documentId = photoId;
     const versionId = photoId;
-    const workspaceId = actionId
-      ? await (async () => {
-          const { data, error } = await admin!.from("obras_acoes").select("workspace_id,obra_id").eq("id", String(actionId)).maybeSingle();
-          if (error) throw error;
-          if (!data) throw new Error("Acção Works não encontrada.");
-          return data;
-        })()
-      : await (async () => {
-          const table = visitId ? "obras_visitas" : "obras_ocorrencias";
-          const id = String(visitId ?? occurrenceId);
-          const { data, error } = await admin!.from(table).select("workspace_id,obra_id").eq("id", id).maybeSingle();
-          if (error) throw error;
-          if (!data) throw new Error("Visita ou ocorrência não encontrada.");
-          return data;
-        })();
-    const { data: uploadStatuses, error: uploadStatusError } = await admin.rpc(
-      "fkt_vault_get_works_photo_upload_status",
+    let workspaceId: { workspace_id: string; obra_id: string } | null = null;
+    if (actionId) {
+      const { data, error } = await admin.from("obras_acoes")
+        .select("workspace_id,obra_id").eq("id", String(actionId)).maybeSingle();
+      if (error) throw error;
+      workspaceId = data;
+    } else if (visitId) {
+      const { data, error } = await admin.from("obras_visitas")
+        .select("workspace_id,obra_id").eq("id", String(visitId)).maybeSingle();
+      if (error) throw error;
+      workspaceId = data;
+    } else {
+      const { data, error } = await admin.from("obras_ocorrencias")
+        .select("workspace_id,obra_id").eq("id", String(occurrenceId)).maybeSingle();
+      if (error) throw error;
+      workspaceId = data;
+    }
+    if (!workspaceId) throw new Error("Contexto Works não encontrado.");
+
+    const { data: uploadStatuses, error: uploadStatusError } = await callRpc<PhotoUploadStatus[]>(
+      admin, "fkt_vault_get_works_photo_upload_status",
       { _photo_id: photoId, _actor_id: userId },
     );
     if (uploadStatusError) throw uploadStatusError;
@@ -230,7 +250,7 @@ Deno.serve(async (req: Request) => {
     if (uploadError && !await storageObjectMatchesChecksum(admin, QUARANTINE_BUCKET, storagePath, checksum)) throw uploadError;
     quarantineCreated = !uploadError;
 
-    const { data: document, error: registerError } = await admin.rpc("fkt_vault_register_works_photo_quarantine_upload", {
+    const { data: document, error: registerError } = await callRpc<string>(admin, "fkt_vault_register_works_photo_quarantine_upload", {
       _actor_id: userId, _photo_id: photoId, _document_id: documentId, _version_id: versionId,
       _action_id: actionId ? String(actionId) : null,
       _visita_id: visitId ? String(visitId) : null,
@@ -243,19 +263,19 @@ Deno.serve(async (req: Request) => {
     });
     if (registerError) throw registerError;
 
-    const { error: startError } = await admin.rpc("fkt_vault_start_document_scan", { _version_id: versionId });
+    const { error: startError } = await callRpc<void>(admin, "fkt_vault_start_document_scan", { _version_id: versionId });
     if (startError) throw startError;
     let scan: Awaited<ReturnType<typeof scanWithAntimalware>>;
     try {
       scan = await scanWithAntimalware(bytes, detected.mime, { gatewayUrl, hmacSecret });
     } catch (scanError) {
-      const { error: failError } = await admin.rpc("fkt_vault_fail_document_scan", { _version_id: versionId });
+      const { error: failError } = await callRpc<void>(admin, "fkt_vault_fail_document_scan", { _version_id: versionId });
       if (failError) console.error("works_photo_scan_failure_state_update_failed", { code: failError.code ?? "unknown" });
       throw scanError;
     }
     if (scan.status !== "clean") {
       const status = scan.status === "infected" ? "infected" : "unsupported";
-      const { error: finishError } = await admin.rpc("fkt_vault_finish_document_scan", {
+      const { error: finishError } = await callRpc<void>(admin, "fkt_vault_finish_document_scan", {
         _version_id: versionId, _status: status, _scan_sha256: scan.sha256,
         _detected_mime_type: detected.mime, _engine: scan.engine,
         _engine_version: scan.engine_version, _signature_version: scan.signature_version,
@@ -276,7 +296,7 @@ Deno.serve(async (req: Request) => {
     if (promoteError && !await storageObjectMatchesChecksum(admin, FINAL_BUCKET, storagePath, checksum)) throw promoteError;
     finalPath = storagePath;
 
-    const { data: result, error: finishError } = await admin.rpc("fkt_vault_finish_works_photo_scan", {
+    const { data: result, error: finishError } = await callRpc<string>(admin, "fkt_vault_finish_works_photo_scan", {
       _version_id: versionId, _actor_id: userId, _scan_sha256: scan.sha256,
       _detected_mime_type: detected.mime, _engine: scan.engine,
       _engine_version: scan.engine_version, _signature_version: scan.signature_version,
