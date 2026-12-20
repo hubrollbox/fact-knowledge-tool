@@ -21,12 +21,17 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('juridico' IN (
-    SELECT with_check FROM pg_policies
+  (SELECT with_check = 'false' FROM pg_policies
     WHERE schemaname='public' AND tablename='juridico_documentos'
-      AND policyname='juridico_documentos_insert'
-  )) > 0,
-  'Lex document rows require active juridico module for insertion'
+      AND policyname='juridico_documentos_insert')
+  AND position('workspace_module_is_active' IN pg_get_functiondef(
+    'public.fkt_vault_register_lex_document_quarantine_upload(uuid,uuid,uuid,uuid,uuid,text,text,text,text,date,text,text,bigint,text)'::regprocedure
+  )) > 0
+  AND NOT has_function_privilege('authenticated',
+    'public.fkt_vault_register_lex_document_quarantine_upload(uuid,uuid,uuid,uuid,uuid,text,text,text,text,date,text,text,bigint,text)', 'EXECUTE')
+  AND has_function_privilege('service_role',
+    'public.fkt_vault_register_lex_document_quarantine_upload(uuid,uuid,uuid,uuid,uuid,text,text,text,text,date,text,text,bigint,text)', 'EXECUTE'),
+  'Lex document insertion is restricted to the quarantine registration service, which checks active module access'
 );
 
 SELECT ok(
@@ -62,12 +67,10 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('juridico' IN (
-    SELECT with_check FROM pg_policies
+  (SELECT with_check = 'false' FROM pg_policies
     WHERE schemaname='storage' AND tablename='objects'
-      AND policyname='fkt_lex_documents_workspace_insert'
-  )) > 0,
-  'Lex Storage uploads require active module'
+      AND policyname='fkt_lex_documents_workspace_insert'),
+  'Direct Lex uploads to the final Storage bucket are blocked; uploads must enter quarantine'
 );
 
 SELECT ok(
