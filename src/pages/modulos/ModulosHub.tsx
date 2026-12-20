@@ -40,7 +40,7 @@ export default function ModulosHub() {
             Uma base comum para diferentes áreas de trabalho.
           </h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            O FKT Core é a base gratuita da plataforma e inclui capacidades transversais, entre elas Finance. Os módulos especializados acrescentam processos próprios para actividades concretas. A conta e o workspace são comuns; a activação de cada módulo especializado é solicitada separadamente, de acordo com a sua disponibilidade.
+            O FKT Core é a base gratuita da plataforma e inclui capacidades transversais, entre elas Tesouraria. Os módulos especializados acrescentam processos próprios para actividades concretas. A conta e o workspace são comuns; a activação de cada módulo especializado é solicitada separadamente, de acordo com a sua disponibilidade.
           </p>
         </section>
 
@@ -74,7 +74,7 @@ export default function ModulosHub() {
             </Card>
           </div>
           <p className="text-sm text-muted-foreground text-center mt-5">
-            Terreno e Escritório são dimensões transversais do FKT Core e dos módulos, não aplicações nem espaços de trabalho separados. Finance integra o Core e não é um módulo adicional.
+            Terreno e Escritório são dimensões transversais do FKT Core e dos módulos, não aplicações nem espaços de trabalho separados. A Tesouraria integra o Core e não é um módulo adicional.
           </p>
         </section>
 
