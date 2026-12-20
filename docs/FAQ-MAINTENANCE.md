@@ -467,3 +467,12 @@ A revisão de Finance deve cobrir, no mínimo:
 - ausência de migração automática dos dados da antiga Tesouraria local.
 
 As FAQ Finance são publicadas sob `module = 'core'`, categoria «Finanças». Não declarar importação bancária, reconciliação, Open Banking, pagamentos ou emissão fiscal como disponíveis até existir implementação e validação funcional. O conteúdo pode ser preparado/publicado por migration idempotente; a aplicação à Supabase oficial exige autorização explícita. Não preencher `reviewed_at` como se tivesse ocorrido validação em browser quando esta ainda não foi feita.
+
+
+## Reconciliação dos estados públicos — 20-12-2026
+
+A issue #511 continua a apresentar por concluir os gates de entrada em piloto dos quatro MVP (Works, Inspect, Perito e Compliance). Até existir prova de cumprimento do gate de cada módulo, nenhum deve ser rotulado publicamente como «Piloto controlado» nem aceitar candidaturas públicas que recolham dados pessoais sem a resolução da issue #473. O estado público deve permanecer «Em preparação».
+
+O FKT Lex não integra os quatro MVP destinados a piloto na V1. O estado comunicado é «Informação»; qualquer avaliação é exclusivamente por convite, não constitui piloto, não concede acesso operacional e não deve ser apresentada como candidatura pública.
+
+A issue #473 mantém pendentes fundamentos jurídicos, fornecedores/transferências, retenção e validação jurídica. Até à sua resolução, não abrir publicamente formulários de candidatura a piloto nem promover recolha de dados pessoais para esse fim. Esta regra não impede a apresentação descritiva dos módulos, desde que os estados e limites sejam claros.
