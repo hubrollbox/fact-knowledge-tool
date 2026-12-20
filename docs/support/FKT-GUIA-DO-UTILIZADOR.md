@@ -30,7 +30,7 @@ Antes de criar ou consultar informação, confirme o espaço de trabalho activo.
 
 ### 1.4 Módulos
 
-O FKT Core é a base transversal gratuita da plataforma. Inclui identidade, workspace, equipa, permissões e a área Tesouraria. A Tesouraria não é um módulo vertical, não tem subscrição nem activação próprias e fica disponível ao Owner do workspace. Os módulos especializados, como FKT Obras, FKT Inspeção, FKT Vistoria, FKT Jurídico e FKT Veterinária, têm regras de disponibilização próprias; a criação da conta não os activa nem concede acesso automático.
+O FKT Core é a base transversal gratuita da plataforma. Inclui identidade, workspace, equipa, permissões e a área Tesouraria. A Tesouraria não é um módulo vertical, não tem subscrição nem activação próprias e fica disponível ao Owner do workspace. Os módulos especializados, como FKT Obras, FKT Inspeção, FKT Vistoria, FKT Jurídico, FKT Veterinária, FKT Conformidade e FKT Frotas, têm regras de disponibilização próprias; a criação da conta não os activa nem concede acesso automático.
 
 Quando um workspace tem vários módulos activos, as respectivas áreas ficam disponíveis na mesma navegação e no mesmo ambiente. O dashboard Core apresenta as pendências das fontes operacionais que já têm integração; não substitui os ecrãs próprios dos módulos nem afirma um total global quando a consulta é parcial. Os registos continuam no módulo de origem e sujeitos às respectivas permissões.
 
@@ -317,7 +317,7 @@ Distinga observação directa, evidência, hipótese, análise, conclusão e rec
 
 ### 3.3 FKT Jurídico
 
-O FKT Jurídico organiza dossiers jurídicos e relaciona intervenientes, clientes, factos, documentos, fontes, questões, diligências e conclusões. O âmbito do MVP inclui:
+O FKT Jurídico organiza dossiers jurídicos e relaciona intervenientes, clientes, factos, documentos, fontes, questões, diligências e conclusões. O âmbito previsto inclui:
 
 - **Dossier:** identificação do processo, assunto, intervenientes, estado e histórico.
 - **Factos:** registo com origem e data e associação a documentos/evidências.
@@ -330,7 +330,7 @@ O FKT Jurídico organiza dossiers jurídicos e relaciona intervenientes, cliente
 
 A cronologia organiza factos e diligências; não substitui os registos de origem. O relatório de trabalho não equivale a documento certificado ou assinado electronicamente.
 
-**Disponibilidade:** o FKT Jurídico não está aberto para utilização nem para candidatura pública a piloto. Qualquer avaliação é exclusivamente por convite e não concede acesso operacional. A eventual disponibilização depende de validação funcional, segurança e autorização específicas. Esta secção descreve o âmbito previsto; não constitui um manual de funcionalidades disponíveis.
+**Disponibilidade:** o FKT Jurídico está em avaliação exclusivamente por convite. Não existe pedido público de activação nem acesso operacional. Qualquer utilização futura dependerá de validação funcional e de segurança e de autorização específica. Esta secção descreve o âmbito previsto; não constitui um manual de funcionalidades disponíveis.
 
 FIRAC apoia a estruturação do raciocínio; não constitui aconselhamento jurídico automático, não valida fontes nem conclusões e não substitui a responsabilidade do profissional habilitado.
 
@@ -348,15 +348,15 @@ O registo de actividades, por si só, não demonstra conformidade com o RGPD. O 
 
 ### 3.6 FKT Frotas
 
-O FKT Frotas está em preparação para testes controlados e ainda não está disponível para contratação ou activação pública. A existência de código no repositório não comprova que o módulo esteja operacional no ambiente publicado; a utilização depende da aplicação e validação das migrações necessárias e da activação pelo Administrador Global.
+O FKT Frotas está em preparação. Não está disponível para utilização, contratação ou pedido de activação. A disponibilidade será anunciada quando o módulo cumprir os critérios aplicáveis.
 
-O âmbito implementado no repositório inclui registo de veículos e outros activos, pessoas, afectações temporais, contratos e versões, eventos operacionais, importação/exportação CSV e planeamento de manutenção com alertas por data e odómetro. Estes percursos só devem ser usados num ambiente de teste confirmado. Os exemplos CSV são fictícios e não devem ser importados em workspaces com dados reais.
+O âmbito previsto contempla registo de veículos e outros activos, pessoas, afectações temporais, contratos e versões, eventos operacionais, importação/exportação CSV e planeamento de manutenção com alertas por data e odómetro. Estas capacidades ainda não estão disponíveis para utilização. Os formatos de importação serão comunicados quando estiverem validados.
 
-O Fleet não fornece rastreamento GPS, despacho, sincronização automática com Uber/Bolt, pagamentos automáticos, contabilidade certificada nem cálculo garantido de lucro. Os custos registados e os apuramentos exigem controlo e revisão humana.
+O FKT Frotas não inclui rastreamento GPS, despacho, sincronização automática com Uber/Bolt, pagamentos automáticos, contabilidade certificada nem cálculo garantido de lucro. Os custos registados e os apuramentos exigem controlo e revisão humana.
 
 ## 4. Ajuda e suporte
 
-1. Depois de iniciar sessão, abra «Ajuda e Suporte» no canto superior direito, junto às notificações.
+1. Depois de iniciar sessão, abra «Ajuda e Suporte» na navegação da aplicação.
 2. Pesquise por palavra, expressão ou módulo.
 3. Se não encontrar resposta, escolha «Novo pedido».
 4. Seleccione o módulo e o tipo de pedido; indique o assunto, o que estava a tentar fazer e os passos que executou.
