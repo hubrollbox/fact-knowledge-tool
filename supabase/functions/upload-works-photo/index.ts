@@ -89,6 +89,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return response({ error: "Método não permitido." }, 405);
   let admin: ReturnType<typeof createClient> | null = null;
   let quarantinePath: string | null = null;
+  let quarantineCreated = false;
   let finalPath: string | null = null;
   try {
     const authorization = req.headers.get("Authorization");
@@ -215,6 +216,7 @@ Deno.serve(async (req: Request) => {
     });
     if (uploadError && !/already exists|duplicate/i.test(uploadError.message)) throw uploadError;
     if (uploadError && !await storageObjectMatchesChecksum(admin, QUARANTINE_BUCKET, storagePath, checksum)) throw uploadError;
+    quarantineCreated = !uploadError;
 
     const { data: document, error: registerError } = await admin.rpc("fkt_vault_register_works_photo_quarantine_upload", {
       _actor_id: userId, _photo_id: photoId, _document_id: documentId, _version_id: versionId,
@@ -275,7 +277,7 @@ Deno.serve(async (req: Request) => {
     return response({ id: result, document_id: document, security_status: "clean" });
   } catch (error) {
     console.error("upload-works-photo failed", error);
-    if (admin && quarantinePath && !finalPath) {
+    if (admin && quarantinePath && quarantineCreated && !finalPath) {
       const { error } = await admin.storage.from(QUARANTINE_BUCKET).remove([quarantinePath]);
       if (error) console.error("works_photo_quarantine_cleanup_failed", { failed: true });
     }
