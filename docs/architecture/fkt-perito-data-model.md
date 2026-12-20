@@ -389,3 +389,10 @@ A operação é feita por RPC controlada, com verificação de módulo activo, w
 - Confirmar que utilizadores sem escrita não conseguem criar alterações.
 - Confirmar que UPDATE/DELETE são recusados.
 - Confirmar que um snapshot novo inclui as alterações e que um snapshot já emitido não muda.
+
+
+## Quarentena antimalware — integração em curso (20/12/2026)
+
+O código em `main` encaminha o upload de evidência da vistoria pela Edge Function `upload-perito-evidence`. O ficheiro é colocado em `fkt-vault-quarantine`, validado por assinatura/conteúdo e analisado pelo scanner HMAC partilhado. Só um resultado limpo permite a promoção para `fkt-perito-evidence` e a criação de `perito_evidence` pela RPC de finalização. O contexto privado mantém a ligação à observação, workspace e actor.
+
+A policy de INSERT directo autenticado no bucket Perito foi substituída por bloqueio; a leitura continua condicionada à evidência formalmente registada. A migration `20261220220000_fkt_vault_perito_evidence_quarantine.sql` e a Edge Function ainda aguardam validação CI/pgTAP e deployment na Supabase oficial. Não declarar o fluxo operacional antes da validação E2E.
