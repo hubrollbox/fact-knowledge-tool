@@ -28,7 +28,7 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core' AND question = 'Como configuro o meu primeiro workspace e escolho um módulo?'
-      AND answer ILIKE '%nenhum módulo está aberto a pedido de activação%'
+      AND answer ILIKE '%nenhum módulo especializado está aberto a pedido de activação%'
   ),
   'Initial setup does not promise activation requests'
 );
@@ -66,7 +66,7 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core' AND question = 'Como estão organizadas as ferramentas do FKT?'
-      AND answer ILIKE '%Owner, Editor e Viewer%'
+      AND answer ILIKE '%Owner, Editor ou Viewer%'
       AND answer ILIKE '%vários espaços de trabalho%'
   ),
   'Workspace overview uses the current roles and multi-workspace model'
@@ -76,7 +76,7 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core' AND question = 'Tenho acesso a vários workspaces. Como escolho onde trabalhar?'
-      AND answer ILIKE '%Owner, Editor ou Viewer%'
+      AND answer ILIKE '%Owner, Editor e Viewer%'
   ),
   'Workspace selection uses the current role names'
 );
