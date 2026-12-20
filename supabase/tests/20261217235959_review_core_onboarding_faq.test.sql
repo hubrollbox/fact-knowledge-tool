@@ -72,7 +72,7 @@ SELECT ok(
    FROM public.fkt_support_faq
    WHERE module = 'core'
      AND question = 'Como configuro o meu primeiro workspace e escolho um módulo?'),
-  'workspace FAQ lists only the five modules currently accepted by the onboarding request flow'
+  'workspace FAQ states that no module is currently open for activation requests'
 );
 
 SELECT ok(
