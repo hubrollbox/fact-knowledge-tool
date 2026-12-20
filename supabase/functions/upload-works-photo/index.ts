@@ -204,12 +204,12 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await admin.from("obras_visitas")
         .select("workspace_id,obra_id").eq("id", String(visitId)).maybeSingle();
       if (error) throw error;
-      workspaceId = data;
+      workspaceId = data as { workspace_id: string; obra_id: string } | null;
     } else {
       const { data, error } = await admin.from("obras_ocorrencias")
         .select("workspace_id,obra_id").eq("id", String(occurrenceId)).maybeSingle();
       if (error) throw error;
-      workspaceId = data;
+      workspaceId = data as { workspace_id: string; obra_id: string } | null;
     }
     if (!workspaceId) throw new Error("Contexto Works não encontrado.");
 
