@@ -63,7 +63,7 @@ export const modulos: Modulo[] = [
       'A análise FIRAC estrutura cada questão em Factos, Issue (questão), Rule (regra), Application (aplicação) e Conclusion (conclusão), permitindo relacionar os elementos do processo com as fontes e os fundamentos considerados.',
       'O âmbito funcional inclui cadastro reutilizável de clientes por workspace, associação de clientes às partes processuais e pesquisa interna de potenciais correspondências para apoiar a verificação de conflitos. Os resultados são alertas para apreciação humana: não constituem uma decisão automática de conflito nem uma pesquisa externa.',
       'O FKT Jurídico organiza documentos privados associados ao dossier, cronologia de factos e diligências, prazos definidos pelo utilizador e relatórios de trabalho. Os alertas de proximidade de datas não calculam nem validam prazos legais.',
-      'O FKT Jurídico é uma ferramenta de organização e apoio à estruturação da análise. Não substitui aconselhamento jurídico, não valida automaticamente a aplicação da lei e não substitui o juízo nem a responsabilidade do profissional habilitado. O acesso operacional não está anunciado. Qualquer avaliação é feita por convite e não equivale a um piloto, a uma activação ou a disponibilidade comercial.',
+      'O FKT Jurídico é uma ferramenta de organização e apoio à estruturação da análise. Não substitui aconselhamento jurídico, não valida automaticamente a aplicação da lei e não substitui o juízo nem a responsabilidade do profissional habilitado. O acesso operacional não está disponível. Qualquer avaliação é feita exclusivamente por convite e não concede acesso.',
     ],
     funcionalidades: [
       { icone: 'FolderKanban', titulo: 'Dossiers e intervenientes', descricao: 'Organização do processo, assunto, estado, histórico e partes envolvidas.' },
@@ -83,14 +83,14 @@ export const modulos: Modulo[] = [
     ],
     faq: [
       { q: 'O que é o método FIRAC?', a: 'É uma estrutura de análise que separa Factos, Issue (questão), Rule (regra), Application (aplicação) e Conclusion (conclusão). Ajuda a tornar explícito o raciocínio jurídico, mas não substitui a análise do profissional.' },
-      { q: 'O FKT Jurídico permite reutilizar o cadastro de clientes?', a: 'O âmbito do MVP inclui um cadastro de clientes reutilizável dentro do mesmo workspace e a sua associação às partes dos processos. Não é um CRM nem partilha clientes entre workspaces.' },
+      { q: 'O FKT Jurídico permite reutilizar o cadastro de clientes?', a: 'O âmbito previsto inclui um cadastro de clientes reutilizável dentro do mesmo workspace e a sua associação às partes dos processos. Não é um CRM nem partilha clientes entre workspaces.' },
       { q: 'Como funciona a verificação de conflitos?', a: 'A pesquisa procura correspondências no cadastro do próprio workspace e regista a consulta para auditoria. Os resultados são potenciais correspondências que exigem apreciação humana; o sistema não decide automaticamente se existe conflito de interesses.' },
       { q: 'O FKT Jurídico pesquisa clientes ou processos externos?', a: 'Não. A verificação descrita está limitada aos registos do workspace. Não anuncia pesquisa externa nem cruzamento de dados entre workspaces.' },
       { q: 'Os documentos do dossier são privados?', a: 'O âmbito funcional contempla armazenamento privado e acesso temporário através de ligações assinadas, sujeito às permissões do workspace. Não partilhe ligações ou documentos fora dos destinatários autorizados.' },
       { q: 'Calcula automaticamente prazos legais?', a: 'Não. O utilizador regista as datas e diligências. Os alertas indicam proximidade ou atraso face à data registada, mas não calculam suspensões, interrupções, férias judiciais ou regras legais de contagem.' },
       { q: 'O FKT Jurídico presta aconselhamento jurídico?', a: 'Não. É uma ferramenta de organização e apoio à estruturação de processos. Não substitui o aconselhamento nem a intervenção de um profissional habilitado.' },
       { q: 'Os relatórios têm assinatura electrónica ou certificação?', a: 'Não. O relatório de trabalho pode ser preparado para impressão ou guardado em PDF através do browser. Isso não corresponde a assinatura electrónica, certificação do documento ou validação jurídica das conclusões.' },
-      { q: 'Já está disponível?', a: 'O FKT Jurídico não está aberto para utilização nem para candidatura pública a piloto. Qualquer avaliação é feita exclusivamente por convite e não concede acesso operacional. A disponibilidade dependerá de validação funcional, segurança e autorização específicas.' },
+      { q: 'Já está disponível?', a: 'O FKT Jurídico está em avaliação exclusivamente por convite. Não está disponível para utilização operacional nem contratação. Qualquer acesso futuro dependerá de validação funcional e de segurança e de autorização específica.' },
     ],
   },
   {
