@@ -59,6 +59,6 @@ describe('retired module visibility', () => {
 
   it('uses a neutral label for legacy records outside administration', () => {
     expect(getSupportModuleLabel('dev', false, 'unused')).toBe('Registo legado');
-    expect(getSupportModuleLabel('dev', true, 'unused')).toBe('FKT Dev (histórico)');
+    expect(getSupportModuleLabel('dev', true, 'unused')).toBe('Registo legado (módulo descontinuado)');
   });
 });
