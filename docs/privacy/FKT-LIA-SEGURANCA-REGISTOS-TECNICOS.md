@@ -217,9 +217,10 @@ A documentação actual indica que os dados de cliente — incluindo conteúdo d
 A Stripe declara que o DPA integra o contrato de serviços e publica mecanismos de transferência, incluindo DPF e Cláusulas Contratuais-Tipo. A integração técnica do FKT não demonstra que exista conta activa, credenciais configuradas ou pagamentos realizados. Manter como integração implantada, não como fornecedor comprovadamente utilizado na V1.
 
 **Google, Microsoft e GitHub**
-- Google: https://cloud.google.com/terms/data-processing-addendum
+- Google Cloud DPA: https://cloud.google.com/terms/data-processing-addendum
 - Microsoft DPA: https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA
-- GitHub DPA e subprocessadores: https://docs.github.com/en/site-policy/privacy-policies/github-subprocessors
+- GitHub DPA: https://github.com/customer-terms/github-data-protection-agreement
+- GitHub subprocessadores: https://docs.github.com/en/site-policy/privacy-policies/github-subprocessors
 
 Os fluxos OAuth estão implantados, mas não foi confirmada a ligação de contas externas. Não os classificar como subprocessadores do FKT sem confirmar que os utilizadores activaram essas integrações e qual o serviço concreto utilizado. GitHub como alojamento do código-fonte e GitHub como fornecedor OAuth são finalidades distintas.
 
