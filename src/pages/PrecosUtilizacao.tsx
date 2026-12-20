@@ -11,121 +11,82 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 const plans = [
   {
     name: 'Solo',
-    audience: 'Para profissionais individuais',
-    description: 'Para quem trabalha individualmente e precisa de ferramentas claras para organizar e executar o seu trabalho.',
-    details: 'Utilização individual, experiência simples e directa e capacidades adequadas ao trabalho autónomo.',
-    support: 'Apoio geral e suporte por email.',
+    audience: 'Profissionais individuais',
+    description: 'Para quem trabalha por conta própria e precisa de organizar o trabalho e acompanhar a actividade.',
   },
   {
     name: 'Pro',
-    audience: 'Para profissionais em equipa, empresas e PME',
-    description: 'Para equipas que precisam de colaborar, distribuir responsabilidades e acompanhar a actividade.',
-    details: 'Gestão de membros, papéis e permissões, colaboração e acompanhamento da actividade.',
-    support: 'Suporte prioritário por email.',
+    audience: 'Equipas, empresas e PME',
+    description: 'Para equipas que precisam de distribuir responsabilidades, colaborar e acompanhar a actividade.',
   },
   {
     name: 'Enterprise',
-    audience: 'Para organizações de maior dimensão',
-    description: 'Para organizações com necessidades operacionais, técnicas ou de governação específicas.',
-    details: 'Gestão organizacional, múltiplas equipas, configuração acompanhada e suporte especializado acordado.',
-    support: 'Suporte, configuração e condições definidos contratualmente.',
+    audience: 'Organizações',
+    description: 'Para organizações com necessidades específicas de configuração, governação, integração ou suporte.',
   },
 ];
 
-const moduleAddons = [
-  { slug: 'obras', name: 'FKT Obras', description: 'Gestão e acompanhamento de trabalhos e obras.' },
-  { slug: 'inspect', name: 'FKT Inspeção', description: 'Processos de inspecção, controlo e conformidade operacional.' },
-  { slug: 'perito', name: 'FKT Vistoria', description: 'Ferramentas especializadas para actividade pericial.' },
-  { slug: 'juridico', name: 'FKT Jurídico', description: 'Apoio a processos de análise e trabalho jurídico.' },
-  { slug: 'vet', name: 'FKT Veterinária', description: 'Ferramentas especializadas para actividade veterinária.' },
-  { slug: 'compliance', name: 'FKT Conformidade', description: 'Organização e acompanhamento de obrigações de conformidade.' },
-  { slug: 'fleet', name: 'FKT Frotas', description: 'Gestão de activos, pessoas, afectações, contratos, eventos e manutenção de frotas. Em preparação para testes controlados; ainda não disponível para contratação.' },
-];
-
-const moduleThemeClasses: Record<string, string> = {
-  obras: 'fkt-works-theme', inspect: 'fkt-inspect-theme', perito: 'fkt-perito-theme',
-  juridico: 'fkt-lex-theme', vet: 'fkt-vet-theme', compliance: 'fkt-compliance-theme', fleet: 'fkt-fleet-theme',
-};
-
-const plannedAddons = [
-  { name: 'Capacidade adicional', description: 'Possibilidade de ampliar limites de utilização ou de membros, quando aplicável.' },
-  { name: 'Armazenamento adicional', description: 'Capacidade suplementar para ficheiros e evidências.' },
-  { name: 'Relatórios e análise avançada', description: 'Funcionalidades adicionais de análise e exportação.' },
-  { name: 'Automatizações', description: 'Regras e fluxos automáticos para tarefas repetitivas.' },
-  { name: 'Integrações externas', description: 'Ligações a serviços de terceiros, sujeitas a avaliação técnica e de segurança.' },
-  { name: 'Serviços especializados', description: 'Implementação acompanhada, configuração específica e suporte adicional, mediante acordo.' },
+const modules = [
+  { slug: 'obras', name: 'FKT Obras', description: 'Fiscalização e acompanhamento de obras, visitas, ocorrências e evidências.' },
+  { slug: 'inspect', name: 'FKT Inspeção', description: 'Organização e acompanhamento de processos HACCP e segurança alimentar.' },
+  { slug: 'perito', name: 'FKT Vistoria', description: 'Vistorias técnicas imobiliárias, observações e relatórios.' },
+  { slug: 'juridico', name: 'FKT Jurídico', description: 'Dossiers, factos, documentos, prazos e análise jurídica estruturada.' },
+  { slug: 'vet', name: 'FKT Veterinária', description: 'Informação de animais, histórico sanitário, ninhadas e alojamento.' },
+  { slug: 'compliance', name: 'FKT Conformidade', description: 'Organização de obrigações, controlos e evidências de conformidade.' },
+  { slug: 'fleet', name: 'FKT Frotas', description: 'Gestão de activos, pessoas, afectações, contratos e actividade de frotas.' },
 ];
 
 export default function PrecosUtilizacao() {
   useEffect(() => {
-    setPublicPageMetadata('Planos e utilização FKT — Core gratuito e módulos', 'Conheça a base gratuita do FKT, os níveis comerciais e os módulos especializados. Preços e condições são apresentados antes de qualquer contratação.');
+    setPublicPageMetadata(
+      'Planos e utilização FKT — Core gratuito e módulos',
+      'Comece gratuitamente com o FKT Core. Conheça os níveis de utilização e os módulos especializados do FKT.',
+    );
   }, []);
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <PublicHeader />
       <main className="flex-1">
-        <section className="px-6 py-20 md:py-24">
-          <div className="mx-auto max-w-4xl space-y-6 text-center">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">FKT · Planos e utilização</p>
-            <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Comece pelo FKT Core. A base gratuita da plataforma.</h1>
-            <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">
-              O FKT Core permite organizar e acompanhar o trabalho sem contratar um módulo especializado. Quando a actividade exige processos próprios, pode acrescentar módulos especializados, de acordo com a disponibilidade e as condições comerciais aplicáveis.
-            </p>
-            <p className="mx-auto max-w-3xl leading-relaxed text-muted-foreground">
-              O FKT Core é gratuito. Os módulos especializados e os níveis comerciais destinam-se a necessidades adicionais de utilização, equipa e especialização.
-            </p>
-          </div>
-        </section>
-
-        <section className="px-6 pb-16">
-          <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-3">
-            {plans.map((plan) => (
-              <Card key={plan.name} className="h-full">
-                <CardHeader className="space-y-3">
-                  <CardTitle className="text-2xl">{plan.name}</CardTitle>
-                  <p className="text-sm font-medium text-foreground">{plan.audience}</p>
-                  <p className="text-sm leading-6 text-muted-foreground">{plan.description}</p>
-                </CardHeader>
-                <CardContent className="space-y-4 text-sm leading-6 text-muted-foreground">
-                  <p>{plan.details}</p>
-                  <p className="font-medium text-foreground">Condições comerciais</p>
-                  <p>Preço, limites e condições serão apresentados em proposta antes de qualquer contratação.</p>
-                  <p className="font-medium text-foreground">Suporte</p><p>{plan.support}</p>
-                  <Button asChild className="w-full">
-                    <a href={getContactoMailto(`Pedido de proposta FKT — ${plan.name}`)}>
-                      Pedir proposta <ArrowRight className="ml-2 h-4 w-4" />
-                    </a>
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        <section className="border-y border-border bg-secondary/30 px-6 py-16">
+        <section className="px-6 py-16 md:py-20">
           <div className="mx-auto max-w-4xl space-y-5 text-center">
-            <h2 className="text-2xl font-bold tracking-tight">Uma base gratuita. Especialização à medida.</h2>
-            <p className="leading-relaxed text-muted-foreground">
-              O FKT Core é gratuito e constitui a base comum da plataforma. Solo, Pro e Enterprise são níveis comerciais transversais; os módulos especializados são contratados separadamente. Os preços, limites e condições comerciais serão comunicados antes de qualquer contratação.
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">FKT · Planos e utilização</p>
+            <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Comece pelo FKT Core. Gratuito.</h1>
+            <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">
+              Organize o trabalho, acompanhe responsabilidades e mantenha registos e evidências relacionados num único espaço. O Core é a base gratuita do FKT e pode ser utilizado sem contratar módulos especializados.
             </p>
-            <p className="leading-relaxed text-muted-foreground">
-              A activação dos módulos especializados depende de pedido e aprovação administrativa; a respectiva subscrição é independente do nível Solo, Pro ou Enterprise. A Tesouraria é uma capacidade do FKT Core: não é um módulo comercial, não é um add-on e não exige compra nem pedido de activação comercial. O acesso efectivo depende da versão tecnicamente disponibilizada e das permissões do workspace.
-            </p>
-            <Button asChild variant="outline"><Link to="/modulos">Conhecer os módulos FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+            <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
+              <Button asChild size="lg">
+                <Link to="/login?mode=register">Criar conta gratuita <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link to="/#core">Conhecer o FKT Core</Link>
+              </Button>
+            </div>
           </div>
         </section>
 
-        <section className="border-b border-border px-6 py-14">
-          <div className="mx-auto max-w-4xl space-y-4">
-            <div className="space-y-2">
-              <h2 className="text-2xl font-bold tracking-tight">Tesouraria faz parte do FKT Core</h2>
-              <p className="leading-relaxed text-muted-foreground">
-                A Tesouraria é uma capacidade transversal do Core, não um módulo especializado nem um add-on pago. A primeira versão contempla contas Banco/Caixa/Outra, compromissos em aberto, movimentos manuais e transferências internas, com permissões por workspace.
-              </p>
-              <p className="leading-relaxed text-muted-foreground">
-                A versão permite importar manualmente extratos bancários em ficheiros CSV e efectuar reconciliação assistida, com confirmação humana das associações. Não inclui ligação bancária directa, Open Banking, recolha de credenciais de homebanking nem emissão de facturas ou documentos fiscais. A importação está sujeita aos limites e validações apresentados na própria área Tesouraria. A área é disponibilizada nos workspaces em que a versão esteja tecnicamente activa; o acesso respeita o Owner e as permissões financeiras atribuídas. Não existe activação comercial separada.
-              </p>
+        <section className="border-y border-border bg-secondary/30 px-6 py-14">
+          <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-[1fr_1.2fr] md:items-center">
+            <div className="space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Incluído sem custo</p>
+              <h2 className="text-2xl font-bold tracking-tight">FKT Core</h2>
+              <p className="leading-relaxed text-muted-foreground">A base comum para organizar a actividade profissional, mesmo sem módulos especializados.</p>
+              <Button asChild>
+                <Link to="/login?mode=register">Começar gratuitamente <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              </Button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                'Entidades, projectos e assuntos',
+                'Tarefas, agenda e responsabilidades',
+                'Permissões e espaço de trabalho',
+                'Tesouraria integrada',
+                'Registos e evidências relacionados',
+                'Base comum para os módulos FKT',
+              ].map((item) => (
+                <div key={item} className="rounded-lg border border-border bg-card p-4 text-sm font-medium">{item}</div>
+              ))}
             </div>
           </div>
         </section>
@@ -134,115 +95,84 @@ export default function PrecosUtilizacao() {
           <div className="mx-auto max-w-6xl space-y-7">
             <div className="mx-auto max-w-3xl space-y-3 text-center">
               <h2 className="text-2xl font-bold tracking-tight">Módulos especializados</h2>
-              <p className="leading-relaxed text-muted-foreground">Cada módulo é uma subscrição adicional ao plano transversal e é contratado separadamente. O pedido é avaliado antes da activação; os preços e limites de cada módulo são comunicados antes da contratação.</p>
+              <p className="leading-relaxed text-muted-foreground">Acrescente processos específicos à mesma plataforma e ao mesmo espaço de trabalho. Cada módulo tem um estado de acesso próprio, indicado na respectiva página.</p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {moduleAddons.map((addon) => (
-                <Card key={addon.slug} className={`border-primary/20 bg-primary/[0.035] transition-colors hover:bg-primary/[0.07] ${moduleThemeClasses[addon.slug]}`}>
-                  <CardHeader className="pb-2"><CardTitle className="text-lg text-primary">{addon.name}</CardTitle></CardHeader>
-                  <CardContent className="text-sm leading-6 text-muted-foreground">{addon.description}</CardContent>
-                </Card>
+              {modules.map((module) => (
+                <Link key={module.slug} to={`/modulos/${module.slug}`} className="group">
+                  <Card className="h-full transition-colors group-hover:border-primary/40">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-lg">{module.name}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex h-[calc(100%-4rem)] flex-col justify-between gap-4 text-sm leading-6 text-muted-foreground">
+                      <p>{module.description}</p>
+                      <span className="inline-flex items-center text-sm font-medium text-foreground">Conhecer módulo <ArrowRight className="ml-2 h-4 w-4" /></span>
+                    </CardContent>
+                  </Card>
+                </Link>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="px-6 py-16">
+        <section className="border-y border-border bg-secondary/30 px-6 py-16">
           <div className="mx-auto max-w-6xl space-y-7">
             <div className="mx-auto max-w-3xl space-y-3 text-center">
-              <h2 className="text-2xl font-bold tracking-tight">Outros add-ons previstos</h2>
-              <p className="leading-relaxed text-muted-foreground">A oferta poderá crescer com capacidades complementares. Os itens abaixo são propostas de evolução, não funcionalidades actualmente disponíveis nem preços aprovados.</p>
+              <h2 className="text-2xl font-bold tracking-tight">Uma utilização ajustada à dimensão da equipa</h2>
+              <p className="leading-relaxed text-muted-foreground">Os níveis comerciais definem o enquadramento de utilização, colaboração e suporte. Os módulos especializados são contratados separadamente, de acordo com a necessidade.</p>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {plannedAddons.map((addon) => (
-                <Card key={addon.name}>
-                  <CardHeader className="pb-2"><CardTitle className="text-lg">{addon.name}</CardTitle></CardHeader>
-                  <CardContent className="text-sm leading-6 text-muted-foreground">{addon.description}</CardContent>
+            <div className="grid gap-5 md:grid-cols-3">
+              {plans.map((plan) => (
+                <Card key={plan.name} className="h-full">
+                  <CardHeader className="space-y-2">
+                    <CardTitle className="text-2xl">{plan.name}</CardTitle>
+                    <p className="text-sm font-medium text-foreground">{plan.audience}</p>
+                  </CardHeader>
+                  <CardContent className="flex h-[calc(100%-5rem)] flex-col justify-between gap-5 text-sm leading-6 text-muted-foreground">
+                    <p>{plan.description}</p>
+                    <Button asChild variant="outline" className="w-full">
+                      <a href={getContactoMailto(`Pedido de informação FKT — ${plan.name}`)}>Pedir informação <ArrowRight className="ml-2 h-4 w-4" /></a>
+                    </Button>
+                  </CardContent>
                 </Card>
               ))}
             </div>
-          </div>
-        </section>
-
-        <section className="border-t border-border px-6 py-16">
-          <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-2">
-            <Card>
-              <CardHeader><CardTitle>O FKT Core é a base comum</CardTitle></CardHeader>
-              <CardContent className="space-y-3 text-sm leading-6 text-muted-foreground">
-                <p>O FKT Core é gratuito. No espaço de trabalho, o dashboard reúne tarefas partilhadas, contagens decrescentes e pendências dos módulos activos a que o utilizador tem acesso.</p>
-                <p>A criação de conta exige confirmação do endereço de email. A activação dos módulos especializados é tratada separadamente, mediante o processo aplicável.</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader><CardTitle>Adaptação e serviços especializados</CardTitle></CardHeader>
-              <CardContent className="space-y-3 text-sm leading-6 text-muted-foreground">
-                <p>A configuração normal disponível no produto faz parte da utilização. Necessidades específicas podem ser avaliadas e acordadas com o cliente.</p>
-                <p>Desenvolvimento adicional, integrações específicas, implementação e suporte especializado dependem de análise de viabilidade, âmbito, orçamento e acordo.</p>
-              </CardContent>
-            </Card>
-          </div>
-        </section>
-
-        <section className="border-t border-border px-6 py-16">
-          <div className="mx-auto max-w-3xl space-y-4 text-center">
-            <h2 className="text-2xl font-bold tracking-tight">Preços e condições</h2>
-            <p className="leading-relaxed text-muted-foreground">
-              A arquitectura comercial prevê os níveis transversais Solo, Pro e Enterprise e módulos especializados contratados como add-ons. Os preços, limites e condições comerciais ainda não estão definidos e serão apresentados antes de qualquer contratação.
-            </p>
-            <p className="text-sm text-muted-foreground">As condições de pagamento, renovação, cancelamento e exportação de dados serão comunicadas e aceites antes da contratação. Não existe checkout nem cobrança automática na V1.</p>
-            <Button asChild>
-              <a href={getContactoMailto("Pedido de condições comerciais FKT")}>Solicitar condições comerciais <ArrowRight className="ml-2 h-4 w-4" /></a>
-            </Button>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">Os preços, limites e condições de cada nível e módulo são apresentados antes de qualquer contratação. Não existe checkout nem cobrança automática nesta versão.</p>
           </div>
         </section>
 
         <section className="px-6 py-16">
-          <div className="mx-auto max-w-3xl space-y-6">
+          <div className="mx-auto max-w-3xl space-y-5">
             <div className="text-center space-y-2">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">Informação prática</p>
               <h2 className="text-2xl font-bold tracking-tight">Perguntas frequentes</h2>
             </div>
             <div className="divide-y divide-border rounded-lg border border-border">
               <details className="p-4">
-                <summary className="cursor-pointer font-medium">Qual é a diferença entre Solo, Pro e Enterprise?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Solo destina-se a profissionais individuais; Pro a equipas, empresas e PME; Enterprise a organizações com necessidades operacionais ou de governação específicas. Os níveis são transversais e não incluem automaticamente módulos especializados. Os limites de cada nível ainda serão definidos.</p>
+                <summary className="cursor-pointer font-medium">O FKT Core é gratuito?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Sim. O FKT Core é gratuito e pode ser utilizado sem contratar módulos especializados.</p>
               </details>
               <details className="p-4">
-                <summary className="cursor-pointer font-medium">O que inclui a Tesouraria na primeira versão?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">A Tesouraria integra o FKT Core e inclui contas Banco/Caixa/Outra, compromissos em aberto, movimentos, transferências internas e importação manual de extratos bancários CSV. A importação permite validar e pré-visualizar até 1000 linhas de dados por lote (máximo 10 MB); os movimentos só são criados após confirmação. A reconciliação assistida pode sugerir correspondências com compromissos, mas exige confirmação humana. Não inclui ligação bancária directa, Open Banking, recolha de credenciais de homebanking nem emissão de documentos fiscais.</p>
+                <summary className="cursor-pointer font-medium">O que inclui o Core?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Inclui a base comum da plataforma, como entidades, projectos, assuntos, tarefas, agenda, responsabilidades, permissões e Tesouraria. As capacidades efectivamente disponíveis dependem da versão publicada.</p>
               </details>
               <details className="p-4">
-                <summary className="cursor-pointer font-medium">Tenho de contratar ou pedir a activação da Tesouraria?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. A Tesouraria não é um add-on nem exige activação comercial separada. A disponibilidade técnica depende da versão activa no workspace e o acesso depende das permissões financeiras aplicáveis.</p>
+                <summary className="cursor-pointer font-medium">Tenho de contratar módulos?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. Pode utilizar o Core autonomamente. Os módulos especializados são opcionais e acrescentam processos próprios a determinadas actividades.</p>
               </details>
               <details className="p-4">
-                <summary className="cursor-pointer font-medium">Como contrato os módulos?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Os módulos são especializações opcionais do FKT Core. Pode solicitar apenas os módulos de que necessita. Na versão atual, a ativação depende de pedido e aprovação administrativa.</p>
+                <summary className="cursor-pointer font-medium">Como posso aceder a um módulo?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Consulte a página do módulo pretendido para verificar o estado de acesso. Quando aplicável, pode apresentar um pedido; a activação depende da disponibilidade e da aprovação administrativa.</p>
               </details>
               <details className="p-4">
-                <summary className="cursor-pointer font-medium">O FKT Core tem uma subscrição própria?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O FKT Core é gratuito e não tem uma subscrição própria. Solo, Pro e Enterprise são níveis comerciais transversais; os módulos especializados são contratados separadamente. Os preços e limites serão apresentados antes de qualquer contratação.</p>
+                <summary className="cursor-pointer font-medium">Onde consulto preços e condições?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Os preços, limites e condições comerciais são apresentados antes de qualquer contratação. Pode solicitar informação através do contacto comercial.</p>
               </details>
-              <details className="p-4">
-                <summary className="cursor-pointer font-medium">O que é o FKT Frotas?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">O FKT Frotas está em preparação para testes controlados. A implementação inclui gestão de activos, pessoas, afectações, contratos e versões, eventos operacionais, importação/exportação CSV e manutenção planeada com alertas por data e odómetro. A utilização num workspace real depende da aplicação e validação das migrações necessárias e da activação pelo Administrador Global. Ainda não está disponível para contratação nem activação pública.</p>
-              </details>
-              <details className="p-4">
-                <summary className="cursor-pointer font-medium">Que outros add-ons poderão existir?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Estão em avaliação capacidades adicionais, armazenamento, relatórios avançados, automatizações, integrações externas e serviços especializados. A sua disponibilização e preço dependerão de definição e aprovação próprias.</p>
-              </details>
-              <details className="p-4">
-                <summary className="cursor-pointer font-medium">Os preços já estão disponíveis?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Ainda não. Os preços, limites e condições dos níveis Solo, Pro e Enterprise estão por definir. Não devem ser considerados valores comerciais aprovados.</p>
-              </details>
-              <details className="p-4">
-                <summary className="cursor-pointer font-medium">A criação de conta implica pagamento?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. A utilização do FKT Core não exige pagamento. Os níveis comerciais e os módulos especializados seguem condições próprias, comunicadas antes de qualquer compromisso. Não existe checkout nem cobrança automática nesta versão.</p>
-              </details>
-              <details className="p-4">
-                <summary className="cursor-pointer font-medium">Como são tratados os meus dados e onde obtenho ajuda?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">O tratamento de dados está descrito na <Link to="/privacidade" className="underline underline-offset-2">Política de Privacidade</Link>. Para instruções de utilização e apoio, consulte <Link to="/ajuda-suporte" className="underline underline-offset-2">Ajuda e Suporte</Link>.</p>
-              </details>
+            </div>
+            <div className="text-center">
+              <Button asChild>
+                <a href={getContactoMailto('Pedido de informação comercial FKT')}>Falar com a equipa FKT <ArrowRight className="ml-2 h-4 w-4" /></a>
+              </Button>
             </div>
           </div>
         </section>
