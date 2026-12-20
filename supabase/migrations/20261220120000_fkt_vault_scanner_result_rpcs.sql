@@ -63,6 +63,7 @@ BEGIN
          SELECT 1 FROM storage.objects o
          WHERE o.bucket_id = _promoted_storage_bucket
            AND o.name = _promoted_storage_path
+           AND _promoted_storage_path = (SELECT v.storage_path FROM private.fkt_document_versions v WHERE v.id = _version_id)
            AND (o.metadata->>'size')::bigint = (
              SELECT v.byte_size FROM private.fkt_document_versions v WHERE v.id = _version_id
            )
@@ -97,11 +98,11 @@ REVOKE ALL ON FUNCTION public.fkt_vault_start_document_scan(uuid)
 REVOKE ALL ON FUNCTION public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.fkt_vault_start_document_scan(uuid) TO service_role;
-GRANT EXECUTE ON FUNCTION public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text) TO service_role;
 
 COMMENT ON FUNCTION public.fkt_vault_start_document_scan(uuid) IS
   'Inicia uma análise antimalware de uma versão pendente/erro. Apenas service_role; a transição e o evento são validados pela máquina de estados.';
-COMMENT ON FUNCTION public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text) IS
-  'Regista um resultado antimalware autenticado. Não promove nem disponibiliza objectos Storage. Apenas service_role.';
+COMMENT ON FUNCTION public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text) IS
+  'Regista um resultado antimalware autenticado. Para estado clean, exige objecto promovido no bucket Works com o mesmo caminho e metadados. Apenas service_role.';
 
 COMMIT;
