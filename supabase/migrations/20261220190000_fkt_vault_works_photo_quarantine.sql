@@ -72,6 +72,7 @@ DECLARE
   v_size bigint;
   v_mime text;
   v_document_id uuid;
+  v_existing private.fkt_works_photo_uploads%ROWTYPE;
 BEGIN
   IF _actor_id IS NULL OR _photo_id IS NULL OR _document_id IS NULL
      OR _version_id IS NULL OR _storage_path IS NULL
@@ -162,6 +163,29 @@ BEGIN
     RAISE EXCEPTION 'Objecto de quarentena não corresponde aos metadados' USING ERRCODE = '23514';
   END IF;
 
+  SELECT * INTO v_existing
+  FROM private.fkt_works_photo_uploads
+  WHERE version_id = _version_id OR photo_id = _photo_id
+  FOR UPDATE;
+  IF FOUND THEN
+    IF v_existing.version_id IS DISTINCT FROM _version_id
+       OR v_existing.photo_id IS DISTINCT FROM _photo_id
+       OR v_existing.actor_id IS DISTINCT FROM _actor_id
+       OR v_existing.workspace_id IS DISTINCT FROM v_workspace_id
+       OR v_existing.obra_id IS DISTINCT FROM v_obra_id
+       OR v_existing.action_id IS DISTINCT FROM _action_id
+       OR v_existing.visita_id IS DISTINCT FROM _visita_id
+       OR v_existing.ocorrencia_id IS DISTINCT FROM _ocorrencia_id
+       OR v_existing.idempotency_key IS DISTINCT FROM _idempotency_key
+       OR v_existing.legenda IS DISTINCT FROM _legenda
+       OR v_existing.capturada_em IS DISTINCT FROM _capturada_em
+       OR v_existing.latitude IS DISTINCT FROM _latitude
+       OR v_existing.longitude IS DISTINCT FROM _longitude THEN
+      RAISE EXCEPTION 'A chave da fotografia já foi utilizada com outro conteúdo' USING ERRCODE = '23505';
+    END IF;
+    RETURN v_existing.version_id;
+  END IF;
+
   PERFORM set_config('request.jwt.claim.sub', _actor_id::text, true);
   INSERT INTO private.fkt_documents (
     id, workspace_id, title, category, description, source_module_slug,
@@ -212,6 +236,42 @@ REVOKE ALL ON FUNCTION public.fkt_vault_register_works_photo_quarantine_upload(
 GRANT EXECUTE ON FUNCTION public.fkt_vault_register_works_photo_quarantine_upload(
   uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,text,text,bigint,text,text,timestamptz,double precision,double precision
 ) TO service_role;
+
+-- Repeated requests may resume an in-flight scan after a lost response.
+CREATE OR REPLACE FUNCTION public.fkt_vault_start_document_scan(_version_id uuid)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_status text;
+  v_updated integer;
+BEGIN
+  SELECT security_status INTO v_status
+  FROM private.fkt_document_versions
+  WHERE id = _version_id
+  FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Versão documental não encontrada' USING ERRCODE = 'P0002';
+  END IF;
+  IF v_status = 'scanning' THEN
+    RETURN;
+  END IF;
+  IF v_status NOT IN ('pending','error') THEN
+    RAISE EXCEPTION 'A versão não está disponível para análise' USING ERRCODE = '23514';
+  END IF;
+  UPDATE private.fkt_document_versions
+  SET security_status = 'scanning'
+  WHERE id = _version_id AND security_status IN ('pending','error');
+  GET DIAGNOSTICS v_updated = ROW_COUNT;
+  IF v_updated <> 1 THEN
+    RAISE EXCEPTION 'Não foi possível iniciar a análise' USING ERRCODE = '23514';
+  END IF;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.fkt_vault_start_document_scan(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fkt_vault_start_document_scan(uuid) TO service_role;
 
 -- Allow the trusted scanner RPC to promote clean photos as well as action files.
 CREATE OR REPLACE FUNCTION public.fkt_vault_finish_document_scan(
