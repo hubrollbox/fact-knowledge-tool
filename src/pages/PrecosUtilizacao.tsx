@@ -139,7 +139,7 @@ export default function PrecosUtilizacao() {
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Níveis de utilização</p>
               <h2 className="text-3xl font-bold tracking-tight">A dimensão certa para a sua actividade.</h2>
               <p className="leading-relaxed text-muted-foreground">
-                Solo, Pro e Enterprise são níveis transversais à plataforma: enquadram a forma de utilização, colaboração, gestão e suporte. Os módulos especializados são add-ons separados e só podem ser contratados quando estiverem disponíveis para o nível e para a actividade em causa.
+                Solo, Pro e Enterprise são níveis transversais à plataforma: enquadram a forma de utilização, colaboração, gestão e suporte. Os módulos especializados são contratados separadamente e só podem ser acrescentados quando estiverem disponíveis para o nível e para a actividade em causa.
               </p>
             </div>
             <div className="grid gap-5 md:grid-cols-3">
