@@ -98,17 +98,17 @@ Um workspace pode reunir mais do que um módulo activo. A organização, a equip
 
 ## 1.10 Tesouraria — tesouraria do FKT Core
 
-A Tesouraria é uma área funcional do FKT Core. Não é um módulo vertical, não exige pedido de activação nem subscrição própria. O Owner do workspace tem acesso automático. Um membro só pode consultar ou operar Finance quando, além de ter membership válida no workspace, receber do Owner a concessão explícita da capacidade correspondente. A aprovação global da conta continua a aplicar-se: uma conta rejeitada não ganha acesso Finance através de uma concessão. O Administrador Global não recebe acesso financeiro apenas por ter esse papel.
+A Tesouraria é uma área funcional do FKT Core. Não é um módulo vertical, não exige pedido de activação nem subscrição própria. O Owner do workspace tem acesso automático. Um membro só pode consultar ou operar Tesouraria quando, além de ter membership válida no workspace, receber do Owner a concessão explícita da capacidade correspondente. A aprovação global da conta continua a aplicar-se: uma conta rejeitada não ganha acesso Tesouraria através de uma concessão. O Administrador Global não recebe acesso financeiro apenas por ter esse papel.
 
 ### Gerir acessos à Tesouraria da equipa
 1. Entre em «Tesouraria» como Owner do workspace.
-2. Na secção «Acessos Finance da equipa», localize o membro.
+2. Na secção «Acessos Tesouraria da equipa», localize o membro.
 3. Active apenas as capacidades necessárias: «Consultar Tesouraria», «Gerir contas», «Gerir compromissos» e/ou «Registar movimentos e transferências», «Consultar anexos financeiros» e «Anexar documentos financeiros».
 4. Para retirar uma capacidade, desactive a respectiva opção. A alteração é aplicada pela base de dados e fica registada no histórico de concessões/revogações.
 
 A gestão de acessos é exclusiva do Owner. Não é possível conceder permissões a pessoas que não sejam membros do workspace. As capacidades «Importar extratos bancários» e «Reconciliar movimentos bancários» podem ser concedidas separadamente pelo Owner; ambas exigem também «Consultar Tesouraria».
 
-Cada workspace Finance representa uma única entidade legal. Pode registar várias contas bancárias, contas de caixa ou outras contas. Se a organização tiver várias entidades legais, deve usar workspaces separados.
+Cada workspace Tesouraria representa uma única entidade legal. Pode registar várias contas bancárias, contas de caixa ou outras contas. Se a organização tiver várias entidades legais, deve usar workspaces separados.
 
 ### Importar um extrato bancário CSV
 1. Na área «Importar extrato bancário», seleccione a conta bancária de destino e o ficheiro CSV.
