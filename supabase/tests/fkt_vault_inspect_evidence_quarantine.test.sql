@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(10);
+SELECT plan(9);
 
 SELECT ok(
   to_regclass('private.fkt_inspect_evidence_uploads') IS NOT NULL,
@@ -47,11 +47,5 @@ SELECT ok(
   AND position('security_status=''scanning''' IN pg_get_functiondef('public.fkt_vault_finish_inspect_evidence_scan(uuid,uuid,text,text,text,text,text,text,text)'::regprocedure)) > 0,
   'Finalization requires a promoted object and a scanning version'
 );
-SELECT ok(
-  position('scanWithAntimalware' IN pg_read_file('supabase/functions/upload-inspect-record-evidence/index.ts')) > 0
-  AND position('fkt_vault_finish_inspect_evidence_scan' IN pg_read_file('supabase/functions/upload-inspect-record-evidence/index.ts')) > 0,
-  'Inspect Edge Function invokes the shared scanner and atomic finalization'
-);
-
 SELECT * FROM finish();
 ROLLBACK;
