@@ -199,7 +199,14 @@ Deno.serve(async (req: Request) => {
 
     const { error: startError } = await admin.rpc("fkt_vault_start_document_scan", { _version_id: versionId });
     if (startError) throw startError;
-    const scan = await scanWithAntimalware(bytes, detected.mime, { gatewayUrl, hmacSecret });
+    let scan: Awaited<ReturnType<typeof scanWithAntimalware>>;
+    try {
+      scan = await scanWithAntimalware(bytes, detected.mime, { gatewayUrl, hmacSecret });
+    } catch (scanError) {
+      const { error: failError } = await admin.rpc("fkt_vault_fail_document_scan", { _version_id: versionId });
+      if (failError) console.error("works_photo_scan_failure_state_update_failed", { code: failError.code ?? "unknown" });
+      throw scanError;
+    }
     if (scan.status !== "clean") {
       const status = scan.status === "infected" ? "infected" : "unsupported";
       const { error: finishError } = await admin.rpc("fkt_vault_finish_document_scan", {
@@ -212,11 +219,15 @@ Deno.serve(async (req: Request) => {
       return response({ error: "A fotografia foi bloqueada pela análise de segurança." }, 422);
     }
 
-    finalPath = storagePath;
-    const { error: promoteError } = await admin.storage.from(FINAL_BUCKET).upload(finalPath, bytes, {
+    const { error: promoteError } = await admin.storage.from(FINAL_BUCKET).upload(storagePath, bytes, {
       contentType: detected.mime, upsert: false,
     });
-    if (promoteError) throw promoteError;
+    if (promoteError) {
+      const { error: failError } = await admin.rpc("fkt_vault_fail_document_scan", { _version_id: versionId });
+      if (failError) console.error("works_photo_promotion_failure_state_update_failed", { code: failError.code ?? "unknown" });
+      throw promoteError;
+    }
+    finalPath = storagePath;
 
     const { data: result, error: finishError } = await admin.rpc("fkt_vault_finish_works_photo_scan", {
       _version_id: versionId, _actor_id: userId, _scan_sha256: scan.sha256,
