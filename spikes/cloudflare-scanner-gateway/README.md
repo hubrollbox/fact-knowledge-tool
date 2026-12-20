@@ -49,6 +49,6 @@ A aplicação Access deverá exigir Service Auth ao chamador. Os endereços `wor
 
 ## Segurança e âmbito
 
-Os recursos Google Cloud referidos são exclusivos de teste. Não foram alterados recursos de produção, o Worker principal, os buckets/policies Supabase ou os fluxos de upload FKT. A PR #1072 mantém-se em draft e não deve ser integrada enquanto a autenticação e a invocação remotas não forem demonstradas.
+Os recursos Google Cloud referidos são exclusivos de teste. Não foram alterados recursos de produção, o Worker principal, os buckets/policies Supabase ou os fluxos de upload FKT. A PR #1072 foi integrada em `main` (merge commit `72de909b8e43e3d570e946b3ec2877ad9e7bbd9c`). Esta integração de código não representa deployment nem prova a autenticação/invocação remotas. O Worker continua isolado e sem ligação aos uploads FKT. Os recursos Google Cloud descritos acima são apenas de teste; a atribuição efectiva de `roles/run.invoker` não está confirmada.
 
 **Este protótipo não constitui protecção antimalware activa para a plataforma.**
