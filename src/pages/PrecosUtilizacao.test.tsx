@@ -13,12 +13,13 @@ describe('Preços e utilização — FKT', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
     const main = screen.getByRole('main');
-    expect(main).toHaveTextContent(/Comece pelo FKT Core\. Gratuito\./i);
-    expect(main).toHaveTextContent(/base gratuita do FKT/i);
+    expect(main).toHaveTextContent(/FKT Core/i);
+    expect(main).toHaveTextContent(/Gratuito\./i);
+    expect(main).toHaveTextContent(/FKT Core é gratuito/i);
     expect(main).toHaveTextContent(/Solo/);
     expect(main).toHaveTextContent(/Pro/);
     expect(main).toHaveTextContent(/Enterprise/);
-    expect(main).toHaveTextContent(/preços, limites e condições de cada nível e módulo são apresentados antes de qualquer contratação/i);
+    expect(main).toHaveTextContent(/preços gerais, limites e condições comerciais ainda estão por definir/i);
     expect(main).not.toHaveTextContent(/12 meses/i);
     expect(main).not.toHaveTextContent(/19\s*€/i);
     expect(main).not.toHaveTextContent(/59\s*€/i);
@@ -30,8 +31,8 @@ describe('Preços e utilização — FKT', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
     const main = screen.getByRole('main');
-    expect(main).toHaveTextContent(/O FKT Core é gratuito e pode ser utilizado sem contratar módulos especializados/i);
-    expect(main).toHaveTextContent(/Não existe checkout nem cobrança automática nesta versão/i);
+    expect(main).toHaveTextContent(/O FKT Core é gratuito\. Pode começar a utilizá-lo sem contratar um módulo especializado/i);
+    expect(main).toHaveTextContent(/não existe, nesta fase, cobrança ou checkout automático na plataforma/i);
     expect(main).not.toHaveTextContent(/12 meses|período experimental|período inicial/i);
   });
 
@@ -41,7 +42,7 @@ describe('Preços e utilização — FKT', () => {
     const main = screen.getByRole('main');
     expect(main).toHaveTextContent(/Tesouraria integrada/i);
     expect(main).toHaveTextContent(/módulos especializados são contratados separadamente/i);
-    expect(main).toHaveTextContent(/Pode utilizar o Core autonomamente/i);
+    expect(main).toHaveTextContent(/Core é a base transversal da plataforma e tem utilidade própria/i);
   });
 
   it('mantém ligações para privacidade, suporte e catálogo', () => {

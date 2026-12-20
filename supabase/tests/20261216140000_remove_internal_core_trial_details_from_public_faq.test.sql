@@ -13,7 +13,8 @@ SELECT ok(
       AND question = 'O FKT Core é gratuito?'
       AND is_published
       AND answer ILIKE '%FKT Core é gratuito%'
-      AND answer ILIKE '%não tem um prazo de utilização anunciado%'
+      AND answer ILIKE '%não tem uma subscrição própria%'
+     AND answer ILIKE '%prazo de utilização anunciado%'
       AND answer NOT ILIKE '%12 meses%'
       AND answer NOT ILIKE '%Administrador Global%'
       AND answer NOT ILIKE '%reativação%'

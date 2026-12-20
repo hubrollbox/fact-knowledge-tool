@@ -358,7 +358,7 @@ export default function AjudaSuporte() {
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Está a conhecer o FKT?</p>
               <h2 id="visitor-help-title" className="text-xl font-semibold tracking-tight sm:text-2xl">Ainda não utiliza o FKT?</h2>
               <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-                Veja como funciona o acesso, conheça o FKT Obras e peça uma conversa sobre o piloto. Esta informação é dirigida a quem ainda está a avaliar a plataforma; o manual e o suporte operacional destinam-se aos utilizadores com conta.
+                Conheça a plataforma, consulte o catálogo de módulos e confirme o estado de acesso de cada área. O manual e o suporte operacional destinam-se aos utilizadores com conta.
               </p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
