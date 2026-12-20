@@ -102,8 +102,8 @@ export function getPublicPageMetadata(path: string) {
       description: "O FKT é software de gestão técnica com evidência para pequenas empresas e escritórios técnicos. Organize o trabalho, relacione informação e acompanhe decisões num só espaço.",
     },
     "/modulos": {
-      title: "Aplicações FKT — Módulos, complementos e integrações",
-      description: "Explore os módulos especializados, complementos e integrações do ecossistema FKT e consulte o respectivo estado de disponibilidade.",
+      title: "Módulos FKT — Especializações por actividade",
+      description: "Conheça os módulos especializados do FKT e consulte o estado real de acesso de cada um."
     },
     "/precos": {
       title: "Planos e utilização FKT — Core gratuito e módulos",
