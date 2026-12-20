@@ -6,6 +6,8 @@ import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
 import { getContactoMailto } from '@/constants/contactos';
+import { getModuloPublicoPath, modulosPublicos } from '@/data/catalogoPublico';
+import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const plans = [
@@ -24,16 +26,6 @@ const plans = [
     audience: 'Para organizações com necessidades específicas',
     description: 'Para organizações com necessidades operacionais ou de governação específicas, sujeitas a levantamento, avaliação de viabilidade e definição de âmbito, implementação e suporte.',
   },
-];
-
-const modules = [
-  { slug: 'obras', name: 'FKT Obras', description: 'Fiscalização e acompanhamento de obras, visitas, ocorrências e evidências.' },
-  { slug: 'inspect', name: 'FKT Inspeção', description: 'Inspecções, HACCP e segurança alimentar.' },
-  { slug: 'perito', name: 'FKT Vistoria', description: 'Vistorias técnicas, observações e relatórios.' },
-  { slug: 'juridico', name: 'FKT Jurídico', description: 'Processos, documentos, prazos e análise jurídica estruturada.' },
-  { slug: 'vet', name: 'FKT Veterinária', description: 'Informação de animais, histórico sanitário e alojamento.' },
-  { slug: 'compliance', name: 'FKT Conformidade', description: 'Obrigações, controlos e evidências de conformidade.' },
-  { slug: 'fleet', name: 'FKT Frotas', description: 'Activos, afectações, contratos e actividade de frotas.' },
 ];
 
 const coreBenefits = [
@@ -113,15 +105,16 @@ export default function PrecosUtilizacao() {
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {modules.map((module) => (
-                <Link key={module.slug} to={`/modulos/${module.slug}`} className="group">
+              {modulosPublicos.map((module) => (
+                <Link key={module.slug} to={getModuloPublicoPath(module.slug)} className="group">
                   <Card className="h-full transition-colors group-hover:border-primary/40">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-lg">{module.name}</CardTitle>
+                    <CardHeader className="space-y-3 pb-2">
+                      <CardTitle className="text-lg">{module.nome}</CardTitle>
+                      <ModuloEstadoPublico modulo={module} />
                     </CardHeader>
                     <CardContent className="flex h-[calc(100%-4rem)] flex-col justify-between gap-4 text-sm leading-6 text-muted-foreground">
-                      <p>{module.description}</p>
-                      <span className="inline-flex items-center font-medium text-foreground">Ver âmbito e disponibilidade <ArrowRight className="ml-2 h-4 w-4" /></span>
+                      <p>{module.tagline ?? module.descricao}</p>
+                      <span className="inline-flex items-center font-medium text-foreground">Conhecer o módulo <ArrowRight className="ml-2 h-4 w-4" /></span>
                     </CardContent>
                   </Card>
                 </Link>
