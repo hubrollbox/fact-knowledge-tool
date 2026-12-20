@@ -127,13 +127,23 @@ BEGIN
      OR _original_name IS NULL OR char_length(btrim(_original_name)) NOT BETWEEN 1 AND 255
      OR _mime_type IS NULL OR _mime_type NOT IN ('image/jpeg','image/png','image/webp')
      OR _byte_size IS NULL OR _byte_size NOT BETWEEN 1 AND 20971520
-     OR _checksum_sha256 IS NULL OR char_length(_checksum_sha256) <> 64 OR _checksum_sha256 ~ '[^0-9a-f]'
-     OR (_visita_id IS NULL) = (_ocorrencia_id IS NULL)
-     OR (_action_id IS NOT NULL AND _idempotency_key IS NULL)
+     OR _checksum_sha256 IS NULL OR char_length(_checksum_sha256) <> 64
      OR (_latitude IS NOT NULL AND _latitude NOT BETWEEN -90 AND 90)
      OR (_longitude IS NOT NULL AND _longitude NOT BETWEEN -180 AND 180)
      OR (_legenda IS NOT NULL AND char_length(_legenda) > 1000) THEN
     RAISE EXCEPTION 'Metadados da fotografia inválidos' USING ERRCODE = '22023';
+  END IF;
+
+  IF translate(_checksum_sha256, '0123456789abcdef', '') <> '' THEN
+    RAISE EXCEPTION 'Hash SHA-256 inválido' USING ERRCODE = '22023';
+  END IF;
+
+  IF (_visita_id IS NULL) = (_ocorrencia_id IS NULL) THEN
+    RAISE EXCEPTION 'É necessário indicar uma visita ou ocorrência, mas não ambas' USING ERRCODE = '22023';
+  END IF;
+
+  IF _action_id IS NOT NULL AND _idempotency_key IS NULL THEN
+    RAISE EXCEPTION 'A fotografia Campo exige uma chave de idempotência' USING ERRCODE = '22023';
   END IF;
 
   IF _action_id IS NOT NULL THEN
