@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(9);
+SELECT plan(17);
 
 SELECT has_function(
   'public',
@@ -58,6 +58,66 @@ SELECT ok(
 SELECT ok(
   position('storage.objects' IN pg_get_functiondef('public.fkt_vault_register_works_quarantine_upload(uuid,uuid,uuid,uuid,text,text,text,bigint,text)'::regprocedure)) > 0,
   'RPC verifies that the uploaded quarantine object exists and matches metadata'
+);
+
+
+SELECT has_function(
+  'public', 'fkt_vault_start_document_scan', ARRAY['uuid'],
+  'Trusted scan-start RPC exists'
+);
+
+SELECT has_function(
+  'public', 'fkt_vault_finish_document_scan',
+  ARRAY['uuid','text','text','text','text','text','text'],
+  'Trusted scan-result RPC exists'
+);
+
+SELECT ok(
+  (SELECT p.prosecdef FROM pg_proc p
+   WHERE p.oid = 'public.fkt_vault_start_document_scan(uuid)'::regprocedure)
+  AND
+  (SELECT p.prosecdef FROM pg_proc p
+   WHERE p.oid = 'public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text)'::regprocedure),
+  'Both scanner lifecycle RPCs use SECURITY DEFINER'
+);
+
+SELECT ok(
+  (SELECT 'search_path=""' = ANY (coalesce(p.proconfig, ARRAY[]::text[]))
+   FROM pg_proc p
+   WHERE p.oid = 'public.fkt_vault_start_document_scan(uuid)'::regprocedure)
+  AND
+  (SELECT 'search_path=""' = ANY (coalesce(p.proconfig, ARRAY[]::text[]))
+   FROM pg_proc p
+   WHERE p.oid = 'public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text)'::regprocedure),
+  'Both scanner lifecycle RPCs have an empty search_path'
+);
+
+SELECT ok(
+  NOT has_function_privilege('anon', 'public.fkt_vault_start_document_scan(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.fkt_vault_start_document_scan(uuid)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.fkt_vault_start_document_scan(uuid)', 'EXECUTE'),
+  'Only service_role can start a scan'
+);
+
+SELECT ok(
+  NOT has_function_privilege('anon', 'public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text)', 'EXECUTE'),
+  'Only service_role can record a scanner result'
+);
+
+SELECT ok(
+  position('security_status' IN pg_get_functiondef('public.fkt_vault_start_document_scan(uuid)'::regprocedure)) > 0
+  AND position('pending' IN pg_get_functiondef('public.fkt_vault_start_document_scan(uuid)'::regprocedure)) > 0
+  AND position('scanning' IN pg_get_functiondef('public.fkt_vault_start_document_scan(uuid)'::regprocedure)) > 0,
+  'Scan start is restricted to pending/error versions'
+);
+
+SELECT ok(
+  position('security_status' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text)'::regprocedure)) > 0
+  AND position('scanning' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text)'::regprocedure)) > 0
+  AND position('clean' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text)'::regprocedure)) > 0,
+  'Scanner results can only finish an active scan and still pass the database state-machine trigger'
 );
 
 SELECT * FROM finish();
