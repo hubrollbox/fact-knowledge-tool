@@ -150,9 +150,10 @@ Deno.serve(async (req: Request) => {
     admin = createClient(supabaseUrl,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
     const table = kind==="audit" ? "inspect_audits" : kind==="monitoring" ? "inspect_monitoring_records" :
       kind==="cleaning" ? "inspect_cleaning_records" : kind==="receipt" ? "inspect_receipts" : "inspect_receipt_items";
-    const { data:record,error:recordError } = await admin.from(table)
+    const { data:recordRaw,error:recordError } = await admin.from(table)
       .select("id,inspect_organisation_id,establishment_id").eq("id",recordId).maybeSingle();
     if (recordError) throw recordError;
+    const record = recordRaw as { id: string; inspect_organisation_id: string; establishment_id: string } | null;
     if (!record) return response({error:"Registo não encontrado."},404);
     const bytes = new Uint8Array(await file.arrayBuffer());
     const detectedMime = detectFile(bytes,file.name);
