@@ -128,6 +128,8 @@ Foi criada a migração `supabase/migrations/20261204000400_align_public_faq_wit
 
 ## Regra específica do FKT Lex
 
+- O FKT Lex está em avaliação exclusivamente por convite. Não existe pedido público de activação nem acesso operacional; uma avaliação ou convite não concede acesso automaticamente.
+- A comunicação pública deve distinguir o âmbito previsto de funcionalidades operacionais. Não apresentar a descrição de âmbito como instrução de utilização nem usar «MVP» como promessa comercial.
 - O Product Brief canónico é `docs/product/FKT-LEX-PRODUCT-BRIEF.md`; o rascunho editorial de Ajuda e Suporte é `docs/support/FKT-LEX-FAQ-DRAFT.md`. O manual transversal é `docs/support/FKT-GUIA-DO-UTILIZADOR.md`.
 - O MVP inclui dossier, factos com origem/data, análise FIRAC por questão, prazos/diligências, documentos privados, clientes reutilizáveis por workspace, pesquisa de potenciais conflitos no workspace, cronologia e relatório imprimível/PDF.
 - O cadastro reutilizável de clientes não é um CRM geral. As partes processuais continuam a representar a participação concreta no processo e podem referenciar um cliente; não duplicar nem reutilizar automaticamente a tabela legada `clientes`.
@@ -534,3 +536,13 @@ Verificações read-only à Supabase oficial e ao código:
 Estas verificações ultrapassam a nota anterior que indicava ausência de eliminação automática. A execução técnica de retenção está implementada e activa; isso não fecha a revisão jurídica do prazo, da base legal, da informação aos titulares, dos fornecedores/subcontratantes, das transferências ou dos papéis de tratamento da issue #473.
 
 A Política de Privacidade ainda contém referências ao formulário público de piloto e a prestadores de pagamento potenciais (Revolut/Stripe), enquanto a versão actual não tem formulário público de candidatura nem checkout/pagamentos activos. Não alterar a política para declarar conformidade: primeiro reconciliar o inventário de fornecedores, as finalidades/fundamentos e a retenção por categoria, e obter validação jurídica. A página permanece um bloqueio de abertura pública até essa revisão.
+
+
+## FAQ de módulos — reconciliação de estados — 20/12/2026
+
+Na branch `communication/review-dec-2026`:
+- O selector de suporte passou a apresentar FKT Frotas como «Em preparação; não disponível para pedido de activação», sem a expressão «testes controlados».
+- O catálogo público do FKT Frotas foi revisto para apresentar o conteúdo como âmbito previsto, não como funcionalidades operacionais já disponíveis.
+- O rascunho de Ajuda e Suporte do FKT Lex foi alinhado com a avaliação exclusivamente por convite e sem acesso operacional.
+- Foi preparada a migração `20261220160000_align_lex_frotas_public_faq.sql` e o teste pgTAP correspondente para corrigir quatro respostas Lex e nove respostas Frotas, incluindo a nomenclatura oficial «FKT Frotas».
+- A migração não foi aplicada à Base de Conhecimento de produção. A alteração de estado e copy permanece dependente de CI e revisão visual da PR.
