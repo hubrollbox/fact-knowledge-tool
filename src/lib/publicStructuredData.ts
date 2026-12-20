@@ -84,6 +84,8 @@ export function getPublicPageStructuredData(path: string) {
       },
       coreApplication,
     );
+  } else if (path === "/modulos") {
+    graph.push(coreApplication);
   } else if (path.startsWith("/modulos/")) {
     const slug = path.slice("/modulos/".length);
     const modulo = getModuloPublico(slug);
