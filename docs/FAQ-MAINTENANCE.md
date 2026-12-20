@@ -524,3 +524,17 @@ Na branch `communication/review-dec-2026`:
 A decisão multi-workspace da issue #511 mantém-se: uma conta pode participar em vários workspaces, com selecção do contexto activo. A FAQ de organização não deve ser reescrita para um workspace único. A nomenclatura de papéis Owner/Editor/Viewer continua a merecer revisão editorial separada, sem alterar permissões.
 
 A PR permanece draft. Ainda faltam CI, validação funcional/visual e revisão da restante FAQ antes de considerar esta fase concluída.
+
+
+## Reconciliação factual da Política de Privacidade — 20/12/2026
+
+Verificações read-only à Supabase oficial e ao código:
+
+- A migração de retenção automática consta do ledger remoto sob a versão `20261212122358`, nome `fkt_pilot_access_automatic_retention`.
+- O job `fkt-pilot-access-retention-daily` está activo, agendado diariamente às 03:17 UTC.
+- A tabela de execução regista 8 execuções; a mais recente ocorreu em 20/12/2026 às 03:17 UTC. O total de pedidos eliminados é zero e a tabela de pedidos contém actualmente zero registos.
+- O formulário público de piloto não é actualmente apresentado: Obras está em preparação e `ModuloCTA` bloqueia estados `preparing`/`information`; `ModuloDetalhe` só renderiza o formulário quando o estado é `controlled-pilot`. O componente e a tabela continuam no repositório/base de dados, mas não estão expostos no percurso público actual.
+
+Estas verificações ultrapassam a nota anterior que indicava ausência de eliminação automática. A execução técnica de retenção está implementada e activa; isso não fecha a revisão jurídica do prazo, da base legal, da informação aos titulares, dos fornecedores/subcontratantes, das transferências ou dos papéis de tratamento da issue #473.
+
+A Política de Privacidade ainda contém referências ao formulário público de piloto e a prestadores de pagamento potenciais (Revolut/Stripe), enquanto a versão actual não tem formulário público de candidatura nem checkout/pagamentos activos. Não alterar a política para declarar conformidade: primeiro reconciliar o inventário de fornecedores, as finalidades/fundamentos e a retenção por categoria, e obter validação jurídica. A página permanece um bloqueio de abertura pública até essa revisão.
