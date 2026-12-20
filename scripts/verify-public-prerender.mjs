@@ -94,7 +94,7 @@ try {
   const homeSchema = JSON.parse(homeHtml.match(/<script id="fkt-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const application = homeSchema["@graph"].find((item) => item["@type"] === "SoftwareApplication");
   assert.equal(application.offers.price, "0", "FKT Core offer must have price 0.");
-  assert.equal(application.offers.description, "12 meses gratuitos", "FKT Core offer must describe the 12-month free period.");
+  assert.equal(application.offers.description, "FKT Core — gratuito", "FKT Core offer must be described as free.");
 
   const llmsResponse = await fetch("http://127.0.0.1:4180/llms.txt");
   assert.equal(llmsResponse.status, 200, "/llms.txt must exist.");
