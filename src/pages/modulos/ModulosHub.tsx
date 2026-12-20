@@ -40,7 +40,7 @@ export default function ModulosHub() {
             Uma base comum para diferentes áreas de trabalho.
           </h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            O FKT Core é a base gratuita da plataforma. Os módulos especializados acrescentam processos próprios a diferentes actividades, partilhando a mesma conta e o mesmo espaço de trabalho. Cada módulo tem um estado de acesso próprio.
+            O FKT Core é a base gratuita e autónoma da plataforma. Os módulos especializados acrescentam processos próprios e são add-ons contratados separadamente, quando disponíveis. Partilham a base comum do FKT, mantendo os respectivos processos e permissões. Cada módulo tem um estado de acesso próprio.
           </p>
         </section>
 
