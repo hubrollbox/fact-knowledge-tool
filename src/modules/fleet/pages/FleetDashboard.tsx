@@ -1213,10 +1213,10 @@ export default function FleetDashboard() {
   };
 
 
-  if (!workspace) return <p className="text-sm text-muted-foreground">Seleccione um espaço de trabalho para utilizar o Fleet.</p>;
+  if (!workspace) return <p className="text-sm text-muted-foreground">Seleccione um espaço de trabalho para utilizar o FKT Frotas.</p>;
   if (!activeModules.includes('fleet')) return <p className="text-sm text-muted-foreground">O FKT Frotas ainda não está activado neste espaço de trabalho.</p>;
   if (viewCapabilityQuery.isLoading || manageCapabilityQuery.isLoading || economicsCapabilityQuery.isLoading) return <QueryState loading>{null}</QueryState>;
-  if (viewCapabilityQuery.isError || manageCapabilityQuery.isError || economicsCapabilityQuery.isError) return <p className="text-sm text-destructive">Não foi possível confirmar as permissões Fleet.</p>;
+  if (viewCapabilityQuery.isError || manageCapabilityQuery.isError || economicsCapabilityQuery.isError) return <p className="text-sm text-destructive">Não foi possível confirmar as permissões do FKT Frotas.</p>;
   if (!canViewFleet) return <p className="text-sm text-muted-foreground">Não tem permissões de consulta Fleet neste workspace.</p>;
 
   return (
