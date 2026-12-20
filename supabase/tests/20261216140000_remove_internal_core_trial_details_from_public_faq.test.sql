@@ -9,8 +9,7 @@ SELECT ok(
   EXISTS (
     SELECT 1
     FROM public.fkt_support_faq
-    WHERE id = 'a705f23b-37f7-4ed5-bcf8-f759511fb557'
-      AND module = 'core'
+    WHERE module = 'core'
       AND question = 'Durante quanto tempo posso utilizar o FKT Core gratuitamente?'
       AND is_published
       AND answer ILIKE '%FKT Core é gratuito%'
@@ -27,7 +26,8 @@ SELECT ok(
   EXISTS (
     SELECT 1
     FROM public.fkt_support_faq
-    WHERE id = 'a705f23b-37f7-4ed5-bcf8-f759511fb557'
+    WHERE module = 'core'
+      AND question = 'Durante quanto tempo posso utilizar o FKT Core gratuitamente?'
       AND reviewed_at IS NOT NULL
   ),
   'Existing review timestamp remains present'
