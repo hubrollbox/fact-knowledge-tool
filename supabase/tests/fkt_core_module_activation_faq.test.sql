@@ -10,6 +10,7 @@ SELECT ok(
       AND question = 'Como abro ou activo um módulo?'
       AND answer ILIKE '%página de configuração de módulos%'
       AND answer ILIKE '%Pedir activação%'
+      AND answer ILIKE '%nenhum módulo especializado está aberto a pedido%'
       AND answer ILIKE '%Administrador Global%'
   ),
   'module catalogue FAQ distinguishes access requests from activation'
