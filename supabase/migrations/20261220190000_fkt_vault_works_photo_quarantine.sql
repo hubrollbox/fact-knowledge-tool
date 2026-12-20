@@ -34,6 +34,14 @@ CREATE UNIQUE INDEX fkt_works_photo_field_idempotency_unique
 ALTER TABLE private.fkt_works_photo_uploads ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE private.fkt_works_photo_uploads FROM PUBLIC, anon, authenticated, service_role;
 
+-- Browser clients must not write photo bytes or metadata directly. The Edge
+-- Function uses service_role after authenticating the actor and registering
+-- the quarantine record; service_role bypasses Storage RLS.
+DROP POLICY IF EXISTS obras_fotos_storage_insert ON storage.objects;
+REVOKE ALL ON FUNCTION public.obras_campo_registar_fotografia(
+  uuid,uuid,uuid,uuid,text,uuid,text,timestamptz,double precision,double precision
+) FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION public.fkt_vault_register_works_photo_quarantine_upload(
   _actor_id uuid,
   _photo_id uuid,
