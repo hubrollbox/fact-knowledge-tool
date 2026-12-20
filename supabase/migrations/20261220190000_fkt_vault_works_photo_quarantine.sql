@@ -440,6 +440,17 @@ BEGIN
     ) THEN
       RAISE EXCEPTION 'Acesso Campo deixou de ser válido' USING ERRCODE = '42501';
     END IF;
+    IF (p.visita_id IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM public.obras_acoes_registos ar
+      WHERE ar.acao_id = p.action_id AND ar.visita_id = p.visita_id
+        AND ar.workspace_id = p.workspace_id AND ar.obra_id = p.obra_id
+    )) OR (p.ocorrencia_id IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM public.obras_acoes_registos ar
+      WHERE ar.acao_id = p.action_id AND ar.ocorrencia_id = p.ocorrencia_id
+        AND ar.workspace_id = p.workspace_id AND ar.obra_id = p.obra_id
+    )) THEN
+      RAISE EXCEPTION 'A visita ou ocorrência deixou de estar associada à acção Campo' USING ERRCODE = '42501';
+    END IF;
   ELSE
     IF NOT (
       EXISTS (SELECT 1 FROM public.workspaces w WHERE w.id = p.workspace_id AND w.user_id = p.actor_id)
