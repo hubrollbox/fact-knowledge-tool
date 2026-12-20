@@ -391,7 +391,7 @@ Deno.serve(async (req: Request) => {
     if (startScanError) throw startScanError;
 
     const scanFile = new File([bytes], file.name, { type: detected.mime });
-    let scanResult;
+    let scanResult: Awaited<ReturnType<typeof scanWithAntimalware>>;
     try {
       scanResult = await scanWithAntimalware(scanFile, {
         gatewayUrl: scannerGatewayUrl,
@@ -451,6 +451,11 @@ Deno.serve(async (req: Request) => {
       // The RPC may have committed before a transport failure. Keep the
       // promoted object; deleting it could break a clean vault version.
       throw finishScanError;
+    }
+
+    const { error: quarantineCleanupError } = await admin.storage.from(QUARANTINE_BUCKET).remove([storagePath]);
+    if (quarantineCleanupError) {
+      console.error("works_quarantine_cleanup_failed_after_promotion", { code: quarantineCleanupError.code ?? "unknown" });
     }
 
     const { data: attachmentId, error: attachmentError } = await admin.rpc("create_obras_acao_anexo", {
