@@ -51,5 +51,5 @@ export function getVisibleSupportModules<T extends { value: string }>(modules: T
 /** Legacy ticket labels are neutral for users; only Global Admin sees the retired module name. */
 export function getSupportModuleLabel(module: string, canViewLegacy: boolean, fallback: string): string {
   if (module !== 'dev') return fallback;
-  return canViewLegacy ? 'FKT Dev (histórico)' : 'Registo legado';
+  return canViewLegacy ? 'Registo legado (módulo descontinuado)' : 'Registo legado';
 }
