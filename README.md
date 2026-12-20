@@ -1,7 +1,7 @@
 # FKT
 
 > FKT — Gestão técnica com evidência. Uma plataforma modular para organizar
-> trabalho, gerir operações e preservar evidências, desde o terreno até à decisão.
+> trabalho, gerir operações e preservar evidências, desde o campo até à decisão.
 
 FKT é uma plataforma portuguesa de gestão técnica com evidência, orientada
 para PMEs técnicas, escritórios técnicos e profissionais independentes.
@@ -57,7 +57,7 @@ Mercado inicial: Portugal. Idioma: português (PT-PT).
 - Rastreabilidade de decisões e operações: quem decidiu, quando, com que prova.
 - Recolha e preservação de evidências: fotografias, documentos, notas, com
   timestamp e localização.
-- Dimensão dupla Campo / Escritório: recolha no terreno, validação no
+- Dimensão dupla Campo / Escritório: recolha no campo, validação no
   escritório, no mesmo espaço de trabalho.
 - Plataforma única: os módulos vivem na mesma conta e no mesmo espaço de
   trabalho, com rastreabilidade comum.
