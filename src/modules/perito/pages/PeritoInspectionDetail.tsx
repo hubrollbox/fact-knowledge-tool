@@ -258,42 +258,20 @@ export function PeritoInspectionDetail() {
       return;
     }
     setUploadingObservationId(observationId);
-    let uploadedPath: string | null = null;
-    let metadataRegistered = false;
     try {
-      const extension = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
-      const storagePath = `${workspace.id}/${observationId}/${crypto.randomUUID()}.${extension}`;
-      const checksumBuffer = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
-      const checksum = Array.from(new Uint8Array(checksumBuffer)).map((byte) => byte.toString(16).padStart(2, '0')).join('');
-      const { error: uploadError } = await supabase.storage.from('fkt-perito-evidence')
-        .upload(storagePath, file, { contentType: file.type, upsert: false });
-      if (uploadError) throw uploadError;
-      uploadedPath = storagePath;
-      const { error: registerError } = await supabase.rpc('perito_register_evidence', {
-        _workspace_id: workspace.id,
-        _observation_id: observationId,
-        _storage_path: storagePath,
-        _media_type: file.type,
-        _caption: file.name,
-        _captured_at: null,
-        _checksum_sha256: checksum,
-      });
-      if (registerError) throw registerError;
-      metadataRegistered = true;
-      await queryClient.invalidateQueries({ queryKey: ['perito-evidence', workspace.id, inspectionId] });
-      toast.success('Evidência carregada e associada à observação.');
-    } catch (error) {
-      if (uploadedPath && !metadataRegistered) {
-        try {
-          const { error: cleanupError } = await supabase.storage
-            .from('fkt-perito-evidence').remove([uploadedPath]);
-          if (cleanupError) {
-            toast.error('O registo da evidência falhou e o ficheiro temporário não pôde ser removido. Contacte o suporte.');
-          }
-        } catch {
-          toast.error('O registo da evidência falhou e a limpeza do ficheiro não foi confirmada. Contacte o suporte.');
-        }
+      const form = new FormData();
+      form.append('workspace_id', workspace.id);
+      form.append('observation_id', observationId);
+      form.append('file', file, file.name);
+      form.append('caption', file.name);
+      const { data, error } = await supabase.functions.invoke('upload-perito-evidence', { body: form });
+      if (error) throw error;
+      if (!data || data.security_status !== 'clean' || typeof data.id !== 'string') {
+        throw new Error('A evidência não foi validada pelo serviço de segurança.');
       }
+      await queryClient.invalidateQueries({ queryKey: ['perito-evidence', workspace.id, inspectionId] });
+      toast.success('Evidência analisada e associada à observação.');
+    } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível carregar a evidência.');
     } finally {
       setUploadingObservationId(null);
