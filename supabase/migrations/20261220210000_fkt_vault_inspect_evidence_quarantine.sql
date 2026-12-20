@@ -26,6 +26,7 @@ DECLARE
   v_existing private.fkt_inspect_evidence_uploads%ROWTYPE;
 BEGIN
   IF _actor_id IS NULL OR _document_id IS NULL OR _version_id IS NULL OR _record_id IS NULL
+     OR _record_kind IS NULL OR _mime_type IS NULL OR _byte_size IS NULL
      OR _record_kind NOT IN ('monitoring','cleaning','receipt','receipt_item','audit')
      OR _original_name IS NULL OR char_length(btrim(_original_name)) NOT BETWEEN 1 AND 255
      OR _mime_type NOT IN ('application/pdf','image/jpeg','image/png')
