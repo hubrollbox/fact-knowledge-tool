@@ -88,7 +88,7 @@ FKT Core · FKT Obras · FKT Inspeção · FKT Conformidade · FKT Vistoria · F
 
 | Nome oficial | Função | Estado |
 |---|---|---|
-| FKT Core | Base transversal: conta, espaço de trabalho, entidades, projectos, assuntos, tarefas, evidências, histórico | Disponível — 12 meses gratuitos, depois condições a definir |
+| FKT Core | Base transversal: conta, espaço de trabalho, entidades, projectos, assuntos, tarefas, evidências, histórico | Gratuito |
 | Tesouraria | Serviço transversal do Core (tesouraria) | Incluído no Core — não é módulo activável |
 | Arquivo | Serviço transversal do Core (arquivo documental) | Requisito da Release 1.0. Incluído no Core — não é módulo activável |
 | FKT Obras | Fiscalização e gestão de obras | Prioridade comercial |
@@ -122,7 +122,7 @@ Se não conseguir, o nome falhou.
 - FKT Obras não representa o FKT. É um módulo. A comunicação institucional apresenta sempre Core + arquitectura modular + módulos como camadas.
 - FKT Frotas não é comunicado como disponível enquanto estiver em preparação.
 - Arquivo não é comunicado como disponível antes de estar operacional. A Release 1.0 depende dele.
-- FKT Core não é «ilimitado» nem «grátis para sempre». É 12 meses gratuitos, depois condições a definir.
+- FKT Core é gratuito e deve ser comunicado como tal. Não divulgar publicamente prazos de reactivação, contadores ou mecanismos administrativos de controlo. O ciclo interno de 12 meses e a eventual reactivação pelo Administrador Global são procedimentos operacionais, não uma condição comercial, um período experimental ou uma subscrição. Não prometer utilização ilimitada: comunicar apenas limites funcionais ou técnicos que estejam efectivamente definidos e sejam relevantes para o utilizador.
 
 ## 4. Identidade verbal
 
@@ -281,7 +281,7 @@ Qualquer alteração de estado (de «em preparação» para «disponível», por
 | M11 | Serviços transversais sem prefixo: Tesouraria, Arquivo | dez. 2026 | Aprovada |
 | M12 | FKT Frotas em preparação — não comunicar como disponível | dez. 2026 | Aprovada |
 | M13 | Arquivo é requisito da Release 1.0 — não comunicar antes de operacional | dez. 2026 | Aprovada |
-| M14 | FKT Core: 12 meses gratuitos, depois condições a definir | dez. 2026 | Aprovada |
+| M14 | FKT Core gratuito; ciclo interno de 12 meses e reactivação administrativa não são condições comerciais nem comunicação pública | dez. 2026 | Aprovada — decisão actualizada |
 | M15 | README do GitHub: corrigir «Gestão com prova» para «Gestão técnica com evidência» | dez. 2026 | Aprovada |
 
 ## 11. Âmbito e exclusões
