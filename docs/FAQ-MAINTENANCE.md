@@ -476,3 +476,16 @@ A issue #511 continua a apresentar por concluir os gates de entrada em piloto do
 O FKT Lex não integra os quatro MVP destinados a piloto na V1. O estado comunicado é «Informação»; qualquer avaliação é exclusivamente por convite, não constitui piloto, não concede acesso operacional e não deve ser apresentada como candidatura pública.
 
 A issue #473 mantém pendentes fundamentos jurídicos, fornecedores/transferências, retenção e validação jurídica. Até à sua resolução, não abrir publicamente formulários de candidatura a piloto nem promover recolha de dados pessoais para esse fim. Esta regra não impede a apresentação descritiva dos módulos, desde que os estados e limites sejam claros.
+
+## Auditoria da FAQ pública — 20-12-2026
+
+Consulta read-only à Supabase de produção confirmou uma resposta pública desactualizada em Core:
+
+- Pergunta: «Durante quanto tempo posso utilizar o FKT Core gratuitamente?»
+- Estado: publicada.
+- Resposta actual: apresenta um período inicial de 12 meses e eventual extensão pelo Administrador Global.
+- Registo: `a705f23b-37f7-4ed5-bcf8-f759511fb557`.
+
+A sequência de migrações mostra que `20261216141112_remove_internal_core_trial_details_from_public_faq` foi seguida por `20261219151056_clarify_core_initial_free_period_faq`, que voltou a publicar a referência ao período inicial. A comunicação pública do Core deve ser «gratuito», sem prazo, contador ou reactivação administrativa.
+
+**Correcção pendente:** preparar uma nova migração versionada que actualize apenas a resposta identificada, preserve o histórico e não altere `reviewed_at` sem nova validação funcional. A consulta foi exclusivamente de leitura; nenhum registo de produção foi alterado nesta revisão.
