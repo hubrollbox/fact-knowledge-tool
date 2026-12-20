@@ -33,7 +33,7 @@ BEGIN
     RAISE EXCEPTION 'Identificadores do upload inválidos' USING ERRCODE = '22023';
   END IF;
 
-  IF _original_name IS NULL OR char_length(btrim(_original_name)) NOT BETWEEN 1 AND 255
+  IF _original_name IS NULL OR char_length(btrim(_original_name)) NOT BETWEEN 1 AND 233
      OR _detected_mime_type IS NULL OR _detected_mime_type NOT IN (
        'application/pdf',
        'image/jpeg',
