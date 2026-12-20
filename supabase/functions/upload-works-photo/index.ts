@@ -70,13 +70,18 @@ async function readLimited(req: Request): Promise<Uint8Array> {
 function safeName(name: string): string {
   return name.normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120) || "fotografia";
 }
-async function storageObjectExists(client: ReturnType<typeof createClient>, bucket: string, path: string): Promise<boolean> {
-  const separator = path.lastIndexOf("/");
-  const folder = separator < 0 ? "" : path.slice(0, separator);
-  const filename = separator < 0 ? path : path.slice(separator + 1);
-  const { data, error } = await client.storage.from(bucket).list(folder, { search: filename });
-  if (error) throw error;
-  return (data ?? []).some((item) => item.name === filename);
+async function storageObjectMatchesChecksum(
+  client: ReturnType<typeof createClient>,
+  bucket: string,
+  path: string,
+  expectedSha256: string,
+): Promise<boolean> {
+  const { data, error } = await client.storage.from(bucket).download(path);
+  if (error || !data) return false;
+  const bytes = await data.arrayBuffer();
+  const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+    (value) => value.toString(16).padStart(2, "0")).join("");
+  return digest === expectedSha256;
 }
 
 Deno.serve(async (req: Request) => {
@@ -189,15 +194,16 @@ Deno.serve(async (req: Request) => {
         })();
     const { data: existingPhoto, error: existingPhotoError } = await admin
       .from("obras_fotos")
-      .select("id,workspace_id,visita_id,ocorrencia_id")
+      .select("id,workspace_id,visita_id,ocorrencia_id,storage_path")
       .eq("id", photoId)
       .maybeSingle();
     if (existingPhotoError) throw existingPhotoError;
     if (existingPhoto) {
       if (existingPhoto.workspace_id !== workspaceId.workspace_id ||
           existingPhoto.visita_id !== (visitId ? String(visitId) : null) ||
-          existingPhoto.ocorrencia_id !== (occurrenceId ? String(occurrenceId) : null)) {
-        return response({ error: "O identificador da fotografia já está associado a outro registo." }, 409);
+          existingPhoto.ocorrencia_id !== (occurrenceId ? String(occurrenceId) : null) ||
+          !await storageObjectMatchesChecksum(admin, FINAL_BUCKET, existingPhoto.storage_path, checksum)) {
+        return response({ error: "O identificador da fotografia já está associado a outro conteúdo ou registo." }, 409);
       }
       return response({ id: photoId, security_status: "clean" });
     }
@@ -208,7 +214,7 @@ Deno.serve(async (req: Request) => {
       contentType: detected.mime, upsert: false,
     });
     if (uploadError && !/already exists|duplicate/i.test(uploadError.message)) throw uploadError;
-    if (uploadError && !await storageObjectExists(admin, QUARANTINE_BUCKET, storagePath)) throw uploadError;
+    if (uploadError && !await storageObjectMatchesChecksum(admin, QUARANTINE_BUCKET, storagePath, checksum)) throw uploadError;
 
     const { data: document, error: registerError } = await admin.rpc("fkt_vault_register_works_photo_quarantine_upload", {
       _actor_id: userId, _photo_id: photoId, _document_id: documentId, _version_id: versionId,
@@ -253,7 +259,7 @@ Deno.serve(async (req: Request) => {
       if (failError) console.error("works_photo_promotion_failure_state_update_failed", { code: failError.code ?? "unknown" });
       throw promoteError;
     }
-    if (promoteError && !await storageObjectExists(admin, FINAL_BUCKET, storagePath)) throw promoteError;
+    if (promoteError && !await storageObjectMatchesChecksum(admin, FINAL_BUCKET, storagePath, checksum)) throw promoteError;
     finalPath = storagePath;
 
     const { data: result, error: finishError } = await admin.rpc("fkt_vault_finish_works_photo_scan", {
