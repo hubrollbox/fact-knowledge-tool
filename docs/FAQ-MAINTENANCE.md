@@ -507,7 +507,20 @@ A migração `20261220140000_correct_public_core_faq_free_offer.sql` foi prepara
 ### FAQ Core — modelo de workspace e pedidos de activação — 20/12/2026
 
 A consulta integral das FAQ públicas identificou duas respostas que exigem reconciliação com o modelo de produto:
-- «Como estão organizadas as ferramentas do FKT?» afirma que uma conta pode ter acesso a um ou mais workspaces e que existe um selector para escolher o workspace activo. O modelo aprovado para a V1 é uma conta e um workspace principal; esta resposta não deve continuar publicada sem validação do comportamento actual e decisão explícita sobre a divergência.
-- «Como abro ou activo um módulo?» enumera Works, Inspect, Perito, Lex e Vet como pedidos possíveis, mas não reflecte os estados públicos actuais nem a divergência funcional identificada em `src/pages/OnboardingModulos.tsx`.
+- «Como estão organizadas as ferramentas do FKT?» descreve uma conta que pode participar em vários workspaces e seleccionar o workspace activo. Esta descrição é coerente com a decisão multi-workspace registada na issue #511 em 13/12/2026. A nomenclatura de papéis deve, ainda assim, ser revista para distinguir Owner, Editor e Viewer, sem inventar permissões.
+- «Como abro ou activo um módulo?» enumerava Works, Inspect, Perito, Lex e Vet como pedidos possíveis. A divergência funcional foi corrigida na branch `communication/review-dec-2026`: a configuração inicial só apresenta pedidos para módulos formalmente em piloto, tecnicamente activáveis e autorizados para pedido. Actualmente, nenhum módulo cumpre estes critérios; Lex fica excluído por ser avaliação exclusivamente por convite.
 
-Estas respostas não foram alteradas na Base de Conhecimento. Antes de preparar novas migrações, confirmar se o comportamento em produção já corresponde ao modelo de workspace aprovado e decidir o tratamento funcional dos pedidos de módulo. Não actualizar apenas o texto para ocultar divergências da aplicação.
+A resposta Core sobre activação será corrigida por migração versionada preparada na branch. A resposta sobre workspaces não deve ser alterada para impor um workspace único, pois isso contrariaria a decisão multi-workspace da issue #511. Nenhuma alteração foi aplicada à Base de Conhecimento de produção.
+
+
+## Resolução funcional — onboarding e FAQ de activação — 20/12/2026
+
+Na branch `communication/review-dec-2026`:
+- `src/pages/OnboardingModulos.tsx` deixou de apresentar pedidos para módulos apenas em preparação e exclui sempre Lex do pedido normal. A elegibilidade exige estado público de piloto, activação técnica habilitada e disponibilidade por pedido.
+- O estado actual do catálogo não contém nenhum módulo elegível; a configuração inicial explica que o utilizador pode continuar com o FKT Core gratuito e que os módulos em preparação não podem ser solicitados ou activados antes dos respectivos critérios.
+- Foi preparada a migração `20261220150000_align_core_module_request_faq.sql` e o teste pgTAP correspondente para corrigir a resposta Core «Como abro ou activo um módulo?». A migração preserva `is_published` e `reviewed_at`; não foi aplicada à Supabase de produção.
+- O teste de catálogo foi actualizado para impedir que módulos em preparação ou Lex sejam tratados como elegíveis para pedido.
+
+A decisão multi-workspace da issue #511 mantém-se: uma conta pode participar em vários workspaces, com selecção do contexto activo. A FAQ de organização não deve ser reescrita para um workspace único. A nomenclatura de papéis Owner/Editor/Viewer continua a merecer revisão editorial separada, sem alterar permissões.
+
+A PR permanece draft. Ainda faltam CI, validação funcional/visual e revisão da restante FAQ antes de considerar esta fase concluída.
