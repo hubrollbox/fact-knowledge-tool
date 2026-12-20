@@ -346,7 +346,7 @@ Deno.serve(async (req: Request) => {
       .eq("is_active", true)
       .maybeSingle();
     if (moduleError) throw moduleError;
-    if (!activeWorks) return response({ error: "O módulo Works não está activo neste workspace." }, 403);
+    if (!activeWorks) return response({ error: "O módulo FKT Obras não está activo neste espaço de trabalho." }, 403);
 
 
     if (file.name.length > 233) return response({ error: "O nome do ficheiro não pode exceder 233 caracteres." }, 400);
