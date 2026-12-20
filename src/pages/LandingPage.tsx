@@ -107,7 +107,7 @@ export default function LandingPage() {
               ))}
             </div>
             <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">O mesmo ambiente reúne o Core — incluindo Tesouraria — e os módulos especializados activados. A visão transversal permite acompanhar o trabalho sem separar a gestão comum dos processos específicos. O acesso depende das permissões atribuídas e da activação de cada módulo.</p>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground"><strong>FKT Cofre.</strong> O serviço documental transversal integra o âmbito da Release 1.0 e está em implementação. Ainda não está disponível para utilização.</p>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground"><strong>FKT Cofre (arquivo documental).</strong> O serviço documental transversal integra o âmbito da Release 1.0 e está em implementação. Ainda não está disponível para utilização.</p>
           </div>
         </section>
 
