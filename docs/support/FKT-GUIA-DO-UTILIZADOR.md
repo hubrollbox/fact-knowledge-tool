@@ -2,7 +2,7 @@
 
 **Finalidade:** orientar a utilização da plataforma e dos módulos, com passos concretos apenas para percursos confirmados.  
 **Idioma:** português europeu.  
-**Nota de disponibilidade:** o catálogo público não significa que todos os módulos estejam activados. Após registo, confirmação de email (quando exigida) e aceitação dos Termos aplicáveis, o utilizador pode aceder ao FKT Core. O Finance faz parte do Core e não exige activação ou subscrição própria. Os módulos verticais especializados continuam sujeitos às respectivas regras de disponibilização.
+**Nota de disponibilidade:** o catálogo público não significa que todos os módulos estejam activados. Após registo, confirmação de email (quando exigida) e aceitação dos Termos aplicáveis, o utilizador pode aceder ao FKT Core. A Tesouraria faz parte do Core e não exige activação ou subscrição própria. Os módulos verticais especializados continuam sujeitos às respectivas regras de disponibilização.
 
 ## 1. Conhecer a plataforma
 
@@ -16,7 +16,7 @@ Crie a conta com o endereço de email e a palavra-passe que pretende utilizar. C
 
 Não é necessária aprovação administrativa da conta para aceder ao Core. Se foi convidado para um workspace existente, utilize o mesmo endereço de email do convite e aceite-o depois de iniciar sessão; o convite aplica apenas o papel e os acessos atribuídos.
 
-Na V1 não existem pagamentos nem checkout. O registo cria uma conta FKT e o workspace comum. O Finance é uma capacidade do Core, incluída sem compra, subscrição ou activação separada. Os módulos verticais especializados mantêm regras próprias de disponibilização; a criação da conta não os activa.
+Na V1 não existem pagamentos nem checkout. O registo cria uma conta FKT e o workspace comum. A Tesouraria é uma capacidade do Core, incluída sem compra, subscrição ou activação separada. Os módulos verticais especializados mantêm regras próprias de disponibilização; a criação da conta não os activa.
 
 ### 1.2 Recuperar o acesso
 
@@ -30,7 +30,7 @@ Antes de criar ou consultar informação, confirme o espaço de trabalho activo.
 
 ### 1.4 Módulos
 
-O FKT Core é a base transversal gratuita da plataforma. Inclui identidade, workspace, equipa, permissões e a área Finance. O Finance não é um módulo vertical, não tem subscrição nem activação próprias e fica disponível ao Owner do workspace. Os módulos especializados, como Works, Inspect, Perito, Lex e Vet, têm regras de disponibilização próprias; a criação da conta não os activa nem concede acesso automático.
+O FKT Core é a base transversal gratuita da plataforma. Inclui identidade, workspace, equipa, permissões e a área Tesouraria. A Tesouraria não é um módulo vertical, não tem subscrição nem activação próprias e fica disponível ao Owner do workspace. Os módulos especializados, como FKT Obras, FKT Inspeção, FKT Vistoria, FKT Jurídico e FKT Veterinária, têm regras de disponibilização próprias; a criação da conta não os activa nem concede acesso automático.
 
 Quando um workspace tem vários módulos activos, as respectivas áreas ficam disponíveis na mesma navegação e no mesmo ambiente. O dashboard Core apresenta as pendências das fontes operacionais que já têm integração; não substitui os ecrãs próprios dos módulos nem afirma um total global quando a consulta é parcial. Os registos continuam no módulo de origem e sujeitos às respectivas permissões.
 
@@ -96,17 +96,17 @@ Um workspace pode reunir mais do que um módulo activo. A organização, a equip
 - Se uma fonte estiver indisponível ou só tiver carregado parte dos resultados, a interface deve indicar essa limitação; a contagem de itens carregados não equivale ao total de pendências.
 - A activação de um módulo e as permissões de cada utilizador continuam a ser verificadas separadamente. A presença de um módulo na navegação não concede permissões adicionais.
 
-## 1.10 Finance — tesouraria do FKT Core
+## 1.10 Tesouraria — tesouraria do FKT Core
 
-O Finance é uma área funcional do FKT Core. Não é um módulo vertical, não exige pedido de activação nem subscrição própria. O Owner do workspace tem acesso automático. Um membro só pode consultar ou operar Finance quando, além de ter membership válida no workspace, receber do Owner a concessão explícita da capacidade correspondente. A aprovação global da conta continua a aplicar-se: uma conta rejeitada não ganha acesso Finance através de uma concessão. O Administrador Global não recebe acesso financeiro apenas por ter esse papel.
+A Tesouraria é uma área funcional do FKT Core. Não é um módulo vertical, não exige pedido de activação nem subscrição própria. O Owner do workspace tem acesso automático. Um membro só pode consultar ou operar Finance quando, além de ter membership válida no workspace, receber do Owner a concessão explícita da capacidade correspondente. A aprovação global da conta continua a aplicar-se: uma conta rejeitada não ganha acesso Finance através de uma concessão. O Administrador Global não recebe acesso financeiro apenas por ter esse papel.
 
-### Gerir acessos Finance da equipa
-1. Entre em «Finance» como Owner do workspace.
+### Gerir acessos à Tesouraria da equipa
+1. Entre em «Tesouraria» como Owner do workspace.
 2. Na secção «Acessos Finance da equipa», localize o membro.
-3. Active apenas as capacidades necessárias: «Consultar Finance», «Gerir contas», «Gerir compromissos» e/ou «Registar movimentos e transferências», «Consultar anexos financeiros» e «Anexar documentos financeiros».
+3. Active apenas as capacidades necessárias: «Consultar Tesouraria», «Gerir contas», «Gerir compromissos» e/ou «Registar movimentos e transferências», «Consultar anexos financeiros» e «Anexar documentos financeiros».
 4. Para retirar uma capacidade, desactive a respectiva opção. A alteração é aplicada pela base de dados e fica registada no histórico de concessões/revogações.
 
-A gestão de acessos é exclusiva do Owner. Não é possível conceder permissões a pessoas que não sejam membros do workspace. As capacidades «Importar extratos bancários» e «Reconciliar movimentos bancários» podem ser concedidas separadamente pelo Owner; ambas exigem também «Consultar Finance».
+A gestão de acessos é exclusiva do Owner. Não é possível conceder permissões a pessoas que não sejam membros do workspace. As capacidades «Importar extratos bancários» e «Reconciliar movimentos bancários» podem ser concedidas separadamente pelo Owner; ambas exigem também «Consultar Tesouraria».
 
 Cada workspace Finance representa uma única entidade legal. Pode registar várias contas bancárias, contas de caixa ou outras contas. Se a organização tiver várias entidades legais, deve usar workspaces separados.
 
@@ -134,10 +134,10 @@ A sugestão nunca é aplicada automaticamente. A V1 permite associar um moviment
 3. O ficheiro tem de ter até 10 MB. O FKT valida a autorização e associa o anexo ao registo financeiro seleccionado.
 4. Para consultar um anexo, utilize «Abrir». A ligação de acesso é temporária e não é um endereço público.
 
-Os anexos só ficam disponíveis a Owners e a membros com «Consultar anexos financeiros» ou «Anexar documentos financeiros». Ter «Consultar Finance» não concede, por si só, acesso aos ficheiros. Na V1, os anexos não podem ser eliminados depois de registados. Esta funcionalidade só fica disponível depois da migration correspondente ser aplicada e da versão ser disponibilizada.
+Os anexos só ficam disponíveis a Owners e a membros com «Consultar anexos financeiros» ou «Anexar documentos financeiros». Ter «Consultar Tesouraria» não concede, por si só, acesso aos ficheiros. Na V1, os anexos não podem ser eliminados depois de registados. Esta funcionalidade só fica disponível depois da migration correspondente ser aplicada e da versão ser disponibilizada.
 
 ### Criar uma conta bancária ou de caixa
-1. Abra «Finance» na navegação principal do FKT Core.
+1. Abra «Tesouraria» na navegação principal do FKT Core.
 2. Na área de criação de conta, indique o nome.
 3. Escolha o tipo: Banco, Caixa ou Outra.
 4. Seleccione o activo/moeda e indique o saldo inicial.
@@ -176,17 +176,17 @@ O catálogo inicial inclui moedas fiduciárias e BTC. Os valores são mantidos n
 ### Limitações da versão inicial
 - A importação de extractos bancários e a reconciliação assistida ainda não estão disponíveis na interface inicial.
 - Não existe ligação bancária automática nem iniciação de pagamentos.
-- O Finance não emite facturas ou documentos fiscais certificados e não substitui contabilidade, declarações fiscais ou aconselhamento profissional.
-- Os dados antigos da Tesouraria experimental guardados no browser não são migrados automaticamente para o Finance.
+- A Tesouraria não emite facturas ou documentos fiscais certificados e não substitui contabilidade, declarações fiscais ou aconselhamento profissional.
+- Os dados antigos da Tesouraria experimental guardados no browser não são migrados automaticamente para a Tesouraria.
 - Os valores e saldos são informação operacional baseada nos dados registados; confirme-os com os documentos e fontes externas relevantes.
 
-## 2. FKT Works — manual operacional
+## 2. FKT Obras — manual operacional
 
-O FKT Works liga o trabalho no terreno ao acompanhamento no escritório. Os passos seguintes correspondem aos percursos documentados para a interface. A disponibilidade de cada operação depende das permissões do utilizador.
+O FKT Obras liga o trabalho no terreno ao acompanhamento no escritório. Os passos seguintes correspondem aos percursos documentados para a interface. A disponibilidade de cada operação depende das permissões do utilizador.
 
 ### 2.1 Abrir uma obra
 
-1. Abra «FKT Works» e entre em «Obras».
+1. Abra «FKT Obras» e entre em «Obras».
 2. Seleccione a obra que pretende consultar.
 3. No detalhe da obra, utilize as áreas disponíveis: «Indicadores», «Diário», «Ocorrências», «Ações», «Planeamento», «Documentos» e «Recepção».
 
@@ -259,7 +259,7 @@ Só os modelos activos ficam disponíveis para iniciar respostas. A publicação
 
 ### 2.7 Relatórios
 
-O FKT Works distingue dois percursos:
+O FKT Obras distingue dois percursos:
 
 - **Relatório individual de visita:** abra a visita e escolha a opção de relatório. Pode emitir uma versão registada e utilizar a opção de impressão para guardar em PDF.
 - **Relatório do Diário:** no Diário, filtre o período e escolha «Relatório do período». A página utiliza a função de impressão do dispositivo para guardar em PDF.
@@ -303,21 +303,21 @@ As operações de edição de rascunhos de medições e execução reportada só
 
 As áreas seguintes distinguem o âmbito previsto do estado de acesso configurado no catálogo do produto. A presença de rotas ou código no repositório não comprova disponibilidade operacional. Consulte o estado apresentado no catálogo público e utilize apenas módulos efectivamente activados no seu workspace. Quando um módulo não tem acesso aberto, esta secção não constitui um guia de utilização; os percursos só devem ser documentados após validação na aplicação publicada.
 
-### 3.1 FKT Inspect
+### 3.1 FKT Inspeção
 
 Âmbito previsto: gestão de segurança alimentar em restauração, incluindo planos HACCP, processos e etapas, perigos, medidas de controlo, parâmetros, monitorização, higienização, recepção, rastreabilidade, desvios e acções correctivas.
 
-O FKT Inspect integra o catálogo público, mas o acesso geral ainda não está aberto. O âmbito descrito acima é informação sobre o módulo, não uma lista de funcionalidades operacionais disponíveis. O estabelecimento e os profissionais responsáveis continuam a determinar os limites, frequências e medidas aplicáveis. O FKT Inspect não certifica nem garante conformidade legal.
+O FKT Inspeção integra o catálogo público, mas o acesso geral ainda não está aberto. O âmbito descrito acima é informação sobre o módulo, não uma lista de funcionalidades operacionais disponíveis. O estabelecimento e os profissionais responsáveis continuam a determinar os limites, frequências e medidas aplicáveis. O FKT Inspeção não certifica nem garante conformidade legal.
 
-### 3.2 FKT Perito
+### 3.2 FKT Vistoria
 
 Âmbito previsto: organização de processos de vistoria imobiliária, imóveis, zonas, observações, evidências, medições, análise, conclusões, recomendações e relatórios.
 
 Distinga observação directa, evidência, hipótese, análise, conclusão e recomendação. O sistema não substitui a competência nem a responsabilidade do técnico. Não anunciar certificação, avaliação formal de mercado ou diagnóstico automático.
 
-### 3.3 FKT Lex
+### 3.3 FKT Jurídico
 
-O FKT Lex organiza dossiers jurídicos e relaciona intervenientes, clientes, factos, documentos, fontes, questões, diligências e conclusões. O âmbito do MVP inclui:
+O FKT Jurídico organiza dossiers jurídicos e relaciona intervenientes, clientes, factos, documentos, fontes, questões, diligências e conclusões. O âmbito do MVP inclui:
 
 - **Dossier:** identificação do processo, assunto, intervenientes, estado e histórico.
 - **Factos:** registo com origem e data e associação a documentos/evidências.
@@ -330,25 +330,25 @@ O FKT Lex organiza dossiers jurídicos e relaciona intervenientes, clientes, fac
 
 A cronologia organiza factos e diligências; não substitui os registos de origem. O relatório de trabalho não equivale a documento certificado ou assinado electronicamente.
 
-**Disponibilidade:** o FKT Lex é elegível para pedido de activação por workspace, sujeito a aprovação do Administrador Global. A activação em piloto não equivale à validação de todos os percursos. Esta secção descreve o âmbito do MVP; só devem ser acrescentados passos operacionais depois de cada percurso ser validado com os perfis e permissões relevantes.
+**Disponibilidade:** o FKT Jurídico é elegível para pedido de activação por workspace, sujeito a aprovação do Administrador Global. A activação em piloto não equivale à validação de todos os percursos. Esta secção descreve o âmbito do MVP; só devem ser acrescentados passos operacionais depois de cada percurso ser validado com os perfis e permissões relevantes.
 
 FIRAC apoia a estruturação do raciocínio; não constitui aconselhamento jurídico automático, não valida fontes nem conclusões e não substitui a responsabilidade do profissional habilitado.
 
-### 3.4 FKT Vet
+### 3.4 FKT Veterinária
 
 Âmbito previsto: fichas de animais, identificação, histórico e registos relacionados com a actividade. A informação registada não substitui actos clínicos nem a responsabilidade médico-veterinária.
 
-### 3.5 FKT Compliance
+### 3.5 FKT Conformidade
 
 Âmbito previsto: apoio à organização da informação de privacidade, começando pelo perfil da organização e pelo registo de actividades de tratamento, no enquadramento do RGPD (Regulamento (UE) 2016/679) e da Lei n.º 58/2019.
 
-O FKT Compliance integra o catálogo público, mas não está disponível para pedido de activação na V1. Esta secção descreve apenas o âmbito do módulo; não constitui um guia de utilização nem confirma que os fluxos estejam activados, publicados ou validados.
+O FKT Conformidade integra o catálogo público, mas não está disponível para pedido de activação na V1. Esta secção descreve apenas o âmbito do módulo; não constitui um guia de utilização nem confirma que os fluxos estejam activados, publicados ou validados.
 
 O registo de actividades, por si só, não demonstra conformidade com o RGPD. O FKT não certifica conformidade, não substitui avaliação jurídica ou profissional e não determina automaticamente a aplicabilidade de obrigações. NIS2, DORA e AI Act não devem ser considerados abrangidos por este âmbito inicial.
 
-### 3.6 FKT Fleet
+### 3.6 FKT Frotas
 
-O FKT Fleet está em preparação para testes controlados e ainda não está disponível para contratação ou activação pública. A existência de código no repositório não comprova que o módulo esteja operacional no ambiente publicado; a utilização depende da aplicação e validação das migrações necessárias e da activação pelo Administrador Global.
+O FKT Frotas está em preparação para testes controlados e ainda não está disponível para contratação ou activação pública. A existência de código no repositório não comprova que o módulo esteja operacional no ambiente publicado; a utilização depende da aplicação e validação das migrações necessárias e da activação pelo Administrador Global.
 
 O âmbito implementado no repositório inclui registo de veículos e outros activos, pessoas, afectações temporais, contratos e versões, eventos operacionais, importação/exportação CSV e planeamento de manutenção com alertas por data e odómetro. Estes percursos só devem ser usados num ambiente de teste confirmado. Os exemplos CSV são fictícios e não devem ser importados em workspaces com dados reais.
 
@@ -362,7 +362,7 @@ O Fleet não fornece rastreamento GPS, despacho, sincronização automática com
 4. Seleccione o módulo e o tipo de pedido; indique o assunto, o que estava a tentar fazer e os passos que executou.
 5. Inclua a mensagem de erro e, se necessário, anexos permitidos até 10 MB por ficheiro. Evite dados pessoais desnecessários.
 
-**Pedidos relacionados com o FKT Lex:** indique a área em causa (dossier, clientes/conflitos, factos, FIRAC, documentos, prazos, cronologia ou relatório), o estado do processo e o resultado esperado. Para erros técnicos, descreva os passos que antecederam o erro e inclua a mensagem apresentada. Não inclua nomes reais de clientes, NIF, números de processo, peças processuais ou outros dados confidenciais em pedidos de suporte, salvo se existir autorização e necessidade estrita; prefira exemplos fictícios ou dados anonimizados.
+**Pedidos relacionados com o FKT Jurídico:** indique a área em causa (dossier, clientes/conflitos, factos, FIRAC, documentos, prazos, cronologia ou relatório), o estado do processo e o resultado esperado. Para erros técnicos, descreva os passos que antecederam o erro e inclua a mensagem apresentada. Não inclua nomes reais de clientes, NIF, números de processo, peças processuais ou outros dados confidenciais em pedidos de suporte, salvo se existir autorização e necessidade estrita; prefira exemplos fictícios ou dados anonimizados.
 
 Nunca envie palavras-passe, códigos de autenticação, chaves secretas ou documentos de terceiros sem autorização.
 
