@@ -13,15 +13,8 @@ import {
   type WorksOfflineOperation,
 } from './offlineStore';
 
-function extension(file: File): string {
-  const fromName = file.name.split('.').pop()?.toLowerCase();
-  if (fromName && /^[a-z0-9]{1,8}$/.test(fromName)) return fromName;
-  const fromMime = file.type.split('/')[1]?.toLowerCase();
-  return fromMime && /^[a-z0-9.+-]{1,12}$/.test(fromMime) ? fromMime : 'jpg';
-}
-
 async function inserirSeAindaNaoExiste(
-  table: 'obras_visitas' | 'obras_ocorrencias' | 'obras_fotos',
+  table: 'obras_visitas' | 'obras_ocorrencias',
   id: string,
   workspaceId: string,
   payload: Record<string, unknown>,
