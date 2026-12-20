@@ -1,6 +1,6 @@
 # FKT Lex — rascunho editorial para Ajuda e Suporte
 
-**Estado:** conteúdo editorial para Ajuda e Suporte. O acesso ao módulo é solicitado por workspace e depende de aprovação do Administrador Global. Não publicar instruções operacionais para percursos ainda não validados.
+**Estado:** conteúdo informativo para Ajuda e Suporte. O FKT Lex está em avaliação exclusivamente por convite; não existe pedido público de activação nem acesso operacional. Não publicar instruções operacionais para utilizadores finais.
 
 ## O que é o FKT Lex?
 
@@ -12,7 +12,7 @@ FIRAC organiza a análise em Factos, Issue (questão), Rule (regra), Application
 
 ## O Lex permite manter um cadastro reutilizável de clientes?
 
-O âmbito do MVP inclui um cadastro reutilizável limitado ao workspace e a possibilidade de associar um cliente à parte correspondente num processo. O cadastro não é um CRM geral e não é partilhado entre workspaces.
+O âmbito previsto inclui um cadastro reutilizável limitado ao workspace e a possibilidade de associar um cliente à parte correspondente num processo. O cadastro não é um CRM geral e não é partilhado entre workspaces.
 
 ## Como funciona a verificação de conflitos?
 
@@ -40,7 +40,7 @@ O âmbito funcional reúne factos e diligências do dossier numa sequência temp
 
 ## Posso exportar o dossier?
 
-O âmbito do MVP inclui um relatório de trabalho imprimível/guardável em PDF, com análise FIRAC e cronologia. Não equivale a documento certificado nem a assinatura electrónica.
+O âmbito previsto inclui um relatório de trabalho imprimível/guardável em PDF, com análise FIRAC e cronologia. Não equivale a documento certificado nem a assinatura electrónica.
 
 ## O FKT Lex presta aconselhamento jurídico?
 
@@ -48,7 +48,7 @@ Não. O módulo organiza informação e apoia a estruturação da análise. A in
 
 ## O FKT Lex já está disponível?
 
-O FKT Lex pode ser solicitado para activação por workspace. O pedido é analisado pelo Administrador Global; só após aprovação o módulo fica acessível nesse workspace. A activação de piloto não significa que todos os percursos tenham validação ponta a ponta.
+O FKT Lex está em avaliação exclusivamente por convite. Não existe pedido público de activação nem acesso operacional. Uma avaliação ou convite não concede acesso automaticamente; qualquer utilização futura dependerá de validação funcional e de segurança e de autorização específica.
 
 ---
 
