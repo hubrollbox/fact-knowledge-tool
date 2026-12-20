@@ -127,7 +127,7 @@ BEGIN
      OR _original_name IS NULL OR char_length(btrim(_original_name)) NOT BETWEEN 1 AND 255
      OR _mime_type IS NULL OR _mime_type NOT IN ('image/jpeg','image/png','image/webp')
      OR _byte_size IS NULL OR _byte_size NOT BETWEEN 1 AND 20971520
-     OR _checksum_sha256 IS NULL OR _checksum_sha256 !~ '^[0-9a-f]{64}'
+     OR _checksum_sha256 IS NULL OR char_length(_checksum_sha256) <> 64 OR _checksum_sha256 ~ '[^0-9a-f]'
      OR (_visita_id IS NULL) = (_ocorrencia_id IS NULL)
      OR (_action_id IS NOT NULL AND _idempotency_key IS NULL)
      OR (_latitude IS NOT NULL AND _latitude NOT BETWEEN -90 AND 90)
