@@ -25,8 +25,7 @@ const coreApplication = {
     "@type": "Offer",
     price: "0",
     priceCurrency: "EUR",
-    description: "FKT Core — 12 meses gratuitos",
-    eligibleDuration: "P12M",
+    description: "FKT Core — gratuito",
   },
 };
 
