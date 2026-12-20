@@ -489,3 +489,17 @@ Consulta read-only à Supabase de produção confirmou uma resposta pública des
 A sequência de migrações mostra que `20261216141112_remove_internal_core_trial_details_from_public_faq` foi seguida por `20261219151056_clarify_core_initial_free_period_faq`, que voltou a publicar a referência ao período inicial. A comunicação pública do Core deve ser «gratuito», sem prazo, contador ou reactivação administrativa.
 
 **Correcção pendente:** preparar uma nova migração versionada que actualize apenas a resposta identificada, preserve o histórico e não altere `reviewed_at` sem nova validação funcional. A consulta foi exclusivamente de leitura; nenhum registo de produção foi alterado nesta revisão.
+
+### Segunda divergência e inconsistência do fluxo de activação — 20/12/2026
+
+A consulta read-only identificou outra FAQ publicada que enumera Works, Inspect, Perito, Lex e Vet como módulos para os quais o Owner pode pedir activação. A resposta precisa de revisão depois de reconciliado o fluxo real de onboarding.
+
+A leitura de `src/pages/OnboardingModulos.tsx` confirmou que:
+- `technicallyActivatable` inclui `obras`, `inspect`, `perito`, `juridico` e `canil`;
+- a interface ainda apresenta Obras como candidatura a piloto;
+- a condição especial de Lex depende de `module.publicStatus === 'controlled-pilot'`, mas o catálogo público foi corrigido para `information`. Assim, o código actual pode apresentar a Lex como pedido normal de activação, em contradição com a decisão de avaliação exclusivamente por convite;
+- a página continua a permitir pedidos de activação, mesmo quando o estado público está «Em preparação».
+
+Isto não é apenas um problema de copy: existe uma divergência funcional entre o estado público e a interface autenticada. Não foi alterado o fluxo de onboarding nesta revisão, por estar fora da alteração exclusivamente editorial aprovada. É necessária uma decisão de produto/desenvolvimento antes de corrigir a FAQ de activação ou alterar os botões/eligibilidade.
+
+A migração `20261220140000_correct_public_core_faq_free_offer.sql` foi preparada na branch de revisão para corrigir apenas a resposta Core identificada. Preserva `reviewed_at`, `is_published` e o histórico; não foi aplicada à Supabase de produção.
