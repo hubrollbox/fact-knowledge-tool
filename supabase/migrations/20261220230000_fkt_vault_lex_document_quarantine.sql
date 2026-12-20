@@ -26,7 +26,7 @@ DECLARE v_existing private.fkt_lex_document_uploads%ROWTYPE;
 BEGIN
   IF _actor_id IS NULL OR _document_id IS NULL OR _version_id IS NULL OR _workspace_id IS NULL OR _process_id IS NULL
     OR _original_name IS NULL OR char_length(btrim(_original_name)) NOT BETWEEN 1 AND 255
-    OR _nome IS NULL OR char_length(btrim(_nome)) NOT BETWEEN 1 AND 255
+    OR _nome IS NULL OR char_length(btrim(_nome)) NOT BETWEEN 1 AND 240
     OR _categoria NOT IN ('peticao','contestacao','replica','despacho','sentenca','acordao','correspondencia','prova','outro')
     OR _mime_type NOT IN ('application/pdf','image/jpeg','image/png')
     OR _byte_size NOT BETWEEN 1 AND 20971520
@@ -120,6 +120,7 @@ REVOKE ALL ON FUNCTION public.fkt_vault_finish_lex_document_scan(uuid,uuid,text,
 GRANT EXECUTE ON FUNCTION public.fkt_vault_finish_lex_document_scan(uuid,uuid,text,text,text,text,text,text,text) TO service_role;
 
 DROP POLICY IF EXISTS juridico_documentos_insert ON public.juridico_documentos;
+DROP POLICY IF EXISTS "workspace_members_access" ON public.juridico_documentos;
 CREATE POLICY juridico_documentos_insert ON public.juridico_documentos FOR INSERT TO authenticated WITH CHECK (false);
 
 DROP POLICY IF EXISTS fkt_lex_documents_workspace_insert ON storage.objects;
