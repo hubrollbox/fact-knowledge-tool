@@ -107,7 +107,7 @@ export function getPublicPageMetadata(path: string) {
     },
     "/precos": {
       title: "Planos e utilização FKT — Core gratuito e módulos",
-      description: "Conheça o FKT Core, com 12 meses gratuitos, os níveis comerciais previstos e os módulos especializados. Preços e condições são apresentados antes de qualquer contratação.",
+      description: "Conheça o FKT Core gratuito, os níveis comerciais e os módulos especializados. Preços e condições são apresentados antes de qualquer contratação.",
     },
     "/ajuda-suporte": {
       title: "Ajuda e Suporte — FKT",
