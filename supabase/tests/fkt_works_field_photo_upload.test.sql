@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT has_table(
   'private', 'fkt_works_photo_uploads',
@@ -82,6 +82,16 @@ SELECT ok(
     'EXECUTE'
   ),
   'Legacy Campo RPC cannot register photos outside quarantine'
+);
+
+SELECT ok(
+  NOT has_column_privilege('authenticated', 'public.obras_fotos', 'storage_path', 'INSERT')
+  AND NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'obras_fotos'
+      AND policyname = 'obras_fotos_insert'
+  ),
+  'Authenticated clients cannot insert photo metadata directly'
 );
 
 SELECT ok(
