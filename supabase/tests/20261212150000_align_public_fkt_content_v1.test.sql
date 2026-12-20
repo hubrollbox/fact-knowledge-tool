@@ -83,7 +83,7 @@ SELECT ok(
      AND answer NOT ILIKE '%12 meses%'
      AND answer NOT ILIKE '%Administrador Global%'
      AND answer NOT ILIKE '%reactivação%'),
-  'public Core FAQ accurately describes the approved initial free period and continuity rule'
+  'public Core FAQ accurately describes the free offer without the internal reactivation cycle'
 );
 
 SELECT ok(
