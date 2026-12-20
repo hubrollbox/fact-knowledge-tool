@@ -1,4 +1,5 @@
--- Verify the public Core FAQ states the approved initial free period and is reviewed.
+-- Verify that the public Core FAQ communicates the permanent free offer
+-- without disclosing internal administrative reactivation mechanisms.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
@@ -8,27 +9,28 @@ SELECT ok(
   EXISTS (
     SELECT 1
     FROM public.fkt_support_faq
-    WHERE module = 'core'
+    WHERE id = 'a705f23b-37f7-4ed5-bcf8-f759511fb557'
+      AND module = 'core'
       AND question = 'Durante quanto tempo posso utilizar o FKT Core gratuitamente?'
       AND is_published
-      AND answer ILIKE '%período inicial de 12 meses%'
-      AND answer ILIKE '%continuidade depende das condições aplicáveis%'
-      AND answer ILIKE '%extensão autorizada pelo Administrador Global%'
-      AND answer NOT ILIKE '%módulo operacional%'
+      AND answer ILIKE '%FKT Core é gratuito%'
+      AND answer ILIKE '%Não existe um prazo de utilização anunciado%'
+      AND answer NOT ILIKE '%12 meses%'
+      AND answer NOT ILIKE '%Administrador Global%'
+      AND answer NOT ILIKE '%reativação%'
+      AND answer NOT ILIKE '%reactivação%'
   ),
-  'Public Core FAQ states the approved initial free period and continuity rule'
+  'Public Core FAQ states the free offer without an advertised time limit or internal reactivation details'
 );
 
 SELECT ok(
   EXISTS (
     SELECT 1
     FROM public.fkt_support_faq
-    WHERE module = 'core'
-      AND question = 'Durante quanto tempo posso utilizar o FKT Core gratuitamente?'
-      AND is_published
+    WHERE id = 'a705f23b-37f7-4ed5-bcf8-f759511fb557'
       AND reviewed_at IS NOT NULL
   ),
-  'Changed public FAQ is marked as reviewed'
+  'Existing review timestamp remains present'
 );
 
 SELECT * FROM finish();
