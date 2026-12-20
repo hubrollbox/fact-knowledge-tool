@@ -25,6 +25,7 @@ export const publicPrerenderRoutes = [
   "/modulos/juridico",
   "/modulos/vet",
   "/modulos/compliance",
+  "/modulos/fleet",
   "/precos",
   "/ajuda-suporte",
   "/seguranca",
@@ -49,6 +50,7 @@ export function createPublicPageElement(path: string) {
     case "/modulos/juridico":
     case "/modulos/vet":
     case "/modulos/compliance":
+    case "/modulos/fleet":
       page = <Route path="/modulos/:slug" element={<ModuloDetalhe />} />;
       break;
     case "/precos":
@@ -102,20 +104,20 @@ export function getPublicPageMetadata(path: string) {
       description: "O FKT é software de gestão técnica com evidência para pequenas empresas e escritórios técnicos. Organize o trabalho, relacione informação e acompanhe decisões num só espaço.",
     },
     "/modulos": {
-      title: "Aplicações FKT — Módulos, complementos e integrações",
-      description: "Explore os módulos especializados, complementos e integrações do ecossistema FKT e consulte o respectivo estado de disponibilidade.",
+      title: "Módulos FKT — Especializações por actividade",
+      description: "Conheça os módulos especializados do FKT e consulte o estado real de acesso de cada um."
     },
     "/precos": {
       title: "Planos e utilização FKT — Core gratuito e módulos",
-      description: "Conheça o FKT Core, com 12 meses gratuitos, os níveis comerciais previstos e os módulos especializados. Preços e condições são apresentados antes de qualquer contratação.",
+      description: "Conheça o FKT Core gratuito, os níveis comerciais e os módulos especializados. Preços e condições são apresentados antes de qualquer contratação.",
     },
     "/ajuda-suporte": {
       title: "Ajuda e Suporte — FKT",
       description: "Consulte o manual, pesquise respostas frequentes e encontre apoio para utilizar o FKT e os seus módulos.",
     },
     "/seguranca": {
-      title: "Segurança no FKT — Controlos e transparência",
-      description: "Conheça os princípios de segurança do FKT, a separação de workspaces, os controlos de acesso e os limites actualmente documentados.",
+      title: "Segurança no FKT — Princípios e limites",
+      description: "Conheça os princípios de controlo de acessos e separação de dados do FKT, bem como os limites actualmente identificados.",
     },
     "/termos": {
       title: "Termos e Condições de Utilização — FKT",

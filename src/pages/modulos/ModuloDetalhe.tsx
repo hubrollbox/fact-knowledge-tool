@@ -35,7 +35,7 @@ export default function ModuloDetalhe() {
 
       <main className="flex-1">
         <div className="max-w-4xl mx-auto px-6 py-6 text-sm text-muted-foreground flex items-center gap-2">
-          <Link to="/aplicacoes" className="hover:text-foreground">Aplicações</Link>
+          <Link to="/modulos" className="hover:text-foreground">Módulos</Link>
           <ChevronRight className="h-3 w-3" />
           <span className="text-foreground">{modulo.nome}</span>
         </div>
@@ -56,7 +56,7 @@ export default function ModuloDetalhe() {
           <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
             <article className="space-y-2">
               <h2 className="font-semibold">Uma base comum</h2>
-              <p className="text-sm leading-relaxed text-muted-foreground">O módulo integra-se no FKT Core, partilhando a conta, o workspace, as permissões e as capacidades transversais da plataforma.</p>
+              <p className="text-sm leading-relaxed text-muted-foreground">O módulo é contratado em complemento à subscrição base, quando estiver disponível. Partilha a base comum do FKT, as permissões e o contexto do espaço de trabalho.</p>
             </article>
             <article className="space-y-2">
               <h2 className="font-semibold">Especialização por actividade</h2>
@@ -95,7 +95,7 @@ export default function ModuloDetalhe() {
         {modulo.funcionalidades && (
           <section id="funcionalidades" className="bg-secondary/30 border-t border-border">
             <div className="max-w-5xl mx-auto px-6 py-16">
-              <h2 className="text-2xl font-bold mb-3 text-center">{modulo.publicStatus === 'controlled-pilot' ? 'Funcionalidades em piloto' : modulo.activationStatus !== 'enabled' ? 'Âmbito funcional previsto' : 'O que pode organizar'}</h2>
+              <h2 className="text-2xl font-bold mb-3 text-center">{modulo.publicStatus === 'controlled-pilot' ? 'Funcionalidades em piloto' : modulo.publicStatus !== 'available' ? 'Âmbito funcional previsto' : 'O que pode organizar'}</h2>
               {modulo.publicStatus !== 'available' && <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-muted-foreground">{modulo.publicStatus === 'controlled-pilot' ? 'As funcionalidades estão sujeitas ao âmbito e às validações do piloto; nem todos os percursos estão necessariamente validados.' : 'As áreas seguintes representam o âmbito previsto e não funcionalidades disponíveis para utilização.'}</p>}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {modulo.funcionalidades.map((f) => (

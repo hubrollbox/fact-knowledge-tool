@@ -7,11 +7,13 @@ As FAQ são documentação funcional da plataforma. Não devem ser atualizadas a
 As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição do produto e os mesmos estados de acesso. A disponibilidade comercial e a possibilidade técnica de activar um módulo são conceitos separados.
 
 - **FKT Core:** gratuito e transversal. Documentar apenas capacidades comuns efectivamente disponíveis.
-- **FKT Works, FKT Inspect, FKT Perito e FKT Compliance:** são MVP destinados a piloto individual, nos termos de #511. Cada módulo só pode entrar em piloto depois de cumprir o respectivo gate; piloto não equivale a release comercial 1.0. Não anunciar como disponível qualquer fluxo que não tenha sido validado.
-- **FKT Lex e FKT Vet:** confirmar o estado de acesso e os fluxos nas respectivas decisões/issues de produto antes de publicar instruções operacionais. Não inferir que estão em piloto nem que estão indisponíveis com base em notas antigas deste documento.
+- **FKT Obras, FKT Inspect, FKT Perito e FKT Compliance:** estão em preparação para os respectivos gates. Só poderão ser apresentados como piloto depois de cumpridos os critérios de prontidão da issue #511; não existe, nesta fase, candidatura pública nem pedido normal de activação.
+- **FKT Jurídico (Lex):** avaliação exclusivamente por convite; não existe pedido público de activação nem acesso operacional.
+- **FKT Veterinária (Vet):** em preparação; acesso geral ainda não aberto.
+- **FKT Frotas:** em preparação; não disponível para utilização, contratação ou pedido de activação.
 - **FKT Dev:** fora do catálogo comercial e da navegação pública dos módulos. Preservar código e registos históricos; as FAQ Dev devem permanecer despublicadas.
 
-A ordem pública do catálogo é: Works, Inspect, Perito, Lex, Vet e Compliance. O catálogo público é uma lista própria; não deve ser inferido da lista interna usada pelos selectors da aplicação.
+A ordem pública do catálogo deve seguir a nomenclatura aprovada: Obras, Inspect, Perito, Jurídico, Veterinária, Conformidade e Frotas. O catálogo público é uma lista própria; não deve ser inferido da lista interna usada pelos selectors da aplicação.
 
 **Campo e Escritório** são modos de trabalho da mesma aplicação e devem ser documentados transversalmente, sem os apresentar como módulos ou produtos separados.
 
@@ -117,17 +119,19 @@ Foi criada a migração `supabase/migrations/20261204000400_align_public_faq_wit
 - [ ] A issue regista as FAQ revistas/alteradas ou «Sem impacto nas FAQ»?
 - [ ] A publicação foi feita pelo Administrador Global?
 
-## Regra específica do FKT Fleet
+## Regra específica do FKT Frotas
 
-- O Fleet está em preparação para testes controlados; não está disponível para contratação nem activação pública. A presença de código no repositório não prova disponibilidade operacional: confirmar migrações aplicadas, ambiente validado e activação pelo Administrador Global antes de publicar instruções de utilização.
-- A página pública do módulo, preços, selector de suporte, FAQ da Base de Conhecimento, README e manual devem usar a mesma descrição: activos, pessoas, afectações, contratos e versões, eventos operacionais, importação/exportação CSV, manutenção planeada e alertas por data/odómetro.
+- O FKT Frotas está em preparação; não está disponível para utilização, contratação ou pedido de activação. Não comunicar «testes controlados» nem sugerir que existe um acesso de piloto.
+- A comunicação pública deve apresentar os elementos como âmbito previsto: activos, pessoas, afectações, contratos e versões, eventos operacionais, importação/exportação CSV, manutenção planeada e alertas por data/odómetro.
 - Não anunciar sincronização automática com Uber, Bolt ou outras plataformas, rastreamento GPS, despacho, pagamentos automáticos, contabilidade certificada ou cálculo de lucro.
-- Os exemplos CSV são fictícios e destinam-se a ambientes de demonstração isolados. Não instruir a sua importação em workspaces com dados reais.
-- Os alertas por odómetro utilizam a leitura mais recente registada em eventos; não estimam quilometragem futura. Os custos de eventos dependem das permissões económicas.
-- Não publicar FAQ operacionais como disponíveis em produção enquanto as migrações Fleet não estiverem aplicadas e os percursos autenticados não forem validados. A migração no repositório não comprova publicação na Base de Conhecimento.
+- Os formatos de importação para Uber/Bolt não estão validados. Não instruir importações em workspaces reais antes da disponibilização formal e da validação dos modelos.
+- Os alertas por odómetro, quando disponibilizados, utilizarão a leitura mais recente registada em eventos; não estimam quilometragem futura. Os custos dependem das permissões económicas.
+- Não publicar instruções operacionais como disponíveis em produção enquanto os critérios funcionais e os percursos autenticados não estiverem validados. A presença de código no repositório não comprova disponibilidade na Base de Conhecimento.
 
 ## Regra específica do FKT Lex
 
+- O FKT Lex está em avaliação exclusivamente por convite. Não existe pedido público de activação nem acesso operacional; uma avaliação ou convite não concede acesso automaticamente.
+- A comunicação pública deve distinguir o âmbito previsto de funcionalidades operacionais. Não apresentar a descrição de âmbito como instrução de utilização nem usar «MVP» como promessa comercial.
 - O Product Brief canónico é `docs/product/FKT-LEX-PRODUCT-BRIEF.md`; o rascunho editorial de Ajuda e Suporte é `docs/support/FKT-LEX-FAQ-DRAFT.md`. O manual transversal é `docs/support/FKT-GUIA-DO-UTILIZADOR.md`.
 - O MVP inclui dossier, factos com origem/data, análise FIRAC por questão, prazos/diligências, documentos privados, clientes reutilizáveis por workspace, pesquisa de potenciais conflitos no workspace, cronologia e relatório imprimível/PDF.
 - O cadastro reutilizável de clientes não é um CRM geral. As partes processuais continuam a representar a participação concreta no processo e podem referenciar um cliente; não duplicar nem reutilizar automaticamente a tabela legada `clientes`.
@@ -467,3 +471,89 @@ A revisão de Finance deve cobrir, no mínimo:
 - ausência de migração automática dos dados da antiga Tesouraria local.
 
 As FAQ Finance são publicadas sob `module = 'core'`, categoria «Finanças». Não declarar importação bancária, reconciliação, Open Banking, pagamentos ou emissão fiscal como disponíveis até existir implementação e validação funcional. O conteúdo pode ser preparado/publicado por migration idempotente; a aplicação à Supabase oficial exige autorização explícita. Não preencher `reviewed_at` como se tivesse ocorrido validação em browser quando esta ainda não foi feita.
+
+
+## Reconciliação dos estados públicos — 20-12-2026
+
+A issue #511 continua a apresentar por concluir os gates de entrada em piloto dos quatro MVP (Works, Inspect, Perito e Compliance). Até existir prova de cumprimento do gate de cada módulo, nenhum deve ser rotulado publicamente como «Piloto controlado» nem aceitar candidaturas públicas que recolham dados pessoais sem a resolução da issue #473. O estado público deve permanecer «Em preparação».
+
+O FKT Lex não integra os quatro MVP destinados a piloto na V1. O estado comunicado é «Informação»; qualquer avaliação é exclusivamente por convite, não constitui piloto, não concede acesso operacional e não deve ser apresentada como candidatura pública.
+
+A issue #473 mantém pendentes fundamentos jurídicos, fornecedores/transferências, retenção e validação jurídica. Até à sua resolução, não abrir publicamente formulários de candidatura a piloto nem promover recolha de dados pessoais para esse fim. Esta regra não impede a apresentação descritiva dos módulos, desde que os estados e limites sejam claros.
+
+## Auditoria da FAQ pública — 20-12-2026
+
+Consulta read-only à Supabase de produção confirmou uma resposta pública desactualizada em Core:
+
+- Pergunta: «Durante quanto tempo posso utilizar o FKT Core gratuitamente?»
+- Estado: publicada.
+- Resposta actual: apresenta um período inicial de 12 meses e eventual extensão pelo Administrador Global.
+- Registo: `a705f23b-37f7-4ed5-bcf8-f759511fb557`.
+
+A sequência de migrações mostra que `20261216141112_remove_internal_core_trial_details_from_public_faq` foi seguida por `20261219151056_clarify_core_initial_free_period_faq`, que voltou a publicar a referência ao período inicial. A comunicação pública do Core deve ser «gratuito», sem prazo, contador ou reactivação administrativa.
+
+**Correcção preparada na branch `communication/review-dec-2026`:** a migração `20261220140000_correct_public_core_faq_free_offer.sql` actualiza a FAQ identificada, normaliza a pergunta para «O FKT Core é gratuito?» e preserva o histórico e `reviewed_at`. A migração ainda não foi aplicada à Supabase de produção. A consulta original foi exclusivamente de leitura; nenhum registo de produção foi alterado nesta revisão. A validação da migração e dos testes pgTAP permanece pendente.
+
+### Segunda divergência e inconsistência do fluxo de activação — 20/12/2026
+
+A consulta read-only identificou outra FAQ publicada que enumera Works, Inspect, Perito, Lex e Vet como módulos para os quais o Owner pode pedir activação. A resposta precisa de revisão depois de reconciliado o fluxo real de onboarding.
+
+A leitura de `src/pages/OnboardingModulos.tsx` confirmou que a interface autenticada permitia pedidos para módulos fora do estado público de piloto e não tratava Lex de forma consistente. A correcção foi implementada na branch `communication/review-dec-2026`:
+- a elegibilidade exige estado público `controlled-pilot`, disponibilidade por pedido e activação técnica habilitada;
+- Lex é sempre excluído do pedido normal;
+- com o catálogo actual, nenhum módulo cumpre os critérios e o onboarding apresenta uma explicação para continuar com o FKT Core;
+- a mensagem inicial deixou de prometer pedidos de activação imediatos.
+
+A correcção funcional está no código da PR, mas ainda não foi integrada nem publicada. A migração de FAQ correspondente está preparada, não aplicada à Supabase de produção.
+
+### FAQ Core — modelo de workspace e pedidos de activação — 20/12/2026
+
+A consulta integral das FAQ públicas confirmou que o modelo multi-workspace descrito na resposta «Como estão organizadas as ferramentas do FKT?» é coerente com a decisão registada na issue #511 em 13/12/2026. A revisão agora harmoniza a nomenclatura Owner, Editor e Viewer e distingue esses papéis do Administrador Global, sem alterar permissões.
+
+As respostas sobre configuração inicial, selecção e activação de módulos foram revistas em conjunto. A migração `20261220150000_align_core_module_request_faq.sql` actualiza dez respostas Core para reflectir que não existem módulos abertos a pedido nesta fase, que Lex permanece em avaliação por convite e que a aprovação administrativa não substitui os critérios de acesso. A migração preserva `reviewed_at` e `is_published`; não foi aplicada à Supabase de produção.
+
+
+## Resolução funcional — onboarding e FAQ de activação — 20/12/2026
+
+Na branch `communication/review-dec-2026`:
+- `src/pages/OnboardingModulos.tsx` deixou de apresentar pedidos para módulos apenas em preparação e exclui sempre Lex do pedido normal. A elegibilidade exige estado público de piloto, activação técnica habilitada e disponibilidade por pedido.
+- O estado actual do catálogo não contém nenhum módulo elegível; a configuração inicial explica que o utilizador pode continuar com o FKT Core gratuito e que os módulos em preparação não podem ser solicitados ou activados antes dos respectivos critérios.
+- Foi preparada a migração `20261220150000_align_core_module_request_faq.sql` e o teste pgTAP correspondente para corrigir dez respostas Core sobre configuração, pedidos de módulo, workspace e papéis. A migração preserva `is_published` e `reviewed_at`; não foi aplicada à Supabase de produção.
+- Os testes pgTAP anteriores que ainda exigiam a antiga lista de módulos solicitáveis ou o ciclo interno de 12 meses foram actualizados para verificar as regras actuais.
+
+A decisão multi-workspace da issue #511 mantém-se: uma conta pode participar em vários workspaces, com selecção do contexto activo. A FAQ de organização não deve ser reescrita para um workspace único. A nomenclatura de papéis Owner/Editor/Viewer continua a merecer revisão editorial separada, sem alterar permissões.
+
+A PR permanece draft. Ainda faltam CI, validação funcional/visual e revisão da restante FAQ antes de considerar esta fase concluída.
+
+
+## Reconciliação factual da Política de Privacidade — 20/12/2026
+
+Verificações read-only à Supabase oficial e ao código:
+
+- A migração de retenção automática consta do ledger remoto sob a versão `20261212122358`, nome `fkt_pilot_access_automatic_retention`.
+- O job `fkt-pilot-access-retention-daily` está activo, agendado diariamente às 03:17 UTC.
+- A tabela de execução regista 8 execuções; a mais recente ocorreu em 20/12/2026 às 03:17 UTC. O total de pedidos eliminados é zero e a tabela de pedidos contém actualmente zero registos.
+- O formulário público de piloto não é actualmente apresentado: Obras está em preparação e `ModuloCTA` bloqueia estados `preparing`/`information`; `ModuloDetalhe` só renderiza o formulário quando o estado é `controlled-pilot`. O componente e a tabela continuam no repositório/base de dados, mas não estão expostos no percurso público actual.
+
+Estas verificações ultrapassam a nota anterior que indicava ausência de eliminação automática. A execução técnica de retenção está implementada e activa; isso não fecha a revisão jurídica do prazo, da base legal, da informação aos titulares, dos fornecedores/subcontratantes, das transferências ou dos papéis de tratamento da issue #473.
+
+A Política de Privacidade ainda contém referências ao formulário público de piloto e a prestadores de pagamento potenciais (Revolut/Stripe), enquanto a versão actual não tem formulário público de candidatura nem checkout/pagamentos activos. Não alterar a política para declarar conformidade: primeiro reconciliar o inventário de fornecedores, as finalidades/fundamentos e a retenção por categoria, e obter validação jurídica. A página permanece um bloqueio de abertura pública até essa revisão.
+
+
+## FAQ de módulos — reconciliação de estados — 20/12/2026
+
+Na branch `communication/review-dec-2026`:
+- O selector de suporte passou a apresentar FKT Frotas como «Em preparação; não disponível para pedido de activação», sem a expressão «testes controlados».
+- O catálogo público do FKT Frotas foi revisto para apresentar o conteúdo como âmbito previsto, não como funcionalidades operacionais já disponíveis.
+- O rascunho de Ajuda e Suporte do FKT Lex foi alinhado com a avaliação exclusivamente por convite e sem acesso operacional.
+- Foi preparada a migração `20261220160000_align_lex_frotas_public_faq.sql` e o teste pgTAP correspondente para corrigir quatro respostas Lex e nove respostas Frotas, incluindo a nomenclatura oficial «FKT Frotas».
+- A migração não foi aplicada à Base de Conhecimento de produção. A alteração de estado e copy permanece dependente de CI e revisão visual da PR.
+
+
+## FKT Cofre — enquadramento de comunicação — 20/12/2026
+
+O FKT Cofre está previsto para integrar o FKT Core na Release 1.0, conforme o requisito de produto. A comunicação pública deve distingui-lo de uma funcionalidade já disponível: a componente documental transversal continua em preparação e não deve ser apresentada como arquivo operacional de acesso geral.
+
+A pesquisa do repositório encontrou migrations e funções de base para documentos, versões, eventos, quarentena e registo de anexos Works. Contudo, a consulta read-only ao ledger da Supabase de produção terminou na versão `20261219151056`; as migrations Cofre de 19 e 20/12 não constam do ledger remoto. Assim, não há prova de que essa base esteja aplicada em produção nem de que o Cofre esteja operacional para os utilizadores.
+
+A formulação pública em `public/llms.txt` passa a ser: componente documental transversal prevista no Core para a Release 1.0, em preparação e ainda sem acesso geral. Não anunciar pesquisa documental, gestão de versões ou arquivo transversal como funcionalidades disponíveis antes da implementação, aplicação das migrations e validação dos percursos completos.

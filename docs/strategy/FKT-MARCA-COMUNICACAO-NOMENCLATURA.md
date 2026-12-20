@@ -78,26 +78,26 @@ Do trabalho à decisão. Com registo, rastreabilidade e prova.
 **Camada 1 — Plataforma**  
 FKT — Gestão técnica com evidência.
 
-**Camada 2 — Serviços transversais (incluídos no Core, não activáveis)**  
-Tesouraria · Arquivo
+**Camada 2 — Base transversal**  
+FKT Core — base gratuita da plataforma, que assegura a conta, o espaço de trabalho e as capacidades comuns. Inclui os serviços transversais Tesouraria e Arquivo, quando operacional.
 
 **Camada 3 — Módulos verticais (activáveis)**  
-FKT Core · FKT Obras · FKT Inspeção · FKT Conformidade · FKT Vistoria · FKT Jurídico · FKT Veterinária · FKT Frotas
+FKT Obras · FKT Inspeção · FKT Conformidade · FKT Vistoria · FKT Jurídico · FKT Veterinária · FKT Frotas
 
 ### 3.2 Nomenclatura oficial
 
 | Nome oficial | Função | Estado |
 |---|---|---|
-| FKT Core | Base transversal: conta, espaço de trabalho, entidades, projectos, assuntos, tarefas, evidências, histórico | Disponível — 12 meses gratuitos, depois condições a definir |
+| FKT Core | Base transversal: conta, espaço de trabalho, entidades, projectos, assuntos, tarefas, evidências, histórico | Gratuito |
 | Tesouraria | Serviço transversal do Core (tesouraria) | Incluído no Core — não é módulo activável |
 | Arquivo | Serviço transversal do Core (arquivo documental) | Requisito da Release 1.0. Incluído no Core — não é módulo activável |
-| FKT Obras | Fiscalização e gestão de obras | Prioridade comercial |
-| FKT Inspeção | Inspecções, HACCP, segurança alimentar | Piloto |
-| FKT Conformidade | Conformidade e gestão de obrigações | Piloto |
-| FKT Vistoria | Vistorias técnicas imobiliárias | A confirmar estado |
-| FKT Jurídico | Processos jurídicos | A confirmar estado |
-| FKT Veterinária | Animais, ninhadas, alojamento | A confirmar estado |
-| FKT Frotas | Frotas e activos | Em preparação — não disponível para contratação |
+| FKT Obras | Fiscalização e gestão de obras | Em preparação — gate de piloto pendente |
+| FKT Inspeção | Inspecções, HACCP, segurança alimentar | Em preparação — gate de piloto pendente |
+| FKT Conformidade | Conformidade e gestão de obrigações | Em preparação — gate de piloto pendente |
+| FKT Vistoria | Vistorias técnicas imobiliárias | Em preparação — gate de piloto pendente |
+| FKT Jurídico | Processos jurídicos | Avaliação exclusivamente por convite; sem acesso operacional |
+| FKT Veterinária | Animais, ninhadas, alojamento | Em preparação — sem acesso público |
+| FKT Frotas | Frotas e activos | Em preparação — não disponível para contratação ou activação pública |
 
 O estado de cada módulo é o estado real do produto no momento da publicação. Qualquer alteração de estado é registada em acta e reflectida em toda a comunicação.
 
@@ -116,13 +116,14 @@ Se não conseguir, o nome falhou.
 
 ### 3.5 Regras de apresentação
 
-- A camada 2 nunca é apresentada como módulo. Tesouraria e Arquivo são «incluídos no Core».
+- O FKT Core é a base transversal gratuita, não um módulo vertical nem um add-on comercial.
+- Tesouraria e Arquivo são serviços transversais incluídos no Core, não módulos activáveis; o Arquivo só é anunciado como disponível depois de estar operacional.
 - A camada 3 nunca é apresentada sem o prefixo «FKT». «Obras» sozinho não é nome; é abreviatura em contexto.
 - A camada 1 nunca é omitida. O FKT é sempre a plataforma; os módulos são camadas.
 - FKT Obras não representa o FKT. É um módulo. A comunicação institucional apresenta sempre Core + arquitectura modular + módulos como camadas.
 - FKT Frotas não é comunicado como disponível enquanto estiver em preparação.
 - Arquivo não é comunicado como disponível antes de estar operacional. A Release 1.0 depende dele.
-- FKT Core não é «ilimitado» nem «grátis para sempre». É 12 meses gratuitos, depois condições a definir.
+- FKT Core é gratuito e deve ser comunicado como tal. Não divulgar publicamente prazos de reactivação, contadores ou mecanismos administrativos de controlo. O ciclo interno de 12 meses e a eventual reactivação pelo Administrador Global são procedimentos operacionais, não uma condição comercial, um período experimental ou uma subscrição. Não prometer utilização ilimitada: comunicar apenas limites funcionais ou técnicos que estejam efectivamente definidos e sejam relevantes para o utilizador.
 
 ## 4. Identidade verbal
 
@@ -281,7 +282,7 @@ Qualquer alteração de estado (de «em preparação» para «disponível», por
 | M11 | Serviços transversais sem prefixo: Tesouraria, Arquivo | dez. 2026 | Aprovada |
 | M12 | FKT Frotas em preparação — não comunicar como disponível | dez. 2026 | Aprovada |
 | M13 | Arquivo é requisito da Release 1.0 — não comunicar antes de operacional | dez. 2026 | Aprovada |
-| M14 | FKT Core: 12 meses gratuitos, depois condições a definir | dez. 2026 | Aprovada |
+| M14 | FKT Core gratuito; ciclo interno de 12 meses e reactivação administrativa não são condições comerciais nem comunicação pública | dez. 2026 | Aprovada — decisão actualizada |
 | M15 | README do GitHub: corrigir «Gestão com prova» para «Gestão técnica com evidência» | dez. 2026 | Aprovada |
 
 ## 11. Âmbito e exclusões

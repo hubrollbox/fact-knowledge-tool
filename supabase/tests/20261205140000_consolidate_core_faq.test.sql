@@ -41,6 +41,7 @@ SELECT ok(
 SELECT ok(
   (SELECT answer ILIKE '%vários módulos estiverem activos%'
        AND answer ILIKE '%não existe um módulo exclusivo%'
+       AND answer ILIKE '%pedido de activação não concede acesso%'
        AND answer ILIKE '%Administrador Global%'
    FROM public.fkt_support_faq
    WHERE module='core' AND is_published

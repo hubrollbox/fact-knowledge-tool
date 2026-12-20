@@ -25,8 +25,7 @@ const coreApplication = {
     "@type": "Offer",
     price: "0",
     priceCurrency: "EUR",
-    description: "FKT Core — 12 meses gratuitos",
-    eligibleDuration: "P12M",
+    description: "FKT Core — gratuito",
   },
 };
 
@@ -85,6 +84,8 @@ export function getPublicPageStructuredData(path: string) {
       },
       coreApplication,
     );
+  } else if (path === "/modulos") {
+    graph.push(coreApplication);
   } else if (path.startsWith("/modulos/")) {
     const slug = path.slice("/modulos/".length);
     const modulo = getModuloPublico(slug);

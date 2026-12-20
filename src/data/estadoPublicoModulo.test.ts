@@ -17,9 +17,11 @@ describe('public module maturity', () => {
     expect(getEstadoPublicoModulo({ publicStatus: 'preparing' }).tom).toBe('preparacao');
   });
 
-  it('marks Works and Lex as controlled pilots, not generally available products', () => {
-    expect(modulos.find(({ slug }) => slug === 'obras')?.publicStatus).toBe('controlled-pilot');
-    expect(modulos.find(({ slug }) => slug === 'juridico')?.publicStatus).toBe('controlled-pilot');
+  it('keeps Works in preparation and Lex invitation-only, not generally available products', () => {
+    expect(modulos.find(({ slug }) => slug === 'obras')?.publicStatus).toBe('preparing');
+    expect(modulos.find(({ slug }) => slug === 'juridico')?.publicStatus).toBe('information');
+    expect(getEstadoPublicoModulo(modulos.find(({ slug }) => slug === 'obras')!).etiqueta).toBe('EM PREPARAÇÃO');
+    expect(getEstadoPublicoModulo(modulos.find(({ slug }) => slug === 'juridico')!).etiqueta).toBe('INFORMAÇÃO');
   });
 
   it('defines an explicit public maturity state for every module', () => {

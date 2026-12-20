@@ -179,27 +179,68 @@ Esta secção regista apenas o que foi confirmado por leitura do repositório, m
 
 ### 6.3 Alternativa não confirmada como fornecedor activo
 
-- **Cloudflare Pages:** existe `wrangler.toml` no repositório e documentação de avaliação da alternativa. Não foi encontrada evidência nesta consulta de projecto Pages ligado, deployment, DNS ou utilização como alojamento activo. Não incluir como fornecedor em uso com base apenas no ficheiro de configuração.
+- **Cloudflare:** não há evidência de Cloudflare Pages como alojamento de produção. Contudo, a integração Cloudflare Workers está ligada ao GitHub e, nesta PR, o bot oficial confirmou um build de preview em curso, ainda sem deployment. Assim, Cloudflare deve constar como fornecedor de CI/build e potencial alojamento de previews, mas não como alojamento de produção nem como processador de dados de utilizadores finais sem prova de tráfego/preview publicado. Documentação: https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/ e https://www.cloudflare.com/trust-hub/privacy-and-data-protection/
 
-### 6.4 Documentação pública consultada
+### 6.4 Documentação pública oficial consultada — 20/12/2026
 
-- Supabase DPA: https://supabase.com/legal/customer-resources/data-processing-addendum
-- Supabase lista de subprocessadores (actualização indicada na página: 12-10-2026): https://supabase.com/legal/customer-resources/subprocessor-list
-- Vercel DPA (âmbito Pro/Enterprise): https://vercel.com/legal/dpa
-- Resend DPA: https://resend.com/legal/dpa
-- Resend informação RGPD, armazenamento nos EUA e retenção: https://resend.com/security/gdpr
-- Resend lista de subprocessadores (actualização indicada na página: 09-12-2026): https://resend.com/legal/subprocessors
-- Stripe DPA: https://stripe.com/legal/dpa
+A documentação pública permite apurar as condições gerais, os mecanismos de transferência e os subprocessadores publicados. Não substitui a prova de qual contrato, plano ou configuração está associado à conta FKT.
 
-As listas públicas de subprocessadores são listas gerais do fornecedor e **não provam que cada entidade listada tenha tratado dados FKT**. A lista concreta deve ser cruzada com os produtos e funcionalidades efectivamente usados e com a documentação contratual da conta.
+**Supabase**
+- DPA: https://supabase.com/legal/customer-resources/data-processing-addendum
+- FAQ oficial sobre residência e transferências: https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq
+- Guia RGPD: https://supabase.com/docs/guides/security/gdpr-compliance
+- Regiões disponíveis: https://supabase.com/docs/guides/platform/regions
+- Lista de subprocessadores: https://supabase.com/legal/customer-resources/subprocessor-list
+
+O projecto FKT está configurado em `eu-west-1`. A documentação confirma que a região escolhida aloja a base de dados principal, Auth, Storage e backups. Não garante que todos os dados auxiliares permaneçam nessa região: informação de conta/facturação, suporte, telemetria/logs e distribuição CDN podem envolver outros locais. A Supabase declara que logs/telemetria operacionais são ingeridos e armazenados em centros de dados da UE; o suporte pode ser prestado por equipas globais. A região europeia é, portanto, um controlo relevante, mas não prova residência integral nem elimina a análise de transferências.
+
+**Vercel**
+- DPA: https://vercel.com/legal/dpa
+- Trust Center e subprocessadores: https://security.vercel.com
+- Web Analytics: https://vercel.com/docs/analytics
+- Privacidade e dados recolhidos pelo Web Analytics: https://vercel.com/docs/analytics/privacy-policy
+
+O DPA público consultado aplica-se a clientes Pro e Enterprise. O contexto técnico/contratual registado para o FKT é o plano Hobby; não há, por isso, prova de que o DPA publicado cubra a conta actual. A configuração do projecto indica Web Analytics activo. A Vercel descreve este produto como recolha agregada/anónima, sem associação a identificadores pessoais ou endereços IP. Esta descrição do produto não dispensa confirmar configuração e eventos personalizados activos na conta.
+
+**Resend**
+- DPA: https://resend.com/legal/dpa
+- RGPD, localização, transferências e retenção: https://resend.com/security/gdpr
+- Subprocessadores: https://resend.com/legal/subprocessors
+
+A documentação actual indica que os dados de cliente — incluindo conteúdo de mensagens e registos de entrega — são armazenados nos EUA, mesmo quando se escolhe uma região europeia para envio. As transferências são enquadradas pelas Cláusulas Contratuais-Tipo e pelo EU-U.S. Data Privacy Framework. A Resend declara que o DPA do artigo 28.º está em vigor para todas as contas após registo. A retenção publicada para email e logs é de 30 dias nos planos Free, Pro e Scale; após cessação da conta, os dados remanescentes são eliminados no prazo indicado de 90 dias. O plano concreto da conta FKT continua por confirmar. A lista pública de subprocessadores, actualizada em 09/12/2026, inclui fornecedores nos EUA, entre os quais AWS, Cloudflare, Datadog, Google, Stripe, Supabase e Vercel; a inclusão na lista geral não prova que todos intervenham no envio transaccional usado pelo FKT.
+
+**Stripe**
+- DPA: https://stripe.com/legal/dpa
+- FAQ oficial do DPA e transferências: https://stripe.com/legal/dpa/faqs
+- Subprocessadores: https://stripe.com/legal/service-providers
+
+A Stripe declara que o DPA integra o contrato de serviços e publica mecanismos de transferência, incluindo DPF e Cláusulas Contratuais-Tipo. A integração técnica do FKT não demonstra que exista conta activa, credenciais configuradas ou pagamentos realizados. Manter como integração implantada, não como fornecedor comprovadamente utilizado na V1.
+
+**GitHub — repositório e desenvolvimento**
+- DPA: https://github.com/customer-terms/github-data-protection-agreement
+- Subprocessadores: https://docs.github.com/en/site-policy/privacy-policies/github-subprocessors
+
+O repositório e o fluxo de pull requests/CI são alojados no GitHub. O DPA público consultado está associado a produtos/planos específicos (incluindo Enterprise Cloud, Teams e Copilot), pelo que não se presume que cubra a conta FKT. O GitHub deve ser tratado separadamente como fornecedor de desenvolvimento e alojamento de código, não como fornecedor de alojamento da aplicação nem como processador dos dados dos workspaces. Evitar colocar dados reais de clientes, credenciais ou segredos no repositório e nas issues.
+
+**Google, Microsoft e GitHub**
+- Google Cloud DPA: https://cloud.google.com/terms/data-processing-addendum
+- Microsoft DPA: https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA
+- GitHub DPA: https://github.com/customer-terms/github-data-protection-agreement
+- GitHub subprocessadores: https://docs.github.com/en/site-policy/privacy-policies/github-subprocessors
+
+Os fluxos OAuth estão implantados, mas não foi confirmada a ligação de contas externas. Não os classificar como subprocessadores do FKT sem confirmar que os utilizadores activaram essas integrações e qual o serviço concreto utilizado. GitHub como alojamento do código-fonte e GitHub como fornecedor OAuth são finalidades distintas.
+
+As listas públicas de subprocessadores são listas gerais do fornecedor e **não provam que cada entidade listada tenha tratado dados FKT**. Devem ser cruzadas com os produtos e funcionalidades efectivamente utilizados.
 
 ### 6.5 Conclusão e pendências
 
-1. Supabase e Vercel são fornecedores de infraestrutura confirmados. O Web Analytics da Vercel aparece activo e deve ser incluído na avaliação de dados/retensão.
-2. Resend tem uma chamada real no código e uma Edge Function implantada; não está provado que as credenciais estejam configuradas ou que tenham sido enviados emails.
-3. Stripe tem funções implantadas, mas não há prova de conta/credenciais/pagamentos em uso. Não contrariar a decisão V1 de não activar pagamentos.
-4. OAuth Google/Microsoft/GitHub está implantado, mas não há prova de ligações efectivas.
-5. Cloudflare Pages continua alternativa, não fornecedor activo demonstrado.
-6. Nenhum DPA, contrato, titularidade de conta, subprocessador concreto ou transferência internacional fica validado apenas por esta consulta.
+1. **Supabase:** fornecedor activo confirmado; projecto na região `eu-west-1`. DPA e lista de subprocessadores públicos identificados. Falta comprovar a eficácia do DPA para a conta e mapear os fluxos auxiliares fora da região.
+2. **Vercel:** alojamento e Web Analytics activos. O DPA público está limitado a Pro/Enterprise; o FKT está registado em Hobby. Este é um bloqueio contratual concreto a resolver antes de tratar dados pessoais reais em produção.
+3. **Resend:** integração implantada e conta declarada pelo responsável como existente/configurada. A documentação pública confirma armazenamento nos EUA, mecanismos de transferência e retenção geral. Falta confirmar plano e obter evidência da versão do DPA associada à conta; não é necessário pedir ao utilizador que forneça a documentação pública.
+4. **Stripe:** integração implantada, mas sem prova de uso comercial efectivo; fora do âmbito activo V1.
+5. **Google/Microsoft/GitHub OAuth:** integrações implantadas, sem prova de contas ligadas; avaliar apenas se e quando forem activadas.
+6. **Cloudflare:** fornecedor activo na integração GitHub/Workers para builds de preview; sem deployment de preview concluído nesta verificação e sem prova de alojamento de produção ou tratamento de dados de utilizadores finais.
+7. **GitHub:** fornecedor activo de alojamento do repositório e colaboração de desenvolvimento; confirmar o plano e a cobertura contratual/DPA da conta. Não confundir esta função com o OAuth GitHub disponível na aplicação.
+8. A documentação pública resolve as condições gerais dos fornecedores, mas não prova a entidade contratante, o plano, a aceitação contratual ou a configuração concreta das contas FKT.
 
-**Próxima evidência necessária:** o responsável deve consultar, sem partilhar segredos, a área de conta/facturação e a secção legal de cada fornecedor para confirmar a entidade contratante, plano, aceitação do DPA e produtos activos. Para Resend e Stripe, basta confirmar se a conta existe e se as credenciais estão configuradas; não enviar chaves nem valores para o repositório ou conversa.
+**Acção seguinte:** concluir a verificação técnica/contratual das contas Supabase, Vercel e Resend. Não pedir ao utilizador para procurar páginas públicas que já foram identificadas. Não solicitar nem registar chaves, tokens ou outros segredos. A política de privacidade só deve ser finalizada depois de resolvidos os pontos contratuais e de confirmadas as configurações efectivas.

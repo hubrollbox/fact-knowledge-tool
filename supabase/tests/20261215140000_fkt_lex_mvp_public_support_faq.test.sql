@@ -11,8 +11,8 @@ SELECT ok(
     WHERE module = 'lex'
       AND is_published
       AND question = 'O FKT Lex já pode ser utilizado?'
-      AND answer ILIKE '%avaliação por convite%'
-      AND answer ILIKE '%não activa o módulo nem concede acesso%'
+      AND answer ILIKE '%avaliação exclusivamente por convite%'
+      AND answer ILIKE '%não concede acesso automaticamente%'
   ),
   'Lex is invitation-only and evaluation approval grants no access'
 );
@@ -22,10 +22,10 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'lex'
       AND is_published
-      AND question = 'O que inclui o MVP do FKT Lex?'
-      AND answer ILIKE '%âmbito funcional%'
-      AND answer ILIKE '%avaliação por convite%'
-      AND answer ILIKE '%acesso permanece bloqueado%'
+      AND question = 'O que inclui o FKT Lex?'
+      AND answer ILIKE '%âmbito previsto%'
+      AND answer ILIKE '%avaliação exclusivamente por convite%'
+      AND answer ILIKE '%não está disponível para utilização operacional%'
   ),
   'public Lex scope is descriptive and explicitly remains blocked'
 );
@@ -39,7 +39,7 @@ SELECT ok(
       AND answer ILIKE '%mesmo workspace%'
       AND answer ILIKE '%apreciação humana%'
       AND answer NOT ILIKE '%decide automaticamente%'
-      AND answer ILIKE '%activação por workspace%'
+      AND answer ILIKE '%não concede acesso operacional%'
   ),
   'public conflict-screening answer is workspace-scoped and human-reviewed'
 );
@@ -53,7 +53,7 @@ SELECT ok(
         'O FKT Lex já pode ser utilizado?',
         'Que âmbito está previsto no FKT Lex?',
         'O FKT Lex presta aconselhamento jurídico?',
-        'O que inclui o MVP do FKT Lex?',
+        'O que inclui o FKT Lex?',
         'Como funciona a verificação de potenciais conflitos no FKT Lex?'
       )
   ),

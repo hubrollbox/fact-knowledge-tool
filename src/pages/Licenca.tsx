@@ -16,7 +16,7 @@ export default function Licenca() {
         <p className="text-sm text-muted-foreground">Última revisão: 5 de dezembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
-          <p>A presente Licença de Utilização regula o acesso e a utilização do software FKT — Fatual Knowledge Tool. Aplica-se à plataforma enquanto produto único, incluindo os módulos e funcionalidades que sejam disponibilizados ao utilizador.</p>
+          <p>A presente Licença de Utilização regula o acesso e a utilização do software FKT — Fact Knowledge Tool. Aplica-se à plataforma enquanto produto único, incluindo os módulos e funcionalidades que sejam disponibilizados ao utilizador.</p>
           <p>Deve ser lida em conjunto com os <a href="/termos">Termos e Condições</a> e a <a href="/privacidade">Política de Privacidade</a>.</p>
 
           <h2 className="text-lg font-semibold">1. Titularidade e propriedade intelectual</h2>
@@ -26,7 +26,7 @@ export default function Licenca() {
 
           <h2 className="text-lg font-semibold">2. Concessão da licença</h2>
           <p>Enquanto dispuser de acesso autorizado, o utilizador beneficia de uma licença limitada, não exclusiva, não transmissível e não sublicenciável para utilizar o FKT.</p>
-          <p>A licença abrange as funcionalidades efetivamente disponibilizadas à sua conta ou espaço de trabalho, de acordo com as permissões atribuídas e, quando aplicável, com o plano ou as condições do piloto contratado.</p>
+          <p>A licença abrange as funcionalidades efetivamente disponibilizadas à sua conta ou espaço de trabalho, de acordo com as permissões atribuídas e com as condições de acesso expressamente atribuídas ao utilizador.</p>
           <p>A licença não confere acesso ao código-fonte, nem autoriza a exploração comercial autónoma, distribuição ou disponibilização do software a terceiros.</p>
 
           <h2 className="text-lg font-semibold">3. Utilização autorizada e restrições</h2>

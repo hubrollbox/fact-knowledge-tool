@@ -1,6 +1,6 @@
 # FKT
 
-> FKT — Gestão técnica com evidência. Uma plataforma modular para organizar trabalho, gerir operações e preservar evidências, desde o terreno até à decisão.
+> FKT — Gestão técnica com evidência. Uma plataforma modular para organizar trabalho, gerir operações e preservar evidências, desde o campo até à decisão.
 
 ## Sobre a plataforma
 
@@ -18,13 +18,13 @@ Cada cliente tem uma conta e um espaço de trabalho, podendo activar os módulos
 - Organização do trabalho.
 - Recolha e preservação de evidências.
 - Rastreabilidade de decisões e operações: quem decidiu, quando e com que prova.
-- Continuidade entre recolha no terreno e análise/validação no escritório.
+- Continuidade entre recolha no campo e análise/validação no escritório.
 
 O FKT não é uma ferramenta de fact-checking, um ERP, um software de manutenção, uma plataforma de detecção de desinformação ou um conjunto de aplicações independentes.
 
 ## FKT Core
 
-O Core é a base transversal da plataforma e inclui conta, espaço de trabalho, entidades, projectos, assuntos, tarefas, evidências e histórico. Inclui um período inicial de 12 meses gratuitos; a continuidade depende das condições aplicáveis.
+O Core é a base gratuita da plataforma e inclui conta, espaço de trabalho, entidades, projectos, assuntos, tarefas, evidências e histórico. Pode ser utilizado sem contratar módulos especializados.
 
 ## Serviços transversais
 
@@ -43,7 +43,7 @@ O Core é a base transversal da plataforma e inclui conta, espaço de trabalho, 
 
 ## Modelo comercial
 
-O FKT Core inclui 12 meses gratuitos. Os preços dos módulos pagos não são publicados no site; são apresentados em proposta após validação com o cliente. Não existem planos ilimitados nem acesso gratuito para sempre.
+O FKT Core é gratuito. Os preços dos níveis comerciais e dos módulos especializados são apresentados em proposta antes de qualquer contratação.
 
 ## Limites de interpretação
 

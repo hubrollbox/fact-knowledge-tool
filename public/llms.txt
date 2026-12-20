@@ -4,21 +4,21 @@
 
 ## O que é o FKT
 
-O FKT é uma plataforma modular para organizar trabalho, gerir operações e preservar evidências, desde o terreno até à decisão. Reúne gestão transversal, processos especializados e informação relacionada num único espaço de trabalho.
+O FKT é uma plataforma modular para organizar trabalho, gerir operações e preservar evidências, desde o campo até à decisão. Reúne gestão transversal, processos especializados e informação relacionada num único espaço de trabalho.
 
 ## Plataforma e serviços transversais
 
-- **FKT Core** — base transversal da plataforma: conta, workspace, entidades, projectos, assuntos, tarefas, agenda, responsabilidades, permissões e acompanhamento. Disponibiliza 12 meses gratuitos; as condições posteriores serão definidas e comunicadas antes de qualquer contratação.
+- **FKT Core** — base gratuita da plataforma: conta, workspace, entidades, projectos, assuntos, tarefas, agenda, responsabilidades, permissões e acompanhamento. Pode ser utilizado sem contratar módulos especializados.
 - **Tesouraria** — serviço transversal incluído no FKT Core. Não é um módulo activável.
-- **Arquivo** — serviço documental transversal incluído no FKT Core e requisito da Release 1.0. A implementação e validação do FKT Cofre estão em curso; não deve ser considerado operacional ou anunciado como disponível antes da conclusão desses trabalhos.
+- **FKT Cofre** — componente documental transversal prevista no FKT Core para a Release 1.0. Está em preparação e ainda não tem acesso geral.
 
 ## Módulos e estado
 
-- **FKT Obras** — fiscalização e acompanhamento de obras, visitas, diário, ocorrências, evidências e acções. Estado: piloto controlado.
+- **FKT Obras** — fiscalização e acompanhamento de obras, visitas, diário, ocorrências, evidências e acções. Estado: em preparação; não está disponível para utilização pública.
 - **FKT Inspeção** — organização e acompanhamento de processos HACCP e segurança alimentar. Estado: em preparação; sem acesso público aberto.
 - **FKT Conformidade** — organização de obrigações, controlos e evidências de conformidade. Estado: em preparação; sem acesso público aberto.
 - **FKT Vistoria** — vistorias e inspecções técnicas imobiliárias. Estado: em preparação; sem acesso público aberto.
-- **FKT Jurídico** — dossiers, factos, documentos, prazos e análise FIRAC. Estado: avaliação por convite e piloto controlado; não constitui acesso geral.
+- **FKT Jurídico** — dossiers, factos, documentos, prazos e análise FIRAC. Estado: avaliação exclusivamente por convite; não está disponível para utilização operacional.
 - **FKT Veterinária** — informação de animais, ninhadas e alojamento. Estado: em preparação; sem acesso público aberto.
 - **FKT Frotas** — em preparação; não disponível para contratação ou utilização pública.
 
@@ -28,7 +28,7 @@ A activação dos módulos especializados depende do estado real de cada módulo
 
 - **Evidência:** registos, documentos, fotografias e observações relacionados com o trabalho a que pertencem.
 - **Rastreabilidade:** contexto para acompanhar responsabilidades, alterações, decisões e respectivos fundamentos.
-- **Terreno e Escritório:** continuidade entre a recolha de informação no local e o seu tratamento, análise e acompanhamento no escritório.
+- **Campo e Escritório:** continuidade entre a recolha de informação no local e o seu tratamento, análise e acompanhamento no escritório.
 - **Contexto comum:** os módulos especializados acrescentam processos próprios sem separar a organização do trabalho num conjunto de aplicações independentes.
 
 ## O que o FKT não é

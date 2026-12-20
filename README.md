@@ -1,7 +1,7 @@
 # FKT
 
 > FKT — Gestão técnica com evidência. Uma plataforma modular para organizar
-> trabalho, gerir operações e preservar evidências, desde o terreno até à decisão.
+> trabalho, gerir operações e preservar evidências, desde o campo até à decisão.
 
 FKT é uma plataforma portuguesa de gestão técnica com evidência, orientada
 para PMEs técnicas, escritórios técnicos e profissionais independentes.
@@ -24,14 +24,14 @@ Mercado inicial: Portugal. Idioma: português (PT-PT).
   produzir resultados).
 - Três pilares da proposta de valor: organização do trabalho; recolha e
   preservação de evidências; rastreabilidade de decisões e operações.
-- FKT Core inclui um período inicial de 12 meses gratuitos; a continuidade
-  após esse período depende das condições aplicáveis.
+- FKT Core é a base gratuita da plataforma e pode ser utilizado sem contratar
+  módulos especializados.
 
 ## Módulos verticais
 
 - [FKT Core](https://fkt.pt/core): base transversal da plataforma. Inclui
   conta, espaço de trabalho, entidades, projectos, assuntos, tarefas,
-  evidências e histórico. 12 meses gratuitos.
+  evidências e histórico. Gratuito.
 - [FKT Obras](https://fkt.pt/modulos/obras): fiscalização e gestão de obras.
   Recolha de evidência em campo e validação no escritório.
 - [FKT Inspeção](https://fkt.pt/modulos/inspect): inspeções, HACCP e segurança
@@ -57,7 +57,7 @@ Mercado inicial: Portugal. Idioma: português (PT-PT).
 - Rastreabilidade de decisões e operações: quem decidiu, quando, com que prova.
 - Recolha e preservação de evidências: fotografias, documentos, notas, com
   timestamp e localização.
-- Dimensão dupla Campo / Escritório: recolha no terreno, validação no
+- Dimensão dupla Campo / Escritório: recolha no campo, validação no
   escritório, no mesmo espaço de trabalho.
 - Plataforma única: os módulos vivem na mesma conta e no mesmo espaço de
   trabalho, com rastreabilidade comum.
@@ -72,9 +72,8 @@ Mercado inicial: Portugal. Idioma: português (PT-PT).
 
 ## Preços
 
-O FKT Core inclui 12 meses gratuitos. Os preços dos módulos pagos não são
-publicados no site — são apresentados em proposta, após validação com o
-cliente. Não existem planos "ilimitados" nem "grátis para sempre".
+O FKT Core é gratuito. Os preços dos níveis comerciais e dos módulos especializados
+serão apresentados em proposta antes de qualquer contratação.
 
 ## Documentação
 

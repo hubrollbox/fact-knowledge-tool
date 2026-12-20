@@ -52,16 +52,17 @@ await new Promise((resolve) => server.listen(4180, "127.0.0.1", resolve));
 try {
   const publicPages = [
     { path: "/", title: "FKT — Gestão técnica com evidência", expectedTypes: ["Organization", "WebSite", "SoftwareApplication"] },
-    { path: "/modulos", title: "Aplicações FKT — Módulos, complementos e integrações", expectedTypes: ["Organization", "SoftwareApplication", "BreadcrumbList"] },
+    { path: "/modulos", title: "Módulos FKT — Especializações por actividade", expectedTypes: ["Organization", "SoftwareApplication", "BreadcrumbList"] },
     { path: "/modulos/obras", title: "FKT Obras — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/inspect", title: "FKT Inspeção — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/perito", title: "FKT Vistoria — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/juridico", title: "FKT Jurídico — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/vet", title: "FKT Veterinária — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/compliance", title: "FKT Conformidade — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
+    { path: "/modulos/fleet", title: "FKT Frotas — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/precos", title: "Planos e utilização FKT — Core gratuito e módulos", expectedTypes: ["Organization", "BreadcrumbList"] },
     { path: "/ajuda-suporte", title: "Ajuda e Suporte — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
-    { path: "/seguranca", title: "Segurança no FKT — Controlos e transparência", expectedTypes: ["Organization", "BreadcrumbList"] },
+    { path: "/seguranca", title: "Segurança no FKT — Princípios e limites", expectedTypes: ["Organization", "BreadcrumbList"] },
     { path: "/termos", title: "Termos e Condições de Utilização — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
     { path: "/privacidade", title: "Política de Privacidade — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
     { path: "/licenca", title: "Licença de Utilização — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
@@ -94,15 +95,20 @@ try {
   const homeSchema = JSON.parse(homeHtml.match(/<script id="fkt-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const application = homeSchema["@graph"].find((item) => item["@type"] === "SoftwareApplication");
   assert.equal(application.offers.price, "0", "FKT Core offer must have price 0.");
-  assert.equal(application.offers.description, "12 meses gratuitos", "FKT Core offer must describe the 12-month free period.");
+  assert.equal(application.offers.description, "FKT Core — gratuito", "FKT Core offer must be described as free.");
+  assert.doesNotMatch(homeHtml, /12 meses gratuitos|período inicial de 12 meses/i, "Public homepage must not expose the internal Core reactivation cycle.");
 
   const llmsResponse = await fetch("http://127.0.0.1:4180/llms.txt");
   assert.equal(llmsResponse.status, 200, "/llms.txt must exist.");
   const llms = await llmsResponse.text();
   assert.match(llms, /FKT Core/);
-  assert.match(llms, /Arquivo/);
+  assert.match(llms, /FKT Cofre/);
+  assert.match(llms, /em preparação/i);
+  assert.match(llms, /ainda não tem acesso geral/i);
   assert.match(llms, /FKT Frotas/);
   assert.match(llms, /não disponível/i);
+  assert.doesNotMatch(llms, /12 meses gratuitos|período inicial de 12 meses/i, "Public llms.txt must not expose the internal Core reactivation cycle.");
+  assert.doesNotMatch(llms, /testes controlados|candidatura pública a piloto/i, "Public llms.txt must not expose internal pilot workflow wording.");
 
   const privateResponse = await fetch("http://127.0.0.1:4180/login");
   assert.equal(privateResponse.status, 200, "Private SPA routes must retain the fallback.");

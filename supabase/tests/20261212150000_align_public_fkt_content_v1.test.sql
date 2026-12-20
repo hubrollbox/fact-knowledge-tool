@@ -60,35 +60,36 @@ SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module='core' AND is_published
      AND question='Porque não consigo activar outro módulo?'
-     AND answer ILIKE '%Works%' AND answer ILIKE '%Inspect%'
-     AND answer ILIKE '%Perito%' AND answer ILIKE '%Lex%' AND answer ILIKE '%Vet%'
-     AND answer ILIKE '%Compliance%'),
-  'module activation FAQ identifies the current requestable module allowlist'
+     AND answer ILIKE '%nenhum módulo está aberto a pedido de activação%'
+     AND answer ILIKE '%FKT Lex%'),
+  'module activation FAQ states that no module is currently open for requests'
 );
 
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module='core' AND is_published
      AND question='Como abro ou activo um módulo?'
-     AND answer ILIKE '%Administrador Global%' AND answer ILIKE '%Compliance%'),
-  'module opening FAQ explains administrative activation and Compliance exclusion'
+     AND answer ILIKE '%Administrador Global%'
+     AND answer ILIKE '%nenhum módulo especializado está aberto a pedido%'),
+  'module opening FAQ reflects the current activation gate'
 );
 
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module='core' AND is_published
-     AND question='Durante quanto tempo posso utilizar o FKT Core gratuitamente?'
-     AND answer ILIKE '%período inicial de 12 meses%'
-     AND answer ILIKE '%continuidade depende das condições aplicáveis%'
-     AND answer ILIKE '%extensão autorizada pelo Administrador Global%'
-     AND answer NOT ILIKE '%módulo operacional%'),
-  'public Core FAQ accurately describes the approved initial free period and continuity rule'
+     AND question='O FKT Core é gratuito?'
+     AND answer ILIKE '%FKT Core é gratuito%'
+     AND answer ILIKE '%não tem um prazo de utilização anunciado%'
+     AND answer NOT ILIKE '%12 meses%'
+     AND answer NOT ILIKE '%Administrador Global%'
+     AND answer NOT ILIKE '%reactivação%'),
+  'public Core FAQ accurately describes the free offer without the internal reactivation cycle'
 );
 
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module='core' AND is_published
-     AND question='Durante quanto tempo posso utilizar o FKT Core gratuitamente?'
+     AND question='O FKT Core é gratuito?'
      AND reviewed_at IS NOT NULL),
   'updated public Core FAQ is marked as reviewed'
 );

@@ -66,8 +66,8 @@ SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module = 'lex' AND is_published
      AND question = 'O FKT Lex já pode ser utilizado?'
-     AND answer ILIKE '%avaliação por convite%'
-     AND answer ILIKE '%não activa o módulo nem concede acesso%'),
+     AND answer ILIKE '%avaliação exclusivamente por convite%'
+     AND answer ILIKE '%não concede acesso automaticamente%'),
   'Lex availability answer reflects invitation-only evaluation without access'
 );
 

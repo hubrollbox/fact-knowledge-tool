@@ -89,7 +89,7 @@ export default function Login() {
                 {mode === 'login'
                   ? 'Entre para aceder ao seu workspace FKT.'
                   : mode === 'register'
-                    ? 'Crie uma conta para configurar o seu workspace e escolher um módulo disponível.'
+                    ? 'Crie uma conta para configurar o FKT Core. Os módulos especializados dependem da respectiva disponibilidade e autorização.'
                     : 'Indique o email da sua conta para receber uma ligação de redefinição.'}
               </CardDescription>
             </CardHeader>
