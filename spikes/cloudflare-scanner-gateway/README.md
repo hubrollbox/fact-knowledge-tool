@@ -37,9 +37,22 @@ Estes resultados não provam a integração com serviços remotos.
 
 A aplicação Access deverá exigir Service Auth ao chamador. Os endereços `workers.dev` e URLs de preview também terão de ficar protegidos por política equivalente ou desactivados. O Worker valida o JWT independentemente dessa configuração.
 
+### Integração do chamador Supabase
+
+A Edge Function `upload-works-action-attachment` usa o contrato Cloudflare Access deste Worker. Configurar no ambiente de secrets da Edge Function, sem colocar valores no repositório:
+
+- `FKT_SCANNER_GATEWAY_URL`: origem HTTPS do Worker, sem caminho, query ou fragmento.
+- `FKT_SCANNER_ACCESS_CLIENT_ID`: Client ID de um Access Service Token dedicado.
+- `FKT_SCANNER_ACCESS_CLIENT_SECRET`: Client Secret do mesmo Service Token.
+
+A aplicação Access que protege o hostname do Worker tem de incluir uma política **Service Auth** que permita esse Service Token. A chamada envia os dois cabeçalhos oficiais `CF-Access-Client-Id` e `CF-Access-Client-Secret`; o Access acrescenta o JWT que o Worker valida em `Cf-Access-Jwt-Assertion`. Não usar uma política Allow como substituto da política Service Auth.
+
+O código da Edge Function falha fechado se faltar qualquer uma das três variáveis. A integração no repositório não configura secrets, não cria a política Access e não implanta o Worker nem a Edge Function.
+
 ## Estado real e limitações
 
 - O Worker de teste `fkt-scanner-test-bridge` **não está implantado**. A listagem actual da conta Cloudflare mostra apenas o Worker `fact-knowledge-tool`; não foi alterado.
+- O código da Edge Function Works está agora alinhado com o contrato de autenticação Cloudflare Access e envia o conteúdo sem criar uma segunda cópia no helper. Esta alteração de código não demonstra que o Service Token esteja configurado no Supabase nem que o Worker esteja implantado.
 - Foi criado um provider WIF de teste e uma policy de workload identity para uma service account dedicada no projecto Google Cloud de teste.
 - Existe um serviço Cloud Run de teste com imagem de exemplo e autenticação obrigatória. A aplicação efectiva de `roles/run.invoker` não foi confirmada.
 - Não existe um scanner ClamAV operacional ligado ao serviço.
