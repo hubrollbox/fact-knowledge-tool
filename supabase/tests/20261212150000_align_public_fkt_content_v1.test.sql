@@ -60,9 +60,8 @@ SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module='core' AND is_published
      AND question='Porque não consigo activar outro módulo?'
-     AND answer ILIKE '%Works%' AND answer ILIKE '%Inspect%'
-     AND answer ILIKE '%Perito%' AND answer ILIKE '%Lex%' AND answer ILIKE '%Vet%'
-     AND answer ILIKE '%Compliance%'),
+     AND answer ILIKE '%nenhum módulo está aberto a pedido de activação%'
+     AND answer ILIKE '%FKT Lex%'),
   'module activation FAQ identifies the current requestable module allowlist'
 );
 
@@ -70,7 +69,8 @@ SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module='core' AND is_published
      AND question='Como abro ou activo um módulo?'
-     AND answer ILIKE '%Administrador Global%' AND answer ILIKE '%Compliance%'),
+     AND answer ILIKE '%Administrador Global%'
+     AND answer ILIKE '%nenhum módulo especializado está aberto a pedido%'),
   'module opening FAQ explains administrative activation and Compliance exclusion'
 );
 
@@ -78,10 +78,11 @@ SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module='core' AND is_published
      AND question='Durante quanto tempo posso utilizar o FKT Core gratuitamente?'
-     AND answer ILIKE '%período inicial de 12 meses%'
-     AND answer ILIKE '%continuidade depende das condições aplicáveis%'
-     AND answer ILIKE '%extensão autorizada pelo Administrador Global%'
-     AND answer NOT ILIKE '%módulo operacional%'),
+     AND answer ILIKE '%FKT Core é gratuito%'
+     AND answer ILIKE '%Não existe um prazo de utilização anunciado%'
+     AND answer NOT ILIKE '%12 meses%'
+     AND answer NOT ILIKE '%Administrador Global%'
+     AND answer NOT ILIKE '%reactivação%'),
   'public Core FAQ accurately describes the approved initial free period and continuity rule'
 );
 
