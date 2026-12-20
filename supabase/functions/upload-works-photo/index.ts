@@ -71,7 +71,7 @@ function safeName(name: string): string {
   return name.normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120) || "fotografia";
 }
 async function storageObjectMatchesChecksum(
-  client: ReturnType<typeof createClient>,
+  client: ReturnType<typeof createClient<any>>,
   bucket: string,
   path: string,
   expectedSha256: string,
@@ -87,7 +87,7 @@ async function storageObjectMatchesChecksum(
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return response({ error: "Método não permitido." }, 405);
-  let admin: ReturnType<typeof createClient> | null = null;
+  let admin: ReturnType<typeof createClient<any>> | null = null;
   let quarantinePath: string | null = null;
   let quarantineCreated = false;
   let finalPath: string | null = null;
@@ -169,7 +169,7 @@ Deno.serve(async (req: Request) => {
     const captured = capturedAt === null ? null : new Date(String(capturedAt));
     if (captured && Number.isNaN(captured.getTime())) return response({ error: "Data de captura inválida." }, 400);
 
-    admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    admin = createClient<any>(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const bytes = new Uint8Array(await file.arrayBuffer());
     const detected = detectImage(bytes, file.name);
     if (!detected) return response({ error: "O conteúdo não corresponde a JPEG, PNG ou WebP válido." }, 415);
