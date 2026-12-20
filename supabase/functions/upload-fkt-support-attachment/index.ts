@@ -96,13 +96,9 @@ Deno.serve(async (req) => {
     const { data: ticket, error: ticketError } = await admin.from("fkt_support_tickets").select("id,created_by").eq("id", ticketId).maybeSingle();
     if (ticketError) throw ticketError;
     if (!ticket) return response({ error: "Pedido de suporte não encontrado." }, 404);
-    const { data: isAdmin, error: adminError } = await admin.rpc("is_fkt_global_admin", { _user_id: auth.user.id });
-    // The global-admin helper is evaluated through the authenticated client below if the private RPC has no user argument.
-    if (adminError) {
-      const { data: adminFlag, error: flagError } = await userClient.rpc("is_fkt_global_admin");
-      if (flagError) throw flagError;
-      if (ticket.created_by !== auth.user.id && adminFlag !== true) return response({ error: "Sem permissão para anexar a este pedido." }, 403);
-    } else if (ticket.created_by !== auth.user.id && isAdmin !== true) return response({ error: "Sem permissão para anexar a este pedido." }, 403);
+    const { data: adminFlag, error: flagError } = await userClient.rpc("is_fkt_global_admin");
+    if (flagError) throw flagError;
+    if (ticket.created_by !== auth.user.id && adminFlag !== true) return response({ error: "Sem permissão para anexar a este pedido." }, 403);
     const bytes = new Uint8Array(await file.arrayBuffer());
     const mime = detectMime(bytes, file.name);
     if (!mime || (file.type && file.type !== mime)) return response({ error: "O conteúdo não corresponde a um formato permitido." }, 415);
