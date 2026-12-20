@@ -285,7 +285,7 @@ jobs:
 
       - name: Diagnose final public Core FAQ state
         run: |
-          psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' --set ON_ERROR_STOP=1 --command "SELECT module, question, is_published, answer, reviewed_at FROM public.fkt_support_faq WHERE module='core' AND (question ILIKE '%gratuito%' OR question ILIKE '%12 meses%') ORDER BY question;"
+          psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' --set ON_ERROR_STOP=1 --command "SELECT module, question, is_published, answer, reviewed_at, (answer ILIKE '%FKT Core é gratuito%' AND answer ILIKE '%não tem um prazo de utilização anunciado%' AND answer NOT ILIKE '%12 meses%' AND answer NOT ILIKE '%Administrador Global%' AND answer NOT ILIKE '%reativação%' AND answer NOT ILIKE '%reactivação%') AS matches_pgtap_assertions FROM public.fkt_support_faq WHERE module='core' AND (question ILIKE '%gratuito%' OR question ILIKE '%12 meses%') ORDER BY question;"
 
       - name: Run pgTAP database tests
         run: supabase test db --local
