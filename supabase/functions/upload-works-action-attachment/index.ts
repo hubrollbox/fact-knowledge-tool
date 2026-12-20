@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 import { hasFktAccountAccess } from "../_shared/account-approval.ts";
+import { scanWithAntimalware } from "../_shared/antimalware.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -8,6 +9,7 @@ const corsHeaders = {
 };
 
 const BUCKET = "obras-acoes-anexos";
+const QUARANTINE_BUCKET = "fkt-vault-quarantine";
 const MAX_SIZE = 25 * 1024 * 1024;
 const MAX_ZIP_ENTRIES = 5000;
 const MAX_UNCOMPRESSED_SIZE = 100 * 1024 * 1024;
@@ -227,6 +229,12 @@ Deno.serve(async (req: Request) => {
     if (!await hasFktAccountAccess(() => userClient.rpc("fkt_account_access_status"))) return response({ error: "A conta não está autorizada a utilizar o FKT." }, 403);
     const userId = userData.user.id;
 
+    const scannerGatewayUrl = Deno.env.get("FKT_SCANNER_GATEWAY_URL") ?? "";
+    const scannerHmacSecret = Deno.env.get("FKT_SCANNER_GATEWAY_HMAC_SECRET") ?? "";
+    if (!scannerGatewayUrl || new TextEncoder().encode(scannerHmacSecret).byteLength < 32) {
+      return response({ error: "O serviço de análise de segurança não está configurado." }, 503);
+    }
+
     const contentType = req.headers.get("content-type") ?? "";
     if (!contentType.toLowerCase().startsWith("multipart/form-data;")) {
       return response({ error: "O pedido tem de usar multipart/form-data." }, 415);
@@ -340,57 +348,121 @@ Deno.serve(async (req: Request) => {
     if (moduleError) throw moduleError;
     if (!activeWorks) return response({ error: "O módulo Works não está activo neste workspace." }, 403);
 
+
+    if (file.name.length > 233) return response({ error: "O nome do ficheiro não pode exceder 233 caracteres." }, 400);
     const bytes = new Uint8Array(await file.arrayBuffer());
     const detected = detectFile(bytes, file.name);
     if (!detected) return response({ error: "O conteúdo do ficheiro não corresponde a um formato permitido." }, 415);
 
+    const checksumSha256 = Array.from(
+      new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+      (value) => value.toString(16).padStart(2, "0"),
+    ).join("");
     const documentId = crypto.randomUUID();
     const versionId = crypto.randomUUID();
     const storagePath = `${action.workspace_id}/${action.obra_id}/${documentId}/${versionId}/${safeStorageName(file.name)}`;
 
-    const { error: uploadError } = await admin.storage.from(BUCKET).upload(storagePath, bytes, {
+    const { error: quarantineUploadError } = await admin.storage.from(QUARANTINE_BUCKET).upload(storagePath, bytes, {
       contentType: detected.mime,
       upsert: false,
     });
-    if (uploadError) throw uploadError;
+    if (quarantineUploadError) throw quarantineUploadError;
 
-    const { data: attachmentId, error: rpcError } = await admin.rpc("create_obras_acao_anexo", {
-      _acao_id: action.id,
-      _documento_id: documentId,
-      _versao_id: versionId,
-      _storage_path: storagePath,
-      _nome_ficheiro: file.name,
-      _mime_type: detected.mime,
-      _tamanho_bytes: bytes.byteLength,
+    const { error: registrationError } = await admin.rpc("fkt_vault_register_works_quarantine_upload", {
       _actor_id: userId,
+      _action_id: action.id,
+      _document_id: documentId,
+      _version_id: versionId,
+      _storage_path: storagePath,
+      _original_name: file.name,
+      _detected_mime_type: detected.mime,
+      _byte_size: bytes.byteLength,
+      _checksum_sha256: checksumSha256,
     });
-
-    if (rpcError) {
-      // A transport error can occur after Postgres committed. Never delete an
-      // object if its version row already exists.
-      const { data: persistedVersion, error: lookupError } = await admin
-        .from("obras_documento_versoes")
-        .select("id")
-        .eq("storage_path", storagePath)
-        .maybeSingle();
-
-      if (lookupError) {
-        console.error("works_action_attachment_persistence_lookup_failed", { code: typeof lookupError.code === "string" ? lookupError.code : "unknown" });
-      } else if (!persistedVersion) {
-        const { error: cleanupError } = await admin.storage.from(BUCKET).remove([storagePath]);
-        if (cleanupError) {
-          console.error("works_action_attachment_cleanup_failed", { message: cleanupError.message });
-        }
-      } else {
-        console.error("Attachment RPC returned an error after persistence; retained object", {
-          storagePath,
-          attachmentId: attachmentId ?? null,
-        });
-      }
-      throw rpcError;
+    if (registrationError) {
+      const { error: cleanupError } = await admin.storage.from(QUARANTINE_BUCKET).remove([storagePath]);
+      if (cleanupError) console.error("works_quarantine_cleanup_failed", { failed: true });
+      throw registrationError;
     }
 
-    return response({ id: attachmentId });
+    const { error: startScanError } = await admin.rpc("fkt_vault_start_document_scan", {
+      _version_id: versionId,
+    });
+    if (startScanError) throw startScanError;
+
+    const scanFile = new File([bytes], file.name, { type: detected.mime });
+    let scanResult: Awaited<ReturnType<typeof scanWithAntimalware>>;
+    try {
+      scanResult = await scanWithAntimalware(scanFile, {
+        gatewayUrl: scannerGatewayUrl,
+        hmacSecret: scannerHmacSecret,
+      });
+    } catch (scanError) {
+      const { error: failScanError } = await admin.rpc("fkt_vault_fail_document_scan", {
+        _version_id: versionId,
+      });
+      if (failScanError) console.error("works_scan_failure_state_update_failed", { code: failScanError.code ?? "unknown" });
+      throw scanError;
+    }
+
+    // The scanner's detected_type is informational (for example, ZIP-based Office files
+    // may be reported as application/zip). The upload's structural validator is authoritative.
+
+    if (scanResult.status === "infected") {
+      const { error: finishInfectedError } = await admin.rpc("fkt_vault_finish_document_scan", {
+        _version_id: versionId,
+        _status: "infected",
+        _scan_sha256: scanResult.sha256,
+        _detected_mime_type: detected.mime,
+        _engine: scanResult.engine,
+        _engine_version: scanResult.engine_version,
+        _signature_version: scanResult.signature_version,
+        _promoted_storage_bucket: QUARANTINE_BUCKET,
+        _promoted_storage_path: storagePath,
+      });
+      if (finishInfectedError) throw finishInfectedError;
+      return response({ error: "O ficheiro foi bloqueado pela análise de segurança." }, 422);
+    }
+
+    const { error: promotionError } = await admin.storage.from(BUCKET).upload(storagePath, bytes, {
+      contentType: detected.mime,
+      upsert: false,
+    });
+    if (promotionError) {
+      const { error: failScanError } = await admin.rpc("fkt_vault_fail_document_scan", {
+        _version_id: versionId,
+      });
+      if (failScanError) console.error("works_promotion_failure_state_update_failed", { code: failScanError.code ?? "unknown" });
+      throw promotionError;
+    }
+
+    const { data: attachmentId, error: finishAttachmentError } = await admin.rpc(
+      "fkt_vault_finish_works_attachment_scan",
+      {
+        _version_id: versionId,
+        _action_id: action.id,
+        _actor_id: userId,
+        _scan_sha256: scanResult.sha256,
+        _detected_mime_type: detected.mime,
+        _engine: scanResult.engine,
+        _engine_version: scanResult.engine_version,
+        _signature_version: scanResult.signature_version,
+        _promoted_storage_bucket: BUCKET,
+        _promoted_storage_path: storagePath,
+      },
+    );
+    if (finishAttachmentError) {
+      // The transaction may have committed before a transport failure. Keep
+      // both storage objects until the database outcome can be established.
+      throw finishAttachmentError;
+    }
+
+    const { error: quarantineCleanupError } = await admin.storage.from(QUARANTINE_BUCKET).remove([storagePath]);
+    if (quarantineCleanupError) {
+      console.error("works_quarantine_cleanup_failed_after_promotion", { failed: true });
+    }
+
+    return response({ id: attachmentId, security_status: "clean" });
   } catch (error) {
     console.error("upload-works-action-attachment failed", error);
     return response({ error: "Não foi possível anexar o ficheiro." }, 500);
