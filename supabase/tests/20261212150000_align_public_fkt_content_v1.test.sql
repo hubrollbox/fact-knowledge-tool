@@ -71,7 +71,7 @@ SELECT ok(
      AND question='Como abro ou activo um módulo?'
      AND answer ILIKE '%Administrador Global%'
      AND answer ILIKE '%nenhum módulo especializado está aberto a pedido%'),
-  'module opening FAQ explains administrative activation and Compliance exclusion'
+  'module opening FAQ reflects the current activation gate'
 );
 
 SELECT ok(
