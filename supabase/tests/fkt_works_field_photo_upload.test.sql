@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(14);
+SELECT plan(15);
 
 SELECT has_table(
   'private', 'fkt_works_photo_uploads',
