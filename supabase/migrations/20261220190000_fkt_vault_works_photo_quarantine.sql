@@ -183,7 +183,10 @@ BEGIN
        OR v_existing.longitude IS DISTINCT FROM _longitude THEN
       RAISE EXCEPTION 'A chave da fotografia já foi utilizada com outro conteúdo' USING ERRCODE = '23505';
     END IF;
-    RETURN v_existing.version_id;
+    SELECT document_id INTO v_document_id
+    FROM private.fkt_document_versions
+    WHERE id = _version_id;
+    RETURN v_document_id;
   END IF;
 
   PERFORM set_config('request.jwt.claim.sub', _actor_id::text, true);
