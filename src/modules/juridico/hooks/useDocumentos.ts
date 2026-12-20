@@ -23,29 +23,21 @@ export function useUploadDocumento() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ file, meta }: { file: File; meta: Omit<DocumentoInsert, 'ficheiro_url'> }) => {
-      const { data: { user }, error: userError } = await supabase.auth.getUser();
-      if (userError) throw userError;
-      if (!user) throw new Error('Não autenticado');
+      const form = new FormData();
+      form.append('file', file);
+      form.append('workspace_id', meta.workspace_id);
+      form.append('process_id', meta.processo_id);
+      form.append('nome', meta.nome);
+      form.append('categoria', meta.categoria ?? 'prova');
+      if (meta.data_documento) form.append('data_documento', meta.data_documento);
+      if (meta.notas) form.append('notas', meta.notas);
 
-      const safeName = file.name.split(/[\\/]/).pop()?.replace(/[^a-zA-Z0-9._-]/g, '_') || 'documento';
-      const path = `${user.id}/${meta.workspace_id}/${meta.processo_id}/${crypto.randomUUID()}_${safeName}`;
-      const { error: uploadError } = await supabase.storage.from('documentos').upload(path, file, { upsert: false });
-      if (uploadError) throw uploadError;
-
-      const { data, error } = await supabase
-        .from('juridico_documentos')
-        .insert({ ...meta, ficheiro_url: path })
-        .select()
-        .single();
-
-      if (error) {
-        const { error: cleanupError } = await supabase.storage.from('documentos').remove([path]);
-        if (cleanupError) {
-          console.error('document_cleanup_after_record_failure');
-        }
-        throw error;
+      const { data, error } = await supabase.functions.invoke('upload-lex-document', { body: form });
+      if (error) throw error;
+      if (!data?.id || data.security_status !== 'clean') {
+        throw new Error('O documento não foi aprovado pela análise de segurança.');
       }
-      return data;
+      return { id: data.id, processo_id: meta.processo_id };
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['juridico_documentos', data.processo_id] });
