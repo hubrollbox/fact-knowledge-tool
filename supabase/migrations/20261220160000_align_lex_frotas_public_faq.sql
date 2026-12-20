@@ -8,6 +8,7 @@ DECLARE
 BEGIN
   UPDATE public.fkt_support_faq
   SET
+    is_published = CASE WHEN module = 'lex' THEN true ELSE is_published END,
     question = CASE question
       WHEN 'O que inclui o MVP do FKT Lex?' THEN 'O que inclui o FKT Lex?'
       WHEN 'O que é o FKT Fleet?' THEN 'O que é o FKT Frotas?'
