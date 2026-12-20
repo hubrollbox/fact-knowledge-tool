@@ -21,7 +21,7 @@ async function existingFile(filePath) {
 
 const server = createServer(async (request, response) => {
   const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
-  const relativePath = pathname === "/" ? "index.html" : pathname.replace(/^\\/+/, "");
+  const relativePath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
   const candidates = [
     path.resolve(dist, relativePath),
     path.resolve(dist, relativePath, "index.html"),
@@ -72,10 +72,10 @@ try {
     assert.equal(response.status, 200, page.path + " must return HTTP 200.");
     const html = await response.text();
     assert.ok(html.includes("<title>" + page.title + "</title>"), page.path + " must have its own title.");
-    assert.match(html, /<h1\\b[^>]*>/, page.path + " must render an H1.");
-    assert.match(html, /id="root">[\\s\\S]*?<main/, page.path + " must include rendered page content.");
+    assert.match(html, /<h1\b[^>]*>/, page.path + " must render an H1.");
+    assert.match(html, /id="root">[\s\S]*?<main/, page.path + " must include rendered page content.");
 
-    const schemaMatch = html.match(/<script id="fkt-jsonld" type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
+    const schemaMatch = html.match(/<script id="fkt-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/);
     assert.ok(schemaMatch, page.path + " must include JSON-LD.");
     const schema = JSON.parse(schemaMatch[1]);
     const types = schema["@graph"].map((item) => item["@type"]);
@@ -91,7 +91,7 @@ try {
 
   const homeResponse = await fetch("http://127.0.0.1:4180/");
   const homeHtml = await homeResponse.text();
-  const homeSchema = JSON.parse(homeHtml.match(/<script id="fkt-jsonld" type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/)[1]);
+  const homeSchema = JSON.parse(homeHtml.match(/<script id="fkt-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const application = homeSchema["@graph"].find((item) => item["@type"] === "SoftwareApplication");
   assert.equal(application.offers.price, "0", "FKT Core offer must have price 0.");
   assert.equal(application.offers.description, "12 meses gratuitos", "FKT Core offer must describe the 12-month free period.");
@@ -107,9 +107,9 @@ try {
   const privateResponse = await fetch("http://127.0.0.1:4180/login");
   assert.equal(privateResponse.status, 200, "Private SPA routes must retain the fallback.");
   const privatePage = await privateResponse.text();
-  assert.match(privatePage, /<div id="root"><\\/div>/, "Private routes must receive the empty SPA shell.");
+  assert.match(privatePage, /<div id="root"><\/div>/, "Private routes must receive the empty SPA shell.");
 
-  process.stdout.write("Public prerender checks passed for all allow-listed routes, JSON-LD and llms.txt; private SPA fallback remains empty and available.\\n");
+  process.stdout.write("Public prerender checks passed for all allow-listed routes, JSON-LD and llms.txt; private SPA fallback remains empty and available.\n");
 } finally {
   await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
 }
