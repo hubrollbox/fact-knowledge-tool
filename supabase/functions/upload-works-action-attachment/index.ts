@@ -381,7 +381,7 @@ Deno.serve(async (req: Request) => {
     });
     if (registrationError) {
       const { error: cleanupError } = await admin.storage.from(QUARANTINE_BUCKET).remove([storagePath]);
-      if (cleanupError) console.error("works_quarantine_cleanup_failed", { code: cleanupError.code ?? "unknown" });
+      if (cleanupError) console.error("works_quarantine_cleanup_failed", { failed: true });
       throw registrationError;
     }
 
@@ -455,7 +455,7 @@ Deno.serve(async (req: Request) => {
 
     const { error: quarantineCleanupError } = await admin.storage.from(QUARANTINE_BUCKET).remove([storagePath]);
     if (quarantineCleanupError) {
-      console.error("works_quarantine_cleanup_failed_after_promotion", { code: quarantineCleanupError.code ?? "unknown" });
+      console.error("works_quarantine_cleanup_failed_after_promotion", { failed: true });
     }
 
     const { data: attachmentId, error: attachmentError } = await admin.rpc("create_obras_acao_anexo", {
