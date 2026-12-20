@@ -405,20 +405,15 @@ Deno.serve(async (req: Request) => {
       throw scanError;
     }
 
-    if (scanResult.detected_type !== detected.mime) {
-      const { error: failScanError } = await admin.rpc("fkt_vault_fail_document_scan", {
-        _version_id: versionId,
-      });
-      if (failScanError) console.error("works_scan_mime_mismatch_state_update_failed", { code: failScanError.code ?? "unknown" });
-      return response({ error: "O tipo de ficheiro detectado pelo scanner não corresponde ao formato validado." }, 415);
-    }
+    // The scanner's detected_type is informational (for example, ZIP-based Office files
+    // may be reported as application/zip). The upload's structural validator is authoritative.
 
     if (scanResult.status === "infected") {
       const { error: finishInfectedError } = await admin.rpc("fkt_vault_finish_document_scan", {
         _version_id: versionId,
         _status: "infected",
         _scan_sha256: scanResult.sha256,
-        _detected_mime_type: scanResult.detected_type,
+        _detected_mime_type: detected.mime,
         _engine: scanResult.engine,
         _engine_version: scanResult.engine_version,
         _signature_version: scanResult.signature_version,
@@ -445,7 +440,7 @@ Deno.serve(async (req: Request) => {
       _version_id: versionId,
       _status: "clean",
       _scan_sha256: scanResult.sha256,
-      _detected_mime_type: scanResult.detected_type,
+      _detected_mime_type: detected.mime,
       _engine: scanResult.engine,
       _engine_version: scanResult.engine_version,
       _signature_version: scanResult.signature_version,
