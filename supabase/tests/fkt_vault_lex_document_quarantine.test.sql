@@ -1,0 +1,21 @@
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+
+BEGIN;
+SELECT plan(8);
+SELECT ok(to_regclass('private.fkt_lex_document_uploads') IS NOT NULL,'Private Lex quarantine context exists');
+SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='private.fkt_lex_document_uploads'::regclass),'Lex quarantine context has RLS enabled');
+SELECT ok(NOT has_table_privilege('authenticated','private.fkt_lex_document_uploads','SELECT')
+  AND NOT has_table_privilege('service_role','private.fkt_lex_document_uploads','SELECT'),'Browser and service roles cannot read Lex upload context');
+SELECT ok(to_regprocedure('public.fkt_vault_register_lex_document_quarantine_upload(uuid,uuid,uuid,uuid,uuid,text,text,text,text,date,text,text,bigint,text)') IS NOT NULL,'Lex quarantine registration RPC exists');
+SELECT ok(has_function_privilege('service_role','public.fkt_vault_register_lex_document_quarantine_upload(uuid,uuid,uuid,uuid,uuid,text,text,text,text,date,text,text,bigint,text)','EXECUTE')
+  AND NOT has_function_privilege('authenticated','public.fkt_vault_register_lex_document_quarantine_upload(uuid,uuid,uuid,uuid,uuid,text,text,text,text,date,text,text,bigint,text)','EXECUTE'),'Only service role can register Lex quarantine uploads');
+SELECT ok(to_regprocedure('public.fkt_vault_finish_lex_document_scan(uuid,uuid,text,text,text,text,text,text,text)') IS NOT NULL,'Lex scan finalization RPC exists');
+SELECT ok(has_function_privilege('service_role','public.fkt_vault_finish_lex_document_scan(uuid,uuid,text,text,text,text,text,text,text)','EXECUTE')
+  AND NOT has_function_privilege('authenticated','public.fkt_vault_finish_lex_document_scan(uuid,uuid,text,text,text,text,text,text,text)','EXECUTE'),'Only service role can finalize Lex scans');
+SELECT ok(position('fkt-vault-quarantine' IN pg_get_functiondef('public.fkt_vault_register_lex_document_quarantine_upload(uuid,uuid,uuid,uuid,uuid,text,text,text,text,date,text,text,bigint,text)'::regprocedure))>0
+  AND position('documentos' IN pg_get_functiondef('public.fkt_vault_finish_lex_document_scan(uuid,uuid,text,text,text,text,text,text,text)'::regprocedure))>0
+  AND EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='juridico_documentos' AND policyname='juridico_documentos_insert' AND with_check='false'),
+  'Registration verifies quarantine, clean scans promote to documentos and direct inserts are blocked');
+SELECT * FROM finish();
+ROLLBACK;
