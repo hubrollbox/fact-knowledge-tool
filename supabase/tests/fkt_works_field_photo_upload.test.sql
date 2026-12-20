@@ -85,13 +85,19 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT has_column_privilege('authenticated', 'public.obras_fotos', 'storage_path', 'INSERT')
-  AND NOT EXISTS (
+  NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'public' AND tablename = 'obras_fotos'
       AND policyname = 'obras_fotos_insert'
+  )
+  AND (
+    SELECT position('f7140000-0000-4000-8000-000000000001' IN pg_get_expr(polwithcheck, polrelid)) > 0
+       AND position('FKT Demo Workspace' IN pg_get_expr(polwithcheck, polrelid)) > 0
+    FROM pg_policy
+    WHERE polrelid = 'public.obras_fotos'::regclass
+      AND polname = 'obras_fotos_demo_seed_insert'
   ),
-  'Authenticated clients cannot insert photo metadata directly'
+  'Direct metadata insertion is restricted to the fixed synthetic Demo photo'
 );
 
 SELECT ok(
