@@ -283,6 +283,10 @@ jobs:
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261220150000_align_core_module_request_faq.sql
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261220160000_align_lex_frotas_public_faq.sql
 
+      - name: Diagnose final public Core FAQ state
+        run: |
+          psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' --set ON_ERROR_STOP=1 --command "SELECT module, question, is_published, answer, reviewed_at FROM public.fkt_support_faq WHERE module='core' AND (question ILIKE '%gratuito%' OR question ILIKE '%12 meses%') ORDER BY question;"
+
       - name: Run pgTAP database tests
         run: supabase test db --local
 
