@@ -276,6 +276,12 @@ jobs:
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261216120000_preserve_global_admin_when_retiring_dev_module.sql
           # Restore the latest Fleet module registry and Global Admin activation allowlist after legacy migration replays.
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261218173000_fkt_fleet_module_registry.sql
+          # Restore the final public FAQ content after legacy migration repeatability replays.
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261219144500_align_lex_public_faq_with_invitation_flow.sql
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261219152000_clarify_core_initial_free_period_faq.sql
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261220140000_correct_public_core_faq_free_offer.sql
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261220150000_align_core_module_request_faq.sql
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261220160000_align_lex_frotas_public_faq.sql
 
       - name: Run pgTAP database tests
         run: supabase test db --local
