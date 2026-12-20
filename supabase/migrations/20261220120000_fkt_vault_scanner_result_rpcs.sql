@@ -93,6 +93,37 @@ BEGIN
 END;
 $function$;
 
+
+CREATE OR REPLACE FUNCTION public.fkt_vault_fail_document_scan(
+  _version_id uuid
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_updated integer;
+BEGIN
+  IF _version_id IS NULL THEN
+    RAISE EXCEPTION 'Versão documental inválida' USING ERRCODE = '22023';
+  END IF;
+
+  UPDATE private.fkt_document_versions
+  SET security_status = 'error'
+  WHERE id = _version_id
+    AND security_status = 'scanning';
+
+  GET DIAGNOSTICS v_updated = ROW_COUNT;
+  IF v_updated <> 1 THEN
+    RAISE EXCEPTION 'A versão não está em análise' USING ERRCODE = '23514';
+  END IF;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.fkt_vault_fail_document_scan(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fkt_vault_fail_document_scan(uuid) TO service_role;
+
 REVOKE ALL ON FUNCTION public.fkt_vault_start_document_scan(uuid)
   FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)
@@ -100,6 +131,8 @@ REVOKE ALL ON FUNCTION public.fkt_vault_finish_document_scan(uuid,text,text,text
 GRANT EXECUTE ON FUNCTION public.fkt_vault_start_document_scan(uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text) TO service_role;
 
+COMMENT ON FUNCTION public.fkt_vault_fail_document_scan(uuid) IS
+  'Marca como error uma análise em curso quando o scanner ou a promoção falham; permite nova tentativa controlada. Apenas service_role.';
 COMMENT ON FUNCTION public.fkt_vault_start_document_scan(uuid) IS
   'Inicia uma análise antimalware de uma versão pendente/erro. Apenas service_role; a transição e o evento são validados pela máquina de estados.';
 COMMENT ON FUNCTION public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text) IS
