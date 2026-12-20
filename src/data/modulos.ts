@@ -13,12 +13,12 @@ export const modulos: Modulo[] = [
     problemas: [
       'Visitas, fotografias e observações dispersas por cadernos, mensagens, folhas de cálculo e pastas.',
       'Ocorrências sem ligação clara à análise técnica, à decisão tomada, ao responsável e ao prazo de resolução.',
-      'Perda de contexto entre a informação recolhida no terreno e o trabalho de análise e acompanhamento no escritório.',
+      'Perda de contexto entre a informação recolhida em Campo e o trabalho de análise e acompanhamento no escritório.',
     ],
     rotaPrincipal: '/obras',
     descricaoLonga: [
       'O FKT Obras é um módulo de apoio à fiscalização e ao acompanhamento de obras. Reúne, no contexto de cada obra, a sua identificação, visitas, registos do Diário, fotografias, ocorrências, análise, decisões e ações de acompanhamento.',
-      'Foi pensado sobretudo para fiscais de obra independentes, diretores de fiscalização e pequenas equipas técnicas. No terreno, o profissional pode consultar a informação da obra e registar visitas, observações e evidências através do telemóvel. No escritório, pode completar e relacionar os registos, desenvolver a análise, fundamentar decisões e acompanhar ações.',
+      'Foi pensado sobretudo para fiscais de obra independentes, diretores de fiscalização e pequenas equipas técnicas. Em Campo, o profissional pode consultar a informação da obra e registar visitas, observações e evidências através do telemóvel. No escritório, pode completar e relacionar os registos, desenvolver a análise, fundamentar decisões e acompanhar ações.',
       'O FKT Obras organiza informação e evidências de apoio à fiscalização. Não substitui o juízo técnico nem as responsabilidades legais dos intervenientes, não substitui o livro de obra quando este seja legalmente exigido e não pretende ser um ERP ou um sistema de gestão global da empreitada.',
     ],
     funcionalidades: [
@@ -37,7 +37,7 @@ export const modulos: Modulo[] = [
     ],
     faq: [
       { q: 'A quem se destina o FKT Obras?', a: 'Sobretudo a fiscais de obra independentes, diretores de fiscalização e pequenas equipas técnicas que precisam de organizar visitas, ocorrências, evidências, análise e acompanhamento.' },
-      { q: 'Tenho de preencher tudo durante a visita?', a: 'Não. O registo no terreno pode concentrar-se na informação essencial e na recolha de evidências. A análise e o desenvolvimento do registo podem ser completados posteriormente no escritório.' },
+      { q: 'Tenho de preencher tudo durante a visita?', a: 'Não. O registo em Campo pode concentrar-se na informação essencial e na recolha de evidências. A análise e o desenvolvimento do registo podem ser completados posteriormente no escritório.' },
       { q: 'O FKT Obras substitui o livro de obra?', a: 'Não. O FKT Obras é uma ferramenta de apoio à organização da fiscalização e do acompanhamento. Não substitui o livro de obra ou outros registos legalmente exigidos.' },
       { q: 'O módulo substitui a responsabilidade do fiscal?', a: 'Não. A plataforma organiza informação e evidências; a análise, as decisões e as responsabilidades profissionais e legais permanecem nos intervenientes competentes.' },
       { q: 'A localização é certificada?', a: 'Não. A localização, quando recolhida, constitui informação de registo e não uma certificação da presença ou da execução dos trabalhos.' },
@@ -110,7 +110,7 @@ export const modulos: Modulo[] = [
     rotaPrincipal: '/canil',
     descricaoLonga: [
       'O FKT Veterinária está a ser preparado para estruturas que acompanham animais ao longo do tempo, como centros de alojamento, criadores, associações e unidades veterinárias. O âmbito previsto organiza a informação de cada animal numa ficha longitudinal e relaciona-a com os acontecimentos e actividades relevantes.',
-      'A experiência prevista para o terreno deverá permitir consultar fichas, registar ocorrências e cuidados, consultar tarefas e acompanhar entradas e saídas de alojamento. No escritório, o âmbito funcional prevê organizar a identificação, o histórico sanitário e documental, as ninhadas, a agenda e as estadias.',
+      'A experiência Campo prevista deverá permitir consultar fichas, registar ocorrências e cuidados, consultar tarefas e acompanhar entradas e saídas de alojamento. No escritório, o âmbito funcional prevê organizar a identificação, o histórico sanitário e documental, as ninhadas, a agenda e as estadias.',
       'O modelo funcional prevê organizar a informação por animal e relacioná-la com ninhadas, estadias ou acompanhamentos. O objectivo é manter o percurso do animal acessível e coerente, sem duplicar registos em suportes dispersos.',
       'O FKT Veterinária organiza informação e registos. Não substitui actos clínicos, decisões médico-veterinárias nem os sistemas oficiais de identificação e registo animal. A intervenção clínica e a responsabilidade profissional permanecem nos profissionais habilitados.',
     ],
@@ -157,7 +157,7 @@ export const modulos: Modulo[] = [
     rotaPrincipal: '/perito',
     descricaoLonga: [
       'O FKT Vistoria está a ser preparado para profissionais independentes e pequenas empresas que realizam vistorias e inspeções técnicas imobiliárias. O âmbito previsto organiza o trabalho desde a identificação do imóvel e do processo até à preparação do relatório, mantendo a ligação entre o que foi observado, a evidência recolhida e as conclusões do técnico.',
-      'A experiência prevista para o terreno contempla o registo da vistoria por divisões, zonas e elementos construtivos, com fotografias, medições, documentos, observações e anomalias identificadas. No escritório, deverá permitir estruturar e rever a evidência, separar observações de hipóteses de causa, desenvolver a análise técnica e preparar conclusões, recomendações e relatórios.',
+      'A experiência Campo prevista contempla o registo da vistoria por divisões, zonas e elementos construtivos, com fotografias, medições, documentos, observações e anomalias identificadas. No escritório, deverá permitir estruturar e rever a evidência, separar observações de hipóteses de causa, desenvolver a análise técnica e preparar conclusões, recomendações e relatórios.',
       'A prioridade do produto é manter uma ligação rastreável entre a observação, a evidência, a análise e a conclusão. Quando disponibilizada, a plataforma não substituirá a competência, a independência nem a responsabilidade do profissional que realiza e assina o trabalho. O âmbito inicial não inclui avaliação do valor de mercado dos imóveis.',
     ],
     funcionalidades: [
@@ -201,7 +201,7 @@ export const modulos: Modulo[] = [
     ],
     descricaoLonga: [
       'O FKT Inspeção destina-se inicialmente a restaurantes e estabelecimentos de preparação de alimentos. Pretende reunir, num único contexto, a organização do plano HACCP e o acompanhamento dos controlos diários de cada estabelecimento.',
-      'A experiência prevista para o terreno permitirá à equipa consultar os procedimentos aplicáveis e registar temperaturas, higienização, receção de mercadorias, desvios e evidências. No escritório, a gerência e o profissional responsável poderão preparar e rever planos HACCP, organizar procedimentos, parâmetros e versões, analisar desvios, acompanhar ações corretivas e consultar históricos e documentação.',
+      'A experiência Campo prevista permitirá à equipa consultar os procedimentos aplicáveis e registar temperaturas, higienização, receção de mercadorias, desvios e evidências. No escritório, a gerência e o profissional responsável poderão preparar e rever planos HACCP, organizar procedimentos, parâmetros e versões, analisar desvios, acompanhar ações corretivas e consultar históricos e documentação.',
       'Cada estabelecimento deverá manter os seus próprios procedimentos, parâmetros, frequências e responsabilidades. Os limites e controlos terão de ser definidos com base na avaliação de perigos, nos requisitos aplicáveis e no plano HACCP adequado à atividade; não serão valores universais impostos pela plataforma.',
       'O FKT Inspeção é uma ferramenta de organização, registo e acompanhamento. Não garante, por si só, conformidade legal nem substitui a responsabilidade do operador alimentar ou o trabalho do profissional competente que concebe, implementa, verifica ou revê o sistema HACCP.',
     ],
@@ -246,7 +246,7 @@ export const modulos: Modulo[] = [
     ],
     descricaoLonga: [
       'O FKT Conformidade pretende apoiar micro e pequenas empresas na organização da informação relacionada com privacidade e protecção de dados. O âmbito inicial considera o RGPD e a Lei n.º 58/2019, permitindo estruturar a relação entre obrigações, práticas adoptadas, documentos e avaliações.',
-      'A experiência de terreno e escritório continua por validar. O âmbito previsto para o escritório inclui organizar o inventário das actividades de tratamento, fontes e requisitos, relacionar controlos e evidências, registar avaliações fundamentadas e acompanhar lacunas e acções. Não apresentamos ainda estes percursos como disponíveis para utilização.',
+      'A experiência Campo e Escritório continua por validar. O âmbito previsto para o escritório inclui organizar o inventário das actividades de tratamento, fontes e requisitos, relacionar controlos e evidências, registar avaliações fundamentadas e acompanhar lacunas e acções. Não apresentamos ainda estes percursos como disponíveis para utilização.',
       'Existe no repositório uma primeira base técnica para o perfil organizacional e o registo de actividades de tratamento, incluindo revisões e exportação CSV. Esta base depende de migrações e operações de servidor próprias; a sua presença no código não confirma que esteja aplicada e disponível no ambiente publicado. O catálogo normativo validado, os controlos, as avaliações, as evidências privadas e as acções ainda exigem trabalho e validação.',
       'O FKT Conformidade é uma ferramenta de organização e acompanhamento. Não garante conformidade legal, não certifica organizações e não substitui aconselhamento jurídico, consultoria especializada ou as funções do Encarregado de Protecção de Dados. A aplicabilidade dos requisitos e as avaliações permanecem decisões humanas fundamentadas. O âmbito inicial não anuncia monitorização legislativa automática.',
     ],
