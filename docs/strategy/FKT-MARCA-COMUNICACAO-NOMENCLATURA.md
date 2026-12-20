@@ -91,13 +91,13 @@ FKT Obras · FKT Inspeção · FKT Conformidade · FKT Vistoria · FKT Jurídico
 | FKT Core | Base transversal: conta, espaço de trabalho, entidades, projectos, assuntos, tarefas, evidências, histórico | Gratuito |
 | Tesouraria | Serviço transversal do Core (tesouraria) | Incluído no Core — não é módulo activável |
 | Arquivo | Serviço transversal do Core (arquivo documental) | Requisito da Release 1.0. Incluído no Core — não é módulo activável |
-| FKT Obras | Fiscalização e gestão de obras | Prioridade comercial |
-| FKT Inspeção | Inspecções, HACCP, segurança alimentar | Piloto |
-| FKT Conformidade | Conformidade e gestão de obrigações | Piloto |
-| FKT Vistoria | Vistorias técnicas imobiliárias | A confirmar estado |
-| FKT Jurídico | Processos jurídicos | A confirmar estado |
-| FKT Veterinária | Animais, ninhadas, alojamento | A confirmar estado |
-| FKT Frotas | Frotas e activos | Em preparação — não disponível para contratação |
+| FKT Obras | Fiscalização e gestão de obras | Em preparação — gate de piloto pendente |
+| FKT Inspeção | Inspecções, HACCP, segurança alimentar | Em preparação — gate de piloto pendente |
+| FKT Conformidade | Conformidade e gestão de obrigações | Em preparação — gate de piloto pendente |
+| FKT Vistoria | Vistorias técnicas imobiliárias | Em preparação — gate de piloto pendente |
+| FKT Jurídico | Processos jurídicos | Avaliação exclusivamente por convite; sem acesso operacional |
+| FKT Veterinária | Animais, ninhadas, alojamento | Em preparação — sem acesso público |
+| FKT Frotas | Frotas e activos | Em preparação — não disponível para contratação ou activação pública |
 
 O estado de cada módulo é o estado real do produto no momento da publicação. Qualquer alteração de estado é registada em acta e reflectida em toda a comunicação.
 
