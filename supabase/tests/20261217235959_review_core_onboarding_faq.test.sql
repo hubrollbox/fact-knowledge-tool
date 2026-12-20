@@ -26,9 +26,9 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT answer ILIKE '%workspace gratuito com o Core%'
-          AND answer ILIKE '%12 meses%'
-          AND answer ILIKE '%conclusão desta configuração%'
+  (SELECT answer ILIKE '%Core gratuito fica disponível%'
+          AND answer ILIKE '%conclua a orientação inicial%'
+          AND answer NOT ILIKE '%12 meses%'
    FROM public.fkt_support_faq
    WHERE module = 'core'
      AND question = 'O que devo fazer no primeiro acesso ao FKT?'),
@@ -48,7 +48,7 @@ SELECT ok(
 SELECT ok(
   (SELECT is_published
           AND reviewed_at IS NOT NULL
-          AND answer ILIKE '%passo seguinte, opcional%'
+          AND answer ILIKE '%passo seguinte, opcional e separado%'
           AND answer ILIKE '%continuar apenas com o Core%'
    FROM public.fkt_support_faq
    WHERE module = 'core'
@@ -57,9 +57,9 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT answer ILIKE '%Proprietário%'
-          AND answer ILIKE '%decisão e activação pelo Administrador Global%'
-          AND answer ILIKE '%O pedido não activa o módulo%'
+  (SELECT answer ILIKE '%Owner%'
+          AND answer ILIKE '%Administrador Global%'
+          AND answer ILIKE '%pedido não concede acesso por si só%'
    FROM public.fkt_support_faq
    WHERE module = 'core'
      AND question = 'Como configuro o meu primeiro workspace e escolho um módulo?'),
@@ -67,8 +67,8 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT answer ILIKE '%Works, Inspect, Perito, Lex ou Vet%'
-          AND answer NOT ILIKE '%Compliance%'
+  (SELECT answer ILIKE '%nenhum módulo especializado está aberto a pedido de activação%'
+          AND answer ILIKE '%FKT Lex%'
    FROM public.fkt_support_faq
    WHERE module = 'core'
      AND question = 'Como configuro o meu primeiro workspace e escolho um módulo?'),
