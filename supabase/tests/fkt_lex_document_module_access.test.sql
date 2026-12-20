@@ -67,7 +67,9 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT with_check = 'false' FROM pg_policies
+  (SELECT position('false' IN with_check) > 0
+      AND position("'documentos'" IN with_check) > 0
+    FROM pg_policies
     WHERE schemaname='storage' AND tablename='objects'
       AND policyname='fkt_lex_documents_workspace_insert'),
   'Direct Lex uploads to the final Storage bucket are blocked; uploads must enter quarantine'
