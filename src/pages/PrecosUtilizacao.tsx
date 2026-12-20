@@ -99,6 +99,7 @@ export default function PrecosUtilizacao() {
                 </div>
               ))}
             </div>
+            <p className="mx-auto mt-5 max-w-3xl text-center text-sm text-muted-foreground"><strong>FKT Cofre.</strong> O serviço documental transversal integra o âmbito da Release 1.0 e está em implementação. Ainda não está disponível para utilização.</p>
           </div>
         </section>
 
