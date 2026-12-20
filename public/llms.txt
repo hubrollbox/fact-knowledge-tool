@@ -10,7 +10,7 @@ O FKT é uma plataforma modular para organizar trabalho, gerir operações e pre
 
 - **FKT Core** — base gratuita da plataforma: conta, workspace, entidades, projectos, assuntos, tarefas, agenda, responsabilidades, permissões e acompanhamento. Pode ser utilizado sem contratar módulos especializados.
 - **Tesouraria** — serviço transversal incluído no FKT Core. Não é um módulo activável.
-- **Arquivo** — serviço documental transversal incluído no FKT Core e requisito da Release 1.0. A implementação e validação do FKT Cofre estão em curso; não deve ser considerado operacional ou anunciado como disponível antes da conclusão desses trabalhos.
+- **FKT Cofre** — componente documental transversal prevista no FKT Core para a Release 1.0. Ainda não está disponível para utilização.
 
 ## Módulos e estado
 
