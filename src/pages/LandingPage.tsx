@@ -6,7 +6,7 @@ import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, HardHa
 import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
-import { modulosPublicos } from '@/data/catalogoPublico';
+import { getModuloPublicoPath, modulosPublicos } from '@/data/catalogoPublico';
 import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
 
 const icons: Record<string, ComponentType<{ className?: string }>> = {
@@ -150,7 +150,7 @@ export default function LandingPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">{mod.nome}</h3><ModuloEstadoPublico modulo={mod} /></div>
                     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{mod.tagline ?? mod.descricao}</p>
                     {mod.problemas?.[0] && <p className="mt-3 flex-1 text-xs leading-relaxed text-muted-foreground">{mod.problemas[0]}</p>}
-                    <Button asChild variant="outline" className="mt-5 w-full"><Link to={`/modulos/${mod.slug}`}>Conhecer {mod.nome} <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+                    <Button asChild variant="outline" className="mt-5 w-full"><Link to={getModuloPublicoPath(mod.slug)}>Conhecer {mod.nome} <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
                   </article>
                 );
               })}
