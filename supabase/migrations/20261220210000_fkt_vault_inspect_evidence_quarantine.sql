@@ -65,8 +65,8 @@ BEGIN
   IF v_workspace IS NULL OR NOT private.workspace_module_is_active(v_workspace,'inspect') THEN
     RAISE EXCEPTION 'Workspace ou módulo Inspect inactivo' USING ERRCODE='42501';
   END IF;
-  IF _storage_path IS NULL OR left(_storage_path,char_length(v_workspace::text||'/'||v_org::text||'/'||v_est::text||'/'||_record_kind||'/'||_record_id::text||'/'))
-     <> v_workspace::text||'/'||v_org::text||'/'||v_est::text||'/'||_record_kind||'/'||_record_id::text||'/'
+  IF _storage_path IS NULL OR left(_storage_path,char_length(_actor_id::text||'/'||v_org::text||'/'||v_est::text||'/'||_record_kind||'/'||_record_id::text||'/'))
+     <> _actor_id::text||'/'||v_org::text||'/'||v_est::text||'/'||_record_kind||'/'||_record_id::text||'/'
      OR position('..' in _storage_path)>0 THEN
     RAISE EXCEPTION 'Caminho de quarentena inválido' USING ERRCODE='22023';
   END IF;
