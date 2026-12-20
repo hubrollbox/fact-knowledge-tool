@@ -58,7 +58,7 @@ export default function OnboardingModulos() {
       if (error) throw error;
       return data;
     },
-    onSuccess: async (_data, moduleSlug) => {
+    onSuccess: async () => {
       toast.success('Pedido de acesso ao piloto enviado ao Administrador Global.');
       await qc.invalidateQueries({ queryKey: ['workspace-module-activation-requests', workspace?.id] });
     },
@@ -84,7 +84,7 @@ export default function OnboardingModulos() {
           <p className="text-sm font-semibold tracking-widest text-muted-foreground">FKT · CONFIGURAÇÃO INICIAL</p>
           <h1 className="mt-3 text-3xl font-bold tracking-tight">Escolha os módulos que pretende utilizar</h1>
           <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
-            Pode pedir a activação de um ou mais módulos agora ou continuar apenas com o FKT Core. A activação é analisada e executada manualmente pelo Administrador Global.
+            Pode concluir a configuração com o FKT Core. Os pedidos de acesso a módulos só são apresentados quando o respectivo estado e os critérios de entrada em piloto o permitem.
           </p>
           <p className="mt-2 text-xs text-muted-foreground">Passo 3 · Opcional</p>
         </header>
