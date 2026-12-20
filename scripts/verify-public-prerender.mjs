@@ -95,6 +95,7 @@ try {
   const application = homeSchema["@graph"].find((item) => item["@type"] === "SoftwareApplication");
   assert.equal(application.offers.price, "0", "FKT Core offer must have price 0.");
   assert.equal(application.offers.description, "FKT Core — gratuito", "FKT Core offer must be described as free.");
+  assert.doesNotMatch(homeHtml, /12 meses gratuitos|período inicial de 12 meses/i, "Public homepage must not expose the internal Core reactivation cycle.");
 
   const llmsResponse = await fetch("http://127.0.0.1:4180/llms.txt");
   assert.equal(llmsResponse.status, 200, "/llms.txt must exist.");
@@ -103,6 +104,7 @@ try {
   assert.match(llms, /Arquivo/);
   assert.match(llms, /FKT Frotas/);
   assert.match(llms, /não disponível/i);
+  assert.doesNotMatch(llms, /12 meses gratuitos|período inicial de 12 meses/i, "Public llms.txt must not expose the internal Core reactivation cycle.");
 
   const privateResponse = await fetch("http://127.0.0.1:4180/login");
   assert.equal(privateResponse.status, 200, "Private SPA routes must retain the fallback.");
