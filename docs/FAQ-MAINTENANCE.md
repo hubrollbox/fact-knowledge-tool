@@ -494,23 +494,19 @@ A sequência de migrações mostra que `20261216141112_remove_internal_core_tria
 
 A consulta read-only identificou outra FAQ publicada que enumera Works, Inspect, Perito, Lex e Vet como módulos para os quais o Owner pode pedir activação. A resposta precisa de revisão depois de reconciliado o fluxo real de onboarding.
 
-A leitura de `src/pages/OnboardingModulos.tsx` confirmou que:
-- `technicallyActivatable` inclui `obras`, `inspect`, `perito`, `juridico` e `canil`;
-- a interface ainda apresenta Obras como candidatura a piloto;
-- a condição especial de Lex depende de `module.publicStatus === 'controlled-pilot'`, mas o catálogo público foi corrigido para `information`. Assim, o código actual pode apresentar a Lex como pedido normal de activação, em contradição com a decisão de avaliação exclusivamente por convite;
-- a página continua a permitir pedidos de activação, mesmo quando o estado público está «Em preparação».
+A leitura de `src/pages/OnboardingModulos.tsx` confirmou que a interface autenticada permitia pedidos para módulos fora do estado público de piloto e não tratava Lex de forma consistente. A correcção foi implementada na branch `communication/review-dec-2026`:
+- a elegibilidade exige estado público `controlled-pilot`, disponibilidade por pedido e activação técnica habilitada;
+- Lex é sempre excluído do pedido normal;
+- com o catálogo actual, nenhum módulo cumpre os critérios e o onboarding apresenta uma explicação para continuar com o FKT Core;
+- a mensagem inicial deixou de prometer pedidos de activação imediatos.
 
-Isto não é apenas um problema de copy: existe uma divergência funcional entre o estado público e a interface autenticada. Não foi alterado o fluxo de onboarding nesta revisão, por estar fora da alteração exclusivamente editorial aprovada. É necessária uma decisão de produto/desenvolvimento antes de corrigir a FAQ de activação ou alterar os botões/eligibilidade.
-
-A migração `20261220140000_correct_public_core_faq_free_offer.sql` foi preparada na branch de revisão para corrigir apenas a resposta Core identificada. Preserva `reviewed_at`, `is_published` e o histórico; não foi aplicada à Supabase de produção.
+A correcção funcional está no código da PR, mas ainda não foi integrada nem publicada. A migração de FAQ correspondente está preparada, não aplicada à Supabase de produção.
 
 ### FAQ Core — modelo de workspace e pedidos de activação — 20/12/2026
 
-A consulta integral das FAQ públicas identificou duas respostas que exigem reconciliação com o modelo de produto:
-- «Como estão organizadas as ferramentas do FKT?» descreve uma conta que pode participar em vários workspaces e seleccionar o workspace activo. Esta descrição é coerente com a decisão multi-workspace registada na issue #511 em 13/12/2026. A nomenclatura de papéis deve, ainda assim, ser revista para distinguir Owner, Editor e Viewer, sem inventar permissões.
-- «Como abro ou activo um módulo?» enumerava Works, Inspect, Perito, Lex e Vet como pedidos possíveis. A divergência funcional foi corrigida na branch `communication/review-dec-2026`: a configuração inicial só apresenta pedidos para módulos formalmente em piloto, tecnicamente activáveis e autorizados para pedido. Actualmente, nenhum módulo cumpre estes critérios; Lex fica excluído por ser avaliação exclusivamente por convite.
+A consulta integral das FAQ públicas confirmou que o modelo multi-workspace descrito na resposta «Como estão organizadas as ferramentas do FKT?» é coerente com a decisão registada na issue #511 em 13/12/2026. A revisão agora harmoniza a nomenclatura Owner, Editor e Viewer e distingue esses papéis do Administrador Global, sem alterar permissões.
 
-A resposta Core sobre activação será corrigida por migração versionada preparada na branch. A resposta sobre workspaces não deve ser alterada para impor um workspace único, pois isso contrariaria a decisão multi-workspace da issue #511. Nenhuma alteração foi aplicada à Base de Conhecimento de produção.
+As respostas sobre configuração inicial, selecção e activação de módulos foram revistas em conjunto. A migração `20261220150000_align_core_module_request_faq.sql` actualiza dez respostas Core para reflectir que não existem módulos abertos a pedido nesta fase, que Lex permanece em avaliação por convite e que a aprovação administrativa não substitui os critérios de acesso. A migração preserva `reviewed_at` e `is_published`; não foi aplicada à Supabase de produção.
 
 
 ## Resolução funcional — onboarding e FAQ de activação — 20/12/2026
@@ -518,8 +514,8 @@ A resposta Core sobre activação será corrigida por migração versionada prep
 Na branch `communication/review-dec-2026`:
 - `src/pages/OnboardingModulos.tsx` deixou de apresentar pedidos para módulos apenas em preparação e exclui sempre Lex do pedido normal. A elegibilidade exige estado público de piloto, activação técnica habilitada e disponibilidade por pedido.
 - O estado actual do catálogo não contém nenhum módulo elegível; a configuração inicial explica que o utilizador pode continuar com o FKT Core gratuito e que os módulos em preparação não podem ser solicitados ou activados antes dos respectivos critérios.
-- Foi preparada a migração `20261220150000_align_core_module_request_faq.sql` e o teste pgTAP correspondente para corrigir a resposta Core «Como abro ou activo um módulo?». A migração preserva `is_published` e `reviewed_at`; não foi aplicada à Supabase de produção.
-- O teste de catálogo foi actualizado para impedir que módulos em preparação ou Lex sejam tratados como elegíveis para pedido.
+- Foi preparada a migração `20261220150000_align_core_module_request_faq.sql` e o teste pgTAP correspondente para corrigir dez respostas Core sobre configuração, pedidos de módulo, workspace e papéis. A migração preserva `is_published` e `reviewed_at`; não foi aplicada à Supabase de produção.
+- Os testes pgTAP anteriores que ainda exigiam a antiga lista de módulos solicitáveis ou o ciclo interno de 12 meses foram actualizados para verificar as regras actuais.
 
 A decisão multi-workspace da issue #511 mantém-se: uma conta pode participar em vários workspaces, com selecção do contexto activo. A FAQ de organização não deve ser reescrita para um workspace único. A nomenclatura de papéis Owner/Editor/Viewer continua a merecer revisão editorial separada, sem alterar permissões.
 
