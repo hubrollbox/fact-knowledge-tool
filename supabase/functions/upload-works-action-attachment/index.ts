@@ -390,10 +390,9 @@ Deno.serve(async (req: Request) => {
     });
     if (startScanError) throw startScanError;
 
-    const scanFile = new File([bytes], file.name, { type: detected.mime });
     let scanResult: Awaited<ReturnType<typeof scanWithAntimalware>>;
     try {
-      scanResult = await scanWithAntimalware(scanFile, {
+      scanResult = await scanWithAntimalware(bytes, detected.mime, {
         gatewayUrl: scannerGatewayUrl,
         hmacSecret: scannerHmacSecret,
       });
