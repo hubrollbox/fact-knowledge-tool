@@ -14,7 +14,7 @@ O FKT é uma plataforma modular para organizar trabalho, gerir operações e pre
 
 ## Módulos e estado
 
-- **FKT Obras** — fiscalização e acompanhamento de obras, visitas, diário, ocorrências, evidências e acções. Estado: em preparação; os critérios de entrada em piloto ainda não estão concluídos.
+- **FKT Obras** — fiscalização e acompanhamento de obras, visitas, diário, ocorrências, evidências e acções. Estado: em preparação; não está disponível para utilização pública.
 - **FKT Inspeção** — organização e acompanhamento de processos HACCP e segurança alimentar. Estado: em preparação; sem acesso público aberto.
 - **FKT Conformidade** — organização de obrigações, controlos e evidências de conformidade. Estado: em preparação; sem acesso público aberto.
 - **FKT Vistoria** — vistorias e inspecções técnicas imobiliárias. Estado: em preparação; sem acesso público aberto.
