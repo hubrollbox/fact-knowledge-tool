@@ -212,3 +212,12 @@ As policies Vet consultadas usam proprietário do workspace ou membro; a escrita
 **Decisão para o Cofre:** não criar tabelas documentais Vet paralelas nem migrar `foto_url` por suposição. Quando forem aprovados anexos clínicos, certificados, documentos de identificação ou fotografias geridas pela plataforma, estes devem ser registados no Cofre Core e ligados por adaptadores tipados ao animal, registo clínico, ninhada, cachorro ou reserva. Cada associação tem de validar o workspace e a autorização Vet do destino. Se `foto_url` vier a ser confirmado como referência a ficheiro gerido, a migração deverá preservar a origem, URL/path, autoria e disponibilidade, com inventário dos valores antes de qualquer conversão.
 
 **Limite da verificação:** a conclusão cobre as cinco tabelas e os hooks/páginas Vet encontrados na branch da PR #1068. Não prova que todas as imagens existentes sejam externas, nem que as migrations estejam aplicadas na Supabase remota ou que existam registos reais. Não foram alterados código funcional, migrations, Storage, policies ou dados remotos; não foram executados testes/deploys.
+
+
+## 2.5 Inspect — integração local da quarentena antimalware (20/12/2026)
+
+- O upload de evidência operacional e de auditoria passou a usar a Edge Function `upload-inspect-record-evidence` com o scanner HMAC partilhado.
+- Os bytes são recebidos em `fkt-vault-quarantine`; a promoção para `inspect-evidencias` e a criação dos metadados Inspect ocorrem apenas após resultado `clean`.
+- A migration `20261220210000_fkt_vault_inspect_evidence_quarantine.sql` regista o contexto privado da evidência e finaliza a versão e a associação ao registo/auditoria na mesma transacção.
+- Os consumidores de leitura mantêm o contrato existente: só encontram metadados após finalização limpa e o download continua sujeito às policies Storage específicas de Inspect.
+- Esta alteração está apenas no repositório. A migration não foi aplicada e a Edge Function não foi publicada na Supabase oficial. A validação CI/pgTAP desta alteração está pendente.
