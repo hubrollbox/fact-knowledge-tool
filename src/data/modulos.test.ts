@@ -2,20 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { getModulo, modulos } from './modulos';
 
 describe('public module catalogue', () => {
-  it('presents FKT Obras as an autonomous module with its own activation request', () => {
+  it('keeps FKT Obras in preparation until its pilot gate is met', () => {
     const works = getModulo('obras');
 
     expect(works).toBeDefined();
-    expect(works?.availability).toBe('request');
-    expect(works?.activationStatus).toBe('enabled');
+    expect(works?.publicStatus).toBe('preparing');
   });
 
-  it('presents FKT Jurídico as eligible for workspace activation requests', () => {
+  it('keeps FKT Jurídico in invitation-only evaluation, without operational access', () => {
     const lex = getModulo('juridico');
 
     expect(lex).toBeDefined();
-    expect(lex?.availability).toBe('request');
-    expect(lex?.activationStatus).toBe('enabled');
+    expect(lex?.publicStatus).toBe('information');
     expect(lex?.rotaPrincipal).toBe('/juridico');
   });
 
@@ -40,12 +38,17 @@ describe('public module catalogue', () => {
     expect(compliance?.faq?.some((item) => item.q === 'O FKT Conformidade garante conformidade com o RGPD?')).toBe(true);
   });
 
-  it('does not mark preparation modules as available for activation', () => {
-    const availableModules = modulos
-      .filter((modulo) => modulo.activationStatus === 'enabled')
+  it('does not expose module requests before a pilot gate is met', () => {
+    const requestableModules = modulos
+      .filter((modulo) =>
+        modulo.publicStatus === 'controlled-pilot' &&
+        modulo.slug !== 'juridico' &&
+        modulo.availability === 'request' &&
+        modulo.activationStatus === 'enabled'
+      )
       .map((modulo) => modulo.slug);
 
-    expect(availableModules).toEqual(['obras', 'juridico', 'fleet']);
+    expect(requestableModules).toEqual([]);
   });
 
   it('keeps every public module slug unique', () => {
