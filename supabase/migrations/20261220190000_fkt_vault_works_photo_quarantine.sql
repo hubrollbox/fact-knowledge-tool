@@ -38,6 +38,11 @@ REVOKE ALL ON TABLE private.fkt_works_photo_uploads FROM PUBLIC, anon, authentic
 -- Function uses service_role after authenticating the actor and registering
 -- the quarantine record; service_role bypasses Storage RLS.
 DROP POLICY IF EXISTS obras_fotos_storage_insert ON storage.objects;
+DROP POLICY IF EXISTS obras_fotos_insert ON public.obras_fotos;
+REVOKE INSERT (
+  id, workspace_id, visita_id, ocorrencia_id, storage_path,
+  legenda, capturada_em, latitude, longitude
+) ON public.obras_fotos FROM authenticated;
 -- The Demo seed keeps one fixed, clearly synthetic SVG fixture. It is not a
 -- user photo upload and cannot be used to write any other object or workspace.
 DROP POLICY IF EXISTS obras_fotos_demo_seed_insert ON storage.objects;
