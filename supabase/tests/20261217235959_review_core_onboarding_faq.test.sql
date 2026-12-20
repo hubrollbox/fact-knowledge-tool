@@ -32,7 +32,7 @@ SELECT ok(
    FROM public.fkt_support_faq
    WHERE module = 'core'
      AND question = 'O que devo fazer no primeiro acesso ao FKT?'),
-  'first-access FAQ documents Core creation and the actual trial start'
+  'first-access FAQ documents Core creation and free access'
 );
 
 SELECT ok(
