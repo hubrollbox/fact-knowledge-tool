@@ -288,6 +288,73 @@ GRANT EXECUTE ON FUNCTION public.fkt_vault_register_works_photo_quarantine_uploa
   uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,text,text,bigint,text,text,timestamptz,double precision,double precision
 ) TO service_role;
 
+CREATE OR REPLACE FUNCTION public.fkt_vault_get_works_photo_upload_status(
+  _photo_id uuid,
+  _actor_id uuid
+)
+RETURNS TABLE (
+  document_id uuid,
+  version_id uuid,
+  security_status text,
+  storage_path text,
+  workspace_id uuid,
+  visita_id uuid,
+  ocorrencia_id uuid
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  p record;
+BEGIN
+  SELECT u.*, v.document_id, v.security_status, v.storage_path
+    INTO p
+  FROM private.fkt_works_photo_uploads u
+  JOIN private.fkt_document_versions v ON v.id = u.version_id
+  WHERE u.photo_id = _photo_id AND u.actor_id = _actor_id;
+  IF NOT FOUND THEN
+    RETURN;
+  END IF;
+
+  IF p.action_id IS NOT NULL THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM public.obras_acoes a
+      JOIN public.obras_acessos_campo ac
+        ON ac.workspace_id = a.workspace_id AND ac.user_id = _actor_id
+       AND ac.estado = 'active' AND (ac.valid_until IS NULL OR ac.valid_until > now())
+      WHERE a.id = p.action_id AND a.workspace_id = p.workspace_id
+        AND a.obra_id = p.obra_id AND a.responsavel_user_id = _actor_id
+        AND a.estado IN ('pendente','em_curso')
+        AND private.workspace_module_is_active(a.workspace_id, 'obras')
+    ) THEN
+      RAISE EXCEPTION 'Acesso Campo inválido para consultar a fotografia' USING ERRCODE = '42501';
+    END IF;
+  ELSE
+    IF NOT (
+      EXISTS (SELECT 1 FROM public.workspaces w WHERE w.id = p.workspace_id AND w.user_id = _actor_id)
+      OR EXISTS (
+        SELECT 1 FROM public.workspace_members wm
+        WHERE wm.workspace_id = p.workspace_id AND wm.user_id = _actor_id
+          AND wm.role IN ('editor','admin')
+      )
+      OR EXISTS (SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = _actor_id)
+    ) OR NOT private.workspace_module_is_active(p.workspace_id, 'obras') THEN
+      RAISE EXCEPTION 'Acesso Escritório inválido para consultar a fotografia' USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
+  RETURN QUERY SELECT
+    p.document_id, p.version_id, p.security_status, p.storage_path,
+    p.workspace_id, p.visita_id, p.ocorrencia_id;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.fkt_vault_get_works_photo_upload_status(uuid,uuid)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fkt_vault_get_works_photo_upload_status(uuid,uuid)
+  TO service_role;
+
 -- Repeated requests may resume an in-flight scan after a lost response.
 CREATE OR REPLACE FUNCTION public.fkt_vault_start_document_scan(_version_id uuid)
 RETURNS void
