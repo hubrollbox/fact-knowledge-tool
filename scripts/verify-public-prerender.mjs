@@ -52,7 +52,7 @@ await new Promise((resolve) => server.listen(4180, "127.0.0.1", resolve));
 try {
   const publicPages = [
     { path: "/", title: "FKT — Gestão técnica com evidência", expectedTypes: ["Organization", "WebSite", "SoftwareApplication"] },
-    { path: "/modulos", title: "Aplicações FKT — Módulos, complementos e integrações", expectedTypes: ["Organization", "SoftwareApplication", "BreadcrumbList"] },
+    { path: "/modulos", title: "Módulos FKT — Especializações por actividade", expectedTypes: ["Organization", "SoftwareApplication", "BreadcrumbList"] },
     { path: "/modulos/obras", title: "FKT Obras — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/inspect", title: "FKT Inspeção — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/perito", title: "FKT Vistoria — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
@@ -61,7 +61,7 @@ try {
     { path: "/modulos/compliance", title: "FKT Conformidade — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/precos", title: "Planos e utilização FKT — Core gratuito e módulos", expectedTypes: ["Organization", "BreadcrumbList"] },
     { path: "/ajuda-suporte", title: "Ajuda e Suporte — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
-    { path: "/seguranca", title: "Segurança no FKT — Controlos e transparência", expectedTypes: ["Organization", "BreadcrumbList"] },
+    { path: "/seguranca", title: "Segurança no FKT — Princípios e limites", expectedTypes: ["Organization", "BreadcrumbList"] },
     { path: "/termos", title: "Termos e Condições de Utilização — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
     { path: "/privacidade", title: "Política de Privacidade — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
     { path: "/licenca", title: "Licença de Utilização — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
