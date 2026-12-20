@@ -35,7 +35,7 @@ type TicketEvent = { id: string; ticket_id: string; actor_id: string | null; eve
 
 const db = supabase as unknown as SupabaseClient;
 const modules: { value: ModuleKey; label: string; description: string; status: string }[] = [
-  { value: 'core', label: 'FKT Core (inclui Finance)', description: 'Conta, workspace, equipa, permissões e tesouraria Finance.', status: 'Base comum' },
+  { value: 'core', label: 'FKT Core (inclui Tesouraria)', description: 'Conta, workspace, equipa, permissões e Tesouraria.', status: 'Base comum' },
   { value: 'works', label: 'FKT Obras', description: 'Diário da obra, ocorrências, fotografias, decisões e ações de fiscalização.', status: 'Piloto controlado' },
   { value: 'inspect', label: 'FKT Inspeção', description: 'Organização e acompanhamento dos processos HACCP, procedimentos, monitorização, higienização, receção, rastreabilidade e ações corretivas.', status: 'Acesso não aberto' },
   { value: 'perito', label: 'FKT Vistoria', description: 'Vistorias imobiliárias, observações, evidências e relatórios técnicos.', status: 'Acesso não aberto' },
@@ -43,7 +43,7 @@ const modules: { value: ModuleKey; label: string; description: string; status: s
   { value: 'vet', label: 'FKT Veterinária', description: 'Fichas de animais, histórico sanitário, ninhadas e alojamento.', status: 'Acesso não aberto' },
   { value: 'compliance', label: 'FKT Conformidade', description: 'Organização de obrigações, controlos, evidências e avaliações humanas no âmbito RGPD e Lei n.º 58/2019.', status: 'Não disponível para pedido de activação' },
   { value: 'fleet', label: 'FKT Frotas', description: 'Activos, pessoas, afectações, contratos, eventos operacionais e manutenção.', status: 'Em preparação para testes controlados; acesso sujeito a validação e activação' },
-  { value: 'dev', label: 'FKT Dev (histórico)', description: 'Classificação preservada apenas para consultar pedidos e FAQ históricos.', status: 'Histórico · não disponível para novos pedidos' },
+  { value: 'dev', label: 'Registo legado', description: 'Classificação preservada apenas para consultar pedidos e FAQ históricos.', status: 'Histórico · não disponível para novos pedidos' },
 ];
 const ticketModules = modules.filter(item => item.value !== 'dev');
 
