@@ -85,7 +85,8 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core' AND question = 'Porque não vejo uma opção ou não consigo executar uma operação?'
-      AND answer ILIKE '%Owner do workspace%'
+      AND answer ILIKE '%O Owner gere os membros%'
+      AND answer ILIKE '%O Administrador Global%'
       AND answer NOT ILIKE '%administrador do espaço de trabalho%'
   ),
   'Permissions guidance does not invent a workspace administrator role'
