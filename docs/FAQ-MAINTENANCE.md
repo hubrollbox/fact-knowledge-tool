@@ -117,14 +117,14 @@ Foi criada a migração `supabase/migrations/20261204000400_align_public_faq_wit
 - [ ] A issue regista as FAQ revistas/alteradas ou «Sem impacto nas FAQ»?
 - [ ] A publicação foi feita pelo Administrador Global?
 
-## Regra específica do FKT Fleet
+## Regra específica do FKT Frotas
 
-- O Fleet está em preparação para testes controlados; não está disponível para contratação nem activação pública. A presença de código no repositório não prova disponibilidade operacional: confirmar migrações aplicadas, ambiente validado e activação pelo Administrador Global antes de publicar instruções de utilização.
-- A página pública do módulo, preços, selector de suporte, FAQ da Base de Conhecimento, README e manual devem usar a mesma descrição: activos, pessoas, afectações, contratos e versões, eventos operacionais, importação/exportação CSV, manutenção planeada e alertas por data/odómetro.
+- O FKT Frotas está em preparação; não está disponível para utilização, contratação ou pedido de activação. Não comunicar «testes controlados» nem sugerir que existe um acesso de piloto.
+- A comunicação pública deve apresentar os elementos como âmbito previsto: activos, pessoas, afectações, contratos e versões, eventos operacionais, importação/exportação CSV, manutenção planeada e alertas por data/odómetro.
 - Não anunciar sincronização automática com Uber, Bolt ou outras plataformas, rastreamento GPS, despacho, pagamentos automáticos, contabilidade certificada ou cálculo de lucro.
-- Os exemplos CSV são fictícios e destinam-se a ambientes de demonstração isolados. Não instruir a sua importação em workspaces com dados reais.
-- Os alertas por odómetro utilizam a leitura mais recente registada em eventos; não estimam quilometragem futura. Os custos de eventos dependem das permissões económicas.
-- Não publicar FAQ operacionais como disponíveis em produção enquanto as migrações Fleet não estiverem aplicadas e os percursos autenticados não forem validados. A migração no repositório não comprova publicação na Base de Conhecimento.
+- Os formatos de importação para Uber/Bolt não estão validados. Não instruir importações em workspaces reais antes da disponibilização formal e da validação dos modelos.
+- Os alertas por odómetro, quando disponibilizados, utilizarão a leitura mais recente registada em eventos; não estimam quilometragem futura. Os custos dependem das permissões económicas.
+- Não publicar instruções operacionais como disponíveis em produção enquanto os critérios funcionais e os percursos autenticados não estiverem validados. A presença de código no repositório não comprova disponibilidade na Base de Conhecimento.
 
 ## Regra específica do FKT Lex
 
