@@ -110,7 +110,7 @@ export const modulos: Modulo[] = [
     rotaPrincipal: '/canil',
     descricaoLonga: [
       'O FKT Veterinária está a ser preparado para estruturas que acompanham animais ao longo do tempo, como centros de alojamento, criadores, associações e unidades veterinárias. O âmbito previsto organiza a informação de cada animal numa ficha longitudinal e relaciona-a com os acontecimentos e actividades relevantes.',
-      'A experiência Campo prevista deverá permitir consultar fichas, registar ocorrências e cuidados, consultar tarefas e acompanhar entradas e saídas de alojamento. No escritório, o âmbito funcional prevê organizar a identificação, o histórico sanitário e documental, as ninhadas, a agenda e as estadias.',
+      'A experiência prevista em Campo deverá permitir consultar fichas, registar ocorrências e cuidados, consultar tarefas e acompanhar entradas e saídas de alojamento. No escritório, o âmbito funcional prevê organizar a identificação, o histórico sanitário e documental, as ninhadas, a agenda e as estadias.',
       'O modelo funcional prevê organizar a informação por animal e relacioná-la com ninhadas, estadias ou acompanhamentos. O objectivo é manter o percurso do animal acessível e coerente, sem duplicar registos em suportes dispersos.',
       'O FKT Veterinária organiza informação e registos. Não substitui actos clínicos, decisões médico-veterinárias nem os sistemas oficiais de identificação e registo animal. A intervenção clínica e a responsabilidade profissional permanecem nos profissionais habilitados.',
     ],
@@ -157,7 +157,7 @@ export const modulos: Modulo[] = [
     rotaPrincipal: '/perito',
     descricaoLonga: [
       'O FKT Vistoria está a ser preparado para profissionais independentes e pequenas empresas que realizam vistorias e inspeções técnicas imobiliárias. O âmbito previsto organiza o trabalho desde a identificação do imóvel e do processo até à preparação do relatório, mantendo a ligação entre o que foi observado, a evidência recolhida e as conclusões do técnico.',
-      'A experiência Campo prevista contempla o registo da vistoria por divisões, zonas e elementos construtivos, com fotografias, medições, documentos, observações e anomalias identificadas. No escritório, deverá permitir estruturar e rever a evidência, separar observações de hipóteses de causa, desenvolver a análise técnica e preparar conclusões, recomendações e relatórios.',
+      'A experiência prevista em Campo contempla o registo da vistoria por divisões, zonas e elementos construtivos, com fotografias, medições, documentos, observações e anomalias identificadas. No escritório, deverá permitir estruturar e rever a evidência, separar observações de hipóteses de causa, desenvolver a análise técnica e preparar conclusões, recomendações e relatórios.',
       'A prioridade do produto é manter uma ligação rastreável entre a observação, a evidência, a análise e a conclusão. Quando disponibilizada, a plataforma não substituirá a competência, a independência nem a responsabilidade do profissional que realiza e assina o trabalho. O âmbito inicial não inclui avaliação do valor de mercado dos imóveis.',
     ],
     funcionalidades: [
@@ -201,7 +201,7 @@ export const modulos: Modulo[] = [
     ],
     descricaoLonga: [
       'O FKT Inspeção destina-se inicialmente a restaurantes e estabelecimentos de preparação de alimentos. Pretende reunir, num único contexto, a organização do plano HACCP e o acompanhamento dos controlos diários de cada estabelecimento.',
-      'A experiência Campo prevista permitirá à equipa consultar os procedimentos aplicáveis e registar temperaturas, higienização, receção de mercadorias, desvios e evidências. No escritório, a gerência e o profissional responsável poderão preparar e rever planos HACCP, organizar procedimentos, parâmetros e versões, analisar desvios, acompanhar ações corretivas e consultar históricos e documentação.',
+      'A experiência prevista em Campo permitirá à equipa consultar os procedimentos aplicáveis e registar temperaturas, higienização, receção de mercadorias, desvios e evidências. No escritório, a gerência e o profissional responsável poderão preparar e rever planos HACCP, organizar procedimentos, parâmetros e versões, analisar desvios, acompanhar ações corretivas e consultar históricos e documentação.',
       'Cada estabelecimento deverá manter os seus próprios procedimentos, parâmetros, frequências e responsabilidades. Os limites e controlos terão de ser definidos com base na avaliação de perigos, nos requisitos aplicáveis e no plano HACCP adequado à atividade; não serão valores universais impostos pela plataforma.',
       'O FKT Inspeção é uma ferramenta de organização, registo e acompanhamento. Não garante, por si só, conformidade legal nem substitui a responsabilidade do operador alimentar ou o trabalho do profissional competente que concebe, implementa, verifica ou revê o sistema HACCP.',
     ],
