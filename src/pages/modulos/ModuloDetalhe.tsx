@@ -95,7 +95,7 @@ export default function ModuloDetalhe() {
         {modulo.funcionalidades && (
           <section id="funcionalidades" className="bg-secondary/30 border-t border-border">
             <div className="max-w-5xl mx-auto px-6 py-16">
-              <h2 className="text-2xl font-bold mb-3 text-center">{modulo.publicStatus === 'controlled-pilot' ? 'Funcionalidades em piloto' : modulo.activationStatus !== 'enabled' ? 'Âmbito funcional previsto' : 'O que pode organizar'}</h2>
+              <h2 className="text-2xl font-bold mb-3 text-center">{modulo.publicStatus === 'controlled-pilot' ? 'Funcionalidades em piloto' : modulo.publicStatus !== 'available' ? 'Âmbito funcional previsto' : 'O que pode organizar'}</h2>
               {modulo.publicStatus !== 'available' && <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-muted-foreground">{modulo.publicStatus === 'controlled-pilot' ? 'As funcionalidades estão sujeitas ao âmbito e às validações do piloto; nem todos os percursos estão necessariamente validados.' : 'As áreas seguintes representam o âmbito previsto e não funcionalidades disponíveis para utilização.'}</p>}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {modulo.funcionalidades.map((f) => (
