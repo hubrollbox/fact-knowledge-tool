@@ -330,7 +330,7 @@ O FKT Jurídico organiza dossiers jurídicos e relaciona intervenientes, cliente
 
 A cronologia organiza factos e diligências; não substitui os registos de origem. O relatório de trabalho não equivale a documento certificado ou assinado electronicamente.
 
-**Disponibilidade:** o FKT Jurídico é elegível para pedido de activação por workspace, sujeito a aprovação do Administrador Global. A activação em piloto não equivale à validação de todos os percursos. Esta secção descreve o âmbito do MVP; só devem ser acrescentados passos operacionais depois de cada percurso ser validado com os perfis e permissões relevantes.
+**Disponibilidade:** o FKT Jurídico não está aberto para utilização nem para candidatura pública a piloto. Qualquer avaliação é exclusivamente por convite e não concede acesso operacional. A eventual disponibilização depende de validação funcional, segurança e autorização específicas. Esta secção descreve o âmbito previsto; não constitui um manual de funcionalidades disponíveis.
 
 FIRAC apoia a estruturação do raciocínio; não constitui aconselhamento jurídico automático, não valida fontes nem conclusões e não substitui a responsabilidade do profissional habilitado.
 
