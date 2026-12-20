@@ -271,7 +271,7 @@ export default function ConfiguracaoInicial() {
               </section>
 
               <div className="rounded-lg border p-4 text-sm text-muted-foreground">
-                O FKT Core será criado gratuitamente. O período inicial de utilização é de 12 meses e começa quando esta configuração estiver concluída.
+                O FKT Core é a base gratuita da plataforma. Pode começar a organizar o seu trabalho sem contratar um módulo especializado.
               </div>
 
               <div className="flex gap-3">
