@@ -62,7 +62,7 @@ SELECT ok(
      AND question='Porque não consigo activar outro módulo?'
      AND answer ILIKE '%nenhum módulo está aberto a pedido de activação%'
      AND answer ILIKE '%FKT Lex%'),
-  'module activation FAQ identifies the current requestable module allowlist'
+  'module activation FAQ states that no module is currently open for requests'
 );
 
 SELECT ok(
