@@ -68,7 +68,7 @@ SELECT ok(
 
 SELECT ok(
   (SELECT position('false' IN with_check) > 0
-      AND position("'documentos'" IN with_check) > 0
+      AND position('documentos' IN with_check) > 0
     FROM pg_policies
     WHERE schemaname='storage' AND tablename='objects'
       AND policyname='fkt_lex_documents_workspace_insert'),
