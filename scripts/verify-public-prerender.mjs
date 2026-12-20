@@ -21,7 +21,7 @@ async function existingFile(filePath) {
 
 const server = createServer(async (request, response) => {
   const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
-  const relativePath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  const relativePath = pathname === "/" ? "index.html" : pathname.replace(/^\\/+/, "");
   const candidates = [
     path.resolve(dist, relativePath),
     path.resolve(dist, relativePath, "index.html"),
@@ -34,12 +34,12 @@ const server = createServer(async (request, response) => {
     if (filePath) break;
   }
 
-  // Vercel serves existing static files before applying the catch-all rewrite.
   if (!filePath) filePath = path.join(dist, "spa-shell.html");
 
   try {
     const body = await readFile(filePath);
-    response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+    const contentType = pathname.endsWith(".txt") ? "text/plain; charset=utf-8" : "text/html; charset=utf-8";
+    response.writeHead(200, { "content-type": contentType });
     response.end(body);
   } catch {
     response.writeHead(404);
@@ -51,14 +51,20 @@ await new Promise((resolve) => server.listen(4180, "127.0.0.1", resolve));
 
 try {
   const publicPages = [
-    { path: "/", title: "FKT — Gestão técnica com evidência" },
-    { path: "/modulos", title: "Módulos FKT — Especialização por actividade" },
-    { path: "/modulos/obras", title: "FKT Obras — FKT" },
-    { path: "/precos", title: "Planos e utilização FKT — Core gratuito e módulos" },
-    { path: "/seguranca", title: "Segurança no FKT — Controlos e transparência" },
-    { path: "/termos", title: "Termos e Condições de Utilização — FKT" },
-    { path: "/privacidade", title: "Política de Privacidade — FKT" },
-    { path: "/licenca", title: "Licença de Utilização — FKT" },
+    { path: "/", title: "FKT — Gestão técnica com evidência", expectedTypes: ["Organization", "WebSite", "SoftwareApplication"] },
+    { path: "/modulos", title: "Aplicações FKT — Módulos, complementos e integrações", expectedTypes: ["Organization", "SoftwareApplication", "BreadcrumbList"] },
+    { path: "/modulos/obras", title: "FKT Obras — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
+    { path: "/modulos/inspect", title: "FKT Inspeção — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
+    { path: "/modulos/perito", title: "FKT Vistoria — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
+    { path: "/modulos/juridico", title: "FKT Jurídico — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
+    { path: "/modulos/vet", title: "FKT Veterinária — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
+    { path: "/modulos/compliance", title: "FKT Conformidade — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
+    { path: "/precos", title: "Planos e utilização FKT — Core gratuito e módulos", expectedTypes: ["Organization", "BreadcrumbList"] },
+    { path: "/ajuda-suporte", title: "Ajuda e Suporte — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
+    { path: "/seguranca", title: "Segurança no FKT — Controlos e transparência", expectedTypes: ["Organization", "BreadcrumbList"] },
+    { path: "/termos", title: "Termos e Condições de Utilização — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
+    { path: "/privacidade", title: "Política de Privacidade — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
+    { path: "/licenca", title: "Licença de Utilização — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
   ];
 
   for (const page of publicPages) {
@@ -66,16 +72,44 @@ try {
     assert.equal(response.status, 200, page.path + " must return HTTP 200.");
     const html = await response.text();
     assert.ok(html.includes("<title>" + page.title + "</title>"), page.path + " must have its own title.");
-    assert.match(html, /<h1\b[^>]*>/, page.path + " must render an H1.");
-    assert.match(html, /id="root">[\s\S]*?<main/, page.path + " must include rendered page content.");
+    assert.match(html, /<h1\\b[^>]*>/, page.path + " must render an H1.");
+    assert.match(html, /id="root">[\\s\\S]*?<main/, page.path + " must include rendered page content.");
+
+    const schemaMatch = html.match(/<script id="fkt-jsonld" type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
+    assert.ok(schemaMatch, page.path + " must include JSON-LD.");
+    const schema = JSON.parse(schemaMatch[1]);
+    const types = schema["@graph"].map((item) => item["@type"]);
+    for (const expectedType of page.expectedTypes) {
+      assert.ok(types.includes(expectedType), page.path + " must include " + expectedType + " JSON-LD.");
+    }
+
+    if (page.path.startsWith("/modulos/")) {
+      const product = schema["@graph"].find((item) => item["@type"] === "Product");
+      assert.ok(!product.offers, page.path + " must not publish module prices.");
+    }
   }
+
+  const homeResponse = await fetch("http://127.0.0.1:4180/");
+  const homeHtml = await homeResponse.text();
+  const homeSchema = JSON.parse(homeHtml.match(/<script id="fkt-jsonld" type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/)[1]);
+  const application = homeSchema["@graph"].find((item) => item["@type"] === "SoftwareApplication");
+  assert.equal(application.offers.price, "0", "FKT Core offer must have price 0.");
+  assert.equal(application.offers.description, "12 meses gratuitos", "FKT Core offer must describe the 12-month free period.");
+
+  const llmsResponse = await fetch("http://127.0.0.1:4180/llms.txt");
+  assert.equal(llmsResponse.status, 200, "/llms.txt must exist.");
+  const llms = await llmsResponse.text();
+  assert.match(llms, /FKT Core/);
+  assert.match(llms, /Arquivo/);
+  assert.match(llms, /FKT Frotas/);
+  assert.match(llms, /não disponível/i);
 
   const privateResponse = await fetch("http://127.0.0.1:4180/login");
   assert.equal(privateResponse.status, 200, "Private SPA routes must retain the fallback.");
   const privatePage = await privateResponse.text();
-  assert.match(privatePage, /<div id="root"><\/div>/, "Private routes must receive the empty SPA shell.");
+  assert.match(privatePage, /<div id="root"><\\/div>/, "Private routes must receive the empty SPA shell.");
 
-  process.stdout.write("Public prerender checks passed for all allow-listed routes; private SPA fallback remains empty and available.\n");
+  process.stdout.write("Public prerender checks passed for all allow-listed routes, JSON-LD and llms.txt; private SPA fallback remains empty and available.\\n");
 } finally {
   await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
 }
