@@ -59,6 +59,7 @@ try {
     { path: "/modulos/juridico", title: "FKT Jurídico — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/vet", title: "FKT Veterinária — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/compliance", title: "FKT Conformidade — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
+    { path: "/modulos/fleet", title: "FKT Frotas — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/precos", title: "Planos e utilização FKT — Core gratuito e módulos", expectedTypes: ["Organization", "BreadcrumbList"] },
     { path: "/ajuda-suporte", title: "Ajuda e Suporte — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
     { path: "/seguranca", title: "Segurança no FKT — Princípios e limites", expectedTypes: ["Organization", "BreadcrumbList"] },
@@ -101,10 +102,13 @@ try {
   assert.equal(llmsResponse.status, 200, "/llms.txt must exist.");
   const llms = await llmsResponse.text();
   assert.match(llms, /FKT Core/);
-  assert.match(llms, /Arquivo/);
+  assert.match(llms, /FKT Cofre/);
+  assert.match(llms, /em preparação/i);
+  assert.match(llms, /ainda não tem acesso geral/i);
   assert.match(llms, /FKT Frotas/);
   assert.match(llms, /não disponível/i);
   assert.doesNotMatch(llms, /12 meses gratuitos|período inicial de 12 meses/i, "Public llms.txt must not expose the internal Core reactivation cycle.");
+  assert.doesNotMatch(llms, /testes controlados|candidatura pública a piloto/i, "Public llms.txt must not expose internal pilot workflow wording.");
 
   const privateResponse = await fetch("http://127.0.0.1:4180/login");
   assert.equal(privateResponse.status, 200, "Private SPA routes must retain the fallback.");
