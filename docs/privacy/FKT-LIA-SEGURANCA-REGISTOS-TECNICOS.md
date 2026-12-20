@@ -179,7 +179,7 @@ Esta secção regista apenas o que foi confirmado por leitura do repositório, m
 
 ### 6.3 Alternativa não confirmada como fornecedor activo
 
-- **Cloudflare Pages:** existe `wrangler.toml` no repositório e documentação de avaliação da alternativa. Não foi encontrada evidência nesta consulta de projecto Pages ligado, deployment, DNS ou utilização como alojamento activo. Não incluir como fornecedor em uso com base apenas no ficheiro de configuração.
+- **Cloudflare:** não há evidência de Cloudflare Pages como alojamento de produção. Contudo, a integração Cloudflare Workers está ligada ao GitHub e, nesta PR, o bot oficial confirmou um build de preview em curso, ainda sem deployment. Assim, Cloudflare deve constar como fornecedor de CI/build e potencial alojamento de previews, mas não como alojamento de produção nem como processador de dados de utilizadores finais sem prova de tráfego/preview publicado. Documentação: https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/ e https://www.cloudflare.com/trust-hub/privacy-and-data-protection/
 
 ### 6.4 Documentação pública oficial consultada — 20/12/2026
 
@@ -216,6 +216,12 @@ A documentação actual indica que os dados de cliente — incluindo conteúdo d
 
 A Stripe declara que o DPA integra o contrato de serviços e publica mecanismos de transferência, incluindo DPF e Cláusulas Contratuais-Tipo. A integração técnica do FKT não demonstra que exista conta activa, credenciais configuradas ou pagamentos realizados. Manter como integração implantada, não como fornecedor comprovadamente utilizado na V1.
 
+**GitHub — repositório e desenvolvimento**
+- DPA: https://github.com/customer-terms/github-data-protection-agreement
+- Subprocessadores: https://docs.github.com/en/site-policy/privacy-policies/github-subprocessors
+
+O repositório e o fluxo de pull requests/CI são alojados no GitHub. O DPA público consultado está associado a produtos/planos específicos (incluindo Enterprise Cloud, Teams e Copilot), pelo que não se presume que cubra a conta FKT. O GitHub deve ser tratado separadamente como fornecedor de desenvolvimento e alojamento de código, não como fornecedor de alojamento da aplicação nem como processador dos dados dos workspaces. Evitar colocar dados reais de clientes, credenciais ou segredos no repositório e nas issues.
+
 **Google, Microsoft e GitHub**
 - Google Cloud DPA: https://cloud.google.com/terms/data-processing-addendum
 - Microsoft DPA: https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA
@@ -233,7 +239,8 @@ As listas públicas de subprocessadores são listas gerais do fornecedor e **nã
 3. **Resend:** integração implantada e conta declarada pelo responsável como existente/configurada. A documentação pública confirma armazenamento nos EUA, mecanismos de transferência e retenção geral. Falta confirmar plano e obter evidência da versão do DPA associada à conta; não é necessário pedir ao utilizador que forneça a documentação pública.
 4. **Stripe:** integração implantada, mas sem prova de uso comercial efectivo; fora do âmbito activo V1.
 5. **Google/Microsoft/GitHub OAuth:** integrações implantadas, sem prova de contas ligadas; avaliar apenas se e quando forem activadas.
-6. **Cloudflare Pages:** alternativa técnica, não fornecedor de alojamento activo demonstrado.
-7. A documentação pública resolve as condições gerais dos fornecedores, mas não prova a entidade contratante, o plano, a aceitação contratual ou a configuração concreta das contas FKT.
+6. **Cloudflare:** fornecedor activo na integração GitHub/Workers para builds de preview; sem deployment de preview concluído nesta verificação e sem prova de alojamento de produção ou tratamento de dados de utilizadores finais.
+7. **GitHub:** fornecedor activo de alojamento do repositório e colaboração de desenvolvimento; confirmar o plano e a cobertura contratual/DPA da conta. Não confundir esta função com o OAuth GitHub disponível na aplicação.
+8. A documentação pública resolve as condições gerais dos fornecedores, mas não prova a entidade contratante, o plano, a aceitação contratual ou a configuração concreta das contas FKT.
 
 **Acção seguinte:** concluir a verificação técnica/contratual das contas Supabase, Vercel e Resend. Não pedir ao utilizador para procurar páginas públicas que já foram identificadas. Não solicitar nem registar chaves, tokens ou outros segredos. A política de privacidade só deve ser finalizada depois de resolvidos os pontos contratuais e de confirmadas as configurações efectivas.
