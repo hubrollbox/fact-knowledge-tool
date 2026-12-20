@@ -25,7 +25,7 @@ const coreApplication = {
     "@type": "Offer",
     price: "0",
     priceCurrency: "EUR",
-    description: "12 meses gratuitos. A continuidade após esse período depende das condições aplicáveis.",
+    description: "12 meses gratuitos",
     eligibleDuration: "P12M",
   },
 };
