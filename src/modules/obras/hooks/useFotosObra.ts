@@ -246,6 +246,7 @@ export function useUploadFotoCampo() {
           payload: {
             photoId: attempt!.photoId,
             file,
+            fileName: file.name,
             campoActionId: acaoId,
             obraId,
             storagePath: attempt!.storagePath,
@@ -320,7 +321,7 @@ export function useUploadFoto() {
       if (!navigator.onLine) {
         await guardarOperacaoOffline(criarOperacaoOffline({
           id, userId: user.id, workspaceId: ws, entity: 'foto',
-          payload: { ...metadata, photoId: id, file, visitaId: visitaId ?? null, ocorrenciaId: ocorrenciaId ?? null, legenda: legenda ?? null, capturadaEm: capturedAt },
+          payload: { ...metadata, photoId: id, file, fileName: file.name, visitaId: visitaId ?? null, ocorrenciaId: ocorrenciaId ?? null, legenda: legenda ?? null, capturadaEm: capturedAt },
         }));
         return { queued: true };
       }
