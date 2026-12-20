@@ -9,7 +9,6 @@ import { PublicHeader } from '@/components/layout/PublicHeader';
 import { ModuloIcon } from '@/components/modulos/ModuloIcon';
 import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
 import { ModuloCTA } from '@/components/modulos/ModuloCTA';
-import { PilotAccessForm } from '@/components/modulos/PilotAccessForm';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
