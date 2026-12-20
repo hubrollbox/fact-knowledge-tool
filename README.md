@@ -7,7 +7,7 @@ FKT é uma plataforma portuguesa de gestão técnica com evidência, orientada
 para PMEs técnicas, escritórios técnicos e profissionais independentes.
 
 O produto organiza-se em três camadas: a plataforma (FKT), os serviços
-transversais incluídos no Core (Tesouraria e Arquivo), e os módulos verticais
+transversais incluídos no Core (Tesouraria e Arquivo documental — FKT Cofre), e os módulos verticais
 activáveis. O cliente tem uma conta, um espaço de trabalho e activa os módulos
 de que necessita.
 
