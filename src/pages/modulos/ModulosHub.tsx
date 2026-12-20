@@ -47,7 +47,7 @@ export default function ModulosHub() {
         <section className="mb-16">
           <div className="text-center max-w-3xl mx-auto mb-8 space-y-3">
             <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">
-              Do terreno ao escritório, com o mesmo contexto.
+              Do campo ao escritório, com o mesmo contexto.
             </h2>
             <p className="text-muted-foreground leading-relaxed">
               Registe informação no local e continue a organizá-la e a analisá-la no escritório.
@@ -56,7 +56,7 @@ export default function ModulosHub() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
-                <CardTitle>Terreno</CardTitle>
+                <CardTitle>Campo</CardTitle>
                 <CardDescription>Registo de informação no local e em mobilidade.</CardDescription>
               </CardHeader>
               <CardContent className="text-sm text-muted-foreground leading-relaxed">
@@ -74,7 +74,7 @@ export default function ModulosHub() {
             </Card>
           </div>
           <p className="text-sm text-muted-foreground text-center mt-5">
-            Terreno e Escritório são dimensões de utilização da mesma plataforma. A Tesouraria integra o Core e não é um módulo adicional.
+            Campo e Escritório são dimensões de utilização da mesma plataforma. A Tesouraria integra o Core e não é um módulo adicional.
           </p>
         </section>
 
