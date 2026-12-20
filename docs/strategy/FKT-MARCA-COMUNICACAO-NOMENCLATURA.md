@@ -78,11 +78,11 @@ Do trabalho à decisão. Com registo, rastreabilidade e prova.
 **Camada 1 — Plataforma**  
 FKT — Gestão técnica com evidência.
 
-**Camada 2 — Serviços transversais (incluídos no Core, não activáveis)**  
-Tesouraria · Arquivo
+**Camada 2 — Base transversal**  
+FKT Core — base gratuita da plataforma, que assegura a conta, o espaço de trabalho e as capacidades comuns. Inclui os serviços transversais Tesouraria e Arquivo, quando operacional.
 
 **Camada 3 — Módulos verticais (activáveis)**  
-FKT Core · FKT Obras · FKT Inspeção · FKT Conformidade · FKT Vistoria · FKT Jurídico · FKT Veterinária · FKT Frotas
+FKT Obras · FKT Inspeção · FKT Conformidade · FKT Vistoria · FKT Jurídico · FKT Veterinária · FKT Frotas
 
 ### 3.2 Nomenclatura oficial
 
@@ -116,7 +116,8 @@ Se não conseguir, o nome falhou.
 
 ### 3.5 Regras de apresentação
 
-- A camada 2 nunca é apresentada como módulo. Tesouraria e Arquivo são «incluídos no Core».
+- O FKT Core é a base transversal gratuita, não um módulo vertical nem um add-on comercial.
+- Tesouraria e Arquivo são serviços transversais incluídos no Core, não módulos activáveis; o Arquivo só é anunciado como disponível depois de estar operacional.
 - A camada 3 nunca é apresentada sem o prefixo «FKT». «Obras» sozinho não é nome; é abreviatura em contexto.
 - A camada 1 nunca é omitida. O FKT é sempre a plataforma; os módulos são camadas.
 - FKT Obras não representa o FKT. É um módulo. A comunicação institucional apresenta sempre Core + arquitectura modular + módulos como camadas.
