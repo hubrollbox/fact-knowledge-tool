@@ -277,7 +277,7 @@ export default function AjudaSuporte() {
       toast.error('A ordem deve ser um número inteiro igual ou superior a zero.');
       return;
     }
-    if (faqForm.module === 'dev' && faqForm.is_published) { toast.error('As FAQ históricas do FKT Dev não podem voltar a ser publicadas.'); return; }
+    if (faqForm.module === 'dev' && faqForm.is_published) { toast.error('As FAQ de registos legados não podem voltar a ser publicadas.'); return; }
     setSaving(true);
     const payload = {
       module: faqForm.module, category: faqForm.category.trim(), question: faqForm.question.trim(),
@@ -304,7 +304,7 @@ export default function AjudaSuporte() {
 
   const deleteFaq = async (faq: FAQ) => {
     if (!isGlobalAdmin) return;
-    if (faq.module === 'dev') { toast.error('As FAQ históricas do FKT Dev são preservadas e não podem ser eliminadas.'); return; }
+    if (faq.module === 'dev') { toast.error('As FAQ de registos legados são preservadas e não podem ser eliminadas.'); return; }
     if (!window.confirm('Eliminar definitivamente esta FAQ?')) return;
     const { error } = await db.from('fkt_support_faq').delete().eq('id', faq.id);
     if (error) { toast.error(error.message || 'Não foi possível eliminar a FAQ.'); return; }
