@@ -503,3 +503,11 @@ A leitura de `src/pages/OnboardingModulos.tsx` confirmou que:
 Isto não é apenas um problema de copy: existe uma divergência funcional entre o estado público e a interface autenticada. Não foi alterado o fluxo de onboarding nesta revisão, por estar fora da alteração exclusivamente editorial aprovada. É necessária uma decisão de produto/desenvolvimento antes de corrigir a FAQ de activação ou alterar os botões/eligibilidade.
 
 A migração `20261220140000_correct_public_core_faq_free_offer.sql` foi preparada na branch de revisão para corrigir apenas a resposta Core identificada. Preserva `reviewed_at`, `is_published` e o histórico; não foi aplicada à Supabase de produção.
+
+### FAQ Core — modelo de workspace e pedidos de activação — 20/12/2026
+
+A consulta integral das FAQ públicas identificou duas respostas que exigem reconciliação com o modelo de produto:
+- «Como estão organizadas as ferramentas do FKT?» afirma que uma conta pode ter acesso a um ou mais workspaces e que existe um selector para escolher o workspace activo. O modelo aprovado para a V1 é uma conta e um workspace principal; esta resposta não deve continuar publicada sem validação do comportamento actual e decisão explícita sobre a divergência.
+- «Como abro ou activo um módulo?» enumera Works, Inspect, Perito, Lex e Vet como pedidos possíveis, mas não reflecte os estados públicos actuais nem a divergência funcional identificada em `src/pages/OnboardingModulos.tsx`.
+
+Estas respostas não foram alteradas na Base de Conhecimento. Antes de preparar novas migrações, confirmar se o comportamento em produção já corresponde ao modelo de workspace aprovado e decidir o tratamento funcional dos pedidos de módulo. Não actualizar apenas o texto para ocultar divergências da aplicação.
