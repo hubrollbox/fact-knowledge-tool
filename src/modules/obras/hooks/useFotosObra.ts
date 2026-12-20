@@ -184,9 +184,9 @@ const CAMPO_PHOTO_MIME: Record<string, string> = {
 };
 
 /**
- * Campo captures are persisted in the Works queue when offline. The adapter
- * uploads the object and calls the idempotent RPC after revalidating access.
- * The queue item retains the same path/key across reloads and retries.
+ * Campo and Office captures use the same server-side quarantine, antimalware
+ * scan and atomic photo registration. Offline captures retain their photo ID
+ * and Campo idempotency key across reloads and retries.
  */
 export function useUploadFotoCampo() {
   const { user } = useAuth();
@@ -305,8 +305,11 @@ export function useUploadFoto() {
   return useMutation({
     mutationFn: async ({ file, visitaId, ocorrenciaId, legenda }: { file: File; visitaId?: string; ocorrenciaId?: string; legenda?: string }) => {
       if (!ws || !user?.id) throw new Error('Sem espaço de trabalho ou sessão válida');
-      if (!file.type.startsWith('image/')) throw new Error('O ficheiro tem de ser uma imagem');
-      if (file.size > MAX) throw new Error('A foto excede 20 MB');
+      if (!CAMPO_PHOTO_MIME[file.type]) throw new Error('Formato não permitido. Utilize JPEG, PNG ou WebP.');
+      if (file.size <= 0 || file.size > MAX) throw new Error('A foto tem de ter conteúdo e não pode exceder 20 MB.');
+      if ((visitaId ? 1 : 0) + (ocorrenciaId ? 1 : 0) !== 1) {
+        throw new Error('Associe a fotografia a uma visita ou ocorrência.');
+      }
       const pos = await getPosicao();
       const id = crypto.randomUUID();
       const capturedAt = new Date().toISOString();
