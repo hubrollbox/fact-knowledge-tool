@@ -1217,7 +1217,7 @@ export default function FleetDashboard() {
   if (!activeModules.includes('fleet')) return <p className="text-sm text-muted-foreground">O FKT Frotas ainda não está activado neste espaço de trabalho.</p>;
   if (viewCapabilityQuery.isLoading || manageCapabilityQuery.isLoading || economicsCapabilityQuery.isLoading) return <QueryState loading>{null}</QueryState>;
   if (viewCapabilityQuery.isError || manageCapabilityQuery.isError || economicsCapabilityQuery.isError) return <p className="text-sm text-destructive">Não foi possível confirmar as permissões do FKT Frotas.</p>;
-  if (!canViewFleet) return <p className="text-sm text-muted-foreground">Não tem permissões de consulta Fleet neste workspace.</p>;
+  if (!canViewFleet) return <p className="text-sm text-muted-foreground">Não tem permissões de consulta do FKT Frotas neste workspace.</p>;
 
   return (
     <div className="space-y-6">
@@ -1227,7 +1227,7 @@ export default function FleetDashboard() {
         actions={<div className="flex flex-wrap gap-2">{canExportFleet && <Button variant="outline" onClick={exportAssetRegister} disabled={assetsQuery.isLoading || assignmentsQuery.isLoading || peopleQuery.isLoading}><Download className="mr-2 h-4 w-4" />Exportar frota</Button>}{canManageFleet && <><Button variant="outline" onClick={() => setPersonDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Nova pessoa</Button><Button variant="outline" onClick={() => { setEditingContract(null); setCounterpartyId(''); setContractType(''); setContractReference(''); setContractDialogOpen(true); }}><Plus className="mr-2 h-4 w-4" />Novo contrato</Button><Button variant="outline" onClick={() => { setAssetId(''); setPersonId(''); setAssignmentType('operator'); const now = new Date(); setAssignmentStartsAt(new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16)); setAssignmentDialogOpen(true); }} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => { setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setNotes(''); setAssetDialogOpen(true); }}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></>}</div>}
       />
 
-      <section aria-label="Percurso de demonstração Fleet" className="rounded-lg border p-4 space-y-3">
+      <section aria-label="Percurso de demonstração do FKT Frotas" className="rounded-lg border p-4 space-y-3">
         <div>
           <h2 className="font-semibold">Demonstração guiada</h2>
           <p className="text-sm text-muted-foreground">Percurso recomendado para apresentar o controlo de uma frota, desde o registo até à prevenção de manutenção.</p>
@@ -1294,7 +1294,7 @@ export default function FleetDashboard() {
         </div>}
       </section>
 
-      <section aria-label="Indicadores Fleet" className="grid gap-3 sm:grid-cols-3">
+      <section aria-label="Indicadores do FKT Frotas" className="grid gap-3 sm:grid-cols-3">
         <DashboardMetricCard title="Activos" value={assetsQuery.isError ? '—' : assets.length} description="Registados no workspace" icon={<CarFront className="h-5 w-5" />} loading={assetsQuery.isLoading} />
         <DashboardMetricCard title="Em operação" value={assetsQuery.isError ? '—' : assets.filter(item => item.status === 'active').length} description="Activos com estado activo" icon={<Badge className="h-5 w-5 rounded-full p-0" />} loading={assetsQuery.isLoading} />
         <DashboardMetricCard title="Afectações activas" value={assignmentsQuery.isError ? '—' : activeAssignments.length} description="Pessoa e activo associados" icon={<UserRound className="h-5 w-5" />} loading={assignmentsQuery.isLoading} />
@@ -1368,7 +1368,7 @@ export default function FleetDashboard() {
 
       <Dialog open={personDialogOpen} onOpenChange={open => { setPersonDialogOpen(open); if (!open) { setPersonName(''); setPersonEmail(''); setPersonPhone(''); } }}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Nova pessoa</DialogTitle><DialogDescription>Registe uma pessoa no Core para a poder associar a veículos ou equipamentos do Fleet.</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>Nova pessoa</DialogTitle><DialogDescription>Registe uma pessoa no Core para a poder associar a veículos ou equipamentos do FKT Frotas.</DialogDescription></DialogHeader>
           <div className="space-y-3">
             <div className="space-y-2"><Label htmlFor="fleet-person-name">Nome *</Label><Input id="fleet-person-name" value={personName} onChange={event => setPersonName(event.target.value)} maxLength={180} autoComplete="name" /></div>
             <div className="space-y-2"><Label htmlFor="fleet-person-email">Correio electrónico</Label><Input id="fleet-person-email" type="email" value={personEmail} onChange={event => setPersonEmail(event.target.value)} maxLength={254} autoComplete="email" /></div>
