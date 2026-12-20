@@ -211,12 +211,18 @@ export default function AjudaSuporte() {
     }).select('*').single();
     if (!error && data && selectedFiles.length) {
       for (const file of selectedFiles) {
-        const form = new FormData();
-        form.append('ticket_id', data.id);
-        form.append('file', file);
-        const upload = await db.functions.invoke('upload-fkt-support-attachment', { body: form });
-        if (upload.error || !upload.data?.attachment?.id) {
-          toast.error('Pedido criado, mas o anexo ' + file.name + ' não passou a validação de segurança.');
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const storagePath = user.id + '/' + data.id + '/' + crypto.randomUUID() + '-' + safeName;
+        const upload = await db.storage.from('fkt-support-attachments').upload(storagePath, file, { contentType: file.type || 'application/octet-stream', upsert: false });
+        if (upload.error) { toast.error('Pedido criado, mas o anexo ' + file.name + ' não foi enviado.'); continue; }
+        const record = await db.from('fkt_support_attachments').insert({ ticket_id: data.id, uploaded_by: user.id, file_name: file.name, storage_path: storagePath, content_type: file.type || null, file_size: file.size });
+        if (record.error) {
+          const cleanup = await db.storage.from('fkt-support-attachments').remove([storagePath]);
+          if (cleanup.error) {
+            toast.error('Não foi possível registar nem remover o anexo ' + file.name + '. Contacte o suporte para limpeza.');
+          } else {
+            toast.error('Pedido criado; o anexo ' + file.name + ' não foi registado e foi removido.');
+          }
         }
       }
     }
