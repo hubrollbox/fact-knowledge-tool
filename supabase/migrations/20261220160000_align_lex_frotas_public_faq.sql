@@ -39,7 +39,7 @@ BEGIN
       WHEN 'Como funcionam os alertas de manutenção?' THEN
         'O âmbito previsto contempla planos por data, odómetro ou ambos. Os alertas por odómetro dependerão da leitura mais recente registada no histórico do activo; não estimam quilometragem futura. A funcionalidade ainda não está disponível.'
       WHEN 'Que eventos posso registar?' THEN
-        'O âmbito previsto inclui manutenção, avarias, inspecções, abastecimentos, sinistros, limpeza e outros eventos. O registo e a consulta do histórico ainda não estão disponíveis para utilização.'
+        'O âmbito previsto inclui manutenção, avarias, inspecções, abastecimentos, sinistros, limpeza e outros eventos. Quando disponível, o histórico será cronológico e append-only: os eventos não poderão ser editados nem eliminados. A funcionalidade ainda não está disponível para utilização.'
       WHEN 'O custo dos eventos é visível a todos os utilizadores?' THEN
         'Quando o módulo estiver disponível, a consulta de custos dependerá das permissões económicas atribuídas no workspace. O registo de custos não constitui contabilidade certificada nem permite, por si só, determinar lucro líquido.'
       WHEN 'O Fleet tem GPS ou sincronização automática com plataformas?' THEN
