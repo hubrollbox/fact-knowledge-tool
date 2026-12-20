@@ -217,10 +217,11 @@ A proposta passou a ser uma identidade operacional Works separada, sem membershi
 A especificação detalhada, incluindo matriz negativa de testes, está em `FKT-WORKS-FIELD-ACCESS-MODEL.md`. Esta substitui a formulação genérica anterior de «capacidade de captura» como mera extensão de papel. Não foi implementada nem aplicada à BD.
 
 
-### Fotografia Campo — upload recuperável
+### Fotografia Campo — quarentena e sincronização recuperável
 
-- O upload usa o bucket privado `obras-fotos` e um caminho limitado a workspace/obra/acção.
-- O cliente mantém o mesmo ID e chave idempotente durante as tentativas da mesma captura.
-- Primeiro carrega o objecto; depois chama a RPC de finalização. Só após confirmação da RPC apresenta a fotografia como submetida.
-- Se a ligação falhar depois do upload, repetir a mesma captura reutiliza caminho e chave. Não criar um novo ID para a mesma tentativa.
-- Esta operação exige ligação. Não a colocar na fila offline como se estivesse submetida; a política de operações offline continua a exigir autorização própria e revalidação no servidor.
+- Capturas online e offline usam a Edge Function `upload-works-photo`; o browser não escreve directamente no bucket final nem em `obras_fotos`.
+- A fila offline conserva o mesmo ID da fotografia, chave idempotente, nome original, visita/ocorrência e contexto da acção.
+- O servidor revalida conta, workspace, módulo Works, acesso Campo, atribuição da acção e associação à visita/ocorrência.
+- Os bytes entram em `fkt-vault-quarantine`; o scanner antimalware existente analisa o conteúdo. Só um resultado limpo permite promoção para `obras-fotos` e registo atómico de metadados/associação.
+- Repetições verificam o conteúdo armazenado e reutilizam o registo existente; a fotografia só é apresentada como submetida após confirmação do servidor.
+- Código e testes locais validados em `main`; a Edge Function e a migration ainda não foram publicadas/aplicadas na Supabase oficial.
