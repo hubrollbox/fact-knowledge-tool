@@ -199,7 +199,7 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await admin.from("obras_acoes")
         .select("workspace_id,obra_id").eq("id", String(actionId)).maybeSingle();
       if (error) throw error;
-      workspaceId = data;
+      workspaceId = data as { workspace_id: string; obra_id: string } | null;
     } else if (visitId) {
       const { data, error } = await admin.from("obras_visitas")
         .select("workspace_id,obra_id").eq("id", String(visitId)).maybeSingle();
