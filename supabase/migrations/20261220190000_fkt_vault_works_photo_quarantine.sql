@@ -43,6 +43,29 @@ REVOKE INSERT (
   id, workspace_id, visita_id, ocorrencia_id, storage_path,
   legenda, capturada_em, latitude, longitude
 ) ON public.obras_fotos FROM authenticated;
+-- Preserve only the fixed synthetic Demo row; normal photo metadata is
+-- created exclusively by the service-role finalization RPC.
+GRANT INSERT (
+  id, workspace_id, visita_id, ocorrencia_id, storage_path,
+  legenda, capturada_em, latitude, longitude
+) ON public.obras_fotos TO authenticated;
+DROP POLICY IF EXISTS obras_fotos_demo_seed_insert ON public.obras_fotos;
+CREATE POLICY obras_fotos_demo_seed_insert
+  ON public.obras_fotos FOR INSERT TO authenticated
+  WITH CHECK (
+    id = 'f7140000-0000-4000-8000-000000000001'::uuid
+    AND storage_path = workspace_id::text || '/f7140000-0000-4000-8000-000000000001.svg'
+    AND EXISTS (
+      SELECT 1 FROM public.workspaces w
+      WHERE w.id = workspace_id AND w.user_id = auth.uid()
+        AND w.name = 'FKT Demo Workspace'
+    )
+    AND EXISTS (
+      SELECT 1 FROM public.workspace_modules wm
+      WHERE wm.workspace_id = workspace_id
+        AND wm.module_slug = 'obras' AND wm.is_active IS TRUE
+    )
+  );
 -- The Demo seed keeps one fixed, clearly synthetic SVG fixture. It is not a
 -- user photo upload and cannot be used to write any other object or workspace.
 DROP POLICY IF EXISTS obras_fotos_demo_seed_insert ON storage.objects;
