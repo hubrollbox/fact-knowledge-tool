@@ -120,11 +120,12 @@ Deno.serve(async (req: Request) => {
     const body = new ArrayBuffer(raw.byteLength);
     new Uint8Array(body).set(raw);
     const form = await new Request(req.url, { method: "POST", headers, body }).formData();
-    const allowed = new Set(["file", "action_id", "visita_id", "ocorrencia_id", "idempotency_key", "legenda", "capturada_em", "latitude", "longitude"]);
+    const allowed = new Set(["file", "photo_id", "action_id", "visita_id", "ocorrencia_id", "idempotency_key", "legenda", "capturada_em", "latitude", "longitude"]);
     if ([...form.keys()].some((key) => !allowed.has(key)) || form.getAll("file").length !== 1) {
       return response({ error: "O pedido contém campos inválidos." }, 400);
     }
     const file = form.get("file");
+    const photoIdValue = form.get("photo_id");
     const actionId = form.get("action_id");
     const visitId = form.get("visita_id");
     const occurrenceId = form.get("ocorrencia_id");
@@ -137,7 +138,8 @@ Deno.serve(async (req: Request) => {
       return response({ error: "Fotografia inválida ou superior a 20 MB." }, 413);
     }
     const optionalUuid = (v: FormDataEntryValue | null) => v === null || (typeof v === "string" && isUuid(v));
-    if (!optionalUuid(actionId) || !optionalUuid(visitId) || !optionalUuid(occurrenceId) ||
+    if (typeof photoIdValue !== "string" || !isUuid(photoIdValue) ||
+        !optionalUuid(actionId) || !optionalUuid(visitId) || !optionalUuid(occurrenceId) ||
         !optionalUuid(idempotencyKey) || (actionId === null) !== (idempotencyKey === null) ||
         (visitId === null) === (occurrenceId === null)) {
       return response({ error: "Associação da fotografia inválida." }, 400);
@@ -159,7 +161,7 @@ Deno.serve(async (req: Request) => {
     if (!detected) return response({ error: "O conteúdo não corresponde a JPEG, PNG ou WebP válido." }, 415);
     const checksum = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
       (v) => v.toString(16).padStart(2, "0")).join("");
-    const photoId = crypto.randomUUID();
+    const photoId = String(photoIdValue);
     const documentId = crypto.randomUUID();
     const versionId = crypto.randomUUID();
     const workspaceId = actionId
