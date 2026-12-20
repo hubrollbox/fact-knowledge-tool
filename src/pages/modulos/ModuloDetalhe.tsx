@@ -29,17 +29,8 @@ export default function ModuloDetalhe() {
 
   const themeClass = ({ obras: 'fkt-works-theme', juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', inspect: 'fkt-inspect-theme', perito: 'fkt-perito-theme', compliance: 'fkt-compliance-theme', fleet: 'fkt-fleet-theme' } as const)[modulo.slug as 'obras' | 'juridico' | 'canil' | 'inspect' | 'perito' | 'compliance' | 'fleet'];
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: `${modulo.nome} — FKT`,
-    applicationCategory: 'BusinessApplication',
-    description: modulo.tagline ?? modulo.descricao,
-  };
-
   return (
     <div className={`min-h-screen flex flex-col bg-background text-foreground ${themeClass ?? ''}`}>
-      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
       <PublicHeader />
 
       <main className="flex-1">

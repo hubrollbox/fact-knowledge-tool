@@ -39,16 +39,19 @@ function escapeAttribute(value) {
   return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 }
 
-function applyMetadata(html, metadata) {
+function applyMetadata(html, metadata, structuredData) {
   const title = escapeAttribute(metadata.title);
   const description = escapeAttribute(metadata.description);
-  return html
+  const jsonLd = JSON.stringify(structuredData).replaceAll("<", "\\u003c");
+  const withMetadata = html
     .replace(/<title>[^<]*<\/title>/, "<title>" + title + "</title>")
     .replace(/<meta name="description" content="[^"]*"\s*\/>/, '<meta name="description" content="' + description + '" />')
     .replace(/<meta property="og:title" content="[^"]*"\s*\/>/, '<meta property="og:title" content="' + title + '" />')
     .replace(/<meta property="og:description" content="[^"]*"\s*\/>/, '<meta property="og:description" content="' + description + '" />')
     .replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/, '<meta name="twitter:title" content="' + title + '" />')
     .replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, '<meta name="twitter:description" content="' + description + '" />');
+
+  return withMetadata.replace("</head>", '<script id="fkt-jsonld" type="application/ld+json">' + jsonLd + "</script></head>");
 }
 
 const vite = await createServer({
@@ -60,8 +63,12 @@ const vite = await createServer({
 });
 
 try {
-  const { createPublicPageElement, getPublicPageMetadata, publicPrerenderRoutes } =
-    await vite.ssrLoadModule("/src/entry-server.tsx");
+  const {
+    createPublicPageElement,
+    getPublicPageMetadata,
+    getPublicPageStructuredDataForRoute,
+    publicPrerenderRoutes,
+  } = await vite.ssrLoadModule("/src/entry-server.tsx");
   const template = await readFile(path.resolve("dist/index.html"), "utf8");
   await writeFile(path.resolve("dist/spa-shell.html"), template, "utf8");
 
@@ -72,7 +79,11 @@ try {
     const root = '<div id="root"></div>';
     if (!template.includes(root)) throw new Error("Vite index template does not contain the expected root element.");
 
-    const html = applyMetadata(template.replace(root, '<div id="root">' + markup + '</div>'), getPublicPageMetadata(route));
+    const html = applyMetadata(
+      template.replace(root, '<div id="root">' + markup + '</div>'),
+      getPublicPageMetadata(route),
+      getPublicPageStructuredDataForRoute(route),
+    );
     const output = route === "/" ? path.resolve("dist/index.html") : path.resolve("dist", route.slice(1), "index.html");
     await mkdir(path.dirname(output), { recursive: true });
     await writeFile(output, html, "utf8");
