@@ -209,6 +209,8 @@ Deno.serve(async (req: Request) => {
         if (!await storageObjectMatchesChecksum(admin, FINAL_BUCKET, existingUpload.storage_path, checksum)) {
           return response({ error: "A fotografia limpa não corresponde ao conteúdo reenviado." }, 409);
         }
+        const { error: cleanupError } = await admin.storage.from(QUARANTINE_BUCKET).remove([existingUpload.storage_path]);
+        if (cleanupError) console.error("works_photo_quarantine_retry_cleanup_failed", { failed: true });
         return response({ id: photoId, security_status: "clean" });
       }
       if (existingUpload.security_status === "infected") {
