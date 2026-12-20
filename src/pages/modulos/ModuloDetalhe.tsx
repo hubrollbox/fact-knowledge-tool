@@ -35,7 +35,7 @@ export default function ModuloDetalhe() {
 
       <main className="flex-1">
         <div className="max-w-4xl mx-auto px-6 py-6 text-sm text-muted-foreground flex items-center gap-2">
-          <Link to="/aplicacoes" className="hover:text-foreground">Aplicações</Link>
+          <Link to="/aplicacoes" className="hover:text-foreground">Módulos</Link>
           <ChevronRight className="h-3 w-3" />
           <span className="text-foreground">{modulo.nome}</span>
         </div>
