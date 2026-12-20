@@ -221,3 +221,12 @@ As policies Vet consultadas usam proprietário do workspace ou membro; a escrita
 - A migration `20261220210000_fkt_vault_inspect_evidence_quarantine.sql` regista o contexto privado da evidência e finaliza a versão e a associação ao registo/auditoria na mesma transacção.
 - Os consumidores de leitura mantêm o contrato existente: só encontram metadados após finalização limpa e o download continua sujeito às policies Storage específicas de Inspect.
 - Esta alteração está apenas no repositório. A migration não foi aplicada e a Edge Function não foi publicada na Supabase oficial. A validação CI/pgTAP desta alteração está pendente.
+
+
+## 2.8 Lex — integração local da quarentena antimalware (20/12/2026)
+
+- O upload de documentos dos processos Lex passou a usar a Edge Function `upload-lex-document` e o scanner HMAC partilhado.
+- Os bytes são recebidos em `fkt-vault-quarantine`; a promoção para o bucket privado `documentos` e a criação do registo `juridico_documentos` só ocorrem após resultado `clean`.
+- A migration `20261220230000_fkt_vault_lex_document_quarantine.sql` cria o contexto privado de upload, valida workspace/processo e módulo `juridico`, e bloqueia inserção directa autenticada dos metadados e dos objectos Lex.
+- O hook `useUploadDocumento` passou a invocar a Edge Function. Os restantes fluxos de leitura mantêm os paths existentes.
+- A implementação está apenas no repositório. A migration não foi aplicada e a Edge Function não foi publicada na Supabase oficial. A validação CI/pgTAP está em curso.
