@@ -931,3 +931,8 @@ Fontes oficiais:
 - [ ] Obter revisão jurídica dos Termos/DPA e das transferências antes de usar Cloudflare com dados pessoais reais.
 
 **Estado:** nova diligência contratual documentada. Não foram alterados fornecedores, planos, billing, secrets, DNS, dados, políticas, Termos ou Política de Privacidade. A issue #473 permanece aberta.
+
+
+### Lex — documentos de processo e quarentena antimalware (20/12/2026)
+
+O fluxo de upload Lex foi alterado no repositório para receber documentos em `fkt-vault-quarantine`, analisar os bytes através do scanner antimalware HMAC partilhado e só promover documentos limpos para o bucket privado `documentos`. O registo de metadados em `juridico_documentos` ocorre após a análise limpa. O contexto técnico é guardado em `private.fkt_lex_document_uploads` e no Cofre Core. A migration e a Edge Function ainda não foram aplicadas/publicadas na Supabase oficial; esta descrição documenta o desenho implementado no código, não prova operação em produção.
