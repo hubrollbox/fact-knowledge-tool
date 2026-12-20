@@ -79,11 +79,17 @@ SELECT ok(
   'Dynamic form writes and privileged RPCs use the central write helper'
 );
 SELECT ok(
-  position('obras_can_write' IN coalesce((SELECT with_check FROM pg_policies
-    WHERE schemaname='storage' AND tablename='objects' AND policyname='obras_fotos_storage_insert'),'')) > 0
-  AND position('obras_campo_pode_carregar_foto' IN coalesce((SELECT with_check FROM pg_policies
-    WHERE schemaname='storage' AND tablename='objects' AND policyname='obras_fotos_storage_insert'),'')) > 0,
-  'Office and Campo photo uploads retain their respective active-module checks'
+  NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='storage' AND tablename='objects'
+      AND policyname='obras_fotos_storage_insert'
+  )
+  AND position('f7140000-0000-4000-8000-000000000001' IN coalesce((
+    SELECT with_check FROM pg_policies
+    WHERE schemaname='storage' AND tablename='objects'
+      AND policyname='obras_fotos_demo_seed_insert'
+  ),'')) > 0,
+  'Normal Office and Campo uploads cannot write directly to Storage; only the fixed Demo fixture is excepted'
 );
 SELECT ok(
   position('workspace_module_is_active' IN pg_get_functiondef('public.obras_campo_registar_fotografia(uuid,uuid,uuid,uuid,text,uuid,text,timestamptz,double precision,double precision)'::regprocedure)) > 0,
