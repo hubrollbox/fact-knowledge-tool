@@ -6,6 +6,8 @@ CREATE TABLE private.fkt_perito_evidence_uploads (
   actor_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   workspace_id uuid NOT NULL REFERENCES public.workspaces(id) ON DELETE RESTRICT,
   observation_id uuid NOT NULL REFERENCES public.perito_observations(id) ON DELETE RESTRICT,
+  caption text,
+  captured_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 ALTER TABLE private.fkt_perito_evidence_uploads ENABLE ROW LEVEL SECURITY;
@@ -57,8 +59,8 @@ BEGIN
     storage_path,original_name,detected_mime_type,byte_size,checksum_sha256,security_status,uploaded_by)
   VALUES(_version_id,_document_id,_workspace_id,1,'fkt-vault-quarantine',_storage_path,
     btrim(_original_name),lower(_mime_type),_byte_size,_checksum_sha256,'pending',_actor_id);
-  INSERT INTO private.fkt_perito_evidence_uploads(version_id,evidence_id,actor_id,workspace_id,observation_id)
-  VALUES(_version_id,v_id,_actor_id,_workspace_id,_observation_id);
+  INSERT INTO private.fkt_perito_evidence_uploads(version_id,evidence_id,actor_id,workspace_id,observation_id,caption,captured_at)
+  VALUES(_version_id,v_id,_actor_id,_workspace_id,_observation_id,_caption,_captured_at);
   INSERT INTO private.fkt_document_events(workspace_id,document_id,version_id,actor_id,event_type,event_data)
   VALUES(_workspace_id,_document_id,_version_id,_actor_id,'document_created',
     jsonb_build_object('source_module','perito','observation_id',_observation_id));
@@ -114,7 +116,7 @@ BEGIN
     INSERT INTO public.perito_evidence(workspace_id,observation_id,storage_bucket,storage_path,
       media_type,caption,captured_at,checksum_sha256,uploaded_by)
     SELECT p.workspace_id,p.observation_id,'fkt-perito-evidence',_promoted_storage_path,
-      lower(_detected_mime_type),v.original_name,NULL,v.checksum_sha256,p.actor_id
+      lower(_detected_mime_type),p.caption,p.captured_at,v.checksum_sha256,p.actor_id
     FROM private.fkt_document_versions v WHERE v.id=_version_id RETURNING id INTO v_id;
     INSERT INTO private.fkt_document_events(workspace_id,document_id,version_id,actor_id,event_type,event_data)
     VALUES(p.workspace_id,v_doc,_version_id,p.actor_id,'document_linked',
