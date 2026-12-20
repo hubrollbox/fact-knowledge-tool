@@ -26,7 +26,7 @@ export default function Licenca() {
 
           <h2 className="text-lg font-semibold">2. Concessão da licença</h2>
           <p>Enquanto dispuser de acesso autorizado, o utilizador beneficia de uma licença limitada, não exclusiva, não transmissível e não sublicenciável para utilizar o FKT.</p>
-          <p>A licença abrange as funcionalidades efetivamente disponibilizadas à sua conta ou espaço de trabalho, de acordo com as permissões atribuídas e, quando aplicável, com o plano ou as condições do piloto contratado.</p>
+          <p>A licença abrange as funcionalidades efetivamente disponibilizadas à sua conta ou espaço de trabalho, de acordo com as permissões atribuídas e com as condições de acesso expressamente atribuídas ao utilizador.</p>
           <p>A licença não confere acesso ao código-fonte, nem autoriza a exploração comercial autónoma, distribuição ou disponibilização do software a terceiros.</p>
 
           <h2 className="text-lg font-semibold">3. Utilização autorizada e restrições</h2>
