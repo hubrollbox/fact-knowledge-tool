@@ -73,7 +73,7 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('obras_fotos' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0
+  position('obras-fotos' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0
   AND position('fkt_works_photo_uploads' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0,
   'Scanner promotion accepts the Works photo bucket only for registered photo versions'
 );
@@ -114,7 +114,7 @@ SELECT ok(
 
 SELECT ok(
   position('fkt-vault-quarantine' IN pg_get_functiondef('public.fkt_vault_register_works_photo_quarantine_upload(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,text,text,bigint,text,text,timestamptz,double precision,double precision)'::regprocedure)) > 0
-  AND position('workspace_modules' IN pg_get_functiondef('public.fkt_vault_register_works_photo_quarantine_upload(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,text,text,bigint,text,text,timestamptz,double precision,double precision)'::regprocedure)) > 0,
+  AND position('workspace_module_is_active' IN pg_get_functiondef('public.fkt_vault_register_works_photo_quarantine_upload(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,text,text,bigint,text,text,timestamptz,double precision,double precision)'::regprocedure)) > 0,
   'Registration requires a quarantine object and active Works entitlement'
 );
 
