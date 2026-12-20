@@ -12,13 +12,21 @@ import Seguranca from "@/pages/Seguranca";
 import Termos from "@/pages/Termos";
 import Privacidade from "@/pages/Privacidade";
 import Licenca from "@/pages/Licenca";
+import AjudaSuporte from "@/pages/AjudaSuporte";
 import { getModuloPublico } from "@/data/catalogoPublico";
+import { getPublicPageStructuredData } from "@/lib/publicStructuredData";
 
 export const publicPrerenderRoutes = [
   "/",
   "/modulos",
   "/modulos/obras",
+  "/modulos/inspect",
+  "/modulos/perito",
+  "/modulos/juridico",
+  "/modulos/vet",
+  "/modulos/compliance",
   "/precos",
+  "/ajuda-suporte",
   "/seguranca",
   "/termos",
   "/privacidade",
@@ -36,10 +44,18 @@ export function createPublicPageElement(path: string) {
       page = <Route path="/modulos" element={<ModulosHub />} />;
       break;
     case "/modulos/obras":
+    case "/modulos/inspect":
+    case "/modulos/perito":
+    case "/modulos/juridico":
+    case "/modulos/vet":
+    case "/modulos/compliance":
       page = <Route path="/modulos/:slug" element={<ModuloDetalhe />} />;
       break;
     case "/precos":
       page = <Route path="/precos" element={<PrecosUtilizacao />} />;
+      break;
+    case "/ajuda-suporte":
+      page = <Route path="/ajuda-suporte" element={<AjudaSuporte />} />;
       break;
     case "/seguranca":
       page = <Route path="/seguranca" element={<Seguranca />} />;
@@ -74,18 +90,28 @@ export function createPublicPageElement(path: string) {
 }
 
 export function getPublicPageMetadata(path: string) {
+  if (path.startsWith("/modulos/")) {
+    const modulo = getModuloPublico(path.slice("/modulos/".length));
+    if (!modulo) throw new Error("Public metadata is not defined for: " + path);
+    return { title: modulo.nome + " — FKT", description: modulo.tagline ?? modulo.descricao };
+  }
+
   const metadata: Record<string, { title: string; description: string }> = {
     "/": {
       title: "FKT — Gestão técnica com evidência",
       description: "O FKT é software de gestão técnica com evidência para pequenas empresas e escritórios técnicos. Organize o trabalho, relacione informação e acompanhe decisões num só espaço.",
     },
     "/modulos": {
-      title: "Módulos FKT — Especialização por actividade",
-      description: "Conheça os módulos especializados do FKT, o âmbito de cada um e o respectivo estado de disponibilidade e acesso.",
+      title: "Aplicações FKT — Módulos, complementos e integrações",
+      description: "Explore os módulos especializados, complementos e integrações do ecossistema FKT e consulte o respectivo estado de disponibilidade.",
     },
     "/precos": {
       title: "Planos e utilização FKT — Core gratuito e módulos",
-      description: "Conheça o FKT Core gratuito, os níveis comerciais previstos e os módulos especializados. Preços e condições são apresentados antes de qualquer contratação.",
+      description: "Conheça o FKT Core, com 12 meses gratuitos, os níveis comerciais previstos e os módulos especializados. Preços e condições são apresentados antes de qualquer contratação.",
+    },
+    "/ajuda-suporte": {
+      title: "Ajuda e Suporte — FKT",
+      description: "Consulte o manual, pesquise respostas frequentes e encontre apoio para utilizar o FKT e os seus módulos.",
     },
     "/seguranca": {
       title: "Segurança no FKT — Controlos e transparência",
@@ -105,13 +131,11 @@ export function getPublicPageMetadata(path: string) {
     },
   };
 
-  if (path === "/modulos/obras") {
-    const modulo = getModuloPublico("obras");
-    if (!modulo) throw new Error("FKT Obras is missing from the public module catalogue.");
-    return { title: modulo.nome + " — FKT", description: modulo.tagline ?? modulo.descricao };
-  }
-
   const pageMetadata = metadata[path];
   if (!pageMetadata) throw new Error("Public metadata is not defined for: " + path);
   return pageMetadata;
+}
+
+export function getPublicPageStructuredDataForRoute(path: string) {
+  return getPublicPageStructuredData(path);
 }
