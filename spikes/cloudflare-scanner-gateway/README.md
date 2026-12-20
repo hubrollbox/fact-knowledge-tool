@@ -1,6 +1,6 @@
 # Cloudflare scanner gateway — isolated spike
 
-Este directório contém um protótipo isolado do runtime Cloudflare Worker para o gateway antimalware. Não está ligado aos uploads, ao Cofre ou a qualquer fluxo da aplicação FKT.
+Este directório contém o protótipo do runtime Cloudflare Worker para o gateway antimalware. A Edge Function de anexos de acções Works já tem um cliente de código alinhado com este contrato, mas a ligação remota ainda não está activa nem validada.
 
 ## Objectivo e fronteira
 
