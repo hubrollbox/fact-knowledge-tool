@@ -193,20 +193,30 @@ Deno.serve(async (req: Request) => {
           if (!data) throw new Error("Visita ou ocorrência não encontrada.");
           return data;
         })();
-    const { data: existingPhoto, error: existingPhotoError } = await admin
-      .from("obras_fotos")
-      .select("id,workspace_id,visita_id,ocorrencia_id,storage_path")
-      .eq("id", photoId)
-      .maybeSingle();
-    if (existingPhotoError) throw existingPhotoError;
-    if (existingPhoto) {
-      if (existingPhoto.workspace_id !== workspaceId.workspace_id ||
-          existingPhoto.visita_id !== (visitId ? String(visitId) : null) ||
-          existingPhoto.ocorrencia_id !== (occurrenceId ? String(occurrenceId) : null) ||
-          !await storageObjectMatchesChecksum(admin, FINAL_BUCKET, existingPhoto.storage_path, checksum)) {
-        return response({ error: "O identificador da fotografia já está associado a outro conteúdo ou registo." }, 409);
+    const { data: uploadStatuses, error: uploadStatusError } = await admin.rpc(
+      "fkt_vault_get_works_photo_upload_status",
+      { _photo_id: photoId, _actor_id: userId },
+    );
+    if (uploadStatusError) throw uploadStatusError;
+    const existingUpload = Array.isArray(uploadStatuses) ? uploadStatuses[0] : null;
+    if (existingUpload) {
+      if (existingUpload.workspace_id !== workspaceId.workspace_id ||
+          existingUpload.visita_id !== (visitId ? String(visitId) : null) ||
+          existingUpload.ocorrencia_id !== (occurrenceId ? String(occurrenceId) : null)) {
+        return response({ error: "O identificador da fotografia já está associado a outro registo." }, 409);
       }
-      return response({ id: photoId, security_status: "clean" });
+      if (existingUpload.security_status === "clean") {
+        if (!await storageObjectMatchesChecksum(admin, FINAL_BUCKET, existingUpload.storage_path, checksum)) {
+          return response({ error: "A fotografia limpa não corresponde ao conteúdo reenviado." }, 409);
+        }
+        return response({ id: photoId, security_status: "clean" });
+      }
+      if (existingUpload.security_status === "infected") {
+        return response({ error: "A fotografia foi bloqueada pela análise de segurança." }, 422);
+      }
+      if (existingUpload.security_status === "unsupported") {
+        return response({ error: "O formato da fotografia não é suportado." }, 415);
+      }
     }
 
     const storagePath = `${workspaceId.workspace_id}/${workspaceId.obra_id}/${documentId}/${versionId}/${safeName(file.name)}`;
