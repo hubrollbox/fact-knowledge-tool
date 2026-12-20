@@ -115,12 +115,12 @@ export default function LandingPage() {
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="mx-auto max-w-3xl space-y-4 text-center">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">Dois modos de trabalho. Uma só continuidade.</p>
-              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Terreno e Escritório: cada dimensão no seu lugar.</h2>
+              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Campo e Escritório: cada dimensão no seu lugar.</h2>
               <p className="leading-relaxed text-muted-foreground">O FKT acompanha diferentes momentos do trabalho: recolha de informação no local, organização, análise e acompanhamento no escritório.</p>
             </div>
             <div className="grid gap-5 md:grid-cols-2">
               <article className="rounded-lg border border-border bg-card p-6">
-                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Terreno · profissional individual · telemóvel</p>
+                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Campo · profissional individual · telemóvel</p>
                 <h3 className="text-xl font-semibold">Actuar e recolher informação no local.</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Consulte a informação necessária e registe observações, ocorrências e evidências, de acordo com as capacidades do módulo utilizado.</p>
               </article>
@@ -130,7 +130,7 @@ export default function LandingPage() {
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Organize registos, relacione evidências, desenvolva análises e acompanhe responsabilidades e prazos.</p>
               </article>
             </div>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">Terreno e Escritório são modos de trabalho transversais ao FKT Core e aos módulos especializados, não aplicações nem workspaces separados. Cada módulo define as operações adequadas a cada modo. A experiência móvel não significa que todas as operações funcionem offline; essa capacidade depende de implementação e validação específicas.</p>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">Campo e Escritório são modos de trabalho transversais ao FKT Core e aos módulos especializados, não aplicações nem workspaces separados. Cada módulo define as operações adequadas a cada modo. A experiência móvel não significa que todas as operações funcionem offline; essa capacidade depende de implementação e validação específicas.</p>
           </div>
         </section>
 
