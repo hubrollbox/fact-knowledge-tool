@@ -69,7 +69,7 @@ export default function PrecosUtilizacao() {
                 <Link to="/login?mode=register">Criar conta gratuita <ArrowRight className="ml-2 h-4 w-4" /></Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link to="/plataforma">Conhecer a plataforma</Link>
+                <Link to="/#como-funciona">Conhecer a plataforma</Link>
               </Button>
             </div>
             <p className="text-sm text-muted-foreground">Sem custos para começar. Sem obrigação de contratar módulos.</p>
