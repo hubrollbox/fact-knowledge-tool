@@ -49,7 +49,7 @@ Mercado inicial: Portugal. Idioma: português (PT-PT).
 ## Serviços transversais (incluídos no Core, não são módulos activáveis)
 
 - Tesouraria: gestão de tesouraria. Incluída no FKT Core.
-- Arquivo: arquivo documental. Incluído no FKT Core. Requisito da Release 1.0
+- Arquivo documental (FKT Cofre): serviço transversal incluído no FKT Core e requisito da Release 1.0
   — não disponível antes de estar operacional.
 
 ## Diferenciais
