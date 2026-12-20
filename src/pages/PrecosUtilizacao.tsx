@@ -41,7 +41,7 @@ export default function PrecosUtilizacao() {
   useEffect(() => {
     setPublicPageMetadata(
       'Planos e utilização FKT — Comece gratuitamente',
-      'Conheça o FKT Core gratuito, os níveis de utilização e os módulos especializados para diferentes actividades técnicas.',
+      'Conheça o FKT Core gratuito, os níveis comerciais Solo, Pro e Enterprise e os módulos especializados para diferentes actividades técnicas.',
     );
   }, []);
 
@@ -129,7 +129,7 @@ export default function PrecosUtilizacao() {
         <section className="border-y border-border bg-secondary/30 px-6 py-16">
           <div className="mx-auto max-w-6xl space-y-8">
             <div className="mx-auto max-w-3xl space-y-3 text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Níveis de utilização</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Níveis comerciais</p>
               <h2 className="text-3xl font-bold tracking-tight">A dimensão certa para a sua actividade.</h2>
               <p className="leading-relaxed text-muted-foreground">
                 Solo, Pro e Enterprise são níveis transversais à plataforma: enquadram a forma de utilização, colaboração, gestão e suporte. Os módulos especializados são contratados separadamente e só podem ser acrescentados quando estiverem disponíveis para o nível e para a actividade em causa.
