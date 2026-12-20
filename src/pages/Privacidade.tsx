@@ -5,51 +5,68 @@ import { PublicHeader } from '@/components/layout/PublicHeader';
 
 export default function Privacidade() {
   useEffect(() => {
-    setPublicPageMetadata("Política de Privacidade — FKT", "Consulte a Política de Privacidade do FKT e a informação sobre o tratamento de dados pessoais.");
+    setPublicPageMetadata("Política de Privacidade — FKT", "Conheça os dados pessoais tratados pelo FKT, as finalidades, os fundamentos e os direitos dos titulares.");
   }, []);
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <PublicHeader />
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Política de Privacidade</h1>
-        <p className="text-sm text-muted-foreground">Última revisão: 5 de dezembro de 2026</p>
+        <p className="text-sm text-muted-foreground">Última revisão: 20 de dezembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <h2 className="text-lg font-semibold">1. Responsável pelo tratamento</h2>
-          <p><strong>Responsável pelo tratamento:</strong> Obtainssuccess, Lda., NIF 515811165.</p>
+          <p><strong>Responsável:</strong> Obtainssuccess, Lda., pessoa colectiva com o NIF 515811165.</p>
           <p><strong>Morada:</strong> Rua Brito Capelo, Edifício Diplomata, n.º 663, 4450-075 Matosinhos, Portugal.</p>
-          <p><strong>Contacto para assuntos de privacidade e exercício de direitos:</strong> brandadministration@gmail.com.</p>
+          <p><strong>Contacto para privacidade e exercício de direitos:</strong> brandadministration@gmail.com.</p>
+          <p>A Obtainssuccess, Lda. é responsável pelos tratamentos em que determina as finalidades e os meios. Nos dados operacionais que os clientes introduzem nos seus espaços de trabalho, o cliente será, em regra, responsável pelo tratamento e a Obtainssuccess, Lda. actuará como subcontratante, nos termos do acordo aplicável. A qualificação depende sempre das finalidades e da operação concreta.</p>
 
           <h2 className="text-lg font-semibold">2. Dados pessoais tratados</h2>
-          <p>Consoante a utilização da plataforma, podem ser tratados dados de identificação e contacto associados à conta, dados introduzidos pelo utilizador nos módulos do FKT, documentos e ficheiros carregados e informação técnica necessária ao funcionamento e à segurança do serviço.</p>
-          <p>No formulário de pedido de acesso ao piloto FKT Obras são recolhidos o nome, endereço de email, função ou empresa, número aproximado de obras acompanhadas, bem como a confirmação e a data do consentimento.</p>
+          <p>Consoante a utilização do FKT, podem ser tratados: dados de identificação e contacto da conta; dados de autenticação e permissões; informação profissional e organizacional; conteúdos, registos, comentários, documentos, fotografias e anexos introduzidos pelos utilizadores; histórico de operações; comunicações de suporte; e dados técnicos de utilização, dispositivo e segurança.</p>
+          <p>Os dados incluídos em conteúdos e documentos dependem do que cada cliente e utilizador decide registar. Os utilizadores devem evitar introduzir dados pessoais excessivos ou categorias especiais de dados sem necessidade, fundamento jurídico e medidas adequadas.</p>
 
-          <h2 className="text-lg font-semibold">3. Finalidades e fundamentos do tratamento</h2>
+          <h2 className="text-lg font-semibold">3. Finalidades e fundamentos jurídicos</h2>
           <ul>
-            <li>Gerir contas e disponibilizar as funcionalidades da plataforma solicitadas pelo utilizador;</li>
-            <li>Guardar e organizar a informação que o utilizador introduz nos módulos que utiliza;</li>
-            <li>Analisar pedidos de acesso ao piloto FKT Obras e, quando adequado, contactar os interessados — com fundamento no consentimento prestado no formulário;</li>
-            <li>Assegurar a segurança, prevenir utilizações abusivas e manter o funcionamento técnico do serviço, com fundamento que deverá ser determinado e documentado pelo responsável antes da abertura pública.</li>
+            <li><strong>Criação e gestão de contas, autenticação e disponibilização do serviço:</strong> execução do contrato ou diligências pré-contratuais a pedido do titular, quando aplicável (artigo 6.º, n.º 1, alínea b), do RGPD).</li>
+            <li><strong>Armazenamento e organização dos dados operacionais do cliente:</strong> tratamento efectuado por conta do cliente responsável, segundo as suas instruções e o acordo de tratamento aplicável (artigo 28.º do RGPD).</li>
+            <li><strong>Segurança, prevenção de fraude e abuso, controlo de acessos, diagnóstico e integridade da plataforma:</strong> interesse legítimo da Obtainssuccess, Lda. em proteger o serviço, os utilizadores e os seus sistemas (artigo 6.º, n.º 1, alínea f), do RGPD), limitado ao que seja necessário e sujeito à ponderação dos direitos e liberdades dos titulares.</li>
+            <li><strong>Resposta a pedidos de suporte e contacto:</strong> execução de diligências pré-contratuais ou do contrato, quando o pedido respeite ao serviço, ou interesse legítimo na gestão e resposta a comunicações gerais.</li>
+            <li><strong>Cumprimento de obrigações legais, fiscais e contabilísticas:</strong> cumprimento de obrigação jurídica (artigo 6.º, n.º 1, alínea c), do RGPD).</li>
+            <li><strong>Comunicações comerciais não solicitadas:</strong> apenas quando exista consentimento ou outro fundamento legal aplicável, respeitando o direito de oposição e as regras específicas de comunicações electrónicas.</li>
           </ul>
-          <p>O consentimento para o pedido de acesso ao piloto pode ser retirado a qualquer momento, sem afetar a licitude do tratamento realizado antes da retirada. A retirada pode impedir a continuação da análise do pedido ou do contacto associado.</p>
+          <p>O interesse legítimo relativo à segurança não autoriza a utilização dos conteúdos dos clientes para publicidade, comercialização de dados ou treino de modelos. A avaliação de interesse legítimo deve ser mantida em registo pelo responsável e revista se as operações ou os riscos se alterarem.</p>
 
-          <h2 className="text-lg font-semibold">4. Destinatários e infraestrutura</h2>
-          <p>Os dados do formulário de acesso ao piloto são armazenados na base de dados Supabase associada ao FKT. O projeto está alojado na região eu-west-1. O acesso público à tabela de pedidos está limitado à submissão de registos; a consulta não é disponibilizada através da API pública.</p>
-          <p>Os dados poderão ser tratados por prestadores de serviços técnicos que assegurem alojamento, armazenamento, manutenção ou segurança, apenas na medida necessária à prestação desses serviços e mediante as garantias contratuais aplicáveis. O responsável pelo tratamento deve manter identificados os prestadores e avaliar eventuais transferências de dados para fora do Espaço Económico Europeu.</p>
-          <p>Quando sejam disponibilizados pagamentos, estes serão processados por um prestador externo especializado, que poderá ser a Revolut ou a Stripe. O prestador efetivamente utilizado será identificado no momento do pagamento. Os dados de pagamento são tratados pelo respetivo prestador, de acordo com as suas próprias condições e políticas de privacidade. O FKT recebe os dados necessários à gestão da subscrição e à confirmação do pagamento, nos termos da integração efetivamente implementada.</p>
+          <h2 className="text-lg font-semibold">4. Formulários e pedidos de piloto</h2>
+          <p>O FKT não disponibiliza actualmente um formulário público de candidatura ao piloto FKT Obras. Por esse motivo, não são recolhidos novos pedidos através desse formulário. Os dados de pedidos recebidos anteriormente podem continuar sujeitos a revisão para apagamento ou anonimização, nos termos da secção 6.</p>
+          <p>Os contactos enviados pelos canais de suporte ou contacto são tratados para responder ao pedido e gerir a comunicação correspondente. Não são automaticamente convertidos em consentimento para comunicações de marketing.</p>
 
-          <h2 className="text-lg font-semibold">5. Prazo de conservação</h2>
-          <p>Os dados são conservados apenas durante o período necessário às finalidades para que foram recolhidos. Os pedidos de acesso ao piloto são sujeitos a revisão para apagamento ou anonimização 12 meses após o último contacto registado. A data de submissão é considerada o primeiro contacto; cada contacto posterior deve ser registado e reinicia esse prazo. Atingir a data de revisão não provoca, por si só, a eliminação automática: o pedido é revisto e apagado ou anonimizado quando já não exista finalidade ou fundamento legítimo para o conservar. Podem aplicar-se períodos superiores quando exista obrigação legal ou necessidade devidamente fundamentada de exercício ou defesa de direitos.</p>
+          <h2 className="text-lg font-semibold">5. Destinatários, prestadores e transferências</h2>
+          <p>Para disponibilizar o serviço, a plataforma utiliza prestadores tecnológicos. A infraestrutura de base de dados, autenticação, armazenamento e funções de servidor utiliza Supabase; o alojamento e a disponibilização da aplicação web utilizam Vercel. O projecto Supabase está configurado na região eu-west-1. A região da base de dados não significa que todos os tratamentos auxiliares, registos técnicos ou subprocessadores ocorram exclusivamente no Espaço Económico Europeu.</p>
+          <p>Os prestadores apenas podem tratar dados na medida necessária à prestação dos respectivos serviços e nos termos dos contratos e instruções aplicáveis. A Obtainssuccess, Lda. deve manter actualizado o inventário de prestadores, os acordos de tratamento, os subprocessadores e as garantias para transferências internacionais. Quando uma transferência para país terceiro seja aplicável, será utilizado um mecanismo previsto no capítulo V do RGPD e avaliadas as medidas suplementares necessárias.</p>
+          <p>Existe uma conta Cloudflare associada à administração técnica, mas, na data desta revisão, não foi identificado um projecto Cloudflare Pages nem uma zona de domínio activa para o FKT. A Cloudflare não é, por isso, apresentada nesta política como alojamento actualmente utilizado pelo serviço.</p>
+          <p>Na versão actualmente disponibilizada, o FKT não disponibiliza checkout nem processamento de pagamentos. Não é utilizado, para este efeito, um prestador de pagamentos integrado na plataforma.</p>
+          <p>Os dados podem ainda ser comunicados a autoridades públicas quando exista obrigação legal, ou a assessores profissionais sujeitos a deveres de confidencialidade quando tal seja necessário.</p>
 
-          <h2 className="text-lg font-semibold">6. Direitos dos titulares</h2>
-          <p>Nos termos da legislação aplicável, pode solicitar o acesso aos seus dados, a sua retificação ou apagamento, a limitação do tratamento e, quando aplicável, a portabilidade ou oposição. Quando o tratamento se baseie no consentimento, pode retirá-lo a qualquer momento.</p>
-          <p>Para exercer estes direitos, utilize o contacto indicado na secção 1. Pode também apresentar reclamação à Comissão Nacional de Proteção de Dados (CNPD), em <a href="https://www.cnpd.pt/" target="_blank" rel="noreferrer">www.cnpd.pt</a>.</p>
+          <h2 className="text-lg font-semibold">6. Conservação</h2>
+          <p>Os dados de conta são conservados enquanto a conta estiver activa e forem necessários à prestação do serviço. Após o encerramento, os dados são eliminados ou anonimizados quando deixem de ser necessários, sem prejuízo de obrigações legais, da resolução de litígios, da segurança e do exercício ou defesa de direitos. Os prazos concretos dependem da categoria de dados, da finalidade e das obrigações aplicáveis.</p>
+          <p>Os dados operacionais introduzidos num espaço de trabalho são conservados segundo as instruções do cliente responsável e as condições contratuais aplicáveis. O cliente deve definir os prazos adequados às suas finalidades e obrigações.</p>
+          <p>Os pedidos de acesso ao antigo piloto FKT Obras ficam sujeitos a revisão para apagamento ou anonimização 12 meses após o último contacto registado. A data de submissão conta como primeiro contacto. Atingir esse prazo desencadeia uma revisão, não uma eliminação automática; a conservação posterior exige finalidade e fundamento legítimos documentados.</p>
+          <p>Os registos técnicos e de segurança são conservados durante o período necessário à segurança, investigação de incidentes e defesa de direitos. Os prazos por fonte e sistema devem ser definidos e documentados pelo responsável, não sendo aqui anunciado um prazo uniforme que ainda não esteja comprovado.</p>
 
-          <h2 className="text-lg font-semibold">7. Segurança</h2>
-          <p>O FKT utiliza controlos técnicos de acesso e políticas de segurança na base de dados. O acesso aos dados deve ser limitado às pessoas que necessitem deles para as finalidades indicadas. Nenhum sistema de transmissão ou armazenamento pode ser apresentado como absolutamente seguro.</p>
+          <h2 className="text-lg font-semibold">7. Direitos dos titulares</h2>
+          <p>Nos termos e limites previstos no RGPD, pode solicitar acesso, rectificação, apagamento, limitação do tratamento, portabilidade e opor-se aos tratamentos baseados em interesse legítimo. Quando o tratamento se baseie no consentimento, este pode ser retirado a qualquer momento, sem afectar a licitude do tratamento anterior.</p>
+          <p>Quando a Obtainssuccess, Lda. trate dados por conta de um cliente, o pedido poderá ter de ser encaminhado para esse cliente, enquanto responsável pelo tratamento. A identidade e a legitimidade do requerente podem ser verificadas de forma proporcional antes de ser facultada informação ou executada uma operação.</p>
+          <p>Para exercer direitos, contacte brandadministration@gmail.com. Pode também apresentar reclamação à Comissão Nacional de Protecção de Dados (CNPD), em <a href="https://www.cnpd.pt/" target="_blank" rel="noreferrer">www.cnpd.pt</a>.</p>
 
-          <h2 className="text-lg font-semibold">8. Alterações a esta política</h2>
-          <p>Esta política pode ser atualizada para refletir alterações no serviço ou nas operações de tratamento. A versão em vigor será disponibilizada nesta página, com a respetiva data de atualização.</p>
+          <h2 className="text-lg font-semibold">8. Segurança</h2>
+          <p>O FKT utiliza controlos técnicos de acesso, permissões e políticas de segurança na infraestrutura. São aplicados controlos proporcionais à natureza dos dados e aos riscos conhecidos. Nenhum sistema de transmissão ou armazenamento pode ser garantido como absolutamente seguro.</p>
+          <p>Os utilizadores devem proteger as suas credenciais, utilizar dispositivos actualizados e comunicar de imediato qualquer acesso suspeito. As medidas técnicas e organizativas são revistas à medida que a plataforma evolui.</p>
+
+          <h2 className="text-lg font-semibold">9. Cookies e armazenamento no dispositivo</h2>
+          <p>A utilização da plataforma pode envolver armazenamento técnico no navegador ou no dispositivo, necessário à autenticação, à manutenção da sessão e ao funcionamento das funcionalidades solicitadas. Não é declarado nesta política o uso de cookies publicitários ou de analítica não essencial. Caso sejam introduzidos cookies ou tecnologias não essenciais, a informação e, quando exigido, o mecanismo de consentimento serão disponibilizados antes da sua utilização.</p>
+
+          <h2 className="text-lg font-semibold">10. Alterações a esta política</h2>
+          <p>Esta política pode ser actualizada para reflectir alterações legais, técnicas ou nas operações de tratamento. A versão em vigor será disponibilizada nesta página, com indicação da data da última revisão. Alterações materiais serão comunicadas pelos meios adequados quando a lei o exija.</p>
         </div>
       </main>
       <Footer />
