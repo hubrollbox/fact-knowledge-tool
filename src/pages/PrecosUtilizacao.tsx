@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useEffect } from 'react';
 import { setPublicPageMetadata } from '@/lib/seo';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
@@ -11,36 +11,45 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 const plans = [
   {
     name: 'Solo',
-    audience: 'Profissionais individuais',
-    description: 'Para quem trabalha por conta própria e precisa de organizar o trabalho e acompanhar a actividade.',
+    audience: 'Para profissionais independentes',
+    description: 'Uma forma estruturada de organizar clientes, trabalho, tarefas e acompanhamento da actividade.',
   },
   {
     name: 'Pro',
-    audience: 'Equipas, empresas e PME',
-    description: 'Para equipas que precisam de distribuir responsabilidades, colaborar e acompanhar a actividade.',
+    audience: 'Para equipas e PME',
+    description: 'Uma base comum para distribuir responsabilidades, colaborar e acompanhar o trabalho da equipa.',
   },
   {
     name: 'Enterprise',
-    audience: 'Organizações',
-    description: 'Para organizações com necessidades específicas de configuração, governação, integração ou suporte.',
+    audience: 'Para organizações com necessidades específicas',
+    description: 'Um enquadramento a definir em função da organização, dos seus processos e das necessidades de integração e suporte.',
   },
 ];
 
 const modules = [
   { slug: 'obras', name: 'FKT Obras', description: 'Fiscalização e acompanhamento de obras, visitas, ocorrências e evidências.' },
-  { slug: 'inspect', name: 'FKT Inspeção', description: 'Organização e acompanhamento de processos HACCP e segurança alimentar.' },
-  { slug: 'perito', name: 'FKT Vistoria', description: 'Vistorias técnicas imobiliárias, observações e relatórios.' },
-  { slug: 'juridico', name: 'FKT Jurídico', description: 'Dossiers, factos, documentos, prazos e análise jurídica estruturada.' },
-  { slug: 'vet', name: 'FKT Veterinária', description: 'Informação de animais, histórico sanitário, ninhadas e alojamento.' },
-  { slug: 'compliance', name: 'FKT Conformidade', description: 'Organização de obrigações, controlos e evidências de conformidade.' },
-  { slug: 'fleet', name: 'FKT Frotas', description: 'Gestão de activos, pessoas, afectações, contratos e actividade de frotas.' },
+  { slug: 'inspect', name: 'FKT Inspeção', description: 'Inspecções, HACCP e segurança alimentar.' },
+  { slug: 'perito', name: 'FKT Vistoria', description: 'Vistorias técnicas, observações e relatórios.' },
+  { slug: 'juridico', name: 'FKT Jurídico', description: 'Processos, documentos, prazos e análise jurídica estruturada.' },
+  { slug: 'vet', name: 'FKT Veterinária', description: 'Informação de animais, histórico sanitário e alojamento.' },
+  { slug: 'compliance', name: 'FKT Conformidade', description: 'Obrigações, controlos e evidências de conformidade.' },
+  { slug: 'fleet', name: 'FKT Frotas', description: 'Activos, afectações, contratos e actividade de frotas.' },
+];
+
+const coreBenefits = [
+  'Entidades, projectos e assuntos relacionados',
+  'Tarefas, agenda e responsabilidades',
+  'Trabalho organizado num espaço comum',
+  'Registos e evidências associados à actividade',
+  'Tesouraria integrada na base da plataforma',
+  'Uma base preparada para módulos especializados',
 ];
 
 export default function PrecosUtilizacao() {
   useEffect(() => {
     setPublicPageMetadata(
-      'Planos e utilização FKT — Core gratuito e módulos',
-      'Comece gratuitamente com o FKT Core. Conheça os níveis de utilização e os módulos especializados do FKT.',
+      'Planos e utilização FKT — Comece gratuitamente',
+      'Conheça o FKT Core gratuito, os níveis de utilização e os módulos especializados para diferentes actividades técnicas.',
     );
   }, []);
 
@@ -48,54 +57,59 @@ export default function PrecosUtilizacao() {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <PublicHeader />
       <main className="flex-1">
-        <section className="px-6 py-16 md:py-20">
-          <div className="mx-auto max-w-4xl space-y-5 text-center">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">FKT · Planos e utilização</p>
-            <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Comece pelo FKT Core. Gratuito.</h1>
+        <section className="px-6 py-20 md:py-24">
+          <div className="mx-auto max-w-4xl space-y-6 text-center">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Planos e utilização</p>
+            <h1 className="text-4xl font-bold tracking-tight md:text-6xl">O trabalho técnico, finalmente organizado.</h1>
             <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">
-              Organize o trabalho, acompanhe responsabilidades e mantenha registos e evidências relacionados num único espaço. O Core é a base gratuita do FKT e pode ser utilizado sem contratar módulos especializados.
+              Do primeiro registo à decisão final, o FKT ajuda a organizar actividade, acompanhar responsabilidades e manter a evidência ligada ao trabalho. Comece com a base gratuita e acrescente ferramentas especializadas quando fizerem sentido.
             </p>
             <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
               <Button asChild size="lg">
                 <Link to="/login?mode=register">Criar conta gratuita <ArrowRight className="ml-2 h-4 w-4" /></Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link to="/#core">Conhecer o FKT Core</Link>
+                <Link to="/plataforma">Conhecer a plataforma</Link>
               </Button>
             </div>
+            <p className="text-sm text-muted-foreground">Sem custos para começar. Sem obrigação de contratar módulos.</p>
           </div>
         </section>
 
-        <section className="border-y border-border bg-secondary/30 px-6 py-14">
-          <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-[1fr_1.2fr] md:items-center">
-            <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Incluído sem custo</p>
-              <h2 className="text-2xl font-bold tracking-tight">FKT Core</h2>
-              <p className="leading-relaxed text-muted-foreground">A base comum para organizar a actividade profissional, mesmo sem módulos especializados.</p>
+        <section className="border-y border-border bg-secondary/30 px-6 py-16">
+          <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-[0.9fr_1.1fr] md:items-center">
+            <div className="space-y-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">A base da plataforma</p>
+              <div className="space-y-2">
+                <h2 className="text-3xl font-bold tracking-tight">FKT Core</h2>
+                <p className="text-lg font-semibold">Gratuito.</p>
+              </div>
+              <p className="leading-relaxed text-muted-foreground">
+                Comece por reunir a actividade num só lugar. O Core dá-lhe a estrutura transversal para organizar o trabalho e acompanhar o que está por fazer, em curso e concluído.
+              </p>
               <Button asChild>
                 <Link to="/login?mode=register">Começar gratuitamente <ArrowRight className="ml-2 h-4 w-4" /></Link>
               </Button>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              {[
-                'Entidades, projectos e assuntos',
-                'Tarefas, agenda e responsabilidades',
-                'Permissões e espaço de trabalho',
-                'Tesouraria integrada',
-                'Registos e evidências relacionados',
-                'Base comum para os módulos FKT',
-              ].map((item) => (
-                <div key={item} className="rounded-lg border border-border bg-card p-4 text-sm font-medium">{item}</div>
+              {coreBenefits.map((item) => (
+                <div key={item} className="flex gap-3 rounded-lg border border-border bg-card p-4 text-sm leading-5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <span>{item}</span>
+                </div>
               ))}
             </div>
           </div>
         </section>
 
         <section className="px-6 py-16">
-          <div className="mx-auto max-w-6xl space-y-7">
+          <div className="mx-auto max-w-6xl space-y-8">
             <div className="mx-auto max-w-3xl space-y-3 text-center">
-              <h2 className="text-2xl font-bold tracking-tight">Módulos especializados</h2>
-              <p className="leading-relaxed text-muted-foreground">Acrescente processos específicos à mesma plataforma e ao mesmo espaço de trabalho. Cada módulo tem um estado de acesso próprio, indicado na respectiva página.</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Quando precisa de mais</p>
+              <h2 className="text-3xl font-bold tracking-tight">Ferramentas para o trabalho que faz.</h2>
+              <p className="leading-relaxed text-muted-foreground">
+                Os módulos FKT acrescentam processos próprios de cada actividade à mesma plataforma. Não precisa de mudar de sistema nem de criar um espaço de trabalho separado.
+              </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {modules.map((module) => (
@@ -106,70 +120,76 @@ export default function PrecosUtilizacao() {
                     </CardHeader>
                     <CardContent className="flex h-[calc(100%-4rem)] flex-col justify-between gap-4 text-sm leading-6 text-muted-foreground">
                       <p>{module.description}</p>
-                      <span className="inline-flex items-center text-sm font-medium text-foreground">Conhecer módulo <ArrowRight className="ml-2 h-4 w-4" /></span>
+                      <span className="inline-flex items-center font-medium text-foreground">Ver âmbito e disponibilidade <ArrowRight className="ml-2 h-4 w-4" /></span>
                     </CardContent>
                   </Card>
                 </Link>
               ))}
             </div>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">
+              A disponibilidade varia consoante o módulo. Consulte a respectiva página para conhecer o estado de acesso. Os módulos não são necessários para utilizar o FKT Core.
+            </p>
           </div>
         </section>
 
         <section className="border-y border-border bg-secondary/30 px-6 py-16">
-          <div className="mx-auto max-w-6xl space-y-7">
+          <div className="mx-auto max-w-6xl space-y-8">
             <div className="mx-auto max-w-3xl space-y-3 text-center">
-              <h2 className="text-2xl font-bold tracking-tight">Uma utilização ajustada à dimensão da equipa</h2>
-              <p className="leading-relaxed text-muted-foreground">Os níveis comerciais definem o enquadramento de utilização, colaboração e suporte. Os módulos especializados são contratados separadamente, de acordo com a necessidade.</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Níveis de utilização</p>
+              <h2 className="text-3xl font-bold tracking-tight">A dimensão certa para a sua actividade.</h2>
+              <p className="leading-relaxed text-muted-foreground">
+                Os níveis Solo, Pro e Enterprise enquadram diferentes contextos de utilização. Os módulos especializados são tratados separadamente, de acordo com a necessidade e a disponibilidade.
+              </p>
             </div>
             <div className="grid gap-5 md:grid-cols-3">
               {plans.map((plan) => (
                 <Card key={plan.name} className="h-full">
-                  <CardHeader className="space-y-2">
+                  <CardHeader className="space-y-3">
                     <CardTitle className="text-2xl">{plan.name}</CardTitle>
                     <p className="text-sm font-medium text-foreground">{plan.audience}</p>
                   </CardHeader>
                   <CardContent className="flex h-[calc(100%-5rem)] flex-col justify-between gap-5 text-sm leading-6 text-muted-foreground">
                     <p>{plan.description}</p>
                     <Button asChild variant="outline" className="w-full">
-                      <a href={getContactoMailto(`Pedido de informação FKT — ${plan.name}`)}>Pedir informação <ArrowRight className="ml-2 h-4 w-4" /></a>
+                      <a href={getContactoMailto(`Informação sobre o nível FKT — ${plan.name}`)}>Falar sobre este nível <ArrowRight className="ml-2 h-4 w-4" /></a>
                     </Button>
                   </CardContent>
                 </Card>
               ))}
             </div>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">Os preços, limites e condições de cada nível e módulo são apresentados antes de qualquer contratação. Não existe checkout nem cobrança automática nesta versão.</p>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">
+              Os preços, limites e condições comerciais serão apresentados de forma clara antes de qualquer contratação.
+            </p>
           </div>
         </section>
 
         <section className="px-6 py-16">
-          <div className="mx-auto max-w-3xl space-y-5">
-            <div className="text-center space-y-2">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Informação prática</p>
-              <h2 className="text-2xl font-bold tracking-tight">Perguntas frequentes</h2>
+          <div className="mx-auto max-w-3xl space-y-6">
+            <div className="space-y-2 text-center">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Dúvidas frequentes</p>
+              <h2 className="text-3xl font-bold tracking-tight">Antes de começar</h2>
             </div>
             <div className="divide-y divide-border rounded-lg border border-border">
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">O FKT Core é gratuito?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Sim. O FKT Core é gratuito e pode ser utilizado sem contratar módulos especializados.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Sim. O FKT Core é gratuito. Pode começar a utilizá-lo sem contratar um módulo especializado.</p>
               </details>
               <details className="p-4">
-                <summary className="cursor-pointer font-medium">O que inclui o Core?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Inclui a base comum da plataforma, como entidades, projectos, assuntos, tarefas, agenda, responsabilidades, permissões e Tesouraria. As capacidades efectivamente disponíveis dependem da versão publicada.</p>
+                <summary className="cursor-pointer font-medium">Posso utilizar apenas o Core?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Sim. O Core é a base transversal da plataforma e tem utilidade própria. Os módulos são opcionais e destinam-se a actividades com necessidades específicas.</p>
               </details>
               <details className="p-4">
-                <summary className="cursor-pointer font-medium">Tenho de contratar módulos?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. Pode utilizar o Core autonomamente. Os módulos especializados são opcionais e acrescentam processos próprios a determinadas actividades.</p>
+                <summary className="cursor-pointer font-medium">Como funcionam os módulos?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Cada módulo acrescenta processos especializados à plataforma. A disponibilidade e as condições de acesso são indicadas na respectiva página.</p>
               </details>
               <details className="p-4">
-                <summary className="cursor-pointer font-medium">Como posso aceder a um módulo?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Consulte a página do módulo pretendido para verificar o estado de acesso. Quando aplicável, pode apresentar um pedido; a activação depende da disponibilidade e da aprovação administrativa.</p>
-              </details>
-              <details className="p-4">
-                <summary className="cursor-pointer font-medium">Onde consulto preços e condições?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Os preços, limites e condições comerciais são apresentados antes de qualquer contratação. Pode solicitar informação através do contacto comercial.</p>
+                <summary className="cursor-pointer font-medium">Onde posso consultar os preços?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Os preços e as condições de cada nível ou módulo são comunicados antes de qualquer contratação. Pode pedir informação à equipa FKT.</p>
               </details>
             </div>
-            <div className="text-center">
+            <div className="space-y-3 text-center">
+              <h3 className="text-xl font-semibold">Quer perceber qual o enquadramento adequado?</h3>
+              <p className="text-sm text-muted-foreground">Explique-nos a sua actividade. A equipa FKT ajuda a esclarecer as opções disponíveis.</p>
               <Button asChild>
                 <a href={getContactoMailto('Pedido de informação comercial FKT')}>Falar com a equipa FKT <ArrowRight className="ml-2 h-4 w-4" /></a>
               </Button>
