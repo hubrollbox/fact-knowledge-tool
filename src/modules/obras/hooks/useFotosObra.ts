@@ -149,6 +149,25 @@ function getPosicao(): Promise<{ lat: number; lng: number } | null> {
 }
 
 
+async function enviarFotografiaWorks(input: {
+  file: File; photoId: string; actionId?: string; idempotencyKey?: string;
+  visitaId?: string; ocorrenciaId?: string; legenda?: string | null;
+  capturadaEm: string; latitude: number | null; longitude: number | null;
+}) {
+  const form = new FormData();
+  form.append('file', input.file); form.append('photo_id', input.photoId);
+  if (input.actionId) form.append('action_id', input.actionId);
+  if (input.idempotencyKey) form.append('idempotency_key', input.idempotencyKey);
+  if (input.visitaId) form.append('visita_id', input.visitaId);
+  if (input.ocorrenciaId) form.append('ocorrencia_id', input.ocorrenciaId);
+  if (input.legenda) form.append('legenda', input.legenda);
+  form.append('capturada_em', input.capturadaEm);
+  if (input.latitude !== null) form.append('latitude', String(input.latitude));
+  if (input.longitude !== null) form.append('longitude', String(input.longitude));
+  const { data, error } = await supabase.functions.invoke('upload-works-photo', { body: form });
+  if (error) throw error;
+  return data as { id: string; security_status: 'clean' };
+}
 type CampoPhotoAttempt = {
   photoId: string;
   idempotencyKey: string;
@@ -248,29 +267,14 @@ export function useUploadFotoCampo() {
       if (!navigator.onLine) return queueCampoPhoto();
 
       try {
-        const { error: uploadError } = await supabase.storage.from('obras-fotos').upload(
-          attempt.storagePath,
-          file,
-          { contentType: file.type, upsert: false },
-        );
-        if (uploadError && !/already exists|duplicate/i.test(uploadError.message)) throw uploadError;
-
-        const { data, error } = await supabase.rpc('obras_campo_registar_fotografia', {
-          p_acao_id: acaoId,
-          p_photo_id: attempt.photoId,
-          p_visita_id: visitaId ?? null,
-          p_ocorrencia_id: ocorrenciaId ?? null,
-          p_storage_path: attempt.storagePath,
-          p_idempotency_key: attempt.idempotencyKey,
-          p_legenda: legenda?.trim() || null,
-          p_capturada_em: attempt.capturedAt,
-          p_latitude: attempt.latitude,
-          p_longitude: attempt.longitude,
+        const result = await enviarFotografiaWorks({
+          file, photoId: attempt.photoId, actionId: acaoId, idempotencyKey: attempt.idempotencyKey,
+          visitaId, ocorrenciaId, legenda: legenda?.trim() || null,
+          capturadaEm: attempt.capturedAt, latitude: attempt.latitude, longitude: attempt.longitude,
         });
-        if (error) throw error;
         fileAttempts.delete(signature);
         if (fileAttempts.size === 0) attempts.current.delete(file);
-        return { queued: false as const, id: data, storagePath: attempt.storagePath };
+        return { queued: false as const, id: result.id, storagePath: attempt.storagePath };
       } catch (error) {
         if (isFalhaDeLigacao(error)) return queueCampoPhoto();
         throw error;
@@ -317,30 +321,20 @@ export function useUploadFoto() {
         }));
         return { queued: true };
       }
-      const ext = file.name.split('.').pop() || 'jpg';
-      const storagePath = ws + '/' + id + '.' + ext;
-      const { error: upErr } = await supabase.storage.from('obras-fotos').upload(storagePath, file, { contentType: file.type });
-      if (upErr) {
-        if (!isFalhaDeLigacao(upErr)) throw upErr;
+      try {
+        await enviarFotografiaWorks({
+          file, photoId: id, visitaId, ocorrenciaId, legenda: legenda ?? null,
+          capturadaEm: capturedAt, latitude: pos?.lat ?? null, longitude: pos?.lng ?? null,
+        });
+        return { queued: false };
+      } catch (error) {
+        if (!isFalhaDeLigacao(error)) throw error;
         await guardarOperacaoOffline(criarOperacaoOffline({
           id, userId: user.id, workspaceId: ws, entity: 'foto',
           payload: { ...metadata, photoId: id, file, visitaId: visitaId ?? null, ocorrenciaId: ocorrenciaId ?? null, legenda: legenda ?? null, capturadaEm: capturedAt },
         }));
         return { queued: true };
       }
-      const { error } = await supabase.from('obras_fotos').insert({ ...metadata, storage_path: storagePath });
-      if (error) {
-        if (isFalhaDeLigacao(error)) {
-          await guardarOperacaoOffline(criarOperacaoOffline({
-            id, userId: user.id, workspaceId: ws, entity: 'foto',
-            payload: { ...metadata, photoId: id, file, visitaId: visitaId ?? null, ocorrenciaId: ocorrenciaId ?? null, legenda: legenda ?? null, capturadaEm: capturedAt },
-          }));
-          return { queued: true };
-        }
-        await supabase.storage.from('obras-fotos').remove([storagePath]);
-        throw error;
-      }
-      return { queued: false };
     },
     onSuccess: (result) => {
       qc.invalidateQueries({ queryKey: ['obras_fotos'] });
