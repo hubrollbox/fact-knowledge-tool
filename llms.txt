@@ -29,7 +29,7 @@ O Core é a base gratuita da plataforma e inclui conta, espaço de trabalho, ent
 ## Serviços transversais
 
 - **Tesouraria:** serviço de gestão de tesouraria incluído no Core; não é um módulo activável.
-- **Arquivo:** serviço documental incluído no Core e requisito da Release 1.0. Não deve ser apresentado como disponível antes de estar operacional.
+- **Arquivo documental (FKT Cofre):** serviço transversal incluído no Core e requisito da Release 1.0. Não deve ser apresentado como disponível antes de estar operacional.
 
 ## Módulos verticais
 
