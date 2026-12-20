@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(17);
+SELECT plan(18);
 
 SELECT has_function(
   'public',
@@ -68,7 +68,7 @@ SELECT has_function(
 
 SELECT has_function(
   'public', 'fkt_vault_finish_document_scan',
-  ARRAY['uuid','text','text','text','text','text','text'],
+  ARRAY['uuid','text','text','text','text','text','text','text','text'],
   'Trusted scan-result RPC exists'
 );
 
@@ -77,7 +77,7 @@ SELECT ok(
    WHERE p.oid = 'public.fkt_vault_start_document_scan(uuid)'::regprocedure)
   AND
   (SELECT p.prosecdef FROM pg_proc p
-   WHERE p.oid = 'public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text)'::regprocedure),
+   WHERE p.oid = 'public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure),
   'Both scanner lifecycle RPCs use SECURITY DEFINER'
 );
 
@@ -88,7 +88,7 @@ SELECT ok(
   AND
   (SELECT 'search_path=""' = ANY (coalesce(p.proconfig, ARRAY[]::text[]))
    FROM pg_proc p
-   WHERE p.oid = 'public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text)'::regprocedure),
+   WHERE p.oid = 'public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure),
   'Both scanner lifecycle RPCs have an empty search_path'
 );
 
@@ -100,9 +100,9 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT has_function_privilege('anon', 'public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text)', 'EXECUTE')
-  AND NOT has_function_privilege('authenticated', 'public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text)', 'EXECUTE')
-  AND has_function_privilege('service_role', 'public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text)', 'EXECUTE'),
+  NOT has_function_privilege('anon', 'public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)', 'EXECUTE'),
   'Only service_role can record a scanner result'
 );
 
@@ -114,10 +114,17 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('security_status' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text)'::regprocedure)) > 0
-  AND position('scanning' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text)'::regprocedure)) > 0
-  AND position('clean' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text)'::regprocedure)) > 0,
+  position('security_status' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0
+  AND position('scanning' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0
+  AND position('clean' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0,
   'Scanner results can only finish an active scan and still pass the database state-machine trigger'
+);
+
+
+SELECT ok(
+  position('obras-acoes-anexos' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0
+  AND position('storage.objects' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0,
+  'A clean result requires a promoted Works object with matching metadata'
 );
 
 SELECT * FROM finish();
