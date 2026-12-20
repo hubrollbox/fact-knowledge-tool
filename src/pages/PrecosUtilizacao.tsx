@@ -110,7 +110,7 @@ export default function PrecosUtilizacao() {
               O FKT Core inclui um período inicial de 12 meses sem custos. A continuidade após esse período depende das condições aplicáveis e de eventual extensão autorizada pelo Administrador Global. Solo, Pro e Enterprise são níveis comerciais transversais; os módulos especializados são add-ons contratados separadamente. Os preços, limites e condições comerciais ainda estão por definir e serão comunicados antes da contratação.
             </p>
             <p className="leading-relaxed text-muted-foreground">
-              A activação dos módulos especializados depende de pedido e aprovação administrativa; a respectiva subscrição é independente do nível Solo, Pro ou Enterprise. O Finance é uma capacidade do FKT Core: não é um módulo comercial, não é um add-on e não exige compra nem pedido de activação comercial. O acesso efectivo depende da versão tecnicamente disponibilizada e das permissões do workspace.
+              A activação dos módulos especializados depende de pedido e aprovação administrativa; a respectiva subscrição é independente do nível Solo, Pro ou Enterprise. O Tesouraria é uma capacidade do FKT Core: não é um módulo comercial, não é um add-on e não exige compra nem pedido de activação comercial. O acesso efectivo depende da versão tecnicamente disponibilizada e das permissões do workspace.
             </p>
             <Button asChild variant="outline"><Link to="/modulos">Conhecer os módulos FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
           </div>
@@ -119,12 +119,12 @@ export default function PrecosUtilizacao() {
         <section className="border-b border-border px-6 py-14">
           <div className="mx-auto max-w-4xl space-y-4">
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold tracking-tight">Finance faz parte do FKT Core</h2>
+              <h2 className="text-2xl font-bold tracking-tight">Tesouraria faz parte do FKT Core</h2>
               <p className="leading-relaxed text-muted-foreground">
-                O Finance é uma capacidade transversal do Core, não um módulo especializado nem um add-on pago. A primeira versão contempla contas Banco/Caixa/Outra, compromissos em aberto, movimentos manuais e transferências internas, com permissões por workspace.
+                O Tesouraria é uma capacidade transversal do Core, não um módulo especializado nem um add-on pago. A primeira versão contempla contas Banco/Caixa/Outra, compromissos em aberto, movimentos manuais e transferências internas, com permissões por workspace.
               </p>
               <p className="leading-relaxed text-muted-foreground">
-                A versão permite importar manualmente extratos bancários em ficheiros CSV e efectuar reconciliação assistida, com confirmação humana das associações. Não inclui ligação bancária directa, Open Banking, recolha de credenciais de homebanking nem emissão de facturas ou documentos fiscais. A importação está sujeita aos limites e validações apresentados na própria área Finance. A área é disponibilizada nos workspaces em que a versão esteja tecnicamente activa; o acesso respeita o Owner e as permissões financeiras atribuídas. Não existe activação comercial separada.
+                A versão permite importar manualmente extratos bancários em ficheiros CSV e efectuar reconciliação assistida, com confirmação humana das associações. Não inclui ligação bancária directa, Open Banking, recolha de credenciais de homebanking nem emissão de facturas ou documentos fiscais. A importação está sujeita aos limites e validações apresentados na própria área Tesouraria. A área é disponibilizada nos workspaces em que a versão esteja tecnicamente activa; o acesso respeita o Owner e as permissões financeiras atribuídas. Não existe activação comercial separada.
               </p>
             </div>
           </div>
@@ -208,12 +208,12 @@ export default function PrecosUtilizacao() {
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">Solo destina-se a profissionais individuais; Pro a equipas, empresas e PME; Enterprise a organizações com necessidades operacionais ou de governação específicas. Os níveis são transversais e não incluem automaticamente módulos especializados. Os limites de cada nível ainda serão definidos.</p>
               </details>
               <details className="p-4">
-                <summary className="cursor-pointer font-medium">O que inclui o Finance na primeira versão?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">O Finance integra o FKT Core e inclui contas Banco/Caixa/Outra, compromissos em aberto, movimentos, transferências internas e importação manual de extratos bancários CSV. A importação permite validar e pré-visualizar até 1000 linhas de dados por lote (máximo 10 MB); os movimentos só são criados após confirmação. A reconciliação assistida pode sugerir correspondências com compromissos, mas exige confirmação humana. Não inclui ligação bancária directa, Open Banking, recolha de credenciais de homebanking nem emissão de documentos fiscais.</p>
+                <summary className="cursor-pointer font-medium">O que inclui o Tesouraria na primeira versão?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">O Tesouraria integra o FKT Core e inclui contas Banco/Caixa/Outra, compromissos em aberto, movimentos, transferências internas e importação manual de extratos bancários CSV. A importação permite validar e pré-visualizar até 1000 linhas de dados por lote (máximo 10 MB); os movimentos só são criados após confirmação. A reconciliação assistida pode sugerir correspondências com compromissos, mas exige confirmação humana. Não inclui ligação bancária directa, Open Banking, recolha de credenciais de homebanking nem emissão de documentos fiscais.</p>
               </details>
               <details className="p-4">
-                <summary className="cursor-pointer font-medium">Tenho de contratar ou pedir a activação do Finance?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O Finance não é um add-on nem exige activação comercial separada. A disponibilidade técnica depende da versão activa no workspace e o acesso depende das permissões financeiras aplicáveis.</p>
+                <summary className="cursor-pointer font-medium">Tenho de contratar ou pedir a activação do Tesouraria?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O Tesouraria não é um add-on nem exige activação comercial separada. A disponibilidade técnica depende da versão activa no workspace e o acesso depende das permissões financeiras aplicáveis.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Como contrato os módulos?</summary>
