@@ -7,11 +7,13 @@ As FAQ são documentação funcional da plataforma. Não devem ser atualizadas a
 As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição do produto e os mesmos estados de acesso. A disponibilidade comercial e a possibilidade técnica de activar um módulo são conceitos separados.
 
 - **FKT Core:** gratuito e transversal. Documentar apenas capacidades comuns efectivamente disponíveis.
-- **FKT Works, FKT Inspect, FKT Perito e FKT Compliance:** são MVP destinados a piloto individual, nos termos de #511. Cada módulo só pode entrar em piloto depois de cumprir o respectivo gate; piloto não equivale a release comercial 1.0. Não anunciar como disponível qualquer fluxo que não tenha sido validado.
-- **FKT Lex e FKT Vet:** confirmar o estado de acesso e os fluxos nas respectivas decisões/issues de produto antes de publicar instruções operacionais. Não inferir que estão em piloto nem que estão indisponíveis com base em notas antigas deste documento.
+- **FKT Obras, FKT Inspect, FKT Perito e FKT Compliance:** estão em preparação para os respectivos gates. Só poderão ser apresentados como piloto depois de cumpridos os critérios de prontidão da issue #511; não existe, nesta fase, candidatura pública nem pedido normal de activação.
+- **FKT Jurídico (Lex):** avaliação exclusivamente por convite; não existe pedido público de activação nem acesso operacional.
+- **FKT Veterinária (Vet):** em preparação; acesso geral ainda não aberto.
+- **FKT Frotas:** em preparação; não disponível para utilização, contratação ou pedido de activação.
 - **FKT Dev:** fora do catálogo comercial e da navegação pública dos módulos. Preservar código e registos históricos; as FAQ Dev devem permanecer despublicadas.
 
-A ordem pública do catálogo é: Works, Inspect, Perito, Lex, Vet e Compliance. O catálogo público é uma lista própria; não deve ser inferido da lista interna usada pelos selectors da aplicação.
+A ordem pública do catálogo deve seguir a nomenclatura aprovada: Obras, Inspect, Perito, Jurídico, Veterinária, Conformidade e Frotas. O catálogo público é uma lista própria; não deve ser inferido da lista interna usada pelos selectors da aplicação.
 
 **Campo e Escritório** são modos de trabalho da mesma aplicação e devem ser documentados transversalmente, sem os apresentar como módulos ou produtos separados.
 
