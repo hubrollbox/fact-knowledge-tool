@@ -289,7 +289,7 @@ Deno.serve(async (req: Request) => {
       contentType: detected.mime, upsert: false,
     });
     if (promoteError && !/already exists|duplicate/i.test(promoteError.message)) {
-      const { error: failError } = await admin.rpc("fkt_vault_fail_document_scan", { _version_id: versionId });
+      const { error: failError } = await callRpc<void>(admin, "fkt_vault_fail_document_scan", { _version_id: versionId });
       if (failError) console.error("works_photo_promotion_failure_state_update_failed", { code: failError.code ?? "unknown" });
       throw promoteError;
     }
