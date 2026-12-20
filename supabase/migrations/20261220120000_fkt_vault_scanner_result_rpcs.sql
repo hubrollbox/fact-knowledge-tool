@@ -47,7 +47,7 @@ DECLARE
   v_updated integer;
   v_engine text;
 BEGIN
-  IF _version_id IS NULL
+  IF _version_id IS NULL OR _status IS NULL
      OR _status NOT IN ('clean', 'infected', 'unsupported', 'error')
      OR _scan_sha256 IS NULL OR _scan_sha256 !~ '^[0-9a-f]{64}$'
      OR NULLIF(btrim(_detected_mime_type), '') IS NULL
@@ -84,7 +84,7 @@ GRANT EXECUTE ON FUNCTION public.fkt_vault_finish_document_scan(uuid,text,text,t
 
 COMMENT ON FUNCTION public.fkt_vault_start_document_scan(uuid) IS
   'Inicia uma análise antimalware de uma versão pendente/erro. Apenas service_role; a transição e o evento são validados pela máquina de estados.';
-COMMENT ON FUNCTION public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text) IS
+COMMENT ON FUNCTION public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text) IS
   'Regista um resultado antimalware autenticado. Não promove nem disponibiliza objectos Storage. Apenas service_role.';
 
 COMMIT;
