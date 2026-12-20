@@ -12,17 +12,17 @@ const plans = [
   {
     name: 'Solo',
     audience: 'Para profissionais independentes',
-    description: 'Uma forma estruturada de organizar clientes, trabalho, tarefas e acompanhamento da actividade.',
+    description: 'Para profissionais que trabalham individualmente e precisam de organizar a actividade, acompanhar tarefas e manter a informação ligada ao trabalho, incluindo em mobilidade.',
   },
   {
     name: 'Pro',
     audience: 'Para equipas e PME',
-    description: 'Uma base comum para distribuir responsabilidades, colaborar e acompanhar o trabalho da equipa.',
+    description: 'Para equipas e PME que precisam de gerir membros, papéis e permissões, colaborar e acompanhar a actividade e a informação da organização.',
   },
   {
     name: 'Enterprise',
     audience: 'Para organizações com necessidades específicas',
-    description: 'Um enquadramento a definir em função da organização, dos seus processos e das necessidades de integração e suporte.',
+    description: 'Para organizações com necessidades operacionais ou de governação específicas, sujeitas a levantamento, avaliação de viabilidade e definição de âmbito, implementação e suporte.',
   },
 ];
 
@@ -127,7 +127,7 @@ export default function PrecosUtilizacao() {
               ))}
             </div>
             <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">
-              A disponibilidade varia consoante o módulo. Consulte a respectiva página para conhecer o estado de acesso. Os módulos não são necessários para utilizar o FKT Core.
+              Os módulos são contratados separadamente e a sua disponibilidade depende do estado de desenvolvimento, validação e activação. Consulte cada página para conhecer o âmbito e o estado de acesso. Não precisa de um módulo especializado para utilizar o FKT Core.
             </p>
           </div>
         </section>
@@ -138,7 +138,7 @@ export default function PrecosUtilizacao() {
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Níveis de utilização</p>
               <h2 className="text-3xl font-bold tracking-tight">A dimensão certa para a sua actividade.</h2>
               <p className="leading-relaxed text-muted-foreground">
-                Os níveis Solo, Pro e Enterprise enquadram diferentes contextos de utilização. Os módulos especializados são tratados separadamente, de acordo com a necessidade e a disponibilidade.
+                Solo, Pro e Enterprise são níveis transversais à plataforma: enquadram a forma de utilização, colaboração, gestão e suporte. Os módulos especializados são add-ons separados e só podem ser contratados quando estiverem disponíveis para o nível e para a actividade em causa.
               </p>
             </div>
             <div className="grid gap-5 md:grid-cols-3">
@@ -158,7 +158,7 @@ export default function PrecosUtilizacao() {
               ))}
             </div>
             <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">
-              Os preços, limites e condições comerciais serão apresentados de forma clara antes de qualquer contratação.
+              Os preços gerais, limites e condições comerciais ainda estão por definir. Serão comunicados antes de qualquer contratação; não existe, nesta fase, cobrança ou checkout automático na plataforma.
             </p>
           </div>
         </section>
