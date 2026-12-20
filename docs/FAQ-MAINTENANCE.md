@@ -492,7 +492,7 @@ Consulta read-only à Supabase de produção confirmou uma resposta pública des
 
 A sequência de migrações mostra que `20261216141112_remove_internal_core_trial_details_from_public_faq` foi seguida por `20261219151056_clarify_core_initial_free_period_faq`, que voltou a publicar a referência ao período inicial. A comunicação pública do Core deve ser «gratuito», sem prazo, contador ou reactivação administrativa.
 
-**Correcção pendente:** preparar uma nova migração versionada que actualize apenas a resposta identificada, preserve o histórico e não altere `reviewed_at` sem nova validação funcional. A consulta foi exclusivamente de leitura; nenhum registo de produção foi alterado nesta revisão.
+**Correcção preparada na branch `communication/review-dec-2026`:** a migração `20261220140000_correct_public_core_faq_free_offer.sql` actualiza a FAQ identificada, normaliza a pergunta para «O FKT Core é gratuito?» e preserva o histórico e `reviewed_at`. A migração ainda não foi aplicada à Supabase de produção. A consulta original foi exclusivamente de leitura; nenhum registo de produção foi alterado nesta revisão. A validação da migração e dos testes pgTAP permanece pendente.
 
 ### Segunda divergência e inconsistência do fluxo de activação — 20/12/2026
 
