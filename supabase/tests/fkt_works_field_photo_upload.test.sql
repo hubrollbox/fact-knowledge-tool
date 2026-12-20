@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(13);
+SELECT plan(14);
 
 SELECT has_table(
   'private', 'fkt_works_photo_uploads',
@@ -43,6 +43,18 @@ SELECT ok(
   AND NOT has_function_privilege('authenticated', 'public.fkt_vault_register_works_photo_quarantine_upload(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,text,text,bigint,text,text,timestamptz,double precision,double precision)', 'EXECUTE')
   AND has_function_privilege('service_role', 'public.fkt_vault_register_works_photo_quarantine_upload(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,text,text,bigint,text,text,timestamptz,double precision,double precision)', 'EXECUTE'),
   'Only service_role can register quarantine uploads'
+);
+
+SELECT has_function(
+  'public', 'fkt_vault_get_works_photo_upload_status',
+  ARRAY['uuid','uuid'],
+  'Authorized idempotent retry status RPC exists'
+);
+
+SELECT ok(
+  has_function_privilege('service_role', 'public.fkt_vault_get_works_photo_upload_status(uuid,uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.fkt_vault_get_works_photo_upload_status(uuid,uuid)', 'EXECUTE'),
+  'Only service_role can query retry state after passing the actor identity'
 );
 
 SELECT has_function(
