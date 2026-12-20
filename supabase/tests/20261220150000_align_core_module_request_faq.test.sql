@@ -66,7 +66,7 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core' AND question = 'Como estão organizadas as ferramentas do FKT?'
-      AND answer ILIKE '%Owner, Editor ou Viewer%'
+      AND answer ILIKE '%Owner, Editor e Viewer%'
       AND answer ILIKE '%vários espaços de trabalho%'
   ),
   'Workspace overview uses the current roles and multi-workspace model'
