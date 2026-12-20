@@ -1,6 +1,6 @@
 import { getModuloPublico } from "@/data/catalogoPublico";
 
-export const PUBLIC_SITE_URL = "https://v0-fact-knowledge-tool.vercel.app";
+export const PUBLIC_SITE_URL = "https://fkt-fact-knowledge-tool-rollbox.vercel.app";
 const ORGANIZATION_ID = `${PUBLIC_SITE_URL}/#organization`;
 
 const organization = {
@@ -9,7 +9,7 @@ const organization = {
   name: "FKT",
   legalName: "Obtainssuccess, Lda.",
   url: PUBLIC_SITE_URL,
-  description: "Uma plataforma modular para organizar trabalho, gerir operações e preservar evidências, desde o terreno até à decisão.",
+  description: "Plataforma modular de gestão técnica com evidência, para PMEs técnicas, escritórios técnicos e profissionais independentes.",
   email: "brandadministration@gmail.com",
 };
 
@@ -19,13 +19,13 @@ const coreApplication = {
   url: PUBLIC_SITE_URL,
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
-  description: "Plataforma modular para organizar trabalho, gerir operações e preservar evidências, desde o terreno até à decisão.",
+  description: "FKT — Gestão técnica com evidência. Plataforma modular para organizar trabalho, gerir operações e preservar evidências, desde o terreno até à decisão.",
   provider: { "@id": ORGANIZATION_ID },
   offers: {
     "@type": "Offer",
     price: "0",
     priceCurrency: "EUR",
-    description: "12 meses gratuitos",
+    description: "FKT Core — 12 meses gratuitos",
     eligibleDuration: "P12M",
   },
 };
@@ -85,18 +85,43 @@ export function getPublicPageStructuredData(path: string) {
       },
       coreApplication,
     );
-  } else if (path === "/modulos") {
-    graph.push(coreApplication);
   } else if (path.startsWith("/modulos/")) {
     const slug = path.slice("/modulos/".length);
     const modulo = getModuloPublico(slug);
     if (!modulo) throw new Error("Public module schema is not defined for: " + path);
+    const moduleSchemaDetails: Record<string, { description: string; category: string }> = {
+      obras: {
+        description: "Fiscalização e gestão de obras com recolha de evidência em campo e validação no escritório.",
+        category: "Construction Management Software",
+      },
+      inspect: {
+        description: "Inspeções, HACCP e segurança alimentar com checklists configuráveis e recolha de evidência.",
+        category: "Inspection Management Software",
+      },
+      compliance: {
+        description: "Conformidade e gestão de obrigações com rastreabilidade de decisões e operações.",
+        category: "Compliance Management Software",
+      },
+      perito: {
+        description: "Vistorias técnicas imobiliárias com registo de evidências e rastreabilidade de decisões.",
+        category: "Property Inspection Software",
+      },
+      juridico: {
+        description: "Processos jurídicos com organização de trabalho e rastreabilidade de decisões.",
+        category: "Legal Case Management Software",
+      },
+      canil: {
+        description: "Gestão de animais, ninhadas e alojamento com registo de evidências e rastreabilidade.",
+        category: "Veterinary Management Software",
+      },
+    };
+    const details = moduleSchemaDetails[modulo.slug];
     graph.push({
       "@type": "Product",
       name: modulo.nome,
-      description: modulo.tagline ?? modulo.descricao,
+      description: details?.description ?? modulo.tagline ?? modulo.descricao,
       brand: { "@type": "Brand", name: "FKT" },
-      category: "Software de gestão técnica",
+      category: details?.category ?? "Software de gestão técnica",
       url: `${PUBLIC_SITE_URL}${path}`,
     });
   }
