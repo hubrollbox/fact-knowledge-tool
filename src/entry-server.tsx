@@ -114,8 +114,8 @@ export function getPublicPageMetadata(path: string) {
       description: "Consulte o manual, pesquise respostas frequentes e encontre apoio para utilizar o FKT e os seus módulos.",
     },
     "/seguranca": {
-      title: "Segurança no FKT — Controlos e transparência",
-      description: "Conheça os princípios de segurança do FKT, a separação de workspaces, os controlos de acesso e os limites actualmente documentados.",
+      title: "Segurança no FKT — Princípios e limites",
+      description: "Conheça os princípios de controlo de acessos e separação de dados do FKT, bem como os limites actualmente identificados.",
     },
     "/termos": {
       title: "Termos e Condições de Utilização — FKT",
