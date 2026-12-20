@@ -44,12 +44,12 @@ function applyMetadata(html, metadata, structuredData) {
   const description = escapeAttribute(metadata.description);
   const jsonLd = JSON.stringify(structuredData).replaceAll("<", "\\u003c");
   const withMetadata = html
-    .replace(/<title>[^<]*<\\/title>/, "<title>" + title + "</title>")
-    .replace(/<meta name="description" content="[^"]*"\\s*\\/>/, '<meta name="description" content="' + description + '" />')
-    .replace(/<meta property="og:title" content="[^"]*"\\s*\\/>/, '<meta property="og:title" content="' + title + '" />')
-    .replace(/<meta property="og:description" content="[^"]*"\\s*\\/>/, '<meta property="og:description" content="' + description + '" />')
-    .replace(/<meta name="twitter:title" content="[^"]*"\\s*\\/>/, '<meta name="twitter:title" content="' + title + '" />')
-    .replace(/<meta name="twitter:description" content="[^"]*"\\s*\\/>/, '<meta name="twitter:description" content="' + description + '" />');
+    .replace(/<title>[^<]*<\/title>/, "<title>" + title + "</title>")
+    .replace(/<meta name="description" content="[^"]*"\s*\/>/, '<meta name="description" content="' + description + '" />')
+    .replace(/<meta property="og:title" content="[^"]*"\s*\/>/, '<meta property="og:title" content="' + title + '" />')
+    .replace(/<meta property="og:description" content="[^"]*"\s*\/>/, '<meta property="og:description" content="' + description + '" />')
+    .replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/, '<meta name="twitter:title" content="' + title + '" />')
+    .replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, '<meta name="twitter:description" content="' + description + '" />');
 
   return withMetadata.replace("</head>", '<script id="fkt-jsonld" type="application/ld+json">' + jsonLd + "</script></head>");
 }
@@ -87,7 +87,7 @@ try {
     const output = route === "/" ? path.resolve("dist/index.html") : path.resolve("dist", route.slice(1), "index.html");
     await mkdir(path.dirname(output), { recursive: true });
     await writeFile(output, html, "utf8");
-    process.stdout.write("Prerendered " + route + " -> " + path.relative(process.cwd(), output) + "\\n");
+    process.stdout.write("Prerendered " + route + " -> " + path.relative(process.cwd(), output) + "\n");
   }
 } finally {
   await vite.close();
