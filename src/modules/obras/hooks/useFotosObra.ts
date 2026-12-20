@@ -230,7 +230,8 @@ export function useUploadFotoCampo() {
         attempt = {
           photoId,
           idempotencyKey: crypto.randomUUID(),
-          storagePath: workspaceId + '/' + obraId + '/' + acaoId + '/' + photoId + '.' + extension,
+          storagePath: workspaceId + '/' + obraId + '/' + photoId + '/' + photoId + '/' +
+            (file.name.normalize('NFKC').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120) || 'fotografia'),
           capturedAt: new Date().toISOString(),
           latitude: pos?.lat ?? null,
           longitude: pos?.lng ?? null,
