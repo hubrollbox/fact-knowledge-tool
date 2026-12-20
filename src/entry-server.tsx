@@ -25,6 +25,7 @@ export const publicPrerenderRoutes = [
   "/modulos/juridico",
   "/modulos/vet",
   "/modulos/compliance",
+  "/modulos/fleet",
   "/precos",
   "/ajuda-suporte",
   "/seguranca",
@@ -49,6 +50,7 @@ export function createPublicPageElement(path: string) {
     case "/modulos/juridico":
     case "/modulos/vet":
     case "/modulos/compliance":
+    case "/modulos/fleet":
       page = <Route path="/modulos/:slug" element={<ModuloDetalhe />} />;
       break;
     case "/precos":
