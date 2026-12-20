@@ -40,7 +40,13 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core'
       AND question = 'Como abro ou activo um módulo?'
-      AND answer ~* '\\m(Works|Inspect|Perito|Lex|Vet)\\M.*(pode pedir|pedir a activação)'
+      AND (
+        answer ILIKE '%pode pedir Works%'
+        OR answer ILIKE '%pode pedir Inspect%'
+        OR answer ILIKE '%pode pedir Perito%'
+        OR answer ILIKE '%pode pedir Vet%'
+        OR answer ILIKE '%pode pedir Lex%'
+      )
   ),
   'The FAQ no longer lists unavailable modules as requestable'
 );
