@@ -150,10 +150,9 @@ SELECT ok(
     SELECT 1 FROM pg_policies
     WHERE schemaname='storage' AND tablename='objects'
       AND policyname='FKT Perito evidence upload' AND cmd='INSERT'
-      AND with_check ILIKE '%workspace_modules%'
-      AND with_check ILIKE '%perito_user_can_read_observation%'
+      AND lower(btrim(with_check))='false'
   ),
-  'Evidence upload is module-gated and limited to assigned observations'
+  'Direct evidence upload is blocked; uploads must use the quarantine pipeline'
 );
 
 SELECT ok(
