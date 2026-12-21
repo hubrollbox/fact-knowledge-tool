@@ -37,3 +37,6 @@ verify_jwt = false
 
 [functions.upload-finance-document]
 verify_jwt = true
+
+[functions.upload-support-attachment]
+verify_jwt = true
