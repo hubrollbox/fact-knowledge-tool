@@ -106,6 +106,9 @@ INSERT INTO storage.objects(bucket_id,name)
 VALUES ('fkt-support-attachments',
         'd6200000-0000-4000-8000-000000000001/d6300000-0000-4000-8000-000000000001/valid.pdf');
 RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','d6200000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims','{"sub":"d6200000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 SELECT throws_ok(
  $q$INSERT INTO storage.objects(bucket_id,name)
     VALUES ('fkt-support-attachments',
@@ -120,6 +123,7 @@ SELECT throws_ok(
  '42501',NULL,
  'O upload para um identificador de pedido inexistente é bloqueado'
 );
+RESET ROLE;
 
 -- A removed Global Admin must lose fresh Storage reads immediately.
 SET LOCAL ROLE authenticated;
