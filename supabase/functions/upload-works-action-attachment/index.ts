@@ -230,8 +230,8 @@ Deno.serve(async (req: Request) => {
     const userId = userData.user.id;
 
     const scannerGatewayUrl = Deno.env.get("FKT_SCANNER_GATEWAY_URL") ?? "";
-    const scannerHmacSecret = Deno.env.get("FKT_SCANNER_GATEWAY_HMAC_SECRET") ?? "";
-    if (!scannerGatewayUrl || new TextEncoder().encode(scannerHmacSecret).byteLength < 32) {
+    const scannerAccessClientId = Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_ID") ?? "";\n    const scannerAccessClientSecret = Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_SECRET") ?? Deno.env.get("FKT_SCANNER_GATEWAY_HMAC_SECRET") ?? "";
+    if (!scannerGatewayUrl || !scannerAccessClientId || !scannerAccessClientSecret) {
       return response({ error: "O serviço de análise de segurança não está configurado." }, 503);
     }
 
@@ -394,7 +394,7 @@ Deno.serve(async (req: Request) => {
     try {
       scanResult = await scanWithAntimalware(bytes, detected.mime, {
         gatewayUrl: scannerGatewayUrl,
-        hmacSecret: scannerHmacSecret,
+        accessClientId: scannerAccessClientId,\n        accessClientSecret: scannerAccessClientSecret,
       });
     } catch (scanError) {
       const { error: failScanError } = await admin.rpc("fkt_vault_fail_document_scan", {
