@@ -129,35 +129,22 @@ function FieldEvidenceUpload({ workspaceId, observationId, onUploaded }: { works
     if (!allowed.includes(file.type)) { toast.error('Formato não permitido. Use JPEG, PNG, WebP ou PDF.'); return; }
     if (file.size > 10 * 1024 * 1024) { toast.error('O ficheiro excede o limite de 10 MiB.'); return; }
     setUploading(true);
-    let uploaded = false;
-    let storagePath: string | null = null;
     try {
-      const checksumBuffer = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
-      const checksum = Array.from(new Uint8Array(checksumBuffer)).map(byte => byte.toString(16).padStart(2, '0')).join('');
-      const extension = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' } as Record<string, string>)[file.type];
-      storagePath = `${workspaceId}/${observationId}/${crypto.randomUUID()}.${extension}`;
-      const { error: uploadError } = await supabase.storage.from('fkt-perito-evidence').upload(storagePath, file, { contentType: file.type, upsert: false });
-      if (uploadError) throw uploadError;
-      uploaded = true;
-      const { error: registerError } = await db.rpc('perito_field_register_evidence', {
-        _workspace_id: workspaceId, _observation_id: observationId,
-        _storage_path: storagePath, _media_type: file.type,
-        _caption: file.name, _captured_at: new Date().toISOString(),
-        _checksum_sha256: checksum,
-      });
-      if (registerError) throw registerError;
-      onUploaded();
-      toast.success('Evidência carregada e registada.');
-    } catch (error) {
-      if (uploaded && storagePath) {
-        const { error: cleanupError } = await supabase.storage
-          .from('fkt-perito-evidence').remove([storagePath]);
-        toast.error(cleanupError
-          ? 'O registo da evidência falhou e a limpeza automática também não foi possível. O ficheiro permanece privado para reconciliação.'
-          : 'O registo da evidência falhou; o ficheiro não registado foi removido.');
-      } else {
-        toast.error(error instanceof Error ? error.message : 'Não foi possível carregar o ficheiro.');
+      const form = new FormData();
+      form.append('workspace_id', workspaceId);
+      form.append('observation_id', observationId);
+      form.append('file', file, file.name);
+      form.append('caption', file.name);
+      form.append('captured_at', new Date().toISOString());
+      const { data, error } = await db.functions.invoke('upload-perito-evidence', { body: form });
+      if (error) throw error;
+      if (!data || data.security_status !== 'clean' || typeof data.id !== 'string') {
+        throw new Error('A evidência não foi aprovada pela análise de segurança.');
       }
+      onUploaded();
+      toast.success('Evidência analisada e registada.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível carregar o ficheiro.');
     } finally { setUploading(false); }
   };
   return (
