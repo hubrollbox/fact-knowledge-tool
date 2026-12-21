@@ -57,8 +57,7 @@ CREATE TABLE IF NOT EXISTS private.fkt_dossier_document_scan_attempts (
   original_name text NOT NULL CHECK (char_length(btrim(original_name)) BETWEEN 1 AND 180),
   media_type text NOT NULL,
   file_size bigint NOT NULL CHECK (file_size BETWEEN 1 AND 10485760),
-  checksum_sha256 text NOT NULL CHECK (checksum_sha256 ~ '^[0-9a-f]{64}
-),
+  checksum_sha256 text NOT NULL CHECK (checksum_sha256 ~ '^[0-9a-f]{64}$'),
   scan_status text NOT NULL CHECK (scan_status IN ('clean','infected','unsupported','error')),
   scan_sha256 text,
   scan_engine text,
@@ -82,10 +81,7 @@ BEGIN
     OR _original_name IS NULL OR char_length(btrim(_original_name)) NOT BETWEEN 1 AND 180
     OR _media_type NOT IN ('application/pdf','image/jpeg','image/png','image/webp')
     OR _file_size NOT BETWEEN 1 AND 10485760
-    OR _checksum_sha256 IS NULL OR _checksum_sha256 !~ '^[0-9a-f]{64}
-
-COMMIT;
-
+    OR _checksum_sha256 IS NULL OR _checksum_sha256 !~ '^[0-9a-f]{64}$'
     OR _scan_status NOT IN ('clean','infected','unsupported','error') THEN
     RAISE EXCEPTION 'Resultado de análise de dossier inválido' USING ERRCODE='22023';
   END IF;
