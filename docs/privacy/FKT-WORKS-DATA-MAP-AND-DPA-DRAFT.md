@@ -936,3 +936,36 @@ Fontes oficiais:
 ### Lex — documentos de processo e quarentena antimalware (20/12/2026)
 
 O fluxo de upload Lex foi alterado no repositório para receber documentos em `fkt-vault-quarantine`, analisar os bytes através do gateway antimalware privado `/v1/scan` protegido por Cloudflare Access partilhado e só promover documentos limpos para o bucket privado `documentos`. O registo de metadados em `juridico_documentos` ocorre após a análise limpa. O contexto técnico é guardado em `private.fkt_lex_document_uploads` e no Cofre Core. A migration e a Edge Function ainda não foram aplicadas/publicadas na Supabase oficial; esta descrição documenta o desenho implementado no código, não prova operação em produção.
+
+
+### 10.15 Resend — reconciliação após confirmação do fluxo de convites — 21/12/2026
+
+**Factos do FKT confirmados no repositório/produção:**
+- A Edge Function `core-workspace-invitations` integra a chamada à API `https://api.resend.com/emails`.
+- A função consta como `ACTIVE` na Supabase oficial e a aplicação utiliza o fluxo para envio de convites de acesso a workspaces.
+- A Política de Privacidade foi actualizada na `main` no commit `d1d5305074c35731b8166774a41aa029c13c6b52` para identificar a Resend, as categorias de dados transmitidas e o tratamento/armazenamento nos EUA.
+- Não foram consultados valores de secrets, nem enviados convites de teste nesta diligência.
+
+**Condições públicas actuais da Resend (documentação consultada em 21/12/2026):**
+- O DPA público, actualizado em 31/12/2025, identifica Plus Five Five, Inc. como entidade prestadora e prevê que o DPA se torne vinculativo com a aceitação dos Termos de Serviço aplicáveis ou execução do DPA.
+- A FAQ oficial de RGPD declara que o DPA do artigo 28.º está em vigor para todas as contas após o registo, pré-assinado pela Resend e disponível na área Documents da conta. A cópia executada específica da conta FKT não foi obtida.
+- O DPA prevê SCC da UE para transferências internacionais. A Resend declara que o armazenamento de dados de clientes, conteúdo de mensagens e logs ocorre nos EUA; a região de envio escolhida não altera a localização do armazenamento.
+- A documentação pública indica retenção de email e logs durante 30 dias nos planos Free, Pro e Scale. O DPA prevê eliminação dos dados de cliente no prazo de 90 dias após cessação da conta. São regras distintas e não devem ser confundidas.
+- A Resend publica uma lista de subprocessadores e prevê aviso prévio de alterações nos termos do DPA. A lista geral não demonstra quais os subprocessadores efectivamente envolvidos na conta/fluxo FKT.
+
+**Ainda não confirmado por evidência da conta FKT:**
+- entidade titular/contratante, país e dados legais da conta;
+- plano e produtos activos;
+- cópia executada do DPA e versão/aceitação dos Termos;
+- domínio/remetente efectivamente configurado e região de envio;
+- lista de subprocessadores aplicável ao fluxo e eventuais opções/configurações de tracking;
+- retenção efectiva visível na conta e estado dos registos de entrega;
+- presença/configuração do secret `RESEND_API_KEY` sem revelar o seu valor.
+
+**Conclusão:** a documentação pública da Resend fornece um enquadramento contratual padrão com SCC, mas não prova a aceitação concreta pela Obtainssuccess, Lda. nem resolve a diligência da conta. A utilização da Resend no fluxo de convites está confirmada; a titularidade e a prova contratual específica continuam pendentes. Não foi alterado qualquer plano, configuração, secret ou fornecedor.
+
+Fontes oficiais:
+- https://resend.com/legal/dpa/
+- https://resend.com/security/gdpr/
+- https://resend.com/security
+- https://resend.com/legal/subprocessors
