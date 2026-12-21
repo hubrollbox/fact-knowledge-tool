@@ -24,7 +24,7 @@ async function readLimited(req:Request):Promise<Uint8Array>{
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:corsHeaders});
  if(req.method!=="POST")return response({error:"Método não permitido."},405);
- let admin:AdminClient|null=null,quarantinePath:string|null=null,finalPath:string|null=null,quarantineCreated=false,finalCreated=false,versionId:string|null=null,registered=false;
+ let admin:AdminClient|null=null,quarantinePath:string|null=null,finalPath:string|null=null,quarantineCreated=false,finalCreated=false;
  try{
   const authorization=req.headers.get("Authorization");
   if(!authorization?.startsWith("Bearer "))return response({error:"Sessão inválida."},401);
@@ -58,17 +58,15 @@ Deno.serve(async(req:Request)=>{
   if(!mime||mime!==file.type)return response({error:"O conteúdo não corresponde a PDF, JPEG, PNG ou WebP válido."},415);
   admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
   const checksum=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
-  versionId=crypto.randomUUID();
+  const versionId=crypto.randomUUID();
   const objectName=`${authData.user.id}/${dossierId}/${versionId}-${safeName(file.name)}`;
   quarantinePath=objectName;finalPath=objectName;
   const {error:uploadError}=await admin.storage.from(QUARANTINE_BUCKET).upload(quarantinePath,bytes,{contentType:mime,upsert:false});
   if(uploadError)throw uploadError;quarantineCreated=true;
-  const {error:startError}=await admin.rpc("fkt_vault_start_document_scan",{_version_id:versionId});
-  if(startError&&startError.code!=="PGRST202")throw startError;
   let scan:Awaited<ReturnType<typeof scanWithAntimalware>>;
   try{scan=await scanWithAntimalware(bytes,mime,{gatewayUrl,accessClientId,accessClientSecret});}
   catch(error){console.error("dossier_document_scan_failed");throw error;}
-  if(scan.status!=="clean")return response({error:"O documento foi bloqueado pela análise de segurança."},422);
+  if(scan.status!=="clean"){const {error}=await admin.storage.from(QUARANTINE_BUCKET).remove([quarantinePath]);if(error)console.error("dossier_quarantine_cleanup_failed");quarantineCreated=false;return response({error:"O documento foi bloqueado pela análise de segurança."},422);}
   const {error:promoteError}=await admin.storage.from(FINAL_BUCKET).upload(finalPath,bytes,{contentType:mime,upsert:false});
   if(promoteError)throw promoteError;finalCreated=true;
   const {data:inserted,error:insertError}=await user.from("documentos").insert({
@@ -77,7 +75,8 @@ Deno.serve(async(req:Request)=>{
    entidade_origem:typeof form.get("entidade_origem")==="string"?(form.get("entidade_origem") as string).trim()||null:null,
    localizacao:typeof form.get("localizacao")==="string"?(form.get("localizacao") as string).trim()||null:null,
    descricao:typeof form.get("descricao")==="string"?(form.get("descricao") as string).trim()||null:null,
-   storage_path:finalPath
+   storage_path:finalPath,security_status:"clean",checksum_sha256:checksum,scan_sha256:scan.sha256,
+   scan_engine:scan.engine,scan_engine_version:scan.engine_version,scan_signature_version:scan.signature_version,scanned_at:new Date().toISOString()
   }).select("id").single();
   if(insertError)throw insertError;
   const {error:cleanupError}=await admin.storage.from(QUARANTINE_BUCKET).remove([quarantinePath]);if(cleanupError)console.error("dossier_quarantine_cleanup_failed");
