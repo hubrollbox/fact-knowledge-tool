@@ -40,3 +40,6 @@ verify_jwt = true
 
 [functions.upload-support-attachment]
 verify_jwt = true
+
+[functions.upload-perito-evidence]
+verify_jwt = true
