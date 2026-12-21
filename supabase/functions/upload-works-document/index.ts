@@ -209,7 +209,6 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return response({ error: "Método não permitido." }, 405);
   let quarantinePath: string | null = null;
-  let promoted = false;
   let registered = false;
   try {
     const authorization = req.headers.get("Authorization");
@@ -300,7 +299,6 @@ Deno.serve(async (req: Request) => {
       if (failError) console.error("works_document_promotion_failure_state_update_failed", { code: failError.code ?? "unknown" });
       throw promoteError;
     }
-    promoted = true;
     const { data: createdId, error: finishError } = await admin.rpc("fkt_vault_finish_works_document_scan", {
       _version_id: versionId, _actor_id: actorId, _scan_sha256: scanResult.sha256, _detected_mime_type: detected.mime,
       _engine: scanResult.engine, _engine_version: scanResult.engine_version, _signature_version: scanResult.signature_version,
