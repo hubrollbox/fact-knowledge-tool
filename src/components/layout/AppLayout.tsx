@@ -47,14 +47,14 @@ const financeItems: NavigationItem[] = [
 
 const moduleNavigation: Record<string, { primary: NavigationItem; links: NavigationItem[] }> = {
   obras: {
-    primary: { label: 'Works', href: '/obras', icon: HardHat, exact: true },
+    primary: { label: 'FKT Obras', href: '/obras', icon: HardHat, exact: true },
     links: [
       { label: 'Fila de ações', href: '/obras/acoes', icon: ListChecks, exact: true },
       { label: 'Modelos de formulários', href: '/obras/formularios', icon: ClipboardCheck, exact: true },
     ],
   },
   inspect: {
-    primary: { label: 'Inspect', href: '/inspect', icon: ClipboardCheck, exact: true },
+    primary: { label: 'FKT Inspeção', href: '/inspect', icon: ClipboardCheck, exact: true },
     links: [
       { label: 'Auditorias', href: '/inspect/auditorias', icon: ClipboardList, exact: true },
       { label: 'Não conformidades', href: '/inspect/nao-conformidades', icon: ListChecks, exact: true },
@@ -65,26 +65,26 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
     ],
   },
   juridico: {
-    primary: { label: 'Lex', href: '/juridico', icon: Scale, exact: true },
+    primary: { label: 'FKT Jurídico', href: '/juridico', icon: Scale, exact: true },
     links: [],
   },
   perito: {
-    primary: { label: 'Perito', href: '/perito', icon: ClipboardList, exact: true },
+    primary: { label: 'FKT Vistoria', href: '/perito', icon: ClipboardList, exact: true },
     links: [],
   },
   canil: {
-    primary: { label: 'Vet', href: '/canil', icon: Dog, exact: true },
+    primary: { label: 'FKT Veterinária', href: '/canil', icon: Dog, exact: true },
     links: [
       { label: 'Agenda', href: '/canil/agenda', icon: Calendar, exact: true },
       { label: 'Ninhadas', href: '/canil/ninhadas', icon: Layers, exact: true },
     ],
   },
   compliance: {
-    primary: { label: 'Compliance', href: '/compliance', icon: ShieldCheck, exact: true },
+    primary: { label: 'FKT Conformidade', href: '/compliance', icon: ShieldCheck, exact: true },
     links: [],
   },
   fleet: {
-    primary: { label: 'Fleet', href: '/fleet', icon: CarFront, exact: true },
+    primary: { label: 'FKT Frotas', href: '/fleet', icon: CarFront, exact: true },
     links: [],
   },
 };
@@ -156,15 +156,14 @@ export function AppLayout({ children }: AppLayoutProps) {
     const activeModule = moduleGroups.find(group =>
       path === group.primary.href || path.startsWith(`${group.primary.href}/`)
     );
-    if (activeModule) groups.push(activeModule.slug);
     if (path === '/gestao' || path.startsWith('/gestao/')) groups.push('workspace');
     if (path === '/ajuda-suporte' || path.startsWith('/ajuda-suporte/') || path === '/gestao/perfil') {
       groups.push('account-support');
     }
 
     setOpenModules(groups);
-    setModuleSectionOpen(Boolean(activeModule));
-    setMobileModuleSectionOpen(Boolean(activeModule));
+    setModuleSectionOpen(false);
+    setMobileModuleSectionOpen(false);
   }, [location.pathname, moduleGroups]);
 
   useEffect(() => {
@@ -476,7 +475,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     return (
                       <section key={group.slug} className={cn('space-y-1', group.themeClass)}>
                         <div className="flex items-center">
-                          <Button type="button" variant="ghost" onClick={() => toggleModule(group.slug)} aria-expanded={expanded} className={cn('flex h-auto min-h-11 min-w-0 flex-1 items-center justify-start gap-3 rounded-md px-3 py-2.5 text-left text-sm', active ? 'bg-primary/10' : 'hover:bg-muted')}>
+                          <Button type="button" variant="ghost" onClick={() => toggleModule(group.slug)} aria-expanded={expanded} className={cn('flex h-auto min-h-11 min-w-0 flex-1 items-center justify-start gap-3 rounded-md border border-primary/15 bg-primary/[0.045] px-3 py-2.5 text-left text-sm font-medium hover:bg-primary/10', active && 'border-primary/40 bg-primary/10')}>
                             <group.primary.icon className="h-4 w-4" />{group.label}
                             {expanded ? <ChevronDown className="ml-auto h-4 w-4" /> : <ChevronRight className="ml-auto h-4 w-4" />}
                           </Button>
