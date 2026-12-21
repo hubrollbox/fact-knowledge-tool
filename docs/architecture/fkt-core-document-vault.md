@@ -216,7 +216,7 @@ As policies Vet consultadas usam proprietário do workspace ou membro; a escrita
 
 ## 2.5 Inspect — integração local da quarentena antimalware (20/12/2026)
 
-- O upload de evidência operacional e de auditoria passou a usar a Edge Function `upload-inspect-record-evidence` com o scanner HMAC partilhado.
+- O upload de evidência operacional e de auditoria passou a usar a Edge Function `upload-inspect-record-evidence` com o helper antimalware partilhado, que comunica com o gateway privado `/v1/scan` protegido por Cloudflare Access.
 - Os bytes são recebidos em `fkt-vault-quarantine`; a promoção para `inspect-evidencias` e a criação dos metadados Inspect ocorrem apenas após resultado `clean`.
 - A migration `20261220210000_fkt_vault_inspect_evidence_quarantine.sql` regista o contexto privado da evidência e finaliza a versão e a associação ao registo/auditoria na mesma transacção.
 - Os consumidores de leitura mantêm o contrato existente: só encontram metadados após finalização limpa e o download continua sujeito às policies Storage específicas de Inspect.
@@ -225,7 +225,7 @@ As policies Vet consultadas usam proprietário do workspace ou membro; a escrita
 
 ## 2.8 Lex — integração local da quarentena antimalware (20/12/2026)
 
-- O upload de documentos dos processos Lex passou a usar a Edge Function `upload-lex-document` e o scanner HMAC partilhado.
+- O upload de documentos dos processos Lex passou a usar a Edge Function `upload-lex-document` e o helper antimalware partilhado, que comunica com o gateway privado `/v1/scan` protegido por Cloudflare Access.
 - Os bytes são recebidos em `fkt-vault-quarantine`; a promoção para o bucket privado `documentos` e a criação do registo `juridico_documentos` só ocorrem após resultado `clean`.
 - A migration `20261220230000_fkt_vault_lex_document_quarantine.sql` cria o contexto privado de upload, valida workspace/processo e módulo `juridico`, e bloqueia inserção directa autenticada dos metadados e dos objectos Lex.
 - O hook `useUploadDocumento` passou a invocar a Edge Function. Os restantes fluxos de leitura mantêm os paths existentes.
