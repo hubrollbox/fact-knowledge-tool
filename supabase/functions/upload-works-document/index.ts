@@ -279,7 +279,7 @@ Deno.serve(async (req: Request) => {
     if (startError) throw startError;
     let scanResult;
     try {
-      scanResult = await scanWithAntimalware(bytes, detected.mime, { gatewayUrl: scannerGatewayUrl, hmacSecret: scannerHmacSecret });
+      scanResult = await scanWithAntimalware(bytes, detected.mime, { gatewayUrl: scannerGatewayUrl, accessClientId: scannerAccessClientId, accessClientSecret: scannerAccessClientSecret });
     } catch (error) {
       const { error: failError } = await admin.rpc("fkt_vault_fail_document_scan", { _version_id: versionId });
       if (failError) console.error("works_document_scan_failure_state_update_failed", { code: failError.code ?? "unknown" });
