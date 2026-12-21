@@ -114,26 +114,25 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
     mutationFn: async ({ documentId, file, revisao }: { documentId: string; file: File; revisao: string }) => {
       if (!workspaceId) throw new Error('Não foi possível identificar o espaço de trabalho.');
       if (!ALLOWED.has(file.type)) throw new Error('Formato de ficheiro não permitido.');
-      if (file.size > MAX_SIZE) throw new Error('O ficheiro excede o limite de 25 MB.');
+      if (file.size < 1 || file.size > MAX_SIZE) throw new Error('O ficheiro tem de ter conteúdo e não pode exceder 25 MB.');
       const document = data?.documentos.find((item) => item.id === documentId);
-      if (document?.categoria === 'desenho_tecnico' && !revisao.trim()) throw new Error('Indique a revisão do desenho técnico.');
-      const versionId = crypto.randomUUID();
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const path = `${workspaceId}/${obraId}/${documentId}/${versionId}/${safeName}`;
-      const uploaded = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
-      if (uploaded.error) throw uploaded.error;
-      const inserted = await supabase.rpc('create_obras_documento_versao', {
-        _documento_id: documentId,
-        _storage_path: path,
-        _nome_ficheiro: file.name,
-        _mime_type: file.type,
-        _tamanho_bytes: file.size,
-        _revisao: revisao.trim() || null,
-      });
-      if (inserted.error) {
-        await supabase.storage.from(BUCKET).remove([path]);
-        throw inserted.error;
-      }
+      if (!document) throw new Error('Documento não encontrado.');
+      if (document.categoria === 'desenho_tecnico' && !revisao.trim()) throw new Error('Indique a revisão do desenho técnico.');
+      const form = new FormData();
+      form.set('obra_id', obraId);
+      form.set('existing_document_id', documentId);
+      form.set('titulo', document.titulo);
+      form.set('categoria', document.categoria);
+      form.set('entidade_origem', document.entidade_origem ?? '');
+      form.set('identificador', document.identificador ?? '');
+      form.set('codigo_desenho', document.codigo_desenho ?? '');
+      form.set('data_documento', document.data_documento ?? '');
+      form.set('notas', document.notas ?? '');
+      form.set('revisao', revisao.trim());
+      form.set('file', file, file.name);
+      const { data: result, error } = await supabase.functions.invoke('upload-works-document', { body: form });
+      if (error) throw error;
+      if (!result?.id || result.security_status !== 'clean') throw new Error(result?.error ?? 'A nova versão não foi aprovada pela análise de segurança.');
     },
     onSuccess: (_, variables) => { setRevisoesPorDocumento((current) => ({ ...current, [variables.documentId]: '' })); refresh(); toast({ title: 'Nova versão arquivada' }); },
     onError: (error: Error) => toast({ title: 'Não foi possível guardar a versão', description: error.message, variant: 'destructive' }),
