@@ -210,6 +210,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return response({ error: "Método não permitido." }, 405);
   let quarantinePath: string | null = null;
   let promoted = false;
+  let registered = false;
   try {
     const authorization = req.headers.get("Authorization");
     if (!authorization?.startsWith("Bearer ")) return response({ error: "Sessão inválida." }, 401);
@@ -234,7 +235,7 @@ Deno.serve(async (req: Request) => {
     const body = new ArrayBuffer(requestBody.byteLength);
     new Uint8Array(body).set(requestBody);
     const form = await new Request(req.url, { method: "POST", headers, body }).formData();
-    const allowed = new Set(["obra_id","titulo","categoria","entidade_origem","identificador","codigo_desenho","data_documento","notas","revisao","visita_id","ocorrencia_id","file"]);
+    const allowed = new Set(["obra_id","existing_document_id","titulo","categoria","entidade_origem","identificador","codigo_desenho","data_documento","notas","revisao","visita_id","ocorrencia_id","file"]);
     if ([...form.keys()].some((key) => !allowed.has(key)) || form.getAll("file").length !== 1) return response({ error: "O pedido contém campos inválidos." }, 400);
     const file = form.get("file");
     const obraId = form.get("obra_id");
@@ -249,7 +250,14 @@ Deno.serve(async (req: Request) => {
     const { data: obra, error: obraError } = await admin.from("obras").select("id,workspace_id").eq("id", obraId).maybeSingle();
     if (obraError) throw obraError;
     if (!obra) return response({ error: "Obra não encontrada." }, 404);
-    const documentId = crypto.randomUUID();
+    const existingDocumentId = form.get("existing_document_id");
+    if (existingDocumentId !== null && (typeof existingDocumentId !== "string" || !isUuid(existingDocumentId))) return response({ error: "Documento de destino inválido." }, 400);
+    if (typeof existingDocumentId === "string") {
+      const { data: existingDoc, error: existingDocError } = await admin.from("obras_documentos").select("id").eq("id", existingDocumentId).eq("workspace_id", obra.workspace_id).eq("obra_id", obra.id).maybeSingle();
+      if (existingDocError) throw existingDocError;
+      if (!existingDoc) return response({ error: "Documento de destino não encontrado nesta obra." }, 404);
+    }
+    const documentId = typeof existingDocumentId === "string" ? existingDocumentId : crypto.randomUUID();
     const versionId = crypto.randomUUID();
     const storagePath = `${obra.workspace_id}/${obra.id}/${documentId}/${versionId}/${safeStorageName(file.name)}`;
     const checksumSha256 = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (v) => v.toString(16).padStart(2, "0")).join("");
@@ -263,8 +271,10 @@ Deno.serve(async (req: Request) => {
       _document_date: form.get("data_documento") || null, _notes: form.get("notas"), _revision: form.get("revisao"),
       _visit_id: form.get("visita_id") || null, _occurrence_id: form.get("ocorrencia_id") || null,
       _mime_type: detected.mime, _byte_size: bytes.byteLength, _checksum_sha256: checksumSha256,
+      _existing_document_id: typeof existingDocumentId === "string" ? existingDocumentId : null,
     });
     if (registerError) throw registerError;
+    registered = true;
     const { error: startError } = await admin.rpc("fkt_vault_start_document_scan", { _version_id: versionId });
     if (startError) throw startError;
     let scanResult;
@@ -302,6 +312,15 @@ Deno.serve(async (req: Request) => {
     quarantinePath = null;
     return response({ id: createdId, version_id: versionId, security_status: "clean" });
   } catch (error) {
+    if (quarantinePath && !registered) {
+      const url = Deno.env.get("SUPABASE_URL");
+      const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      if (url && key) {
+        const cleanup = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+        const { error: cleanupError } = await cleanup.storage.from(QUARANTINE_BUCKET).remove([quarantinePath]);
+        if (cleanupError) console.error("works_document_quarantine_cleanup_failed", { failed: true });
+      }
+    }
     console.error("upload-works-document failed", error);
     return response({ error: "Não foi possível arquivar o documento." }, 500);
   }
