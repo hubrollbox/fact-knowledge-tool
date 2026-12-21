@@ -8,7 +8,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { supabase } from '@/integrations/supabase/client';
 import { formatarData } from '@/lib/utils-fkt';
 import { formatDatabaseError } from '@/lib/error-utils';
-import { useAuth } from '@/contexts/AuthContext';
 import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 import type { Documento } from '@/types';
 
@@ -17,7 +16,6 @@ interface Props { processoId: string; }
 const emptyForm = { titulo: '', tipo: '', data_documento: '', entidade_origem: '', localizacao: '', descricao: '' };
 
 export function DocumentosTab({ processoId }: Props) {
-  const { user } = useAuth();
   const [documentos, setDocumentos] = useState<Documento[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -48,44 +46,43 @@ export function DocumentosTab({ processoId }: Props) {
   useEffect(() => { fetch(); }, [processoId]);
 
   const handleSave = async () => {
-    if (!form.titulo.trim() || !user) return;
+    if (!form.titulo.trim()) return;
     setError(null);
     setSaving(true);
 
-    let storagePath: string | null = null;
     if (file) {
-      const ext = file.name.split('.').pop();
-      const path = `${user.id}/${processoId}/${Date.now()}.${ext}`;
-      const { error } = await supabase.storage.from('documentos').upload(path, file);
-      if (error) {
-        setError(formatDatabaseError(error));
+      const payload = new FormData();
+      payload.append('dossier_id', processoId);
+      payload.append('titulo', form.titulo.trim());
+      payload.append('tipo', form.tipo.trim());
+      payload.append('data_documento', form.data_documento);
+      payload.append('entidade_origem', form.entidade_origem.trim());
+      payload.append('localizacao', form.localizacao.trim());
+      payload.append('descricao', form.descricao.trim());
+      payload.append('file', file);
+      const { error: uploadError } = await supabase.functions.invoke('upload-dossier-document', { body: payload });
+      if (uploadError) {
+        setError(formatDatabaseError(uploadError));
         setSaving(false);
         return;
       }
-      storagePath = path;
-    }
-
-    const { error: insertError } = await supabase.from('documentos').insert({
-      dossier_id: processoId,
-      titulo: form.titulo.trim(),
-      tipo: form.tipo.trim() || null,
-      data_documento: form.data_documento || null,
-      entidade_origem: form.entidade_origem.trim() || null,
-      localizacao: form.localizacao.trim() || null,
-      descricao: form.descricao.trim() || null,
-      storage_path: storagePath,
-    });
-
-    if (insertError) {
-      if (storagePath) {
-        const { error: cleanupError } = await supabase.storage.from('documentos').remove([storagePath]);
-        if (cleanupError) {
-          console.error('legacy_document_cleanup_after_record_failure');
-        }
+    } else {
+      const { error: insertError } = await supabase.from('documentos').insert({
+        dossier_id: processoId,
+        titulo: form.titulo.trim(),
+        tipo: form.tipo.trim() || null,
+        data_documento: form.data_documento || null,
+        entidade_origem: form.entidade_origem.trim() || null,
+        localizacao: form.localizacao.trim() || null,
+        descricao: form.descricao.trim() || null,
+        storage_path: null,
+        security_status: 'legacy',
+      });
+      if (insertError) {
+        setError(formatDatabaseError(insertError));
+        setSaving(false);
+        return;
       }
-      setError(formatDatabaseError(insertError));
-      setSaving(false);
-      return;
     }
 
     await fetch();
@@ -205,11 +202,11 @@ export function DocumentosTab({ processoId }: Props) {
               <Label>Upload de Ficheiro</Label>
               <div className="border-2 border-dashed border-border rounded-lg p-4 text-center">
                 <Upload className="h-6 w-6 text-muted-foreground mx-auto mb-2" />
-                <input type="file" id="file-upload" className="hidden" onChange={e => setFile(e.target.files?.[0] || null)} accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" />
+                <input type="file" id="file-upload" className="hidden" onChange={e => setFile(e.target.files?.[0] || null)} accept=".pdf,.png,.jpg,.jpeg,.webp" />
                 <label htmlFor="file-upload" className="text-sm text-foreground cursor-pointer hover:underline">
                   {file ? file.name : 'Clique para seleccionar ficheiro'}
                 </label>
-                <p className="text-xs text-muted-foreground mt-1">PDF, imagens, documentos Word</p>
+                <p className="text-xs text-muted-foreground mt-1">PDF, JPEG, PNG ou WebP (máx. 10 MiB)</p>
               </div>
             </div>
             <div className="space-y-2">
