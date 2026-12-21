@@ -54,7 +54,8 @@ BEGIN
     OR NOT private.workspace_module_is_active(_workspace_id,'obras')
     OR NOT EXISTS (SELECT 1 FROM public.obras o WHERE o.id=_obra_id AND o.workspace_id=_workspace_id)
   THEN RAISE EXCEPTION 'Sem autorização para arquivar documento nesta obra' USING ERRCODE='42501'; END IF;
-  IF _existing_document_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.obras_documentos d WHERE d.id=_existing_document_id AND d.workspace_id=_workspace_id AND d.obra_id=_obra_id) THEN RAISE EXCEPTION 'Documento de destino inválido' USING ERRCODE='42501'; END IF;\n  IF _storage_path IS NULL OR left(_storage_path,char_length(_workspace_id::text||'/'||_obra_id::text||'/'||_document_id::text||'/'||_version_id::text||'/'))
+  IF _existing_document_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.obras_documentos d WHERE d.id=_existing_document_id AND d.workspace_id=_workspace_id AND d.obra_id=_obra_id) THEN RAISE EXCEPTION 'Documento de destino inválido' USING ERRCODE='42501'; END IF;
+  IF _storage_path IS NULL OR left(_storage_path,char_length(_workspace_id::text||'/'||_obra_id::text||'/'||_document_id::text||'/'||_version_id::text||'/'))
     <> _workspace_id::text||'/'||_obra_id::text||'/'||_document_id::text||'/'||_version_id::text||'/' OR position('..' in _storage_path)>0
   THEN RAISE EXCEPTION 'Caminho de quarentena inválido' USING ERRCODE='22023'; END IF;
   IF NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id='fkt-vault-quarantine' AND o.name=_storage_path
@@ -66,8 +67,17 @@ BEGIN
     THEN RAISE EXCEPTION 'Conflito no registo do documento' USING ERRCODE='23505'; END IF;
     RETURN v_existing.document_id;
   END IF;
-  INSERT INTO private.fkt_documents(id,workspace_id,title,category,description,source_module_slug,source_entity_type,source_entity_id,created_by)
-  VALUES(_document_id,_workspace_id,btrim(_title),_category,'Documento Works em quarentena até à análise antimalware.','obras','obras',_obra_id,_actor_id);
+  IF _existing_document_id IS NULL THEN
+    INSERT INTO private.fkt_documents(id,workspace_id,title,category,description,source_module_slug,source_entity_type,source_entity_id,created_by)
+    VALUES(_document_id,_workspace_id,btrim(_title),_category,'Documento Works em quarentena até à análise antimalware.','obras','obras',_obra_id,_actor_id);
+  ELSE
+    _document_id := _existing_document_id;
+    IF NOT EXISTS (SELECT 1 FROM private.fkt_documents fd WHERE fd.id=_document_id) THEN
+      INSERT INTO private.fkt_documents(id,workspace_id,title,category,description,source_module_slug,source_entity_type,source_entity_id,created_by)
+      SELECT d.id,d.workspace_id,d.titulo,d.categoria,'Documento Works existente migrado para o Cofre.','obras','obras',d.obra_id,d.created_by
+      FROM public.obras_documentos d WHERE d.id=_document_id AND d.workspace_id=_workspace_id AND d.obra_id=_obra_id;
+    END IF;
+  END IF;
   INSERT INTO private.fkt_document_versions(id,document_id,workspace_id,version_number,storage_bucket,storage_path,
     original_name,detected_mime_type,byte_size,checksum_sha256,security_status,uploaded_by)
   SELECT _version_id,_document_id,_workspace_id,COALESCE(MAX(version_number),0)+1,'fkt-vault-quarantine',_storage_path,btrim(_original_name),
@@ -78,8 +88,11 @@ BEGIN
     NULLIF(btrim(_entity_origin),''),NULLIF(btrim(_identifier),''),NULLIF(btrim(_drawing_code),''),_document_date,
     _notes,NULLIF(btrim(_revision),''),_visit_id,_occurrence_id);
   INSERT INTO private.fkt_document_events(workspace_id,document_id,version_id,actor_id,event_type,event_data)
-  VALUES(_workspace_id,_document_id,_version_id,_actor_id,'document_created',jsonb_build_object('source_module','obras','obra_id',_obra_id)),
-    (_workspace_id,_document_id,_version_id,_actor_id,'version_uploaded',jsonb_build_object('security_status','pending','storage_bucket','fkt-vault-quarantine'));
+  VALUES(_workspace_id,_document_id,_version_id,_actor_id,'version_uploaded',jsonb_build_object('security_status','pending','storage_bucket','fkt-vault-quarantine'));
+  IF _existing_document_id IS NULL THEN
+    INSERT INTO private.fkt_document_events(workspace_id,document_id,version_id,actor_id,event_type,event_data)
+    VALUES(_workspace_id,_document_id,_version_id,_actor_id,'document_created',jsonb_build_object('source_module','obras','obra_id',_obra_id));
+  END IF;
   RETURN _document_id;
 END;
 $function$;
