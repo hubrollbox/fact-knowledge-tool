@@ -14,11 +14,8 @@ const BUCKET = 'obras-documentos';
 const MAX_SIZE = 25 * 1024 * 1024;
 const ALLOWED = new Set([
   'application/pdf',
-  'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'application/vnd.ms-excel',
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  'application/vnd.ms-powerpoint',
   'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   'text/plain',
   'image/jpeg',
@@ -78,7 +75,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
   const uploadNew = useMutation({
     mutationFn: async (file: File) => {
       if (!workspaceId) throw new Error('Não foi possível identificar o espaço de trabalho.');
-      if (!file || !ALLOWED.has(file.type)) throw new Error('Formato não permitido. Utilize PDF, Office, TXT, JPG ou PNG.');
+      if (!file || !ALLOWED.has(file.type)) throw new Error('Formato não permitido. Utilize PDF, DOCX, XLSX, PPTX, TXT, JPG ou PNG.');
       if (file.size < 1 || file.size > MAX_SIZE) throw new Error('O ficheiro tem de ter conteúdo e não pode exceder 25 MB.');
       if (!titulo.trim()) throw new Error('Indique o título do documento.');
       if (categoria === 'desenho_tecnico' && (!codigoDesenho.trim() || !revisaoInicial.trim())) throw new Error('Para um desenho técnico, indique o código e a revisão inicial.');
@@ -154,7 +151,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
 
   return (
     <div className="space-y-5">
-      <input ref={versionInput} type="file" className="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png"
+      <input ref={versionInput} type="file" className="hidden" accept=".pdf,.docx,.xlsx,.pptx,.txt,.jpg,.jpeg,.png"
         onChange={(e) => onVersionFile(e.target.files?.[0])} />
 
       {isLoading ? <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /> : isError ? (
@@ -215,7 +212,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
             <div className="space-y-1"><Label htmlFor="drawing-code">{categoria === 'desenho_tecnico' ? 'Código do desenho *' : 'Código do desenho (opcional)'}</Label><Input id="drawing-code" value={codigoDesenho} onChange={(e) => setCodigoDesenho(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="drawing-revision">{categoria === 'desenho_tecnico' ? 'Revisão inicial *' : 'Revisão inicial (opcional)'}</Label><Input id="drawing-revision" value={revisaoInicial} onChange={(e) => setRevisaoInicial(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="doc-date">Data do documento</Label><Input id="doc-date" type="date" value={dataDocumento} onChange={(e) => setDataDocumento(e.target.value)} /></div>
-            <div className="space-y-1"><Label htmlFor="doc-file">Ficheiro *</Label><Input id="doc-file" name="document-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png" required /></div>
+            <div className="space-y-1"><Label htmlFor="doc-file">Ficheiro *</Label><Input id="doc-file" name="document-file" type="file" accept=".pdf,.docx,.xlsx,.pptx,.txt,.jpg,.jpeg,.png" required /></div>
             <div className="space-y-1"><Label htmlFor="doc-visit">Associar a visita (opcional)</Label>
               <select id="doc-visit" value={visitaId} onChange={(e) => setVisitaId(e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
                 <option value="">Sem associação</option>{(visitas ?? []).map((v) => <option key={v.id} value={v.id}>{new Date(v.data_visita).toLocaleDateString('pt-PT')} · {v.tecnico || 'Visita'}</option>)}
