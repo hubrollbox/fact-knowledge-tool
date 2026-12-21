@@ -34,3 +34,6 @@ verify_jwt = false
 
 [functions.stripe-webhook]
 verify_jwt = false
+
+[functions.upload-finance-document]
+verify_jwt = true
