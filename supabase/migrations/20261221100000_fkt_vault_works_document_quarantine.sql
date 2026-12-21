@@ -2,7 +2,7 @@ BEGIN;
 
 CREATE TABLE private.fkt_works_document_uploads (
   version_id uuid PRIMARY KEY REFERENCES private.fkt_document_versions(id) ON DELETE RESTRICT,
-  document_id uuid NOT NULL UNIQUE,
+  document_id uuid NOT NULL,
   actor_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   workspace_id uuid NOT NULL REFERENCES public.workspaces(id) ON DELETE RESTRICT,
   obra_id uuid NOT NULL REFERENCES public.obras(id) ON DELETE RESTRICT,
@@ -27,7 +27,7 @@ CREATE OR REPLACE FUNCTION public.fkt_vault_register_works_document_quarantine_u
   _storage_path text, _original_name text, _title text, _category text,
   _entity_origin text, _identifier text, _drawing_code text, _document_date date,
   _notes text, _revision text, _visit_id uuid, _occurrence_id uuid,
-  _mime_type text, _byte_size bigint, _checksum_sha256 text
+  _mime_type text, _byte_size bigint, _checksum_sha256 text, _existing_document_id uuid DEFAULT NULL
 ) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $function$
@@ -54,7 +54,7 @@ BEGIN
     OR NOT private.workspace_module_is_active(_workspace_id,'obras')
     OR NOT EXISTS (SELECT 1 FROM public.obras o WHERE o.id=_obra_id AND o.workspace_id=_workspace_id)
   THEN RAISE EXCEPTION 'Sem autorização para arquivar documento nesta obra' USING ERRCODE='42501'; END IF;
-  IF _storage_path IS NULL OR left(_storage_path,char_length(_workspace_id::text||'/'||_obra_id::text||'/'||_document_id::text||'/'||_version_id::text||'/'))
+  IF _existing_document_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.obras_documentos d WHERE d.id=_existing_document_id AND d.workspace_id=_workspace_id AND d.obra_id=_obra_id) THEN RAISE EXCEPTION 'Documento de destino inválido' USING ERRCODE='42501'; END IF;\n  IF _storage_path IS NULL OR left(_storage_path,char_length(_workspace_id::text||'/'||_obra_id::text||'/'||_document_id::text||'/'||_version_id::text||'/'))
     <> _workspace_id::text||'/'||_obra_id::text||'/'||_document_id::text||'/'||_version_id::text||'/' OR position('..' in _storage_path)>0
   THEN RAISE EXCEPTION 'Caminho de quarentena inválido' USING ERRCODE='22023'; END IF;
   IF NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id='fkt-vault-quarantine' AND o.name=_storage_path
@@ -70,7 +70,7 @@ BEGIN
   VALUES(_document_id,_workspace_id,btrim(_title),_category,'Documento Works em quarentena até à análise antimalware.','obras','obras',_obra_id,_actor_id);
   INSERT INTO private.fkt_document_versions(id,document_id,workspace_id,version_number,storage_bucket,storage_path,
     original_name,detected_mime_type,byte_size,checksum_sha256,security_status,uploaded_by)
-  VALUES(_version_id,_document_id,_workspace_id,1,'fkt-vault-quarantine',_storage_path,btrim(_original_name),
+  SELECT _version_id,_document_id,_workspace_id,COALESCE(MAX(version_number),0)+1,'fkt-vault-quarantine',_storage_path,btrim(_original_name),
     lower(_mime_type),_byte_size,_checksum_sha256,'pending',_actor_id);
   INSERT INTO private.fkt_works_document_uploads(version_id,document_id,actor_id,workspace_id,obra_id,titulo,categoria,
     entidade_origem,identificador,codigo_desenho,data_documento,notas,revisao,visita_id,ocorrencia_id)
