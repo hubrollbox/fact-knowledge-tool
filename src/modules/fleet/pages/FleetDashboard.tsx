@@ -368,6 +368,9 @@ export default function FleetDashboard() {
     && version.valid_until !== null && version.valid_until >= todayFleet
     && version.valid_until <= maintenanceAlertThrough).map(version => version.contract_id)).size;
   const activeAssignments = assignments.filter(item => item.status === 'active' && !item.ends_at);
+  const counterpartyName = (id: string) => counterparties.find(entity => entity.id === id)?.name ?? 'Contraparte não encontrada';
+  const counterpartyNameForFilter = (id: string) => counterparties.find(entity => entity.id === id)?.name ?? '';
+
   const filteredAssignments = useMemo(() => {
     return assignments.filter(item => assignmentStatusFilter === 'all' || item.status === assignmentStatusFilter);
   }, [assignments, assignmentStatusFilter]);
@@ -1054,8 +1057,6 @@ export default function FleetDashboard() {
     await refresh();
   };
 
-  const counterpartyName = (id: string) => counterparties.find(entity => entity.id === id)?.name ?? 'Contraparte não encontrada';
-  const counterpartyNameForFilter = (id: string) => counterparties.find(entity => entity.id === id)?.name ?? '';
   const getPersonName = (id: string) => people.find(person => person.id === id)?.name ?? 'Pessoa não encontrada';
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
   const exportSources = () => {
