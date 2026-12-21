@@ -21,7 +21,7 @@ VALUES ('f9200000-0000-4000-8000-000000000001','f9100000-0000-4000-8000-00000000
 INSERT INTO public.workspace_members(workspace_id,user_id,role)
 VALUES ('f9200000-0000-4000-8000-000000000001','f9100000-0000-4000-8000-000000000002','viewer');
 
-SELECT plan(10);
+SELECT plan(15);
 
 SELECT ok(to_regclass('public.finance_documents') IS NOT NULL,'Tabela de metadados documentais criada');
 SELECT ok((SELECT public=false FROM storage.buckets WHERE id='fkt-finance-documents'),'Bucket documental é privado');
@@ -30,6 +30,24 @@ SELECT ok(
   NOT has_table_privilege('authenticated','public.finance_documents','INSERT'),
   'O cliente não pode inserir metadados directamente'
 );
+
+SELECT ok(to_regclass('private.fkt_finance_document_uploads') IS NOT NULL
+  AND (SELECT relrowsecurity FROM pg_class WHERE oid='private.fkt_finance_document_uploads'::regclass),
+  'Contexto de quarentena financeiro existe e tem RLS');
+SELECT ok(to_regprocedure('public.fkt_vault_register_finance_document_quarantine_upload(uuid,uuid,uuid,uuid,text,uuid,text,text,text,bigint,text)') IS NOT NULL
+  AND has_function_privilege('service_role','public.fkt_vault_register_finance_document_quarantine_upload(uuid,uuid,uuid,uuid,text,uuid,text,text,text,bigint,text)','EXECUTE')
+  AND NOT has_function_privilege('authenticated','public.fkt_vault_register_finance_document_quarantine_upload(uuid,uuid,uuid,uuid,text,uuid,text,text,text,bigint,text)','EXECUTE'),
+  'Só service_role pode registar uploads financeiros em quarentena');
+SELECT ok(to_regprocedure('public.fkt_vault_finish_finance_document_scan(uuid,uuid,text,text,text,text,text,text,text)') IS NOT NULL
+  AND has_function_privilege('service_role','public.fkt_vault_finish_finance_document_scan(uuid,uuid,text,text,text,text,text,text,text)','EXECUTE')
+  AND NOT has_function_privilege('authenticated','public.fkt_vault_finish_finance_document_scan(uuid,uuid,text,text,text,text,text,text,text)','EXECUTE'),
+  'Só service_role pode finalizar análises de documentos financeiros');
+SELECT ok(EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects'
+  AND policyname='fkt_finance_documents_upload' AND with_check LIKE '%false%'),
+  'Upload directo para o bucket financeiro está bloqueado');
+SELECT ok(EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='finance_documents'
+  AND policyname='finance_documents_insert' AND with_check='false'),
+  'Inserção directa de metadados financeiros está bloqueada');
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','f9100000-0000-4000-8000-000000000001',true);
