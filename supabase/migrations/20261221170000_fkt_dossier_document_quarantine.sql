@@ -33,6 +33,13 @@ DROP POLICY IF EXISTS "via_dossier" ON public.documentos;
 CREATE POLICY fkt_dossier_documents_select ON public.documentos
   FOR SELECT TO authenticated
   USING (public.get_processo_user_id(dossier_id)=auth.uid());
+CREATE POLICY fkt_dossier_documents_insert_metadata_only ON public.documentos
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    storage_path IS NULL
+    AND security_status='legacy'
+    AND public.get_processo_user_id(dossier_id)=auth.uid()
+  );
 CREATE POLICY fkt_dossier_documents_update ON public.documentos
   FOR UPDATE TO authenticated
   USING (public.get_processo_user_id(dossier_id)=auth.uid())
