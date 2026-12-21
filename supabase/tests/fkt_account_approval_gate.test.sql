@@ -130,13 +130,15 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT count(*) = 2 AND bool_and(
+  (SELECT count(*) = 1 AND bool_and(
     position('fkt_account_is_approved' in COALESCE(qual, '') || COALESCE(with_check, '')) > 0
   )
    FROM pg_policies
    WHERE schemaname = 'storage' AND tablename = 'objects'
-     AND policyname IN ('fkt_support_files_insert', 'fkt_support_files_read')),
-  'As políticas de anexos de suporte preservam a verificação de elegibilidade da conta'
+     AND policyname = 'fkt_support_files_read')
+  AND position('false' in coalesce((SELECT with_check FROM pg_policies
+    WHERE schemaname='storage' AND tablename='objects' AND policyname='fkt_support_files_insert'),'')) > 0,
+  'A leitura dos anexos de suporte verifica a elegibilidade e o upload directo está desactivado pela quarentena'
 );
 
 SELECT * FROM finish();
