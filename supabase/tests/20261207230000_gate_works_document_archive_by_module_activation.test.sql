@@ -125,7 +125,8 @@ SELECT throws_ok(
 
 RESET ROLE;
 SELECT ok(
-  position('workspace_module_is_active' in coalesce((SELECT qual FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='obras_documentos_storage_select'),'')) > 0
+  position('obras_can_read' in coalesce((SELECT qual FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='obras_documentos_storage_select'),'')) > 0
+  AND position('obras_documento_versoes' in coalesce((SELECT qual FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='obras_documentos_storage_select'),'')) > 0
   AND position('false' in coalesce((SELECT with_check FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='obras_documentos_storage_insert'),'')) > 0,
   'Document Storage reads enforce active Works and direct authenticated uploads are disabled'
 );
