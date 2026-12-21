@@ -225,7 +225,7 @@ Deno.serve(async (req: Request) => {
     const actorId = userData.user.id;
     const scannerGatewayUrl = Deno.env.get("FKT_SCANNER_GATEWAY_URL") ?? "";
     const scannerAccessClientId = Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_ID") ?? "";
-    const scannerAccessClientSecret = Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_SECRET") ?? Deno.env.get("FKT_SCANNER_GATEWAY_HMAC_SECRET") ?? "";
+    const scannerAccessClientSecret = Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_SECRET") ?? "";
     if (!scannerGatewayUrl || !scannerAccessClientId || !scannerAccessClientSecret) return response({ error: "O serviço de análise de segurança não está configurado." }, 503);
     if (!(req.headers.get("content-type") ?? "").toLowerCase().startsWith("multipart/form-data;")) return response({ error: "O pedido tem de usar multipart/form-data." }, 415);
     if ((req.headers.get("content-encoding") ?? "identity").toLowerCase() !== "identity") return response({ error: "Pedidos com conteúdo comprimido não são aceites." }, 415);
