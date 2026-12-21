@@ -58,7 +58,7 @@ Deno.serve(async(req:Request)=>{
   if(!mime||mime!==file.type)return response({error:"O conteúdo não corresponde a PDF, JPEG, PNG ou WebP válido."},415);
   const checksum=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
   const documentId=crypto.randomUUID();versionId=crypto.randomUUID();
-  quarantinePath=`${authData.user.id}/${workspaceId}/${recordType}/${recordId}/${versionId}`;
+  quarantinePath=`${workspaceId}/${recordType}/${recordId}/${versionId}`;
   const {error:uploadError}=await admin.storage.from(QUARANTINE_BUCKET).upload(quarantinePath,bytes,{contentType:mime,upsert:false});
   if(uploadError)throw uploadError;quarantineCreated=true;
   const {error:registerError}=await callRpc<void>(admin,"fkt_vault_register_finance_document_quarantine_upload",{
