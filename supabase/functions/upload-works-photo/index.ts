@@ -114,9 +114,9 @@ Deno.serve(async (req: Request) => {
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const gatewayUrl = Deno.env.get("FKT_SCANNER_GATEWAY_URL") ?? "";
-    const hmacSecret = Deno.env.get("FKT_SCANNER_GATEWAY_HMAC_SECRET") ?? "";
+    const accessClientId = Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_ID") ?? "";\n    const accessClientSecret = Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_SECRET") ?? Deno.env.get("FKT_SCANNER_GATEWAY_HMAC_SECRET") ?? "";
     if (!supabaseUrl || !anonKey || !serviceKey) throw new Error("Configuração Supabase incompleta.");
-    if (!gatewayUrl || new TextEncoder().encode(hmacSecret).byteLength < 32) {
+    if (!gatewayUrl || !accessClientId || !accessClientSecret) {
       return response({ error: "O serviço de análise de segurança não está configurado." }, 503);
     }
     const userClient = createClient(supabaseUrl, anonKey, {
@@ -267,7 +267,7 @@ Deno.serve(async (req: Request) => {
     if (startError) throw startError;
     let scan: Awaited<ReturnType<typeof scanWithAntimalware>>;
     try {
-      scan = await scanWithAntimalware(bytes, detected.mime, { gatewayUrl, hmacSecret });
+      scan = await scanWithAntimalware(bytes, detected.mime, { gatewayUrl, accessClientId, accessClientSecret });
     } catch (scanError) {
       const { error: failError } = await callRpc<void>(admin, "fkt_vault_fail_document_scan", { _version_id: versionId });
       if (failError) console.error("works_photo_scan_failure_state_update_failed", { code: failError.code ?? "unknown" });
