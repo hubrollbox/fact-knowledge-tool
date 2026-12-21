@@ -21,7 +21,7 @@ VALUES ('f9200000-0000-4000-8000-000000000001','f9100000-0000-4000-8000-00000000
 INSERT INTO public.workspace_members(workspace_id,user_id,role)
 VALUES ('f9200000-0000-4000-8000-000000000001','f9100000-0000-4000-8000-000000000002','viewer');
 
-SELECT plan(15);
+SELECT plan(16);
 
 SELECT ok(to_regclass('public.finance_documents') IS NOT NULL,'Tabela de metadados documentais criada');
 SELECT ok((SELECT public=false FROM storage.buckets WHERE id='fkt-finance-documents'),'Bucket documental é privado');
@@ -48,6 +48,11 @@ SELECT ok(EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablen
 SELECT ok(EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='finance_documents'
   AND policyname='finance_documents_insert' AND with_check='false'),
   'Inserção directa de metadados financeiros está bloqueada');
+
+SELECT ok(NOT has_function_privilege('authenticated',
+  'public.fkt_finance_register_document(uuid,text,uuid,text,text,text,bigint,text)','EXECUTE'),
+  'RPC antiga de registo directo deixou de estar disponível ao cliente');
+
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','f9100000-0000-4000-8000-000000000001',true);
