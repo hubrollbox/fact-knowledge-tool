@@ -37,7 +37,7 @@ export default function Privacidade() {
           <p>O interesse legítimo relativo à segurança não autoriza a utilização dos conteúdos dos clientes para publicidade, comercialização de dados ou treino de modelos. A avaliação de interesse legítimo deve ser mantida em registo pelo responsável e revista se as operações ou os riscos se alterarem.</p>
 
           <h2 className="text-lg font-semibold">4. Formulários e pedidos de piloto</h2>
-          <p>O FKT não disponibiliza actualmente um formulário público de candidatura ao piloto FKT Obras. Por esse motivo, não são recolhidos novos pedidos através desse formulário. Os dados de pedidos recebidos anteriormente podem continuar sujeitos a revisão para apagamento ou anonimização, nos termos da secção 6.</p>
+          <p>O FKT não disponibiliza actualmente um formulário público de candidatura ao piloto FKT Obras. Por esse motivo, não são recolhidos novos pedidos através desse formulário. Os pedidos recebidos anteriormente são eliminados automaticamente após 12 meses desde o último contacto registado, nos termos da secção 6.</p>
           <p>Os contactos enviados pelos canais de suporte ou contacto são tratados para responder ao pedido e gerir a comunicação correspondente. Não são automaticamente convertidos em consentimento para comunicações de marketing.</p>
 
           <h2 className="text-lg font-semibold">5. Destinatários, prestadores e transferências</h2>
