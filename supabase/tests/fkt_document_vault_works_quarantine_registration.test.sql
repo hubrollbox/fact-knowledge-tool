@@ -122,9 +122,10 @@ SELECT ok(
 
 
 SELECT ok(
-  position('obras-acoes-anexos' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0
+  position('storage.buckets' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0
+  AND position('b.public = false' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0
   AND position('storage.objects' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0,
-  'A clean result requires a promoted Works object with matching metadata'
+  'A clean result requires an object in a private destination bucket with matching metadata'
 );
 
 
