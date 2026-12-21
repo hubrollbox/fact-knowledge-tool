@@ -76,7 +76,6 @@ export function DocumentosTab({ processoId }: Props) {
         localizacao: form.localizacao.trim() || null,
         descricao: form.descricao.trim() || null,
         storage_path: null,
-        security_status: 'legacy',
       });
       if (insertError) {
         setError(formatDatabaseError(insertError));
