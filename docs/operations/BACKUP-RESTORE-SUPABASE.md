@@ -33,11 +33,11 @@ Executar no terminal, com a CLI autenticada/configurada e Docker disponível:
 ```bash
 set -euo pipefail
 
-DATE="$(date +%Y-%m-%d)"
+DATE="$(date -u +%Y-%m-%d)"
 BACKUP_ROOT="/caminho/para/disco-fisico/FKT-backups"
 DEST="$BACKUP_ROOT/$DATE"
 
-mkdir -p "$DEST"
+mkdir -p "$DEST/storage"
 umask 077
 
 supabase db dump --db-url "$DATABASE_URL" -f "$DEST/roles.sql" --role-only
