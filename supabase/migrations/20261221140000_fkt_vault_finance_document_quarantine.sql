@@ -1,5 +1,8 @@
 BEGIN;
 
+REVOKE ALL ON FUNCTION public.fkt_finance_register_document(uuid,text,uuid,text,text,text,bigint,text)
+  FROM PUBLIC, anon, authenticated;
+
 CREATE TABLE private.fkt_finance_document_uploads (
   version_id uuid PRIMARY KEY REFERENCES private.fkt_document_versions(id) ON DELETE RESTRICT,
   document_id uuid NOT NULL UNIQUE,
