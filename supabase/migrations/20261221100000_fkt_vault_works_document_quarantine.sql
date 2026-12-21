@@ -149,6 +149,18 @@ DROP POLICY IF EXISTS obras_documentos_storage_insert ON storage.objects;
 CREATE POLICY obras_documentos_insert ON public.obras_documentos FOR INSERT TO authenticated WITH CHECK (false);
 CREATE POLICY obras_documento_versoes_insert ON public.obras_documento_versoes FOR INSERT TO authenticated WITH CHECK (false);
 CREATE POLICY obras_documentos_storage_insert ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id='obras-documentos' AND false);
+DROP POLICY IF EXISTS obras_documentos_storage_select ON storage.objects;
+CREATE POLICY obras_documentos_storage_select ON storage.objects FOR SELECT TO authenticated USING (
+  bucket_id = 'obras-documentos'
+  AND private.obras_can_read(((storage.foldername(name))[1])::uuid)
+  AND EXISTS (
+    SELECT 1 FROM public.obras_documento_versoes v
+    JOIN public.obras o ON o.id=v.obra_id AND o.workspace_id=v.workspace_id
+    WHERE v.storage_path=name
+      AND v.workspace_id=((storage.foldername(name))[1])::uuid
+      AND v.obra_id=((storage.foldername(name))[2])::uuid
+  )
+);
 
 COMMENT ON TABLE private.fkt_works_document_uploads IS
   'Contexto privado de documentos Works em quarentena; as tabelas públicas e o bucket final só são preenchidos após análise limpa.';
