@@ -89,10 +89,11 @@ SELECT is(
   1,
   'Workspace owner can read document links while Works is active'
 );
-SELECT lives_ok(
+SELECT throws_ok(
  $test$INSERT INTO public.obras_documentos (workspace_id,obra_id,titulo)
    VALUES ('b7300000-0000-4000-8000-000000000001','c7300000-0000-4000-8000-000000000001','Novo documento activo')$test$,
- 'Workspace owner can create archive documents while Works is active'
+ '42501', NULL,
+ 'Workspace owner cannot bypass quarantine by inserting archive documents directly, even while Works is active'
 );
 
 SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000002',true);
@@ -125,8 +126,8 @@ SELECT throws_ok(
 RESET ROLE;
 SELECT ok(
   position('workspace_module_is_active' in coalesce((SELECT qual FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='obras_documentos_storage_select'),'')) > 0
-  AND position('workspace_module_is_active' in coalesce((SELECT with_check FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='obras_documentos_storage_insert'),'')) > 0,
-  'Document Storage read and upload policies enforce active Works'
+  AND position('false' in coalesce((SELECT with_check FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='obras_documentos_storage_insert'),'')) > 0,
+  'Document Storage reads enforce active Works and direct authenticated uploads are disabled'
 );
 SELECT ok(
   position('workspace_module_is_active' in coalesce((SELECT qual FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='obras_acao_anexos_storage_select'),'')) > 0,
