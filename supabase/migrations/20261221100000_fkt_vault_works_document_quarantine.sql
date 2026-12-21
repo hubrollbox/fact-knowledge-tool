@@ -17,7 +17,7 @@ CREATE TABLE private.fkt_works_document_uploads (
   visita_id uuid,
   ocorrencia_id uuid,
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
-  CONSTRAINT fkt_works_document_uploads_target CHECK (visita_id IS NULL OR ocorrencia_id IS NULL)
+  CONSTRAINT fkt_works_document_uploads_target CHECK (visita_id IS NOT NULL OR ocorrencia_id IS NOT NULL)
 );
 ALTER TABLE private.fkt_works_document_uploads ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE private.fkt_works_document_uploads FROM PUBLIC, anon, authenticated, service_role;
