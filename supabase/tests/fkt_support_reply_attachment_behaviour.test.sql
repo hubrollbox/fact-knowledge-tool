@@ -93,13 +93,19 @@ SELECT throws_ok(
  'O requerente não consegue responder ao pedido de outro utilizador'
 );
 
--- Storage policy: valid owner/ticket path succeeds; foreign and missing ticket paths fail.
-SELECT lives_ok(
+-- Quarantine: authenticated clients cannot upload directly. Seed a clean legacy fixture as service_role to test reads.
+SELECT throws_ok(
  $q$INSERT INTO storage.objects(bucket_id,name)
     VALUES ('fkt-support-attachments',
             'd6200000-0000-4000-8000-000000000001/d6300000-0000-4000-8000-000000000001/valid.pdf')$q$,
- 'O upload para o caminho do próprio pedido é permitido'
+ '42501',NULL,
+ 'O upload directo para o bucket final é bloqueado pela quarentena'
 );
+SET LOCAL ROLE service_role;
+INSERT INTO storage.objects(bucket_id,name)
+VALUES ('fkt-support-attachments',
+        'd6200000-0000-4000-8000-000000000001/d6300000-0000-4000-8000-000000000001/valid.pdf');
+RESET ROLE;
 SELECT throws_ok(
  $q$INSERT INTO storage.objects(bucket_id,name)
     VALUES ('fkt-support-attachments',
