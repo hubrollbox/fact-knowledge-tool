@@ -16,7 +16,7 @@ CREATE TABLE private.fkt_works_document_uploads (
   revisao text,
   visita_id uuid,
   ocorrencia_id uuid,
-  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  created_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 ALTER TABLE private.fkt_works_document_uploads ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE private.fkt_works_document_uploads FROM PUBLIC, anon, authenticated, service_role;
