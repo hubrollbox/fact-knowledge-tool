@@ -43,7 +43,7 @@ BEGIN
     )) THEN
     RAISE EXCEPTION 'Registo financeiro inexistente neste workspace' USING ERRCODE='23503';
   END IF;
-  IF _storage_path IS DISTINCT FROM _actor_id::text||'/'||_workspace_id::text||'/'||
+  IF _storage_path IS DISTINCT FROM _workspace_id::text||'/'||
       _record_type||'/'||_record_id::text||'/'||_version_id::text
     OR NOT EXISTS (
       SELECT 1 FROM storage.objects o
