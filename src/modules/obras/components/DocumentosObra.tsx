@@ -79,51 +79,27 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
     mutationFn: async (file: File) => {
       if (!workspaceId) throw new Error('Não foi possível identificar o espaço de trabalho.');
       if (!file || !ALLOWED.has(file.type)) throw new Error('Formato não permitido. Utilize PDF, Office, TXT, JPG ou PNG.');
-      if (file.size > MAX_SIZE) throw new Error('O ficheiro excede o limite de 25 MB.');
+      if (file.size < 1 || file.size > MAX_SIZE) throw new Error('O ficheiro tem de ter conteúdo e não pode exceder 25 MB.');
       if (!titulo.trim()) throw new Error('Indique o título do documento.');
       if (categoria === 'desenho_tecnico' && (!codigoDesenho.trim() || !revisaoInicial.trim())) throw new Error('Para um desenho técnico, indique o código e a revisão inicial.');
 
-      const documentId = crypto.randomUUID();
-      const versionId = crypto.randomUUID();
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const path = `${workspaceId}/${obraId}/${documentId}/${versionId}/${safeName}`;
-      const uploaded = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
-      if (uploaded.error) throw uploaded.error;
-
-      const doc = await supabase.from('obras_documentos').insert({
-        id: documentId, workspace_id: workspaceId, obra_id: obraId, titulo: titulo.trim(),
-        categoria, entidade_origem: origem.trim() || null, identificador: identificador.trim() || null,
-        codigo_desenho: codigoDesenho.trim() || null,
-        data_documento: dataDocumento || null, notas: notas.trim() || null,
-      }).select('id').single();
-
-      if (doc.error) {
-        await supabase.storage.from(BUCKET).remove([path]);
-        throw doc.error;
-      }
-
-      const version = await supabase.rpc('create_obras_documento_versao', {
-        _documento_id: documentId,
-        _storage_path: path,
-        _nome_ficheiro: file.name,
-        _mime_type: file.type,
-        _tamanho_bytes: file.size,
-        _revisao: revisaoInicial.trim() || null,
-      });
-      if (version.error) {
-        await supabase.from('obras_documentos').delete().eq('id', documentId);
-        await supabase.storage.from(BUCKET).remove([path]);
-        throw version.error;
-      }
-
-      if (visitaId || ocorrenciaId) {
-        const link = await supabase.from('obras_documentos_ligacoes').insert({
-          documento_id: documentId, workspace_id: workspaceId, obra_id: obraId,
-          visita_id: visitaId || null, ocorrencia_id: ocorrenciaId || null,
-        });
-        if (link.error) toast({ title: 'Documento guardado', description: 'Não foi possível guardar a associação à visita/ocorrência.', variant: 'destructive' });
-      }
-      return documentId;
+      const form = new FormData();
+      form.set('obra_id', obraId);
+      form.set('titulo', titulo.trim());
+      form.set('categoria', categoria);
+      form.set('entidade_origem', origem.trim());
+      form.set('identificador', identificador.trim());
+      form.set('codigo_desenho', codigoDesenho.trim());
+      form.set('data_documento', dataDocumento);
+      form.set('notas', notas.trim());
+      form.set('revisao', revisaoInicial.trim());
+      form.set('visita_id', visitaId);
+      form.set('ocorrencia_id', ocorrenciaId);
+      form.set('file', file, file.name);
+      const { data: result, error } = await supabase.functions.invoke('upload-works-document', { body: form });
+      if (error) throw error;
+      if (!result?.id || result.security_status !== 'clean') throw new Error(result?.error ?? 'O documento não foi aprovado pela análise de segurança.');
+      return result.id as string;
     },
     onSuccess: () => {
       setTitulo(''); setOrigem(''); setIdentificador(''); setCodigoDesenho(''); setRevisaoInicial(''); setDataDocumento(''); setNotas('');
