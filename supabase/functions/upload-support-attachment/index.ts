@@ -64,7 +64,9 @@ Deno.serve(async(req:Request)=>{
   const {error:promoteError}=await admin.storage.from(FINAL_BUCKET).upload(quarantinePath,bytes,{contentType:mime,upsert:false});
   if(promoteError)throw promoteError;
   const {error:recordError}=await admin.from("fkt_support_attachments").insert({
-   ticket_id:ticketId,uploaded_by:authData.user.id,file_name:file.name,storage_path:quarantinePath,content_type:mime,file_size:bytes.byteLength
+   ticket_id:ticketId,uploaded_by:authData.user.id,file_name:file.name,storage_path:quarantinePath,content_type:mime,file_size:bytes.byteLength,security_status:'clean',
+   checksum_sha256:scan.sha256,scan_sha256:scan.sha256,scan_engine:scan.engine,scan_engine_version:scan.engine_version,
+   scan_signature_version:scan.signature_version,scanned_at:new Date().toISOString()
   });
   if(recordError){await admin.storage.from(FINAL_BUCKET).remove([quarantinePath]);throw recordError;}
   const {error:cleanupError}=await admin.storage.from(QUARANTINE_BUCKET).remove([quarantinePath]);
