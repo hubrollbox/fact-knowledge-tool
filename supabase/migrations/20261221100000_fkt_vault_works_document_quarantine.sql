@@ -90,9 +90,9 @@ CREATE OR REPLACE FUNCTION public.fkt_vault_finish_works_document_scan(
 ) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $function$
-DECLARE p private.fkt_works_document_uploads%ROWTYPE;
-DECLARE v_number integer;
-DECLARE v_version uuid;
+DECLARE
+  p private.fkt_works_document_uploads%ROWTYPE;
+  v_version uuid;
 BEGIN
   SELECT * INTO p FROM private.fkt_works_document_uploads WHERE version_id=_version_id FOR UPDATE;
   IF NOT FOUND OR p.actor_id<>_actor_id THEN RAISE EXCEPTION 'Contexto de documento Works inválido' USING ERRCODE='42501'; END IF;
