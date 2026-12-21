@@ -231,7 +231,7 @@ Deno.serve(async (req: Request) => {
 
     const scannerGatewayUrl = Deno.env.get("FKT_SCANNER_GATEWAY_URL") ?? "";
     const scannerAccessClientId = Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_ID") ?? "";
-    const scannerAccessClientSecret = Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_SECRET") ?? Deno.env.get("FKT_SCANNER_GATEWAY_HMAC_SECRET") ?? "";
+    const scannerAccessClientSecret = Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_SECRET") ?? "";
     if (!scannerGatewayUrl || !scannerAccessClientId || !scannerAccessClientSecret) {
       return response({ error: "O serviço de análise de segurança não está configurado." }, 503);
     }
