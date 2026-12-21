@@ -69,7 +69,7 @@ Deno.serve(async(req:Request)=>{
   if(scan.status!=="clean"){const {error}=await admin.storage.from(QUARANTINE_BUCKET).remove([quarantinePath]);if(error)console.error("dossier_quarantine_cleanup_failed");quarantineCreated=false;return response({error:"O documento foi bloqueado pela análise de segurança."},422);}
   const {error:promoteError}=await admin.storage.from(FINAL_BUCKET).upload(finalPath,bytes,{contentType:mime,upsert:false});
   if(promoteError)throw promoteError;finalCreated=true;
-  const {data:inserted,error:insertError}=await user.from("documentos").insert({
+  const {data:inserted,error:insertError}=await admin.from("documentos").insert({
    dossier_id:dossierId,titulo:title.trim(),tipo:typeof form.get("tipo")==="string"?(form.get("tipo") as string).trim()||null:null,
    data_documento:typeof date==="string"&&date?date:null,
    entidade_origem:typeof form.get("entidade_origem")==="string"?(form.get("entidade_origem") as string).trim()||null:null,
