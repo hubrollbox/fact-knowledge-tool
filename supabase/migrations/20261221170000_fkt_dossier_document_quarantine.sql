@@ -40,10 +40,6 @@ CREATE POLICY fkt_dossier_documents_insert_metadata_only ON public.documentos
     AND security_status='legacy'
     AND public.get_processo_user_id(dossier_id)=auth.uid()
   );
-CREATE POLICY fkt_dossier_documents_update ON public.documentos
-  FOR UPDATE TO authenticated
-  USING (public.get_processo_user_id(dossier_id)=auth.uid())
-  WITH CHECK (public.get_processo_user_id(dossier_id)=auth.uid());
 CREATE POLICY fkt_dossier_documents_delete ON public.documentos
   FOR DELETE TO authenticated
   USING (public.get_processo_user_id(dossier_id)=auth.uid());
