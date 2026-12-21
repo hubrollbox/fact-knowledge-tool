@@ -73,9 +73,11 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('obras-fotos' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0
-  AND position('fkt_works_photo_uploads' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0,
-  'Scanner promotion accepts the Works photo bucket only for registered photo versions'
+  position('obras-fotos' IN pg_get_functiondef('public.fkt_vault_finish_works_photo_scan(uuid,uuid,text,text,text,text,text,text)'::regprocedure)) > 0
+  AND position('fkt_vault_finish_document_scan' IN pg_get_functiondef('public.fkt_vault_finish_works_photo_scan(uuid,uuid,text,text,text,text,text,text)'::regprocedure)) > 0
+  AND position('storage.buckets' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0
+  AND position('b.public = false' IN pg_get_functiondef('public.fkt_vault_finish_document_scan(uuid,text,text,text,text,text,text,text,text)'::regprocedure)) > 0,
+  'Photo finalizer selects the Works photo bucket and shared RPC validates private destinations'
 );
 
 SELECT ok(
