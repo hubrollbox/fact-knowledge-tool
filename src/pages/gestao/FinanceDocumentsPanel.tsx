@@ -66,25 +66,15 @@ export function FinanceDocumentsPanel({
       if (!allowedTypes.includes(file.type) || file.size < 1 || file.size > 10 * 1024 * 1024) {
         throw new Error('Formato não permitido ou ficheiro superior a 10 MB. Utilize PDF, JPEG, PNG ou WEBP.');
       }
-      const path = `${workspaceId}/${recordType}/${recordId}/${crypto.randomUUID()}`;
-      const { error: uploadError } = await supabase.storage.from('fkt-finance-documents').upload(path, file, {
-        contentType: file.type,
-        upsert: false,
-      });
-      if (uploadError) throw uploadError;
-      const { error: registerError } = await supabase.rpc('fkt_finance_register_document', {
-        _workspace_id: workspaceId,
-        _record_type: recordType,
-        _record_id: recordId,
-        _storage_path: path,
-        _original_name: file.name,
-        _media_type: file.type,
-        _file_size: file.size,
-        _checksum_sha256: null,
-      });
-      if (registerError) {
-        await supabase.storage.from('fkt-finance-documents').remove([path]);
-        throw registerError;
+      const form = new FormData();
+      form.append('workspace_id', workspaceId);
+      form.append('record_type', recordType);
+      form.append('record_id', recordId);
+      form.append('file', file, file.name);
+      const { data, error } = await supabase.functions.invoke('upload-finance-document', { body: form });
+      if (error) throw error;
+      if (!data || data.security_status !== 'clean' || typeof data.id !== 'string') {
+        throw new Error('O documento não foi aprovado pela análise de segurança.');
       }
     },
     onSuccess: async () => {
