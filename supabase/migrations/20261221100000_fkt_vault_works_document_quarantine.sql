@@ -81,7 +81,7 @@ BEGIN
   INSERT INTO private.fkt_document_versions(id,document_id,workspace_id,version_number,storage_bucket,storage_path,
     original_name,detected_mime_type,byte_size,checksum_sha256,security_status,uploaded_by)
   SELECT _version_id,_document_id,_workspace_id,COALESCE(MAX(version_number),0)+1,'fkt-vault-quarantine',_storage_path,btrim(_original_name),
-    lower(_mime_type),_byte_size,_checksum_sha256,'pending',_actor_id);
+    lower(_mime_type),_byte_size,_checksum_sha256,'pending',_actor_id FROM private.fkt_document_versions WHERE document_id=_document_id;
   INSERT INTO private.fkt_works_document_uploads(version_id,document_id,actor_id,workspace_id,obra_id,titulo,categoria,
     entidade_origem,identificador,codigo_desenho,data_documento,notas,revisao,visita_id,ocorrencia_id)
   VALUES(_version_id,_document_id,_actor_id,_workspace_id,_obra_id,btrim(_title),_category,
