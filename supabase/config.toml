@@ -43,3 +43,6 @@ verify_jwt = true
 
 [functions.upload-perito-evidence]
 verify_jwt = true
+
+[functions.upload-dossier-document]
+verify_jwt = true
