@@ -121,10 +121,12 @@ BEGIN
   THEN RAISE EXCEPTION 'Objecto promovido inválido' USING ERRCODE='23514'; END IF;
   PERFORM public.fkt_vault_finish_document_scan(_version_id,'clean',_scan_sha256,_detected_mime_type,
     _engine,_engine_version,_signature_version,'obras-documentos',_promoted_storage_path);
-  INSERT INTO public.obras_documentos(id,workspace_id,obra_id,titulo,categoria,entidade_origem,identificador,codigo_desenho,data_documento,notas,created_by)
-  VALUES(p.document_id,p.workspace_id,p.obra_id,p.titulo,p.categoria,p.entidade_origem,p.identificador,p.codigo_desenho,p.data_documento,p.notas,p.actor_id);
+  IF NOT EXISTS (SELECT 1 FROM public.obras_documentos WHERE id=p.document_id) THEN
+    INSERT INTO public.obras_documentos(id,workspace_id,obra_id,titulo,categoria,entidade_origem,identificador,codigo_desenho,data_documento,notas,created_by)
+    VALUES(p.document_id,p.workspace_id,p.obra_id,p.titulo,p.categoria,p.entidade_origem,p.identificador,p.codigo_desenho,p.data_documento,p.notas,p.actor_id);
+  END IF;
   INSERT INTO public.obras_documento_versoes(documento_id,workspace_id,obra_id,numero_versao,storage_path,nome_ficheiro,mime_type,tamanho_bytes,uploaded_by,revisao)
-  SELECT p.document_id,p.workspace_id,p.obra_id,1,_promoted_storage_path,v.original_name,v.detected_mime_type,v.byte_size,p.actor_id,p.revisao
+  SELECT p.document_id,p.workspace_id,p.obra_id,COALESCE((SELECT MAX(numero_versao)+1 FROM public.obras_documento_versoes WHERE documento_id=p.document_id),1),_promoted_storage_path,v.original_name,v.detected_mime_type,v.byte_size,p.actor_id,p.revisao
   FROM private.fkt_document_versions v WHERE v.id=_version_id RETURNING id INTO v_version;
   IF p.visita_id IS NOT NULL OR p.ocorrencia_id IS NOT NULL THEN
     INSERT INTO public.obras_documentos_ligacoes(documento_id,workspace_id,obra_id,visita_id,ocorrencia_id,created_by)
@@ -136,8 +138,8 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.fkt_vault_register_works_document_quarantine_upload(uuid,uuid,uuid,uuid,uuid,text,text,text,text,text,text,text,date,text,text,uuid,uuid,text,bigint,text) FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION public.fkt_vault_register_works_document_quarantine_upload(uuid,uuid,uuid,uuid,uuid,text,text,text,text,text,text,text,date,text,text,uuid,uuid,text,bigint,text) TO service_role;
+REVOKE ALL ON FUNCTION public.fkt_vault_register_works_document_quarantine_upload(uuid,uuid,uuid,uuid,uuid,text,text,text,text,text,text,text,date,text,text,uuid,uuid,text,bigint,text,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.fkt_vault_register_works_document_quarantine_upload(uuid,uuid,uuid,uuid,uuid,text,text,text,text,text,text,text,date,text,text,uuid,uuid,text,bigint,text,uuid) TO service_role;
 REVOKE ALL ON FUNCTION public.fkt_vault_finish_works_document_scan(uuid,uuid,text,text,text,text,text,text) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.fkt_vault_finish_works_document_scan(uuid,uuid,text,text,text,text,text,text) TO service_role;
 
