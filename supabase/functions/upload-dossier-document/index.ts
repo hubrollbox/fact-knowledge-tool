@@ -5,6 +5,11 @@ import { scanWithAntimalware } from "../_shared/antimalware.ts";
 const corsHeaders = { "Access-Control-Allow-Origin":"*", "Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type", "Access-Control-Allow-Methods":"POST, OPTIONS" };
 const QUARANTINE_BUCKET="fkt-vault-quarantine", FINAL_BUCKET="documentos", MAX_SIZE=10*1024*1024;
 type AdminClient=ReturnType<typeof createClient>;
+type RpcResult<T>={data:T|null;error:{message:string;code?:string}|null};
+function callRpc<T>(client:AdminClient,name:string,args:Record<string,unknown>):Promise<RpcResult<T>> {
+ const invoke=client.rpc as unknown as (rpcName:string,rpcArgs:Record<string,unknown>)=>Promise<RpcResult<T>>;
+ return invoke(name,args);
+}
 function response(body:unknown,status=200){return new Response(JSON.stringify(body),{status,headers:{...corsHeaders,"Content-Type":"application/json"}});}
 function isUuid(v:string){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);}
 function safeName(v:string){return v.normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,100)||"documento";}
@@ -65,7 +70,22 @@ Deno.serve(async(req:Request)=>{
   if(uploadError)throw uploadError;quarantineCreated=true;
   let scan:Awaited<ReturnType<typeof scanWithAntimalware>>;
   try{scan=await scanWithAntimalware(bytes,mime,{gatewayUrl,accessClientId,accessClientSecret});}
-  catch(error){console.error("dossier_document_scan_failed");throw error;}
+  catch(error){
+   const {error:recordError}=await callRpc<void>(admin,"fkt_vault_record_dossier_document_scan",{
+    _actor_id:authData.user.id,_dossier_id:dossierId,_original_name:file.name,_media_type:mime,
+    _file_size:bytes.byteLength,_checksum_sha256:checksum,_scan_status:"error",
+    _scan_sha256:null,_scan_engine:null,_scan_engine_version:null,_scan_signature_version:null
+   });
+   if(recordError)console.error("dossier_scan_error_audit_failed");
+   console.error("dossier_document_scan_failed");throw error;
+  }
+  const {error:recordError}=await callRpc<void>(admin,"fkt_vault_record_dossier_document_scan",{
+   _actor_id:authData.user.id,_dossier_id:dossierId,_original_name:file.name,_media_type:mime,
+   _file_size:bytes.byteLength,_checksum_sha256:checksum,_scan_status:scan.status,
+   _scan_sha256:scan.sha256,_scan_engine:scan.engine,_scan_engine_version:scan.engine_version,
+   _scan_signature_version:scan.signature_version
+  });
+  if(recordError)throw recordError;
   if(scan.status!=="clean"){const {error}=await admin.storage.from(QUARANTINE_BUCKET).remove([quarantinePath]);if(error)console.error("dossier_quarantine_cleanup_failed");quarantineCreated=false;return response({error:"O documento foi bloqueado pela análise de segurança."},422);}
   const {error:promoteError}=await admin.storage.from(FINAL_BUCKET).upload(finalPath,bytes,{contentType:mime,upsert:false});
   if(promoteError)throw promoteError;finalCreated=true;
