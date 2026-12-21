@@ -26,10 +26,9 @@ SELECT ok(
     FROM pg_policy
     WHERE polrelid = 'storage.objects'::regclass
       AND polname = 'fkt_support_files_insert'
-      AND position('fkt_support_tickets' in pg_get_expr(polwithcheck, polrelid)) > 0
-      AND position('created_by' in pg_get_expr(polwithcheck, polrelid)) > 0
+      AND position('false' in pg_get_expr(polwithcheck, polrelid)) > 0
   ),
-  'A política de upload valida o pedido existente e a sua titularidade'
+  'A política de upload directo está desactivada enquanto os anexos passam pela quarentena'
 );
 
 SELECT * FROM finish();
