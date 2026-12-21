@@ -90,7 +90,7 @@ BEGIN
       (SELECT storage_path FROM private.fkt_document_versions WHERE id=_version_id)
       OR NOT EXISTS(SELECT 1 FROM storage.objects o JOIN private.fkt_document_versions v ON v.id=_version_id
         WHERE o.bucket_id='fkt-finance-documents' AND o.name=_promoted_storage_path
-          AND (o.metadata->>'size')::bigint=v.byte_size AND lower(o.metadata->>'mimetype')=lower(_detected_mime_type))) THEN
+          AND (o.metadata->>'size')::bigint=v.byte_size AND lower(o.metadata->>'mimetype')=lower(_detected_mime_type)))) THEN
     RAISE EXCEPTION 'Autorização ou objecto promovido inválido' USING ERRCODE='42501';
   END IF;
   PERFORM public.fkt_vault_finish_document_scan(_version_id,_status,_scan_sha256,_detected_mime_type,
