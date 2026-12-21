@@ -55,9 +55,9 @@ Deno.serve(async(req:Request)=>{
     const authorization=req.headers.get("Authorization");
     if(!authorization?.startsWith("Bearer ")) return response({error:"Sessão inválida."},401);
     const url=Deno.env.get("SUPABASE_URL"),anon=Deno.env.get("SUPABASE_ANON_KEY"),service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    const gatewayUrl=Deno.env.get("FKT_SCANNER_GATEWAY_URL")??"",hmacSecret=Deno.env.get("FKT_SCANNER_GATEWAY_HMAC_SECRET")??"";
+    const gatewayUrl=Deno.env.get("FKT_SCANNER_GATEWAY_URL")??"",accessClientId=Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_ID")??"",accessClientSecret=Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_SECRET")??Deno.env.get("FKT_SCANNER_GATEWAY_HMAC_SECRET")??"";
     if(!url||!anon||!service) throw new Error("Supabase configuration missing");
-    if(!gatewayUrl||new TextEncoder().encode(hmacSecret).byteLength<32) return response({error:"Serviço de análise de segurança indisponível."},503);
+    if(!gatewayUrl||!accessClientId||!accessClientSecret) return response({error:"Serviço de análise de segurança indisponível."},503);
     const user=createClient(url,anon,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:authorization}}});
     const {data:authData,error:authError}=await user.auth.getUser(authorization.slice(7));
     if(authError||!authData.user) return response({error:"Sessão inválida ou expirada."},401);
@@ -98,7 +98,7 @@ Deno.serve(async(req:Request)=>{
     const {error:startError}=await callRpc<void>(admin,"fkt_vault_start_document_scan",{_version_id:versionId});
     if(startError)throw startError;
     let scan:Awaited<ReturnType<typeof scanWithAntimalware>>;
-    try{scan=await scanWithAntimalware(bytes,mime,{gatewayUrl,hmacSecret});}
+    try{scan=await scanWithAntimalware(bytes,mime,{gatewayUrl,accessClientId,accessClientSecret});}
     catch(error){const {error:failError}=await callRpc<void>(admin,"fkt_vault_fail_document_scan",{_version_id:versionId});if(failError)console.error("perito_scan_failure_state_update_failed");throw error;}
     if(scan.status==="clean"){
       const {error:promoteError}=await admin.storage.from(FINAL_BUCKET).upload(quarantinePath,bytes,{contentType:mime,upsert:false});
