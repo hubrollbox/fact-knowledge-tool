@@ -16,7 +16,7 @@ function safeName(v:string){return v.normalize("NFKC").replace(/[^a-zA-Z0-9._-]/
 function detectMime(b:Uint8Array,n:string):string|null{
  const ext=n.toLowerCase().split(".").pop()??"";
  if(ext==="pdf"&&b.length>=12&&new TextDecoder().decode(b.subarray(0,5))==="%PDF-"&&new TextDecoder().decode(b.subarray(Math.max(0,b.length-2048))).includes("%%EOF"))return "application/pdf";
- if((ext==="jpg"||ext==="jpeg")&&b.length>=4&&b[0]===255&&b[1]===216&&b[2]===255&&b[3]===224||((ext==="jpg"||ext==="jpeg")&&b.length>=4&&b[0]===255&&b[1]===216&&b[2]===255&&b.at(-2)===255&&b.at(-1)===217))return "image/jpeg";
+ if((ext==="jpg"||ext==="jpeg")&&b.length>=4&&b[0]===255&&b[1]===216&&b[2]===255&&b.at(-2)===255&&b.at(-1)===217)return "image/jpeg";
  if(ext==="png"&&b.length>=45&&b[0]===137&&b[1]===80&&b[2]===78&&b[3]===71&&new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(12,false)===0x49484452&&new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(b.length-8,false)===0x49454e44)return "image/png";
  if(ext==="webp"&&b.length>=16&&new TextDecoder().decode(b.subarray(0,4))==="RIFF"&&new TextDecoder().decode(b.subarray(8,12))==="WEBP")return "image/webp";
  return null;
