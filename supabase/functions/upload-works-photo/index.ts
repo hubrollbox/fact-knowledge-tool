@@ -115,7 +115,7 @@ Deno.serve(async (req: Request) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const gatewayUrl = Deno.env.get("FKT_SCANNER_GATEWAY_URL") ?? "";
     const accessClientId = Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_ID") ?? "";
-    const accessClientSecret = Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_SECRET") ?? Deno.env.get("FKT_SCANNER_GATEWAY_HMAC_SECRET") ?? "";
+    const accessClientSecret = Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_SECRET") ?? "";
     if (!supabaseUrl || !anonKey || !serviceKey) throw new Error("Configuração Supabase incompleta.");
     if (!gatewayUrl || !accessClientId || !accessClientSecret) {
       return response({ error: "O serviço de análise de segurança não está configurado." }, 503);
