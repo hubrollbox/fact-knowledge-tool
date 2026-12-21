@@ -63,6 +63,8 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/upload-works-action-attachment/index.ts
       - name: Type-check Works photo quarantine upload function
         run: deno check --node-modules-dir=auto supabase/functions/upload-works-photo/index.ts
+      - name: Type-check Works document quarantine upload function
+        run: deno check --node-modules-dir=auto supabase/functions/upload-works-document/index.ts
       - name: Type-check Perito evidence quarantine upload function
         run: deno check --node-modules-dir=auto supabase/functions/upload-perito-evidence/index.ts
       - name: Type-check Lex document quarantine upload function
