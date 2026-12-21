@@ -224,8 +224,9 @@ Deno.serve(async (req: Request) => {
     if (!await hasFktAccountAccess(() => userClient.rpc("fkt_account_access_status"))) return response({ error: "A conta não está autorizada a utilizar o FKT." }, 403);
     const actorId = userData.user.id;
     const scannerGatewayUrl = Deno.env.get("FKT_SCANNER_GATEWAY_URL") ?? "";
-    const scannerHmacSecret = Deno.env.get("FKT_SCANNER_GATEWAY_HMAC_SECRET") ?? "";
-    if (!scannerGatewayUrl || new TextEncoder().encode(scannerHmacSecret).byteLength < 32) return response({ error: "O serviço de análise de segurança não está configurado." }, 503);
+    const scannerAccessClientId = Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_ID") ?? "";
+    const scannerAccessClientSecret = Deno.env.get("FKT_SCANNER_GATEWAY_ACCESS_CLIENT_SECRET") ?? "";
+    if (!scannerGatewayUrl || !scannerAccessClientId || !scannerAccessClientSecret) return response({ error: "O serviço de análise de segurança não está configurado." }, 503);
     if (!(req.headers.get("content-type") ?? "").toLowerCase().startsWith("multipart/form-data;")) return response({ error: "O pedido tem de usar multipart/form-data." }, 415);
     if ((req.headers.get("content-encoding") ?? "identity").toLowerCase() !== "identity") return response({ error: "Pedidos com conteúdo comprimido não são aceites." }, 415);
     const requestBody = await readRequestBodyLimited(req, MAX_SIZE + 256 * 1024);
