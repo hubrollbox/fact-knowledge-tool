@@ -63,31 +63,36 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question = 'O que é o FKT Frotas?'
+      AND question = 'O que é o FKT Fleet?'
       AND answer ILIKE '%módulo especializado em preparação%'
       AND answer ILIKE '%não está disponível para utilização%'
   ),
-  'Frotas overview describes planned scope rather than operational availability'
+  'Fleet overview describes controlled-test scope and access limits'
 );
 
 SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question = 'O FKT Frotas já está disponível?'
-      AND answer ILIKE '%está em preparação%'
-      AND answer ILIKE '%não está disponível para utilização, contratação ou pedido de activação%'
+      AND question = 'O FKT Fleet já está disponível?'
+      AND answer ILIKE '%não está disponível para utilização geral%'
+      AND answer ILIKE '%activação expressa pelo Administrador Global%'
   ),
-  'Frotas availability FAQ matches the public preparing state'
+  'Fleet availability FAQ accurately describes controlled-test access'
 );
 
 SELECT ok(
-  NOT EXISTS (
+  EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question ILIKE '%Fleet%'
+      AND question = 'O que é o FKT Fleet?'
+  )
+  AND NOT EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module = 'fleet' AND is_published
+      AND question ILIKE '%Frotas%'
   ),
-  'Public Frotas FAQ uses the approved product name'
+  'Public Fleet FAQ uses the approved product name'
 );
 
 SELECT ok(
@@ -114,22 +119,22 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question = 'Que informação está prevista no FKT Frotas?'
+      AND question = 'Que informação está prevista no FKT Fleet?'
       AND answer ILIKE '%âmbito previsto%'
       AND answer ILIKE '%ainda não estão disponíveis para utilização%'
   ),
-  'Frotas planned information is distinguished from available functionality'
+  'Fleet scope is distinguished from generally available functionality'
 );
 
 SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question = 'O FKT Frotas tem GPS ou sincronização automática com plataformas?'
+      AND question = 'O FKT Fleet tem GPS ou sincronização automática com plataformas?'
       AND answer ILIKE '%não inclui rastreamento GPS%'
       AND answer ILIKE '%não está disponível para utilização%'
   ),
-  'Frotas FAQ accurately describes excluded integrations and availability'
+  'Fleet FAQ accurately describes excluded integrations and availability'
 );
 
 SELECT ok(
