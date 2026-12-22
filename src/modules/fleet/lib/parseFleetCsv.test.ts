@@ -25,7 +25,7 @@ describe('parseFleetCsv', () => {
   });
 
   it('marks a row with an unterminated quoted field as malformed', () => {
-    const result = parseFleetCsv('id,name\\n1,"unfinished');
+    const result = parseFleetCsv('id,name\n1,"unfinished');
     expect(result.rows).toEqual([['1', 'unfinished']]);
     expect(result.malformedRows).toContain(2);
   });
