@@ -62,7 +62,7 @@ describe('Onboarding module workspace states', () => {
     state.workspace = null;
     renderPage();
 
-    expect(screen.getByText('Não existe um workspace associado a esta conta.')).toBeInTheDocument();
+    expect(screen.getByText('Não existe um workspace associado a esta conta. Conclua primeiro a configuração do FKT Core.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Configurar FKT Core' }));
     expect(state.navigate).toHaveBeenCalledWith('/configuracao-inicial');
   });
