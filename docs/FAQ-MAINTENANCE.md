@@ -7,13 +7,13 @@ As FAQ são documentação funcional da plataforma. Não devem ser atualizadas a
 As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição do produto e os mesmos estados de acesso. A disponibilidade comercial e a possibilidade técnica de activar um módulo são conceitos separados.
 
 - **FKT Core:** gratuito e transversal. Documentar apenas capacidades comuns efectivamente disponíveis.
-- **FKT Obras, FKT Inspect, FKT Perito e FKT Compliance:** estão em preparação para os respectivos gates. Só poderão ser apresentados como piloto depois de cumpridos os critérios de prontidão da issue #511; não existe, nesta fase, candidatura pública nem pedido normal de activação.
-- **FKT Jurídico (Lex):** avaliação exclusivamente por convite; não existe pedido público de activação nem acesso operacional.
-- **FKT Veterinária (Vet):** em preparação; acesso geral ainda não aberto.
+- **FKT Obras, FKT Inspecção, FKT Vistoria e FKT Conformidade:** estão em preparação para os respectivos gates. Só poderão ser apresentados como piloto depois de cumpridos os critérios de prontidão da issue #511; não existe, nesta fase, candidatura pública nem pedido normal de activação.
+- **FKT Jurídico:** avaliação exclusivamente por convite; não existe pedido público de activação nem acesso operacional.
+- **FKT Veterinária:** em preparação; acesso geral ainda não aberto.
 - **FKT Frotas:** em preparação; não disponível para utilização, contratação ou pedido de activação.
 - **FKT Dev:** fora do catálogo comercial e da navegação pública dos módulos. Preservar código e registos históricos; as FAQ Dev devem permanecer despublicadas.
 
-A ordem pública do catálogo deve seguir a nomenclatura aprovada: Obras, Inspect, Perito, Jurídico, Veterinária, Conformidade e Frotas. O catálogo público é uma lista própria; não deve ser inferido da lista interna usada pelos selectors da aplicação.
+A ordem pública do catálogo deve seguir a nomenclatura aprovada: Obras, Inspecção, Vistoria, Jurídico, Veterinária, Conformidade e Frotas. O catálogo público é uma lista própria; não deve ser inferido da lista interna usada pelos selectors da aplicação.
 
 **Campo e Escritório** são modos de trabalho da mesma aplicação e devem ser documentados transversalmente, sem os apresentar como módulos ou produtos separados.
 
@@ -50,7 +50,7 @@ Se a alteração não afectar a experiência do utilizador, registar «Sem impac
 No primeiro dia útil de cada mês, o responsável pelo produto deve percorrer a área Ajuda e Suporte e:
 
 - testar as instruções de acesso, conta, workspaces, módulos e permissões;
-- verificar os percursos principais de FKT Works, Inspect, Perito e Compliance, e confirmar o estado/âmbito de Lex e Vet nas respectivas decisões de produto;
+- verificar os percursos principais de FKT Obras, FKT Inspecção, FKT Vistoria e FKT Conformidade, e confirmar o estado/âmbito de Lex e Vet nas respectivas decisões de produto;
 - pesquisar respostas duplicadas, contraditórias ou sem percurso de navegação;
 - confirmar que as limitações conhecidas continuam actuais;
 - rever a data de revisão apenas depois de validar o conteúdo;
