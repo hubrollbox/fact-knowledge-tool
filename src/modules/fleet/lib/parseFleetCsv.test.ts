@@ -9,6 +9,13 @@ describe('parseFleetCsv', () => {
     expect(result.rows).toEqual([['2026-12-01', 'Ana', '12,50']]);
   });
 
+  it('detects a semicolon delimiter after leading blank lines', () => {
+    const result = parseFleetCsv('\n\r\nData;Motorista;Valor\r\n2026-12-01;Ana;12,50');
+    expect(result.delimiter).toBe(';');
+    expect(result.headers).toEqual(['Data', 'Motorista', 'Valor']);
+    expect(result.rows).toEqual([['2026-12-01', 'Ana', '12,50']]);
+  });
+
   it('preserves delimiters and line breaks inside quoted fields', () => {
     const result = parseFleetCsv('id,description\n1,"first, line\nsecond line"');
     expect(result.rows[0]).toEqual(['1', 'first, line\nsecond line']);
