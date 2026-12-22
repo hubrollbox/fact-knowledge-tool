@@ -51,7 +51,7 @@ const PAGE_SIZE = 25;
 const MODULE_LABELS: Record<string, string> = {
   core: 'FKT Core',
   obras: 'FKT Obras',
-  inspect: 'FKT Inspeção',
+  inspect: 'FKT Inspecção',
   perito: 'FKT Vistoria',
   juridico: 'FKT Jurídico',
   canil: 'FKT Veterinária',
