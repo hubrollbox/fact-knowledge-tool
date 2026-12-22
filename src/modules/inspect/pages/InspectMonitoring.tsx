@@ -385,7 +385,7 @@ function MonitoringWorkspace() {
         <Badge variant="outline">{canManage ? 'Gestão HACCP' : canRecord ? 'Colaborador' : 'Consulta (só leitura)'}</Badge>
       </div>
 
-      {canManage && !fieldMode && <Card><CardHeader><CardTitle className="flex items-center gap-2"><ClipboardCheck className="h-5 w-5" />Tarefas previstas</CardTitle></CardHeader><CardContent className="space-y-3">
+      {canRecord && <Card><CardHeader><CardTitle className="flex items-center gap-2"><ClipboardCheck className="h-5 w-5" />{fieldMode ? 'Tarefas para executar' : 'Tarefas previstas'}</CardTitle></CardHeader><CardContent className="space-y-3">
         {tasksQuery.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : tasks.map(task => {
           const control = taskControl(task);
           const snapshot = task.instruction_snapshot ?? {};
