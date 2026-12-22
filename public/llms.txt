@@ -12,7 +12,7 @@ Uma conta pode participar em vários espaços de trabalho, trabalhando num espa�
 
 - **FKT Core** — base funcional gratuita nos termos de acesso publicados: espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda e acompanhamento.
 - **Finance (Tesouraria)** — área funcional integrada no Core; não é um módulo adicional.
-- **Arquivo documental** — capacidade transversal prevista para o Core, ainda não disponível nesta versão.
+- **Arquivo documental** — capacidade transversal incluída no âmbito do Core, mas ainda não disponível operacionalmente nesta versão.
 
 ## Módulos e estado
 
