@@ -31,12 +31,12 @@ describe('parseFleetCsv', () => {
   });
 
   it('reports physical source lines after blank lines', () => {
-    const result = parseFleetCsv('id,name\\n\\n1,Ana,extra');
+    const result = parseFleetCsv('id,name\n\n1,Ana,extra');
     expect(result.malformedRows).toEqual([3]);
   });
 
   it('reports the starting physical line of an unterminated multiline field', () => {
-    const result = parseFleetCsv('id,name\\r\\n\\r\\n1,"unfinished\\r\\ncontinued');
+    const result = parseFleetCsv('id,name\r\n\r\n1,"unfinished\r\ncontinued');
     expect(result.malformedRows).toContain(3);
   });
 
