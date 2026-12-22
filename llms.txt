@@ -37,6 +37,8 @@ O FKT não é uma ferramenta de fact-checking, um ERP genérico, um software de 
 
 ## Ligações públicas actuais
 
+A base URL abaixo é o endereço actual do alojamento Vercel e deverá ser substituída quando o domínio próprio do FKT estiver configurado.
+
 - Página principal: https://v0-fact-knowledge-tool.vercel.app/
 - Catálogo de módulos: https://v0-fact-knowledge-tool.vercel.app/aplicacoes
 - Complementos e integrações: https://v0-fact-knowledge-tool.vercel.app/aplicacoes/addons
