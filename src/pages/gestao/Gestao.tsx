@@ -17,7 +17,7 @@ import { Building2, Users, ShieldCheck, Save, Mail, RefreshCw, XCircle, Send, Us
 
 export default function Gestao() {
   const { workspace, activeModules } = useModuloActivo();
-  const { role, hasOwnerAccess, isLegacyAdmin, isLoading: roleLoading } = useWorkspaceRole();
+  const { role, hasOwnerAccess, isLegacyAdmin, isLoading: roleLoading, isError: roleError } = useWorkspaceRole();
   const { isGlobalAdmin, isLoading: adminLoading } = useFktGlobalAdmin();
   const canManageInvites = hasOwnerAccess;
   const canManageWorkspace = hasOwnerAccess;
@@ -168,6 +168,7 @@ export default function Gestao() {
     <AppLayout>
       <div className="space-y-6">
         <PageHeader title="Gestão do workspace" description="Um único espaço partilhado por todos os módulos activos. Gere a organização, os módulos e a equipa neste local." />
+        {roleError && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">Não foi possível confirmar as permissões deste workspace. A gestão permanece bloqueada; tente actualizar a página.</p>}
         <div className="grid gap-3 sm:grid-cols-3" aria-label="Secções de gestão do workspace">
           <a href="#workspace-organization" className="flex items-center gap-3 rounded-lg border p-3 text-sm font-medium transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <Building2 className="h-5 w-5 text-muted-foreground" /> Organização
