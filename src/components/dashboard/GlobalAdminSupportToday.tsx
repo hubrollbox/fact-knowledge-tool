@@ -55,22 +55,22 @@ export function GlobalAdminSupportToday() {
             <h2 className="font-semibold">Pedidos de suporte</h2>
             <p className="text-sm text-muted-foreground">
               {tickets.isError
-                ? 'Não foi possível consultar os pedidos por tratar.'
+                ? 'Não foi possível consultar os novos pedidos.'
                 : tickets.isLoading
-                  ? 'A consultar pedidos por tratar…'
+                  ? 'A consultar novos pedidos…'
                   : tickets.data === 0
-                    ? 'Não existem pedidos por tratar.'
-                    : 'Pedidos que aguardam tratamento pela Administração Global.'}
+                    ? 'Não existem pedidos novos desde a última consulta.'
+                    : 'Pedidos recebidos desde a última consulta da Administração Global.'}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-2xl font-semibold tabular-nums" aria-label={tickets.data === undefined ? 'Contagem indisponível' : `${tickets.data} pedidos por tratar`}>
+          <span className="text-2xl font-semibold tabular-nums" aria-label={tickets.data === undefined ? 'Contagem indisponível' : `${tickets.data} pedidos novos desde a última consulta`}>
             {tickets.isError ? '—' : tickets.data ?? '…'}
           </span>
           <Link
             to="/ajuda-suporte?tab=manage#support"
-            onClick={() => { void markSupportRead.mutateAsync(); }}
+            onClick={() => { markSupportRead.mutate(); }}
             className="inline-flex items-center gap-1 text-sm font-medium text-primary underline underline-offset-4"
           >
             Gerir pedidos <ArrowRight className="h-4 w-4" aria-hidden="true" />
