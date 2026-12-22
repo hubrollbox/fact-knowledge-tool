@@ -256,7 +256,7 @@ export function CoreAttentionBoard() {
   const modules = [
     { slug: 'obras', title: 'FKT Obras', query: works, items: worksItems, partialError: false },
     { slug: 'juridico', title: 'FKT Jurídico', query: lex, items: lexItems, partialError: false },
-    { slug: 'inspect', title: 'FKT Inspeção', query: inspect, items: inspectItems, partialError: inspectSourcesFailed },
+    { slug: 'inspect', title: 'FKT Inspecção', query: inspect, items: inspectItems, partialError: inspectSourcesFailed },
     { slug: 'perito', title: 'FKT Vistoria', query: perito, items: peritoItems, partialError: false },
     { slug: 'canil', title: 'FKT Veterinária', query: vet, items: vetItems, partialError: false },
   ].filter((entry) => activeModules.includes(entry.slug as typeof activeModules[number]));
