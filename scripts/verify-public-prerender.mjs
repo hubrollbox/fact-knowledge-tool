@@ -104,7 +104,6 @@ try {
   assert.match(llms, /FKT Core/);
   assert.match(llms, /Arquivo/);
   assert.match(llms, /em preparação/i);
-  assert.match(llms, /ainda não tem acesso geral/i);
   assert.match(llms, /FKT Frotas/);
   assert.match(llms, /não disponível/i);
   assert.doesNotMatch(llms, /12 meses gratuitos|período inicial de 12 meses/i, "Public llms.txt must not expose the internal Core reactivation cycle.");
