@@ -1,4 +1,4 @@
--- Verify the public FKT Lex FAQ describes invitation-only evaluation
+-- Verify the public FKT Jurídico FAQ describes invitation-only evaluation
 -- without implying that approval grants operational access.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
@@ -10,7 +10,7 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'lex'
       AND is_published
-      AND question = 'O FKT Lex já pode ser utilizado?'
+      AND question = 'O FKT Jurídico já pode ser utilizado?'
       AND answer ILIKE '%avaliação exclusivamente por convite%'
       AND answer ILIKE '%não concede acesso automaticamente%'
   ),
@@ -22,7 +22,7 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'lex'
       AND is_published
-      AND question = 'O que inclui o FKT Lex?'
+      AND question = 'O que inclui o FKT Jurídico?'
       AND answer ILIKE '%âmbito previsto%'
       AND answer ILIKE '%avaliação exclusivamente por convite%'
       AND answer ILIKE '%não está disponível para utilização operacional%'
@@ -35,7 +35,7 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'lex'
       AND is_published
-      AND question = 'Como funciona a verificação de potenciais conflitos no FKT Lex?'
+      AND question = 'Como funciona a verificação de potenciais conflitos no FKT Jurídico?'
       AND answer ILIKE '%mesmo workspace%'
       AND answer ILIKE '%apreciação humana%'
       AND answer NOT ILIKE '%decide automaticamente%'
@@ -50,11 +50,11 @@ SELECT ok(
     WHERE module = 'lex'
       AND is_published
       AND question NOT IN (
-        'O FKT Lex já pode ser utilizado?',
-        'Que âmbito está previsto no FKT Lex?',
-        'O FKT Lex presta aconselhamento jurídico?',
-        'O que inclui o FKT Lex?',
-        'Como funciona a verificação de potenciais conflitos no FKT Lex?'
+        'O FKT Jurídico já pode ser utilizado?',
+        'Que âmbito está previsto no FKT Jurídico?',
+        'O FKT Jurídico presta aconselhamento jurídico?',
+        'O que inclui o FKT Jurídico?',
+        'Como funciona a verificação de potenciais conflitos no FKT Jurídico?'
       )
   ),
   'no legacy operational Lex FAQ remain public outside the approved descriptive set'
