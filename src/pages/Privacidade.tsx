@@ -12,7 +12,7 @@ export default function Privacidade() {
       <PublicHeader />
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Política de Privacidade</h1>
-        <p className="text-sm text-muted-foreground">Última revisão: 21 de dezembro de 2026</p>
+        <p className="text-sm text-muted-foreground">Última revisão: 22 de dezembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <h2 className="text-lg font-semibold">1. Responsável pelo tratamento</h2>
@@ -44,7 +44,6 @@ export default function Privacidade() {
           <p>Para disponibilizar o serviço, a plataforma utiliza prestadores tecnológicos. A infraestrutura de base de dados, autenticação, armazenamento e funções de servidor utiliza Supabase; o alojamento e a disponibilização da aplicação web utilizam Vercel. O projecto Supabase está configurado na região eu-west-1. A região da base de dados não significa que todos os tratamentos auxiliares, registos técnicos ou subprocessadores ocorram exclusivamente no Espaço Económico Europeu.</p>
           <p>Os prestadores apenas podem tratar dados na medida necessária à prestação dos respectivos serviços e nos termos dos contratos e instruções aplicáveis. A Obtainssuccess, Lda. deve manter actualizado o inventário de prestadores, os acordos de tratamento, os subprocessadores e as garantias para transferências internacionais. Quando uma transferência para país terceiro seja aplicável, será utilizado um mecanismo previsto no capítulo V do RGPD e avaliadas as medidas suplementares necessárias.</p>
           <p>Para o envio de convites e comunicações transaccionais de acesso a espaços de trabalho, o FKT utiliza também a Resend. Neste fluxo, são transmitidos ao prestador o endereço de email do destinatário, o nome do espaço de trabalho, a ligação de acesso e o conteúdo da mensagem. A documentação do prestador indica tratamento/armazenamento de dados nos Estados Unidos da América. A entidade contratante da conta, o plano, a aceitação e aplicabilidade do acordo de tratamento de dados, os subprocessadores relevantes e as garantias concretas da transferência internacional permanecem sujeitos a confirmação documental.</p>
-          <p>Existe uma conta Cloudflare associada à administração técnica, mas, na data desta revisão, não foi identificado um projecto Cloudflare Pages nem uma zona de domínio activa para o FKT. A Cloudflare não é, por isso, apresentada nesta política como alojamento actualmente utilizado pelo serviço.</p>
           <p>Na versão actualmente disponibilizada, o FKT não disponibiliza checkout nem processamento de pagamentos. Não é utilizado, para este efeito, um prestador de pagamentos integrado na plataforma.</p>
           <p>Os dados podem ainda ser comunicados a autoridades públicas quando exista obrigação legal, ou a assessores profissionais sujeitos a deveres de confidencialidade quando tal seja necessário.</p>
 
