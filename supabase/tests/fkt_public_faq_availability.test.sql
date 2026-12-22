@@ -25,7 +25,7 @@ SELECT ok(
    WHERE module = 'lex' AND NOT is_published
      AND question IN (
       'Como organizo os factos de um processo?',
-      'Como crio um processo no FKT Lex?',
+      'Como crio um processo no FKT Jurídico?',
       'Como estruturo as questões jurídicas e ligo fontes?',
       'Como guardo e revejo uma conclusão FIRAC?',
       'Como obtenho um relatório FIRAC em PDF?',
@@ -50,7 +50,7 @@ SELECT ok(
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module = 'lex' AND is_published
-     AND question = 'O FKT Lex presta aconselhamento jurídico?'),
+     AND question = 'O FKT Jurídico presta aconselhamento jurídico?'),
   'Lex professional-limit disclaimer remains public'
 );
 
@@ -65,7 +65,7 @@ SELECT ok(
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module = 'lex' AND is_published
-     AND question = 'O FKT Lex já pode ser utilizado?'
+     AND question = 'O FKT Jurídico já pode ser utilizado?'
      AND answer ILIKE '%avaliação exclusivamente por convite%'
      AND answer ILIKE '%não concede acesso automaticamente%'),
   'Lex availability answer reflects invitation-only evaluation without access'
@@ -76,7 +76,7 @@ SELECT ok(
    WHERE module IN ('lex','vet') AND is_published
      AND question IN (
       'Como organizo os factos de um processo?',
-      'Como crio um processo no FKT Lex?',
+      'Como crio um processo no FKT Jurídico?',
       'Como estruturo as questões jurídicas e ligo fontes?',
       'Como guardo e revejo uma conclusão FIRAC?',
       'Como obtenho um relatório FIRAC em PDF?',
