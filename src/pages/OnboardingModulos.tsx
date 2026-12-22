@@ -94,7 +94,7 @@ export default function OnboardingModulos() {
         <div className="grid gap-4 md:grid-cols-2">
           {availableModules.length === 0 ? (
             <p className="md:col-span-2 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-              Neste momento, não existem módulos abertos a pedido nesta etapa. Pode continuar com o FKT Core, que é gratuito. Os módulos em preparação não podem ser solicitados nem activados antes de cumprirem os respectivos critérios. O FKT Lex permanece em avaliação exclusivamente por convite.
+              Neste momento, não existem módulos abertos a pedido nesta etapa. Pode continuar com o FKT Core, que é gratuito. Os módulos em preparação não podem ser solicitados nem activados antes de cumprirem os respectivos critérios. O FKT Jurídico permanece em avaliação exclusivamente por convite.
             </p>
           ) : availableModules.map(module => {
             const active = activeModules.includes(module.slug);
