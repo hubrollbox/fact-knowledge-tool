@@ -1,7 +1,7 @@
-# FKT Compliance — FAQ de preparação
+# FKT Conformidade — FAQ de preparação
 
 **Estado:** rascunho editorial interno. Não publicado no Centro de Conhecimento e não destinado a utilizadores finais.  
-**Produto:** FKT Compliance.  
+**Produto:** FKT Conformidade.  
 **Âmbito de preparação:** RGPD (Regulamento (UE) 2016/679) e Lei n.º 58/2019, com foco inicial em PME portuguesas.  
 **Estado do módulo:** implementação parcial na `main`: perfil organizacional e registo de actividades de tratamento com histórico e exportação CSV. A migração necessária não está confirmada como aplicada à Supabase remota. O catálogo normativo, controlos, avaliações, acções e evidências não estão demonstrados como fluxos completos; o módulo não está disponível para utilização geral nem autorizado para piloto com dados reais.
 
@@ -9,7 +9,7 @@
 
 ## Perguntas e respostas propostas
 
-### O que é o FKT Compliance?
+### O que é o FKT Conformidade?
 
 É o módulo do FKT destinado a apoiar a organização de informação relacionada com privacidade e protecção de dados. A implementação presente na `main` cobre, de forma parcial, o perfil organizacional e o registo de actividades de tratamento, com histórico de revisões e exportação CSV. O âmbito de produto é mais amplo, mas requisitos, controlos, evidências, avaliações e acções não devem ser apresentados como fluxos disponíveis enquanto não forem implementados e validados.
 
@@ -21,9 +21,9 @@ O público inicial definido no Product Brief são micro, pequenas e médias empr
 
 A preparação inicial está limitada ao Regulamento (UE) 2016/679 (RGPD) e à Lei n.º 58/2019. NIS2, DORA, AI Act, ISO 27001, ISO 9001 e ESG não fazem parte do âmbito operacional inicial definido.
 
-### O FKT Compliance garante que a organização cumpre o RGPD?
+### O FKT Conformidade garante que a organização cumpre o RGPD?
 
-Não. O FKT Compliance não certifica, não emite selos de conformidade e não garante o cumprimento da lei. Pretende apoiar a organização e os profissionais responsáveis a estruturar informação, evidências, avaliações, decisões e acções. A responsabilidade pela avaliação e pelas decisões permanece nas pessoas e na organização.
+Não. O FKT Conformidade não certifica, não emite selos de conformidade e não garante o cumprimento da lei. Pretende apoiar a organização e os profissionais responsáveis a estruturar informação, evidências, avaliações, decisões e acções. A responsabilidade pela avaliação e pelas decisões permanece nas pessoas e na organização.
 
 ### O módulo substitui um advogado, consultor de privacidade ou Encarregado de Protecção de Dados?
 
@@ -56,7 +56,7 @@ O Product Brief propõe os estados «por avaliar», «aplicável», «não aplic
 
 Estes temas estão identificados no Product Brief como fase posterior ao núcleo inicial: gestão de incidentes de dados pessoais, pedidos dos titulares e avaliações de impacto sobre a protecção de dados (AIPD). Não devem ser anunciados como funcionalidades disponíveis no MVP inicial.
 
-### O FKT Compliance acompanha automaticamente alterações à legislação?
+### O FKT Conformidade acompanha automaticamente alterações à legislação?
 
 Não. A monitorização legislativa automática e a interpretação legal autónoma estão expressamente fora do âmbito inicial. O conteúdo normativo deverá identificar a fonte oficial, a versão temporal e o estado de validação, e ser revisto por profissional qualificado antes de integrar a biblioteca normativa do produto.
 
@@ -64,7 +64,7 @@ Não. A monitorização legislativa automática e a interpretação legal autón
 
 Não. A IA poderá, se vier a ser implementada, apoiar tarefas como resumir, classificar ou sugerir relações. Não deve decidir a aplicabilidade, a conformidade, a notificação ou a licitude.
 
-### O FKT Compliance já está disponível?
+### O FKT Conformidade já está disponível?
 
 Não. Encontra-se em preparação documental e técnica. Não existe autorização para activação de utilizadores finais nem confirmação de um MVP funcional publicado. A presença de documentação ou de código futuro não equivale a disponibilidade.
 
