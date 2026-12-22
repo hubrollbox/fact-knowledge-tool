@@ -550,9 +550,9 @@ Na branch `communication/review-dec-2026`:
 - A migração não foi aplicada à Base de Conhecimento de produção. A alteração de estado e copy permanece dependente de CI e revisão visual da PR.
 
 
-## FKT Cofre — enquadramento de comunicação — 20/12/2026
+## Arquivo — enquadramento de comunicação — 22/12/2026
 
-O FKT Cofre está previsto para integrar o FKT Core na Release 1.0, conforme o requisito de produto. A comunicação pública deve distingui-lo de uma funcionalidade já disponível: a componente documental transversal continua em preparação e não deve ser apresentada como arquivo operacional de acesso geral.
+O Arquivo é o serviço documental transversal incluído no FKT Core. A comunicação deve usar a designação «Arquivo» e não apresentar capacidades operacionais específicas sem validação do respectivo fluxo na aplicação.
 
 A pesquisa do repositório encontrou migrations e funções de base para documentos, versões, eventos, quarentena e registo de anexos Works. Contudo, a consulta read-only ao ledger da Supabase de produção terminou na versão `20261219151056`; as migrations Cofre de 19 e 20/12 não constam do ledger remoto. Assim, não há prova de que essa base esteja aplicada em produção nem de que o Cofre esteja operacional para os utilizadores.
 
