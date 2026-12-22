@@ -13,7 +13,7 @@ Uma conta pode participar em vários espaços de trabalho, trabalhando num espa�
 O FKT Core é a base funcional da plataforma e pode ser utilizado sem contratar módulos especializados, nos termos de acesso publicados. Inclui gestão de espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda e acompanhamento da actividade.
 
 - Finance (Tesouraria) é uma área funcional integrada no Core, não um módulo adicional.
-- O Arquivo documental é uma capacidade transversal prevista, mas ainda não está disponível nesta versão.
+- O Arquivo documental integra o âmbito transversal do Core, mas ainda não está disponível operacionalmente nesta versão.
 
 ## Módulos e estado público
 
