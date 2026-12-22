@@ -76,7 +76,7 @@ SELECT ok(
     WHERE module = 'fleet' AND is_published
       AND question = 'O FKT Frotas já está disponível?'
       AND answer ILIKE '%não está disponível para utilização%'
-      AND answer ILIKE '%não está disponível para pedido de activação%'
+      AND answer ILIKE '%contratação ou pedido de activação%'
   ),
   'A FAQ de disponibilidade de Frotas descreve correctamente o acesso'
 );
