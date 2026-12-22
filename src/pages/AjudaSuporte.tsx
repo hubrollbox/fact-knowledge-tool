@@ -87,7 +87,7 @@ export default function AjudaSuporte() {
   useEffect(() => {
     setPublicPageMetadata(
       'Ajuda e Suporte — FKT',
-      'Consulte o manual, pesquise respostas frequentes e encontre apoio para utilizar o FKT e os seus módulos.',
+      'Consulte as respostas frequentes públicas e saiba como obter apoio para utilizar o FKT.',
     );
   }, []);
   const { user } = useAuth();
@@ -337,7 +337,7 @@ export default function AjudaSuporte() {
     </div>
   );
   const hasKnowledgeFilter = Boolean(knowledgeQuery.trim()) || knowledgeModule !== 'all';
-  const visibleKnowledgeFaqs = filterKnowledgeFaqs(getPublicKnowledgeFaqs(faqs), { query: knowledgeQuery, module: knowledgeModule, moduleLabel: key => modules.find(item => item.value === key)?.label ?? key });
+  const visibleKnowledgeFaqs = filterKnowledgeFaqs(getPublicKnowledgeFaqs(faqs, Boolean(user)), { query: knowledgeQuery, module: knowledgeModule, moduleLabel: key => modules.find(item => item.value === key)?.label ?? key });
   const moduleName = (key: ModuleKey) => getSupportModuleLabel(key, isGlobalAdmin, modules.find(item => item.value === key)?.label ?? key);
 
 
@@ -381,14 +381,14 @@ export default function AjudaSuporte() {
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <label htmlFor="knowledge-module" className="text-sm text-muted-foreground">Filtrar respostas por módulo</label>
             <select id="knowledge-module" className={inputClass + ' max-w-xs'} value={knowledgeModule} onChange={event => setKnowledgeModule(event.target.value as 'all' | ModuleKey)}>
-              <option value="all">Todos os módulos</option>
-              {modules.filter(item => item.value !== 'dev').map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+              <option value="all">{user ? "Todos os módulos" : "FKT Core"}</option>
+              {user && modules.filter(item => item.value !== 'dev').map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
             </select>
             {(knowledgeQuery || knowledgeModule !== 'all') && <Button type="button" variant="ghost" size="sm" onClick={() => { setKnowledgeQuery(''); setKnowledgeModule('all'); }}>Limpar pesquisa</Button>}
           </div>
         </div>
         <div className="space-y-3">
-          <div><h2 className="font-semibold">Respostas frequentes</h2><p className="mt-1 text-sm text-muted-foreground">{user ? "A pesquisa procura no manual e nas respostas. O filtro por módulo aplica-se às respostas frequentes." : "Consulte as respostas publicadas para conhecer melhor o FKT e os seus módulos."}</p></div>
+          <div><h2 className="font-semibold">Respostas frequentes</h2><p className="mt-1 text-sm text-muted-foreground">{user ? "A pesquisa procura no manual e nas respostas. O filtro por módulo aplica-se às respostas frequentes." : "Sem sessão iniciada, estão disponíveis apenas as respostas do FKT Core. Inicie sessão para consultar o manual e as respostas por módulo."}</p></div>
           {hasKnowledgeFilter ? (
             visibleKnowledgeFaqs.length ? <div className="space-y-2">{visibleKnowledgeFaqs.map(faq => <details key={faq.id} className="rounded-md border border-border bg-card p-3"><summary className="cursor-pointer text-sm font-medium">{faq.question}<span className="ml-2 text-xs font-normal text-muted-foreground">{modules.find(item => item.value === faq.module)?.label ?? faq.module} · {faq.category}</span></summary><p className="mt-3 whitespace-pre-wrap border-t border-border pt-3 text-sm leading-6 text-muted-foreground">{faq.answer}</p>{faq.reviewed_at && <p className="mt-2 text-xs text-muted-foreground">Revista em {formatReviewDate(faq.reviewed_at)}</p>}</details>)}</div> : <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">Não foram encontradas respostas publicadas com estes critérios.</p>
           ) : <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">Introduza um termo de pesquisa ou seleccione um módulo para consultar os conteúdos relevantes.</p>}
