@@ -28,7 +28,7 @@ A apresentação de um módulo no catálogo descreve o seu âmbito e não signif
 
 ## Modelo comercial
 
-O FKT Core é gratuito nos termos e condições aplicáveis. Os níveis comerciais Solo, Pro e Enterprise são transversais à plataforma. Os módulos especializados são contratados separadamente, quando estiverem disponíveis. Os preços gerais, limites e condições comerciais ainda não estão definidos e serão comunicados antes de qualquer contratação.
+O FKT Core é gratuito durante os primeiros 12 meses, nos termos e condições aplicáveis. Os níveis comerciais Solo, Pro e Enterprise são transversais à plataforma. Os módulos especializados são contratados separadamente, quando estiverem disponíveis. Os preços gerais, limites e condições comerciais ainda não estão definidos e serão comunicados antes de qualquer contratação.
 
 ## Campo e Escritório
 
