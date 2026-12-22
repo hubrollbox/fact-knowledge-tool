@@ -30,7 +30,7 @@ Antes de criar ou consultar informação, confirme o espaço de trabalho activo.
 
 ### 1.4 Módulos
 
-O FKT Core é a base transversal gratuita da plataforma. Inclui identidade, workspace, equipa, permissões e a área Tesouraria. A Tesouraria não é um módulo vertical, não tem subscrição nem activação próprias e fica disponível ao Owner do workspace. Os módulos especializados, como FKT Obras, FKT Inspeção, FKT Vistoria, FKT Jurídico, FKT Veterinária, FKT Conformidade e FKT Frotas, têm regras de disponibilização próprias; a criação da conta não os activa nem concede acesso automático.
+O FKT Core é a base transversal gratuita da plataforma. Inclui identidade, workspace, equipa, permissões e a área Tesouraria. A Tesouraria não é um módulo vertical, não tem subscrição nem activação próprias e fica disponível ao Owner do workspace. Os módulos especializados, como FKT Obras, FKT Inspecção, FKT Vistoria, FKT Jurídico, FKT Veterinária, FKT Conformidade e FKT Frotas, têm regras de disponibilização próprias; a criação da conta não os activa nem concede acesso automático.
 
 Quando um workspace tem vários módulos activos, as respectivas áreas ficam disponíveis na mesma navegação e no mesmo ambiente. O dashboard Core apresenta as pendências das fontes operacionais que já têm integração; não substitui os ecrãs próprios dos módulos nem afirma um total global quando a consulta é parcial. Os registos continuam no módulo de origem e sujeitos às respectivas permissões.
 
@@ -303,11 +303,11 @@ As operações de edição de rascunhos de medições e execução reportada só
 
 As áreas seguintes distinguem o âmbito previsto do estado de acesso configurado no catálogo do produto. A presença de rotas ou código no repositório não comprova disponibilidade operacional. Consulte o estado apresentado no catálogo público e utilize apenas módulos efectivamente activados no seu workspace. Quando um módulo não tem acesso aberto, esta secção não constitui um guia de utilização; os percursos só devem ser documentados após validação na aplicação publicada.
 
-### 3.1 FKT Inspeção
+### 3.1 FKT Inspecção
 
 Âmbito previsto: gestão de segurança alimentar em restauração, incluindo planos HACCP, processos e etapas, perigos, medidas de controlo, parâmetros, monitorização, higienização, recepção, rastreabilidade, desvios e acções correctivas.
 
-O FKT Inspeção integra o catálogo público, mas o acesso geral ainda não está aberto. O âmbito descrito acima é informação sobre o módulo, não uma lista de funcionalidades operacionais disponíveis. O estabelecimento e os profissionais responsáveis continuam a determinar os limites, frequências e medidas aplicáveis. O FKT Inspeção não certifica nem garante conformidade legal.
+O FKT Inspecção integra o catálogo público, mas o acesso geral ainda não está aberto. O âmbito descrito acima é informação sobre o módulo, não uma lista de funcionalidades operacionais disponíveis. O estabelecimento e os profissionais responsáveis continuam a determinar os limites, frequências e medidas aplicáveis. O FKT Inspecção não certifica nem garante conformidade legal.
 
 ### 3.2 FKT Vistoria
 
