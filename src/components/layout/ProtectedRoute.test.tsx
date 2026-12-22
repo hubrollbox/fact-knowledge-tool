@@ -90,7 +90,7 @@ function renderInspectRoute(initialEntry = '/inspect?tab=haccp#plan') {
   );
 }
 
-describe('ProtectedRoute module guard for FKT Inspeção', () => {
+describe('ProtectedRoute module guard for FKT Inspecção', () => {
   beforeEach(() => {
     routeState.user = { id: 'demo-user' };
     routeState.authLoading = false;
