@@ -17,11 +17,11 @@ describe('public module catalogue', () => {
     expect(lex?.rotaPrincipal).toBe('/juridico');
   });
 
-  it('presents FKT Inspeção as planned and not activatable', () => {
+  it('presents FKT Inspecção as planned and not activatable', () => {
     const inspect = getModulo('inspect');
 
     expect(inspect).toBeDefined();
-    expect(inspect?.nome).toBe('FKT Inspeção');
+    expect(inspect?.nome).toBe('FKT Inspecção');
     expect(inspect?.availability).toBe('info');
     expect(inspect?.activationStatus).toBe('disabled');
     expect(inspect?.rotaPrincipal).toBeUndefined();
