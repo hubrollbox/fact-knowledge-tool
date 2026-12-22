@@ -238,7 +238,7 @@ export function useModuloActivo() {
     moduloSlug,
     preferredModuloSlug: preference,
     isLoading: accountAccess.isLoading || globalAdminLoading || workspaceLoading || (!!workspace && (modulesLoading || preferenceLoading || workModeLoading)),
-    isError: accountAccess.isError || globalAdminError || workspaceIsError || modulesIsError,
+    isError: accountAccess.isError || globalAdminError || workspaceIsError || modulesIsError || preferenceIsError || workModeIsError,
     error: workspaceError ?? modulesError ?? preferenceError ?? workModeError ?? null,
     setModulo: setModulo.mutateAsync,
     isChanging: setModulo.isPending,
