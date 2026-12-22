@@ -1,10 +1,10 @@
-# FKT Lex — rascunho editorial para Ajuda e Suporte
+# FKT Jurídico — rascunho editorial para Ajuda e Suporte
 
-**Estado:** conteúdo informativo para Ajuda e Suporte. O FKT Lex está em avaliação exclusivamente por convite; não existe pedido público de activação nem acesso operacional. Não publicar instruções operacionais para utilizadores finais.
+**Estado:** conteúdo informativo para Ajuda e Suporte. O FKT Jurídico está em avaliação exclusivamente por convite; não existe pedido público de activação nem acesso operacional. Não publicar instruções operacionais para utilizadores finais.
 
-## O que é o FKT Lex?
+## O que é o FKT Jurídico?
 
-O FKT Lex organiza dossiers jurídicos, intervenientes, factos, documentos, fontes, questões, prazos e diligências. Apoia a estruturação da análise e a preparação de relatórios de trabalho. Não substitui aconselhamento jurídico nem a responsabilidade do profissional habilitado.
+O FKT Jurídico organiza dossiers jurídicos, intervenientes, factos, documentos, fontes, questões, prazos e diligências. Apoia a estruturação da análise e a preparação de relatórios de trabalho. Não substitui aconselhamento jurídico nem a responsabilidade do profissional habilitado.
 
 ## O que é FIRAC?
 
@@ -42,13 +42,13 @@ O âmbito funcional reúne factos e diligências do dossier numa sequência temp
 
 O âmbito previsto inclui um relatório de trabalho imprimível/guardável em PDF, com análise FIRAC e cronologia. Não equivale a documento certificado nem a assinatura electrónica.
 
-## O FKT Lex presta aconselhamento jurídico?
+## O FKT Jurídico presta aconselhamento jurídico?
 
 Não. O módulo organiza informação e apoia a estruturação da análise. A interpretação, as decisões, a verificação de prazos e a responsabilidade profissional permanecem no utilizador habilitado.
 
-## O FKT Lex já está disponível?
+## O FKT Jurídico já está disponível?
 
-O FKT Lex está em avaliação exclusivamente por convite. Não existe pedido público de activação nem acesso operacional. Uma avaliação ou convite não concede acesso automaticamente; qualquer utilização futura dependerá de validação funcional e de segurança e de autorização específica.
+O FKT Jurídico está em avaliação exclusivamente por convite. Não existe pedido público de activação nem acesso operacional. Uma avaliação ou convite não concede acesso automaticamente; qualquer utilização futura dependerá de validação funcional e de segurança e de autorização específica.
 
 ---
 
