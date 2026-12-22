@@ -1772,6 +1772,12 @@ export type Database = {
           },
         ]
       }
+      fkt_support_admin_reads: {
+        Row: { admin_id: string; last_read_at: string }
+        Insert: { admin_id: string; last_read_at?: string }
+        Update: { admin_id?: string; last_read_at?: string }
+        Relationships: []
+      }
       fkt_support_tickets: {
         Row: {
           category: string
