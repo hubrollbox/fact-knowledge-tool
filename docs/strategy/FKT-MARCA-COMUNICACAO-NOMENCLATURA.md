@@ -82,7 +82,7 @@ FKT — Gestão técnica com evidência.
 FKT Core — base gratuita da plataforma, que assegura a conta, o espaço de trabalho e as capacidades comuns. Inclui os serviços transversais Tesouraria e Arquivo, quando operacional.
 
 **Camada 3 — Módulos verticais (activáveis)**  
-FKT Obras · FKT Inspeção · FKT Conformidade · FKT Vistoria · FKT Jurídico · FKT Veterinária · FKT Frotas
+FKT Obras · FKT Inspecção · FKT Conformidade · FKT Vistoria · FKT Jurídico · FKT Veterinária · FKT Frotas
 
 ### 3.2 Nomenclatura oficial
 
@@ -92,7 +92,7 @@ FKT Obras · FKT Inspeção · FKT Conformidade · FKT Vistoria · FKT Jurídico
 | Tesouraria | Serviço transversal do Core (tesouraria) | Incluído no Core — não é módulo activável |
 | Arquivo | Serviço transversal do Core (arquivo documental) | Requisito da Release 1.0. Incluído no Core — não é módulo activável |
 | FKT Obras | Fiscalização e gestão de obras | Em preparação — gate de piloto pendente |
-| FKT Inspeção | Inspecções, HACCP, segurança alimentar | Em preparação — gate de piloto pendente |
+| FKT Inspecção | Inspecções, HACCP, segurança alimentar | Em preparação — gate de piloto pendente |
 | FKT Conformidade | Conformidade e gestão de obrigações | Em preparação — gate de piloto pendente |
 | FKT Vistoria | Vistorias técnicas imobiliárias | Em preparação — gate de piloto pendente |
 | FKT Jurídico | Processos jurídicos | Avaliação exclusivamente por convite; sem acesso operacional |
@@ -199,7 +199,7 @@ O laranja-sinal nunca é aplicado indiscriminadamente. A interface do produto te
 | Nível | O que define | Onde vive |
 |---|---|---|
 | Marca institucional | O que é o FKT, para quem existe, que problema resolve. Assinatura, personalidade, tom, valores. | Site institucional, comunicação de marca, materiais de apresentação |
-| Comunicação de produto | FKT Core, FKT Obras, FKT Inspeção, FKT Conformidade e restantes módulos — respeitando o estado real de cada um. | Páginas por módulo, documentação, UI, diretórios B2B |
+| Comunicação de produto | FKT Core, FKT Obras, FKT Inspecção, FKT Conformidade e restantes módulos — respeitando o estado real de cada um. | Páginas por módulo, documentação, UI, diretórios B2B |
 | Comunicação comercial | Demonstrações, casos reais, materiais de apresentação, aquisição de clientes. | Vendas, LinkedIn, eventos, one-pagers |
 
 **Regra de coerência:** a comunicação de produto nunca contradiz a marca institucional. A comunicação comercial nunca anuncia estado de produto diferente do real.
