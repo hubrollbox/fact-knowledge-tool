@@ -337,7 +337,7 @@ export default function AjudaSuporte() {
     </div>
   );
   const hasKnowledgeFilter = Boolean(knowledgeQuery.trim()) || knowledgeModule !== 'all';
-  const visibleKnowledgeFaqs = filterKnowledgeFaqs(getPublicKnowledgeFaqs(faqs), { query: knowledgeQuery, module: knowledgeModule, moduleLabel: key => modules.find(item => item.value === key)?.label ?? key });
+  const visibleKnowledgeFaqs = filterKnowledgeFaqs(getPublicKnowledgeFaqs(faqs, Boolean(user)), { query: knowledgeQuery, module: knowledgeModule, moduleLabel: key => modules.find(item => item.value === key)?.label ?? key });
   const moduleName = (key: ModuleKey) => getSupportModuleLabel(key, isGlobalAdmin, modules.find(item => item.value === key)?.label ?? key);
 
 
