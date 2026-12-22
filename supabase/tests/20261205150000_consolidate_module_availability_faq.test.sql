@@ -18,13 +18,13 @@ SELECT ok(
 
 SELECT ok(
   NOT (SELECT is_published FROM public.fkt_support_faq
-       WHERE module='lex' AND question='O FKT Lex já está disponível?'),
+       WHERE module='lex' AND question='O FKT Jurídico já está disponível?'),
   'legacy Lex availability FAQ is unpublished'
 );
 
 SELECT ok(
   (SELECT is_published FROM public.fkt_support_faq
-   WHERE module='lex' AND question='O FKT Lex já pode ser utilizado?'),
+   WHERE module='lex' AND question='O FKT Jurídico já pode ser utilizado?'),
   'canonical Lex availability FAQ remains public'
 );
 
@@ -44,7 +44,7 @@ SELECT ok(
   (SELECT answer ILIKE '%factual%'
        AND answer NOT ILIKE '%fatual%'
    FROM public.fkt_support_faq
-   WHERE module='lex' AND question='O FKT Lex presta aconselhamento jurídico?'),
+   WHERE module='lex' AND question='O FKT Jurídico presta aconselhamento jurídico?'),
   'Lex public answer uses correct Portuguese wording'
 );
 
