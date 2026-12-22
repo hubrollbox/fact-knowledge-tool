@@ -12,7 +12,7 @@ O FKT não é uma ferramenta de fact-checking, um ERP genérico, um software de 
 
 O FKT Core é a base funcional da plataforma e pode ser utilizado sem contratar módulos especializados, nos termos de acesso publicados. Inclui a gestão transversal de espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda e acompanhamento da actividade.
 
-A área Finance (Tesouraria) integra o Core e não é um módulo adicional. O Arquivo documental é uma capacidade transversal prevista, mas ainda não está disponível nesta versão.
+A área Finance (Tesouraria) integra o Core e não é um módulo adicional. O Arquivo documental integra o âmbito transversal do Core, mas ainda não está disponível operacionalmente nesta versão.
 
 ## Módulos especializados
 
