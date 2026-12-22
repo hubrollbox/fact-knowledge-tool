@@ -91,7 +91,7 @@ export default function PrecosUtilizacao() {
                 </div>
               ))}
             </div>
-            <p className="mx-auto mt-5 max-w-3xl text-center text-sm text-muted-foreground"><strong>FKT Cofre (arquivo documental).</strong> O serviço documental transversal do FKT Core integra o âmbito da Release 1.0 e está em implementação. Ainda não está disponível para utilização.</p>
+            <p className="mx-auto mt-5 max-w-3xl text-center text-sm text-muted-foreground"><strong>Arquivo.</strong> Serviço documental transversal incluído no FKT Core.</p>
           </div>
         </section>
 
