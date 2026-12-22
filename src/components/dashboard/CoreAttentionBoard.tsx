@@ -346,7 +346,7 @@ export function CoreAttentionBoard() {
       {activeModules.includes('compliance') && (
         <Card>
           <CardContent className="p-4 text-sm text-muted-foreground">
-            Compliance está activo, mas ainda não disponibiliza uma fonte de pendências integrada no painel «Hoje».
+            FKT Conformidade está activo, mas ainda não disponibiliza uma fonte de pendências integrada no painel «Hoje».
             A informação e os registos continuam disponíveis no módulo Compliance.
           </CardContent>
         </Card>
