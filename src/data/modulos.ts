@@ -186,7 +186,7 @@ export const modulos: Modulo[] = [
   },
   {
     slug: 'inspect',
-    nome: 'FKT Inspeção',
+    nome: 'FKT Inspecção',
     descricao: 'Organização e acompanhamento dos processos HACCP em restauração',
     icone: 'ClipboardCheck',
     publicStatus: 'preparing',
@@ -200,10 +200,10 @@ export const modulos: Modulo[] = [
       'Preparação de auditorias exige reunir evidências e registos que estão dispersos.',
     ],
     descricaoLonga: [
-      'O FKT Inspeção destina-se inicialmente a restaurantes e estabelecimentos de preparação de alimentos. Pretende reunir, num único contexto, a organização do plano HACCP e o acompanhamento dos controlos diários de cada estabelecimento.',
+      'O FKT Inspecção destina-se inicialmente a restaurantes e estabelecimentos de preparação de alimentos. Pretende reunir, num único contexto, a organização do plano HACCP e o acompanhamento dos controlos diários de cada estabelecimento.',
       'A experiência prevista em Campo permitirá à equipa consultar os procedimentos aplicáveis e registar temperaturas, higienização, receção de mercadorias, desvios e evidências. No escritório, a gerência e o profissional responsável poderão preparar e rever planos HACCP, organizar procedimentos, parâmetros e versões, analisar desvios, acompanhar ações corretivas e consultar históricos e documentação.',
       'Cada estabelecimento deverá manter os seus próprios procedimentos, parâmetros, frequências e responsabilidades. Os limites e controlos terão de ser definidos com base na avaliação de perigos, nos requisitos aplicáveis e no plano HACCP adequado à atividade; não serão valores universais impostos pela plataforma.',
-      'O FKT Inspeção é uma ferramenta de organização, registo e acompanhamento. Não garante, por si só, conformidade legal nem substitui a responsabilidade do operador alimentar ou o trabalho do profissional competente que concebe, implementa, verifica ou revê o sistema HACCP.',
+      'O FKT Inspecção é uma ferramenta de organização, registo e acompanhamento. Não garante, por si só, conformidade legal nem substitui a responsabilidade do operador alimentar ou o trabalho do profissional competente que concebe, implementa, verifica ou revê o sistema HACCP.',
     ],
     funcionalidades: [
       { icone: 'ClipboardList', titulo: 'Plano HACCP e procedimentos', descricao: 'Organização dos perigos, medidas de controlo, procedimentos e documentos aplicáveis a cada estabelecimento.' },
@@ -222,10 +222,10 @@ export const modulos: Modulo[] = [
       { titulo: 'Consulta o histórico', descricao: 'A gerência e o profissional responsável consultam registos, documentos e evidências.' },
     ],
     faq: [
-      { q: 'O FKT Inspeção serve apenas para auditorias?', a: 'Não. A finalidade prevista é apoiar a gestão diária dos procedimentos de segurança alimentar. A consulta de histórico e a preparação de auditorias serão apoiadas pela organização continuada dos registos.' },
+      { q: 'O FKT Inspecção serve apenas para auditorias?', a: 'Não. A finalidade prevista é apoiar a gestão diária dos procedimentos de segurança alimentar. A consulta de histórico e a preparação de auditorias serão apoiadas pela organização continuada dos registos.' },
       { q: 'Que áreas da segurança alimentar abrange?', a: 'O âmbito funcional previsto abrange plano HACCP, monitorização, higienização, receção, lotes e rastreabilidade, conservação, validades, desvios, ações corretivas, documentação e histórico.' },
       { q: 'Quem define os limites e a frequência dos controlos?', a: 'Os limites, frequências e controlos devem ser definidos para cada estabelecimento com base na avaliação de perigos, no plano HACCP e nas orientações técnicas aplicáveis. O sistema não deve impor um valor universal sem fundamento.' },
-      { q: 'O FKT Inspeção garante conformidade legal?', a: 'Não. Apoia o registo e o acompanhamento, mas não garante conformidade legal automática nem substitui a responsabilidade do operador alimentar ou o trabalho do profissional HACCP.' },
+      { q: 'O FKT Inspecção garante conformidade legal?', a: 'Não. Apoia o registo e o acompanhamento, mas não garante conformidade legal automática nem substitui a responsabilidade do operador alimentar ou o trabalho do profissional HACCP.' },
       { q: 'A quem se destina inicialmente?', a: 'A primeira aplicação está orientada para restaurantes e estabelecimentos de preparação de alimentos. A expansão para outros sectores exige análise e validação próprias.' },
       { q: 'Já está disponível?', a: 'O acesso ainda não está aberto. A página descreve o âmbito funcional previsto, não uma declaração de disponibilidade operacional.' },
     ],
