@@ -9,7 +9,7 @@ As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição d
 - **FKT Core:** gratuito e transversal. Documentar apenas capacidades comuns efectivamente disponíveis.
 - **FKT Obras, FKT Inspecção, FKT Vistoria e FKT Conformidade:** estão em preparação para os respectivos gates. Só poderão ser apresentados como piloto depois de cumpridos os critérios de prontidão da issue #511; não existe, nesta fase, candidatura pública nem pedido normal de activação.
 - **FKT Jurídico:** avaliação exclusivamente por convite; não existe pedido público de activação nem acesso operacional.
-- **FKT Veterinária:** em preparação; acesso geral ainda não aberto.
+- **FKT Veterináriaerinária:** em preparação; acesso geral ainda não aberto.
 - **FKT Frotas:** em preparação; não disponível para utilização, contratação ou pedido de activação.
 - **FKT Dev:** fora do catálogo comercial e da navegação pública dos módulos. Preservar código e registos históricos; as FAQ Dev devem permanecer despublicadas.
 
@@ -128,9 +128,9 @@ Foi criada a migração `supabase/migrations/20261204000400_align_public_faq_wit
 - Os alertas por odómetro, quando disponibilizados, utilizarão a leitura mais recente registada em eventos; não estimam quilometragem futura. Os custos dependem das permissões económicas.
 - Não publicar instruções operacionais como disponíveis em produção enquanto os critérios funcionais e os percursos autenticados não estiverem validados. A presença de código no repositório não comprova disponibilidade na Base de Conhecimento.
 
-## Regra específica do FKT Lex
+## Regra específica do FKT Jurídico
 
-- O FKT Lex está em avaliação exclusivamente por convite. Não existe pedido público de activação nem acesso operacional; uma avaliação ou convite não concede acesso automaticamente.
+- O FKT Jurídico está em avaliação exclusivamente por convite. Não existe pedido público de activação nem acesso operacional; uma avaliação ou convite não concede acesso automaticamente.
 - A comunicação pública deve distinguir o âmbito previsto de funcionalidades operacionais. Não apresentar a descrição de âmbito como instrução de utilização nem usar «MVP» como promessa comercial.
 - O Product Brief canónico é `docs/product/FKT-LEX-PRODUCT-BRIEF.md`; o rascunho editorial de Ajuda e Suporte é `docs/support/FKT-LEX-FAQ-DRAFT.md`. O manual transversal é `docs/support/FKT-GUIA-DO-UTILIZADOR.md`.
 - O MVP inclui dossier, factos com origem/data, análise FIRAC por questão, prazos/diligências, documentos privados, clientes reutilizáveis por workspace, pesquisa de potenciais conflitos no workspace, cronologia e relatório imprimível/PDF.
@@ -147,7 +147,7 @@ Foi criada a migração `supabase/migrations/20261204000400_align_public_faq_wit
 - Rever em conjunto a página pública do Lex, o manual, a FAQ da Base de Conhecimento e o selector de pedidos de suporte sempre que o âmbito ou um percurso mudar.
 
 
-## Regra específica do FKT Inspect
+## Regra específica do FKT Inspecção
 
 - As migrações `20261128182700_fkt_inspect_support_faq.sql`, `20261128182705_fkt_inspect_client_establishments.sql`, `20261128183315_fkt_inspect_faq_database_sync.sql`, `20261128192138_fkt_inspect_haccp_support_faq_refresh.sql`, `20261128192322_fkt_inspect_haccp_support_faq_refresh.sql`, `20261128192401_fkt_inspect_retire_legacy_faq.sql` e `20261128193443_fkt_inspect_portfolio_permissions.sql` constam do histórico da base de dados de produção consultado em 28-11-2026. Não afirmar que estas migrações estão pendentes.
 - A FAQ pública do módulo é mantida em `src/data/modulos.ts`; a FAQ da área Ajuda e Suporte é publicada por migrações na tabela `public.fkt_support_faq`. As duas superfícies devem manter as mesmas decisões de produto e o mesmo estado de disponibilidade.
@@ -184,7 +184,7 @@ Foi criada a migração `supabase/migrations/20261204000400_align_public_faq_wit
 - O conteúdo publicado deve ser redigido como instruções concretas: pré-condições/permissões, caminho de navegação, passos, campos relevantes, resultado esperado e limitações.
 - Não atualizar `reviewed_at` por simples alterações técnicas ou ortográficas. A data só muda após revisão funcional real do percurso descrito.
 
-## Manual operacional do FKT Works
+## Manual operacional do FKT Obras
 
 O manual do Works deve usar os nomes e percursos que existem na interface:
 - Dashboard: «Obras», «Ocorrências por resolver» e «Acompanhamento operacional» com «Modelos de formulários» e «Fila de acções».
@@ -198,7 +198,7 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 - Offline: não prometer funcionamento integral. A fila suporta operações de Diário/visitas, ocorrências e novas fotografias pendentes de envio. Fotografias já submetidas exigem ligação à Internet e não ficam disponíveis em cache offline. Documentos, acções, planeamento e formulários não devem ser descritos como offline sem validação específica.
 - Conflitos: comparar versão local e servidor; manter servidor descarta as alterações locais em conflito; manter local exige ligação para sincronizar.
 
-## Validação adicional do FKT Works
+## Validação adicional do FKT Obras
 
 - Os formulários dinâmicos são iniciados no detalhe de uma visita ou de uma ocorrência ligada a visita. Uma ocorrência sem visita não apresenta o bloco de formulários.
 - Só os modelos com estado activo aparecem para iniciar uma resposta.
@@ -212,7 +212,7 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 - A fila offline cobre entidades visita, ocorrência e fotografia; documentos, acções, planeamento e formulários não devem ser apresentados como operações offline.
 
 
-## Regra específica do FKT Perito — revisão de FAQ
+## Regra específica do FKT Vistoria — revisão de FAQ
 
 - O rascunho canónico é `docs/support/FKT-PERITO-FAQ-DRAFT.md`; deve acompanhar o estado real do código, das migrações e da validação funcional.
 - Distinguir sempre código integrado, migração aplicada à BD, deployment e validação autenticada. Nenhum destes estados prova automaticamente os restantes.
@@ -222,7 +222,7 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 - Não anunciar PDF paginado, assinatura electrónica, certificação ou avaliação formal de mercado sem implementação e validação específicas.
 
 
-## Regra específica do FKT Works — medições e execução reportada
+## Regra específica do FKT Obras — medições e execução reportada
 
 - O código actual contém criação, edição de rascunhos, submissão e decisão de medições físicas e de execução reportada; a edição está limitada ao autor/Empreiteiro designado e ao estado rascunho.
 - As edições de rascunho registam snapshots anteriores e novos em eventos. Não apresentar este mecanismo como edição de registos já submetidos, aprovados ou confirmados.
@@ -231,11 +231,11 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 - A migração local `20261203002000_works_edit_measurement_execution_drafts.sql` foi reconciliada com a versão remota `20261203123031` (`works_edit_measurement_execution_drafts`), que consta do ledger de produção consultado em 05-12-2026. A aplicação da migração não comprova, por si só, a validação funcional autenticada; manter as FAQ operacionais em rascunho até confirmar os percursos na aplicação publicada.
 - As FAQ correspondentes devem permanecer como rascunho até a migração estar aplicada e os percursos autenticados confirmados. Rever também as respostas sobre medições, relatórios e desvios após cada alteração deste domínio.
 
-## Regra específica do FKT Compliance
+## Regra específica do FKT Conformidade
 
 - O Product Brief canónico é `docs/product/FKT-COMPLIANCE-PRODUCT-BRIEF.md`; a FAQ editorial de preparação é `docs/support/FKT-COMPLIANCE-FAQ-DRAFT.md`.
-- O FKT Compliance está em preparação documental e técnica. Não apresentar o módulo como implementado, activável ou disponível para utilização geral.
-- O FKT Compliance deve estar disponível como categoria de encaminhamento de pedidos em Ajuda e Suporte, identificado como «Em preparação · ainda indisponível». Esta opção não activa o módulo nem publica a FAQ interna.
+- O FKT Conformidade está em preparação documental e técnica. Não apresentar o módulo como implementado, activável ou disponível para utilização geral.
+- O FKT Conformidade deve estar disponível como categoria de encaminhamento de pedidos em Ajuda e Suporte, identificado como «Em preparação · ainda indisponível». Esta opção não activa o módulo nem publica a FAQ interna.
 - O âmbito inicial documentado é RGPD (Regulamento (UE) 2016/679) e Lei n.º 58/2019, com foco em PME portuguesas. Não acrescentar frameworks ou obrigações fora do âmbito aprovado sem decisão explícita e revisão do Product Brief.
 - O rascunho editorial completo continua interno. Pode ser publicada uma selecção curta de FAQ exclusivamente informativas sobre público-alvo, âmbito aprovado, estado de disponibilidade e limites do produto, desde que não contenha instruções operacionais nem interpretação jurídica.
 - As FAQ públicas de Compliance não podem sugerir que o módulo está implementado, activável ou disponível. Devem declarar expressamente que o acesso ainda não está aberto.
@@ -252,9 +252,9 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 ## Regras para a apresentação pública dos módulos
 
 - A página inicial, o catálogo, as páginas individuais, os preços e a Ajuda e Suporte devem usar a mesma descrição e o mesmo estado de acesso.
-- **FKT Works:** inscrição disponível; não prometer admissão nem criação automática de conta.
-- **FKT Inspect, FKT Perito, FKT Lex, FKT Vet e FKT Compliance:** acesso ainda não aberto. Não anunciar lista de espera, aviso por email, convite ou subscrição enquanto o formulário, o destino e o tratamento de dados não estiverem implementados.
-- **FKT Compliance:** âmbito público inicial limitado ao RGPD e à Lei n.º 58/2019 para PME portuguesas. Não prometer certificação, garantia de conformidade, parecer automático ou monitorização legislativa.
+- **FKT Obras:** inscrição disponível; não prometer admissão nem criação automática de conta.
+- **FKT Inspecção, FKT Vistoria, FKT Jurídico, FKT Veterinária e FKT Conformidade:** acesso ainda não aberto. Não anunciar lista de espera, aviso por email, convite ou subscrição enquanto o formulário, o destino e o tratamento de dados não estiverem implementados.
+- **FKT Conformidade:** âmbito público inicial limitado ao RGPD e à Lei n.º 58/2019 para PME portuguesas. Não prometer certificação, garantia de conformidade, parecer automático ou monitorização legislativa.
 - **FKT Dev:** manter fora do catálogo e da comunicação comercial pública; preservar o legado.
 - Não publicar preços, condições, integrações, prazos de lançamento, resultados ou capacidades sem decisão e evidência documental. A linguagem comercial pode explicar problemas, público e benefícios pretendidos, mas não converter objectivos em resultados garantidos.
 - A disponibilidade comercial não altera a activação técnica. Os módulos não activáveis devem continuar bloqueados nos selectors, na configuração inicial e nas mutações de workspace.
@@ -299,7 +299,7 @@ Consulta efectuada directamente à única BD Supabase de produção `gllrqrqonwu
 
 **Nota de rigor:** `reviewed_at` nulo significa apenas que não existe data de revisão registada. Não permite concluir, isoladamente, que a FAQ está errada ou que nunca foi verificada. A data global apresentada na página deriva da maior data não nula entre as FAQ publicadas e não comprova a revisão das restantes.
 
-### Divergência adicional confirmada no FKT Works — 05-12-2026
+### Divergência adicional confirmada no FKT Obras — 05-12-2026
 
 A FAQ publicada «Como entro no detalhe de uma obra?» ainda não contém os separadores «Orçamentos» e «Medições e execução», nem a ressalva de que a reconciliação automática entre medição física e execução reportada não está disponível.
 
@@ -328,7 +328,7 @@ A leitura integral das FAQ públicas Core (33), Works (43) e dos conteúdos púb
 **Inspect, Lex, Vet, Perito e Compliance**
 - Os conteúdos públicos consultados são descritivos, de âmbito, disponibilidade ou limites profissionais; não apresentam passos operacionais como disponíveis.
 - Inspect, Lex e Vet mantêm duas formulações publicadas sobre disponibilidade. Consolidar para uma resposta canónica, sem alterar o estado de acesso.
-- A resposta Lex «O FKT Lex presta aconselhamento jurídico?» contém o erro ortográfico «fatual»; corrigir para «factual» numa revisão editorial.
+- A resposta Lex «O FKT Jurídico presta aconselhamento jurídico?» contém o erro ortográfico «fatual»; corrigir para «factual» numa revisão editorial.
 - A FAQ pública de Perito é exclusivamente de disponibilidade e âmbito previsto; não é uma instrução operacional e pode manter-se publicada.
 - As cinco FAQ públicas de Compliance descrevem público, âmbito, estado e limites; não constituem guia jurídico nem anunciam acesso operacional.
 
@@ -477,7 +477,7 @@ As FAQ Finance são publicadas sob `module = 'core'`, categoria «Finanças». N
 
 A issue #511 continua a apresentar por concluir os gates de entrada em piloto dos quatro MVP (Works, Inspect, Perito e Compliance). Até existir prova de cumprimento do gate de cada módulo, nenhum deve ser rotulado publicamente como «Piloto controlado» nem aceitar candidaturas públicas que recolham dados pessoais sem a resolução da issue #473. O estado público deve permanecer «Em preparação».
 
-O FKT Lex não integra os quatro MVP destinados a piloto na V1. O estado comunicado é «Informação»; qualquer avaliação é exclusivamente por convite, não constitui piloto, não concede acesso operacional e não deve ser apresentada como candidatura pública.
+O FKT Jurídico não integra os quatro MVP destinados a piloto na V1. O estado comunicado é «Informação»; qualquer avaliação é exclusivamente por convite, não constitui piloto, não concede acesso operacional e não deve ser apresentada como candidatura pública.
 
 A issue #473 mantém pendentes fundamentos jurídicos, fornecedores/transferências, retenção e validação jurídica. Até à sua resolução, não abrir publicamente formulários de candidatura a piloto nem promover recolha de dados pessoais para esse fim. Esta regra não impede a apresentação descritiva dos módulos, desde que os estados e limites sejam claros.
 
@@ -545,7 +545,7 @@ A Política de Privacidade ainda contém referências ao formulário público de
 Na branch `communication/review-dec-2026`:
 - O selector de suporte passou a apresentar FKT Frotas como «Em preparação; não disponível para pedido de activação», sem a expressão «testes controlados».
 - O catálogo público do FKT Frotas foi revisto para apresentar o conteúdo como âmbito previsto, não como funcionalidades operacionais já disponíveis.
-- O rascunho de Ajuda e Suporte do FKT Lex foi alinhado com a avaliação exclusivamente por convite e sem acesso operacional.
+- O rascunho de Ajuda e Suporte do FKT Jurídico foi alinhado com a avaliação exclusivamente por convite e sem acesso operacional.
 - Foi preparada a migração `20261220160000_align_lex_frotas_public_faq.sql` e o teste pgTAP correspondente para corrigir quatro respostas Lex e nove respostas Frotas, incluindo a nomenclatura oficial «FKT Frotas».
 - A migração não foi aplicada à Base de Conhecimento de produção. A alteração de estado e copy permanece dependente de CI e revisão visual da PR.
 
