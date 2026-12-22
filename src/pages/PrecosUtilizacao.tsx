@@ -41,7 +41,7 @@ export default function PrecosUtilizacao() {
   useEffect(() => {
     setPublicPageMetadata(
       'Planos e utilização FKT — Comece gratuitamente',
-      'Conheça o FKT Core, gratuito durante os primeiros 12 meses, os níveis comerciais Solo, Pro e Enterprise e os módulos especializados para diferentes actividades técnicas.',
+      'Conheça o FKT Core gratuito, os níveis comerciais Solo, Pro e Enterprise e os módulos especializados para diferentes actividades técnicas.',
     );
   }, []);
 
@@ -54,7 +54,7 @@ export default function PrecosUtilizacao() {
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Planos e utilização</p>
             <h1 className="text-4xl font-bold tracking-tight md:text-6xl">O trabalho técnico, finalmente organizado.</h1>
             <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">
-              Do primeiro registo à decisão final, o FKT ajuda a organizar actividade, acompanhar responsabilidades e manter a evidência ligada ao trabalho. Comece com 12 meses gratuitos de FKT Core e acrescente ferramentas especializadas quando fizerem sentido.
+              Do primeiro registo à decisão final, o FKT ajuda a organizar actividade, acompanhar responsabilidades e manter a evidência ligada ao trabalho. Comece com a base gratuita e acrescente ferramentas especializadas quando fizerem sentido.
             </p>
             <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
               <Button asChild size="lg">
@@ -74,7 +74,7 @@ export default function PrecosUtilizacao() {
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">A base da plataforma</p>
               <div className="space-y-2">
                 <h2 className="text-3xl font-bold tracking-tight">FKT Core</h2>
-                <p className="text-lg font-semibold">Gratuito durante os primeiros 12 meses.</p>
+                <p className="text-lg font-semibold">Gratuito.</p>
               </div>
               <p className="leading-relaxed text-muted-foreground">
                 Comece por reunir a actividade num só lugar. O Core dá-lhe a estrutura transversal para organizar o trabalho e acompanhar o que está por fazer, em curso e concluído.
@@ -166,7 +166,7 @@ export default function PrecosUtilizacao() {
             <div className="divide-y divide-border rounded-lg border border-border">
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">O FKT Core é gratuito?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Sim. O FKT Core é gratuito durante os primeiros 12 meses. Antes do fim desse período, serão comunicadas as condições aplicáveis à continuidade. Não existe cobrança automática.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Sim. O FKT Core é gratuito. Pode começar a utilizá-lo sem contratar um módulo especializado.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Posso utilizar apenas o Core?</summary>
