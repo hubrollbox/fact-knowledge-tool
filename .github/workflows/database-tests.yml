@@ -282,6 +282,8 @@ jobs:
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261220140000_correct_public_core_faq_free_offer.sql
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261220150000_align_core_module_request_faq.sql
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261220160000_align_lex_frotas_public_faq.sql
+          # Reapply the latest official public names after historical FAQ migration replays.
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261222120000_correct_public_faq_official_names.sql
 
       - name: Diagnose final public Core FAQ state
         run: |
