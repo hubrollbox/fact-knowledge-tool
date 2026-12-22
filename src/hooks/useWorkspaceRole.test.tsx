@@ -93,6 +93,21 @@ describe('useWorkspaceRole — workspace authority boundaries', () => {
     expect(result.current.hasOwnerAccess).toBe(false);
   });
 
+  it('exposes membership lookup failures instead of silently treating them as no role', async () => {
+    mocks.from.mockReturnValue({
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({ data: null, error: new Error('membership lookup failed') }),
+    });
+    const { result } = setup();
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(result.current.role).toBeNull();
+    expect(result.current.canWrite).toBe(false);
+    expect(result.current.error).toEqual(new Error('membership lookup failed'));
+  });
+
   it('does not grant a workspace role to the Global Admin identity', async () => {
     mocks.globalAdmin = { isGlobalAdmin: true, isLoading: false, isError: false };
     const { result } = setup();
