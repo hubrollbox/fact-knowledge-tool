@@ -55,20 +55,24 @@ function parseRows(text: string, delimiter: string): {
     } else if (char === delimiter && !quoted) {
       row.push(field);
       field = '';
-    } else if ((char === '\\n' || char === '\\r') && !quoted) {
-      if (char === '\\r' && text[index + 1] === '\\n') index += 1;
-      row.push(field);
-      if (row.some(value => value.length > 0)) {
-        rows.push(row);
-        rowStartLines.push(rowStartLine);
+    } else if (char === '\r' || char === '\n') {
+      const isCrLf = char === '\r' && text[index + 1] === '\n';
+      if (isCrLf) index += 1;
+      if (quoted) {
+        field += isCrLf ? '\r\n' : char;
+      } else {
+        row.push(field);
+        if (row.some(value => value.length > 0)) {
+          rows.push(row);
+          rowStartLines.push(rowStartLine);
+        }
+        row = [];
+        field = '';
+        rowStartLine = physicalLine + 1;
       }
-      row = [];
-      field = '';
       physicalLine += 1;
-      rowStartLine = physicalLine;
     } else {
       field += char;
-      if (char === '\\n' || char === '\\r') physicalLine += 1;
     }
   }
 
@@ -81,15 +85,17 @@ function parseRows(text: string, delimiter: string): {
 }
 
 export function parseFleetCsv(text: string, previewLimit = 12): FleetCsvPreview {
-  const normalized = text.replace(/^\\uFEFF/, '');
+  const normalized = text.replace(/^\uFEFF/, '');
   const delimiter = detectDelimiter(normalized);
   const parsed = parseRows(normalized, delimiter);
   const headers = (parsed.rows.shift() ?? []).map(header => header.trim());
-  const rowStartLines = parsed.rowStartLines.slice(1);
-  const rows = parsed.rows.filter(row => row.some(value => value.trim().length > 0));
-  const malformedRows = rows
-    .map((row, index) => row.length === headers.length ? -1 : rowStartLines[index] ?? -1)
-    .filter(line => line !== -1);
+  const dataRows = parsed.rows
+    .map((row, index) => ({ row, line: parsed.rowStartLines[index + 1] }))
+    .filter(({ row }) => row.some(value => value.trim().length > 0));
+  const rows = dataRows.map(({ row }) => row);
+  const malformedRows = dataRows
+    .filter(({ row }) => row.length !== headers.length)
+    .map(({ line }) => line);
 
   if (parsed.unterminatedQuoteRow !== null && parsed.unterminatedQuoteRow > 1) {
     if (!malformedRows.includes(parsed.unterminatedQuoteRow)) {
