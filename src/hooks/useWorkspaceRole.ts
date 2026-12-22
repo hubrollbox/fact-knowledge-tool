@@ -21,7 +21,7 @@ export function useWorkspaceRole() {
     isError: isGlobalAdminError,
   } = useFktGlobalAdmin();
 
-  const { data, isLoading: isRoleLoading } = useQuery({
+  const { data, isLoading: isRoleLoading, isError: isRoleError, error: roleError } = useQuery({
     queryKey: ['workspace-role', workspaceId, user?.id],
     queryFn: async (): Promise<ResolvedWorkspaceRole> => {
       if (!user || !workspaceId) return { role: null, isLegacyAdmin: false };
@@ -68,5 +68,7 @@ export function useWorkspaceRole() {
     isLegacyAdmin: data?.isLegacyAdmin ?? false,
     canWrite,
     isLoading: isGlobalAdminLoading || (!isGlobalAdmin && !isGlobalAdminError && isRoleLoading),
+    isError: isGlobalAdminError || isRoleError,
+    error: roleError ?? null,
   };
 }
