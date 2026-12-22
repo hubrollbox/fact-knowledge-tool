@@ -24,7 +24,7 @@
 - [x] Corrigir incompatibilidades de apresentação dos anexos Inspect identificadas na última verificação.
 - [ ] Verificar páginas autenticadas com dados reais — indisponível nesta sessão devido à ligação Supabase externa não gerida.
 
-# FKT Works — Orçamentação e controlo financeiro
+# FKT Obras — Orçamentação e controlo financeiro
 
 A sequência aprovada está detalhada em `docs/architecture/fkt-works-budgeting.md` e nas issues #135–#139.
 
