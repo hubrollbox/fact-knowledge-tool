@@ -7,7 +7,7 @@ FKT é uma plataforma portuguesa de gestão técnica com evidência, orientada
 para PMEs técnicas, escritórios técnicos e profissionais independentes.
 
 O produto organiza-se em três camadas: a plataforma (FKT), os serviços
-transversais incluídos no Core (Tesouraria e Arquivo documental — FKT Cofre), e os módulos verticais
+transversais incluídos no Core (Tesouraria e Arquivo documental), e os módulos verticais
 activáveis. O cliente tem uma conta, um espaço de trabalho e activa os módulos
 de que necessita.
 
@@ -34,7 +34,7 @@ Mercado inicial: Portugal. Idioma: português (PT-PT).
   evidências e histórico. Gratuito.
 - [FKT Obras](https://fkt.pt/modulos/obras): fiscalização e gestão de obras.
   Recolha de evidência em campo e validação no escritório.
-- [FKT Inspeção](https://fkt.pt/modulos/inspect): inspeções, HACCP e segurança
+- [FKT Inspecção](https://fkt.pt/modulos/inspect): inspeções, HACCP e segurança
   alimentar. Checklists configuráveis com recolha de evidência.
 - [FKT Conformidade](https://fkt.pt/modulos/compliance): conformidade e gestão
   de obrigações. Rastreabilidade de decisões.
@@ -49,7 +49,7 @@ Mercado inicial: Portugal. Idioma: português (PT-PT).
 ## Serviços transversais (incluídos no Core, não são módulos activáveis)
 
 - Tesouraria: gestão de tesouraria. Incluída no FKT Core.
-- Arquivo documental (FKT Cofre): serviço transversal incluído no FKT Core e requisito da Release 1.0
+- Arquivo: serviço transversal incluído no FKT Core
   — não disponível antes de estar operacional.
 
 ## Diferenciais
