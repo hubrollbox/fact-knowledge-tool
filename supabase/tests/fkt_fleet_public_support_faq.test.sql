@@ -10,7 +10,7 @@ SELECT ok(
       AND conname='fkt_support_faq_module_check'
       AND pg_get_constraintdef(oid) LIKE '%fleet%'
   ),
-  'Public FAQ accepts Fleet module'
+  'A FAQ pública aceita o módulo Frotas'
 );
 
 SELECT ok(
@@ -20,14 +20,14 @@ SELECT ok(
       AND conname='fkt_support_tickets_module_check'
       AND pg_get_constraintdef(oid) LIKE '%fleet%'
   ),
-  'Support tickets accept Fleet module'
+  'Os pedidos de suporte aceitam o módulo Frotas'
 );
 
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
     WHERE module='fleet' AND is_published
-      AND question='O que é o FKT Fleet?'),
-  'Fleet public FAQ explains the module and its availability'
+      AND question='O que é o FKT Frotas?'),
+  'A FAQ pública de Frotas explica o módulo e a sua disponibilidade'
 );
 
 SELECT ok(
@@ -36,25 +36,25 @@ SELECT ok(
       AND question='Posso importar relatórios da Uber e da Bolt?'
       AND answer ILIKE '%formato de importação validado especificamente%'
       AND answer ILIKE '%nem sincronização automática%'),
-  'Fleet FAQ does not promise unvalidated integrations'
+  'A FAQ de Frotas não promete integrações por validar'
 );
 
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
     WHERE module='fleet' AND is_published
-      AND question='O FKT Fleet já está disponível?'
+      AND question='O FKT Frotas já está disponível?'
       AND answer ILIKE '%não está disponível para utilização geral%'
       AND answer ILIKE '%activação expressa pelo Administrador Global%'),
-  'Fleet FAQ states controlled-test access limits'
+  'A FAQ de Frotas indica os limites de disponibilidade'
 );
 
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
     WHERE module='fleet' AND is_published
-      AND question='O FKT Fleet calcula automaticamente o lucro?'
+      AND question='O FKT Frotas calcula automaticamente o lucro?'
       AND answer ILIKE '%revisão humana%'
       AND answer ILIKE '%sem bases completas%'),
-  'Fleet FAQ avoids unsupported profit claims'
+  'A FAQ de Frotas evita alegações não sustentadas sobre lucros'
 );
 
 
@@ -64,7 +64,7 @@ SELECT ok(
       AND question='Como funcionam os alertas de manutenção?'
       AND answer ILIKE '%leitura mais recente%'
       AND answer ILIKE '%não estimam quilometragem futura%'),
-  'Fleet FAQ explains odometer-based maintenance alerts'
+  'A FAQ de Frotas explica os alertas de manutenção baseados no odómetro'
 );
 
 SELECT ok(
@@ -72,17 +72,17 @@ SELECT ok(
     WHERE module='fleet' AND is_published
       AND question='Que eventos posso registar?'
       AND answer ILIKE '%não podem ser editados ou eliminados%'),
-  'Fleet FAQ explains append-only operational events'
+  'A FAQ de Frotas explica o histórico de eventos sem edição ou eliminação'
 );
 
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
     WHERE module='fleet' AND is_published
-      AND question='Que informação está prevista no FKT Fleet?'
+      AND question='Que informação está prevista no FKT Frotas?'
       AND answer ILIKE '%afectações temporais%'
       AND answer ILIKE '%eventos operacionais%'
       AND answer ILIKE '%ainda não estão disponíveis para utilização%'),
-  'Fleet FAQ describes implemented scope without claiming general availability'
+  'A FAQ de Frotas descreve o âmbito previsto sem alegar disponibilidade geral'
 );
 
 SELECT * FROM finish();
