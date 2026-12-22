@@ -64,12 +64,12 @@ Qualquer comunicação que aproxime o FKT destas categorias deve ser revista e c
 | Camada | Papel | Enquadramento comercial |
 |---|---|---|
 | FKT Core | Base transversal da plataforma e produto de gestão operacional | Gratuito, nos termos e limites de acesso definidos |
-| FKT Works | Fiscalização e acompanhamento de obras | Módulo especializado / add-on |
+| FKT Obras | Fiscalização e acompanhamento de obras | Módulo especializado / add-on |
 | FKT Inspect | Inspecções, HACCP e segurança alimentar | Módulo especializado / add-on; piloto sujeito a aprovação de prontidão |
-| FKT Compliance | Organização e acompanhamento de obrigações de conformidade | Módulo especializado / add-on; piloto sujeito a aprovação de prontidão |
-| FKT Lex | Especialização jurídica | Preparação futura |
-| FKT Perito | Especialização pericial | Preparação futura |
-| FKT Vet | Especialização veterinária | Preparação futura |
+| FKT Conformidade | Organização e acompanhamento de obrigações de conformidade | Módulo especializado / add-on; piloto sujeito a aprovação de prontidão |
+| FKT Jurídico | Especialização jurídica | Preparação futura |
+| FKT Vistoria | Especialização pericial | Preparação futura |
+| FKT Veterinária | Especialização veterinária | Preparação futura |
 
 A disponibilidade efectiva de cada módulo deve ser comunicada de acordo com o estado real do produto. A inclusão no catálogo não prova que todas as funcionalidades estejam implementadas ou disponíveis.
 
