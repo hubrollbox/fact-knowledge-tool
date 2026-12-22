@@ -254,11 +254,11 @@ export function CoreAttentionBoard() {
     canil: (vet.data ?? []).length > vetPage * PAGE_SIZE,
   };
   const modules = [
-    { slug: 'obras', title: 'Works', query: works, items: worksItems, partialError: false },
-    { slug: 'juridico', title: 'Lex', query: lex, items: lexItems, partialError: false },
-    { slug: 'inspect', title: 'Inspect', query: inspect, items: inspectItems, partialError: inspectSourcesFailed },
-    { slug: 'perito', title: 'Perito', query: perito, items: peritoItems, partialError: false },
-    { slug: 'canil', title: 'Vet', query: vet, items: vetItems, partialError: false },
+    { slug: 'obras', title: 'FKT Obras', query: works, items: worksItems, partialError: false },
+    { slug: 'juridico', title: 'FKT Jurídico', query: lex, items: lexItems, partialError: false },
+    { slug: 'inspect', title: 'FKT Inspeção', query: inspect, items: inspectItems, partialError: inspectSourcesFailed },
+    { slug: 'perito', title: 'FKT Vistoria', query: perito, items: peritoItems, partialError: false },
+    { slug: 'canil', title: 'FKT Veterinária', query: vet, items: vetItems, partialError: false },
   ].filter((entry) => activeModules.includes(entry.slug as typeof activeModules[number]));
 
   const loading = workspaceLoading || modules.some((entry) => entry.query.isLoading);
