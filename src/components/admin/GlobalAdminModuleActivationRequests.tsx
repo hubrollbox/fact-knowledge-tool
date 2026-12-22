@@ -27,7 +27,7 @@ type HistoryRow = RequestRow & {
 
 const moduleNames: Record<string, string> = {
   obras: 'FKT Obras',
-  inspect: 'FKT Inspeção',
+  inspect: 'FKT Inspecção',
   perito: 'FKT Vistoria',
   juridico: 'FKT Jurídico',
   canil: 'FKT Veterinária',
