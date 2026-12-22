@@ -91,7 +91,7 @@ export default function PrecosUtilizacao() {
                 </div>
               ))}
             </div>
-            <p className="mx-auto mt-5 max-w-3xl text-center text-sm text-muted-foreground"><strong>Arquivo documental.</strong> Serviço transversal previsto para o FKT Core; ainda não disponível nesta versão.</p>
+            <p className="mx-auto mt-5 max-w-3xl text-center text-sm text-muted-foreground"><strong>Arquivo documental.</strong> Serviço transversal incluído no âmbito do FKT Core; ainda não disponível operacionalmente nesta versão.</p>
           </div>
         </section>
 
