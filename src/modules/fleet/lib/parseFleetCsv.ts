@@ -23,7 +23,7 @@ function countDelimiter(line: string, delimiter: string): number {
 }
 
 function detectDelimiter(text: string): ',' | ';' | '\t' {
-  const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
+  const firstLine = text.split(/\r\n|\n|\r/).find(line => line.trim().length > 0) ?? '';
   const candidates: Array<',' | ';' | '\t'> = [',', ';', '\t'];
   return candidates.reduce((best, candidate) =>
     countDelimiter(firstLine, candidate) > countDelimiter(firstLine, best) ? candidate : best
