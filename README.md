@@ -36,6 +36,8 @@ Campo e Escritório são dimensões de utilização da mesma plataforma: recolha
 
 ## Páginas públicas
 
+> URL actual do alojamento Vercel. Substituir estas ligações quando o domínio próprio do FKT estiver configurado.
+
 - [Página principal](https://v0-fact-knowledge-tool.vercel.app/)
 - [Catálogo de módulos](https://v0-fact-knowledge-tool.vercel.app/aplicacoes)
 - [Complementos e integrações](https://v0-fact-knowledge-tool.vercel.app/aplicacoes/addons)
