@@ -56,7 +56,7 @@ export default function LandingPage() {
               O FKT liga a gestão do trabalho à informação que lhe dá contexto. Organize clientes, projectos, assuntos e tarefas, acompanhe responsabilidades e mantenha os registos e as evidências associados a cada actividade e decisão.
             </p>
             <p className="mx-auto max-w-3xl leading-relaxed text-muted-foreground">
-              Comece pelo FKT Core, gratuito durante os primeiros 12 meses. Organize a actividade e utilize as capacidades transversais da plataforma, incluindo Tesouraria. Quando precisar de processos especializados, acrescente os módulos adequados à sua actividade, sujeitos à respectiva disponibilidade.
+              Comece pelo FKT Core, gratuito. Organize a actividade e utilize as capacidades transversais da plataforma, incluindo Tesouraria. Quando precisar de processos especializados, acrescente os módulos adequados à sua actividade, sujeitos à respectiva disponibilidade.
             </p>
             <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
               <Button asChild size="lg"><Link to="/login?mode=register">Criar conta gratuita <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
@@ -94,7 +94,7 @@ export default function LandingPage() {
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="mx-auto max-w-3xl space-y-4 text-center">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">O ponto de partida</p>
-              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Core. 12 meses gratuitos para começar.</h2>
+              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Core. A base gratuita da plataforma.</h2>
               <p className="leading-relaxed text-muted-foreground">O FKT Core é um produto de gestão operacional com utilidade própria. Permite organizar entidades, projectos, assuntos, tarefas e actividade, mantendo registos e evidências relacionados. Os módulos acrescentam processos especializados à mesma plataforma, de acordo com a respectiva disponibilidade.</p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
