@@ -1,4 +1,4 @@
-# FKT Perito — FAQ de preparação
+# FKT Vistoria — FAQ de preparação
 
 **Estado:** rascunho interno. Não publicar instruções operacionais enquanto o módulo não estiver disponibilizado e os percursos não forem validados com utilizadores autenticados.
 
@@ -10,7 +10,7 @@ Isto confirma código integrado e testes automatizados, não a disponibilidade d
 
 ## Perguntas e respostas propostas
 
-### O que é o FKT Perito?
+### O que é o FKT Vistoria?
 É o módulo em preparação para organizar processos de vistoria e inspecção técnica imobiliária, relacionando o imóvel, as zonas observadas, as evidências, as medições, a análise e os relatórios.
 
 ### A quem se destina?
@@ -38,7 +38,7 @@ Não. Estes domínios ficam fora do âmbito inicial.
 Não. A plataforma organiza informação e evidência. A competência, a análise, as conclusões, a assinatura e a responsabilidade profissional pertencem ao técnico responsável.
 
 ### Já está disponível?
-Não. O FKT Perito continua em preparação. Os fluxos existentes no repositório ainda não foram validados integralmente na aplicação publicada nem disponibilizados para utilização geral.
+Não. O FKT Vistoria continua em preparação. Os fluxos existentes no repositório ainda não foram validados integralmente na aplicação publicada nem disponibilizados para utilização geral.
 
 ## Condições para publicação
 
