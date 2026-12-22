@@ -13,7 +13,7 @@ export default function Termos() {
       <PublicHeader />
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Termos e Condições de Utilização</h1>
-        <p className="text-sm text-muted-foreground">Versão: 2026-12-20-v2 · Última revisão: 20 de dezembro de 2026</p>
+        <p className="text-sm text-muted-foreground">Versão: 2026-12-22-v3 · Última revisão: 22 de dezembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <p>Os presentes Termos e Condições regulam o acesso e a utilização da plataforma FKT — Gestão técnica com evidência, explorada pela Obtainssuccess, Lda. Ao criar uma conta ou utilizar áreas reservadas, o utilizador declara que teve oportunidade de consultar estes termos. A aceitação é registada quando o fluxo de registo ou utilização o exigir, com identificação da versão e data do registo. Se não concordar, não deve concluir o registo nem utilizar as áreas reservadas.</p>
@@ -34,6 +34,7 @@ export default function Termos() {
 
           <h2 className="text-lg font-semibold">4. Planos, contratação e pagamentos</h2>
           <p>Na versão actualmente disponibilizada, o FKT Core é gratuito. A plataforma não disponibiliza actualmente pagamentos, checkout, cobranças ou activação comercial automática. A criação de conta não constitui uma autorização para cobranças futuras.</p>
+          <p>O acesso gratuito ao FKT Core é inicialmente concedido por um período de 12 meses, contado a partir da conclusão da configuração inicial do espaço de trabalho. Após esse período, o acesso ao Core mantém-se quando o espaço de trabalho tenha pelo menos um módulo especializado activo ou quando exista uma prorrogação administrativa válida. Na ausência dessas condições, o acesso às funcionalidades do Core poderá ser bloqueado. A prorrogação, quando concedida, fica sujeita a prazo e registo próprios. O bloqueio de acesso não determina, por si só, a eliminação dos dados: a conservação e eventual eliminação continuam sujeitas à Política de Privacidade e às condições contratuais aplicáveis.</p>
           <p>Qualquer serviço pago ou alteração do modelo comercial dependerá de disponibilização expressa e de informação prévia sobre o serviço, funcionalidades incluídas, preço total e impostos, duração, renovação, limites, cancelamento e demais condições aplicáveis. A contratação dependerá de uma aceitação específica dessas condições; não será presumida a partir da aceitação destes termos gerais.</p>
           <p>Quando exista contratação paga, os meios de pagamento, a facturação, a renovação, o cancelamento e os reembolsos serão regulados pelas condições particulares apresentadas antes da contratação e pela legislação aplicável. Nenhuma cláusula destes termos afasta direitos imperativos dos consumidores, incluindo os relativos a informação pré-contratual, livre resolução quando aplicável e conformidade dos conteúdos ou serviços digitais.</p>
           <p>Os documentos de facturação serão emitidos nos termos da legislação fiscal aplicável. O utilizador deve assegurar que os dados de facturação fornecidos estão correctos.</p>
