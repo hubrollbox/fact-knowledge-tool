@@ -236,7 +236,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
     if (!canExport || plansQuery.isLoading || plansQuery.isError || visiblePlans.length === 0) return;
     const cell = (value: string | number | null | undefined) => {
       let text = value == null ? '' : String(value);
-      if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+      if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     };
     const headers = ['Activo', 'Intervenção', 'Data prevista', 'Odómetro previsto', 'Última leitura registada', 'Estado', 'Concluída em', 'Notas'];
