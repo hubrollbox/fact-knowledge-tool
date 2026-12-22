@@ -9,8 +9,12 @@ const faqs = [
 ];
 
 describe('support knowledge FAQ helpers', () => {
-  it('excludes unpublished and legacy Dev articles from the public knowledge base', () => {
-    expect(getPublicKnowledgeFaqs(faqs).map((faq) => faq.id)).toEqual(['1', '2']);
+  it('shows only Core FAQs publicly while hiding module-specific operational instructions', () => {
+    expect(getPublicKnowledgeFaqs(faqs).map((faq) => faq.id)).toEqual(['1']);
+  });
+
+  it('can include published module FAQs in the authenticated help area', () => {
+    expect(getPublicKnowledgeFaqs(faqs, true).map((faq) => faq.id)).toEqual(['1', '2']);
   });
 
   it('preserves review metadata on public FAQ records', () => {
