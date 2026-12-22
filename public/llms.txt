@@ -10,12 +10,12 @@ O FKT é uma plataforma modular para organizar trabalho, gerir operações e pre
 
 - **FKT Core** — base gratuita da plataforma: conta, workspace, entidades, projectos, assuntos, tarefas, agenda, responsabilidades, permissões e acompanhamento. Pode ser utilizado sem contratar módulos especializados.
 - **Tesouraria** — serviço transversal incluído no FKT Core. Não é um módulo activável.
-- **Arquivo documental (FKT Cofre)** — componente transversal prevista no FKT Core para a Release 1.0. Está em preparação e ainda não tem acesso geral.
+- **Arquivo** — serviço transversal do FKT Core para organização e preservação documental.
 
 ## Módulos e estado
 
 - **FKT Obras** — fiscalização e acompanhamento de obras, visitas, diário, ocorrências, evidências e acções. Estado: em preparação; não está disponível para utilização pública.
-- **FKT Inspeção** — organização e acompanhamento de processos HACCP e segurança alimentar. Estado: em preparação; sem acesso público aberto.
+- **FKT Inspecção** — organização e acompanhamento de processos HACCP e segurança alimentar. Estado: em preparação; sem acesso público aberto.
 - **FKT Conformidade** — organização de obrigações, controlos e evidências de conformidade. Estado: em preparação; sem acesso público aberto.
 - **FKT Vistoria** — vistorias e inspecções técnicas imobiliárias. Estado: em preparação; sem acesso público aberto.
 - **FKT Jurídico** — dossiers, factos, documentos, prazos e análise FIRAC. Estado: avaliação exclusivamente por convite; não está disponível para utilização operacional.
