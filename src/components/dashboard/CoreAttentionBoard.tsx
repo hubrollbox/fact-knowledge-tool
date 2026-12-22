@@ -347,7 +347,7 @@ export function CoreAttentionBoard() {
         <Card>
           <CardContent className="p-4 text-sm text-muted-foreground">
             FKT Conformidade está activo, mas ainda não disponibiliza uma fonte de pendências integrada no painel «Hoje».
-            A informação e os registos continuam disponíveis no módulo Compliance.
+            A informação e os registos continuam disponíveis no FKT Conformidade.
           </CardContent>
         </Card>
       )}
