@@ -159,7 +159,7 @@ export default function ModuloDetalhe() {
                 </>
               ) : (
                 <>
-                  <p className="text-muted-foreground">O pedido do FKT Lex serve apenas para avaliar a elegibilidade do workspace. A aprovação não activa o módulo nem concede acesso; qualquer utilização futura dependerá de convite e autorização específicos, após validação funcional e de segurança.</p>
+                  <p className="text-muted-foreground">O pedido do FKT Jurídico serve apenas para avaliar a elegibilidade do workspace. A aprovação não activa o módulo nem concede acesso; qualquer utilização futura dependerá de convite e autorização específicos, após validação funcional e de segurança.</p>
                   <div className="flex justify-center"><ModuloCTA modulo={modulo} /></div>
                 </>
               )}
