@@ -4,41 +4,44 @@
 
 ## O que é o FKT
 
-O FKT é uma plataforma modular para organizar trabalho, gerir operações e preservar evidências, desde o campo até à decisão. Reúne gestão transversal, processos especializados e informação relacionada num único espaço de trabalho.
+O FKT é uma plataforma modular para organizar trabalho, gerir operações e preservar evidências, do campo à decisão. O mercado inicial é Portugal e o idioma é português europeu (PT-PT).
+
+Uma conta pode participar em vários espaços de trabalho, trabalhando num espaço activo de cada vez. Campo e Escritório são dimensões da mesma plataforma.
 
 ## Plataforma e serviços transversais
 
-- **FKT Core** — base gratuita da plataforma: conta, workspace, entidades, projectos, assuntos, tarefas, agenda, responsabilidades, permissões e acompanhamento. Pode ser utilizado sem contratar módulos especializados.
-- **Tesouraria** — serviço transversal incluído no FKT Core. Não é um módulo activável.
-- **Arquivo** — serviço transversal do FKT Core para organização e preservação documental.
+- **FKT Core** — base funcional gratuita nos termos de acesso publicados: espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda e acompanhamento.
+- **Finance (Tesouraria)** — área funcional integrada no Core; não é um módulo adicional.
+- **Arquivo documental** — capacidade transversal incluída no âmbito do Core, mas ainda não disponível operacionalmente nesta versão.
 
 ## Módulos e estado
 
-- **FKT Obras** — fiscalização e acompanhamento de obras, visitas, diário, ocorrências, evidências e acções. Estado: em preparação; não está disponível para utilização pública.
-- **FKT Inspecção** — organização e acompanhamento de processos HACCP e segurança alimentar. Estado: em preparação; sem acesso público aberto.
-- **FKT Conformidade** — organização de obrigações, controlos e evidências de conformidade. Estado: em preparação; sem acesso público aberto.
-- **FKT Vistoria** — vistorias e inspecções técnicas imobiliárias. Estado: em preparação; sem acesso público aberto.
-- **FKT Jurídico** — dossiers, factos, documentos, prazos e análise FIRAC. Estado: avaliação exclusivamente por convite; não está disponível para utilização operacional.
-- **FKT Veterinária** — informação de animais, ninhadas e alojamento. Estado: em preparação; sem acesso público aberto.
-- **FKT Frotas** — em preparação; não disponível para contratação ou utilização pública.
+- **FKT Obras** — fiscalização e acompanhamento de obras, diário, visitas, ocorrências, evidências e acções. Em preparação; sem acesso público aberto.
+- **FKT Inspecção** — organização de processos HACCP e segurança alimentar. Em preparação; sem acesso público aberto.
+- **FKT Conformidade** — organização de obrigações, controlos e evidências. Em preparação; sem acesso público aberto.
+- **FKT Vistoria** — vistorias técnicas imobiliárias. Em preparação; sem acesso público aberto.
+- **FKT Jurídico** — dossiers, factos, documentos, prazos e análise FIRAC. Avaliação exclusivamente por convite; sem acesso operacional.
+- **FKT Veterinária** — informação de animais, ninhadas e alojamento. Em preparação; sem acesso público aberto.
+- **FKT Frotas** — activos, pessoas, afectações, contratos, eventos e manutenção. Em preparação; não disponível para utilização, contratação ou pedido de activação.
 
-A activação dos módulos especializados depende do estado real de cada módulo, de pedido quando aplicável e de aprovação administrativa. Não são publicados preços de módulos enquanto as condições comerciais não estiverem validadas.
+A descrição pública de um módulo não significa que as funcionalidades estejam operacionais. Não presumir certificação, conformidade legal automática, aconselhamento profissional ou integrações não anunciadas.
 
-## Diferenciais
+## Modelo comercial
 
-- **Evidência:** registos, documentos, fotografias e observações relacionados com o trabalho a que pertencem.
-- **Rastreabilidade:** contexto para acompanhar responsabilidades, alterações, decisões e respectivos fundamentos.
-- **Campo e Escritório:** continuidade entre a recolha de informação no local e o seu tratamento, análise e acompanhamento no escritório.
-- **Contexto comum:** os módulos especializados acrescentam processos próprios sem separar a organização do trabalho num conjunto de aplicações independentes.
+O FKT Core é gratuito nos termos e condições aplicáveis. Os níveis Solo, Pro e Enterprise são transversais à plataforma. Os módulos especializados são contratados separadamente quando disponíveis. Os preços gerais e limites comerciais ainda não estão definidos.
 
-## O que o FKT não é
+## Ligações
 
-- Não é uma ferramenta de fact-checking jornalístico ou de detecção de desinformação.
-- Não é um ERP genérico para pequenas e médias empresas.
-- Não é um software de manutenção.
-- Não é um conjunto de aplicações independentes.
+A base URL abaixo é o endereço actual do alojamento Vercel e deverá ser substituída quando o domínio próprio do FKT estiver configurado.
 
-## Contacto
-
-- Email: brandadministration@gmail.com
 - Website: https://v0-fact-knowledge-tool.vercel.app/
+- Catálogo de módulos: https://v0-fact-knowledge-tool.vercel.app/aplicacoes
+- Complementos e integrações: https://v0-fact-knowledge-tool.vercel.app/aplicacoes/addons
+- Preços: https://v0-fact-knowledge-tool.vercel.app/precos
+- Ajuda e Suporte: https://v0-fact-knowledge-tool.vercel.app/ajuda-suporte
+- Segurança: https://v0-fact-knowledge-tool.vercel.app/seguranca
+- Termos: https://v0-fact-knowledge-tool.vercel.app/termos
+- Privacidade: https://v0-fact-knowledge-tool.vercel.app/privacidade
+- Licença: https://v0-fact-knowledge-tool.vercel.app/licenca
+- Conta: https://v0-fact-knowledge-tool.vercel.app/login
+- Contacto: mailto:brandadministration@gmail.com
