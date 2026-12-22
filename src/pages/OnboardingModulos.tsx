@@ -7,7 +7,7 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { modulos } from '@/data/modulos';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, CheckCircle2, Clock3, ArrowRight } from 'lucide-react';
+import { Loader2, CheckCircle2, Clock3, ArrowRight, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Footer } from '@/components/layout/Footer';
 
@@ -23,7 +23,7 @@ type RequestStatus = {
 
 export default function OnboardingModulos() {
   const { user } = useAuth();
-  const { workspace, activeModules, isLoading } = useModuloActivo();
+  const { workspace, activeModules, isLoading, isError } = useModuloActivo();
   const navigate = useNavigate();
   const qc = useQueryClient();
 
@@ -73,8 +73,35 @@ export default function OnboardingModulos() {
   const latestRequest = (slug: string) => requests.data?.find(request => request.module_slug === slug);
   const isOwner = !!workspace && !!user && workspace.user_id === user.id;
 
-  if (isLoading || !workspace) {
+  if (isLoading) {
     return <main className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></main>;
+  }
+
+  if (isError) {
+    return (
+      <main className="min-h-screen flex flex-col items-center justify-center gap-3 px-4 text-center">
+        <AlertCircle className="h-6 w-6 text-destructive" />
+        <p role="alert" className="max-w-md text-sm text-destructive">
+          Não foi possível confirmar o workspace e as permissões. Por segurança, não é possível apresentar pedidos de activação neste momento.
+        </p>
+        <Button type="button" variant="outline" onClick={() => window.location.reload()}>
+          Tentar novamente
+        </Button>
+      </main>
+    );
+  }
+
+  if (!workspace) {
+    return (
+      <main className="min-h-screen flex flex-col items-center justify-center gap-3 px-4 text-center">
+        <p className="max-w-md text-sm text-muted-foreground">
+          Não existe um workspace associado a esta conta. Conclua primeiro a configuração do FKT Core.
+        </p>
+        <Button type="button" onClick={() => navigate('/configuracao-inicial')}>
+          Configurar FKT Core
+        </Button>
+      </main>
+    );
   }
 
   return (
