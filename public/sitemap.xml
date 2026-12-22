@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://v0-fact-knowledge-tool.vercel.app/</loc></url>
-  <url><loc>https://v0-fact-knowledge-tool.vercel.app/modulos</loc></url>
+  <url><loc>https://v0-fact-knowledge-tool.vercel.app/aplicacoes</loc></url>
+  <url><loc>https://v0-fact-knowledge-tool.vercel.app/aplicacoes/addons</loc></url>
   <url><loc>https://v0-fact-knowledge-tool.vercel.app/modulos/obras</loc></url>
   <url><loc>https://v0-fact-knowledge-tool.vercel.app/modulos/inspect</loc></url>
   <url><loc>https://v0-fact-knowledge-tool.vercel.app/modulos/perito</loc></url>
