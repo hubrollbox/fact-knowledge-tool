@@ -74,7 +74,7 @@ O âmbito do produto inclui obras e intervenientes, visitas, Diário de Obra, oc
 
 É essencial distinguir execução reportada pelo Empreiteiro, medição física e decisão do Fiscal. Estes registos não equivalem a faturação, certificação ou pagamento. O FKT Obras não pretende substituir um ERP nem o planeamento global da empreitada.
 
-### FKT Inspeção — segurança alimentar
+### FKT Inspecção — segurança alimentar
 
 Destina-se a estabelecimentos e profissionais que organizam e acompanham procedimentos de segurança alimentar.
 
