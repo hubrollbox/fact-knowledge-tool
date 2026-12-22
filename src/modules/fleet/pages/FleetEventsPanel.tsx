@@ -208,7 +208,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
     setImportingCsv(true);
     try {
       const preview = parseFleetCsv(await file.text());
-      const normalize = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('pt-PT').replace(/[^a-z0-9]/g, '');
+      const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-PT').replace(/[^a-z0-9]/g, '');
       const aliases: Record<string, string[]> = {
         asset: ['activo', 'ativo', 'viatura', 'matricula', 'registration', 'asset', 'referenciainterna'],
         type: ['tipo', 'tipoevento', 'tipodeevento', 'eventtype'],
@@ -248,13 +248,13 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
       let skipped = 0;
       const parseDate = (value: string): string | null => {
         const input = value.trim();
-        let match = /^(\\d{4})-(\\d{2})-(\\d{2})(?:[ T](\\d{2}):(\\d{2})(?::(\\d{2}))?)?$/.exec(input);
+        let match = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(input);
         if (match) {
           const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4] ?? 0), Number(match[5] ?? 0), Number(match[6] ?? 0));
           if (date.getFullYear() !== Number(match[1]) || date.getMonth() !== Number(match[2]) - 1 || date.getDate() !== Number(match[3]) || Number(match[4] ?? 0) > 23 || Number(match[5] ?? 0) > 59 || Number(match[6] ?? 0) > 59) return null;
           return date.toISOString();
         }
-        match = /^(\\d{2})[/.](\\d{2})[/.](\\d{4})(?:[ T](\\d{2}):(\\d{2}))?$/.exec(input);
+        match = /^(\d{2})[/.](\d{2})[/.](\d{4})(?:[ T](\d{2}):(\d{2}))?$/.exec(input);
         if (!match) return null;
         const date = new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]), Number(match[4] ?? 0), Number(match[5] ?? 0));
         if (date.getFullYear() !== Number(match[3]) || date.getMonth() !== Number(match[2]) - 1 || date.getDate() !== Number(match[1]) || Number(match[4] ?? 0) > 23 || Number(match[5] ?? 0) > 59) return null;
@@ -366,7 +366,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
     if (!canExport || eventsQuery.isError || eventsQuery.isLoading || filteredEvents.length === 0) return;
     const cell = (value: string | number | null | undefined) => {
       let text = value == null ? '' : String(value);
-      if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+      if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     };
     const headers = ['Data', 'Activo', 'Tipo', 'Evento', 'Descrição', 'Odómetro (km)', ...(canViewEconomics ? ['Custo (EUR)'] : [])];
