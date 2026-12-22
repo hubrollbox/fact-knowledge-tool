@@ -54,7 +54,7 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
     ],
   },
   inspect: {
-    primary: { label: 'FKT Inspeção', href: '/inspect', icon: ClipboardCheck, exact: true },
+    primary: { label: 'FKT Inspecção', href: '/inspect', icon: ClipboardCheck, exact: true },
     links: [
       { label: 'Auditorias', href: '/inspect/auditorias', icon: ClipboardList, exact: true },
       { label: 'Não conformidades', href: '/inspect/nao-conformidades', icon: ListChecks, exact: true },
