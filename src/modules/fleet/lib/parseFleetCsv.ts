@@ -30,7 +30,7 @@ function detectDelimiter(text: string): ',' | ';' | '\t' {
   , ',');
 }
 
-function parseRows(text: string, delimiter: string): string[][] {
+function parseRows(text: string, delimiter: string): { rows: string[][]; unterminatedQuoteRow: number | null } {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
@@ -61,7 +61,7 @@ function parseRows(text: string, delimiter: string): string[][] {
 
   row.push(field);
   if (row.some(value => value.length > 0)) rows.push(row);
-  return rows;
+  return { rows, unterminatedQuoteRow: quoted ? rows.length + 1 : null };
 }
 
 export function parseFleetCsv(text: string, previewLimit = 12): FleetCsvPreview {
