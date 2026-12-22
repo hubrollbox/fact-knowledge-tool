@@ -46,7 +46,7 @@ export function GlobalAdminModuleActivation({
             <label htmlFor="admin-module" className="text-sm font-medium">Módulo</label>
             <select id="admin-module" value={moduleSlug} onChange={e => onModuleChange(e.target.value as AdminModuleSlug)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
               <option value="obras">FKT Obras</option>
-              <option value="inspect">FKT Inspeção</option>
+              <option value="inspect">FKT Inspecção</option>
               <option value="perito">FKT Vistoria</option>
               <option value="juridico">FKT Jurídico</option>
               <option value="canil">FKT Veterinária</option>
