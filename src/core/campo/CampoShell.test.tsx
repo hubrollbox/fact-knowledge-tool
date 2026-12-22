@@ -24,7 +24,7 @@ describe('CampoShell', () => {
     const onSignOut = vi.fn();
     render(
       <MemoryRouter>
-        <CampoShell moduleName="FKT Inspeção" onSignOut={onSignOut}>
+        <CampoShell moduleName="FKT Inspecção" onSignOut={onSignOut}>
           <p>Conteúdo</p>
         </CampoShell>
       </MemoryRouter>,
