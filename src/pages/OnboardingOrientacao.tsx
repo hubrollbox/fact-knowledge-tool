@@ -33,7 +33,7 @@ const coreGuidance = [
 
 export default function OnboardingOrientacao() {
   const { user } = useAuth();
-  const { workspace, activeModules, workMode, isLoading } = useModuloActivo();
+  const { workspace, activeModules, workMode, isLoading, isError } = useModuloActivo();
   const navigate = useNavigate();
   const [completionEmailStatus, setCompletionEmailStatus] = useState<'sent' | 'failed' | null>(null);
   const isOwner = !!workspace && !!user && workspace.user_id === user.id;
@@ -90,8 +90,22 @@ export default function OnboardingOrientacao() {
     onError: () => setCompletionEmailStatus('failed'),
   });
 
-  if (isLoading || !workspace) {
+  if (isLoading) {
     return <main className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></main>;
+  }
+
+  if (isError || !workspace) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-background px-4">
+        <Alert variant={isError ? 'destructive' : 'default'} className="w-full max-w-xl">
+          <AlertDescription>
+            {isError
+              ? 'Não foi possível carregar o workspace. Actualize a página e tente novamente.'
+              : 'Não foi encontrado um workspace associado à conta. Retome a configuração inicial para criar ou seleccionar o seu espaço de trabalho.'}
+          </AlertDescription>
+        </Alert>
+      </main>
+    );
   }
 
   if (completionEmailStatus === 'sent') {
