@@ -61,18 +61,24 @@ function parseRows(text: string, delimiter: string): { rows: string[][]; untermi
 
   row.push(field);
   if (row.some(value => value.length > 0)) rows.push(row);
-  return { rows, unterminatedQuoteRow: quoted ? rows.length + 1 : null };
+  return { rows, unterminatedQuoteRow: quoted ? rows.length : null };
 }
 
 export function parseFleetCsv(text: string, previewLimit = 12): FleetCsvPreview {
   const normalized = text.replace(/^\uFEFF/, '');
   const delimiter = detectDelimiter(normalized);
-  const parsedRows = parseRows(normalized, delimiter);
-  const headers = (parsedRows.shift() ?? []).map(header => header.trim());
-  const rows = parsedRows.filter(row => row.some(value => value.trim().length > 0));
+  const parsed = parseRows(normalized, delimiter);
+  const headers = (parsed.rows.shift() ?? []).map(header => header.trim());
+  const rows = parsed.rows.filter(row => row.some(value => value.trim().length > 0));
   const malformedRows = rows
     .map((row, index) => row.length === headers.length ? -1 : index + 2)
     .filter(line => line !== -1);
+
+  if (parsed.unterminatedQuoteRow !== null && parsed.unterminatedQuoteRow > 1) {
+    if (!malformedRows.includes(parsed.unterminatedQuoteRow)) {
+      malformedRows.push(parsed.unterminatedQuoteRow);
+    }
+  }
 
   return {
     delimiter,
