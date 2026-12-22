@@ -54,7 +54,7 @@ try {
     { path: "/", title: "FKT — Gestão técnica com evidência", expectedTypes: ["Organization", "WebSite", "SoftwareApplication"] },
     { path: "/modulos", title: "Módulos FKT — Especializações por actividade", expectedTypes: ["Organization", "SoftwareApplication", "BreadcrumbList"] },
     { path: "/modulos/obras", title: "FKT Obras — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
-    { path: "/modulos/inspect", title: "FKT Inspeção — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
+    { path: "/modulos/inspect", title: "FKT Inspecção — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/perito", title: "FKT Vistoria — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/juridico", title: "FKT Jurídico — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/vet", title: "FKT Veterinária — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
