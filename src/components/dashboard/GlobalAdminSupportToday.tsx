@@ -1,25 +1,47 @@
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessageSquare, ArrowRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
+import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent } from '@/components/ui/card';
 
 export function GlobalAdminSupportToday() {
   const { isGlobalAdmin, isLoading: adminLoading, isError: adminError } = useFktGlobalAdmin();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
   const tickets = useQuery({
-    queryKey: ['global-admin-support-pending'],
-    enabled: isGlobalAdmin,
+    queryKey: ['global-admin-support-pending', user?.id],
+    enabled: isGlobalAdmin && !!user?.id,
     queryFn: async () => {
-      const { count, error } = await supabase
+      const { data: readState, error: readError } = await supabase
+        .from('fkt_support_admin_reads')
+        .select('last_read_at')
+        .eq('admin_id', user!.id)
+        .maybeSingle();
+      if (readError) throw readError;
+
+      let query = supabase
         .from('fkt_support_tickets')
-        .select('id', { count: 'exact', head: true })
-        .neq('status', 'resolved');
+        .select('id', { count: 'exact', head: true });
+      if (readState?.last_read_at) query = query.gt('created_at', readState.last_read_at);
+      const { count, error } = await query;
       if (error) throw error;
       return count ?? 0;
     },
     refetchInterval: 30_000,
     refetchOnWindowFocus: true,
+  });
+  const markSupportRead = useMutation({
+    mutationFn: async () => {
+      if (!user?.id) throw new Error('Sessão não autenticada');
+      const { error } = await supabase.from('fkt_support_admin_reads').upsert(
+        { admin_id: user.id, last_read_at: new Date().toISOString() },
+        { onConflict: 'admin_id' },
+      );
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['global-admin-support-pending', user?.id] }),
   });
 
   if (adminLoading || adminError || !isGlobalAdmin) return null;
@@ -48,6 +70,7 @@ export function GlobalAdminSupportToday() {
           </span>
           <Link
             to="/ajuda-suporte?tab=manage#support"
+            onClick={() => { void markSupportRead.mutateAsync(); }}
             className="inline-flex items-center gap-1 text-sm font-medium text-primary underline underline-offset-4"
           >
             Gerir pedidos <ArrowRight className="h-4 w-4" aria-hidden="true" />
