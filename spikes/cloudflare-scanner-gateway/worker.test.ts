@@ -118,10 +118,13 @@ describe("isolated Cloudflare scanner Worker", () => {
     });
     expect(globalFetch).toHaveBeenCalledOnce();
     expect(scannerFetch).toHaveBeenCalledOnce();
-    const [target, init] = scannerFetch.mock.calls[0];
-    expect(String(target)).toBe("https://private-scanner.example/v1/scan");
-    expect(new Headers(init?.headers).has("authorization")).toBe(false);
-    expect(new Headers(init?.headers).get("x-request-id")).toBe("opaque-request");
+    const [target] = scannerFetch.mock.calls[0];
+    expect(target).toBeInstanceOf(Request);
+    const forwarded = target as Request;
+    expect(forwarded.url).toBe("https://private-scanner.example/v1/scan");
+    expect(forwarded.headers.has("authorization")).toBe(false);
+    expect(forwarded.headers.get("x-request-id")).toBe("opaque-request");
+    expect(await forwarded.text()).toBe("sample");
   });
 
   it("preserves infected and unsupported scanner outcomes", async () => {
