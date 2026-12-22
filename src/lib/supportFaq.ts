@@ -14,8 +14,8 @@ export function normalizeFaqSearchText(value: string): string {
     .replace(/\p{Diacritic}/gu, '');
 }
 
-export function getPublicKnowledgeFaqs<T extends KnowledgeFaqRecord>(faqs: T[]): T[] {
-  return faqs.filter((faq) => faq.is_published && faq.module !== 'dev');
+export function getPublicKnowledgeFaqs<T extends KnowledgeFaqRecord>(faqs: T[], includeModuleFaqs = false): T[] {
+  return faqs.filter((faq) => faq.is_published && faq.module !== 'dev' && (includeModuleFaqs || faq.module === 'core'));
 }
 
 export function filterKnowledgeFaqs<T extends KnowledgeFaqRecord>(
