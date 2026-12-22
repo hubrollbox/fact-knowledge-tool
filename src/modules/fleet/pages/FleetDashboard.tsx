@@ -452,7 +452,7 @@ export default function FleetDashboard() {
 
   const importFleetContractsFromCsv = async () => {
     if (!workspace?.id || !canManageFleet || !csvPreview) return;
-    const normalizeHeader = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('en').replace(/[^a-z0-9]/g, '');
+    const normalizeHeader = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('en').replace(/[^a-z0-9]/g, '');
     const aliases: Record<string, string[]> = {
       counterparty: ['contraparte', 'entidade', 'fornecedor', 'empresa', 'counterparty', 'supplier', 'provider'],
       contract_type: ['tipo', 'tipocontrato', 'contrato', 'contracttype', 'type'],
@@ -479,12 +479,12 @@ export default function FleetDashboard() {
     const parseDate = (value: string): string | null => {
       const input = value.trim();
       if (!input) return null;
-      let match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(input);
+      let match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(input);
       if (match) {
         const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
         return date.getFullYear() === Number(match[1]) && date.getMonth() === Number(match[2]) - 1 && date.getDate() === Number(match[3]) ? input : null;
       }
-      match = /^(\\d{2})[/.](\\d{2})[/.](\\d{4})$/.exec(input);
+      match = /^(\d{2})[/.](\d{2})[/.](\d{4})$/.exec(input);
       if (!match) return null;
       const date = new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]));
       if (date.getFullYear() !== Number(match[3]) || date.getMonth() !== Number(match[2]) - 1 || date.getDate() !== Number(match[1])) return null;
@@ -654,7 +654,7 @@ export default function FleetDashboard() {
     if (!workspace?.id || !canManageFleet || !personName.trim()) return;
     const email = personEmail.trim();
     const phone = personPhone.trim();
-    if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       toast.error('Indique um endereço de correio electrónico válido.');
       return;
     }
@@ -1080,8 +1080,8 @@ export default function FleetDashboard() {
       providerNames[source.provider], source.source_label, source.report_type,
       statusNames[source.status], new Date(source.created_at).toLocaleString('pt-PT'),
     ]);
-    const csv = '\\uFEFF' + [['Plataforma', 'Designação', 'Tipo de relatório', 'Estado', 'Registada em'], ...rows]
-      .map(row => row.map(cell).join(';')).join('\\r\\n');
+    const csv = '\uFEFF' + [['Plataforma', 'Designação', 'Tipo de relatório', 'Estado', 'Registada em'], ...rows]
+      .map(row => row.map(cell).join(';')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     const link = document.createElement('a');
     link.href = url;
@@ -1112,7 +1112,7 @@ export default function FleetDashboard() {
       statusNames[contract.status] ?? contract.status,
       new Date(contract.created_at).toLocaleString('pt-PT'),
     ]);
-    const csv = '\\uFEFF' + [columns, ...rows].map(row => row.map(escapeCell).join(';')).join('\\r\\n');
+    const csv = '\uFEFF' + [columns, ...rows].map(row => row.map(escapeCell).join(';')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -1146,7 +1146,7 @@ export default function FleetDashboard() {
         version.notes ?? '',
       ];
     });
-    const csv = '\\uFEFF' + [columns, ...rows].map(row => row.map(escapeCell).join(';')).join('\\r\\n');
+    const csv = '\uFEFF' + [columns, ...rows].map(row => row.map(escapeCell).join(';')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -1175,7 +1175,7 @@ export default function FleetDashboard() {
       item.ends_at ? new Date(item.ends_at).toLocaleString('pt-PT') : '',
       item.status === 'active' ? 'Activa' : item.status === 'planned' ? 'Agendada' : item.status === 'ended' ? 'Terminada' : 'Cancelada',
     ]);
-    const csv = '\\uFEFF' + [columns, ...rows].map(row => row.map(escapeCell).join(';')).join('\\r\\n');
+    const csv = '\uFEFF' + [columns, ...rows].map(row => row.map(escapeCell).join(';')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
