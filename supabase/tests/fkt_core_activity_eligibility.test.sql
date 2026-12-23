@@ -1,0 +1,140 @@
+-- Activity eligibility foundation: authenticated functional writes and audited reactivation.
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+BEGIN;
+
+INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
+VALUES
+ ('a9710000-0000-4000-8000-000000000001','authenticated','authenticated','activity-owner@example.test','{}'::jsonb,now(),now()),
+ ('a9710000-0000-4000-8000-000000000002','authenticated','authenticated','activity-global-admin@example.test','{}'::jsonb,now(),now());
+
+UPDATE public.fkt_account_approvals
+SET status='approved', reviewed_at=clock_timestamp(), reviewed_by=user_id,
+    review_note='Activity eligibility fixture'
+WHERE user_id='a9710000-0000-4000-8000-000000000001';
+
+INSERT INTO public.workspaces (id,user_id,modulo,name)
+VALUES ('b9710000-0000-4000-8000-000000000001',
+        'a9710000-0000-4000-8000-000000000001','core','Activity eligibility test');
+
+INSERT INTO public.workspace_members (workspace_id,user_id,role)
+VALUES ('b9710000-0000-4000-8000-000000000001',
+        'a9710000-0000-4000-8000-000000000001','editor');
+
+INSERT INTO public.fkt_global_admins (user_id,created_by,note)
+VALUES ('a9710000-0000-4000-8000-000000000002',
+        'a9710000-0000-4000-8000-000000000002','Activity eligibility test');
+
+SELECT plan(15);
+
+SELECT has_table('private','workspace_core_activity_state',
+  'Existe estado privado de actividade do Core');
+SELECT has_table('private','workspace_core_activity_reactivation_audit',
+  'Existe auditoria privada de reactivação');
+SELECT has_function('private','workspace_core_activity_access_allowed',ARRAY['uuid'],
+  'Existe verificação de elegibilidade por actividade');
+SELECT has_function('public','fkt_global_admin_reactivate_core_access',ARRAY['uuid','text'],
+  'Existe RPC de reactivação pelo Administrador Global');
+SELECT has_trigger('public','workspaces','workspace_core_activity_state_seed',
+  'Novos workspaces recebem baseline de elegibilidade');
+SELECT has_trigger('public','core_tasks','fkt_core_activity_track',
+  'Escritas de tarefas Core são instrumentadas');
+SELECT has_trigger('public','finance_transactions','fkt_core_activity_track',
+  'Movimentos Finance são instrumentados');
+
+SELECT ok(
+  NOT has_table_privilege('authenticated','private.workspace_core_activity_state','SELECT')
+  AND NOT has_table_privilege('authenticated','private.workspace_core_activity_state','INSERT')
+  AND NOT has_table_privilege('authenticated','private.workspace_core_activity_reactivation_audit','SELECT'),
+  'O cliente não pode ler nem alterar directamente estado ou auditoria'
+);
+SELECT ok(
+  has_function_privilege('authenticated','public.fkt_global_admin_reactivate_core_access(uuid,text)','EXECUTE')
+  AND NOT has_function_privilege('anon','public.fkt_global_admin_reactivate_core_access(uuid,text)','EXECUTE'),
+  'A RPC de reactivação não é anónima'
+);
+
+SELECT is(
+  private.workspace_core_activity_access_allowed('b9710000-0000-4000-8000-000000000001'),
+  true,
+  'Workspace novo começa elegível'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a9710000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims','{"sub":"a9710000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+
+INSERT INTO public.core_tasks (id,workspace_id,title,created_by)
+VALUES ('c9710000-0000-4000-8000-000000000001',
+        'b9710000-0000-4000-8000-000000000001',
+        'Operação funcional válida','a9710000-0000-4000-8000-000000000001');
+
+RESET ROLE;
+SELECT ok(
+  (SELECT last_functional_activity_at IS NOT NULL
+   FROM private.workspace_core_activity_state
+   WHERE workspace_id='b9710000-0000-4000-8000-000000000001'),
+  'Uma escrita funcional autenticada actualiza a última actividade'
+);
+SELECT is(
+  private.workspace_core_activity_access_allowed('b9710000-0000-4000-8000-000000000001'),
+  true,
+  'A actividade recente mantém o workspace elegível'
+);
+
+UPDATE private.workspace_core_activity_state
+SET access_baseline_at = transaction_timestamp() - interval '13 months',
+    last_functional_activity_at = NULL,
+    last_admin_reactivation_at = NULL
+WHERE workspace_id='b9710000-0000-4000-8000-000000000001';
+
+SELECT is(
+  private.workspace_core_activity_access_allowed('b9710000-0000-4000-8000-000000000001'),
+  false,
+  'Sem actividade durante mais de 12 meses o workspace fica inelegível'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a9710000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims','{"sub":"a9710000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+
+SELECT throws_ok(
+  $$SELECT public.fkt_global_admin_reactivate_core_access(
+    'b9710000-0000-4000-8000-000000000001','   '
+  )$$,
+  '22023', 'Indique um motivo com até 500 caracteres',
+  'A reactivação exige motivo'
+);
+
+SELECT lives_ok(
+  $$SELECT public.fkt_global_admin_reactivate_core_access(
+    'b9710000-0000-4000-8000-000000000001','Reactivação autorizada para teste'
+  )$$,
+  'Administrador Global pode reactivar com motivo'
+);
+
+RESET ROLE;
+SELECT is(
+  private.workspace_core_activity_access_allowed('b9710000-0000-4000-8000-000000000001'),
+  true,
+  'A reactivação administrativa abre nova janela de elegibilidade'
+);
+SELECT is(
+  (SELECT last_functional_activity_at
+   FROM private.workspace_core_activity_state
+   WHERE workspace_id='b9710000-0000-4000-8000-000000000001'),
+  NULL::timestamptz,
+  'A reactivação não é falsamente registada como actividade humana'
+);
+SELECT is(
+  (SELECT count(*)::integer
+   FROM private.workspace_core_activity_reactivation_audit
+   WHERE workspace_id='b9710000-0000-4000-8000-000000000001'
+     AND actor_user_id='a9710000-0000-4000-8000-000000000002'
+     AND reason='Reactivação autorizada para teste'),
+  1,
+  'A reactivação regista actor, motivo e workspace'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
