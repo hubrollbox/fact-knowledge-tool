@@ -1,6 +1,6 @@
 # FKT — Aplicações Android: Escritório e Campo
 
-**Estado:** visão de produto aprovada; âmbito funcional do Escritório confirmado; arquitectura e implementação por definir.  
+**Estado:** visão de produto aprovada; âmbito funcional do Escritório e da primeira versão do Campo confirmado; critérios de aceitação, arquitectura e implementação por definir.  
 **Repositório:** `hubrollbox/fact-knowledge-tool`  
 **Decisão:** duas aplicações Android distintas, integradas no mesmo ecossistema FKT.
 
@@ -43,7 +43,20 @@ As duas aplicações pertencem ao mesmo ecossistema e devem utilizar:
 
 O trabalho efectuado numa aplicação deve ficar disponível na outra, respeitando permissões e o estado de sincronização. Não se criam contas, workspaces ou cópias funcionais independentes para cada aplicação.
 
-## 4. Modelo comercial
+## 4. Âmbito funcional confirmado — FKT Campo (primeira versão)
+
+A primeira versão do FKT Campo deve permitir, sempre dentro das permissões do utilizador e das capacidades disponibilizadas por cada módulo:
+
+- consultar trabalho e tarefas atribuídos;
+- executar tarefas e checklists;
+- criar e actualizar registos autorizados;
+- recolher fotografias e outras evidências;
+- registar observações e notas;
+- executar aprovações quando o módulo o permitir.
+
+A primeira versão funciona online. Não inclui funcionamento offline nem sincronização diferida. A disponibilidade de cada operação depende do módulo activo e das respectivas capacidades e autorizações; esta definição não significa que todos os módulos já suportem todos os fluxos.
+
+## 5. Modelo comercial
 
 - O **FKT Core é gratuito** e funciona como porta de entrada para o ecossistema FKT.
 - A gratuitidade não é um período experimental nem termina automaticamente ao fim de 12 meses.
@@ -52,7 +65,7 @@ O trabalho efectuado numa aplicação deve ficar disponível na outra, respeitan
 - O FKT Escritório, enquanto aplicação de acesso ao Core, não deve introduzir um período experimental ou uma conversão automática para pagamento.
 - Não ficam definidos neste documento preços ou condições comerciais do FKT Campo nem dos módulos.
 
-## 5. Âmbito da primeira versão
+## 6. Âmbito da primeira versão
 
 - Duas aplicações Android distintas: FKT Escritório e FKT Campo.
 - FKT Escritório com todas as capacidades Core operacionais na aplicação web, adaptadas a Android.
@@ -62,7 +75,7 @@ O trabalho efectuado numa aplicação deve ficar disponível na outra, respeitan
 
 **Fora da primeira versão:** funcionamento offline e sincronização diferida. Estes temas ficam no roadmap de evolução e não devem atrasar a primeira entrega.
 
-## 6. Princípios de produto
+## 7. Princípios de produto
 
 1. Uma plataforma FKT, duas aplicações Android especializadas.
 2. Uma só identidade, conta, workspace, modelo de permissões e fonte de verdade.
@@ -72,7 +85,7 @@ O trabalho efectuado numa aplicação deve ficar disponível na outra, respeitan
 6. Nenhuma aplicação pode contornar as autorizações do servidor ou expor dados de outro workspace.
 7. Não anunciar como disponível qualquer funcionalidade que ainda não esteja implementada e validada.
 
-## 7. Roadmap
+## 8. Roadmap
 
 ### Fase 1 — Definição do produto
 - [x] Confirmar duas aplicações Android distintas.
@@ -80,7 +93,7 @@ O trabalho efectuado numa aplicação deve ficar disponível na outra, respeitan
 - [x] Confirmar gratuitidade do FKT Core e regra de bloqueio por inactividade.
 - [x] Adiar offline para uma versão posterior.
 - [x] Confirmar que o FKT Escritório inclui todas as capacidades Core operacionais na aplicação web, adaptadas a Android.
-- [ ] Fechar a proposta funcional do FKT Campo.
+- [x] Confirmar a proposta funcional da primeira versão do FKT Campo (consulta de trabalho atribuído, execução de tarefas/checklists, registos autorizados, evidências, observações/notas e aprovações suportadas pelo módulo; online).
 - [ ] Definir critérios de aceitação e conteúdo público das duas páginas.
 
 ### Fase 2 — Arquitectura e integração
@@ -115,7 +128,7 @@ O trabalho efectuado numa aplicação deve ficar disponível na outra, respeitan
 - [ ] Testar revogação de permissões e protecção dos dados locais.
 - [ ] Alargar capacidades de Campo aos módulos conforme a sua prontidão.
 
-## 8. Questões em aberto — não assumir decisões
+## 9. Questões em aberto — não assumir decisões
 
 - Tecnologias/frameworks para as aplicações Android.
 - Se haverá componentes partilhados ou bases de código independentes.
@@ -126,12 +139,12 @@ O trabalho efectuado numa aplicação deve ficar disponível na outra, respeitan
 
 Estas decisões devem ser tratadas nas fases correspondentes, sem as antecipar por suposição.
 
-## 9. Relação com trabalho anterior
+## 10. Relação com trabalho anterior
 
 A issue #468 documenta uma arquitectura anterior de Campo/Escritório como modos de uma única aplicação/PWA. Essa documentação contém trabalho técnico que pode continuar útil — sobretudo permissões, isolamento, segurança, sincronização e fluxos Works — mas a decisão de produto sobre a entrega Android fica substituída por este documento: **duas aplicações Android distintas**.
 
 Não apagar nem descartar automaticamente a implementação PWA/Campo existente. Avaliar o que pode ser reutilizado na arquitectura das duas aplicações e identificar explicitamente o que fica legado, é dependência ou exige adaptação.
 
-## 10. Critério de conclusão deste documento
+## 11. Critério de conclusão deste documento
 
 A visão e o âmbito funcional do FKT Escritório estão registados. Isto não significa que a arquitectura esteja escolhida, que as aplicações estejam implementadas ou que as páginas públicas tenham sido alteradas.
