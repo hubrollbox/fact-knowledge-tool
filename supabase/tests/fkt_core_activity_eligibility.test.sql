@@ -21,11 +21,21 @@ INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b9710000-0000-4000-8000-000000000001',
         'a9710000-0000-4000-8000-000000000001','core','Activity eligibility test');
 
+INSERT INTO public.workspaces (id,user_id,modulo,name)
+VALUES ('b9710000-0000-4000-8000-000000000002',
+        'a9710000-0000-4000-8000-000000000001','core','Isolated activity workspace');
+
+UPDATE private.workspace_core_activity_state
+SET last_functional_activity_at = NULL,
+    last_admin_reactivation_at = NULL,
+    access_baseline_at = transaction_timestamp() - interval '13 months'
+WHERE workspace_id='b9710000-0000-4000-8000-000000000002';
+
 INSERT INTO public.fkt_global_admins (user_id,created_by,note)
 VALUES ('a9710000-0000-4000-8000-000000000002',
         'a9710000-0000-4000-8000-000000000002','Activity eligibility test');
 
-SELECT plan(33);
+SELECT plan(34);
 
 SELECT has_table('private','workspace_core_activity_state',
   'Existe estado privado de actividade do Core');
@@ -172,6 +182,13 @@ SELECT ok(
    FROM private.workspace_core_activity_state
    WHERE workspace_id='b9710000-0000-4000-8000-000000000001'),
   'Uma escrita Works autenticada e autorizada actualiza a actividade funcional'
+);
+SELECT is(
+  (SELECT last_functional_activity_at
+   FROM private.workspace_core_activity_state
+   WHERE workspace_id='b9710000-0000-4000-8000-000000000002'),
+  NULL::timestamptz,
+  'Uma escrita no workspace A não actualiza a actividade do workspace B'
 );
 
 -- Validate a real authenticated Vet write through its RLS/module gate.
