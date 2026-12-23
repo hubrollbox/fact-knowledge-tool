@@ -232,3 +232,51 @@ As policies Vet consultadas usam proprietário do workspace ou membro; a escrita
 - A migration `20261220230000_fkt_vault_lex_document_quarantine.sql` cria o contexto privado de upload, valida workspace/processo e módulo `juridico`, e bloqueia inserção directa autenticada dos metadados e dos objectos Lex.
 - O hook `useUploadDocumento` passou a invocar a Edge Function. Os restantes fluxos de leitura mantêm os paths existentes.
 - A implementação está apenas no repositório. A migration não foi aplicada e a Edge Function não foi publicada na Supabase oficial. A validação CI/pgTAP está em curso.
+
+
+## 2.9 Fleet — contrato documental tipado (23/12/2026)
+
+A integração documental da Frota usa exclusivamente o FKT Cofre como proprietário da identidade, versões, bytes, análise de segurança e histórico documental. O Fleet mantém apenas as relações entre documentos e registos operacionais. Não existe actualmente uma ligação física Fleet–Cofre nem um fluxo documental Fleet operacional.
+
+### Alvos documentais Fleet
+
+| Alvo | Utilização documental | Limite |
+|---|---|---|
+| fleet_assets | Documentos do activo: certificado, seguro, inspecção, ficha técnica e evidência associada | Categoria e validade são metadados/requisitos; não presumir prazos legais universais. |
+| fleet_assignments | Documentos relativos à afectação concreta e ao respectivo período | Não expor documentos de outras afectações. |
+| core_entities (pessoa ligada à afectação) | Documentos pessoais estritamente necessários e autorizados | A relação membro↔entidade pessoal exige associação explícita; não inferir por nome/email. |
+| fleet_contracts / fleet_contract_versions | Contrato assinado e anexos da versão contratual correspondente | A versão Fleet conserva termos e vigência; os bytes e versões pertencem ao Cofre. |
+| fleet_events | Fotografias, facturas, relatórios e evidência de avaria, sinistro, abastecimento ou outro evento | O valor do evento não é um movimento financeiro. |
+| fleet_maintenance_plans | Orçamentos, ordens, relatórios e comprovativos de manutenção | A tarefa Core associada não substitui a evidência documental. |
+| fleet_import_batches (quando existir ingestão persistente) | Ficheiro original que deu origem ao lote, com proveniência e fingerprint | Não anexar CSVs temporários do browser como se fossem originais arquivados. |
+
+### Persistência da associação
+
+A primeira implementação deverá usar uma relação Fleet tipada, por exemplo private.fkt_fleet_document_links, com workspace_id, document_id, actor e timestamps, e exactamente um alvo por linha. Os alvos previstos são colunas FK explícitas para activo, afectação, contrato, versão contratual, evento ou plano de manutenção; pessoa e lote só entram quando os respectivos contratos de autorização/ingestão estiverem implementados. Cada FK inclui workspace_id e aponta para uma chave única composta do destino. Uma constraint impõe exactamente um alvo não nulo. Não usar target_type/target_id polimórfico sem FK nem permitir referências órfãs.
+
+A relação documental é independente da origem indicada em private.fkt_documents.source_*. A proveniência descreve a origem de criação; a relação tipada descreve todos os contextos a que o mesmo documento foi associado. Um documento pode estar ligado a vários contextos sem duplicar identidade, versões ou objectos Storage. Desassociar remove apenas a relação, nunca os bytes ou as restantes ligações.
+
+A tabela proposta não existe ainda. Este desenho não autoriza DDL: antes da migration é necessário confirmar as chaves compostas de todos os alvos, fechar a matriz de autorização por operação e concluir os gates de upload, leitura, preview, download e scanner do Cofre (#568–#573).
+
+### Autorização obrigatória
+
+Cada operação documental valida cumulativamente:
+1. Sessão autenticada e workspace correcto.
+2. Entitlement activo de Fleet.
+3. Capacidade Fleet adequada e autorização específica sobre o registo alvo.
+4. Autorização documental Core e estado terminal clean da versão.
+5. Relação tipada no mesmo workspace; IDs fornecidos pelo browser nunca constituem prova de autorização.
+
+Owner pode gerir as associações documentais Fleet do workspace. Editor só pode anexar, consultar ou remover quando a capacidade/operação lhe tiver sido concedida pelo Owner. Viewer não recebe acesso documental geral: apenas documentos explicitamente ligados à sua pessoa/afectação e, quando autorizado pelo Owner, à viatura que lhe está actualmente atribuída. Não recebe documentos de outros condutores, contratos, fontes, importações ou documentos gerais da frota. A autorização Viewer é resolvida no servidor com a associação explícita membro↔entidade pessoal e a afectação activa; a interface não é um controlo de segurança.
+
+A leitura/download revalida sempre a autorização actual e o estado antimalware. pending, scanning, infected, unsupported ou error nunca são acessíveis. Não expor paths Storage nem URLs assinados persistentes. Upload, preview, download e exportação passam pelos serviços Core aprovados; Fleet não cria buckets, Edge Functions ou políticas Storage paralelas.
+
+### Sequência de entrega
+
+1. Fechar scanner e gates de leitura/download do Cofre.
+2. Implementar e testar a relação tipada e operações server-side, com RLS/constraints de workspace e auditoria append-only.
+3. Integrar painéis de documentos nos detalhes de activo, afectação, contrato/versão, evento e manutenção.
+4. Integrar o ficheiro original do pipeline de importação quando este existir.
+5. Validar Owner/Editor/Viewer, revogação, cross-workspace, documento associado a vários alvos, desassociação sem eliminação e bloqueio de versões não limpas.
+
+**Estado:** contrato documental Fleet especificado; nenhuma tabela de associação, UI de documentos Fleet, upload ou download Fleet foi implementado ou activado nesta etapa.
