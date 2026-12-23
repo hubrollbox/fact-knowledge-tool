@@ -447,7 +447,7 @@ A matriz é um inventário inicial, não prova que todas as operações estejam 
 
 ### Decisões ainda necessárias
 
-- Confirmar se a inactividade é calculada por conta FKT ou por workspace. A regra aprovada pelo utilizador refere-se à conta; a implementação não deve mudar silenciosamente para um relógio por workspace.
+- A inactividade é calculada ao nível da conta FKT. Qualquer operação funcional qualificada, concluída com sucesso por qualquer membro autorizado em qualquer workspace dessa conta, renova o prazo global de 12 meses. Não existe relógio separado por utilizador ou workspace.
 - Definir o comportamento de contas/workspaces existentes sem histórico de actividade fiável e a data de início da contagem.
 - Completar a matriz de operações qualificadas dos módulos V1, depois de identificar os respectivos fluxos de escrita reais.
 
