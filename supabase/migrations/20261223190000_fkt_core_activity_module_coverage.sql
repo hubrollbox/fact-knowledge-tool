@@ -129,7 +129,7 @@ BEGIN
     'inspect_monitoring_records','inspect_monitoring_tasks','inspect_nonconformities',
     'inspect_nonconformity_actions','inspect_nonconformity_evidence',
     'inspect_nonconformity_sources','inspect_nonconformity_verifications',
-    'inspect_parties','inspect_process_steps','inspect_processes',
+    'inspect_organisations','inspect_parties','inspect_process_steps','inspect_processes',
     'inspect_receipt_items','inspect_receipts','inspect_record_evidence',
     'inspect_reports','inspect_suppliers',
 
