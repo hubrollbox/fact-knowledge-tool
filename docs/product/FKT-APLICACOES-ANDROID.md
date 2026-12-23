@@ -360,3 +360,19 @@ Não foi feita qualquer alteração à base de dados. Este conflito tem de ser r
 - [ ] Confirmar que todas as policies Core deixam de depender da expiração de trial e aplicam a regra comercial aprovada.
 - [ ] Definir/validar a regra técnica de actividade e os seus 12 meses de inactividade antes de a implementar.
 
+
+
+### 14.13 Alcance do código legado de trial
+
+A revisão da `main` identificou dependências activas e documentação histórica ainda incompatíveis com a oferta Core aprovada:
+
+- `src/components/layout/ProtectedRoute.tsx` consulta `fkt_core_access_status` e bloqueia a navegação quando `allowed = false`, apresentando a mensagem «O período gratuito do FKT Core terminou».
+- A migração `20261212020000_fkt_core_trial_access_and_admin_extension.sql` cria o countdown automático de trial, a função de autorização por `trial_expires_at` e RPCs de consulta/prorrogação administrativa.
+- A migração `20261214120000_gate_all_core_tables_by_account_and_trial.sql` instala o gate de trial em sete tabelas Core adicionais; na Supabase remota foram também confirmados gates em `core_tasks` e `countdown_events`.
+- O teste `supabase/tests/fkt_core_trial_rls_gate_behavior.test.sql` espera explicitamente que a expiração bloqueie leitura/escrita.
+- O teste `supabase/tests/fkt_core_all_tables_access_gates.test.sql` exige a presença das policies de trial.
+- A migração `20261212150000_align_public_fkt_content_v1.sql` insere uma FAQ pública que anuncia 12 meses de trial e bloqueio, salvo activação de módulo/prorrogação.
+- `docs/product/FKT-CORE-FUNCTIONAL-CATALOG.md` e `docs/product/FKT-MODELO-COMERCIAL.md` ainda contêm regras antigas de trial. O README actual e este documento Android já descrevem a decisão mais recente de gratuitidade e bloqueio após 12 meses sem actividade.
+
+**Implicação:** a correcção não é apenas remover uma policy. Exige alinhar RLS, RPC de estado, rota protegida, countdown, administração, testes, FAQ pública e documentação comercial. Não executar a alteração enquanto não estiver definida a unidade de actividade que reinicia o período de 12 meses; essa regra é necessária para implementar o bloqueio sem inventar comportamento.
+
