@@ -223,3 +223,18 @@ Não fazer um `REVOKE ALL ON ALL TABLES IN SCHEMA public` indiscriminado: existe
 A mesma contagem de grants mostrou que `authenticated` tem `TRUNCATE` em 54 tabelas e `REFERENCES`/`TRIGGER` em 55. Estes privilégios não são necessários para as operações normais do cliente e devem ser avaliados para remoção, preservando grants DML específicos e grants por coluna.
 
 Foi também encontrado `USAGE`, `SELECT` e `UPDATE` para `anon` na sequência `fkt_support_ticket_ref_seq`. A tabela `fkt_support_tickets` só concede INSERT/SELECT/UPDATE a `authenticated`, e a policy de criação exige `created_by = auth.uid()`; logo, o grant anónimo da sequência não corresponde ao fluxo de criação público observado. Confirmar dependências antes de o revogar.
+
+
+## Regra de elegibilidade do Core por actividade — decisão de produto (23/12/2026)
+
+Esta regra é distinta da timeline transversal descrita neste documento. A timeline é uma projecção de leitura; não é fonte de verdade para calcular elegibilidade nem deve ser usada como contador de actividade.
+
+- A actividade relevante é uma operação funcional iniciada por um utilizador e concluída com sucesso.
+- Login, navegação, leitura e automações sem acção funcional humana ficam excluídos.
+- O período é móvel: 12 meses consecutivos desde a última operação funcional elegível.
+- A cobertura tem de incluir operações Core e operações funcionais dos módulos que contam para a actividade global do workspace, sem duplicar eventos nem tratar eventos de sistema como actividade humana.
+- O registo do contador tem de ser transaccional com a operação funcional ou ser produzido por um mecanismo idempotente que só confirme sucesso depois da operação de origem concluir.
+- Não criar triggers genéricos em massa sobre todas as tabelas com `workspace_id`. O inventário existente demonstra fontes heterogéneas e inclui tabelas de auditoria, eventos automáticos, preferências e administração; uma trigger indiscriminada contaria ruído e operações administrativas.
+- A reactivação de um workspace bloqueado é exclusiva do Administrador Global, com motivo obrigatório e auditoria. A data de reactivação deve ser guardada separadamente da última actividade funcional humana e servir como nova referência temporal para o ciclo de inactividade, sem ser apresentada como actividade do utilizador.
+
+A implementação exige um inventário explícito das operações elegíveis por domínio e a instrumentação dos respectivos pontos de escrita. Esta secção não autoriza alterações à Supabase de produção.
