@@ -84,6 +84,53 @@ function requestHeaders(token: string, extra: Record<string, string> = {}) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("isolated Cloudflare scanner Worker", () => {
+  it("rejects invalid Access claims and algorithms before calling the scanner", async () => {
+    const now = Math.floor(Date.now() / 1000);
+    const invalidTokens = [
+      { claims: { iss: "https://attacker.cloudflareaccess.com" } },
+      { claims: { aud: "different-audience" } },
+      { claims: { exp: now - 1 } },
+      { claims: { iat: now + 120 } },
+      { claims: { iat: undefined } },
+      { claims: { nbf: now + 120 } },
+      { header: { alg: "none" } },
+    ];
+
+    for (const options of invalidTokens) {
+      const { token, publicJwk } = await makeAccessToken(options);
+      vi.stubGlobal("fetch", vi.fn(async () => Response.json({ keys: [publicJwk] })));
+      const scannerFetch = vi.fn();
+      const response = await worker.fetch(
+        new Request("https://worker.example/v1/scan", {
+          method: "POST",
+          headers: requestHeaders(token),
+          body: "sample",
+        }),
+        makeEnv(scannerFetch),
+      );
+      expect(response.status).toBe(401);
+      expect(scannerFetch).not.toHaveBeenCalled();
+    }
+  });
+
+  it("rejects signing keys not authorised for RS256 signature verification", async () => {
+    const { token, publicJwk } = await makeAccessToken();
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
+      keys: [{ ...publicJwk, use: "enc", key_ops: ["encrypt"] }],
+    })));
+    const scannerFetch = vi.fn();
+    const response = await worker.fetch(
+      new Request("https://worker.example/v1/scan", {
+        method: "POST",
+        headers: requestHeaders(token),
+        body: "sample",
+      }),
+      makeEnv(scannerFetch),
+    );
+    expect(response.status).toBe(401);
+    expect(scannerFetch).not.toHaveBeenCalled();
+  });
+
   it("rejects requests without Access JWT before calling the scanner", async () => {
     const scannerFetch = vi.fn();
     const response = await worker.fetch(
