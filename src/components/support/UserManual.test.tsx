@@ -6,7 +6,7 @@ describe('FKT public user manual', () => {
   it('shows the manual chapters and lets the reader open one', () => {
     render(<UserManual />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Mostrar capítulos/i }));
+    expect(screen.getByRole('button', { name: /Ocultar capítulos/i })).toBeInTheDocument();
     const worksChapter = screen.getByRole('button', { name: /FKT Obras — manual operacional/i });
     expect(worksChapter).toBeInTheDocument();
 
