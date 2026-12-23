@@ -239,3 +239,8 @@ Esta regra é distinta da timeline transversal descrita neste documento. A timel
 - Só um workspace sem módulos operacionais activos pode ser bloqueado por inactividade. A reactivação de um workspace bloqueado é exclusiva do Administrador Global, com motivo obrigatório e auditoria. A data de reactivação deve ser guardada separadamente da última actividade funcional humana e servir como nova referência temporal para o ciclo de inactividade, sem ser apresentada como actividade do utilizador.
 
 A implementação exige um inventário explícito das operações elegíveis por domínio e a instrumentação dos respectivos pontos de escrita. Esta secção não autoriza alterações à Supabase de produção.
+
+
+### Limite de validação autenticada — Inspect (23/12/2026)
+
+A migration fundacional `20261128182654_fkt_inspect_foundation.sql` declara explicitamente as tabelas Inspect como deny-by-default até à fase que instalar os GRANTs e policies RLS revistos. Por isso, a presença de triggers de actividade nas tabelas Inspect e um teste de resolução de workspace em contexto privilegiado **não demonstram** que exista hoje um percurso de escrita permitido ao papel `authenticated`. Não conceder INSERT/UPDATE apenas para satisfazer a bateria de elegibilidade. A validação autenticada de Inspect fica pendente até o módulo receber o seu modelo de permissões operacional, com testes próprios de isolamento.
