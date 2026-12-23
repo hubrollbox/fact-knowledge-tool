@@ -296,6 +296,13 @@ SET is_active = false
 WHERE workspace_id='b9710000-0000-4000-8000-000000000001'
   AND module_slug IN ('obras','canil','juridico','perito','fleet','compliance','inspect');
 
+-- Restore the intended inactive fixture after the last authenticated module write.
+UPDATE private.workspace_core_activity_state
+SET last_functional_activity_at = NULL,
+    last_admin_reactivation_at = NULL,
+    access_baseline_at = transaction_timestamp() - interval '13 months'
+WHERE workspace_id='b9710000-0000-4000-8000-000000000001';
+
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a9710000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a9710000-0000-4000-8000-000000000002","role":"authenticated"}',true);
