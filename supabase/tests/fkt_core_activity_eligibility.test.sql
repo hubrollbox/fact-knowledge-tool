@@ -25,7 +25,7 @@ INSERT INTO public.fkt_global_admins (user_id,created_by,note)
 VALUES ('a9710000-0000-4000-8000-000000000002',
         'a9710000-0000-4000-8000-000000000002','Activity eligibility test');
 
-SELECT plan(27);
+SELECT plan(31);
 
 SELECT has_table('private','workspace_core_activity_state',
   'Existe estado privado de actividade do Core');
@@ -153,10 +153,56 @@ SELECT is(
   'Um módulo operacional activo mantém o Core acessível sem limite de inactividade'
 );
 
+-- Validate a real authenticated Works write through its RLS/module gate.
+UPDATE private.workspace_core_activity_state
+SET last_functional_activity_at = NULL,
+    access_baseline_at = transaction_timestamp() - interval '13 months'
+WHERE workspace_id='b9710000-0000-4000-8000-000000000001';
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a9710000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims','{"sub":"a9710000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+INSERT INTO public.obras (id,workspace_id,nome)
+VALUES ('f9710000-0000-4000-8000-000000000001',
+        'b9710000-0000-4000-8000-000000000001','Works activity proof');
+RESET ROLE;
+
+SELECT ok(
+  (SELECT last_functional_activity_at IS NOT NULL
+   FROM private.workspace_core_activity_state
+   WHERE workspace_id='b9710000-0000-4000-8000-000000000001'),
+  'Uma escrita Works autenticada e autorizada actualiza a actividade funcional'
+);
+
+-- Validate a real authenticated Vet write through its RLS/module gate.
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
+VALUES ('b9710000-0000-4000-8000-000000000001','canil',true,
+        'a9710000-0000-4000-8000-000000000001');
+
+UPDATE private.workspace_core_activity_state
+SET last_functional_activity_at = NULL,
+    access_baseline_at = transaction_timestamp() - interval '13 months'
+WHERE workspace_id='b9710000-0000-4000-8000-000000000001';
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a9710000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims','{"sub":"a9710000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+INSERT INTO public.canil_animais (id,workspace_id,nome,sexo)
+VALUES ('f9710000-0000-4000-8000-000000000002',
+        'b9710000-0000-4000-8000-000000000001','Vet activity proof','femea');
+RESET ROLE;
+
+SELECT ok(
+  (SELECT last_functional_activity_at IS NOT NULL
+   FROM private.workspace_core_activity_state
+   WHERE workspace_id='b9710000-0000-4000-8000-000000000001'),
+  'Uma escrita Vet autenticada e autorizada actualiza a actividade funcional'
+);
+
 UPDATE public.workspace_modules
 SET is_active = false
 WHERE workspace_id='b9710000-0000-4000-8000-000000000001'
-  AND module_slug='obras';
+  AND module_slug IN ('obras','canil');
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a9710000-0000-4000-8000-000000000002',true);
