@@ -458,3 +458,17 @@ Decisão confirmada pelo responsável do produto:
 - [x] Excluir o Arquivo legado do âmbito funcional das aplicações Android.
 - [x] Registar o FKT Cofre como serviço documental transversal partilhado por Escritório e Campo.
 - [ ] Validar e integrar no Android apenas as operações do FKT Cofre efectivamente operacionais e seguras.
+
+
+## Regra normativa actual do FKT Core — 23/12/2026
+
+A regra de trial descrita nas secções históricas acima foi substituída:
+
+- O FKT Core é gratuito permanentemente; não existe trial nem expiração 12 meses após onboarding.
+- O bloqueio ocorre após 12 meses consecutivos sem uma operação funcional iniciada por utilizador e concluída com sucesso.
+- Login, navegação, leitura e automações sem acção funcional humana não contam.
+- A activação de módulos não renova a elegibilidade do Core.
+- A reactivação de um workspace bloqueado é exclusiva do Administrador Global, com motivo obrigatório e auditoria.
+- A data da última actividade funcional humana e a data da reactivação administrativa devem ser guardadas separadamente. A reactivação estabelece uma nova referência temporal para o período de inactividade, mas não é registada como actividade do utilizador.
+
+A implementação ainda está pendente. Até à substituição integral do gate, as aplicações Android não podem assumir que esta regra já está aplicada no backend.
