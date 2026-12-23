@@ -6,12 +6,13 @@ BEGIN;
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
  ('a9710000-0000-4000-8000-000000000001','authenticated','authenticated','activity-owner@example.test','{}'::jsonb,now(),now()),
- ('a9710000-0000-4000-8000-000000000002','authenticated','authenticated','activity-global-admin@example.test','{}'::jsonb,now(),now());
+ ('a9710000-0000-4000-8000-000000000002','authenticated','authenticated','activity-global-admin@example.test','{}'::jsonb,now(),now()),
+ ('a9710000-0000-4000-8000-000000000003','authenticated','authenticated','activity-other-owner@example.test','{}'::jsonb,now(),now());
 
 UPDATE public.fkt_account_approvals
 SET status='approved', reviewed_at=clock_timestamp(), reviewed_by=user_id,
     review_note='Activity eligibility fixture'
-WHERE user_id='a9710000-0000-4000-8000-000000000001';
+WHERE user_id IN ('a9710000-0000-4000-8000-000000000001','a9710000-0000-4000-8000-000000000003');
 
 UPDATE auth.users
 SET email_confirmed_at = now()
@@ -23,7 +24,7 @@ VALUES ('b9710000-0000-4000-8000-000000000001',
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b9710000-0000-4000-8000-000000000002',
-        'a9710000-0000-4000-8000-000000000001','core','Isolated activity workspace');
+        'a9710000-0000-4000-8000-000000000003','core','Isolated activity workspace');
 
 UPDATE private.workspace_core_activity_state
 SET last_functional_activity_at = NULL,
