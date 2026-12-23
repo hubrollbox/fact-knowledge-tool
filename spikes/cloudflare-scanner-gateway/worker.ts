@@ -14,11 +14,14 @@ const SCAN_PATH = "/v1/scan";
 const SCANNER_STATUSES = new Set(["clean", "infected", "unsupported", "error"]);
 const JWKS_TIMEOUT_MS = 5_000;
 const SCAN_TIMEOUT_MS = 60_000;
+const MAX_ACCESS_TOKEN_LENGTH = 8_192;
+const ACCESS_CLOCK_SKEW_SECONDS = 60;
 
 type AccessClaims = {
   iss?: unknown;
   aud?: unknown;
   exp?: unknown;
+  iat?: unknown;
   nbf?: unknown;
 };
 
