@@ -25,7 +25,7 @@ INSERT INTO public.fkt_global_admins (user_id,created_by,note)
 VALUES ('a9710000-0000-4000-8000-000000000002',
         'a9710000-0000-4000-8000-000000000002','Activity eligibility test');
 
-SELECT plan(34);
+SELECT plan(33);
 
 SELECT has_table('private','workspace_core_activity_state',
   'Existe estado privado de actividade do Core');
@@ -288,27 +288,8 @@ SELECT ok(
   'Uma operação Compliance pela RPC autenticada actualiza a actividade funcional'
 );
 
--- Inspect: the write resolves its workspace through the organisation relation.
-INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
-VALUES ('b9710000-0000-4000-8000-000000000001','inspect',true,
-        'a9710000-0000-4000-8000-000000000001');
-UPDATE private.workspace_core_activity_state
-SET last_functional_activity_at = NULL,
-    access_baseline_at = transaction_timestamp() - interval '13 months'
-WHERE workspace_id='b9710000-0000-4000-8000-000000000001';
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a9710000-0000-4000-8000-000000000001',true);
-SELECT set_config('request.jwt.claims','{"sub":"a9710000-0000-4000-8000-000000000001","role":"authenticated"}',true);
-INSERT INTO public.inspect_clients (id,inspect_organisation_id,display_name)
-VALUES ('f9710000-0000-4000-8000-000000000005',
-        'd9710000-0000-4000-8000-000000000001','Inspect authenticated activity proof');
-RESET ROLE;
-SELECT ok(
-  (SELECT last_functional_activity_at IS NOT NULL
-   FROM private.workspace_core_activity_state
-   WHERE workspace_id='b9710000-0000-4000-8000-000000000001'),
-  'Uma escrita Inspect autenticada resolve e actualiza a actividade do workspace'
-);
+-- Inspect remains deny-by-default in its current foundation phase;
+-- its workspace-resolution trigger is covered by the privileged structural fixture above.
 
 UPDATE public.workspace_modules
 SET is_active = false
