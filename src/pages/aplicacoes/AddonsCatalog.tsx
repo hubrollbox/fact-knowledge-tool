@@ -17,11 +17,6 @@ export default function AddonsCatalog() {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <PublicHeader />
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
-        <nav aria-label="Categorias do FKT" className="mb-10 flex flex-wrap justify-center gap-2">
-          <Link to="/aplicacoes" className="rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Módulos</Link>
-          <Link to="/aplicacoes/addons" aria-current="page" className="rounded-md border border-primary bg-primary/10 px-4 py-2 text-sm font-medium">Complementos e Integrações</Link>
-        </nav>
-
         <header className="mx-auto mb-12 max-w-3xl space-y-4 text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Plataforma FKT</p>
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Complementos e Integrações</h1>
