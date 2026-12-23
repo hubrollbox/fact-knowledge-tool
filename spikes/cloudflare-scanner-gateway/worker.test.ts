@@ -64,7 +64,7 @@ function makeEnv(scannerFetch: Env["SCANNER"]["fetch"]): Env {
   return {
     ACCESS_TEAM_DOMAIN: issuer,
     ACCESS_AUD: audience,
-    SCANNER_ORIGIN: "https://private-scanner.example",
+    SCANNER_ORIGIN: "https://scanner-123456789012.us-central1.run.app",
     SCANNER: { fetch: scannerFetch },
   };
 }
@@ -175,11 +175,33 @@ describe("isolated Cloudflare scanner Worker", () => {
     const [target] = scannerFetch.mock.calls[0];
     expect(target).toBeInstanceOf(Request);
     const forwarded = target as Request;
-    expect(forwarded.url).toBe("https://private-scanner.example/v1/scan");
+    expect(forwarded.url).toBe("https://scanner-123456789012.us-central1.run.app/v1/scan");
     expect(forwarded.headers.has("authorization")).toBe(false);
     expect(forwarded.headers.get("x-request-id")).toBe("opaque-request");
     expect(forwarded.headers.get("x-file-mime")).toBe("application/pdf");
     expect(await forwarded.text()).toBe("sample");
+  });
+
+  it("rejects scanner origins outside the Cloud Run target domain", async () => {
+    const { token, publicJwk } = await makeAccessToken();
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ keys: [publicJwk] })));
+    const scannerFetch = vi.fn();
+    const env = makeEnv(scannerFetch);
+    env.SCANNER_ORIGIN = "https://attacker.example";
+    const response = await worker.fetch(
+      new Request("https://worker.example/v1/scan", {
+        method: "POST",
+        headers: requestHeaders(token),
+        body: "sample",
+      }),
+      env,
+    );
+    expect(response.status).toBe(500);
+    expect(await response.json()).toMatchObject({
+      status: "error",
+      code: "INVALID_SCANNER_CONFIGURATION",
+    });
+    expect(scannerFetch).not.toHaveBeenCalled();
   });
 
   it("preserves infected and unsupported scanner outcomes", async () => {
