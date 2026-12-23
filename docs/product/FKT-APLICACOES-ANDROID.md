@@ -175,7 +175,7 @@ Estas orientações não autorizam alterações às páginas públicas nesta fas
 - Tecnologias/frameworks para as aplicações Android.
 - Se haverá componentes partilhados ou bases de código independentes.
 - Matriz de operações por módulo na aplicação Campo.
-- Definição técnica de actividade para a regra de inactividade de 12 meses.
+- Política técnica de registo da actividade e tratamento de contas antigas, conforme a definição aprovada na secção 15.
 - Modelo de distribuição e publicação nas lojas.
 - Âmbito comercial de Campo e dos módulos.
 
@@ -413,3 +413,42 @@ O bloqueio após 12 meses consecutivos deve comparar o instante da última activ
 - [ ] Substituir o trial por data na RLS/RPC/ProtectedRoute e remover countdown/FAQ/testes obsoletos.
 - [ ] Testar renovação, ausência de actividade por 12 meses, operações falhadas, operações automáticas e isolamento entre workspaces.
 
+
+
+## 15. Regra de actividade — inventário funcional inicial (23/12/2026)
+
+A definição funcional foi aprovada: conta como actividade a utilização efectiva do FKT através de uma operação funcional iniciada pelo utilizador e concluída com sucesso. Login, renovação de sessão, navegação, leitura/listagem, heartbeat e automações sem acção funcional do utilizador não contam.
+
+### Operações Core que qualificam
+
+A lista abaixo deriva do inventário funcional Core registado neste documento. A qualificação depende de a mutação ter sido efectivamente concluída no servidor.
+
+| Área | Operações que renovam a actividade | Operações que não renovam |
+|---|---|---|
+| Workspace/equipa | Alterar nome do workspace; convidar membro; reenviar/revogar convite; alterar papel; remover membro | Consultar membros/convites |
+| Entidades | Criar, editar ou eliminar entidade | Listar/consultar entidades |
+| Projectos | Criar, editar, alterar estado/datas, associar/desassociar entidades ou eliminar projecto | Listar/consultar projectos |
+| Assuntos | Criar, editar, alterar tipo/estado/código/datas, alterar relações ou eliminar assunto | Listar/consultar assuntos |
+| Tarefas | Criar, editar, atribuir/desatribuir, concluir/reabrir ou eliminar tarefa | Listar/consultar tarefas e agenda |
+| Arquivo | Restaurar dossier arquivado para estado em_analise | Listar/abrir dossiers |
+| Tesouraria | Criar/alterar contas, compromissos e movimentos; liquidar compromisso; efectuar transferência; gerir capacidades; carregar/substituir documento financeiro | Consultar dados, exportar CSV ou descarregar/visualizar documento |
+
+A matriz é um inventário inicial, não prova que todas as operações estejam disponíveis em todos os perfis nem substitui a validação de cada RPC, Edge Function e policy. Uma operação só conta quando o backend confirma a gravação. Eliminações, alterações de relações e alterações de permissões contam por serem mutações funcionais explícitas do utilizador.
+
+### Instrumentação — requisitos antes da implementação
+
+- O registo tem de ser produzido/validado no servidor, nunca aceite de um timestamp enviado pelo cliente.
+- O evento deve identificar o actor autenticado, a operação qualificada e o contexto de conta/workspace aplicável.
+- Não usar triggers genéricos em todas as tabelas: podem contar operações internas, cascatas, manutenção e automações que não representam actividade funcional do utilizador.
+- Operações compostas devem produzir actividade apenas quando a operação funcional global termina com sucesso; uma falha parcial não pode renovar o prazo.
+- O registo deve ser idempotente ou protegido contra duplicação acidental de eventos.
+- A data de actividade deve ser derivada do relógio do servidor.
+- Não registar payloads, conteúdo de documentos ou dados pessoais desnecessários para calcular a última actividade.
+
+### Decisões ainda necessárias
+
+- Confirmar se a inactividade é calculada por conta FKT ou por workspace. A regra aprovada pelo utilizador refere-se à conta; a implementação não deve mudar silenciosamente para um relógio por workspace.
+- Definir o comportamento de contas/workspaces existentes sem histórico de actividade fiável e a data de início da contagem.
+- Completar a matriz de operações qualificadas dos módulos V1, depois de identificar os respectivos fluxos de escrita reais.
+
+**Estado:** definição funcional aprovada e inventário Core inicial registado. Ainda não foram alterados RLS, RPCs, ProtectedRoute, countdown, políticas, dados ou comportamento de acesso.
