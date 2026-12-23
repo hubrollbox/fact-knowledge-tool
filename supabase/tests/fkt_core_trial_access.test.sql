@@ -53,10 +53,7 @@ SELECT ok(
   'A criação de perfil já não gera countdown de trial'
 );
 SELECT ok(
-  NOT EXISTS (
-    SELECT 1 FROM pg_proc
-    WHERE oid = 'public.fkt_global_admin_extend_core_trial(uuid,timestamptz,text)'::regprocedure
-  ),
+  to_regprocedure('public.fkt_global_admin_extend_core_trial(uuid,timestamptz,text)') IS NULL,
   'A RPC de prorrogação do trial foi retirada'
 );
 
