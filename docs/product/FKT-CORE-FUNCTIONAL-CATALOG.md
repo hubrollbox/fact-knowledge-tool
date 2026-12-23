@@ -20,10 +20,12 @@ O Core não deve ser reduzido a uma camada técnica invisível: tem páginas, op
 
 Estas decisões prevalecem sobre propostas comerciais ou notas históricas incompatíveis:
 
-- O Core é **gratuito**, sem preço próprio, subscrição autónoma ou cobrança como add-on.
+- O Core é **gratuito permanentemente**, sem preço próprio, subscrição autónoma ou cobrança como add-on.
 - O Core é utilizável como produto autónomo e acompanha a utilização dos módulos sem custo adicional pelo Core.
-- O período inicial de acesso é de **12 meses**, contado desde a conclusão da configuração inicial do workspace. Existe mecanismo administrativo de prorrogação/renovação com motivo e histórico auditável.
-- A continuidade após o período inicial obedece às regras de acesso implementadas, incluindo a existência de pelo menos um módulo operacional activo ou prorrogação administrativa válida.
+- Não existe período experimental nem expiração por decurso de 12 meses desde o onboarding.
+- A elegibilidade mantém-se enquanto existir pelo menos uma operação funcional, iniciada por um utilizador e concluída com sucesso, nos últimos 12 meses consecutivos. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam.
+- Após 12 meses consecutivos sem actividade funcional, o workspace fica bloqueado. A reactivação depende exclusivamente do Administrador Global, com motivo obrigatório e registo de auditoria.
+- A activação de um módulo especializado não substitui nem renova a actividade funcional do Core.
 - Solo, Pro e Enterprise são os níveis comerciais transversais já definidos. Não são planos do Core nem criam uma segunda grelha comercial.
 - Os módulos especializados são add-ons; não ficam automaticamente incluídos por se escolher Solo, Pro ou Enterprise.
 - Programa Fundador: primeiros 20 clientes elegíveis, 3 meses gratuitos e depois 50% de desconto enquanto a subscrição base se mantiver activa sem interrupção. O benefício aplica-se **apenas à subscrição base**, nunca aos módulos ou outros add-ons.
