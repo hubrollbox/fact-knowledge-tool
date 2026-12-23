@@ -150,3 +150,8 @@ O contrato é uma especificação, não uma implementação nem prova de suporte
 Não é tecnicamente correcto fechar uma matriz de obrigações legais sem fixar a categoria do veículo, actividade, jurisdição e papel do operador. A primeira entrega mantém um registo configurável de requisitos com `source_url`, `jurisdiction`, `asset_category`, `activity_scope`, `valid_from`, `valid_until`, `reviewed_at` e `reviewed_by`. Cada requisito será revisto contra a fonte oficial antes de activar alertas. Até existir esse catálogo validado, a interface não deve apresentar prazos como obrigação legal nem usar o estado verde como prova de conformidade.
 
 A decisão sobre quais as categorias/actividades a suportar primeiro permanece um input de produto; não será presumida a partir de integrações Uber/Bolt ou do nome Fleet.
+## 14. Estado da implementação de navegação
+
+A primeira melhoria de navegação foi integrada em `FleetDashboard.tsx`: barra contextual sticky com âncoras para Visão geral, Activos, Operação, Manutenção, Pessoas e afectações, Contratos e Importações. Mantém-se uma única rota `/fleet`, sem duplicar menus globais ou criar subrotas. A barra apenas navega para secções que já existem; não apresenta Economia, porque a integração Fleet–Finance ainda não está implementada.
+
+Esta alteração é isolada ao módulo Fleet e não altera navegação Core, entitlement, RLS, esquema ou dados. A conclusão da experiência por contextos ainda depende de detalhe de activo, vistas pessoais Viewer e integração económica/documental; estes fluxos não são anunciados como disponíveis.
