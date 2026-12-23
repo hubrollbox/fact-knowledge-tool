@@ -205,7 +205,7 @@ export default {
     const requestId = request.headers.get("x-request-id");
     const expectedSha256 = request.headers.get("x-expected-sha256");
     const expectedSizeHeader = request.headers.get("x-expected-size");
-    if (!requestId || requestId.trim() === "") {
+    if (!requestId || requestId.trim() === "" || requestId.length > 128 || /[\\r\\n\\0]/.test(requestId)) {
       return json(400, { status: "error", code: "INVALID_REQUEST_ID" });
     }
     if (!expectedSha256 || !/^[a-f0-9]{64}$/i.test(expectedSha256)) {
@@ -215,14 +215,18 @@ export default {
       return json(400, { status: "error", code: "INVALID_EXPECTED_SIZE" });
     }
     const expectedSize = Number(expectedSizeHeader);
-    if (!Number.isSafeInteger(expectedSize) || expectedSize < 0 || expectedSize > MAX_BYTES) {
+    if (!Number.isSafeInteger(expectedSize) || expectedSize < 1 || expectedSize > MAX_BYTES) {
       return json(400, { status: "error", code: "INVALID_EXPECTED_SIZE" });
     }
 
     const declaredLength = request.headers.get("content-length");
     if (declaredLength !== null && declaredLength.trim() !== "") {
       if (!/^\d+$/.test(declaredLength)) return json(400, { status: "error", code: "INVALID_LENGTH" });
-      if (Number(declaredLength) > MAX_BYTES) return json(413, { status: "error", code: "PAYLOAD_TOO_LARGE" });
+      const contentLength = Number(declaredLength);
+      if (contentLength > MAX_BYTES) return json(413, { status: "error", code: "PAYLOAD_TOO_LARGE" });
+      if (!Number.isSafeInteger(contentLength) || contentLength !== expectedSize) {
+        return json(400, { status: "error", code: "CONTENT_LENGTH_MISMATCH" });
+      }
     }
 
     const headers = new Headers();
