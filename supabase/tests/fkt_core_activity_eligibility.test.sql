@@ -255,9 +255,8 @@ WHERE workspace_id='b9710000-0000-4000-8000-000000000001';
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a9710000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"a9710000-0000-4000-8000-000000000001","role":"authenticated"}',true);
-INSERT INTO public.fleet_assets (id,workspace_id,asset_type,display_name)
-VALUES ('f9710000-0000-4000-8000-000000000004',
-        'b9710000-0000-4000-8000-000000000001','vehicle','Fleet activity proof');
+INSERT INTO public.fleet_assets (workspace_id,asset_type,display_name)
+VALUES ('b9710000-0000-4000-8000-000000000001','vehicle','Fleet activity proof');
 RESET ROLE;
 SELECT ok(
   (SELECT last_functional_activity_at IS NOT NULL
