@@ -17,20 +17,25 @@ function encodeJson(value: unknown): string {
   return base64Url(new TextEncoder().encode(JSON.stringify(value)));
 }
 
-async function makeAccessToken() {
+async function makeAccessToken(options: {
+  claims?: Record<string, unknown>;
+  header?: Record<string, unknown>;
+} = {}) {
   const pair = await crypto.subtle.generateKey(
     { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
     true,
     ["sign", "verify"],
   );
   const jwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
-  const publicJwk = { ...jwk, kid, alg: "RS256", use: "sig" };
-  const header = encodeJson({ alg: "RS256", typ: "JWT", kid });
+  const publicJwk = { ...jwk, kid, alg: "RS256", use: "sig", key_ops: ["verify"] };
+  const header = encodeJson({ alg: "RS256", typ: "JWT", kid, ...options.header });
+  const now = Math.floor(Date.now() / 1000);
   const payload = encodeJson({
     iss: issuer,
     aud: audience,
-    iat: Math.floor(Date.now() / 1000),
-    exp: Math.floor(Date.now() / 1000) + 300,
+    iat: now,
+    exp: now + 300,
+    ...options.claims,
   });
   const signingInput = `${header}.${payload}`;
   const signature = await crypto.subtle.sign(
