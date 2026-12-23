@@ -335,3 +335,28 @@ Leitura das páginas e componentes actuais na `main`. Este inventário descreve 
 - [ ] Decidir o âmbito de propriedade dos dossiers do Arquivo antes de fechar o contrato Android.
 - [ ] Validar separadamente os fluxos de documentos/anexos do Arquivo após definição do modelo.
 
+
+
+### 14.12 Bloqueio Core — divergência entre decisão de produto e RLS activa
+
+A consulta read-only ao projecto Supabase FKT confirmou que as tabelas Core têm policies restritivas activas chamadas `core_trial_access_gate` (incluindo Entidades, Projectos, Assuntos, Tarefas e relações). Estas policies chamam `private.workspace_core_access_allowed(workspace_id)`.
+
+A definição actualmente instalada dessa função:
+- permite acesso ao Administrador Global;
+- permite acesso a workspaces sem perfil de registo;
+- permite acesso quando existe algum módulo adicional activo;
+- nos restantes workspaces com perfil de registo, exige `trial_expires_at > clock_timestamp()`.
+
+A consulta agregada encontrou dois perfis de registo com data de expiração; nenhum estava expirado no momento da verificação. Isto não elimina o problema: a RLS está preparada para retirar o acesso Core quando a data expirar.
+
+**Conflito confirmado:** esta regra implementa uma expiração de trial, não a decisão de produto aprovada de Core gratuito sem prazo experimental, com bloqueio apenas após 12 meses consecutivos sem actividade. A regra de inactividade ainda não está demonstrada nesta função.
+
+Não foi feita qualquer alteração à base de dados. Este conflito tem de ser resolvido antes de ligar o FKT Escritório ao backend, para evitar que a aplicação móvel herde um bloqueio incompatível com a oferta aprovada.
+
+- [x] Confirmar na Supabase a presença das policies restritivas `core_trial_access_gate`.
+- [x] Ler a definição activa de `private.workspace_core_access_allowed`.
+- [x] Confirmar que existem perfis com `trial_expires_at` e que nenhum estava expirado na consulta.
+- [ ] Corrigir, através de migração versionada e validada, a divergência entre trial por data e gratuitidade Core com bloqueio por inactividade.
+- [ ] Confirmar que todas as policies Core deixam de depender da expiração de trial e aplicam a regra comercial aprovada.
+- [ ] Definir/validar a regra técnica de actividade e os seus 12 meses de inactividade antes de a implementar.
+
