@@ -1,4 +1,4 @@
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { CURRENT_TERMS_VERSION } from '@/constants/terms';
@@ -102,9 +102,8 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-6">
         <div className="max-w-lg space-y-4 text-center">
-          <h1 className="text-2xl font-semibold">O período gratuito do FKT Core terminou</h1>
-          <p className="text-muted-foreground">O acesso ao Core terminou após 12 meses. Para continuar a utilizar a plataforma, solicite a activação de um módulo ou contacte o Administrador Global.</p>
-          <Link className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground" to="/onboarding/modulos">Consultar módulos e solicitar activação</Link>
+          <h1 className="text-2xl font-semibold">Acesso ao FKT Core bloqueado por inactividade</h1>
+          <p className="text-muted-foreground">Este workspace não tem módulos operacionais activos e não regista actividade funcional há mais de 12 meses. A reactivação só pode ser efectuada pelo Administrador Global, mediante motivo registado. Contacte o suporte.</p>
         </div>
       </div>
     );
