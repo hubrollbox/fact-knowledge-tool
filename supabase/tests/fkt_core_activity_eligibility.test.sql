@@ -19,7 +19,7 @@ VALUES ('b9710000-0000-4000-8000-000000000001',
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES ('b9710000-0000-4000-8000-000000000001',
-        'a9710000-0000-4000-8000-000000000001','editor');
+        'a9710000-0000-4000-8000-000000000001','owner');
 
 INSERT INTO public.fkt_global_admins (user_id,created_by,note)
 VALUES ('a9710000-0000-4000-8000-000000000002',
