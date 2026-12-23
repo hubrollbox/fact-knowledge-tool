@@ -77,3 +77,76 @@ Não existe um conjunto único de prazos legais aplicável a todas as frotas. Re
 6. Consolidar dashboard, relatórios, responsividade e testes autenticados.
 
 Nenhuma migration remota, activação de workspace, alteração de dados de produção ou integração real é autorizada por este desenho.
+## 9. Diagrama de relações do domínio
+
+```mermaid
+flowchart TD
+  W[Workspace] --> A[Activos]
+  W --> P[Entidades Core]
+  W --> C[Contratos]
+  P --> AS[Afectações]
+  A --> AS
+  A --> E[Eventos operacionais]
+  A --> M[Planos de manutenção]
+  C --> CV[Versões contratuais]
+  E --> FI[Compromisso Finance opcional]
+  C --> FI
+  FI --> FA[Alocações Finance]
+  FA --> FT[Movimento de Tesouraria]
+  E -. associação documental tipada .-> V[FKT Cofre]
+  C -. associação documental tipada .-> V
+  A -. associação documental tipada .-> V
+  M -. associação documental tipada .-> V
+  S[Fontes externas] --> IB[Lote de importação]
+  IB --> IR[Linhas de origem]
+  IR --> N[Registos normalizados]
+  N --> A
+  N --> E
+```
+
+Este diagrama é conceptual. As ligações a Finance e Cofre são contratos a implementar, não relações físicas actualmente existentes. A ligação de liquidação usa `finance_allocations`; não se cria uma segunda relação Fleet para duplicar o movimento.
+
+## 10. Matriz de contratos Core consumíveis
+
+| Capacidade Core | Contrato confirmado | Consumo Fleet permitido | Limite conhecido |
+|---|---|---|---|
+| Workspace e membership | `workspaces`, `workspace_members`, papéis e entitlement do módulo | Todas as leituras/escritas Fleet ficam no workspace e exigem módulo activo/capacidade Fleet | Não substitui autorização por registo nem identidade pessoal Viewer. |
+| Entidades | `core_entities` com `id`, `workspace_id`, `name`, `entity_type` | Pessoas, fornecedores e contrapartes | Não há relação explícita membro↔entidade pessoal. |
+| Tarefas | `core_tasks` | Criar tarefas relacionadas com registos Fleet através de referência de módulo/registo, se os campos e RPCs existentes forem suficientes | Atribuição validada apenas para Owner/Editor; não há prova de histórico append-only transversal. |
+| Tesouraria | `finance_items`, `finance_transactions`, `finance_allocations`, `finance_documents` | Criar compromissos/movimentos por operações autorizadas e ligar por relação Fleet tipada | RLS Finance continua independente; Fleet não pode duplicar liquidação nem anexos. |
+| Cofre | `private.fkt_documents`, `private.fkt_document_versions`, `private.fkt_document_events` | Adaptadores tipados para activo, afectação/pessoa, contrato, evento e manutenção | Scanner/E2E e gates #568–#573 pendentes; não activar leitura/upload Fleet até validação. |
+| Agenda | Projecção de tarefas, projectos e assuntos | Apenas mostrar prazos quando exista fonte Core compatível | Não é calendário genérico; prazos Fleet não entram automaticamente. |
+| Alertas/notificações | `alertas` e mecanismos específicos por módulo | Adaptador futuro, sem promessa de entrega transversal | Não existe serviço completo transversal de entrega/preferências/histórico comprovado. |
+
+Esta matriz fecha o inventário de contratos identificados para o desenho, não certifica deployment na Supabase oficial nem autoriza a sua utilização sem as verificações de entitlement, RLS e estado dos gates respectivos.
+
+## 11. Fronteira com a Release 1.0
+
+A issue #511 define os produtos e gates de piloto/release da plataforma FKT 1.0. FKT Fleet não consta da lista de MVP/pilotos aí identificada (Works, Inspect, Perito e Compliance), nem dos marcos específicos de produto dessa release. A issue #1060 mantém expressamente a proibição de interferir com o fecho da Release 1.0.
+
+Consequentemente, este trabalho Fleet é mantido como linha de evolução separada: não altera critérios, navegação global, entitlements, migrations, deployment ou comportamento dos módulos abrangidos pela #511. Qualquer alteração partilhada ao Core terá de demonstrar ausência de regressão na Release 1.0 e ser tratada na issue proprietária do Core antes de ser integrada.
+
+## 12. Contrato de adaptador de importação
+
+Cada adaptador deve implementar, no servidor, um contrato equivalente a:
+
+```ts
+type FleetImportAdapter = {
+  adapterId: string;
+  formatVersion: string;
+  detect(file: PrivateUploadMetadata): Promise<DetectionResult>;
+  preview(file: PrivateUploadMetadata): Promise<SourceRow[]>;
+  validate(rows: SourceRow[], mapping: FieldMapping): Promise<ValidationReport>;
+  normalize(rows: SourceRow[], mapping: FieldMapping): Promise<NormalizedFleetRecord[]>;
+  fingerprint(row: SourceRow): string;
+  reconcile(batchId: string, decisions: ReconciliationDecision[]): Promise<ReconciliationResult>;
+};
+```
+
+O contrato é uma especificação, não uma implementação nem prova de suporte a um fornecedor. `PrivateUploadMetadata` pressupõe um upload privado já validado pelo serviço de ficheiros; o browser não escreve directamente em `fleet_import_batches`/`fleet_import_rows`. A execução deve guardar versão do adaptador, hash do ficheiro, autor, origem/período, mapeamento, resultado e erros. Nenhum adaptador Uber/Bolt será anunciado sem amostra legítima, autorização de uso e testes de idempotência/reconciliação.
+
+## 13. Obrigações legais — âmbito não universal
+
+Não é tecnicamente correcto fechar uma matriz de obrigações legais sem fixar a categoria do veículo, actividade, jurisdição e papel do operador. A primeira entrega mantém um registo configurável de requisitos com `source_url`, `jurisdiction`, `asset_category`, `activity_scope`, `valid_from`, `valid_until`, `reviewed_at` e `reviewed_by`. Cada requisito será revisto contra a fonte oficial antes de activar alertas. Até existir esse catálogo validado, a interface não deve apresentar prazos como obrigação legal nem usar o estado verde como prova de conformidade.
+
+A decisão sobre quais as categorias/actividades a suportar primeiro permanece um input de produto; não será presumida a partir de integrações Uber/Bolt ou do nome Fleet.
