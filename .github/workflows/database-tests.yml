@@ -284,6 +284,8 @@ jobs:
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261220160000_align_lex_frotas_public_faq.sql
           # Reapply the latest official public names after historical FAQ migration replays.
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261222120000_correct_public_faq_official_names.sql
+          # Reapply the final Core inactivity policy identifiers after historical boundary migrations.
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261223203000_rename_core_activity_access_policies.sql
 
       - name: Diagnose final public Core FAQ state
         run: |
