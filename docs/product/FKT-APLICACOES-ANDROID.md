@@ -189,3 +189,70 @@ Não apagar nem descartar automaticamente a implementação PWA/Campo existente.
 ## 13. Critério de conclusão deste documento
 
 A visão e o âmbito funcional do FKT Escritório estão registados. Isto não significa que a arquitectura esteja escolhida, que as aplicações estejam implementadas ou que as páginas públicas tenham sido alteradas.
+
+
+## 14. Levantamento técnico inicial do repositório — Fase 2
+
+**Âmbito desta leitura:** inspecção read-only da branch `main`, usando o código e a documentação existentes. Não foram alterados código, páginas públicas ou configuração de serviços.
+
+### 14.1 Base actual da aplicação
+
+- A aplicação existente é uma aplicação web baseada em **Vite + React + TypeScript**, com navegação por React Router.
+- O `package.json` inclui `@supabase/supabase-js` e `@tanstack/react-query`.
+- Na configuração consultada não aparecem dependências de empacotamento Android ou de interface nativa. Isto significa apenas que não foram identificadas nesta configuração; não determina qual deverá ser a solução Android.
+- `src/App.tsx` concentra as rotas web e monta `AuthProvider`, `QueryClientProvider` e os layouts comuns. Existem rotas próprias para Core, Campo e módulos.
+
+### 14.2 Identidade, sessão e workspace
+
+- `src/contexts/AuthContext.tsx` já centraliza a sessão Supabase, eventos de autenticação, início/fim de sessão e recuperação de palavra-passe.
+- O contexto actual é React/browser e não constitui, por si só, uma implementação de sessão nativa Android.
+- `CampoAppLayout` obtém o workspace através de `useModuloActivo`; o shell apresenta o nome do workspace e a área Campo.
+- A documentação existente refere `workspace_members`, permissões e entitlements de módulos. A aplicação móvel terá de respeitar as regras do backend; não deve replicar autorização apenas na interface.
+
+### 14.3 Capacidades Core identificadas no código
+
+- `src/App.tsx` contém rotas para dashboard, tarefas, agenda, entidades, projectos, assuntos e Tesouraria (`/finance`).
+- O `CoreTasksPage` utiliza `CorePlanner`; as páginas Core existentes são potenciais referências funcionais para o inventário de operações do Escritório.
+- A presença de uma rota ou componente não prova, isoladamente, que todas as operações dessa área estejam completas. O inventário funcional detalhado continua pendente.
+
+### 14.4 Campo e módulos
+
+- Existe um shell web Campo em `src/core/campo/CampoShell.tsx` e rotas `/campo`, `/campo/hoje` e rotas específicas de módulos em `src/App.tsx`.
+- O Works tem implementação de Campo e código de operações offline, incluindo fila, validação de workspace, tratamento de conflitos e upload de fotografias através da Edge Function `upload-works-photo`.
+- Este código é específico do domínio Works e da aplicação web. Não demonstra a existência de um shell Campo transversal pronto para Android nem de adaptadores para todos os módulos.
+- A documentação `FKT-WORKS-FIELD-ACCESS-MODEL.md` regista uma limitação importante: a leitura Works existente é ao nível do workspace; não equivale a uma autorização individual por tarefa. Esta diferença tem de ser resolvida/confirmada antes de prometer uma lista de trabalho estritamente atribuída.
+- A documentação de arquitectura anterior (#468) descreve Campo/Escritório como modos de uma única aplicação/PWA. É referência histórica e técnica, não substitui a decisão actual de duas aplicações Android.
+
+### 14.5 Anexos e evidências
+
+- Existem fluxos de fotografias Works e fluxos de evidência/documentos em módulos como Inspect e Perito.
+- Os fluxos não são uniformes: há chamadas directas autenticadas ao Storage e fluxos mediados por Edge Functions, com regras e metadados próprios.
+- O documento `fkt-core-document-vault.md` descreve uma proposta/linha de consolidação documental, mas não se deve assumir que todos os módulos já estejam migrados para um serviço único.
+- A aplicação Android deve reutilizar os contratos e controlos de autorização do servidor; não deve inventar um caminho genérico de upload nem guardar URLs reutilizáveis sem validação do modelo de acesso.
+
+### 14.6 Notificações, actualizações e distribuição
+
+- Nesta leitura não foi identificado um contrato transversal de notificações push Android, nem configuração de distribuição/publicação Android.
+- Estes pontos permanecem por especificar. A ausência de evidência nesta inspecção não prova que não exista qualquer mecanismo parcial na plataforma web.
+
+### 14.7 Conclusão provisória
+
+**Reutilizável como referência/base:** backend Supabase e modelo de identidade existente; páginas e operações Core como referência funcional; regras de workspace/entitlements; fluxos de domínio já existentes; serviços e Edge Functions de evidência quando suportados pelo módulo.
+
+**Exige adaptação ou validação:** integração da sessão em Android; navegação e experiência móvel; selecção/troca de workspace; inventário completo das operações Core; modelo de atribuição de trabalho Campo; matriz de permissões por módulo; contratos de anexos/evidências; notificações e distribuição.
+
+**Não decidido:** framework Android, empacotamento, partilha de código, estratégia de navegação, notificações push e mecanismo de actualização. Não escolher estas opções antes de fechar os requisitos e comparar alternativas.
+
+### 14.8 Checklist da Fase 2 — estado após levantamento inicial
+
+- [x] Inspeccionar a base web, dependências principais, rotas Core e pontos de entrada Campo existentes.
+- [x] Identificar a implementação actual de autenticação/sessão e o contexto de workspace.
+- [x] Identificar reutilização e limites dos fluxos Works Campo, offline e fotografias.
+- [x] Identificar que os fluxos de evidência e Storage variam por módulo.
+- [ ] Inventariar operações efectivamente disponíveis em cada área Core e respectivos perfis/permissões.
+- [ ] Construir matriz de atribuições, operações e permissões do Campo por módulo.
+- [ ] Definir contratos de integração móvel com o backend, incluindo sessão, workspace e evidências.
+- [ ] Comparar opções Android e decidir partilha de código com base no levantamento.
+- [ ] Definir notificações, actualizações, distribuição, telemetria e tratamento de erros.
+
+Este levantamento é parcial: conclui a primeira inspecção da base existente, não a arquitectura Android nem a Fase 2.
