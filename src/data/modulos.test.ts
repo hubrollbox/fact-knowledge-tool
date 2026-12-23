@@ -38,7 +38,7 @@ describe('public module catalogue', () => {
     expect(compliance?.faq?.some((item) => item.q === 'O FKT Conformidade garante conformidade com o RGPD?')).toBe(true);
   });
 
-  it('does not expose module requests before a pilot gate is met', () => {
+  it('exposes only the controlled Fleet pilot as requestable', () => {
     const requestableModules = modulos
       .filter((modulo) =>
         modulo.publicStatus === 'controlled-pilot' &&
@@ -48,7 +48,7 @@ describe('public module catalogue', () => {
       )
       .map((modulo) => modulo.slug);
 
-    expect(requestableModules).toEqual([]);
+    expect(requestableModules).toEqual(['fleet']);
   });
 
   it('keeps every public module slug unique', () => {
