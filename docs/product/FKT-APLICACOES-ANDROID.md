@@ -25,9 +25,10 @@ A primeira versão do FKT Escritório deve incluir todas as capacidades do FKT C
 - tarefas;
 - agenda;
 - acompanhamento da actividade;
-- Tesouraria (Finance), que integra o Core.
+- Tesouraria (Finance), que integra o Core;
+- Arquivo — incluir no inventário do Escritório e avaliar a funcionalidade que já existe na aplicação web.
 
-O Arquivo documental não está incluído nesta lista enquanto não estiver operacional na aplicação web. Não deve ser anunciado nem tratado como funcionalidade disponível por estar previsto no âmbito transversal do Core.
+**Distinção importante:** a rota web `/gestao/arquivo` existe, mas o código consultado (`src/pages/gestao/Arquivo.tsx`) apresenta apenas dossiers com estado `arquivado` e permite restaurá-los para `em_analise`. Não corresponde, por si só, a um arquivo documental transversal de ficheiros. O FKT Escritório deve incluir esta capacidade existente, se confirmada como parte do Core e validada funcionalmente; a gestão documental transversal continua a exigir especificação/validação própria. Não confundir os dois âmbitos.
 
 A lista deve ser confirmada contra a aplicação web durante a preparação técnica, para distinguir capacidades realmente operacionais de funcionalidades apenas documentadas ou parcialmente implementadas. Esta confirmação não reduz o âmbito aprovado: o objectivo continua a ser cobrir todas as capacidades Core operacionais.
 
@@ -211,8 +212,9 @@ A visão e o âmbito funcional do FKT Escritório estão registados. Isto não s
 
 ### 14.3 Capacidades Core identificadas no código
 
-- `src/App.tsx` contém rotas para dashboard, tarefas, agenda, entidades, projectos, assuntos e Tesouraria (`/finance`).
+- `src/App.tsx` contém rotas para dashboard, tarefas, agenda, entidades, projectos, assuntos, Arquivo (`/gestao/arquivo`) e Tesouraria (`/finance`).
 - O `CoreTasksPage` utiliza `CorePlanner`; as páginas Core existentes são potenciais referências funcionais para o inventário de operações do Escritório.
+- `src/pages/gestao/Arquivo.tsx` implementa uma vista de dossiers arquivados: consulta `dossiers` filtrados por `user_id` e estado `arquivado`, mostra os resultados e permite restaurar um dossier para `em_analise`. A implementação consultada não é um arquivo documental genérico de ficheiros.
 - A presença de uma rota ou componente não prova, isoladamente, que todas as operações dessa área estejam completas. O inventário funcional detalhado continua pendente.
 
 ### 14.4 Campo e módulos
@@ -237,7 +239,7 @@ A visão e o âmbito funcional do FKT Escritório estão registados. Isto não s
 
 ### 14.7 Conclusão provisória
 
-**Reutilizável como referência/base:** backend Supabase e modelo de identidade existente; páginas e operações Core como referência funcional; regras de workspace/entitlements; fluxos de domínio já existentes; serviços e Edge Functions de evidência quando suportados pelo módulo.
+**Reutilizável como referência/base:** backend Supabase e modelo de identidade existente; páginas e operações Core como referência funcional, incluindo a actual vista de dossiers arquivados; regras de workspace/entitlements; fluxos de domínio já existentes; serviços e Edge Functions de evidência quando suportados pelo módulo.
 
 **Exige adaptação ou validação:** integração da sessão em Android; navegação e experiência móvel; selecção/troca de workspace; inventário completo das operações Core; modelo de atribuição de trabalho Campo; matriz de permissões por módulo; contratos de anexos/evidências; notificações e distribuição.
 
@@ -256,3 +258,19 @@ A visão e o âmbito funcional do FKT Escritório estão registados. Isto não s
 - [ ] Definir notificações, actualizações, distribuição, telemetria e tratamento de erros.
 
 Este levantamento é parcial: conclui a primeira inspecção da base existente, não a arquitectura Android nem a Fase 2.
+
+
+### 14.9 Correcção do inventário — Arquivo incluído
+
+A inspecção do código actual identificou a rota `/gestao/arquivo` e o componente `src/pages/gestao/Arquivo.tsx`. Assim, a afirmação anterior de que não existia funcionalidade web de Arquivo era demasiado abrangente e fica corrigida.
+
+O que está comprovado no código consultado:
+- lista dossiers do utilizador com estado `arquivado`;
+- permite abrir o dossier;
+- permite restaurar o estado para `em_analise`.
+
+Limite: esta implementação não demonstra a existência de um arquivo documental transversal para guardar e organizar ficheiros de todo o workspace. O inventário Android inclui a capacidade Arquivo existente, mas o âmbito documental mais amplo não deve ser presumido a partir desta página.
+
+- [x] Incluir Arquivo no inventário e identificar a implementação web existente.
+- [ ] Validar a operação de listar/abrir/restaurar dossiers e as permissões efectivas no backend.
+- [ ] Confirmar se existe, noutro fluxo, um arquivo documental transversal operacional e definir se integra o âmbito do Escritório.
