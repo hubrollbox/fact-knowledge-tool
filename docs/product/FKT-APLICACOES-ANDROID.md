@@ -85,7 +85,48 @@ A primeira versão funciona online. Não inclui funcionamento offline nem sincro
 6. Nenhuma aplicação pode contornar as autorizações do servidor ou expor dados de outro workspace.
 7. Não anunciar como disponível qualquer funcionalidade que ainda não esteja implementada e validada.
 
-## 8. Roadmap
+## 8. Critérios de aceitação — produto
+
+Estes critérios definem o resultado funcional esperado. Não escolhem tecnologia nem substituem os testes técnicos de implementação.
+
+### FKT Escritório
+- Disponibiliza todas as capacidades do Core que estejam operacionais na aplicação web na data de fecho do âmbito, sem omissões silenciosas.
+- Cada capacidade incluída permite executar, em Android, as operações que o utilizador autorizado consegue executar na web, respeitando as limitações justificadas da experiência móvel.
+- A lista de capacidades e operações é inventariada e validada antes de declarar a aplicação pronta.
+- O utilizador consegue autenticar-se, seleccionar o workspace a que tem acesso e consultar/gerir os dados permitidos.
+
+### FKT Campo
+- Apresenta o trabalho e as tarefas atribuídos ao utilizador no contexto e workspace correctos.
+- Permite executar tarefas e checklists disponibilizadas pelo módulo activo.
+- Permite criar e actualizar apenas os registos autorizados.
+- Permite anexar fotografias e outras evidências aos registos/fluxos que as suportem.
+- Permite registar observações e notas nos fluxos autorizados.
+- Só apresenta/permite aprovações quando o módulo e as permissões do utilizador as suportem.
+- Não apresenta como disponível um fluxo que o módulo ainda não implemente.
+
+### Integração, segurança e funcionamento
+- Ambas as aplicações usam a mesma conta FKT e os workspaces existentes; não criam um universo paralelo de dados.
+- Uma alteração efectuada numa aplicação fica disponível na outra através do backend, após conclusão bem-sucedida da operação online.
+- As permissões e o isolamento entre workspaces são aplicados pelo backend; a interface não é mecanismo de autorização.
+- Um utilizador sem acesso não consegue consultar nem alterar dados, mesmo que tente aceder directamente à operação.
+- A primeira versão exige ligação à Internet para operações com dados; não promete consulta ou edição offline.
+- Erros de rede ou de operação são apresentados sem comunicar falsamente que os dados foram gravados.
+
+### Condição de lançamento
+Nenhuma aplicação é declarada pronta ou publicada antes de os critérios aplicáveis estarem demonstrados em testes funcionais e de segurança, com evidência registada. Funcionalidades indisponíveis ou não validadas ficam identificadas como tal.
+
+## 9. Orientação para as páginas públicas
+
+As páginas públicas futuras devem apresentar as aplicações como duas experiências Android complementares:
+
+- **FKT Escritório:** acesso móvel às capacidades do FKT Core efectivamente operacionais.
+- **FKT Campo:** execução de trabalho técnico no terreno, de acordo com os módulos activos e as permissões.
+
+A comunicação pode descrever o âmbito de produto aprovado, mas deve distinguir claramente o que está planeado, em desenvolvimento e disponível. Não deve anunciar funcionalidades, compatibilidade por módulo, publicação nas lojas ou disponibilidade geral sem validação correspondente. A gratuitidade do Core pode ser comunicada sem prazo experimental; a regra de bloqueio por inactividade só deve ser explicada com condições exactas aprovadas e documentadas.
+
+Estas orientações não autorizam alterações às páginas públicas nesta fase.
+
+## 10. Roadmap
 
 ### Fase 1 — Definição do produto
 - [x] Confirmar duas aplicações Android distintas.
@@ -94,7 +135,7 @@ A primeira versão funciona online. Não inclui funcionamento offline nem sincro
 - [x] Adiar offline para uma versão posterior.
 - [x] Confirmar que o FKT Escritório inclui todas as capacidades Core operacionais na aplicação web, adaptadas a Android.
 - [x] Confirmar a proposta funcional da primeira versão do FKT Campo (consulta de trabalho atribuído, execução de tarefas/checklists, registos autorizados, evidências, observações/notas e aprovações suportadas pelo módulo; online).
-- [ ] Definir critérios de aceitação e conteúdo público das duas páginas.
+- [x] Definir critérios de aceitação funcionais e de segurança para as duas aplicações.\n- [x] Definir orientações e limites factuais para o conteúdo futuro das duas páginas públicas (sem alterar páginas nesta fase).
 
 ### Fase 2 — Arquitectura e integração
 - [ ] Avaliar a arquitectura Android e a estratégia de partilha de código.
@@ -128,7 +169,7 @@ A primeira versão funciona online. Não inclui funcionamento offline nem sincro
 - [ ] Testar revogação de permissões e protecção dos dados locais.
 - [ ] Alargar capacidades de Campo aos módulos conforme a sua prontidão.
 
-## 9. Questões em aberto — não assumir decisões
+## 11. Questões em aberto — não assumir decisões
 
 - Tecnologias/frameworks para as aplicações Android.
 - Se haverá componentes partilhados ou bases de código independentes.
@@ -139,12 +180,12 @@ A primeira versão funciona online. Não inclui funcionamento offline nem sincro
 
 Estas decisões devem ser tratadas nas fases correspondentes, sem as antecipar por suposição.
 
-## 10. Relação com trabalho anterior
+## 12. Relação com trabalho anterior
 
 A issue #468 documenta uma arquitectura anterior de Campo/Escritório como modos de uma única aplicação/PWA. Essa documentação contém trabalho técnico que pode continuar útil — sobretudo permissões, isolamento, segurança, sincronização e fluxos Works — mas a decisão de produto sobre a entrega Android fica substituída por este documento: **duas aplicações Android distintas**.
 
 Não apagar nem descartar automaticamente a implementação PWA/Campo existente. Avaliar o que pode ser reutilizado na arquitectura das duas aplicações e identificar explicitamente o que fica legado, é dependência ou exige adaptação.
 
-## 11. Critério de conclusão deste documento
+## 13. Critério de conclusão deste documento
 
 A visão e o âmbito funcional do FKT Escritório estão registados. Isto não significa que a arquitectura esteja escolhida, que as aplicações estejam implementadas ou que as páginas públicas tenham sido alteradas.
