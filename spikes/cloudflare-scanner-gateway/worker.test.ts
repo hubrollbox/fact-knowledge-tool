@@ -228,6 +228,7 @@ describe("isolated Cloudflare scanner Worker", () => {
       { headers: requestHeaders(token, { "x-expected-size": "0" }), body: "sample", expected: "INVALID_EXPECTED_SIZE" },
       { headers: requestHeaders(token, { "content-length": "5" }), body: "sample", expected: "CONTENT_LENGTH_MISMATCH" },
       { headers: requestHeaders(token, { "x-request-id": "x".repeat(129) }), body: "sample", expected: "INVALID_REQUEST_ID" },
+      { headers: (() => { const headers = requestHeaders(token); delete headers["x-file-mime"]; return headers; })(), body: "sample", expected: "INVALID_FILE_MIME" },
     ];
 
     for (const testCase of cases) {
