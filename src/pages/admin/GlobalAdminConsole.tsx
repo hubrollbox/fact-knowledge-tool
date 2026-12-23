@@ -18,7 +18,7 @@ import { GlobalAdminAccountPanel } from '@/components/admin/GlobalAdminAccountPa
 import { GlobalAdminModuleActivation, type AdminModuleSlug } from '@/components/admin/GlobalAdminModuleActivation';
 import { useGlobalAdminConsoleData } from '@/hooks/useGlobalAdminConsoleData';
 import { Loader2 } from 'lucide-react';
-import { GlobalAdminCoreTrialManagement } from '@/components/admin/GlobalAdminCoreTrialManagement';
+import { GlobalAdminCoreActivityManagement } from '@/components/admin/GlobalAdminCoreActivityManagement';
 import { GlobalAdminModuleActivationRequests } from '@/components/admin/GlobalAdminModuleActivationRequests';
 
 const adminTabs = ['operacao', 'disponibilizacao', 'governacao'] as const;
@@ -174,7 +174,7 @@ export default function GlobalAdminConsole() {
         <TabsContent value="disponibilizacao" className="mt-6 space-y-6">
           <header>
             <h2 className="text-lg font-semibold">Disponibilização</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Disponibilize módulos e gira os períodos de acesso ao FKT Core.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Disponibilize módulos e trate a elegibilidade do Core por actividade.</p>
           </header>
 
           <GlobalAdminModuleActivation
@@ -193,7 +193,7 @@ export default function GlobalAdminConsole() {
             }}
           />
 
-          <GlobalAdminCoreTrialManagement />
+          <GlobalAdminCoreActivityManagement />
 
           <Card>
             <CardHeader><CardTitle>Contas de demonstração</CardTitle></CardHeader>
