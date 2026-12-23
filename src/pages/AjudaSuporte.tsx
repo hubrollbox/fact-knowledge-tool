@@ -17,6 +17,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 import { filterKnowledgeFaqs, getPublicKnowledgeFaqs, getSupportModuleLabel, getVisibleSupportModules } from '@/lib/supportFaq';
+import { UserManual } from '@/components/support/UserManual';
 
 type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'dev' | 'inspect' | 'perito' | 'compliance' | 'fleet';
 type TicketStatus = 'open' | 'in_progress' | 'waiting_user' | 'resolved';
@@ -351,13 +352,12 @@ export default function AjudaSuporte() {
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Está a conhecer o FKT?</p>
               <h2 id="visitor-help-title" className="text-xl font-semibold tracking-tight sm:text-2xl">Ainda não utiliza o FKT?</h2>
               <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-                Conheça a plataforma, consulte o catálogo de aplicações e confirme o estado de acesso de cada área. As instruções práticas estão disponíveis na área Guias.
+                Conheça a plataforma, consulte o catálogo de aplicações e confirme o estado de acesso de cada área. As instruções práticas estão reunidas abaixo, nesta página.
               </p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <Button asChild><Link to="/">O que é o FKT</Link></Button>
               <Button asChild variant="outline"><Link to="/modulos">Conhecer as aplicações</Link></Button>
-              <Button asChild variant="outline"><Link to="/guias">Consultar guias</Link></Button>
               <Button asChild variant="outline"><Link to="/login?mode=register">Criar conta</Link></Button>
             </div>
             <p className="text-xs leading-5 text-muted-foreground">
@@ -394,11 +394,12 @@ export default function AjudaSuporte() {
           ) : <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">Introduza um termo de pesquisa ou seleccione um módulo para consultar os conteúdos relevantes.</p>}
         </div>
       </section>}
+      {tab === 'help' && <UserManual />}
       <QueryState loading={loading} skeletonRows={3}>
       
       {tab === 'tickets' && user && (
         <section className="space-y-4">
-          {!user && <div className="rounded-lg border border-border bg-card p-5"><h2 className="font-semibold">Precisa de ajuda da equipa FKT?</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Entre na sua conta para criar pedidos de suporte e acompanhar as respostas. Consulte os Guias para instruções práticas e as respostas publicadas acima para dúvidas frequentes.</p><Button asChild className="mt-4"><Link to="/login">Entrar na conta</Link></Button></div>}
+          {!user && <div className="rounded-lg border border-border bg-card p-5"><h2 className="font-semibold">Precisa de ajuda da equipa FKT?</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Entre na sua conta para criar pedidos de suporte e acompanhar as respostas. Consulte as instruções práticas e as respostas frequentes publicadas acima.</p><Button asChild className="mt-4"><Link to="/login">Entrar na conta</Link></Button></div>}
           {selectedTicket ? (
             <div className="space-y-4">
               <Button type="button" variant="outline" onClick={() => setSelectedTicket(null)}><ChevronLeft className="h-4 w-4" /> Voltar aos pedidos</Button>
