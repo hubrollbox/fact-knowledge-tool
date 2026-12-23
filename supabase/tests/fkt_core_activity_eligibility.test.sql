@@ -25,7 +25,7 @@ INSERT INTO public.fkt_global_admins (user_id,created_by,note)
 VALUES ('a9710000-0000-4000-8000-000000000002',
         'a9710000-0000-4000-8000-000000000002','Activity eligibility test');
 
-SELECT plan(26);
+SELECT plan(27);
 
 SELECT has_table('private','workspace_core_activity_state',
   'Existe estado privado de actividade do Core');
@@ -98,6 +98,37 @@ SELECT is(
   private.workspace_core_activity_access_allowed('b9710000-0000-4000-8000-000000000001'),
   true,
   'A actividade recente mantém o workspace elegível'
+);
+
+-- Inspect records inherit workspace ownership through inspect_organisation_id.
+INSERT INTO public.inspect_organisations (
+  id, workspace_id, organisation_type, display_name, created_by
+) VALUES (
+  'd9710000-0000-4000-8000-000000000001',
+  'b9710000-0000-4000-8000-000000000001',
+  'consultant', 'Inspect activity test',
+  'a9710000-0000-4000-8000-000000000001'
+);
+
+UPDATE private.workspace_core_activity_state
+SET last_functional_activity_at = NULL,
+    access_baseline_at = transaction_timestamp() - interval '13 months'
+WHERE workspace_id='b9710000-0000-4000-8000-000000000001';
+
+INSERT INTO public.inspect_establishments (
+  id, inspect_organisation_id, display_name, created_by
+) VALUES (
+  'e9710000-0000-4000-8000-000000000001',
+  'd9710000-0000-4000-8000-000000000001',
+  'Inspect establishment test',
+  'a9710000-0000-4000-8000-000000000001'
+);
+
+SELECT ok(
+  (SELECT last_functional_activity_at IS NOT NULL
+   FROM private.workspace_core_activity_state
+   WHERE workspace_id='b9710000-0000-4000-8000-000000000001'),
+  'Uma escrita Inspect sem workspace_id directo resolve o workspace pela organização'
 );
 
 UPDATE private.workspace_core_activity_state
