@@ -63,8 +63,9 @@ A primeira versão funciona online. Não inclui funcionamento offline nem sincro
 
 - O **FKT Core é gratuito** e funciona como porta de entrada para o ecossistema FKT.
 - A gratuitidade não é um período experimental nem termina automaticamente ao fim de 12 meses.
-- A conta mantém-se elegível enquanto existir actividade. Uma conta sem actividade durante 12 meses consecutivos será bloqueada.
-- A definição técnica exacta do que conta como actividade tem de ser documentada antes da implementação.
+- Enquanto existir pelo menos um módulo operacional activo, o Core mantém-se acessível, mesmo sem actividade funcional durante 12 meses ou mais.
+- Só quando não existir qualquer módulo operacional activo se aplica o bloqueio após 12 meses consecutivos sem operação funcional iniciada pelo utilizador e concluída com sucesso.
+- Login, navegação, leitura e automações sem acção funcional humana não contam como actividade.
 - O FKT Escritório, enquanto aplicação de acesso ao Core, não deve introduzir um período experimental ou uma conversão automática para pagamento.
 - Não ficam definidos neste documento preços ou condições comerciais do FKT Campo nem dos módulos.
 
