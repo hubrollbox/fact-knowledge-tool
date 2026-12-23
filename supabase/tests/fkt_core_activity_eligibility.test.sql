@@ -13,6 +13,10 @@ SET status='approved', reviewed_at=clock_timestamp(), reviewed_by=user_id,
     review_note='Activity eligibility fixture'
 WHERE user_id='a9710000-0000-4000-8000-000000000001';
 
+UPDATE auth.users
+SET email_confirmed_at = now()
+WHERE id = 'a9710000-0000-4000-8000-000000000002';
+
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b9710000-0000-4000-8000-000000000001',
         'a9710000-0000-4000-8000-000000000001','core','Activity eligibility test');
