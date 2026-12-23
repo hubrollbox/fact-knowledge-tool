@@ -205,11 +205,15 @@ export default {
     const requestId = request.headers.get("x-request-id");
     const expectedSha256 = request.headers.get("x-expected-sha256");
     const expectedSizeHeader = request.headers.get("x-expected-size");
+    const fileMime = request.headers.get("x-file-mime");
     if (!requestId || requestId.trim() === "" || requestId.length > 128 || /[\r\n\0]/.test(requestId)) {
       return json(400, { status: "error", code: "INVALID_REQUEST_ID" });
     }
     if (!expectedSha256 || !/^[a-f0-9]{64}$/i.test(expectedSha256)) {
       return json(400, { status: "error", code: "INVALID_EXPECTED_SHA256" });
+    }
+    if (!fileMime || fileMime.trim() === "" || fileMime.length > 128 || /[\\r\\n\\0]/.test(fileMime)) {
+      return json(400, { status: "error", code: "INVALID_FILE_MIME" });
     }
     if (!expectedSizeHeader || !/^\d+$/.test(expectedSizeHeader)) {
       return json(400, { status: "error", code: "INVALID_EXPECTED_SIZE" });
