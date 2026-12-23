@@ -66,15 +66,20 @@ function validTeamDomain(value: string): URL | null {
 
 async function verifyAccessJwt(token: string, env: Env): Promise<boolean> {
   const teamDomain = validTeamDomain(env.ACCESS_TEAM_DOMAIN);
-  if (!teamDomain || !env.ACCESS_AUD) return false;
+  if (!teamDomain || !env.ACCESS_AUD || token.length > MAX_ACCESS_TOKEN_LENGTH) return false;
 
   const parts = token.split(".");
-  if (parts.length !== 3) return false;
+  if (parts.length !== 3 || parts.some((part) => part.length === 0 || part.length > 6_000)) return false;
 
   try {
     const header = decodeJsonSegment<{ alg?: unknown; kid?: unknown }>(parts[0]);
     const claims = decodeJsonSegment<AccessClaims>(parts[1]);
-    if (header.alg !== "RS256" || typeof header.kid !== "string") return false;
+    if (
+      header.alg !== "RS256" ||
+      typeof header.kid !== "string" ||
+      header.kid.length === 0 ||
+      header.kid.length > 128
+    ) return false;
 
     const issuer = teamDomain.origin;
     const audience = claims.aud;
@@ -82,13 +87,24 @@ async function verifyAccessJwt(token: string, env: Env): Promise<boolean> {
       ? audience.includes(env.ACCESS_AUD)
       : audience === env.ACCESS_AUD;
     const now = Math.floor(Date.now() / 1000);
+    const issuedAt = claims.iat;
+    const notBefore = claims.nbf;
 
     if (
       claims.iss !== issuer ||
       !audienceMatches ||
       typeof claims.exp !== "number" ||
+      !Number.isSafeInteger(claims.exp) ||
       claims.exp <= now ||
-      (typeof claims.nbf === "number" && claims.nbf > now)
+      typeof issuedAt !== "number" ||
+      !Number.isSafeInteger(issuedAt) ||
+      issuedAt > now + ACCESS_CLOCK_SKEW_SECONDS ||
+      claims.exp <= issuedAt ||
+      (notBefore !== undefined && (
+        typeof notBefore !== "number" ||
+        !Number.isSafeInteger(notBefore) ||
+        notBefore > now + ACCESS_CLOCK_SKEW_SECONDS
+      ))
     ) return false;
 
     const certsUrl = new URL("/cdn-cgi/access/certs", issuer);
@@ -101,11 +117,18 @@ async function verifyAccessJwt(token: string, env: Env): Promise<boolean> {
 
     const jwks = await certsResponse.json() as { keys?: JsonWebKey[] };
     const jwk = jwks.keys?.find((key) => (key as JsonWebKey & { kid?: string }).kid === header.kid);
-    if (!jwk || jwk.kty !== "RSA" || jwk.alg && jwk.alg !== "RS256") return false;
+    const keyMetadata = jwk as (JsonWebKey & { alg?: string; use?: string; key_ops?: string[] }) | undefined;
+    if (
+      !keyMetadata ||
+      keyMetadata.kty !== "RSA" ||
+      (keyMetadata.alg !== undefined && keyMetadata.alg !== "RS256") ||
+      (keyMetadata.use !== undefined && keyMetadata.use !== "sig") ||
+      (keyMetadata.key_ops !== undefined && !keyMetadata.key_ops.includes("verify"))
+    ) return false;
 
     const publicKey = await crypto.subtle.importKey(
       "jwk",
-      jwk,
+      keyMetadata,
       { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
       false,
       ["verify"],
