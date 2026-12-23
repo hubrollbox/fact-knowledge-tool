@@ -33,9 +33,6 @@ export default function ModulosHub() {
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-10">
         <section className="text-center max-w-3xl mx-auto space-y-5 mb-16">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-            FKT · MÓDULOS
-          </p>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
             Uma base comum para diferentes áreas de trabalho.
           </h1>
