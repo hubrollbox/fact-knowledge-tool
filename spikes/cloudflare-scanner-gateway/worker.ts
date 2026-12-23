@@ -212,7 +212,7 @@ export default {
     if (!expectedSha256 || !/^[a-f0-9]{64}$/i.test(expectedSha256)) {
       return json(400, { status: "error", code: "INVALID_EXPECTED_SHA256" });
     }
-    if (!fileMime || fileMime.trim() === "" || fileMime.length > 128 || /[\\r\\n\\0]/.test(fileMime)) {
+    if (!fileMime || fileMime.trim() === "" || fileMime.length > 128 || /[\r\n\0]/.test(fileMime)) {
       return json(400, { status: "error", code: "INVALID_FILE_MIME" });
     }
     if (!expectedSizeHeader || !/^\d+$/.test(expectedSizeHeader)) {
