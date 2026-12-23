@@ -298,3 +298,40 @@ Leitura das páginas e componentes actuais na `main`. Este inventário descreve 
 - [ ] Validar os fluxos acima em ambiente funcional, com perfis owner/editor/viewer.
 - [ ] Verificar políticas RLS e RPCs de cada área antes de fechar contratos móveis.
 - [ ] Confirmar quais as operações efectivamente acessíveis a cada perfil.
+
+
+### 14.11 Revisão estática das permissões Core e Arquivo
+
+**Âmbito:** leitura do código cliente e das migrações SQL na `main`. Não foram executados testes autenticados contra a Supabase nem verificadas as policies efectivamente instaladas no projecto remoto.
+
+#### Modelo de papéis confirmado no código e nas migrações
+
+- `src/hooks/useWorkspaceRole.ts` resolve o proprietário através de `workspaces.user_id` e os restantes papéis através de `workspace_members`.
+- Na interface Core, `canWrite` é verdadeiro para Owner, Editor e Administrador Global; Viewer não recebe escrita. A gestão de membros/workspace usa `hasOwnerAccess`.
+- A migração `20261206180000_enforce_global_admin_and_workspace_roles.sql` converte o papel legado `admin` em leitura equivalente a Viewer e restringe a escrita Core a Owner/Editor.
+- A migração `20261208161000_global_admin_owner_equivalent_workspace_access.sql` concede ao Administrador Global acesso operacional equivalente ao Owner, sem o transformar em membro ou titular.
+- As migrações `20261212120000_fkt_account_approval_gate.sql` e `20261212130000_fkt_account_approval_storage_helpers.sql` condicionam a leitura/escrita Core à aprovação da conta.
+- As tabelas `core_entities`, `core_projects`, `core_subjects` e `core_tasks` têm policies de leitura por `private.workspace_can_read(workspace_id)` e escrita por `private.workspace_can_write(workspace_id)`. As tabelas de relações Core seguem o mesmo princípio.
+
+**Conclusão estática:** o desenho das policies Core consultadas corresponde ao modelo Owner/Editor com escrita e Viewer com leitura, incluindo a excepção do Administrador Global e o gate de aprovação. Isto confirma o desenho nas migrações versionadas; não prova que todas as migrações estejam aplicadas no ambiente remoto nem substitui testes por perfil.
+
+#### Arquivo — incompatibilidade confirmada
+
+- `src/pages/gestao/Arquivo.tsx` consulta `dossiers` por `user_id = auth.uid()`, lista dossiers arquivados e permite restaurar o estado.
+- A migração `20260405005736_4a95c829-8b01-439d-a8ed-9a93697fde6b.sql` define a policy `own` de `dossiers` com `user_id = auth.uid()` para todas as operações.
+- A migração `20261221170000_fkt_dossier_document_quarantine.sql` mantém o acesso aos metadados de documentos de dossier limitado ao titular, e bloqueia uploads directos no bucket `documentos` através de uma policy que não permite inserções.
+- Não foi encontrada, nesta revisão, uma policy de `dossiers` que conceda acesso aos membros do workspace através de `workspace_id`.
+
+**Conclusão:** o Arquivo actual é individual, não partilhado por workspace. Não pode ser apresentado no FKT Escritório Android como arquivo partilhado para Owner/Editor/Viewer sem uma decisão de produto e uma alteração de modelo/autorização. Não alterar agora o código nem as policies: primeiro definir se os dossiers deste fluxo devem continuar pessoais ou passar a pertencer a um workspace.
+
+#### Estado desta validação
+
+- [x] Rever estaticamente a resolução de papéis no cliente.
+- [x] Rever as migrações versionadas de autorização Core e identificar as regras Owner/Editor/Viewer e Administrador Global.
+- [x] Rever as policies versionadas das tabelas Core de entidades, projectos, assuntos e tarefas.
+- [x] Confirmar que o Arquivo web e as policies versionadas de dossiers/documentos usam titularidade individual.
+- [ ] Executar testes autenticados com perfis Owner, Editor e Viewer e com utilizadores de outro workspace.
+- [ ] Confirmar as policies realmente instaladas no projecto Supabase remoto.
+- [ ] Decidir o âmbito de propriedade dos dossiers do Arquivo antes de fechar o contrato Android.
+- [ ] Validar separadamente os fluxos de documentos/anexos do Arquivo após definição do modelo.
+
