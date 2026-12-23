@@ -1,54 +1,62 @@
-# Cloudflare scanner gateway — isolated spike
+# Cloudflare scanner gateway — implementação isolada
 
-Este directório contém um protótipo isolado do runtime Cloudflare Worker para o gateway antimalware. Não está ligado aos uploads, ao Cofre ou a qualquer fluxo da aplicação FKT.
+Este directório contém o código do Worker que protege a ligação entre as Edge Functions Supabase e o serviço ClamAV privado. Continua isolado: não está implantado nem ligado aos uploads FKT. A configuração de recursos externos fica suspensa até o código estar concluído e o responsável do projecto autorizar essa fase.
 
-## Objectivo e fronteira
+## Percurso previsto
 
-- Aceitar exclusivamente `POST /v1/scan`, sem parâmetros de query.
-- Validar criptograficamente o `Cf-Access-Jwt-Assertion` através do JWKS de Cloudflare Access: RS256, `kid`, issuer, audience, expiração e not-before.
-- Encaminhar para um único serviço scanner configurado; o pedido não escolhe o destino.
-- Encaminhar apenas os cabeçalhos de metadados permitidos.
-- Transmitir o corpo em streaming, com limite de 25 MiB e timeout de 60 segundos.
-- Falhar de forma fechada perante autenticação inválida, scanner indisponível, timeout, erro de stream ou resposta inválida.
-- Nunca inferir o estado `clean`.
+1. A Edge Function envia o ficheiro e os metadados para o endpoint do Worker, usando Cloudflare Access Service Auth.
+2. Cloudflare Access valida o Service Token e acrescenta `Cf-Access-Jwt-Assertion`.
+3. O Worker valida localmente a assinatura RS256 do JWT, `kid`, issuer, audience, `iat`, `nbf` e `exp`, consultando o JWKS oficial da equipa.
+4. O Worker transmite o corpo em streaming para o serviço Cloud Run privado através do binding `SCANNER` de federated credentials Google Cloud.
+5. O binding obtém um ID token de curta duração para o `target_url` Cloud Run configurado e envia-o em `X-Serverless-Authorization`. A chave de service account e o token não entram no código do Worker.
+6. O serviço Go valida tamanho e SHA-256 e transmite blocos limitados ao daemon ClamAV. Apenas uma resposta válida e íntegra pode devolver `clean`.
 
-## Contrato de resposta
+O binding `SCANNER` usa a interface `fetch()` de uma federated credential, não um Service Binding entre Workers. O destino é limitado a um hostname HTTPS `*.run.app`; o URL usado no código tem de corresponder exactamente ao `target_url` definido no binding.
 
-O Worker exige os campos `request_id`, `status`, `sha256`, `size_bytes`, `detected_type`, `engine`, `engine_version` e `signature_version`.
+## Contrato do Worker
 
-Compara `request_id`, SHA-256 e tamanho com os valores esperados recebidos no pedido. Qualquer divergência ou metadado obrigatório em falta resulta em erro; não é encaminhada como `clean`. Os estados reconhecidos são `clean`, `infected`, `unsupported` e `error`.
+Variáveis não secretas:
+- `ACCESS_TEAM_DOMAIN`: origem HTTPS exacta da equipa Cloudflare Access.
+- `ACCESS_AUD`: AUD tag da aplicação Access.
+- `SCANNER_ORIGIN`: origem HTTPS exacta do serviço Cloud Run, sem path, porta, query ou fragmento.
+
+Binding:
+- `SCANNER`: federated credential Google Cloud com provider WIF, service account dedicada e `target_url` igual a `SCANNER_ORIGIN`.
+
+O endpoint aceita exclusivamente `POST /v1/scan`, sem query string. Encaminha apenas os cabeçalhos necessários, limita o corpo a 25 MiB e aplica timeout de 60 segundos. Rejeita autenticação inválida, destino fora de Cloud Run, metadados inválidos, divergências de tamanho/hash, scanner indisponível e respostas inválidas.
 
 ## Testes automatizados
 
-`worker.test.ts` usa chaves RSA efémeras, JWKS simulado e respostas do scanner simuladas. Abrange validação JWT, destino fixo, allowlist de cabeçalhos, integridade da resposta, preservação dos metadados e falhas fechadas.
+`worker.test.ts` usa chaves RSA efémeras, JWKS simulado e respostas do scanner simuladas. Abrange:
+- ausência de Access JWT;
+- issuer, audience, algoritmo, tempos de emissão/validade e chave JWKS inválidos;
+- destino fora de `*.run.app`;
+- allowlist de cabeçalhos e destino fixo;
+- resultados infectados/não suportados;
+- respostas inválidas, divergências de hash/tamanho e limites do pedido.
 
-Validação do commit `59c7cab778f520b891ff9cc68d4c13da690ca728`:
-- CI #5389: sucesso — build/prerender, typecheck, lint e testes da aplicação.
-- Supabase Database Tests #5126: sucesso integral, incluindo pgTAP, Finance e Works.
+Os testes correm no Vitest do repositório. Não substituem um teste no runtime Cloudflare nem uma invocação real do Cloud Run.
 
-Estes resultados não provam a integração com serviços remotos.
+## Configuração futura — sem execução nesta fase
 
-## Configuração prevista para um teste remoto isolado
+Quando o código estiver concluído e houver autorização expressa:
+- usar Cloudflare CLI (`cf`), conforme a orientação actual do projecto; não introduzir Wrangler nem criar `wrangler.jsonc`;
+- configurar a aplicação Access com Service Auth e restringir todos os endpoints públicos/preview;
+- configurar WIF com condição de identidade limitada ao Worker dedicado;
+- conceder à service account apenas `roles/run.invoker` no serviço ClamAV;
+- criar o binding federado `SCANNER` com `target_url` fixo;
+- configurar os secrets de Service Token nas Edge Functions;
+- validar o percurso real e o comportamento fail-closed antes de desbloquear qualquer leitura ou upload.
 
-- `ACCESS_TEAM_DOMAIN`: origem HTTPS exacta da equipa Cloudflare Access.
-- `ACCESS_AUD`: AUD tag da aplicação Access.
-- `SCANNER_ORIGIN`: origem HTTPS exacta do serviço Cloud Run privado.
-- `SCANNER`: binding `federated_credentials` para Google Cloud, com provider WIF, service account dedicada e `target_url` fixo à origem do scanner.
+Não colocar credenciais, IDs de recursos, URLs de serviço reais ou secrets neste repositório. Não criar recursos, secrets, deployments, policies ou alterações remotas nesta fase.
 
-A aplicação Access deverá exigir Service Auth ao chamador. Os endereços `workers.dev` e URLs de preview também terão de ficar protegidos por política equivalente ou desactivados. O Worker valida o JWT independentemente dessa configuração.
+## Estado
 
-## Estado real e limitações
+- O código do Worker e os testes são locais ao repositório.
+- Não há prova de um percurso Cloudflare → WIF → Cloud Run → ClamAV operacional.
+- A configuração de recursos de teste eventualmente existente tem de ser inventariada e validada na fase de infraestrutura; este documento não assume que esteja activa nem autoriza a sua reutilização.
+- O scanner Go e o Worker não estão ligados por uma validação E2E real.
+- Os uploads FKT permanecem bloqueados para qualquer caminho que não tenha resultado antimalware válido.
+- O limite de 25 MiB continua a ser um limite técnico inicial; a política final por tipo de ficheiro e a capacidade sob carga continuam por validar.
 
-- O Worker de teste `fkt-scanner-test-bridge` **não está implantado**. A listagem actual da conta Cloudflare mostra apenas o Worker `fact-knowledge-tool`; não foi alterado.
-- Foi criado um provider WIF de teste e uma policy de workload identity para uma service account dedicada no projecto Google Cloud de teste.
-- Existe um serviço Cloud Run de teste com imagem de exemplo e autenticação obrigatória. A aplicação efectiva de `roles/run.invoker` não foi confirmada.
-- Não existe um scanner ClamAV operacional ligado ao serviço.
-- Não foi demonstrada uma invocação real Cloudflare → WIF/IAM → Cloud Run.
-- O JWKS é consultado em cada pedido nesta versão; qualquer cache/rotação exige decisão e teste próprios.
-- O limite de 25 MiB é um valor inicial proposto, ainda não validado contra todos os percursos de upload FKT.
-
-## Segurança e âmbito
-
-Os recursos Google Cloud referidos são exclusivos de teste. Não foram alterados recursos de produção, o Worker principal, os buckets/policies Supabase ou os fluxos de upload FKT. A PR #1072 foi integrada em `main` (merge commit `72de909b8e43e3d570e946b3ec2877ad9e7bbd9c`). Esta integração de código não representa deployment nem prova a autenticação/invocação remotas. O Worker continua isolado e sem ligação aos uploads FKT. Os recursos Google Cloud descritos acima são apenas de teste; a atribuição efectiva de `roles/run.invoker` não está confirmada.
-
-**Este protótipo não constitui protecção antimalware activa para a plataforma.**
+**Este código não constitui protecção antimalware activa para a plataforma.**
