@@ -98,7 +98,7 @@ BEGIN
      AND _changed
      AND NOT private.is_fkt_global_admin()
      AND private.workspace_can_read(_workspace_id) THEN
-    INSERT INTO private.workspace_core_activity_state (
+    INSERT INTO private.workspace_core_activity_state AS activity_state (
       workspace_id, last_functional_activity_at, access_baseline_at,
       created_at, updated_at
     ) VALUES (
@@ -106,7 +106,7 @@ BEGIN
     )
     ON CONFLICT (workspace_id) DO UPDATE
       SET last_functional_activity_at = GREATEST(
-            COALESCE(private.workspace_core_activity_state.last_functional_activity_at, '-infinity'::timestamptz),
+            COALESCE(activity_state.last_functional_activity_at, '-infinity'::timestamptz),
             EXCLUDED.last_functional_activity_at
           ),
           updated_at = EXCLUDED.updated_at;
