@@ -26,9 +26,11 @@ A primeira versão do FKT Escritório deve incluir todas as capacidades do FKT C
 - agenda;
 - acompanhamento da actividade;
 - Tesouraria (Finance), que integra o Core;
-- Arquivo — incluir no inventário do Escritório e avaliar a funcionalidade que já existe na aplicação web.
+- **FKT Cofre** — serviço documental transversal pertencente ao FKT Core e partilhado pelas aplicações FKT Escritório e FKT Campo. A cobertura funcional móvel depende das operações do Cofre efectivamente implementadas e validadas.
 
-**Distinção importante:** a rota web `/gestao/arquivo` existe, mas o código consultado (`src/pages/gestao/Arquivo.tsx`) apresenta apenas dossiers com estado `arquivado` e permite restaurá-los para `em_analise`. Não corresponde, por si só, a um arquivo documental transversal de ficheiros. O FKT Escritório deve incluir esta capacidade existente, se confirmada como parte do Core e validada funcionalmente; a gestão documental transversal continua a exigir especificação/validação própria. Não confundir os dois âmbitos.
+**Exclusão de legado:** a rota web `/gestao/arquivo` e a página `src/pages/gestao/Arquivo.tsx` correspondem a uma funcionalidade antiga de dossiers arquivados/restauráveis. Por decisão de produto confirmada em 23/12/2026, essa funcionalidade é legado e já não está em uso. Não integra o Core funcional actual nem o âmbito das aplicações Android; não deve ser reactivada nem confundida com o FKT Cofre.
+
+**Estado do FKT Cofre:** existe fundação técnica e documentação/migrações no repositório, mas o serviço não deve ser apresentado como operacional de ponta a ponta enquanto os gates de segurança de ficheiros, incluindo o pipeline antimalware, não estiverem concluídos e validados.
 
 A lista deve ser confirmada contra a aplicação web durante a preparação técnica, para distinguir capacidades realmente operacionais de funcionalidades apenas documentadas ou parcialmente implementadas. Esta confirmação não reduz o âmbito aprovado: o objectivo continua a ser cobrir todas as capacidades Core operacionais.
 
@@ -212,9 +214,9 @@ A visão e o âmbito funcional do FKT Escritório estão registados. Isto não s
 
 ### 14.3 Capacidades Core identificadas no código
 
-- `src/App.tsx` contém rotas para dashboard, tarefas, agenda, entidades, projectos, assuntos, Arquivo (`/gestao/arquivo`) e Tesouraria (`/finance`).
+- `src/App.tsx` contém a rota da funcionalidade legada `/gestao/arquivo`; esta rota não representa o FKT Cofre e está excluída do âmbito funcional Android actual. Tesouraria permanece em `/finance`.
 - O `CoreTasksPage` utiliza `CorePlanner`; as páginas Core existentes são potenciais referências funcionais para o inventário de operações do Escritório.
-- `src/pages/gestao/Arquivo.tsx` implementa uma vista de dossiers arquivados: consulta `dossiers` filtrados por `user_id` e estado `arquivado`, mostra os resultados e permite restaurar um dossier para `em_analise`. A implementação consultada não é um arquivo documental genérico de ficheiros.
+- `src/pages/gestao/Arquivo.tsx` implementa a funcionalidade legada de dossiers arquivados, associada ao utilizador. Por decisão de produto, está fora de uso e não integra o âmbito do Escritório nem do Campo. Não a confundir com o FKT Cofre.
 - A presença de uma rota ou componente não prova, isoladamente, que todas as operações dessa área estejam completas. O inventário funcional detalhado continua pendente.
 
 ### 14.4 Campo e módulos
@@ -229,7 +231,7 @@ A visão e o âmbito funcional do FKT Escritório estão registados. Isto não s
 
 - Existem fluxos de fotografias Works e fluxos de evidência/documentos em módulos como Inspect e Perito.
 - Os fluxos não são uniformes: há chamadas directas autenticadas ao Storage e fluxos mediados por Edge Functions, com regras e metadados próprios.
-- O documento `fkt-core-document-vault.md` descreve uma proposta/linha de consolidação documental, mas não se deve assumir que todos os módulos já estejam migrados para um serviço único.
+- O documento `fkt-core-document-vault.md` descreve o FKT Cofre, serviço documental transversal do Core. A fundação técnica existe parcialmente no repositório, mas a operação integral depende da conclusão e validação dos gates de segurança/antimalware e da migração dos consumidores.
 - A aplicação Android deve reutilizar os contratos e controlos de autorização do servidor; não deve inventar um caminho genérico de upload nem guardar URLs reutilizáveis sem validação do modelo de acesso.
 
 ### 14.6 Notificações, actualizações e distribuição
@@ -239,7 +241,7 @@ A visão e o âmbito funcional do FKT Escritório estão registados. Isto não s
 
 ### 14.7 Conclusão provisória
 
-**Reutilizável como referência/base:** backend Supabase e modelo de identidade existente; páginas e operações Core como referência funcional, incluindo a actual vista de dossiers arquivados; regras de workspace/entitlements; fluxos de domínio já existentes; serviços e Edge Functions de evidência quando suportados pelo módulo.
+**Reutilizável como referência/base:** backend Supabase e modelo de identidade existente; operações Core; FKT Cofre como serviço documental transversal em implementação; regras de workspace/entitlements; fluxos de domínio já existentes; serviços e Edge Functions de evidência quando suportados pelo módulo. A página de dossiers `/gestao/arquivo` é legado fora de uso e não é reutilizável como funcionalidade Android.
 
 **Exige adaptação ou validação:** integração da sessão em Android; navegação e experiência móvel; selecção/troca de workspace; inventário completo das operações Core; modelo de atribuição de trabalho Campo; matriz de permissões por módulo; contratos de anexos/evidências; notificações e distribuição.
 
@@ -260,18 +262,7 @@ A visão e o âmbito funcional do FKT Escritório estão registados. Isto não s
 Este levantamento é parcial: conclui a primeira inspecção da base existente, não a arquitectura Android nem a Fase 2.
 
 
-### 14.9 Correcção do inventário — Arquivo incluído
-
-A inspecção do código actual identificou a rota `/gestao/arquivo` e o componente `src/pages/gestao/Arquivo.tsx`. Assim, a afirmação anterior de que não existia funcionalidade web de Arquivo era demasiado abrangente e fica corrigida.
-
-O que está comprovado no código consultado:
-- lista dossiers do utilizador com estado `arquivado`;
-- permite abrir o dossier;
-- permite restaurar o estado para `em_analise`.
-
-Limite: esta implementação não demonstra a existência de um arquivo documental transversal para guardar e organizar ficheiros de todo o workspace. O inventário Android inclui a capacidade Arquivo existente, mas o âmbito documental mais amplo não deve ser presumido a partir desta página.
-
-- [x] Incluir Arquivo no inventário e identificar a implementação web existente.
+undefined existente.
 - [ ] Validar a operação de listar/abrir/restaurar dossiers e as permissões efectivas no backend.
 - [ ] Confirmar se existe, noutro fluxo, um arquivo documental transversal operacional e definir se integra o âmbito do Escritório.
 
@@ -430,7 +421,7 @@ A lista abaixo deriva do inventário funcional Core registado neste documento. A
 | Projectos | Criar, editar, alterar estado/datas, associar/desassociar entidades ou eliminar projecto | Listar/consultar projectos |
 | Assuntos | Criar, editar, alterar tipo/estado/código/datas, alterar relações ou eliminar assunto | Listar/consultar assuntos |
 | Tarefas | Criar, editar, atribuir/desatribuir, concluir/reabrir ou eliminar tarefa | Listar/consultar tarefas e agenda |
-| Arquivo | Restaurar dossier arquivado para estado em_analise | Listar/abrir dossiers |
+| FKT Cofre | Criar documento, carregar nova versão e associar documento a um contexto autorizado, quando o fluxo estiver implementado e seguro | Consultar/listar/abrir/descarregar documentos (não renovam actividade por si só) |
 | Tesouraria | Criar/alterar contas, compromissos e movimentos; liquidar compromisso; efectuar transferência; gerir capacidades; carregar/substituir documento financeiro | Consultar dados, exportar CSV ou descarregar/visualizar documento |
 
 A matriz é um inventário inicial, não prova que todas as operações estejam disponíveis em todos os perfis nem substitui a validação de cada RPC, Edge Function e policy. Uma operação só conta quando o backend confirma a gravação. Eliminações, alterações de relações e alterações de permissões contam por serem mutações funcionais explícitas do utilizador.
@@ -452,3 +443,18 @@ A matriz é um inventário inicial, não prova que todas as operações estejam 
 - Completar a matriz de operações qualificadas dos módulos V1, depois de identificar os respectivos fluxos de escrita reais.
 
 **Estado:** definição funcional aprovada e inventário Core inicial registado. Ainda não foram alterados RLS, RPCs, ProtectedRoute, countdown, políticas, dados ou comportamento de acesso.
+
+
+### 14.10 Correcção de produto — Arquivo legado e FKT Cofre (23/12/2026)
+
+Decisão confirmada pelo responsável do produto:
+
+- A funcionalidade antiga `/gestao/arquivo` (dossiers arquivados associados ao utilizador) é legado e actualmente não está em uso.
+- Não faz parte do Core funcional actual, não deve ser incluída nas aplicações Android e não deve ser reactivada como parte deste trabalho.
+- O **FKT Cofre** é o serviço documental transversal do FKT Core e deve ser utilizado por ambas as aplicações Android, com a mesma identidade documental, workspace, permissões e backend.
+- O Cofre não pode ser anunciado como plenamente operacional enquanto o pipeline antimalware e os restantes gates de segurança/integração não estiverem concluídos e validados.
+
+- [x] Distinguir a funcionalidade Arquivo legada do FKT Cofre.
+- [x] Excluir o Arquivo legado do âmbito funcional das aplicações Android.
+- [x] Registar o FKT Cofre como serviço documental transversal partilhado por Escritório e Campo.
+- [ ] Validar e integrar no Android apenas as operações do FKT Cofre efectivamente operacionais e seguras.
