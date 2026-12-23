@@ -71,7 +71,7 @@ function renderMarkdown(content: string) {
 
 export function UserManual({ query = '' }: { query?: string }) {
   const [selectedChapter, setSelectedChapter] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
 
   useEffect(() => {
     if (query.trim()) setExpanded(true);
@@ -91,9 +91,9 @@ export function UserManual({ query = '' }: { query?: string }) {
     <section className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><BookOpen className="h-4 w-4" /> Manual oficial</div>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight">Manual de Utilizador FKT</h2>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">Consulte os capítulos do manual versionado no repositório. As instruções operacionais estão limitadas aos percursos documentados e os restantes módulos são apresentados apenas quanto ao seu âmbito.</p>
+          <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><BookOpen className="h-4 w-4" /> Guias práticos</div>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight">Guias de utilização do FKT</h2>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">Consulte instruções práticas baseadas nos percursos documentados. A disponibilidade de cada funcionalidade depende do módulo e das permissões aplicáveis.</p>
           {query.trim() && <p className="mt-2 text-xs text-muted-foreground">{visibleChapters.length} {visibleChapters.length === 1 ? 'capítulo encontrado' : 'capítulos encontrados'} no manual.</p>}
         </div>
         <button type="button" onClick={() => setExpanded((value) => !value)} className="inline-flex min-h-9 items-center gap-2 self-start rounded-md border border-input px-3 py-2 text-sm hover:bg-accent">
