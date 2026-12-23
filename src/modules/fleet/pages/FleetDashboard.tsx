@@ -1228,6 +1228,22 @@ export default function FleetDashboard() {
         actions={<div className="flex flex-wrap gap-2">{canExportFleet && <Button variant="outline" onClick={exportAssetRegister} disabled={assetsQuery.isLoading || assignmentsQuery.isLoading || peopleQuery.isLoading}><Download className="mr-2 h-4 w-4" />Exportar frota</Button>}{canManageFleet && <><Button variant="outline" onClick={() => setPersonDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Nova pessoa</Button><Button variant="outline" onClick={() => { setEditingContract(null); setCounterpartyId(''); setContractType(''); setContractReference(''); setContractDialogOpen(true); }}><Plus className="mr-2 h-4 w-4" />Novo contrato</Button><Button variant="outline" onClick={() => { setAssetId(''); setPersonId(''); setAssignmentType('operator'); const now = new Date(); setAssignmentStartsAt(new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16)); setAssignmentDialogOpen(true); }} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => { setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setNotes(''); setAssetDialogOpen(true); }}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></>}</div>}
       />
 
+      <nav aria-label="Navegação FKT Frotas" className="sticky top-0 z-20 -mx-1 flex gap-2 overflow-x-auto border-b bg-background/95 px-1 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+        {[
+          ['fleet-alerts', 'Visão geral'],
+          ['fleet-assets', 'Activos'],
+          ['fleet-events', 'Operação'],
+          ['fleet-maintenance', 'Manutenção'],
+          ['fleet-assignments', 'Pessoas e afectações'],
+          ['fleet-contracts', 'Contratos'],
+          ['fleet-imports', 'Importações'],
+        ].map(([target, label]) => (
+          <a key={target} href={`#${target}`} className="shrink-0 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            {label}
+          </a>
+        ))}
+      </nav>
+
       <section aria-label="Percurso de demonstração do FKT Frotas" className="rounded-lg border p-4 space-y-3">
         <div>
           <h2 className="font-semibold">Demonstração guiada</h2>
