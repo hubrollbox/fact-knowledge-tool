@@ -1,0 +1,79 @@
+# FKT Frota — desenho técnico da primeira versão
+
+Estado: desenho de implementação para fechar a Fase 0 da issue #1060. Este documento não declara funcionalidades implementadas nem autoriza alterações à Supabase remota.
+
+## 1. Navegação e contextos
+
+A aplicação mantém uma única entrada «FKT Frota» em Aplicações. Dentro do módulo, a navegação organiza o trabalho nestes contextos:
+
+1. **Visão geral** — indicadores operacionais, alertas e actividade recente; sem apresentar rentabilidade quando o utilizador não tem capacidade económica.
+2. **Activos** — lista, detalhe e histórico de cada veículo/equipamento.
+3. **Pessoas e afectações** — entidades pessoais Core, afectações actuais e histórico temporal.
+4. **Contratos** — contrapartes Core, contratos e versões, com condições económicas protegidas.
+5. **Operação** — eventos, ocorrências e manutenção; o detalhe do activo agrega a cronologia.
+6. **Importações** — fontes, ficheiros, pré-visualização, validação, lotes, erros e reconciliação.
+7. **Economia** — compromissos, movimentos, liquidações e análise, apenas com capacidades Fleet e Finance adequadas.
+
+Em ecrãs estreitos, a navegação passa para selector compacto; as acções de registo no terreno mantêm formulários curtos. Os estados comuns são: carregamento, vazio com acção contextual, erro recuperável, sem permissão e dados incompletos. Não criar rotas de navegação que exponham operações ainda não implementadas: cada contexto só é publicado quando o seu fluxo existe.
+
+## 2. Reutilização Core e fronteiras
+
+- Workspace, membership, papéis, entidades e projectos: Core.
+- Tarefas: core_tasks, mantendo related_module='fleet' e related_record_id; não criar motor de tarefas Fleet.
+- Documentos: FKT Cofre, com associação tipada a activo, pessoa, contrato ou evento. Não criar buckets, tabelas documentais nem uploads paralelos. A integração fica bloqueada até os controlos de leitura/download, scanner e quarentena dos gates #568–#573 estarem comprovados.
+- Tesouraria: finance_items, finance_transactions, finance_allocations e finance_documents. Fleet guarda a classificação e a origem operacional; Finance continua a ser a fonte de verdade de compromissos, movimentos e liquidações.
+- Agenda e notificações: reutilizar apenas contratos Core concretos quando disponíveis. Não declarar integração transversal enquanto não existir entrega/consulta comum comprovada.
+- Histórico: manter eventos e auditoria no domínio proprietário; não criar um segundo ledger global.
+
+## 3. Modelo e relações Fleet–Finance
+
+Manter as tabelas Fleet existentes: fleet_assets, fleet_assignments, fleet_contracts, fleet_contract_versions, fleet_sources, fleet_import_batches, fleet_import_rows, fleet_events, fleet_maintenance_plans e fleet_member_capability_grants.
+
+A relação Fleet–Finance será tipada e terá workspace_id e FKs compostas:
+- origem Fleet (activo, evento ou contrato/versão) para compromisso finance_items;
+- origem Fleet para movimento efectivo finance_transactions, quando a operação não for liquidada através de um compromisso;
+- quando um compromisso é liquidado, a relação ao movimento é obtida através de finance_allocations.
+
+Não copiar para Fleet o montante pago/recebido, estado de liquidação, movimentos ou anexos financeiros. Um custo declarado num evento Fleet não é, por si só, um pagamento. Correcções devem conservar a origem e o histórico.
+
+## 4. Permissões
+
+- Owner: gestão total do workspace e das capacidades Fleet; pode aprovar uma liquidação que ele próprio criou. A aprovação regista criador, aprovador, data/hora e histórico; esta excepção é exclusiva do Owner.
+- Editor: apenas operações concedidas explicitamente pelo Owner. Não pode auto-aprovar liquidações que criou.
+- Viewer: acesso pessoal restrito aos seus próprios documentos, à viatura que lhe esteja atribuída e aos valores/indicadores referentes ao próprio utilizador, nos limites definidos pelo Owner. Não recebe acesso geral à frota, a documentos de terceiros, contratos ou valores de outros utilizadores.
+- A associação entre membro (auth.users.id) e entidade pessoal (core_entities.id) tem de ser explícita, única por workspace e gerida pelo Owner. Não associar por nome, email ou created_by.
+- Todas as restrições têm de ser aplicadas no servidor/RLS/RPC; esconder elementos na interface não é controlo de acesso.
+- Dados financeiros pessoais só podem ser apresentados quando existir relação Fleet–Finance tipada e autorização Finance correspondente. Não inferir titularidade a partir da viatura ou de texto livre.
+
+## 5. Importações
+
+Pipeline alvo: ficheiro original privado → lote → linhas de origem → validação/mapeamento versionado → registos normalizados → reconciliação. O original, fingerprint, fonte, período, autor, resultado e erros devem manter proveniência. Importações repetidas têm de ser idempotentes; conflitos com dados manuais exigem decisão explícita.
+
+Os contratos de adaptador inicialmente previstos são bolt_fleet_csv e uber_driver_statement_csv. Não afirmar suporte a exportações de operador Uber nem equivalência entre ficheiros de motorista e de frota sem amostra legítima e autorização. Até existir ingestão server-side validada, as tabelas fleet_import_batches e fleet_import_rows permanecem sem escrita directa por clientes.
+
+## 6. Economia e glossário
+
+- **Valor bruto:** montante antes de comissões, taxas, retenções e ajustamentos, apenas quando a fonte o identifica.
+- **Comissão/taxa:** dedução identificada pela fonte ou contrato; não inferir.
+- **Valor líquido da plataforma:** valor resultante das deduções explicitamente identificadas; não equivale automaticamente a dinheiro recebido.
+- **Despesa:** custo registado e classificado; distinguir previsto, documentado e pago.
+- **Valor devido ao condutor:** resultado da regra contratual versionada e da base de cálculo aprovada; não inferir a partir de um total bruto.
+- **Pagamento/recebimento:** movimento efectivo registado na Tesouraria.
+- **Margem/resultado operacional:** cálculo com inclusões, exclusões, período e pressupostos visíveis; não chamar lucro contabilístico ou fiscal.
+
+Cada cálculo deve guardar/reproduzir a memória de cálculo e ligar aos registos de origem. Campos ausentes ou desconhecidos não são convertidos em zero. Não se executam transferências nem pagamentos automáticos.
+
+## 7. Obrigações legais e limites
+
+Não existe um conjunto único de prazos legais aplicável a todas as frotas. Requisitos documentais, habilitações, inspecções, seguros, tempos de condução, protecção de dados e monitorização dependem da categoria do activo, actividade, jurisdição e papel da organização. Cada regra a implementar terá de registar fonte oficial, âmbito, vigência e data de revisão. Não codificar prazos universais nem apresentar indicadores como certificação de conformidade.
+
+## 8. Sequência de implementação
+
+1. Fechar Fase 0 e preservar a Release 1.0 (#511).
+2. Completar base operacional e histórico, incluindo permissões pessoais Viewer.
+3. Implementar pipeline de importação persistente após amostras e autorização válidas.
+4. Integrar documentos pelo Cofre quando os gates de segurança estiverem comprovados.
+5. Implementar relação Fleet–Finance, liquidações e análise económica com memória de cálculo.
+6. Consolidar dashboard, relatórios, responsividade e testes autenticados.
+
+Nenhuma migration remota, activação de workspace, alteração de dados de produção ou integração real é autorizada por este desenho.
