@@ -115,18 +115,22 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT count(*) = 4 AND bool_and(
+  (SELECT count(*) = 3 AND bool_and(
     position('fkt_account_is_approved' in COALESCE(qual, '') || COALESCE(with_check, '')) > 0
   )
    FROM pg_policies
    WHERE schemaname = 'storage' AND tablename = 'objects'
      AND policyname IN (
        'documentos_legacy_delete',
-       'documentos_legacy_insert',
        'documentos_legacy_select',
        'documentos_legacy_update'
-     )),
-  'As políticas legacy do bucket documentos preservam a verificação de elegibilidade da conta'
+     ))
+  AND NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'storage' AND tablename = 'objects'
+      AND policyname = 'documentos_legacy_insert'
+  ),
+  'As políticas legacy preservam a elegibilidade da conta, mas não existe upload directo para documentos'
 );
 
 SELECT ok(
