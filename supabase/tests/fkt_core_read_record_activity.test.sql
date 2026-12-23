@@ -15,7 +15,14 @@ SELECT ok(
 SELECT ok(
   has_function_privilege('authenticated','public.fkt_core_read_record(text,uuid)','EXECUTE')
   AND NOT has_function_privilege('anon','public.fkt_core_read_record(text,uuid)','EXECUTE')
-  AND NOT has_function_privilege('PUBLIC','public.fkt_core_read_record(text,uuid)','EXECUTE'),
+  AND NOT EXISTS (
+    SELECT 1
+    FROM pg_proc p,
+         LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+    WHERE p.oid='public.fkt_core_read_record(text,uuid)'::regprocedure
+      AND acl.grantee=0
+      AND acl.privilege_type='EXECUTE'
+  ),
   'Only authenticated users can call the read RPC'
 );
 
