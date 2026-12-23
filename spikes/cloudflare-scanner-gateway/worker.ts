@@ -226,7 +226,7 @@ export default {
     }
 
     const headers = new Headers();
-    for (const name of ["content-type", "x-request-id", "x-expected-sha256", "x-expected-size"]) {
+    for (const name of ["content-type", "x-file-mime", "x-request-id", "x-expected-sha256", "x-expected-size"]) {
       const value = request.headers.get(name);
       if (value) headers.set(name, value);
     }
