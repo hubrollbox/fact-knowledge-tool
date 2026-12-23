@@ -163,6 +163,13 @@ AS $function$
   SELECT CASE
     WHEN _workspace_id IS NULL THEN false
     WHEN private.is_fkt_global_admin() THEN true
+    WHEN EXISTS (
+      SELECT 1
+      FROM public.workspace_modules wm
+      WHERE wm.workspace_id = _workspace_id
+        AND wm.is_active = true
+        AND wm.module_slug <> 'core'
+    ) THEN true
     WHEN NOT EXISTS (
       SELECT 1
       FROM private.workspace_core_activity_state s
@@ -220,7 +227,13 @@ BEGIN
       USING ERRCODE = 'P0002';
   END IF;
 
-  _inactive := GREATEST(
+  _inactive := NOT EXISTS (
+    SELECT 1
+    FROM public.workspace_modules wm
+    WHERE wm.workspace_id = _workspace_id
+      AND wm.is_active = true
+      AND wm.module_slug <> 'core'
+  ) AND GREATEST(
     COALESCE(_state.last_functional_activity_at, '-infinity'::timestamptz),
     COALESCE(_state.last_admin_reactivation_at, '-infinity'::timestamptz),
     _state.access_baseline_at
