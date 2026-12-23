@@ -376,3 +376,40 @@ A revisão da `main` identificou dependências activas e documentação históri
 
 **Implicação:** a correcção não é apenas remover uma policy. Exige alinhar RLS, RPC de estado, rota protegida, countdown, administração, testes, FAQ pública e documentação comercial. Não executar a alteração enquanto não estiver definida a unidade de actividade que reinicia o período de 12 meses; essa regra é necessária para implementar o bloqueio sem inventar comportamento.
 
+
+
+### 14.14 Critério aprovado para actividade efectiva do FKT Core
+
+**Decisão confirmada pelo utilizador em 23/12/2026:** conta como actividade a utilização efectiva do FKT, incluindo criar ou alterar registos, executar tarefas, carregar evidências e realizar operações funcionais. Um simples início de sessão não conta.
+
+Para implementação, o critério deve ser aplicado a operações funcionais concluídas com sucesso e iniciadas pelo utilizador:
+- criação, alteração ou eliminação de registos;
+- execução/conclusão de tarefas e checklists;
+- carregamento de fotografias, ficheiros ou outras evidências;
+- aprovações e outras operações funcionais suportadas pelo módulo.
+
+Não contam, por si só:
+- iniciar sessão ou renovar sessão;
+- abrir páginas, consultar/listar registos ou navegar;
+- heartbeat, actividade automática do browser ou notificações;
+- jobs, sincronizações, triggers de manutenção ou actualizações automáticas sem acção funcional do utilizador;
+- alterações em contadores/countdowns técnicos que não representem utilização funcional.
+
+A operação só deve renovar a actividade depois de a gravação/execução ser confirmada com sucesso. Uma tentativa falhada não renova o prazo.
+
+#### Implementação — requisito técnico ainda por fechar
+
+A consulta ao schema remoto identificou históricos append-only em vários módulos (por exemplo, `finance_audit_events`, eventos Works, Inspect e Jurídico), mas não existe um registo homogéneo de actividade para todas as operações Core e módulos. `countdown_events` é uma entidade editável e não deve ser usada como prova de actividade.
+
+A implementação deverá criar um registo de actividade por workspace, actualizado apenas por operações qualificadas e confirmadas. A cobertura deve ser explícita por tabela/RPC/Edge Function; não usar um trigger genérico em todas as tabelas, porque isso contaria alterações automáticas e operações técnicas. O actor deve ser validado no servidor e a actualização da actividade deve ocorrer na mesma transacção da operação sempre que possível.
+
+O bloqueio após 12 meses consecutivos deve comparar o instante da última actividade efectiva com o instante actual. A ausência de actividade registada deverá ter tratamento explícito para workspaces antigos, sem presumir datas nem bloquear contas retroactivamente.
+
+- [x] Aprovar a definição funcional de actividade efectiva.
+- [x] Excluir login e mera navegação/leitura como actividade.
+- [ ] Inventariar operações de escrita efectivamente usadas no Core e nos módulos V1.
+- [ ] Definir tabela/estado de actividade, actor, transacção e tratamento de workspaces existentes.
+- [ ] Implementar registo de actividade apenas nas operações qualificadas.
+- [ ] Substituir o trial por data na RLS/RPC/ProtectedRoute e remover countdown/FAQ/testes obsoletos.
+- [ ] Testar renovação, ausência de actividade por 12 meses, operações falhadas, operações automáticas e isolamento entre workspaces.
+
