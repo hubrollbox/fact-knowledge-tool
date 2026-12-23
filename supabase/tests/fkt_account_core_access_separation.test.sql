@@ -90,9 +90,9 @@ SELECT ok(
   'Os helpers de workspace continuam a validar a elegibilidade da conta e os papéis'
 );
 SELECT ok(
-  position('trial_expires_at' in pg_get_functiondef('private.workspace_core_access_allowed(uuid)'::regprocedure)) > 0
+  position('workspace_core_activity_access_allowed' in pg_get_functiondef('private.workspace_core_access_allowed(uuid)'::regprocedure)) > 0
   AND position('fkt_account_is_approved' in pg_get_functiondef('private.workspace_core_access_allowed(uuid)'::regprocedure)) = 0,
-  'A validade do Core é avaliada separadamente do estado da conta'
+  'A elegibilidade por actividade do Core é avaliada separadamente do estado da conta'
 );
 SELECT has_function('private', 'workspace_module_is_active', ARRAY['uuid','text'],
   'O helper de módulo activo existente continua disponível');
