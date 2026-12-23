@@ -345,27 +345,7 @@ export default function AjudaSuporte() {
   const page = (
     <div className={user ? "flex flex-col space-y-6" : "mx-auto flex w-full max-w-6xl flex-col space-y-6 px-4 py-6 sm:px-6"}>
       <PageHeader title="Ajuda e Suporte" description={user ? "Consulte as respostas frequentes e acompanhe os seus pedidos de suporte." : "Consulte as respostas públicas sobre o FKT e saiba como contactar o suporte."} />
-      {!user && (
-        <section aria-labelledby="visitor-help-title" className="order-last rounded-xl border border-border bg-secondary/30 p-5 sm:p-7">
-          <div className="mx-auto max-w-4xl space-y-4">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Está a conhecer o FKT?</p>
-              <h2 id="visitor-help-title" className="text-xl font-semibold tracking-tight sm:text-2xl">Ainda não utiliza o FKT?</h2>
-              <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-                Conheça a plataforma, consulte o catálogo de aplicações e confirme o estado de acesso de cada área. As instruções práticas estão reunidas abaixo, nesta página.
-              </p>
-            </div>
-            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-              <Button asChild><Link to="/">O que é o FKT</Link></Button>
-              <Button asChild variant="outline"><Link to="/modulos">Conhecer as aplicações</Link></Button>
-              <Button asChild variant="outline"><Link to="/login?mode=register">Criar conta</Link></Button>
-            </div>
-            <p className="text-xs leading-5 text-muted-foreground">
-              Para conhecer as condições de acesso e o estado de cada módulo, consulte o catálogo. A criação de conta não garante, por si só, a activação de um módulo.
-            </p>
-          </div>
-        </section>
-      )}
+
       {user && <nav className="flex flex-wrap gap-2 border-b border-border pb-3">
         {user && <Button type="button" variant={tab === 'help' ? 'default' : 'outline'} onClick={() => setTab('help')}><Search className="h-4 w-4" /> Respostas frequentes</Button>}
         {user && <Button type="button" variant={tab === 'tickets' ? 'default' : 'outline'} onClick={() => setTab('tickets')}><Ticket className="h-4 w-4" /> Os meus pedidos</Button>}
@@ -477,6 +457,27 @@ export default function AjudaSuporte() {
       )}
       </QueryState>
       {user && tab === "help" && <div className="flex justify-end"><Button onClick={() => setTab("tickets")}><Ticket className="h-4 w-4" />Pedidos de suporte</Button></div>}
+      {!user && (
+        <section aria-labelledby="visitor-help-title" className="rounded-xl border border-border bg-secondary/30 p-5 sm:p-7">
+          <div className="mx-auto max-w-4xl space-y-4">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Está a conhecer o FKT?</p>
+              <h2 id="visitor-help-title" className="text-xl font-semibold tracking-tight sm:text-2xl">Ainda não utiliza o FKT?</h2>
+              <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
+                Conheça a plataforma, consulte o catálogo de aplicações e confirme o estado de acesso de cada área. As instruções práticas estão reunidas acima, nesta página.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <Button asChild><Link to="/">O que é o FKT</Link></Button>
+              <Button asChild variant="outline"><Link to="/modulos">Conhecer as aplicações</Link></Button>
+              <Button asChild variant="outline"><Link to="/login?mode=register">Criar conta</Link></Button>
+            </div>
+            <p className="text-xs leading-5 text-muted-foreground">
+              Para conhecer as condições de acesso e o estado de cada módulo, consulte o catálogo. A criação de conta não garante, por si só, a activação de um módulo.
+            </p>
+          </div>
+        </section>
+      )}
     </div>
   );
 
