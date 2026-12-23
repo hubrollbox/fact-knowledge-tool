@@ -30,10 +30,35 @@ BEGIN
 END;
 $rename_core_activity_policies$;
 
-ALTER POLICY core_tasks_trial_access_gate ON public.core_tasks
-  RENAME TO core_tasks_activity_access_gate;
-ALTER POLICY countdown_events_trial_access_gate ON public.countdown_events
-  RENAME TO countdown_events_core_access_gate;
+DO $rename_core_planner_policies$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'core_tasks'
+      AND policyname = 'core_tasks_trial_access_gate'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'core_tasks'
+      AND policyname = 'core_tasks_activity_access_gate'
+  ) THEN
+    ALTER POLICY core_tasks_trial_access_gate ON public.core_tasks
+      RENAME TO core_tasks_activity_access_gate;
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'countdown_events'
+      AND policyname = 'countdown_events_trial_access_gate'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'countdown_events'
+      AND policyname = 'countdown_events_core_access_gate'
+  ) THEN
+    ALTER POLICY countdown_events_trial_access_gate ON public.countdown_events
+      RENAME TO countdown_events_core_access_gate;
+  END IF;
+END;
+$rename_core_planner_policies$;
 
 COMMENT ON POLICY core_tasks_activity_access_gate ON public.core_tasks IS
   'Aplica a elegibilidade do FKT Core por actividade funcional e módulo operacional activo.';
