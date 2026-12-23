@@ -1,8 +1,8 @@
 # FKT Core — Cofre documental transversal (Release 1.0)
 
-**Estado:** desenho técnico; ainda não implementado.  
-**Issue de execução:** [#511](https://github.com/hubrollbox/fact-knowledge-tool/issues/511)  
-**Branch de trabalho:** `feat/fkt-core-document-vault-v1`
+**Estado:** implementação parcial na `main`; o Cofre ainda não está operacional para utilizadores.  
+**Issues de execução:** [#568](https://github.com/hubrollbox/fact-knowledge-tool/issues/568) e [#571](https://github.com/hubrollbox/fact-knowledge-tool/issues/571).  
+**Branch de referência:** `main`.
 
 ## 1. Decisão
 
@@ -37,17 +37,19 @@ O quadro é um mapa inicial. Não prova que todos os consumidores, buckets, poli
 - **Evidência gerada:** geração e download dos relatórios Inspect usam Edge Functions dedicadas e bucket privado. Preservar o ciclo de vida do artefacto gerado e as verificações server-side de autorização/integridade.
 - **Inspect:** `inspect_organisations.workspace_id` é a relação conhecida com workspace para o gate da organização. Não prova, por si só, a validade de converter todas as ligações de evidência/auditoria.
 
-## 2.2 Gate antimalware
+## 2.2 Gate antimalware — estado actual
 
-O modelo Core não pode ser apresentado como Cofre operacional seguro até existir um caminho transversal de segurança de ficheiros. As issues #568–#573 continuam abertas. A identidade de serviço do scanner está por resolver; a quarentena fail-closed, a análise de objectos históricos e a recuperação testada também não estão concluídas.
+A fundação privada do Cofre, a máquina de estados, o bucket privado de quarentena e as migrations dos fluxos seleccionados estão no repositório e foram aplicados na Supabase oficial. As Edge Functions de upload identificadas estão publicadas. Isto não significa que o Cofre esteja operacional: o scanner ClamAV ainda não está ligado por um percurso privado comprovado, e os testes E2E de ficheiros limpos, infectados e falhas continuam pendentes.
 
-Não criar migração de produção que marque ficheiros existentes como limpos, não expor URLs assinados pelo novo modelo e não encaminhar leituras/uploads existentes através de um scanner incompleto. Estados desconhecidos, pendentes, infectados, não suportados ou em erro permanecem inacessíveis.
+O serviço ClamAV em Go e o Worker Cloudflare isolado existem no repositório e têm testes automatizados. O Worker continua sob `spikes/cloudflare-scanner-gateway`; ainda não foi ligado aos uploads FKT nem foi demonstrada a invocação real do scanner. A análise de ficheiros históricos, a cobertura transversal de leitura/preview/download/exportação e a recuperação também não estão concluídas.
 
-## 2.3 Autenticação do scanner — suspensa para avaliação (19/12/2026)
+Não marcar ficheiros existentes como limpos, não expor URLs assinados pelo novo modelo e não permitir leituras/uploads com base num scanner incompleto. Estados desconhecidos, pendentes, infectados, não suportados ou em erro permanecem inacessíveis.
 
-A alternativa Cloudflare Workers Federated Credentials + Access Service Auth + Cloud Run privado foi documentada e não testada no ambiente FKT. Por decisão do responsável do projecto, fica **suspensa para avaliação**.
+## 2.3 Infraestrutura externa — execução após conclusão do código
 
-Não criar Workers, Access applications/tokens, pools/providers WIF, service accounts ou serviços Cloud Run; não guardar/configurar credenciais na Supabase. A decisão não aprova a arquitectura nem desbloqueia a issue #571.
+A configuração de recursos Cloudflare e Google Cloud fica para uma fase posterior. Primeiro devem ficar concluídos e revistos o código do serviço ClamAV, do gateway, dos contratos das Edge Functions, da promoção fail-closed e dos testes automatizados. Só depois será solicitada autorização para criar/configurar recursos externos, credenciais e deployments, incluindo eventuais custos.
+
+Até essa autorização, não criar Workers, Access applications/tokens, pools/providers WIF, service accounts ou serviços Cloud Run, nem guardar/configurar credenciais na Supabase. A existência de código e testes locais não desbloqueia a issue #571 nem permite apresentar o Cofre como operacional.
 
 ## 3. Modelo lógico proposto
 
