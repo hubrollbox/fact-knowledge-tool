@@ -305,7 +305,7 @@ export const modulos: Modulo[] = [
       { icone: 'FileText', titulo: 'Contratos', descricao: 'Organização de contrapartes, contratos e versões.' },
       { icone: 'Activity', titulo: 'Eventos operacionais', descricao: 'Histórico de manutenção, avarias, inspecções, abastecimentos, sinistros e outros eventos, com odómetro e exportação CSV.' },
       { icone: 'CalendarClock', titulo: 'Manutenção', descricao: 'Planeamento por data e odómetro, acompanhamento de leituras e alertas de manutenção em atraso.' },
-      { icone: 'FileSpreadsheet', titulo: 'Importação e exportação', descricao: 'Modelos CSV e importação de activos, pessoas, afectações, contratos e eventos, com validação e prevenção de duplicados.' },
+      { icone: 'FileSpreadsheet', titulo: 'Importação e exportação', descricao: 'Modelos CSV e importação assistida de activos, pessoas, afectações e contratos, com validação e prevenção de duplicados. A importação de eventos e o registo persistente de lotes ainda não estão disponíveis.' },
       { icone: 'Wallet', titulo: 'Custos registados', descricao: 'Registo e consulta de custos associados a eventos, sujeitos às permissões económicas. Não constitui contabilidade nem cálculo de lucro.' },
     ],
     faq: [
@@ -316,7 +316,7 @@ export const modulos: Modulo[] = [
       { q: 'O FKT Frotas inclui GPS, despacho ou pagamentos automáticos?', a: 'Não. Rastreamento GPS em tempo real, despacho e rotas, pagamentos automáticos e contabilidade certificada não fazem parte do âmbito anunciado.' },
       { q: 'Que operações estão previstas?', a: 'O âmbito previsto contempla activos, pessoas, afectações, contratos e versões, eventos operacionais, importação e exportação CSV, planeamento de manutenção e alertas por data e odómetro. Estas operações ainda não estão disponíveis para utilização.' },
       { q: 'Como são actualizados os alertas de manutenção?', a: 'O âmbito previsto contempla alertas por data e odómetro. Os alertas por odómetro dependerão da leitura mais recente registada no histórico do activo; não estimam quilometragem futura. A funcionalidade ainda não está disponível.' },
-      { q: 'Posso importar dados por CSV?', a: 'O âmbito previsto contempla importação CSV de activos, pessoas, afectações, contratos e eventos. Os modelos e exemplos só devem ser utilizados quando o módulo estiver disponibilizado e os formatos estiverem validados; não estão abertos para utilização em produção.' },
+      { q: 'Posso importar dados por CSV?', a: 'O código actual permite importar CSV de activos, pessoas, afectações e contratos, com validação no browser e gravação directa nos respectivos registos. Ainda não existe importação CSV de eventos nem pipeline persistente de lotes, ficheiro original e reconciliação. Os formatos Uber/Bolt não estão validados e o módulo continua em preparação, sem utilização pública.' },
       { q: 'Já está disponível?', a: 'O FKT Frotas está em preparação. Não está disponível para utilização, contratação ou pedido de activação. A disponibilidade será anunciada quando o módulo cumprir os critérios aplicáveis.' },
     ],
     fluxo: [
