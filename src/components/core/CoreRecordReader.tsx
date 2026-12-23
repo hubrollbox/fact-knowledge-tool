@@ -63,7 +63,7 @@ export function CoreRecordReader({ recordType, recordId, title }: RecordReaderPr
             : record ? <dl className="grid gap-3 sm:grid-cols-2">
               {Object.entries(record).filter(([key]) => !['id', 'workspace_id', 'created_by'].includes(key)).map(([key, value]) => (
                 <div key={key} className="min-w-0 space-y-1">
-                  <dt className="text-xs font-medium text-muted-foreground">{labels[key] ?? key.replaceAll('_', ' ')}</dt>
+                  <dt className="text-xs font-medium text-muted-foreground">{labels[key] ?? key.replace(/_/g, ' ')}</dt>
                   <dd className="whitespace-pre-wrap break-words text-sm">{displayValue(value)}</dd>
                 </div>
               ))}
