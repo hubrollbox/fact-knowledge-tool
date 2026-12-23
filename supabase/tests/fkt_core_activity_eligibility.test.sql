@@ -114,10 +114,12 @@ SELECT lives_ok(
 );
 
 RESET ROLE;
+SELECT set_config('request.jwt.claim.sub','a9710000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims','{"sub":"a9710000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 SELECT is(
   private.workspace_core_activity_access_allowed('b9710000-0000-4000-8000-000000000001'),
   true,
-  'A reactivação administrativa abre nova janela de elegibilidade'
+  'A reactivação administrativa abre nova janela de elegibilidade para o cliente'
 );
 SELECT is(
   (SELECT last_functional_activity_at
