@@ -10,9 +10,11 @@ O FKT não é uma ferramenta de fact-checking, um ERP genérico, um software de 
 
 ## FKT Core
 
-O FKT Core é a base funcional da plataforma e pode ser utilizado sem contratar módulos especializados, nos termos de acesso publicados. Inclui a gestão transversal de espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda e acompanhamento da actividade.
+O FKT Core é a base funcional da plataforma e pode ser utilizado gratuitamente, sem período experimental ou prazo automático de conversão para pagamento. Inclui a gestão transversal de espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda e acompanhamento da actividade.
 
 A área Finance (Tesouraria) integra o Core e não é um módulo adicional. O Arquivo documental integra o âmbito transversal do Core, mas ainda não está disponível operacionalmente nesta versão.
+
+As contas sem actividade durante 12 meses consecutivos serão bloqueadas. A definição técnica exacta do que conta como actividade deve ser documentada antes da implementação desta regra.
 
 ## Módulos especializados
 
@@ -28,11 +30,16 @@ A apresentação de um módulo no catálogo descreve o seu âmbito e não signif
 
 ## Modelo comercial
 
-O FKT Core é gratuito durante os primeiros 12 meses, nos termos e condições aplicáveis. Os níveis comerciais Solo, Pro e Enterprise são transversais à plataforma. Os módulos especializados são contratados separadamente, quando estiverem disponíveis. Os preços gerais, limites e condições comerciais ainda não estão definidos e serão comunicados antes de qualquer contratação.
+O FKT Core é gratuito. As contas sem actividade durante 12 meses consecutivos serão bloqueadas, de acordo com uma definição técnica de actividade a documentar. Os níveis comerciais Solo, Pro e Enterprise são transversais à plataforma. Os módulos especializados são contratados separadamente, quando estiverem disponíveis. Os preços gerais, limites e condições comerciais ainda não estão definidos e serão comunicados antes de qualquer contratação.
 
-## Campo e Escritório
+## Aplicações Android
 
-Campo e Escritório são dimensões de utilização da mesma plataforma: recolha de informação no local e organização, análise e acompanhamento no escritório. A experiência móvel não significa que todas as operações funcionem offline; essa capacidade depende de implementação e validação específicas.
+O FKT disponibilizará duas aplicações Android distintas, integradas no mesmo ecossistema:
+
+- **FKT Escritório** — aplicação gratuita que disponibiliza as capacidades do FKT Core já operacionais na aplicação web, adaptadas à utilização em Android.
+- **FKT Campo** — aplicação orientada à execução de trabalho técnico no terreno, com interface transversal adaptada aos módulos activos e às permissões do utilizador.
+
+As duas aplicações utilizam a mesma conta, workspace, permissões, dados e backend FKT. O trabalho realizado numa deve ficar disponível na outra, respeitando as autorizações e a consistência dos dados. O funcionamento offline e a sincronização diferida não fazem parte da primeira versão.
 
 ## Páginas públicas
 
