@@ -351,12 +351,13 @@ export default function AjudaSuporte() {
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Está a conhecer o FKT?</p>
               <h2 id="visitor-help-title" className="text-xl font-semibold tracking-tight sm:text-2xl">Ainda não utiliza o FKT?</h2>
               <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-                Conheça a plataforma, consulte o catálogo de módulos e confirme o estado de acesso de cada área. O manual e o suporte operacional destinam-se aos utilizadores com conta.
+                Conheça a plataforma, consulte o catálogo de aplicações e confirme o estado de acesso de cada área. As instruções práticas estão disponíveis na área Guias.
               </p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <Button asChild><Link to="/">O que é o FKT</Link></Button>
-              <Button asChild variant="outline"><Link to="/modulos">Conhecer os módulos</Link></Button>
+              <Button asChild variant="outline"><Link to="/modulos">Conhecer as aplicações</Link></Button>
+              <Button asChild variant="outline"><Link to="/guias">Consultar guias</Link></Button>
               <Button asChild variant="outline"><Link to="/login?mode=register">Criar conta</Link></Button>
             </div>
             <p className="text-xs leading-5 text-muted-foreground">
@@ -366,16 +367,16 @@ export default function AjudaSuporte() {
         </section>
       )}
       {user && <nav className="flex flex-wrap gap-2 border-b border-border pb-3">
-        {user && <Button type="button" variant={tab === 'help' ? 'default' : 'outline'} onClick={() => setTab('help')}><Search className="h-4 w-4" /> Ajuda e manual</Button>}
+        {user && <Button type="button" variant={tab === 'help' ? 'default' : 'outline'} onClick={() => setTab('help')}><Search className="h-4 w-4" /> Respostas frequentes</Button>}
         {user && <Button type="button" variant={tab === 'tickets' ? 'default' : 'outline'} onClick={() => setTab('tickets')}><Ticket className="h-4 w-4" /> Os meus pedidos</Button>}
         {isGlobalAdmin && <Button type="button" variant={tab === 'manage' ? 'default' : 'outline'} onClick={() => { setTab('manage'); setSelectedTicket(null); }}><ShieldCheck className="h-4 w-4" /> Pedidos de suporte</Button>}
       </nav>}
       {tab === 'help' && <section aria-label="Pesquisa de ajuda" className="space-y-4">
         <div className="rounded-lg border border-border bg-card p-4 sm:p-5">
-          <label htmlFor="knowledge-search" className="mb-2 block text-sm font-medium">{user ? "Pesquisar nas respostas frequentes"}</label>
+          <label htmlFor="knowledge-search" className="mb-2 block text-sm font-medium">"Pesquisar nas respostas frequentes"</label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input id="knowledge-search" aria-label={user ? "Pesquisar nas respostas frequentes"} className="pl-9" placeholder="Escreva uma dúvida, palavra ou expressão…" value={knowledgeQuery} onChange={event => setKnowledgeQuery(event.target.value)} />
+            <Input id="knowledge-search" aria-label="Pesquisar nas respostas frequentes" className="pl-9" placeholder="Escreva uma dúvida, palavra ou expressão…" value={knowledgeQuery} onChange={event => setKnowledgeQuery(event.target.value)} />
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <label htmlFor="knowledge-module" className="text-sm text-muted-foreground">Filtrar respostas por módulo</label>
@@ -397,7 +398,7 @@ export default function AjudaSuporte() {
       
       {tab === 'tickets' && user && (
         <section className="space-y-4">
-          {!user && <div className="rounded-lg border border-border bg-card p-5"><h2 className="font-semibold">Precisa de ajuda da equipa FKT?</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Entre na sua conta para criar pedidos de suporte e acompanhar as respostas. Para consultar instruções e respostas sobre o produto, consulte o manual e as respostas publicadas acima.</p><Button asChild className="mt-4"><Link to="/login">Entrar na conta</Link></Button></div>}
+          {!user && <div className="rounded-lg border border-border bg-card p-5"><h2 className="font-semibold">Precisa de ajuda da equipa FKT?</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Entre na sua conta para criar pedidos de suporte e acompanhar as respostas. Consulte os Guias para instruções práticas e as respostas publicadas acima para dúvidas frequentes.</p><Button asChild className="mt-4"><Link to="/login">Entrar na conta</Link></Button></div>}
           {selectedTicket ? (
             <div className="space-y-4">
               <Button type="button" variant="outline" onClick={() => setSelectedTicket(null)}><ChevronLeft className="h-4 w-4" /> Voltar aos pedidos</Button>
