@@ -145,9 +145,10 @@ O Core assegura as capacidades transversais necessárias à utilização da plat
 - O Core é também um produto funcional de gestão operacional para PME, utilizável sem contratar um módulo especializado, dentro das condições de acesso definidas para o Core.
 - Quando o cliente activa módulos especializados, o Core continua a ser a base comum e acompanha a utilização desses módulos, sem cobrança adicional pelo Core.
 - Não existe trial nem prazo de expiração contado desde o onboarding.
-- A elegibilidade mantém-se enquanto houver pelo menos uma operação funcional iniciada por um utilizador e concluída com sucesso nos últimos 12 meses consecutivos. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam.
-- Após 12 meses consecutivos sem actividade funcional, o workspace fica bloqueado. Só o Administrador Global pode reactivar o acesso, mediante motivo obrigatório e registo de auditoria.
-- A activação de módulos especializados não substitui nem renova a actividade funcional do Core.
+- Enquanto existir pelo menos um módulo operacional activo no workspace, o Core mantém-se acessível, mesmo sem actividade funcional durante 12 meses ou mais.
+- Só quando não existir qualquer módulo operacional activo se aplica a elegibilidade por actividade: pelo menos uma operação funcional iniciada por um utilizador e concluída com sucesso nos últimos 12 meses consecutivos. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam.
+- Sem módulos operacionais activos e após 12 meses consecutivos sem actividade funcional, o workspace fica bloqueado. Só o Administrador Global pode reactivar o acesso, mediante motivo obrigatório e registo de auditoria.
+- A activação de um módulo não é registada como actividade humana; a sua presença activa constitui uma condição autónoma de acesso ao Core. Se todos os módulos forem desactivados, a elegibilidade volta a depender da actividade funcional ou da última reactivação administrativa.
 - Solo, Pro e Enterprise mantêm-se como os níveis do modelo comercial transversal existente. Não são níveis do Core nem criam uma segunda grelha de planos.
 - A autonomia funcional do Core é uma decisão de produto; cada funcionalidade deve continuar identificada como implementada, em desenvolvimento ou planeada. O catálogo conceptual não prova disponibilidade técnica.
 
