@@ -59,6 +59,7 @@ const Seguranca = lazy(() => import("./pages/Seguranca"));
 const Analytics = lazy(() => import("./pages/Analytics"));
 const ModulosHub = lazy(() => import("./pages/modulos/ModulosHub"));
 const AddonsCatalog = lazy(() => import("./pages/aplicacoes/AddonsCatalog"));
+const Sobre = lazy(() => import("./pages/Sobre"));
 const ModuloDetalhe = lazy(() => import("./pages/modulos/ModuloDetalhe"));
 
 const JuridicoDashboard = lazy(() => import("./modules/juridico/pages/JuridicoDashboard").then((module) => ({ default: module.JuridicoDashboard })));
@@ -124,6 +125,7 @@ const App = () => (
           <Suspense fallback={<div role="status" aria-live="polite" className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">A carregar…</div>}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/sobre" element={<Sobre />} />
             <Route path="/login" element={<Login />} />
             <Route path="/convite/aceitar" element={<ProtectedRoute allowNoWorkspace><AceitarConviteWorkspace /></ProtectedRoute>} />
             <Route path="/aceitar-termos" element={<ProtectedRoute allowNoWorkspace><AceitarTermos /></ProtectedRoute>} />
