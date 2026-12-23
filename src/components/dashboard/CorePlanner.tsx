@@ -1,3 +1,4 @@
+import { CoreRecordReader } from '@/components/core/CoreRecordReader';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Circle, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -266,6 +267,7 @@ export function CorePlanner() {
                   )}
                 </div>
               </div>
+              <CoreRecordReader recordType="task" recordId={task.id} title={task.title} />
               {canWrite && (
                 <div className="flex flex-wrap items-center gap-2">
                   <Select value={task.assigned_to ?? 'unassigned'} onValueChange={value => void assignTask(task, value)}>
