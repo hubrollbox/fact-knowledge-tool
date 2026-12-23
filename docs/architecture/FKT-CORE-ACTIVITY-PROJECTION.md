@@ -231,10 +231,11 @@ Esta regra é distinta da timeline transversal descrita neste documento. A timel
 
 - A actividade relevante é uma operação funcional iniciada por um utilizador e concluída com sucesso.
 - Login, navegação, leitura e automações sem acção funcional humana ficam excluídos.
-- O período é móvel: 12 meses consecutivos desde a última operação funcional elegível.
+- O período é móvel: 12 meses consecutivos desde a última operação funcional elegível, mas só se aplica quando não existir qualquer módulo operacional activo no workspace.
+- A existência de pelo menos um módulo operacional activo mantém o Core acessível, mesmo sem operações funcionais durante 12 meses ou mais, porque todos os módulos dependem do Core.
 - A cobertura tem de incluir operações Core e operações funcionais dos módulos que contam para a actividade global do workspace, sem duplicar eventos nem tratar eventos de sistema como actividade humana.
 - O registo do contador tem de ser transaccional com a operação funcional ou ser produzido por um mecanismo idempotente que só confirme sucesso depois da operação de origem concluir.
 - Não criar triggers genéricos em massa sobre todas as tabelas com `workspace_id`. O inventário existente demonstra fontes heterogéneas e inclui tabelas de auditoria, eventos automáticos, preferências e administração; uma trigger indiscriminada contaria ruído e operações administrativas.
-- A reactivação de um workspace bloqueado é exclusiva do Administrador Global, com motivo obrigatório e auditoria. A data de reactivação deve ser guardada separadamente da última actividade funcional humana e servir como nova referência temporal para o ciclo de inactividade, sem ser apresentada como actividade do utilizador.
+- Só um workspace sem módulos operacionais activos pode ser bloqueado por inactividade. A reactivação de um workspace bloqueado é exclusiva do Administrador Global, com motivo obrigatório e auditoria. A data de reactivação deve ser guardada separadamente da última actividade funcional humana e servir como nova referência temporal para o ciclo de inactividade, sem ser apresentada como actividade do utilizador.
 
 A implementação exige um inventário explícito das operações elegíveis por domínio e a instrumentação dos respectivos pontos de escrita. Esta secção não autoriza alterações à Supabase de produção.
