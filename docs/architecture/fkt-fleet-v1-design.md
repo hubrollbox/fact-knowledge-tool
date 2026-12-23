@@ -155,3 +155,51 @@ A decisão sobre quais as categorias/actividades a suportar primeiro permanece u
 A primeira melhoria de navegação foi integrada em `FleetDashboard.tsx`: barra contextual sticky com âncoras para Visão geral, Activos, Operação, Manutenção, Pessoas e afectações, Contratos e Importações. Mantém-se uma única rota `/fleet`, sem duplicar menus globais ou criar subrotas. A barra apenas navega para secções que já existem; não apresenta Economia, porque a integração Fleet–Finance ainda não está implementada.
 
 Esta alteração é isolada ao módulo Fleet e não altera navegação Core, entitlement, RLS, esquema ou dados. A conclusão da experiência por contextos ainda depende de detalhe de activo, vistas pessoais Viewer e integração económica/documental; estes fluxos não são anunciados como disponíveis.
+
+## 15. Integração documental Fleet–Cofre — contrato fechado para implementação
+
+### Fonte canónica e objectivos
+
+O FKT Cofre é a única fonte canónica para identidade documental, versões, bytes, classificação de segurança e eventos documentais. Fleet conserva os registos operacionais e as ligações tipadas; não cria tabelas paralelas de ficheiros, buckets, paths próprios nem ciclos de vida documentais. O mesmo documento pode ser associado a vários registos Fleet sem duplicar bytes ou versões.
+
+### Tipos de associação previstos
+
+- Activo: certificados, seguro, inspecção, ficha técnica e outros documentos do veículo/equipamento.
+- Afectação: documentos aplicáveis à afectação e ao respectivo período.
+- Pessoa Core: documentos pessoais estritamente necessários, apenas depois de existir associação explícita entre membro e entidade pessoal.
+- Contrato e versão contratual: documento assinado e anexos associados à versão exacta; os termos JSON e datas Fleet não substituem o documento assinado.
+- Evento operacional: fotografias, facturas, relatórios e evidências da ocorrência.
+- Plano de manutenção: orçamento, ordem de trabalho, relatório e comprovativo.
+- Lote de importação: ficheiro original, apenas depois de existir pipeline persistente de ingestão.
+
+### Relação física proposta
+
+Criar, após os gates, uma tabela privada específica private.fkt_fleet_document_links. Cada linha contém workspace, documento Cofre, actor e timestamps, mais colunas FK explícitas para os alvos Fleet. Uma constraint garante exactamente um alvo por linha. Todas as relações usam FKs compostas com workspace_id; não usar associação polimórfica target_type/target_id. O documento pode ter várias linhas de associação e mantém uma única identidade/versões no Cofre.
+
+O campo source_module_slug/source_entity_type/source_entity_id do documento regista proveniência de criação, não substitui as associações nem limita o número de contextos. Desassociar não elimina o documento, as versões ou outras associações. A tabela não existe ainda e não deve ser criada antes da validação das chaves compostas dos alvos e dos gates Cofre.
+
+### Matriz de autorização
+
+- **Owner:** gere todas as associações documentais do workspace.
+- **Editor:** só executa operações que o Owner lhe concedeu, com capacidade Fleet e autorização documental Core.
+- **Viewer:** sem acesso geral à documentação Fleet. Pode consultar documentos ligados à sua própria pessoa/afectação e documentos da viatura actualmente atribuída apenas quando o Owner o autorizar expressamente. Nunca acede a documentos de outros condutores, contratos ou arquivo geral.
+- **Todos:** a autorização é validada no servidor em cada operação, combinando entitlement Fleet, capacidade sobre o alvo, autorização Cofre e estado clean. A associação a um workspace ou a presença de um UUID não basta.
+
+### Fluxos e regras
+
+1. Upload é iniciado a partir do contexto Fleet, mas executado pelo serviço Core de quarentena/scanner; a associação só é finalizada depois de análise clean.
+2. Listagem devolve metadados mínimos e apenas associações autorizadas; nunca paths ou URLs assinados.
+3. Preview/download revalidam autorização, entitlement, workspace e estado de segurança em cada pedido.
+4. Nova versão cria versão no Cofre e exige nova análise; não altera silenciosamente a versão anterior.
+5. Remoção da associação mantém documento e histórico; arquivo/eliminação documental seguem as regras próprias do Cofre.
+6. Eventos Fleet podem referenciar documentos, mas os seus valores amount/currency não são convertidos em movimentos de Tesouraria.
+7. O CSV original só pode ser ligado quando existir ingestão persistente; os ficheiros temporários actualmente gerados no browser não são arquivo.
+
+### Gate e ordem de implementação
+
+- Primeiro: concluir scanner, upload fail-closed, leitura, preview, download e autorização do Cofre (#568–#573).
+- Depois: migration local com FKs compostas, constraint de alvo único, RLS/privileges privados, operações server-side e auditoria.
+- Depois: painéis documentais nos detalhes Fleet e integração com os alvos suportados.
+- Por fim: testes de isolamento, Owner/Editor/Viewer, revogação, cross-workspace, múltiplas associações, novas versões, desassociação e falha do scanner.
+
+**Estado actual:** desenho documental fechado nesta etapa; não existe ainda relação física Fleet–Cofre nem interface Fleet para documentos. Não foram criadas migrations, não foi alterada a Supabase remota e não foram publicados serviços.
