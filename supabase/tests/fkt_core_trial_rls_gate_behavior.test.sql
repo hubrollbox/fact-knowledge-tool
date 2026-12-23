@@ -67,7 +67,7 @@ VALUES
  ('c9270000-0000-4000-8000-000000000012','b9270000-0000-4000-8000-000000000012','Tarefa inactiva','a9270000-0000-4000-8000-000000000012'),
  ('c9270000-0000-4000-8000-000000000013','b9270000-0000-4000-8000-000000000013','Tarefa módulo activo','a9270000-0000-4000-8000-000000000013');
 
-SELECT plan(14);
+SELECT plan(13);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a9270000-0000-4000-8000-000000000011',true);
@@ -118,12 +118,12 @@ SELECT lives_ok(
 SELECT set_config('request.jwt.claim.sub','a9270000-0000-4000-8000-000000000012',true);
 SELECT ok(private.workspace_core_access_allowed('b9270000-0000-4000-8000-000000000012'),
   'A reactivação administrativa restabelece o acesso ao Core');
+RESET ROLE;
 SELECT ok(
   (SELECT last_functional_activity_at IS NULL AND last_admin_reactivation_at IS NOT NULL
    FROM private.workspace_core_activity_state
    WHERE workspace_id='b9270000-0000-4000-8000-000000000012'),
   'A reactivação não altera a data da última actividade funcional');
-RESET ROLE;
 
 SELECT is(
   (SELECT count(*)::integer
