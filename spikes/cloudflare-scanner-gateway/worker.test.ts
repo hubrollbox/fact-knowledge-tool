@@ -220,6 +220,32 @@ describe("isolated Cloudflare scanner Worker", () => {
     });
   });
 
+  it("rejects zero-byte files, mismatched declared lengths and oversized request ids", async () => {
+    const { token, publicJwk } = await makeAccessToken();
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ keys: [publicJwk] })));
+
+    const cases = [
+      { headers: requestHeaders(token, { "x-expected-size": "0" }), body: "sample", expected: "INVALID_EXPECTED_SIZE" },
+      { headers: requestHeaders(token, { "content-length": "5" }), body: "sample", expected: "CONTENT_LENGTH_MISMATCH" },
+      { headers: requestHeaders(token, { "x-request-id": "x".repeat(129) }), body: "sample", expected: "INVALID_REQUEST_ID" },
+    ];
+
+    for (const testCase of cases) {
+      const scannerFetch = vi.fn();
+      const response = await worker.fetch(
+        new Request("https://worker.example/v1/scan", {
+          method: "POST",
+          headers: testCase.headers,
+          body: testCase.body,
+        }),
+        makeEnv(scannerFetch),
+      );
+      expect(response.status).toBe(400);
+      expect(await response.json()).toMatchObject({ status: "error", code: testCase.expected });
+      expect(scannerFetch).not.toHaveBeenCalled();
+    }
+  });
+
   it("rejects requests without expected digest and size before calling the scanner", async () => {
     const { token, publicJwk } = await makeAccessToken();
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ keys: [publicJwk] })));
