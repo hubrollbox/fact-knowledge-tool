@@ -141,11 +141,13 @@ O Core assegura as capacidades transversais necessárias à utilização da plat
 
 **Decisão de produto consolidada — FKT Core gratuito e autónomo**
 
-- O FKT Core é gratuito. Não tem preço próprio, não é uma subscrição autónoma e não é um add-on pago.
+- O FKT Core é gratuito permanentemente. Não tem preço próprio, não é uma subscrição autónoma e não é um add-on pago.
 - O Core é também um produto funcional de gestão operacional para PME, utilizável sem contratar um módulo especializado, dentro das condições de acesso definidas para o Core.
 - Quando o cliente activa módulos especializados, o Core continua a ser a base comum e acompanha a utilização desses módulos, sem cobrança adicional pelo Core.
-- O período inicial de acesso gratuito é de 12 meses, contado a partir da conclusão da configuração inicial do workspace. Existe mecanismo administrativo de prorrogação/renovação, com motivo e histórico auditável. A continuidade após o período inicial também depende das condições de acesso já implementadas, incluindo a existência de um módulo operacional activo.
-- O período de 12 meses e a sua prorrogação são regras de acesso ao Core; não constituem preço, plano, subscrição ou cobrança.
+- Não existe trial nem prazo de expiração contado desde o onboarding.
+- A elegibilidade mantém-se enquanto houver pelo menos uma operação funcional iniciada por um utilizador e concluída com sucesso nos últimos 12 meses consecutivos. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam.
+- Após 12 meses consecutivos sem actividade funcional, o workspace fica bloqueado. Só o Administrador Global pode reactivar o acesso, mediante motivo obrigatório e registo de auditoria.
+- A activação de módulos especializados não substitui nem renova a actividade funcional do Core.
 - Solo, Pro e Enterprise mantêm-se como os níveis do modelo comercial transversal existente. Não são níveis do Core nem criam uma segunda grelha de planos.
 - A autonomia funcional do Core é uma decisão de produto; cada funcionalidade deve continuar identificada como implementada, em desenvolvimento ou planeada. O catálogo conceptual não prova disponibilidade técnica.
 
