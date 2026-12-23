@@ -477,6 +477,7 @@ A regra de trial descrita nas secções históricas acima foi substituída:
 
 - A fundação de actividade e os triggers explícitos dos módulos estão na `main`; o cenário de resolução de workspace em Inspect tem teste funcional pgTAP.
 - A migration `20261223200000_fkt_core_activity_replaces_trial_gate.sql` substitui a função de acesso usada pelas policies pela regra de actividade, retira o countdown de trial e as RPCs de prorrogação.
+- A migration `20261223203000_rename_core_activity_access_policies.sql` elimina a nomenclatura interna de trial nas policies Core.
 - A Administração Global passa a listar workspaces bloqueados e a permitir reactivação auditada.
-- CI e Supabase Database Tests desta substituição ainda estão em validação.
+- CI `51376676094` e Supabase Database Tests `51376672225` passaram integralmente, incluindo pgTAP e as verificações de concorrência do workflow.
 - A migration não foi aplicada à Supabase de produção. As aplicações Android só podem assumir a regra depois da validação e aplicação controlada em produção.
