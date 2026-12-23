@@ -17,15 +17,11 @@ INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b9710000-0000-4000-8000-000000000001',
         'a9710000-0000-4000-8000-000000000001','core','Activity eligibility test');
 
-INSERT INTO public.workspace_members (workspace_id,user_id,role)
-VALUES ('b9710000-0000-4000-8000-000000000001',
-        'a9710000-0000-4000-8000-000000000001','owner');
-
 INSERT INTO public.fkt_global_admins (user_id,created_by,note)
 VALUES ('a9710000-0000-4000-8000-000000000002',
         'a9710000-0000-4000-8000-000000000002','Activity eligibility test');
 
-SELECT plan(18);
+SELECT plan(20);
 
 SELECT has_table('private','workspace_core_activity_state',
   'Existe estado privado de actividade do Core');
@@ -91,8 +87,23 @@ WHERE workspace_id='b9710000-0000-4000-8000-000000000001';
 SELECT is(
   private.workspace_core_activity_access_allowed('b9710000-0000-4000-8000-000000000001'),
   false,
-  'Sem actividade durante mais de 12 meses o workspace fica inelegível'
+  'Sem actividade durante mais de 12 meses e sem módulos activos o workspace fica inelegível'
 );
+
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
+VALUES ('b9710000-0000-4000-8000-000000000001','obras',true,
+        'a9710000-0000-4000-8000-000000000001');
+
+SELECT is(
+  private.workspace_core_activity_access_allowed('b9710000-0000-4000-8000-000000000001'),
+  true,
+  'Um módulo operacional activo mantém o Core acessível sem limite de inactividade'
+);
+
+UPDATE public.workspace_modules
+SET is_active = false
+WHERE workspace_id='b9710000-0000-4000-8000-000000000001'
+  AND module_slug='obras';
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a9710000-0000-4000-8000-000000000002',true);
