@@ -1,3 +1,4 @@
+import { CoreRecordReader } from '@/components/core/CoreRecordReader';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Building2, Pencil, Plus, Trash2, UserRound } from 'lucide-react';
@@ -104,6 +105,7 @@ export default function CoreEntitiesPage() {
           {loading ? <p className="text-sm text-muted-foreground">A carregar…</p> : items.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não existem entidades neste espaço de trabalho.</p> : items.map(item => <Card key={item.id}><CardContent className="flex items-center gap-3 p-4">
             {item.entity_type === 'person' ? <UserRound className="h-5 w-5 text-muted-foreground" /> : <Building2 className="h-5 w-5 text-muted-foreground" />}
             <div className="min-w-0 flex-1"><p className="font-medium">{item.name}</p><p className="text-sm text-muted-foreground">{item.entity_type === 'person' ? 'Pessoa' : 'Organização'}{item.email ? ' · ' + item.email : ''}{item.phone ? ' · ' + item.phone : ''}</p></div>
+            <CoreRecordReader recordType="entity" recordId={item.id} title={item.name} />
             {canWrite && <><Button type="button" size="icon" variant="ghost" aria-label={'Editar ' + item.name} onClick={() => edit(item)}><Pencil className="h-4 w-4" /></Button><Button type="button" size="icon" variant="ghost" aria-label={'Eliminar ' + item.name} onClick={() => void remove(item.id)}><Trash2 className="h-4 w-4" /></Button></>}
           </CardContent></Card>)}
         </section>
