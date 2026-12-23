@@ -24,7 +24,7 @@ const ENTITY_LABELS: Record<string, string> = {
   workspace_operation: 'Workspace',
   module: 'Módulo',
   module_request: 'Pedido de módulo',
-  core_trial: 'Validade Core',
+  core_trial: 'Prorrogação antiga do Core',
   vat_rate: 'Taxa de IVA',
 };
 
