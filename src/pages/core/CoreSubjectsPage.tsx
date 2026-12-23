@@ -1,3 +1,4 @@
+import { CoreRecordReader } from '@/components/core/CoreRecordReader';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { BookOpen, Pencil, Plus, Trash2 } from 'lucide-react';
@@ -226,6 +227,7 @@ export default function CoreSubjectsPage() {
                 {item.description && <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>}
                 {related.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Relacionados: {related.join(' · ')}</p>}
               </div>
+              <CoreRecordReader recordType="subject" recordId={item.id} title={item.title} />
               {canWrite && <div className="flex shrink-0 gap-1"><Button type="button" size="icon" variant="ghost" aria-label={'Editar ' + item.title} onClick={() => edit(item)}><Pencil className="h-4 w-4" /></Button><Button type="button" size="icon" variant="ghost" aria-label={'Eliminar ' + item.title} onClick={() => void remove(item.id)}><Trash2 className="h-4 w-4" /></Button></div>}
             </CardContent></Card>;
           })}
