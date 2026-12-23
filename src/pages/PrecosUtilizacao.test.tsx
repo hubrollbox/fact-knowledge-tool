@@ -50,6 +50,6 @@ describe('Preços e utilização — FKT', () => {
 
     expect(screen.getAllByRole('link', { name: 'Política de Privacidade' }).some(link => link.getAttribute('href') === '/privacidade')).toBe(true);
     expect(screen.getAllByRole('link', { name: 'Suporte' }).some(link => link.getAttribute('href') === '/ajuda-suporte')).toBe(true);
-    expect(screen.getAllByRole('link', { name: 'Módulos' }).some(link => link.getAttribute('href') === '/modulos')).toBe(true);
+    expect(screen.getAllByRole('link', { name: 'Aplicações' }).some(link => link.getAttribute('href') === '/modulos')).toBe(true);
   });
 });
