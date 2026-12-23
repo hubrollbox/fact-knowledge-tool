@@ -64,6 +64,10 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a9710000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"a9710000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 
+-- Core task writes are performed through privileged RPCs; preserve auth.uid()
+-- while executing as the database role that owns the RPC.
+RESET ROLE;
+
 INSERT INTO public.core_tasks (id,workspace_id,title,created_by)
 VALUES ('c9710000-0000-4000-8000-000000000001',
         'b9710000-0000-4000-8000-000000000001',
