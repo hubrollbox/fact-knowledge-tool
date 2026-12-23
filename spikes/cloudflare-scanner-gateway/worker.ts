@@ -205,7 +205,16 @@ function validScannerResult(value: unknown): value is ScannerResult {
 function scannerEndpoint(originValue: string): URL | null {
   try {
     const origin = new URL(originValue);
-    if (origin.protocol !== "https:" || origin.username || origin.password || origin.port || origin.pathname !== "/" || origin.search || origin.hash) return null;
+    if (
+      origin.protocol !== "https:" ||
+      !origin.hostname.endsWith(".run.app") ||
+      origin.username ||
+      origin.password ||
+      origin.port ||
+      origin.pathname !== "/" ||
+      origin.search ||
+      origin.hash
+    ) return null;
     return new URL(SCAN_PATH, origin);
   } catch {
     return null;
