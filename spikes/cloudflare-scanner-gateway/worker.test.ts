@@ -70,6 +70,8 @@ function requestHeaders(token: string, extra: Record<string, string> = {}) {
     "x-request-id": "opaque-request",
     "x-expected-sha256": digest,
     "x-expected-size": "6",
+    "content-type": "application/pdf",
+    "x-file-mime": "application/pdf",
     ...extra,
   };
 }
@@ -124,6 +126,7 @@ describe("isolated Cloudflare scanner Worker", () => {
     expect(forwarded.url).toBe("https://private-scanner.example/v1/scan");
     expect(forwarded.headers.has("authorization")).toBe(false);
     expect(forwarded.headers.get("x-request-id")).toBe("opaque-request");
+    expect(forwarded.headers.get("x-file-mime")).toBe("application/pdf");
     expect(await forwarded.text()).toBe("sample");
   });
 
