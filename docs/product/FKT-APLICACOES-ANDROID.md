@@ -466,10 +466,17 @@ Decisão confirmada pelo responsável do produto:
 A regra de trial descrita nas secções históricas acima foi substituída:
 
 - O FKT Core é gratuito permanentemente; não existe trial nem expiração 12 meses após onboarding.
-- O bloqueio ocorre após 12 meses consecutivos sem uma operação funcional iniciada por utilizador e concluída com sucesso.
+- **Enquanto existir pelo menos um módulo operacional activo no workspace, o Core mantém-se acessível**, mesmo sem actividade funcional durante 12 meses ou mais.
+- Só quando não existir qualquer módulo operacional activo se aplica o bloqueio após 12 meses consecutivos sem uma operação funcional iniciada por utilizador e concluída com sucesso.
 - Login, navegação, leitura e automações sem acção funcional humana não contam.
-- A activação de módulos não renova a elegibilidade do Core.
+- A activação de um módulo não é registada como actividade humana; a sua presença activa constitui uma condição autónoma de acesso ao Core.
 - A reactivação de um workspace bloqueado é exclusiva do Administrador Global, com motivo obrigatório e auditoria.
-- A data da última actividade funcional humana e a data da reactivação administrativa devem ser guardadas separadamente. A reactivação estabelece uma nova referência temporal para o período de inactividade, mas não é registada como actividade do utilizador.
+- A data da última actividade funcional humana e a data da reactivação administrativa são guardadas separadamente. A reactivação estabelece uma nova referência temporal para o período de inactividade, mas não é registada como actividade do utilizador.
 
-A implementação ainda está pendente. Até à substituição integral do gate, as aplicações Android não podem assumir que esta regra já está aplicada no backend.
+### Estado da implementação — 23/12/2026
+
+- A fundação de actividade e os triggers explícitos dos módulos estão na `main`; o cenário de resolução de workspace em Inspect tem teste funcional pgTAP.
+- A migration `20261223200000_fkt_core_activity_replaces_trial_gate.sql` substitui a função de acesso usada pelas policies pela regra de actividade, retira o countdown de trial e as RPCs de prorrogação.
+- A Administração Global passa a listar workspaces bloqueados e a permitir reactivação auditada.
+- CI e Supabase Database Tests desta substituição ainda estão em validação.
+- A migration não foi aplicada à Supabase de produção. As aplicações Android só podem assumir a regra depois da validação e aplicação controlada em produção.
