@@ -16,11 +16,11 @@ SELECT ok(EXISTS (
 SELECT ok(EXISTS (
   SELECT 1 FROM pg_policies
   WHERE schemaname = 'public' AND tablename = 'core_entities'
-    AND policyname = 'core_trial_access_gate' AND permissive = 'RESTRICTIVE'
+    AND policyname = 'core_activity_access_gate' AND permissive = 'RESTRICTIVE'
     AND roles @> ARRAY['authenticated']::name[]
     AND qual ILIKE '%workspace_core_access_allowed(workspace_id)%'
     AND with_check ILIKE '%workspace_core_access_allowed(workspace_id)%'
-), 'core_entities aplica expiração do Core');
+), 'core_entities aplica a elegibilidade por actividade do Core');
 
 SELECT ok(EXISTS (
   SELECT 1 FROM pg_policies
@@ -34,11 +34,11 @@ SELECT ok(EXISTS (
 SELECT ok(EXISTS (
   SELECT 1 FROM pg_policies
   WHERE schemaname = 'public' AND tablename = 'core_projects'
-    AND policyname = 'core_trial_access_gate' AND permissive = 'RESTRICTIVE'
+    AND policyname = 'core_activity_access_gate' AND permissive = 'RESTRICTIVE'
     AND roles @> ARRAY['authenticated']::name[]
     AND qual ILIKE '%workspace_core_access_allowed(workspace_id)%'
     AND with_check ILIKE '%workspace_core_access_allowed(workspace_id)%'
-), 'core_projects aplica expiração do Core');
+), 'core_projects aplica a elegibilidade por actividade do Core');
 
 SELECT ok(EXISTS (
   SELECT 1 FROM pg_policies
@@ -52,11 +52,11 @@ SELECT ok(EXISTS (
 SELECT ok(EXISTS (
   SELECT 1 FROM pg_policies
   WHERE schemaname = 'public' AND tablename = 'core_project_entities'
-    AND policyname = 'core_trial_access_gate' AND permissive = 'RESTRICTIVE'
+    AND policyname = 'core_activity_access_gate' AND permissive = 'RESTRICTIVE'
     AND roles @> ARRAY['authenticated']::name[]
     AND qual ILIKE '%workspace_core_access_allowed(workspace_id)%'
     AND with_check ILIKE '%workspace_core_access_allowed(workspace_id)%'
-), 'core_project_entities aplica expiração do Core');
+), 'core_project_entities aplica a elegibilidade por actividade do Core');
 
 SELECT ok(EXISTS (
   SELECT 1 FROM pg_policies
@@ -70,11 +70,11 @@ SELECT ok(EXISTS (
 SELECT ok(EXISTS (
   SELECT 1 FROM pg_policies
   WHERE schemaname = 'public' AND tablename = 'core_subjects'
-    AND policyname = 'core_trial_access_gate' AND permissive = 'RESTRICTIVE'
+    AND policyname = 'core_activity_access_gate' AND permissive = 'RESTRICTIVE'
     AND roles @> ARRAY['authenticated']::name[]
     AND qual ILIKE '%workspace_core_access_allowed(workspace_id)%'
     AND with_check ILIKE '%workspace_core_access_allowed(workspace_id)%'
-), 'core_subjects aplica expiração do Core');
+), 'core_subjects aplica a elegibilidade por actividade do Core');
 
 SELECT ok(EXISTS (
   SELECT 1 FROM pg_policies
@@ -88,11 +88,11 @@ SELECT ok(EXISTS (
 SELECT ok(EXISTS (
   SELECT 1 FROM pg_policies
   WHERE schemaname = 'public' AND tablename = 'core_subject_entities'
-    AND policyname = 'core_trial_access_gate' AND permissive = 'RESTRICTIVE'
+    AND policyname = 'core_activity_access_gate' AND permissive = 'RESTRICTIVE'
     AND roles @> ARRAY['authenticated']::name[]
     AND qual ILIKE '%workspace_core_access_allowed(workspace_id)%'
     AND with_check ILIKE '%workspace_core_access_allowed(workspace_id)%'
-), 'core_subject_entities aplica expiração do Core');
+), 'core_subject_entities aplica a elegibilidade por actividade do Core');
 
 SELECT ok(EXISTS (
   SELECT 1 FROM pg_policies
@@ -106,11 +106,11 @@ SELECT ok(EXISTS (
 SELECT ok(EXISTS (
   SELECT 1 FROM pg_policies
   WHERE schemaname = 'public' AND tablename = 'core_subject_projects'
-    AND policyname = 'core_trial_access_gate' AND permissive = 'RESTRICTIVE'
+    AND policyname = 'core_activity_access_gate' AND permissive = 'RESTRICTIVE'
     AND roles @> ARRAY['authenticated']::name[]
     AND qual ILIKE '%workspace_core_access_allowed(workspace_id)%'
     AND with_check ILIKE '%workspace_core_access_allowed(workspace_id)%'
-), 'core_subject_projects aplica expiração do Core');
+), 'core_subject_projects aplica a elegibilidade por actividade do Core');
 
 SELECT ok(EXISTS (
   SELECT 1 FROM pg_policies
@@ -124,11 +124,11 @@ SELECT ok(EXISTS (
 SELECT ok(EXISTS (
   SELECT 1 FROM pg_policies
   WHERE schemaname = 'public' AND tablename = 'core_subject_tasks'
-    AND policyname = 'core_trial_access_gate' AND permissive = 'RESTRICTIVE'
+    AND policyname = 'core_activity_access_gate' AND permissive = 'RESTRICTIVE'
     AND roles @> ARRAY['authenticated']::name[]
     AND qual ILIKE '%workspace_core_access_allowed(workspace_id)%'
     AND with_check ILIKE '%workspace_core_access_allowed(workspace_id)%'
-), 'core_subject_tasks aplica expiração do Core');
+), 'core_subject_tasks aplica a elegibilidade por actividade do Core');
 
 SELECT * FROM finish();
 ROLLBACK;
