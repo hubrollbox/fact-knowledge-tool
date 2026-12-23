@@ -2,7 +2,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(24);
+SELECT plan(25);
 
 SELECT has_table('public', 'fkt_account_approvals', 'A tabela de estado de aprovação existe');
 SELECT has_table('public', 'fkt_account_approval_audit', 'O histórico de decisões existe');
@@ -144,6 +144,16 @@ SELECT ok(
     WHERE schemaname='storage' AND tablename='objects' AND policyname='fkt_support_files_insert'),'')) > 0,
   'A leitura dos anexos de suporte verifica a elegibilidade e o upload directo está desactivado pela quarentena'
 );
+
+SET LOCAL ROLE authenticated;
+SELECT throws_ok(
+  $q$INSERT INTO storage.objects (bucket_id, name)
+     VALUES ('documentos', 'a5760000-0000-4000-8000-000000000091/dossier-direct-upload/test.pdf')$q$,
+  '42501',
+  NULL,
+  'Uma conta autenticada não consegue inserir directamente ficheiros no bucket documentos'
+);
+RESET ROLE;
 
 SELECT * FROM finish();
 ROLLBACK;
