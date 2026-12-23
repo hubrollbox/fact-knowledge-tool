@@ -1,4 +1,4 @@
--- Regression checks for server-side FKT Core trial enforcement.
+-- Regression checks for server-side FKT Core inactivity enforcement.
 -- The gate must be RESTRICTIVE so permissive workspace/account policies
 -- cannot grant access after the Core trial expires.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
@@ -10,17 +10,17 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'public' AND tablename = 'core_tasks'
-      AND policyname = 'core_tasks_trial_access_gate'
+      AND policyname = 'core_tasks_activity_access_gate'
       AND cmd = 'ALL' AND permissive = 'RESTRICTIVE'
   ),
-  'Core Planner has a restrictive all-operations trial gate'
+  'Core Planner has a restrictive all-operations activity gate'
 );
 
 SELECT ok(
   EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'public' AND tablename = 'core_tasks'
-      AND policyname = 'core_tasks_trial_access_gate'
+      AND policyname = 'core_tasks_activity_access_gate'
       AND qual LIKE '%workspace_core_access_allowed%'
       AND with_check LIKE '%workspace_core_access_allowed%'
   ),
@@ -31,17 +31,17 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'public' AND tablename = 'countdown_events'
-      AND policyname = 'countdown_events_trial_access_gate'
+      AND policyname = 'countdown_events_core_access_gate'
       AND cmd = 'ALL' AND permissive = 'RESTRICTIVE'
   ),
-  'Countdown has a restrictive all-operations trial gate'
+  'Countdown has a restrictive all-operations activity gate'
 );
 
 SELECT ok(
   EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'public' AND tablename = 'countdown_events'
-      AND policyname = 'countdown_events_trial_access_gate'
+      AND policyname = 'countdown_events_core_access_gate'
       AND qual LIKE '%workspace_core_access_allowed%'
       AND with_check LIKE '%workspace_core_access_allowed%'
   ),
