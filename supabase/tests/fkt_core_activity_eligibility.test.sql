@@ -25,7 +25,7 @@ INSERT INTO public.fkt_global_admins (user_id,created_by,note)
 VALUES ('a9710000-0000-4000-8000-000000000002',
         'a9710000-0000-4000-8000-000000000002','Activity eligibility test');
 
-SELECT plan(19);
+SELECT plan(26);
 
 SELECT has_table('private','workspace_core_activity_state',
   'Existe estado privado de actividade do Core');
@@ -41,6 +41,20 @@ SELECT has_trigger('public','core_tasks','fkt_core_activity_track',
   'Escritas de tarefas Core são instrumentadas');
 SELECT has_trigger('public','finance_transactions','fkt_core_activity_track',
   'Movimentos Finance são instrumentados');
+SELECT has_trigger('public','obras_acoes','fkt_core_activity_track',
+  'Operações Works são instrumentadas');
+SELECT has_trigger('public','juridico_processos','fkt_core_activity_track',
+  'Operações Jurídico são instrumentadas');
+SELECT has_trigger('public','perito_cases','fkt_core_activity_track',
+  'Operações Perito são instrumentadas');
+SELECT has_trigger('public','canil_registos_clinicos','fkt_core_activity_track',
+  'Operações Canil são instrumentadas');
+SELECT has_trigger('public','inspect_audits','fkt_core_activity_track',
+  'Operações Inspect são instrumentadas');
+SELECT has_trigger('public','fleet_events','fkt_core_activity_track',
+  'Operações Fleet são instrumentadas');
+SELECT has_trigger('public','compliance_treatments','fkt_core_activity_track',
+  'Operações Compliance são instrumentadas');
 
 SELECT ok(
   NOT has_table_privilege('authenticated','private.workspace_core_activity_state','SELECT')
