@@ -25,7 +25,7 @@ INSERT INTO public.fkt_global_admins (user_id,created_by,note)
 VALUES ('a9710000-0000-4000-8000-000000000002',
         'a9710000-0000-4000-8000-000000000002','Activity eligibility test');
 
-SELECT plan(36);
+SELECT plan(34);
 
 SELECT has_table('private','workspace_core_activity_state',
   'Existe estado privado de actividade do Core');
