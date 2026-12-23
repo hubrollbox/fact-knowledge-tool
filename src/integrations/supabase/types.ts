@@ -12511,33 +12511,20 @@ export type Database = {
           is_legacy_workspace: boolean
         }[]
       }
-      fkt_global_admin_core_trial_audit_list: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          id: string
-          workspace_id: string
-          workspace_name: string | null
-          actor_email: string | null
-          previous_expiry: string
-          new_expiry: string
-          note: string
-          created_at: string
-        }[]
-      }
-      fkt_global_admin_core_trials_list: {
+      fkt_global_admin_inactive_core_workspaces_list: {
         Args: Record<PropertyKey, never>
         Returns: {
           workspace_id: string
           workspace_name: string | null
           owner_email: string | null
-          trial_expires_at: string
-          has_active_operational_module: boolean
-          core_access_allowed: boolean
+          last_functional_activity_at: string | null
+          last_admin_reactivation_at: string | null
+          access_baseline_at: string
         }[]
       }
-      fkt_global_admin_extend_core_trial: {
-        Args: { _workspace_id: string; _new_expiry: string; _note: string }
-        Returns: undefined
+      fkt_global_admin_reactivate_core_access: {
+        Args: { _workspace_id: string; _reason: string }
+        Returns: string
       }
       fkt_workspace_module_activation_requests: {
         Args: { _workspace_id: string }
