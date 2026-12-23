@@ -274,3 +274,27 @@ Limite: esta implementação não demonstra a existência de um arquivo document
 - [x] Incluir Arquivo no inventário e identificar a implementação web existente.
 - [ ] Validar a operação de listar/abrir/restaurar dossiers e as permissões efectivas no backend.
 - [ ] Confirmar se existe, noutro fluxo, um arquivo documental transversal operacional e definir se integra o âmbito do Escritório.
+
+
+### 14.10 Inventário funcional Core — primeira passagem
+
+Leitura das páginas e componentes actuais na `main`. Este inventário descreve operações encontradas no código; ainda não substitui testes funcionais nem a validação das políticas RLS no backend.
+
+| Área | Operações identificadas na web | Permissões / limites observados |
+|---|---|---|
+| Workspace e equipa | Consultar membros e convites; convidar por email como editor/viewer; reenviar/revogar convites; alterar papel; remover membro; alterar nome do workspace | Gestão condicionada a `hasOwnerAccess`. Fluxos de convite passam pela Edge Function `core-workspace-invitations`. |
+| Entidades | Listar, criar, editar e eliminar entidades; campos de nome, tipo, email, telefone, NIF, morada e notas | Interface usa `canWrite`; consultas e mutações incluem `workspace_id`. |
+| Projectos | Listar, criar, editar, associar entidades, alterar estado/datas e eliminar | Interface usa `canWrite`; gravação de projecto e relações via RPC `save_core_project_with_entities`. |
+| Assuntos | Listar, criar, editar, associar entidades/projectos/tarefas, definir tipo/estado/código/datas e eliminar | Interface usa `canWrite`; gravação e relações via RPC `save_core_subject_with_links_and_dates`. |
+| Tarefas | Listar, criar, atribuir/desatribuir, marcar concluída/aberta e eliminar | Interface usa `canWrite`; consulta de pessoas atribuíveis via RPC `fkt_core_task_assignees`. |
+| Agenda | Consultar prazos de tarefas, projectos e assuntos, incluindo nomes dos membros atribuídos | Página consultada é de leitura; dados filtrados pelo workspace. |
+| Arquivo | Listar dossiers arquivados, abrir dossier e restaurar para estado `em_analise` | Implementação actual consulta `dossiers` por `user_id`, não por `workspace_id`; permissões RLS e comportamento têm de ser validados. Não é um arquivo genérico de ficheiros. |
+| Tesouraria | Consultar contas, compromissos, alocações e movimentos; criar contas/compromissos/movimentos; liquidar compromissos; transferir entre contas; exportar CSV; gerir capacidades e documentos financeiros | Usa capacidades próprias por workspace e RPCs/Edge Functions. Documentos financeiros usam `fkt_finance_document_permissions` e `upload-finance-document`. Não substitui contabilidade nem emite documentos fiscais. |
+
+**Conclusão desta passagem:** há operações Core com edição e escrita já visíveis, mas a aplicação móvel não deve simplesmente reproduzir controlos de interface. A autorização final tem de permanecer no backend. O Arquivo exige atenção especial porque a implementação encontrada usa âmbito de utilizador, enquanto o modelo Android aprovado é partilhado por workspace.
+
+- [x] Identificar operações de leitura/escrita nas páginas Core principais.
+- [x] Incluir o Arquivo actual e registar a diferença entre dossier arquivado e arquivo documental transversal.
+- [ ] Validar os fluxos acima em ambiente funcional, com perfis owner/editor/viewer.
+- [ ] Verificar políticas RLS e RPCs de cada área antes de fechar contratos móveis.
+- [ ] Confirmar quais as operações efectivamente acessíveis a cada perfil.
