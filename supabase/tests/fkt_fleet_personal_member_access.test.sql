@@ -47,7 +47,7 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM pg_constraint
     WHERE conrelid = 'private.fleet_member_person_links'::regclass
-      AND conname = 'fleet_member_person_links_person_entity_id_workspace_id_key'
+      AND pg_get_constraintdef(oid) LIKE 'UNIQUE (workspace_id, person_entity_id)%'
   ),
   'Uma entidade pessoal não pode ser atribuída a dois membros no mesmo workspace'
 );
