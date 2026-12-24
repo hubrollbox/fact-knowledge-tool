@@ -3,7 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare, Building2, FolderKanban,
   Dog, Calendar, HardHat, LifeBuoy, ListChecks, ClipboardCheck,
-  MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight, Wallet, CarFront
+  MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight, Wallet, CarFront, Archive
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -39,6 +39,7 @@ const informationItems: NavigationItem[] = [
   { label: 'Entidades', href: '/entidades', icon: Building2, exact: true },
   { label: 'Projectos', href: '/projetos', icon: FolderKanban, exact: true },
   { label: 'Assuntos', href: '/assuntos', icon: ClipboardList, exact: true },
+  { label: 'Cofre', href: '/cofre', icon: Archive, exact: true },
 ];
 
 const financeItems: NavigationItem[] = [
