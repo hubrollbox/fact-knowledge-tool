@@ -69,31 +69,53 @@ export default function CoreVaultPage() {
   const download = async (document: VaultDocument) => {
     if (!workspace?.id || downloading) return;
     setDownloading(document.version_id);
-    const { data, error } = await supabase.functions.invoke('fkt-vault-read', {
-      responseType: 'blob',
-      body: {
-        action: 'download',
-        workspace_id: workspace.id,
-        document_id: document.document_id,
-        version_id: document.version_id,
-      },
-    });
-    if (error || !(data instanceof Blob)) {
-      toast.error('Não foi possível descarregar o documento.');
-      setDownloading(null);
-      return;
-    }
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !sessionData.session?.access_token) {
+        toast.error('A sessão expirou. Volte a iniciar sessão.');
+        return;
+      }
 
-    const objectUrl = URL.createObjectURL(data);
-    const anchor = window.document.createElement('a');
-    anchor.href = objectUrl;
-    anchor.download = document.original_name;
-    anchor.rel = 'noopener';
-    window.document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-    setDownloading(null);
+      const response = await fetch(`${supabase.supabaseUrl}/functions/v1/fkt-vault-read`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${sessionData.session.access_token}`,
+          apikey: supabase.supabaseKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          action: 'download',
+          workspace_id: workspace.id,
+          document_id: document.document_id,
+          version_id: document.version_id,
+        }),
+      });
+      if (!response.ok) {
+        toast.error(response.status === 403
+          ? 'Sem autorização para descarregar este documento.'
+          : 'Não foi possível descarregar o documento.');
+        return;
+      }
+
+      const blob = await response.blob();
+      if (blob.size !== document.byte_size) {
+        toast.error('O ficheiro recebido não corresponde ao tamanho registado.');
+        return;
+      }
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = window.document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = document.original_name;
+      anchor.rel = 'noopener';
+      window.document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    } catch {
+      toast.error('Não foi possível descarregar o documento.');
+    } finally {
+      setDownloading(null);
+    }
   };
 
   return (
