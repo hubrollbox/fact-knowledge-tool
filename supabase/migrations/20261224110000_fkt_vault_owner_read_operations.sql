@@ -52,7 +52,8 @@ BEGIN
       dv.original_name,
       dv.detected_mime_type,
       dv.byte_size,
-      dv.uploaded_at
+      dv.uploaded_at,
+      dv.security_status
     FROM private.fkt_document_versions dv
     WHERE dv.document_id = d.id
       AND dv.workspace_id = d.workspace_id
