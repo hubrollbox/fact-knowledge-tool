@@ -1,7 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(11);
+SELECT plan(12);
 
 SELECT has_function(
   'public',
@@ -71,6 +71,15 @@ SELECT ok(
     'public.fkt_vault_resolve_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
   )) > 0,
   'Download resolution rejects quarantine and public buckets'
+);
+SELECT ok(
+  position('v.security_status = ''clean''' in pg_get_functiondef(
+    'public.fkt_vault_list_owner_documents(uuid,uuid)'::regprocedure
+  )) > 0
+  AND position('dv.security_status' in pg_get_functiondef(
+    'public.fkt_vault_list_owner_documents(uuid,uuid)'::regprocedure
+  )) = 0,
+  'Listing hides a document when its latest version is not clean instead of falling back to an older clean version'
 );
 SELECT ok(
   position('document_downloaded' in pg_get_functiondef(
