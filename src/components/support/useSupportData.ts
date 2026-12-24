@@ -38,9 +38,13 @@ export function useSupportData() {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const [{ data, error }] = await Promise.all([supabase.rpc('is_fkt_global_admin')]);
-      if (error) throw error;
-      setIsGlobalAdmin(Boolean(user && data));
+      if (user) {
+        const { data, error } = await supabase.rpc('is_fkt_global_admin');
+        if (error) throw error;
+        setIsGlobalAdmin(data === true);
+      } else {
+        setIsGlobalAdmin(false);
+      }
       await Promise.all([loadFaqs(), loadTickets()]);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível carregar a área de suporte.');
