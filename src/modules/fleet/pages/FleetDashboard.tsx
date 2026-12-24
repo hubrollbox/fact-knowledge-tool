@@ -523,7 +523,6 @@ export default function FleetDashboard() {
       const knownFingerprints = new Set(
         ((existingRows ?? []) as Array<{ row_fingerprint: string }>).map(row => row.row_fingerprint)
       );
-      const seenFingerprints = new Set<string>();
       const mappedRows = csvPreview.rows.map((values, index) => {
         const fields: Record<string, string> = {};
         for (const [field, column] of Object.entries(mapping)) {
@@ -531,32 +530,41 @@ export default function FleetDashboard() {
         }
         return { values, fields, rowNumber: index + 2, malformed: csvPreview.malformedRows.includes(index + 2) };
       });
-      const currencies = Array.from(new Set(mappedRows.map(row => row.fields.currency?.toUpperCase()).filter(Boolean)));
-      const warnings = ['Importado para revisão; não cria movimentos na Tesouraria.', 'Semântica financeira por validar com CSV real.'];
-      if (currencies.length !== 1 || !/^[A-Z]{3}$/.test(currencies[0] ?? '')) warnings.push('Moeda não identificada de forma única.');
-      if (csvPreview.malformedRows.length) warnings.push('Existem linhas com estrutura inconsistente.');
-      const { data: batch, error: batchError } = await fleetDb.from('fleet_import_batches').insert({
-        workspace_id: workspace.id, source_id: selectedSource.id, provider_report_type: selectedSource.report_type,
-        declared_currency: currencies.length === 1 && /^[A-Z]{3}$/.test(currencies[0]) ? currencies[0] : null,
-        file_name: csvFile.name, file_sha256: fileHash, file_size_bytes: csvFile.size, mapping_version: 1,
-        status: csvPreview.malformedRows.length ? 'partially_rejected' : 'ready_for_review',
-        total_rows: mappedRows.length, accepted_rows: 0, rejected_rows: csvPreview.malformedRows.length, warnings,
-      }).select('id').single();
-      if (batchError || !batch?.id) throw new Error(batchError?.message ?? 'Não foi possível registar o lote.');
-      const rowRecords = await Promise.all(mappedRows.map(async row => {
-        const fingerprint = await digest(JSON.stringify(row.values));
+      const fingerprints = await Promise.all(mappedRows.map(row => digest(JSON.stringify(row.values))));
+      const seenFingerprints = new Set<string>();
+      const duplicateFlags = fingerprints.map(fingerprint => {
         const duplicate = knownFingerprints.has(fingerprint) || seenFingerprints.has(fingerprint);
         seenFingerprints.add(fingerprint);
+        return duplicate;
+      });
+      const rejectedRows = mappedRows.filter((row, index) => row.malformed || duplicateFlags[index]).length;
+      const currencyValues = mappedRows.map(row => row.fields.currency?.trim().toUpperCase() ?? '');
+      const currencies = Array.from(new Set(currencyValues));
+      const declaredCurrency = currencyValues.length > 0 && currencyValues.every(value => /^[A-Z]{3}$/.test(value)) && currencies.length === 1 ? currencies[0] : null;
+      const warnings = ['Importado para revisão; não cria movimentos na Tesouraria.', 'Semântica financeira por validar com CSV real.'];
+      if (!declaredCurrency) warnings.push('Moeda ausente, inválida ou inconsistente entre linhas.');
+      if (csvPreview.malformedRows.length) warnings.push('Existem linhas com estrutura inconsistente.');
+      if (duplicateFlags.some(Boolean)) warnings.push('Existem linhas repetidas no lote ou em lotes anteriores do workspace.');
+      const { data: batch, error: batchError } = await fleetDb.from('fleet_import_batches').insert({
+        workspace_id: workspace.id, source_id: selectedSource.id, provider_report_type: selectedSource.report_type,
+        declared_currency: declaredCurrency,
+        file_name: csvFile.name, file_sha256: fileHash, file_size_bytes: csvFile.size, mapping_version: 1,
+        status: rejectedRows > 0 ? 'partially_rejected' : 'ready_for_review',
+        total_rows: mappedRows.length, accepted_rows: 0, rejected_rows: rejectedRows, warnings,
+      }).select('id').single();
+      if (batchError || !batch?.id) throw new Error(batchError?.message ?? 'Não foi possível registar o lote.');
+      const rowRecords = mappedRows.map((row, index) => {
+        const duplicate = duplicateFlags[index];
         return {
           workspace_id: workspace.id, batch_id: batch.id, source_row_number: row.rowNumber,
           source_record_key: row.fields.external_reference?.slice(0, 240) || null,
-          row_fingerprint: fingerprint,
+          row_fingerprint: fingerprints[index],
           source_payload: { mapped_fields: row.fields, mapped_headers: Object.fromEntries(Object.entries(mapping).filter(([field]) => field !== 'person_or_item').map(([field, column]) => [field, csvPreview.headers[column]])) },
           normalized_payload: {}, mapping_status: 'needs_review',
           row_status: row.malformed ? 'rejected' : duplicate ? 'duplicate' : 'pending',
           warnings: row.malformed ? ['Número de colunas diferente do cabeçalho.'] : duplicate ? ['Linha repetida neste lote ou num lote anterior do workspace.'] : ['Mapeamento e semântica financeira por confirmar.'],
         };
-      }));
+      });
       const { error: rowsError } = await fleetDb.from('fleet_import_rows').insert(rowRecords);
       if (rowsError) {
         await fleetDb.from('fleet_import_batches').update({ status: 'rejected', rejected_rows: mappedRows.length, warnings: [...warnings, 'Falha ao guardar as linhas do lote.'] }).eq('id', batch.id).eq('workspace_id', workspace.id);
