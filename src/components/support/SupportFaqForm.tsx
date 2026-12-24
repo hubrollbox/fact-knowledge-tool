@@ -3,11 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
-import { emptyFaqForm, inputClass, modules, type FAQ, type ModuleKey } from './supportConfig';
-
-type FormValue = ReturnType<typeof emptyFaqForm> & { id: string };
+import { inputClass, modules, type FAQ, type ModuleKey, type SupportFaqFormValue } from './supportConfig';
 export function SupportFaqForm({ value, editing, saving, faqs, onChange, onSave, onEdit, onCancel, onDelete }: {
-  value: FormValue; editing: boolean; saving: boolean; faqs: FAQ[]; onChange: (v: FormValue) => void; onSave: (e: React.FormEvent) => void;
+  value: SupportFaqFormValue; editing: boolean; saving: boolean; faqs: FAQ[]; onChange: (v: SupportFaqFormValue) => void; onSave: (e: React.FormEvent) => void;
   onEdit: (faq: FAQ) => void; onCancel: () => void; onDelete: (faq: FAQ) => void;
 }) {
   const choices = modules.filter(m => m.value !== 'dev' || (editing && value.module === 'dev'));
