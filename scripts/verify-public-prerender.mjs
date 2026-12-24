@@ -102,7 +102,7 @@ try {
   assert.equal(llmsResponse.status, 200, "/llms.txt must exist.");
   const llms = await llmsResponse.text();
   assert.match(llms, /FKT Core/);
-  assert.match(llms, /Arquivo/);
+  assert.match(llms, /FKT Cofre/);
   assert.match(llms, /em preparação/i);
   assert.match(llms, /FKT Frotas/);
   assert.match(llms, /não disponível/i);
