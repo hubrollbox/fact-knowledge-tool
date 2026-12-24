@@ -72,6 +72,13 @@ export default function CoreVaultPage() {
 
   useEffect(() => { void load(); }, [load]);
 
+  const documentGroups = documents.reduce<VaultDocument[][]>((groups, version) => {
+    const group = groups.find(item => item[0]?.document_id === version.document_id);
+    if (group) group.push(version);
+    else groups.push([version]);
+    return groups;
+  }, []);
+
   const download = async (document: VaultDocument) => {
     if (!workspace?.id || downloading) return;
     setDownloading(document.version_id);
@@ -145,7 +152,7 @@ export default function CoreVaultPage() {
       ) : (
         <>
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">{documents.length} documento(s) disponíveis</p>
+            <p className="text-sm text-muted-foreground">{documentGroups.length} documento(s) disponíveis</p>
             <Button type="button" size="sm" variant="outline" onClick={() => void load()} disabled={loading}>
               <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               Actualizar
@@ -154,7 +161,7 @@ export default function CoreVaultPage() {
 
           {loading ? (
             <p className="py-8 text-center text-sm text-muted-foreground">A carregar documentos…</p>
-          ) : documents.length === 0 ? (
+          ) : documentGroups.length === 0 ? (
             <div className="rounded-lg border border-dashed p-10 text-center">
               <FileText className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
               <p className="font-medium">O Cofre não tem documentos disponíveis</p>
@@ -162,22 +169,36 @@ export default function CoreVaultPage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {documents.map(document => (
-                <Card key={document.document_id}>
-                  <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-                    <FileText className="h-5 w-5 shrink-0 text-muted-foreground" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium">{document.title}</p>
-                      <p className="text-sm text-muted-foreground">{document.category} · v{document.version_number} · {formatBytes(document.byte_size)}</p>
-                      <p className="truncate text-xs text-muted-foreground">{document.original_name} · carregado em {formatDate(document.uploaded_at)}</p>
-                    </div>
-                    <Button type="button" size="sm" variant="outline" onClick={() => void download(document)} disabled={downloading !== null}>
-                      <Download className="mr-2 h-4 w-4" />
-                      {downloading === document.version_id ? 'A descarregar…' : 'Descarregar'}
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
+              {documentGroups.map(versions => {
+                const document = versions[0];
+                return (
+                  <Card key={document.document_id}>
+                    <CardContent className="space-y-3 p-4">
+                      <div className="flex items-center gap-3">
+                        <FileText className="h-5 w-5 shrink-0 text-muted-foreground" />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-medium">{document.title}</p>
+                          <p className="text-sm text-muted-foreground">{document.category} · {versions.length} versão(ões) disponíveis</p>
+                        </div>
+                      </div>
+                      <div className="divide-y rounded-md border">
+                        {versions.map(version => (
+                          <div key={version.version_id} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center">
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-medium">Versão {version.version_number} · {formatBytes(version.byte_size)}</p>
+                              <p className="truncate text-xs text-muted-foreground">{version.original_name} · carregado em {formatDate(version.uploaded_at)}</p>
+                            </div>
+                            <Button type="button" size="sm" variant="outline" onClick={() => void download(version)} disabled={downloading !== null}>
+                              <Download className="mr-2 h-4 w-4" />
+                              {downloading === version.version_id ? 'A descarregar…' : 'Descarregar'}
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           )}
         </>
