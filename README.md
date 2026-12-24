@@ -12,7 +12,7 @@ O FKT não é uma ferramenta de fact-checking, um ERP genérico, um software de 
 
 O FKT Core é a base funcional da plataforma e pode ser utilizado gratuitamente, sem período experimental ou prazo automático de conversão para pagamento. Inclui a gestão transversal de espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda e acompanhamento da actividade.
 
-A área Finance (Tesouraria) integra o Core e não é um módulo adicional. O Arquivo documental integra o âmbito transversal do Core, mas ainda não está disponível operacionalmente nesta versão.
+A área Finance (Tesouraria) integra o Core e não é um módulo adicional. O FKT Cofre é o serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. A capacidade de armazenamento será definida por plano, com possibilidade de contratação de capacidade adicional através de addons; os limites e preços ainda não estão aprovados.
 
 As contas sem actividade durante 12 meses consecutivos serão bloqueadas. A definição técnica exacta do que conta como actividade deve ser documentada antes da implementação desta regra.
 
