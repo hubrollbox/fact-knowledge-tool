@@ -112,7 +112,8 @@ BEGIN
     AND d.workspace_id = _workspace_id
     AND d.archived_at IS NULL
     AND v.id = _version_id
-    AND v.security_status = 'clean';
+    AND v.security_status = 'clean'
+    AND v.storage_bucket <> 'fkt-vault-quarantine';
 
   IF v_document_id IS NULL OR v_bucket IS NULL OR v_path IS NULL THEN
     RAISE EXCEPTION 'Documento indisponível' USING ERRCODE = 'P0002';
