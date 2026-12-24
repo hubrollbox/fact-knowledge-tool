@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { emptyFaqForm, emptyTicketForm, type FAQ, type ModuleKey, type SupportAttachment, type SupportMessage, type SupportTicket, type TicketEvent, type TicketStatus } from './supportConfig';
+import { emptyFaqForm, emptyTicketForm, type FAQ, type SupportAttachment, type SupportMessage, type SupportTicket, type TicketEvent, type TicketStatus } from './supportConfig';
 
 export function useSupportData() {
   const { user } = useAuth();
