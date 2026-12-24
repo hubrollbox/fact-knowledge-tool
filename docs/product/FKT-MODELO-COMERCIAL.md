@@ -131,7 +131,7 @@ Outros add-ons a considerar numa fase posterior:
 | Suporte especializado | Âmbito, canais, horários e níveis de serviço adicionais | Por definir |
 | Desenvolvimento específico | Funcionalidades ou adaptações à medida, sujeitas a orçamento e acordo | Por definir |
 
-**Armazenamento adicional — decisão de modelo:** cada workspace terá capacidade base incluída no Core/nível comercial aplicável e poderá contratar capacidade suplementar através deste add-on, independentemente do nível. A quota é partilhada pelo FKT Cofre entre os módulos autorizados do workspace. As capacidades e preços concretos permanecem por aprovar; a especificação está em [FKT — Armazenamento e capacidade adicional](FKT-ARMAZENAMENTO-E-ADDON.md).
+**Armazenamento adicional — decisão de modelo:** cada workspace terá uma única capacidade base determinada pelo nível aplicável (Core gratuito, Solo, Pro ou Enterprise; as capacidades dos níveis não se acumulam) e poderá contratar capacidade suplementar através deste add-on, independentemente do nível. A quota é partilhada pelo FKT Cofre entre os módulos autorizados do workspace. As capacidades e preços concretos permanecem por aprovar; a especificação está em [FKT — Armazenamento e capacidade adicional](FKT-ARMAZENAMENTO-E-ADDON.md).
 
 A oferta final deve evitar cobrar separadamente por capacidades que já façam parte do nível de subscrição ou do funcionamento normal de um módulo. Cada add-on deve ter âmbito, dependências, preço ou gratuitidade e condições claramente identificados.
 
