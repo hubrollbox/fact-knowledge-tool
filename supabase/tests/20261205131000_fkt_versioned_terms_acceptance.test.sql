@@ -30,7 +30,7 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('2026-12-16-v1' in pg_get_functiondef('public.capture_signup_terms_acceptance()'::regprocedure)) > 0
+  position('2026-12-22-v3' in pg_get_functiondef('public.capture_signup_terms_acceptance()'::regprocedure)) > 0
   AND position('fkt_signup_flow' in pg_get_functiondef('public.capture_signup_terms_acceptance()'::regprocedure)) > 0,
   'trigger validates the registration marker and exact terms version'
 );
@@ -49,13 +49,13 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('2026-12-16-v1' in pg_get_functiondef('public.accept_current_terms(text)'::regprocedure)) > 0
+  position('2026-12-22-v3' in pg_get_functiondef('public.accept_current_terms(text)'::regprocedure)) > 0
   AND position('2026-12-05-v1' in pg_get_functiondef('public.accept_current_terms(text)'::regprocedure)) = 0,
   'acceptance RPC accepts only the currently published terms version'
 );
 
 SELECT ok(
-  position('2026-12-16-v1' in pg_get_functiondef('public.fkt_has_accepted_current_terms(text)'::regprocedure)) > 0
+  position('2026-12-22-v3' in pg_get_functiondef('public.fkt_has_accepted_current_terms(text)'::regprocedure)) > 0
   AND position('2026-12-05-v1' in pg_get_functiondef('public.fkt_has_accepted_current_terms(text)'::regprocedure)) = 0,
   'terms guard checks acceptance of the currently published terms version'
 );
