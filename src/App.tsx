@@ -28,6 +28,7 @@ const CoreAgendaPage = lazy(() => import("./pages/core/CoreAgendaPage"));
 const CoreEntitiesPage = lazy(() => import("./pages/core/CoreEntitiesPage"));
 const CoreProjectsPage = lazy(() => import("./pages/core/CoreProjectsPage"));
 const CoreSubjectsPage = lazy(() => import("./pages/core/CoreSubjectsPage"));
+const CoreVaultPage = lazy(() => import("./pages/core/CoreVaultPage"));
 const ConfiguracaoInicial = lazy(() => import("./pages/ConfiguracaoInicial"));
 const OnboardingModulos = lazy(() => import("./pages/OnboardingModulos"));
 const OnboardingOrientacao = lazy(() => import("./pages/OnboardingOrientacao"));
@@ -144,6 +145,7 @@ const App = () => (
             <Route path="/entidades" element={<ProtectedRoute><AppLayout><CoreEntitiesPage /></AppLayout></ProtectedRoute>} />
             <Route path="/projetos" element={<ProtectedRoute><AppLayout><CoreProjectsPage /></AppLayout></ProtectedRoute>} />
             <Route path="/assuntos" element={<ProtectedRoute><AppLayout><CoreSubjectsPage /></AppLayout></ProtectedRoute>} />
+            <Route path="/cofre" element={<ProtectedRoute><AppLayout><CoreVaultPage /></AppLayout></ProtectedRoute>} />
             <Route path="/configuracao-inicial" element={<ProtectedRoute allowNoWorkspace><ConfiguracaoInicial /></ProtectedRoute>} />
             <Route path="/onboarding/modulos" element={<ProtectedRoute><OnboardingModulos /></ProtectedRoute>} />
             <Route path="/onboarding/orientacao" element={<ProtectedRoute><OnboardingOrientacao /></ProtectedRoute>} />
