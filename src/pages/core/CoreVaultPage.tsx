@@ -70,6 +70,7 @@ export default function CoreVaultPage() {
     if (!workspace?.id || downloading) return;
     setDownloading(document.version_id);
     const { data, error } = await supabase.functions.invoke('fkt-vault-read', {
+      responseType: 'blob',
       body: {
         action: 'download',
         workspace_id: workspace.id,
