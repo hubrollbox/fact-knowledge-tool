@@ -116,7 +116,7 @@ Os seguintes add-ons são prioridades de avaliação comercial com maior probabi
 | Prioridade | Add-on projectado | Âmbito a avaliar | Estado |
 |---|---|---|---|
 | 1 | Passe por obra | Acesso, utilização ou capacidade associada a uma obra específica; regras e limites por definir | Por especificar |
-| 2 | Armazenamento adicional | Capacidade suplementar para ficheiros, documentos e evidências | Por especificar |
+| 2 | Armazenamento adicional | Capacidade suplementar para ficheiros, documentos e evidências | Modelo comercial definido: capacidade base por Core/nível + addon por workspace; quotas e preços por aprovar |
 | 3 | Assinatura digital nos autos | Assinatura de autos, requisitos de validade, evidência e integração técnica | Por especificar |
 | 4 | Implementação assistida | Apoio adicional à configuração, parametrização e entrada em funcionamento | Por especificar |
 
@@ -130,6 +130,8 @@ Outros add-ons a considerar numa fase posterior:
 | Integrações externas | Ligações a outros serviços, sujeitas a viabilidade técnica e de segurança | Por definir |
 | Suporte especializado | Âmbito, canais, horários e níveis de serviço adicionais | Por definir |
 | Desenvolvimento específico | Funcionalidades ou adaptações à medida, sujeitas a orçamento e acordo | Por definir |
+
+**Armazenamento adicional — decisão de modelo:** cada workspace terá capacidade base incluída no Core/nível comercial aplicável e poderá contratar capacidade suplementar através deste add-on, independentemente do nível. A quota é partilhada pelo FKT Cofre entre os módulos autorizados do workspace. As capacidades e preços concretos permanecem por aprovar; a especificação está em [FKT — Armazenamento e capacidade adicional](FKT-ARMAZENAMENTO-E-ADDON.md).
 
 A oferta final deve evitar cobrar separadamente por capacidades que já façam parte do nível de subscrição ou do funcionamento normal de um módulo. Cada add-on deve ter âmbito, dependências, preço ou gratuitidade e condições claramente identificados.
 
