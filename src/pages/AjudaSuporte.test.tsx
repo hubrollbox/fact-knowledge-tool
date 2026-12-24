@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 
 const mocks = vi.hoisted(() => ({
   support: {
@@ -53,6 +53,11 @@ vi.mock('@/components/layout/AppLayout', () => ({ AppLayout: ({ children }: { ch
 
 import AjudaSuporte from './AjudaSuporte';
 
+function LocationDisplay() {
+  const location = useLocation();
+  return <output data-testid="location">{location.pathname}{location.search}</output>;
+}
+
 describe('Ajuda e Suporte', () => {
   beforeEach(() => {
     mocks.support.newTicketOpen = false;
@@ -60,9 +65,11 @@ describe('Ajuda e Suporte', () => {
   });
 
   it('sincroniza o separador de pedidos e disponibiliza a abertura de novo pedido', () => {
-    render(<MemoryRouter initialEntries={['/ajuda-suporte?tab=tickets']}><AjudaSuporte /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={['/ajuda-suporte']}><AjudaSuporte /><LocationDisplay /></MemoryRouter>);
 
-    expect(screen.getByRole('button', { name: /Os meus pedidos/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Respostas frequentes/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Os meus pedidos/i }));
+    expect(screen.getByTestId('location')).toHaveTextContent('/ajuda-suporte?tab=tickets');
     fireEvent.click(screen.getByRole('button', { name: /Novo pedido/i }));
     expect(screen.getByRole('heading', { name: /Novo pedido de suporte/i })).toBeInTheDocument();
   });
