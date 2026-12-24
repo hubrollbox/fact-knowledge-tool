@@ -325,3 +325,15 @@ A migration e a Edge Function estão apenas no repositório. Não foram aplicada
 - Editors e Viewers recebem uma indicação de indisponibilidade, não uma listagem parcial nem acesso directo ao Storage.
 
 Esta superfície está no código da `main`, mas a Edge Function e a migration ainda não foram publicadas/aplicadas. A validação CI e pgTAP foi accionada e estava em fila no último ponto de consulta. O estado Vercel `build-rate-limit` é independente e não confirma o build da aplicação. O Cofre continua bloqueado até à validação automatizada, configuração scanner, cobertura de leitura/preview/exportação e E2E.
+
+
+## 2.13 Revalidação da fronteira de leitura — 24/12/2026
+
+A revisão da primeira leitura Owner-only identificou que a listagem já escolhia a versão mais recente, mas o RPC de descarga aceitava uma versão antiga se o respectivo ID fosse chamado directamente. A migration foi endurecida:
+
+- A listagem só devolve a versão mais recente quando está `clean`, fora do bucket de quarentena e num bucket Storage privado.
+- O resolver de download exige que o `version_id` pedido seja exactamente a versão de maior `version_number` do documento, além de repetir o estado `clean`, workspace, Owner, não arquivado e bucket privado.
+- A RPC de auditoria repete a mesma condição, impedindo registar como download válido uma versão antiga ou entretanto substituída.
+- Foram acrescentados três testes pgTAP estruturais para estes limites.
+
+Commits: `1908ca5e` e `33f0e2ba`. A CI e a reconstrução de base de dados foram accionadas para estes commits; os resultados ainda estavam em execução na última consulta. Nenhuma migration remota foi aplicada e nenhuma Edge Function foi publicada.
