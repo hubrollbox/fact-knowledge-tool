@@ -309,6 +309,19 @@ export default function FleetDashboard() {
     },
   });
 
+  const importBatchesQuery = useQuery({
+    queryKey: ['fleet-import-batches', workspace?.id],
+    enabled: !!workspace?.id && activeModules.includes('fleet') && canViewEconomics,
+    queryFn: async () => {
+      const { data, error } = await fleetDb.from('fleet_import_batches')
+        .select('id,source_id,provider_report_type,file_name,status,total_rows,created_at')
+        .eq('workspace_id', workspace!.id)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as FleetImportBatch[];
+    },
+  });
+
   const contractVersionsQuery = useQuery({
     queryKey: ['fleet-contract-versions', workspace?.id],
     enabled: !!workspace?.id && activeModules.includes('fleet') && canViewContractVersions,
