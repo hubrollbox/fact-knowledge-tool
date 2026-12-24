@@ -2,7 +2,8 @@
 
 **Estado:** decisão de produto aprovada; parâmetros comerciais e fornecedor de produção por validar.  
 **Âmbito:** FKT Core, FKT Cofre, planos Solo/Pro/Enterprise e addon de armazenamento.  
-**Última actualização:** 24/12/2026.
+**Última actualização:** 24/12/2026.  
+**Nota comercial:** as quotas sugeridas abaixo são uma proposta interna para decisão; não são limites aprovados nem devem ser publicados como oferta.
 
 ## 1. Decisão de produto
 
@@ -39,6 +40,19 @@ A unidade comercial, a regra de arredondamento e o tratamento de versões, quare
 | Pro | Por definir | Pendente |
 | Enterprise | Por definir / contratual | Pendente |
 
+### Proposta interna de capacidades base — por aprovar
+
+A proposta abaixo serve para dimensionamento e discussão comercial. Não altera ainda o modelo comercial normativo nem autoriza publicação, cobrança ou implementação.
+
+| Oferta | Capacidade base proposta | Fundamentação |
+|---|---:|---|
+| FKT Core gratuito | 5 GB | Espaço inicial útil para documentos correntes, sem transformar o Core num arquivo ilimitado. |
+| Solo | 25 GB | Margem para utilização documental individual e trabalho de campo. |
+| Pro | 100 GB | Capacidade partilhada para pequenas equipas e PME. |
+| Enterprise | Contratual | Dimensionada após levantamento de utilização, retenção e necessidades de recuperação. |
+
+**Recomendação:** manter esta matriz como hipótese de trabalho até existir medição de utilização real por workspace e análise de custos completos. A capacidade base não é espaço reservado fisicamente; é um limite lógico de utilização.
+
 ### Addons — catálogo inicial proposto
 
 | Addon | Capacidade adicional | Preço |
@@ -50,6 +64,29 @@ A unidade comercial, a regra de arredondamento e o tratamento de versões, quare
 | Cofre + 1 TB | 1 TB | Por definir |
 
 Estes escalões são uma proposta de catálogo, não preços nem ofertas já disponíveis. A lista final deve ser validada com custos medidos, margem, IVA, facturação, suporte e política de cancelamento.
+
+### Referência de custo do fornecedor — Cloudflare R2
+
+Consulta da tabela oficial em 24/12/2026. Para novos contratos pay-as-you-go iniciados a partir de 01/01/2027, a Cloudflare anuncia **USD 0,0185 por GB-mês** em Standard Storage. O preço anterior de USD 0,015/GB-mês mantém-se apenas para subscrições existentes até 15/03/2027. Operações Class A: USD 4,50 por milhão; Class B: USD 0,36 por milhão. A transferência de dados para a Internet (egress) é gratuita. A franquia gratuita é de 10 GB-mês, 1 milhão de operações A e 10 milhões de operações B por conta R2/mês; é uma franquia global da conta, não uma quota gratuita por cliente FKT.
+
+| Capacidade armazenada continuamente | Custo indicativo a USD 0,0185/GB-mês |
+|---|---:|
+| 5 GB | USD 0,09/mês |
+| 10 GB | USD 0,19/mês |
+| 25 GB | USD 0,46/mês |
+| 50 GB | USD 0,93/mês |
+| 100 GB | USD 1,85/mês |
+| 500 GB | USD 9,25/mês |
+| 1.000 GB | USD 18,50/mês |
+
+Valores arredondados, apenas para o custo do objecto em Standard Storage. Não incluem operações acima das franquias, cópias de segurança, armazenamento redundante, metadados, tráfego interno, monitorização, suporte, impostos, câmbio ou custos de outros serviços. Não são preços de venda nem uma previsão de custo total.
+
+**Jurisdição:** a documentação R2 permite criar buckets com restrição de jurisdição EU, que garante armazenamento e processamento dentro da União Europeia. A localização sugerida (por exemplo, Western Europe) é apenas uma indicação de colocação e não uma garantia de residência. A jurisdição é escolhida na criação do bucket e não pode ser alterada depois. Esta garantia abrange o bucket R2, não automaticamente a base de dados Supabase, logs, backups ou outros serviços do FKT; cada componente tem de ser avaliado separadamente.
+
+Fontes oficiais consultadas:
+- https://developers.cloudflare.com/r2/pricing/
+- https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/
+- https://developers.cloudflare.com/r2/reference/data-location/
 
 ## 3. Regras funcionais
 
@@ -75,11 +112,11 @@ A arquitectura deve separar:
 
 ### Fornecedor
 
-Cloudflare R2 é o candidato preferencial para avaliação, não uma decisão de produção nem uma autorização para migração. A implementação deve manter uma interface de armazenamento independente do fornecedor e permitir migração futura.
+Cloudflare R2 é o candidato preferencial para avaliação, não uma decisão de produção nem uma autorização para migração. Para novos contratos pay-as-you-go iniciados em 2027, usar USD 0,0185/GB-mês como referência de planeamento, sem esquecer operações e custos externos. A implementação deve manter uma interface de armazenamento independente do fornecedor e permitir migração futura.
 
 A infraestrutura actual, os buckets existentes, os fluxos de upload e a quarentena não podem ser substituídos ou duplicados sem inventário e plano de migração. A issue #568 coordena a protecção transversal de ficheiros, antimalware e backups; este documento não declara esses controlos concluídos.
 
-Antes de contratar ou migrar, confirmar preços e franquias oficiais vigentes, região/jurisdição disponível, operações, tráfego, retenção, suporte, condições contratuais e custos de recuperação.
+Antes de contratar ou migrar, confirmar preços e franquias oficiais vigentes, jurisdição EU (não apenas location hint), operações, tráfego, retenção, suporte, condições contratuais e custos de recuperação. A escolha de jurisdição EU deve ocorrer na criação do bucket, pois não pode ser alterada posteriormente.
 
 ## 5. Segurança e privacidade
 
@@ -104,7 +141,7 @@ Não assumir Stripe nem outro processador de pagamentos activo. O mecanismo de c
 
 ## 7. Decisões ainda necessárias antes de implementar
 
-- Definir quotas base do Core gratuito, Solo, Pro e Enterprise.
+- Aprovar ou rejeitar a proposta interna de quotas base: Core 5 GB, Solo 25 GB, Pro 100 GB e Enterprise contratual.
 - Aprovar os escalões finais de addons e preços.
 - Definir unidade exacta (GB decimal ou GiB), arredondamento e elementos contabilizados.
 - Definir avisos, período de regularização e comportamento após downgrade/cancelamento.
