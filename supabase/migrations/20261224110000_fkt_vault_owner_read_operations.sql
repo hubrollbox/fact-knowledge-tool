@@ -158,6 +158,10 @@ BEGIN
       AND v.id = _version_id
       AND v.security_status = 'clean'
       AND v.storage_bucket <> 'fkt-vault-quarantine'
+      AND EXISTS (
+        SELECT 1 FROM storage.buckets b
+        WHERE b.id = v.storage_bucket AND b.public IS FALSE
+      )
   ) THEN
     RAISE EXCEPTION 'Documento indisponível' USING ERRCODE = 'P0002';
   END IF;
