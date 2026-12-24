@@ -280,3 +280,25 @@ A leitura/download revalida sempre a autorização actual e o estado antimalware
 5. Validar Owner/Editor/Viewer, revogação, cross-workspace, documento associado a vários alvos, desassociação sem eliminação e bloqueio de versões não limpas.
 
 **Estado:** contrato documental Fleet especificado; nenhuma tabela de associação, UI de documentos Fleet, upload ou download Fleet foi implementado ou activado nesta etapa.
+
+
+## 2.10 Fleet — pré-validação das chaves de integridade (24/12/2026)
+
+Leitura directa das migrations existentes confirmou que nem todos os alvos propostos têm hoje uma chave única composta (id, workspace_id), necessária para uma FK documental que prove o isolamento entre workspaces:
+
+| Alvo | Estado confirmado nas migrations | Consequência |
+|---|---|---|
+| fleet_assets | UNIQUE(id, workspace_id) | Pode suportar FK composta. |
+| fleet_assignments | UNIQUE(id, workspace_id) | Pode suportar FK composta. |
+| fleet_contracts | UNIQUE(id, workspace_id) | Pode suportar FK composta. |
+| fleet_events | UNIQUE(id, workspace_id) | Pode suportar FK composta. |
+| core_entities | UNIQUE(id, workspace_id) | Pode suportar FK composta, mas a associação pessoal Viewer continua por implementar. |
+| fleet_contract_versions | Não tem UNIQUE(id, workspace_id); tem PK(id) e UNIQUE(contract_id, version_number) | Antes de ser alvo documental, adicionar chave composta numa migration futura, depois do gate. |
+| fleet_maintenance_plans | Não declara UNIQUE(id, workspace_id); tem PK(id) e FK composta do activo | Antes de ser alvo documental, adicionar chave composta numa migration futura, depois do gate. |
+| fleet_import_batches | Pipeline persistente e contrato de ingestão ainda não concluídos | Excluir da primeira versão da relação documental. |
+
+O Cofre já declara UNIQUE(id, workspace_id) em fkt_documents e fkt_document_versions. Assim, a futura tabela de ligações pode referenciar documento e versão com integridade composta; a ligação deve apontar para documento, não para uma versão isolada, salvo necessidade funcional posterior.
+
+**Ajuste obrigatório ao plano:** a primeira migration Fleet–Cofre não pode declarar FKs para versões contratuais nem planos de manutenção até acrescentar as respectivas chaves compostas. A tabela de ligações deve começar apenas com alvos cuja chave composta esteja comprovada, ou incluir as constraints adicionais na mesma migration após confirmar a ausência de duplicados e a compatibilidade. Não criar ainda a migration: os gates antimalware/leitura/download continuam pendentes.
+
+Esta validação foi feita por leitura das migrations na main; não é uma consulta à Supabase remota e não prova que o schema remoto coincide com a branch. Não houve DDL, alteração de dados ou teste remoto.
