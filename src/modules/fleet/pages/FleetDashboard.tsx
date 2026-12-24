@@ -50,13 +50,13 @@ type FleetSource = {
 };
 
 type FleetImportBatch = {
-  id: string;
-  source_id: string;
-  provider_report_type: string;
-  file_name: string;
-  status: string;
-  total_rows: number;
-  created_at: string;
+  id: string; source_id: string; provider_report_type: string; file_name: string;
+  status: string; total_rows: number; accepted_rows: number; rejected_rows: number; created_at: string;
+};
+type FleetImportRow = {
+  id: string; source_row_number: number; source_record_key: string | null;
+  source_payload: { mapped_fields?: Record<string, string> };
+  mapping_status: string; row_status: string; warnings: string[];
 };
 
 type FleetContractVersion = {
@@ -182,8 +182,7 @@ export default function FleetDashboard() {
   const [assignmentStatusFilter, setAssignmentStatusFilter] = useState('all');
   const [csvPreview, setCsvPreview] = useState<FleetCsvPreview | null>(null);
   const [csvFileName, setCsvFileName] = useState('');
-  const [csvFile, setCsvFile] = useState<File | null>(null);
-  const [financialBatchSaving, setFinancialBatchSaving] = useState(false);
+  const [expandedImportBatchId, setExpandedImportBatchId] = useState<string | null>(null);
   const [financialCsvMapping, setFinancialCsvMapping] = useState<Partial<Record<FleetFinancialImportField, string>>>({});
   const [csvAssetType, setCsvAssetType] = useState<'vehicle' | 'equipment' | 'other'>('vehicle');
   const [csvImporting, setCsvImporting] = useState(false);
@@ -319,6 +318,20 @@ export default function FleetDashboard() {
         .order('created_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as FleetImportBatch[];
+    },
+  });
+
+  const importRowsQuery = useQuery({
+    queryKey: ['fleet-import-rows', workspace?.id, expandedImportBatchId],
+    enabled: !!workspace?.id && !!expandedImportBatchId && activeArea === 'imports' && canViewEconomics,
+    queryFn: async () => {
+      const { data, error } = await fleetDb.from('fleet_import_rows')
+        .select('id,source_row_number,source_record_key,source_payload,mapping_status,row_status,warnings')
+        .eq('workspace_id', workspace!.id)
+        .eq('batch_id', expandedImportBatchId!)
+        .order('source_row_number', { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as FleetImportRow[];
     },
   });
 
@@ -477,7 +490,6 @@ export default function FleetDashboard() {
         return;
       }
       setCsvPreview(result);
-      setCsvFile(file);
       const financialAnalysis = analyzeFleetFinancialCsv(result);
       setFinancialCsvMapping(Object.fromEntries(
         Object.entries(financialAnalysis.suggestedMapping).map(([field, index]) => [field, String(index)])
@@ -488,95 +500,6 @@ export default function FleetDashboard() {
     }
   };
 
-  const registerFinancialCsvBatch = async () => {
-    if (!workspace?.id || !canManageFleet || !canViewEconomics || !csvPreview || !csvFile || !selectedSource) return;
-    if (selectedSource.status !== 'active' || !['uber_fleet_portal', 'bolt_fleet_portal'].includes(selectedSource.provider)) {
-      toast.error('Seleccione uma fonte Uber ou Bolt activa.');
-      return;
-    }
-    const entries = Object.entries(financialCsvMapping).filter((entry): entry is [FleetFinancialImportField, string] => typeof entry[1] === 'string' && entry[1] !== '');
-    const indexes = entries.map(([, index]) => index);
-    if (new Set(indexes).size !== indexes.length) { toast.error('Cada coluna só pode ser associada a um campo.'); return; }
-    const mapping = Object.fromEntries(entries.map(([field, index]) => [field, Number(index)])) as Partial<Record<FleetFinancialImportField, number>>;
-    const hasMoney = ['gross_amount', 'commission_amount', 'tips_amount', 'bonuses_amount', 'adjustment_amount', 'net_payout'].some(field => mapping[field as FleetFinancialImportField] !== undefined);
-    const hasIdentity = mapping.external_reference !== undefined || mapping.transaction_date !== undefined || (mapping.period_start !== undefined && mapping.period_end !== undefined);
-    if (!hasMoney || !hasIdentity) { toast.error('Associe pelo menos um campo monetário e uma referência, data ou período.'); return; }
-    if (!window.crypto?.subtle) { toast.error('SHA-256 não está disponível neste dispositivo.'); return; }
-    setFinancialBatchSaving(true);
-    try {
-      const digest = async (value: string | ArrayBuffer) => {
-        const bytes = typeof value === 'string' ? new TextEncoder().encode(value) : new Uint8Array(value);
-        const result = await window.crypto.subtle.digest('SHA-256', bytes);
-        return Array.from(new Uint8Array(result), byte => byte.toString(16).padStart(2, '0')).join('');
-      };
-      const fileHash = await digest(await csvFile.arrayBuffer());
-      const { data: existingBatches, error: existingBatchError } = await fleetDb.from('fleet_import_batches')
-        .select('id').eq('workspace_id', workspace.id).eq('file_sha256', fileHash);
-      if (existingBatchError) throw new Error(existingBatchError.message);
-      if (Array.isArray(existingBatches) && existingBatches.length > 0) {
-        toast.error('Este ficheiro já foi registado neste workspace.');
-        return;
-      }
-      const { data: existingRows, error: existingRowsError } = await fleetDb.from('fleet_import_rows')
-        .select('row_fingerprint').eq('workspace_id', workspace.id);
-      if (existingRowsError) throw new Error(existingRowsError.message);
-      const knownFingerprints = new Set(
-        ((existingRows ?? []) as Array<{ row_fingerprint: string }>).map(row => row.row_fingerprint)
-      );
-      const mappedRows = csvPreview.rows.map((values, index) => {
-        const fields: Record<string, string> = {};
-        for (const [field, column] of Object.entries(mapping)) {
-          if (field !== 'person_or_item') fields[field] = (values[column] ?? '').trim();
-        }
-        return { values, fields, rowNumber: index + 2, malformed: csvPreview.malformedRows.includes(index + 2) };
-      });
-      const fingerprints = await Promise.all(mappedRows.map(row => digest(JSON.stringify(row.values))));
-      const seenFingerprints = new Set<string>();
-      const duplicateFlags = fingerprints.map(fingerprint => {
-        const duplicate = knownFingerprints.has(fingerprint) || seenFingerprints.has(fingerprint);
-        seenFingerprints.add(fingerprint);
-        return duplicate;
-      });
-      const rejectedRows = mappedRows.filter((row, index) => row.malformed || duplicateFlags[index]).length;
-      const currencyValues = mappedRows.map(row => row.fields.currency?.trim().toUpperCase() ?? '');
-      const currencies = Array.from(new Set(currencyValues));
-      const declaredCurrency = currencyValues.length > 0 && currencyValues.every(value => /^[A-Z]{3}$/.test(value)) && currencies.length === 1 ? currencies[0] : null;
-      const warnings = ['Importado para revisão; não cria movimentos na Tesouraria.', 'Semântica financeira por validar com CSV real.'];
-      if (!declaredCurrency) warnings.push('Moeda ausente, inválida ou inconsistente entre linhas.');
-      if (csvPreview.malformedRows.length) warnings.push('Existem linhas com estrutura inconsistente.');
-      if (duplicateFlags.some(Boolean)) warnings.push('Existem linhas repetidas no lote ou em lotes anteriores do workspace.');
-      const { data: batch, error: batchError } = await fleetDb.from('fleet_import_batches').insert({
-        workspace_id: workspace.id, source_id: selectedSource.id, provider_report_type: selectedSource.report_type,
-        declared_currency: declaredCurrency,
-        file_name: csvFile.name, file_sha256: fileHash, file_size_bytes: csvFile.size, mapping_version: 1,
-        status: rejectedRows > 0 ? 'partially_rejected' : 'ready_for_review',
-        total_rows: mappedRows.length, accepted_rows: 0, rejected_rows: rejectedRows, warnings,
-      }).select('id').single();
-      if (batchError || !batch?.id) throw new Error(batchError?.message ?? 'Não foi possível registar o lote.');
-      const rowRecords = mappedRows.map((row, index) => {
-        const duplicate = duplicateFlags[index];
-        return {
-          workspace_id: workspace.id, batch_id: batch.id, source_row_number: row.rowNumber,
-          source_record_key: row.fields.external_reference?.slice(0, 240) || null,
-          row_fingerprint: fingerprints[index],
-          source_payload: { mapped_fields: row.fields, mapped_headers: Object.fromEntries(Object.entries(mapping).filter(([field]) => field !== 'person_or_item').map(([field, column]) => [field, csvPreview.headers[column]])) },
-          normalized_payload: {}, mapping_status: 'needs_review',
-          row_status: row.malformed ? 'rejected' : duplicate ? 'duplicate' : 'pending',
-          warnings: row.malformed ? ['Número de colunas diferente do cabeçalho.'] : duplicate ? ['Linha repetida neste lote ou num lote anterior do workspace.'] : ['Mapeamento e semântica financeira por confirmar.'],
-        };
-      });
-      const { error: rowsError } = await fleetDb.from('fleet_import_rows').insert(rowRecords);
-      if (rowsError) {
-        await fleetDb.from('fleet_import_batches').update({ status: 'rejected', rejected_rows: mappedRows.length, warnings: [...warnings, 'Falha ao guardar as linhas do lote.'] }).eq('id', batch.id).eq('workspace_id', workspace.id);
-        throw new Error(rowsError.message);
-      }
-      toast.success('Relatório registado para revisão. Não foram criados movimentos na Tesouraria.');
-      await queryClient.invalidateQueries({ queryKey: ['fleet-import-batches', workspace.id] });
-      setCsvPreview(null); setCsvFileName(''); setCsvFile(null); setFinancialCsvMapping({});
-    } catch (error) {
-      toast.error('Não foi possível registar o relatório: ' + (error instanceof Error ? error.message : 'erro desconhecido'));
-    } finally { setFinancialBatchSaving(false); }
-  };
   const importFleetContractsFromCsv = async () => {
     if (!workspace?.id || !canManageFleet || !csvPreview) return;
     const normalizeHeader = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('en').replace(/[^a-z0-9]/g, '');
@@ -1362,9 +1285,18 @@ export default function FleetDashboard() {
           : (importBatchesQuery.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem relatórios financeiros registados.</p>
           : <div className="space-y-2">{(importBatchesQuery.data ?? []).slice(0, 10).map(batch => {
             const source = sources.find(item => item.id === batch.source_id);
-            return <div key={batch.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
-              <div className="min-w-0"><p className="text-sm font-medium">{batch.file_name}</p><p className="text-xs text-muted-foreground">{source?.source_label ?? 'Fonte não disponível'} · {batch.provider_report_type} · {batch.total_rows} linhas · {new Date(batch.created_at).toLocaleString('pt-PT')}</p></div>
-              <Badge variant={batch.status === 'ready_for_review' ? 'secondary' : batch.status === 'partially_rejected' ? 'outline' : batch.status === 'rejected' ? 'destructive' : 'outline'}>{batch.status === 'ready_for_review' ? 'Aguarda revisão' : batch.status === 'partially_rejected' ? 'Revisão parcial' : batch.status === 'rejected' ? 'Rejeitado' : batch.status}</Badge>
+            const expanded = expandedImportBatchId === batch.id;
+            return <div key={batch.id} className="space-y-2 rounded-md border p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0"><p className="text-sm font-medium">{batch.file_name}</p><p className="text-xs text-muted-foreground">{source?.source_label ?? 'Fonte não disponível'} · {batch.provider_report_type} · {batch.total_rows} linhas · {new Date(batch.created_at).toLocaleString('pt-PT')}</p></div>
+                <div className="flex items-center gap-2"><Badge variant={batch.status === 'ready_for_review' ? 'secondary' : batch.status === 'partially_rejected' ? 'outline' : batch.status === 'rejected' ? 'destructive' : 'outline'}>{batch.status === 'ready_for_review' ? 'Aguarda revisão' : batch.status === 'partially_rejected' ? 'Revisão parcial' : batch.status === 'rejected' ? 'Rejeitado' : batch.status}</Badge><Button size="sm" variant="outline" onClick={() => setExpandedImportBatchId(expanded ? null : batch.id)}>{expanded ? 'Fechar linhas' : 'Ver linhas'}</Button></div>
+              </div>
+              {expanded && <div className="space-y-2 border-t pt-3">
+                {importRowsQuery.isLoading ? <p className="text-xs text-muted-foreground">A carregar linhas…</p>
+                  : importRowsQuery.isError ? <p className="text-xs text-destructive">Não foi possível consultar as linhas deste relatório.</p>
+                  : (importRowsQuery.data ?? []).length === 0 ? <p className="text-xs text-muted-foreground">Este lote não tem linhas disponíveis para consulta.</p>
+                  : <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-left text-xs"><thead><tr className="border-b text-muted-foreground"><th className="py-2 pr-3">Linha</th><th className="py-2 pr-3">Referência</th><th className="py-2 pr-3">Estado</th><th className="py-2 pr-3">Mapeamento</th><th className="py-2">Campos mapeados</th></tr></thead><tbody>{(importRowsQuery.data ?? []).map(row => <tr key={row.id} className="border-b align-top"><td className="py-2 pr-3 tabular-nums">{row.source_row_number}</td><td className="py-2 pr-3">{row.source_record_key ?? '—'}</td><td className="py-2 pr-3">{row.row_status}</td><td className="py-2 pr-3">{row.mapping_status}</td><td className="py-2">{Object.entries(row.source_payload?.mapped_fields ?? {}).filter(([field]) => field !== 'person_or_item').map(([field, value]) => <div key={field}><span className="text-muted-foreground">{field}:</span> {value || '—'}</div>)}{(row.warnings ?? []).map((warning, index) => <p key={index} className="text-amber-700">{warning}</p>)}</td></tr>)}</tbody></table></div>}
+              </div>}
             </div>;
           })}</div>}
       </section>}
@@ -1459,13 +1391,7 @@ export default function FleetDashboard() {
             </div>
             {csvFinancialAnalysis.unmappedHeaders.length > 0 && <p className="text-xs text-muted-foreground">Cabeçalhos não reconhecidos automaticamente: {csvFinancialAnalysis.unmappedHeaders.join(' · ')}. Podem ser associados manualmente acima.</p>}
             {csvFinancialAnalysis.duplicateRows.length > 0 && <p className="text-xs text-amber-700">Possíveis linhas repetidas: {csvFinancialAnalysis.duplicateRows.slice(0, 10).join(', ')}{csvFinancialAnalysis.duplicateRows.length > 10 ? '…' : ''}. A comparação é integral, não identifica ainda duplicação económica entre relatórios.</p>}
-            <p className="text-xs text-muted-foreground">Os campos mapeados são guardados para revisão; o ficheiro original e os nomes dos motoristas não são armazenados. Não são criados lançamentos na Tesouraria.</p>
-            {canManageFleet && canViewEconomics && <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-              <p className="text-xs text-muted-foreground">Exige uma fonte Uber/Bolt activa e permissões de gestão Fleet e consulta económica.</p>
-              <Button variant="secondary" onClick={() => void registerFinancialCsvBatch()} disabled={financialBatchSaving || !csvFile || !selectedSource || !['uber_fleet_portal', 'bolt_fleet_portal'].includes(selectedSource.provider) || sourcesQuery.isLoading || sourcesQuery.isError}>
-                {financialBatchSaving ? 'A registar…' : 'Registar relatório para revisão'}
-              </Button>
-            </div>}
+            <p className="text-xs text-muted-foreground">Pré-visualização local apenas. A gravação aguarda um serviço de ingestão no servidor; o browser não escreve directamente nas tabelas de importação. Não são criados lançamentos na Tesouraria.</p>
           </div>}
           <div className="overflow-x-auto rounded-md border"><table className="w-full min-w-[560px] text-left text-xs"><thead className="bg-muted/60"><tr>{csvPreview.headers.map((header, index) => <th key={index} className="px-3 py-2 font-semibold">{header || '(sem nome)'}</th>)}</tr></thead><tbody>{csvPreview.previewRows.map((row, rowIndex) => <tr key={rowIndex} className="border-t">{csvPreview.headers.map((_, columnIndex) => <td key={columnIndex} className="max-w-[240px] truncate px-3 py-2">{row[columnIndex] ?? '—'}</td>)}</tr>)}</tbody></table></div>
           {csvPreview.totalRows > csvPreview.previewRows.length && <p className="text-xs text-muted-foreground">A mostrar {csvPreview.previewRows.length} das {csvPreview.totalRows} linhas.</p>}
