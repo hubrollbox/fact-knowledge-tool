@@ -56,10 +56,9 @@ BEGIN
     FROM private.fkt_document_versions dv
     WHERE dv.document_id = d.id
       AND dv.workspace_id = d.workspace_id
-      AND dv.security_status = 'clean'
     ORDER BY dv.version_number DESC
     LIMIT 1
-  ) v ON true
+  ) v ON v.security_status = 'clean'
   WHERE d.workspace_id = _workspace_id
     AND d.archived_at IS NULL
   ORDER BY d.updated_at DESC, d.id
