@@ -309,7 +309,7 @@ Esta validação foi feita por leitura das migrations na main; não é uma consu
 Foi acrescentada uma primeira fronteira de leitura server-side, limitada ao Owner do workspace:
 
 - `fkt_vault_list_owner_documents` devolve metadados e apenas a última versão com estado `clean`; não devolve bucket nem path.
-- `fkt_vault_resolve_owner_download` confirma novamente titularidade, workspace, documento não arquivado e versão `clean`; rejeita explicitamente o bucket de quarentena. O path só é devolvido à função server-side.
+- `fkt_vault_resolve_owner_download` confirma novamente titularidade, workspace, documento não arquivado e versão `clean`; rejeita explicitamente o bucket de quarentena e exige que o bucket de destino esteja marcado como privado. O path só é devolvido à função server-side.
 - `fkt_vault_record_owner_download` regista o evento apenas depois de a Edge Function obter o objecto com sucesso.
 - A Edge Function `fkt-vault-read` autentica a sessão, verifica o estado da conta e usa service role apenas no servidor. A descarga é transmitida como anexo, sem URL assinada ou path exposto ao browser, com `no-store` e `nosniff`.
 - Os três RPCs só podem ser invocados por `service_role`; a autorização Owner é repetida dentro das funções SQL. Editors e Viewers continuam sem acesso através desta primeira operação.
