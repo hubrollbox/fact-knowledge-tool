@@ -510,6 +510,20 @@ export default function FleetDashboard() {
         return Array.from(new Uint8Array(result), byte => byte.toString(16).padStart(2, '0')).join('');
       };
       const fileHash = await digest(await csvFile.arrayBuffer());
+      const { data: existingBatches, error: existingBatchError } = await fleetDb.from('fleet_import_batches')
+        .select('id').eq('workspace_id', workspace.id).eq('file_sha256', fileHash);
+      if (existingBatchError) throw new Error(existingBatchError.message);
+      if (Array.isArray(existingBatches) && existingBatches.length > 0) {
+        toast.error('Este ficheiro já foi registado neste workspace.');
+        return;
+      }
+      const { data: existingRows, error: existingRowsError } = await fleetDb.from('fleet_import_rows')
+        .select('row_fingerprint').eq('workspace_id', workspace.id);
+      if (existingRowsError) throw new Error(existingRowsError.message);
+      const knownFingerprints = new Set(
+        ((existingRows ?? []) as Array<{ row_fingerprint: string }>).map(row => row.row_fingerprint)
+      );
+      const seenFingerprints = new Set<string>();
       const mappedRows = csvPreview.rows.map((values, index) => {
         const fields: Record<string, string> = {};
         for (const [field, column] of Object.entries(mapping)) {
@@ -529,14 +543,20 @@ export default function FleetDashboard() {
         total_rows: mappedRows.length, accepted_rows: 0, rejected_rows: csvPreview.malformedRows.length, warnings,
       }).select('id').single();
       if (batchError || !batch?.id) throw new Error(batchError?.message ?? 'Não foi possível registar o lote.');
-      const rowRecords = await Promise.all(mappedRows.map(async row => ({
-        workspace_id: workspace.id, batch_id: batch.id, source_row_number: row.rowNumber,
-        source_record_key: row.fields.external_reference?.slice(0, 240) || null,
-        row_fingerprint: await digest(JSON.stringify(row.values)),
-        source_payload: { mapped_fields: row.fields, mapped_headers: Object.fromEntries(Object.entries(mapping).filter(([field]) => field !== 'person_or_item').map(([field, column]) => [field, csvPreview.headers[column]])) },
-        normalized_payload: {}, mapping_status: 'needs_review', row_status: row.malformed ? 'rejected' : 'pending',
-        warnings: row.malformed ? ['Número de colunas diferente do cabeçalho.'] : ['Mapeamento e semântica financeira por confirmar.'],
-      })));
+      const rowRecords = await Promise.all(mappedRows.map(async row => {
+        const fingerprint = await digest(JSON.stringify(row.values));
+        const duplicate = knownFingerprints.has(fingerprint) || seenFingerprints.has(fingerprint);
+        seenFingerprints.add(fingerprint);
+        return {
+          workspace_id: workspace.id, batch_id: batch.id, source_row_number: row.rowNumber,
+          source_record_key: row.fields.external_reference?.slice(0, 240) || null,
+          row_fingerprint: fingerprint,
+          source_payload: { mapped_fields: row.fields, mapped_headers: Object.fromEntries(Object.entries(mapping).filter(([field]) => field !== 'person_or_item').map(([field, column]) => [field, csvPreview.headers[column]])) },
+          normalized_payload: {}, mapping_status: 'needs_review',
+          row_status: row.malformed ? 'rejected' : duplicate ? 'duplicate' : 'pending',
+          warnings: row.malformed ? ['Número de colunas diferente do cabeçalho.'] : duplicate ? ['Linha repetida neste lote ou num lote anterior do workspace.'] : ['Mapeamento e semântica financeira por confirmar.'],
+        };
+      }));
       const { error: rowsError } = await fleetDb.from('fleet_import_rows').insert(rowRecords);
       if (rowsError) {
         await fleetDb.from('fleet_import_batches').update({ status: 'rejected', rejected_rows: mappedRows.length, warnings: [...warnings, 'Falha ao guardar as linhas do lote.'] }).eq('id', batch.id).eq('workspace_id', workspace.id);
