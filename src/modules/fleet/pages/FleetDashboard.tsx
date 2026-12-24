@@ -1327,6 +1327,19 @@ export default function FleetDashboard() {
       />
 
       <div className="space-y-6">
+      {canViewEconomics && activeArea === 'imports' && <section className="space-y-3 rounded-lg border p-4">
+        <h2 className="font-semibold">Relatórios financeiros registados</h2>
+        {importBatchesQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar relatórios…</p>
+          : importBatchesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os relatórios registados.</p>
+          : (importBatchesQuery.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem relatórios financeiros registados.</p>
+          : <div className="space-y-2">{(importBatchesQuery.data ?? []).slice(0, 10).map(batch => {
+            const source = sources.find(item => item.id === batch.source_id);
+            return <div key={batch.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
+              <div className="min-w-0"><p className="text-sm font-medium">{batch.file_name}</p><p className="text-xs text-muted-foreground">{source?.source_label ?? 'Fonte não disponível'} · {batch.provider_report_type} · {batch.total_rows} linhas · {new Date(batch.created_at).toLocaleString('pt-PT')}</p></div>
+              <Badge variant={batch.status === 'ready_for_review' ? 'secondary' : batch.status === 'partially_rejected' ? 'outline' : batch.status === 'rejected' ? 'destructive' : 'outline'}>{batch.status === 'ready_for_review' ? 'Aguarda revisão' : batch.status === 'partially_rejected' ? 'Revisão parcial' : batch.status === 'rejected' ? 'Rejeitado' : batch.status}</Badge>
+            </div>;
+          })}</div>}
+      </section>}
       {activeArea === 'overview' && <>
       <section aria-label="Percurso de demonstração do FKT Frotas" className="rounded-lg border p-4 space-y-3">
         <div>
