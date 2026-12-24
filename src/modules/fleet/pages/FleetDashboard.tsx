@@ -19,6 +19,7 @@ import { toast } from 'sonner';
 import { parseFleetCsv, type FleetCsvPreview } from '../lib/parseFleetCsv';
 import { analyzeFleetCsv, fleetImportFields } from '../lib/analyzeFleetCsv';
 import { analyzeFleetAssetsCsv } from '../lib/analyzeFleetAssetsCsv';
+import { analyzeFleetFinancialCsv, fleetFinancialImportFields, type FleetFinancialImportField } from '../lib/analyzeFleetFinancialCsv';
 import { buildFleetAssetsCsv } from '../lib/buildFleetAssetsCsv';
 import { downloadFleetImportExample, downloadFleetImportTemplate } from '../lib/fleetImportTemplates';
 import { FleetEventsPanel } from './FleetEventsPanel';
@@ -171,6 +172,7 @@ export default function FleetDashboard() {
   const [assignmentStatusFilter, setAssignmentStatusFilter] = useState('all');
   const [csvPreview, setCsvPreview] = useState<FleetCsvPreview | null>(null);
   const [csvFileName, setCsvFileName] = useState('');
+  const [financialCsvMapping, setFinancialCsvMapping] = useState<Partial<Record<FleetFinancialImportField, string>>>({});
   const [csvAssetType, setCsvAssetType] = useState<'vehicle' | 'equipment' | 'other'>('vehicle');
   const [csvImporting, setCsvImporting] = useState(false);
   const [csvPeopleImporting, setCsvPeopleImporting] = useState(false);
@@ -345,6 +347,7 @@ export default function FleetDashboard() {
   const selectedSource = sources.find(source => source.id === selectedSourceId) ?? null;
   const csvAnalysis = csvPreview ? analyzeFleetCsv(csvPreview) : null;
   const csvAssetAnalysis = csvPreview ? analyzeFleetAssetsCsv(csvPreview) : null;
+  const csvFinancialAnalysis = csvPreview ? analyzeFleetFinancialCsv(csvPreview) : null;
   const importFieldLabels: Record<(typeof fleetImportFields)[number], string> = {
     external_reference: 'Referência externa', occurred_at: 'Data/hora', description: 'Descrição',
     amount: 'Valor', currency: 'Moeda', registration_number: 'Matrícula', person_name: 'Pessoa / motorista',
@@ -448,6 +451,10 @@ export default function FleetDashboard() {
         return;
       }
       setCsvPreview(result);
+      const financialAnalysis = analyzeFleetFinancialCsv(result);
+      setFinancialCsvMapping(Object.fromEntries(
+        Object.entries(financialAnalysis.suggestedMapping).map(([field, index]) => [field, String(index)])
+      ) as Partial<Record<FleetFinancialImportField, string>>);
       setCsvFileName(file.name);
     } catch {
       setCsvError('Não foi possível ler o ficheiro CSV.');
@@ -1296,6 +1303,35 @@ export default function FleetDashboard() {
           </div>}
           {csvAnalysis && csvAnalysis.duplicateRows.length > 0 && <p className="text-xs text-amber-700">Possíveis duplicados exactos nas linhas: {csvAnalysis.duplicateRows.slice(0, 10).join(', ')}{csvAnalysis.duplicateRows.length > 10 ? '…' : ''}. A comparação usa a linha integral, não uma chave de negócio.</p>}
           {csvAssetAnalysis && <div className="space-y-1 rounded-md border p-3"><p className="text-sm font-medium">Mapeamento para fichas de activos</p>{Object.entries(csvAssetAnalysis.suggestedMapping).length ? <ul className="grid gap-1 text-xs sm:grid-cols-2">{Object.entries(csvAssetAnalysis.suggestedMapping).map(([field, index]) => <li key={field}>{({ display_name: 'Designação', registration_number: 'Matrícula', internal_reference: 'Referência interna', make: 'Marca', model: 'Modelo', manufacture_year: 'Ano de fabrico' } as Record<string, string>)[field]} ← {csvPreview.headers[index]}</li>)}</ul> : <p className="text-xs text-muted-foreground">Não foram reconhecidas colunas de activos. É necessária uma coluna Designação/Nome para importar.</p>}<p className="text-xs text-muted-foreground">{csvAssetAnalysis.validRows.length} linhas candidatas para fichas de activos; {csvAssetAnalysis.duplicateRows.length} duplicados exactos no ficheiro.</p></div>}
+          {csvFinancialAnalysis && <div className="space-y-3 rounded-md border p-3">
+            <div><p className="text-sm font-medium">Análise financeira Uber / Bolt</p><p className="text-xs text-muted-foreground">Reconhecimento preliminar de cabeçalhos. Não cria movimentos nem receitas na Tesouraria. Os formatos reais têm de ser confirmados com ficheiros exportados das respectivas plataformas.</p></div>
+            <div className="grid gap-2 sm:grid-cols-3">
+              <div className="rounded-md bg-muted/40 p-2"><p className="text-xs text-muted-foreground">Colunas reconhecidas</p><p className="font-semibold">{Object.keys(csvFinancialAnalysis.suggestedMapping).length}</p></div>
+              <div className="rounded-md bg-muted/40 p-2"><p className="text-xs text-muted-foreground">Linhas duplicadas</p><p className="font-semibold">{csvFinancialAnalysis.duplicateRows.length}</p></div>
+              <div className="rounded-md bg-muted/40 p-2"><p className="text-xs text-muted-foreground">Linhas inconsistentes</p><p className="font-semibold">{csvFinancialAnalysis.malformedRows.length}</p></div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {fleetFinancialImportFields.map(field => <div key={field} className="space-y-1">
+                <Label>{({
+                  external_reference: 'Referência externa', transaction_date: 'Data da transacção',
+                  period_start: 'Início do período', period_end: 'Fim do período', record_type: 'Tipo de registo',
+                  person_or_item: 'Motorista / item', gross_amount: 'Valor bruto', commission_amount: 'Comissão / taxa',
+                  tips_amount: 'Gorjetas', bonuses_amount: 'Bónus', adjustment_amount: 'Ajustamento',
+                  net_payout: 'Valor líquido a receber', currency: 'Moeda',
+                } satisfies Record<FleetFinancialImportField, string>)[field]}</Label>
+                <Select value={financialCsvMapping[field] ?? 'none'} onValueChange={value => setFinancialCsvMapping(current => ({ ...current, [field]: value === 'none' ? undefined : value }))}>
+                  <SelectTrigger><SelectValue placeholder="Não mapeada" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Não mapeada</SelectItem>
+                    {csvPreview.headers.map((header, index) => <SelectItem key={index} value={String(index)}>{header || '(sem nome)'} — coluna {index + 1}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>)}
+            </div>
+            {csvFinancialAnalysis.unmappedHeaders.length > 0 && <p className="text-xs text-muted-foreground">Cabeçalhos não reconhecidos automaticamente: {csvFinancialAnalysis.unmappedHeaders.join(' · ')}. Podem ser associados manualmente acima.</p>}
+            {csvFinancialAnalysis.duplicateRows.length > 0 && <p className="text-xs text-amber-700">Possíveis linhas repetidas: {csvFinancialAnalysis.duplicateRows.slice(0, 10).join(', ')}{csvFinancialAnalysis.duplicateRows.length > 10 ? '…' : ''}. A comparação é integral, não identifica ainda duplicação económica entre relatórios.</p>}
+            <p className="text-xs text-muted-foreground">O mapeamento é apenas local nesta pré-visualização. Não é guardado nem utilizado para lançar valores. O significado contabilístico será validado quando existirem CSV reais.</p>
+          </div>}
           <div className="overflow-x-auto rounded-md border"><table className="w-full min-w-[560px] text-left text-xs"><thead className="bg-muted/60"><tr>{csvPreview.headers.map((header, index) => <th key={index} className="px-3 py-2 font-semibold">{header || '(sem nome)'}</th>)}</tr></thead><tbody>{csvPreview.previewRows.map((row, rowIndex) => <tr key={rowIndex} className="border-t">{csvPreview.headers.map((_, columnIndex) => <td key={columnIndex} className="max-w-[240px] truncate px-3 py-2">{row[columnIndex] ?? '—'}</td>)}</tr>)}</tbody></table></div>
           {csvPreview.totalRows > csvPreview.previewRows.length && <p className="text-xs text-muted-foreground">A mostrar {csvPreview.previewRows.length} das {csvPreview.totalRows} linhas.</p>}
           {csvPreview.malformedRows.length > 0 && <p className="text-xs text-destructive">Registos com número de colunas diferente do cabeçalho: {csvPreview.malformedRows.slice(0, 10).join(', ')}{csvPreview.malformedRows.length > 10 ? '…' : ''}.</p>}
