@@ -203,3 +203,18 @@ O campo source_module_slug/source_entity_type/source_entity_id do documento regi
 - Por fim: testes de isolamento, Owner/Editor/Viewer, revogação, cross-workspace, múltiplas associações, novas versões, desassociação e falha do scanner.
 
 **Estado actual:** desenho documental fechado nesta etapa; não existe ainda relação física Fleet–Cofre nem interface Fleet para documentos. Não foram criadas migrations, não foi alterada a Supabase remota e não foram publicados serviços.
+
+
+## 16. Pré-validação de integridade referencial Fleet–Cofre (24/12/2026)
+
+A leitura das migrations da branch confirmou os seguintes alvos aptos a uma FK composta (id, workspace_id): fleet_assets, fleet_assignments, fleet_contracts, fleet_events e core_entities. O Cofre já tem UNIQUE(id, workspace_id) em fkt_documents e fkt_document_versions.
+
+Foram também identificadas duas lacunas que impedem, por agora, a ligação documental composta directa:
+- fleet_contract_versions tem PK(id) e UNIQUE(contract_id, version_number), mas não UNIQUE(id, workspace_id).
+- fleet_maintenance_plans tem PK(id), mas não UNIQUE(id, workspace_id).
+
+A futura migration terá de acrescentar estas chaves compostas antes de aceitar documentos ligados a versões contratuais ou planos de manutenção. fleet_import_batches fica fora da primeira versão enquanto a ingestão persistente não estiver implementada. A associação pessoal Viewer continua bloqueada até existir relação explícita membro↔core_entity.
+
+**Sequência técnica ajustada:** começar por activos, afectações, contratos, eventos e entidades Core; acrescentar depois versões contratuais e planos de manutenção com as constraints necessárias; importar originais de lotes apenas quando existir ingestão persistente. Cada alvo terá FK composta com workspace_id e autorização server-side. O mesmo documento poderá ter várias ligações sem duplicar ficheiros.
+
+Esta pré-validação foi feita por leitura das migrations na main, não por consulta ao schema remoto. Não prova que o schema Supabase remoto coincide com a branch. Não foram criadas migrations nem alterados dados.
