@@ -53,13 +53,19 @@ BEGIN
       dv.detected_mime_type,
       dv.byte_size,
       dv.uploaded_at,
-      dv.security_status
+      dv.security_status,
+      dv.storage_bucket
     FROM private.fkt_document_versions dv
     WHERE dv.document_id = d.id
       AND dv.workspace_id = d.workspace_id
     ORDER BY dv.version_number DESC
     LIMIT 1
   ) v ON v.security_status = 'clean'
+    AND v.storage_bucket <> 'fkt-vault-quarantine'
+    AND EXISTS (
+      SELECT 1 FROM storage.buckets b
+      WHERE b.id = v.storage_bucket AND b.public IS FALSE
+    )
   WHERE d.workspace_id = _workspace_id
     AND d.archived_at IS NULL
   ORDER BY d.updated_at DESC, d.id
@@ -112,6 +118,14 @@ BEGIN
     AND d.workspace_id = _workspace_id
     AND d.archived_at IS NULL
     AND v.id = _version_id
+    AND v.id = (
+      SELECT latest.id
+      FROM private.fkt_document_versions latest
+      WHERE latest.document_id = d.id
+        AND latest.workspace_id = d.workspace_id
+      ORDER BY latest.version_number DESC
+      LIMIT 1
+    )
     AND v.security_status = 'clean'
     AND v.storage_bucket <> 'fkt-vault-quarantine'
     AND EXISTS (
@@ -156,6 +170,14 @@ BEGIN
       AND d.workspace_id = _workspace_id
       AND d.archived_at IS NULL
       AND v.id = _version_id
+      AND v.id = (
+        SELECT latest.id
+        FROM private.fkt_document_versions latest
+        WHERE latest.document_id = d.id
+          AND latest.workspace_id = d.workspace_id
+        ORDER BY latest.version_number DESC
+        LIMIT 1
+      )
       AND v.security_status = 'clean'
       AND v.storage_bucket <> 'fkt-vault-quarantine'
       AND EXISTS (
