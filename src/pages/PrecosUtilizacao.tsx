@@ -91,7 +91,7 @@ export default function PrecosUtilizacao() {
                 </div>
               ))}
             </div>
-            <p className="mx-auto mt-5 max-w-3xl text-center text-sm text-muted-foreground"><strong>Arquivo documental.</strong> Serviço transversal incluído no âmbito do FKT Core; ainda não disponível operacionalmente nesta versão.</p>
+            <p className="mx-auto mt-5 max-w-3xl text-center text-sm text-muted-foreground"><strong>FKT Cofre.</strong> Serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo espaço de trabalho. A disponibilização operacional depende da conclusão das validações técnicas e de segurança.</p>
           </div>
         </section>
 
@@ -153,6 +153,19 @@ export default function PrecosUtilizacao() {
             </div>
             <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">
               Os preços gerais, limites e condições comerciais ainda estão por definir. Serão comunicados antes de qualquer contratação; não existe, nesta fase, cobrança ou checkout automático na plataforma.
+            </p>
+          </div>
+        </section>
+
+        <section className="border-y border-border bg-secondary/30 px-6 py-14">
+          <div className="mx-auto max-w-4xl space-y-4 text-center">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Armazenamento documental</p>
+            <h2 className="text-3xl font-bold tracking-tight">Espaço para a evidência do seu trabalho.</h2>
+            <p className="leading-relaxed text-muted-foreground">
+              O FKT Cofre centraliza documentos e evidências do espaço de trabalho, partilhados pelas aplicações e módulos autorizados. A capacidade base acompanha o enquadramento comercial; quando precisar de mais espaço, poderá contratar armazenamento adicional sem criar outro espaço de trabalho.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              As quotas, os preços e a disponibilidade deste complemento ainda estão por aprovar e serão comunicados antes de qualquer contratação.
             </p>
           </div>
         </section>
