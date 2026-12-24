@@ -86,13 +86,22 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
   },
   fleet: {
     primary: { label: 'FKT Frotas', href: '/fleet', icon: CarFront, exact: true },
-    links: [],
+    links: [
+      { label: 'Viaturas e activos', href: '/fleet/assets', icon: CarFront, exact: true },
+      { label: 'Pessoas e afectações', href: '/fleet/people', icon: UserCircle, exact: true },
+      { label: 'Operação e histórico', href: '/fleet/operations', icon: ClipboardList, exact: true },
+      { label: 'Manutenção', href: '/fleet/maintenance', icon: Settings, exact: true },
+      { label: 'Contratos', href: '/fleet/contracts', icon: ClipboardCheck, exact: true },
+      { label: 'Importações e fontes', href: '/fleet/imports', icon: Layers, exact: true },
+      { label: 'Economia e Tesouraria', href: '/fleet/finance', icon: Wallet, exact: true },
+    ],
   },
 };
 
 function itemIsActive(pathname: string, item: NavigationItem) {
   if (item.href === '/dashboard') return pathname === '/dashboard';
   if (item.href === '/obras') return pathname === '/obras' || (pathname.startsWith('/obras/') && !pathname.startsWith('/obras/acoes') && !pathname.startsWith('/obras/formularios') && !pathname.startsWith('/obras/nova'));
+  if (item.href === '/fleet') return pathname === '/fleet';
   if (item.href === '/inspect') return pathname === '/inspect';
   if (item.href === '/canil') return pathname.startsWith('/canil') && !pathname.startsWith('/canil/agenda');
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
