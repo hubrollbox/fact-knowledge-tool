@@ -6,8 +6,8 @@ import { SupportTicketDetail } from './SupportTicketDetail';
 import { NewTicketForm } from './NewTicketForm';
 import type { TicketFormValue, SupportAttachment, SupportMessage, SupportTicket, TicketEvent, TicketStatus } from './supportConfig';
 
-export function SupportTicketUserTab({ tickets, filteredTickets, selectedTicket, messages, events, attachments, isGlobalAdmin, newTicketOpen, form, files, reply, saving, filters, onFilter, onClearFilters, onOpen, onBack, onNew, onCancelNew, onForm, onFiles, onSubmit, onReply, onReplyChange, onStatus }: {
-  tickets: SupportTicket[]; filteredTickets: SupportTicket[]; selectedTicket: SupportTicket | null; messages: SupportMessage[]; events: TicketEvent[]; attachments: SupportAttachment[];
+export function SupportTicketUserTab({ filteredTickets, selectedTicket, messages, events, attachments, isGlobalAdmin, newTicketOpen, form, files, reply, saving, filters, onFilter, onClearFilters, onOpen, onBack, onNew, onCancelNew, onForm, onFiles, onSubmit, onReply, onReplyChange, onStatus }: {
+  filteredTickets: SupportTicket[]; selectedTicket: SupportTicket | null; messages: SupportMessage[]; events: TicketEvent[]; attachments: SupportAttachment[];
   isGlobalAdmin: boolean; newTicketOpen: boolean; form: TicketFormValue; files: File[]; reply: string; saving: boolean;
   filters: { status: 'all' | TicketStatus; module: 'all' | ModuleKey; category: string; categories: string[] };
   onFilter: (key: 'status' | 'module' | 'category', value: string) => void; onClearFilters: () => void; onOpen: (ticket: SupportTicket) => void; onBack: () => void;
