@@ -73,13 +73,13 @@ SELECT ok(
   'Download resolution rejects quarantine and public buckets'
 );
 SELECT ok(
-  position('v.security_status = ''clean''' in pg_get_functiondef(
+  position('latest.security_status' in pg_get_functiondef(
     'public.fkt_vault_list_owner_documents(uuid,uuid)'::regprocedure
   )) > 0
-  AND position('AND dv.security_status = ''clean''' in pg_get_functiondef(
+  AND position('v.security_status = ''clean''' in pg_get_functiondef(
     'public.fkt_vault_list_owner_documents(uuid,uuid)'::regprocedure
-  )) = 0,
-  'Listing hides a document when its latest version is not clean instead of falling back to an older clean version'
+  )) > 0,
+  'Listing requires the current version and each exposed historical version to be clean'
 );
 SELECT ok(
   position('document_downloaded' in pg_get_functiondef(
@@ -98,16 +98,22 @@ SELECT ok(
   'Listing excludes quarantine and public storage buckets'
 );
 SELECT ok(
-  position('latest.version_number' in pg_get_functiondef(
+  position('v.id = _version_id' in pg_get_functiondef(
     'public.fkt_vault_resolve_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
-  )) > 0,
-  'Download resolver only resolves the latest document version'
+  )) > 0
+  AND position('latest.version_number' in pg_get_functiondef(
+    'public.fkt_vault_resolve_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
+  )) = 0,
+  'Download resolver accepts any clean historical version'
 );
 SELECT ok(
-  position('latest.version_number' in pg_get_functiondef(
+  position('v.id = _version_id' in pg_get_functiondef(
     'public.fkt_vault_record_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
-  )) > 0,
-  'Download audit only records the latest document version'
+  )) > 0
+  AND position('latest.version_number' in pg_get_functiondef(
+    'public.fkt_vault_record_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
+  )) = 0,
+  'Download audit accepts any clean historical version'
 );
 
 SELECT * FROM finish();
