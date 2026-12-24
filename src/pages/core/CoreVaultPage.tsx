@@ -1,0 +1,158 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Download, FileText, RefreshCw, ShieldCheck } from 'lucide-react';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { supabase } from '@/integrations/supabase/client';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { toast } from 'sonner';
+
+type VaultDocument = {
+  document_id: string;
+  title: string;
+  category: string;
+  description: string | null;
+  created_at: string;
+  updated_at: string;
+  version_id: string;
+  version_number: number;
+  original_name: string;
+  detected_mime_type: string | null;
+  byte_size: number;
+  uploaded_at: string;
+};
+
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return '—';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-PT', { maximumFractionDigits: 1 })} KB`;
+  return `${(bytes / (1024 * 1024)).toLocaleString('pt-PT', { maximumFractionDigits: 1 })} MB`;
+}
+
+function formatDate(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('pt-PT', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(date);
+}
+
+export default function CoreVaultPage() {
+  const { workspace } = useModuloActivo();
+  const { isOwner } = useWorkspaceRole();
+  const [documents, setDocuments] = useState<VaultDocument[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [downloading, setDownloading] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    if (!workspace?.id || !isOwner) {
+      setDocuments([]);
+      return;
+    }
+    setLoading(true);
+    const { data, error } = await supabase.functions.invoke('fkt-vault-read', {
+      body: { action: 'list', workspace_id: workspace.id },
+    });
+    if (error) {
+      toast.error('Não foi possível consultar o Cofre. Confirme se o serviço está publicado.');
+      setDocuments([]);
+    } else {
+      const result = data as { documents?: VaultDocument[] } | null;
+      setDocuments(Array.isArray(result?.documents) ? result.documents : []);
+    }
+    setLoading(false);
+  }, [workspace?.id, isOwner]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const download = async (document: VaultDocument) => {
+    if (!workspace?.id || downloading) return;
+    setDownloading(document.version_id);
+    const { data, error } = await supabase.functions.invoke('fkt-vault-read', {
+      body: {
+        action: 'download',
+        workspace_id: workspace.id,
+        document_id: document.document_id,
+        version_id: document.version_id,
+      },
+    });
+    if (error || !(data instanceof Blob)) {
+      toast.error('Não foi possível descarregar o documento.');
+      setDownloading(null);
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(data);
+    const anchor = window.document.createElement('a');
+    anchor.href = objectUrl;
+    anchor.download = document.original_name;
+    anchor.rel = 'noopener';
+    window.document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    setDownloading(null);
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="FKT Cofre"
+        description="Arquivo documental transversal do espaço de trabalho."
+        breadcrumbs={[{ label: 'FKT Core', href: '/dashboard' }, { label: 'Cofre' }]}
+      />
+
+      {!workspace ? (
+        <p className="text-sm text-muted-foreground">Seleccione ou configure um espaço de trabalho.</p>
+      ) : !isOwner ? (
+        <Card><CardContent className="flex items-start gap-3 p-4">
+          <ShieldCheck className="mt-0.5 h-5 w-5 text-muted-foreground" />
+          <div className="space-y-1">
+            <p className="font-medium">Acesso ainda não disponibilizado</p>
+            <p className="text-sm text-muted-foreground">A consulta documental está temporariamente limitada ao Owner enquanto são concluídos os controlos de acesso para Editors e Viewers.</p>
+          </div>
+        </CardContent></Card>
+      ) : (
+        <>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">{documents.length} documento(s) disponíveis</p>
+            <Button type="button" size="sm" variant="outline" onClick={() => void load()} disabled={loading}>
+              <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+              Actualizar
+            </Button>
+          </div>
+
+          {loading ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">A carregar documentos…</p>
+          ) : documents.length === 0 ? (
+            <div className="rounded-lg border border-dashed p-10 text-center">
+              <FileText className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
+              <p className="font-medium">O Cofre não tem documentos disponíveis</p>
+              <p className="mt-1 text-sm text-muted-foreground">Só são apresentados documentos cuja versão mais recente tenha sido validada como limpa.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {documents.map(document => (
+                <Card key={document.document_id}>
+                  <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+                    <FileText className="h-5 w-5 shrink-0 text-muted-foreground" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium">{document.title}</p>
+                      <p className="text-sm text-muted-foreground">{document.category} · v{document.version_number} · {formatBytes(document.byte_size)}</p>
+                      <p className="truncate text-xs text-muted-foreground">{document.original_name} · carregado em {formatDate(document.uploaded_at)}</p>
+                    </div>
+                    <Button type="button" size="sm" variant="outline" onClick={() => void download(document)} disabled={downloading !== null}>
+                      <Download className="mr-2 h-4 w-4" />
+                      {downloading === document.version_id ? 'A descarregar…' : 'Descarregar'}
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
