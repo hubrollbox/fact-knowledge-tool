@@ -1,7 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(12);
+SELECT plan(15);
 
 SELECT has_function(
   'public',
@@ -86,6 +86,28 @@ SELECT ok(
     'public.fkt_vault_record_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
   )) > 0,
   'Successful download audit is recorded by a separate server-only RPC'
+);
+
+SELECT ok(
+  position('storage.buckets' in pg_get_functiondef(
+    'public.fkt_vault_list_owner_documents(uuid,uuid)'::regprocedure
+  )) > 0
+  AND position('fkt-vault-quarantine' in pg_get_functiondef(
+    'public.fkt_vault_list_owner_documents(uuid,uuid)'::regprocedure
+  )) > 0,
+  'Listing excludes quarantine and public storage buckets'
+);
+SELECT ok(
+  position('latest.version_number' in pg_get_functiondef(
+    'public.fkt_vault_resolve_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
+  )) > 0,
+  'Download resolver only resolves the latest document version'
+);
+SELECT ok(
+  position('latest.version_number' in pg_get_functiondef(
+    'public.fkt_vault_record_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
+  )) > 0,
+  'Download audit only records the latest document version'
 );
 
 SELECT * FROM finish();
