@@ -10,10 +10,10 @@ Uma conta pode participar em vários espaços de trabalho, trabalhando num espa�
 
 ## FKT Core
 
-O FKT Core é a base funcional da plataforma e pode ser utilizado sem contratar módulos especializados, nos termos de acesso publicados. Inclui gestão de espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda e acompanhamento da actividade.
+O FKT Core é gratuito permanentemente e pode ser utilizado sem contratar módulos especializados, nos termos de acesso publicados. Inclui gestão de espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda e acompanhamento da actividade.
 
 - Finance (Tesouraria) é uma área funcional integrada no Core, não um módulo adicional.
-- O Arquivo documental integra o âmbito transversal do Core, mas ainda não está disponível operacionalmente nesta versão.
+- O FKT Cofre é o serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace; a disponibilização operacional depende das validações técnicas e de segurança.
 
 ## Módulos e estado público
 
@@ -29,7 +29,7 @@ A descrição de um módulo representa o seu âmbito e não prova disponibilidad
 
 ## Modelo comercial
 
-O FKT Core é gratuito durante os primeiros 12 meses, nos termos e condições aplicáveis. Solo, Pro e Enterprise são níveis comerciais transversais. Os módulos especializados são contratados separadamente quando estiverem disponíveis. Os preços, limites e condições gerais ainda não estão definidos e serão comunicados antes de qualquer contratação.
+O FKT Core é gratuito permanentemente. Solo, Pro e Enterprise são níveis comerciais transversais. Os módulos especializados são contratados separadamente quando estiverem disponíveis. O armazenamento tem capacidade base por enquadramento comercial e poderá ser aumentado através de um addon associado ao workspace; quotas, preços e disponibilidade ainda não estão aprovados.
 
 ## Limites de interpretação
 
