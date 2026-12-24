@@ -157,6 +157,7 @@ export default function FleetDashboard() {
   const canExportFleet = exportCapabilityQuery.data === true;
   const canViewContractVersions = viewCapabilityQuery.data === true && canViewEconomics;
   const canCreateContractVersion = canViewContractVersions && canManageFleet;
+  const [activeArea, setActiveArea] = useState<'overview' | 'assets' | 'people' | 'operations' | 'maintenance' | 'contracts' | 'imports' | 'finance'>('overview');
   const [search, setSearch] = useState('');
   const [assetTypeFilter, setAssetTypeFilter] = useState('all');
   const [assetStatusFilter, setAssetStatusFilter] = useState('all');
@@ -1228,22 +1229,33 @@ export default function FleetDashboard() {
         actions={<div className="flex flex-wrap gap-2">{canExportFleet && <Button variant="outline" onClick={exportAssetRegister} disabled={assetsQuery.isLoading || assignmentsQuery.isLoading || peopleQuery.isLoading}><Download className="mr-2 h-4 w-4" />Exportar frota</Button>}{canManageFleet && <><Button variant="outline" onClick={() => setPersonDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Nova pessoa</Button><Button variant="outline" onClick={() => { setEditingContract(null); setCounterpartyId(''); setContractType(''); setContractReference(''); setContractDialogOpen(true); }}><Plus className="mr-2 h-4 w-4" />Novo contrato</Button><Button variant="outline" onClick={() => { setAssetId(''); setPersonId(''); setAssignmentType('operator'); const now = new Date(); setAssignmentStartsAt(new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16)); setAssignmentDialogOpen(true); }} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => { setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setNotes(''); setAssetDialogOpen(true); }}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></>}</div>}
       />
 
-      <nav aria-label="Navegação FKT Frotas" className="sticky top-0 z-20 -mx-1 flex gap-2 overflow-x-auto border-b bg-background/95 px-1 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-        {[
-          ['fleet-alerts', 'Visão geral'],
-          ['fleet-assets', 'Activos'],
-          ['fleet-events', 'Operação'],
-          ['fleet-maintenance', 'Manutenção'],
-          ['fleet-assignments', 'Pessoas e afectações'],
-          ['fleet-contracts', 'Contratos'],
-          ['fleet-imports', 'Importações'],
-        ].map(([target, label]) => (
-          <a key={target} href={`#${target}`} className="shrink-0 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            {label}
-          </a>
-        ))}
-      </nav>
-
+      <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <aside className="lg:sticky lg:top-20 lg:self-start">
+          <nav aria-label="Áreas do FKT Frotas" className="flex gap-1 overflow-x-auto rounded-lg border bg-card p-2 lg:flex-col lg:overflow-visible">
+            {[
+              ['overview', 'Visão geral'],
+              ['assets', 'Viaturas e activos'],
+              ['people', 'Pessoas e afectações'],
+              ['operations', 'Operação e histórico'],
+              ['maintenance', 'Manutenção'],
+              ['contracts', 'Contratos'],
+              ['imports', 'Importações e fontes'],
+              ['finance', 'Economia e Tesouraria'],
+            ].map(([area, label]) => (
+              <button
+                key={area}
+                type="button"
+                aria-current={activeArea === area ? 'page' : undefined}
+                onClick={() => setActiveArea(area as typeof activeArea)}
+                className={`shrink-0 rounded-md px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeArea === area ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        </aside>
+        <main className="min-w-0 space-y-6">
+      {activeArea === 'overview' && <>
       <section aria-label="Percurso de demonstração do FKT Frotas" className="rounded-lg border p-4 space-y-3">
         <div>
           <h2 className="font-semibold">Demonstração guiada</h2>
@@ -1272,6 +1284,7 @@ export default function FleetDashboard() {
         {canViewContractVersions && !contractVersionsQuery.isError && !contractVersionsQuery.isLoading && expiringContractCount > 0 && <div className="rounded-lg border p-3"><p className="text-sm font-medium">Contratos a terminar</p><ul className="mt-2 space-y-1 text-sm">{Array.from(new Set(contractVersions.filter(version => version.valid_from <= todayFleet && version.valid_until !== null && version.valid_until >= todayFleet && version.valid_until <= maintenanceAlertThrough).map(version => version.contract_id))).slice(0, 5).map(contractId => { const contract = contracts.find(item => item.id === contractId); const version = contractVersions.filter(item => item.contract_id === contractId && item.valid_from <= todayFleet && item.valid_until !== null && item.valid_until >= todayFleet).sort((a, b) => b.version_number - a.version_number)[0]; return <li key={contractId}>{version?.valid_until ? fleetDisplayDate(version.valid_until) : ''} · {contract?.contract_type ?? 'Contrato'}{contract?.reference ? ' · ' + contract.reference : ''}</li>; })}</ul></div>}
       </section>
 
+      {activeArea === 'imports' && <>
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Fontes de actividade</h2><div className="flex items-center gap-2">{canExportFleet && <Button size="sm" variant="outline" onClick={exportSources} disabled={sourcesQuery.isLoading || sourcesQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar fontes</Button>}{canManageFleet && <Button size="sm" variant="outline" onClick={() => setSourceDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar fonte</Button>}</div></div>
         {sourcesQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
@@ -1310,13 +1323,20 @@ export default function FleetDashboard() {
           {canManageFleet && <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"><p className="text-xs text-muted-foreground">A importação usa as colunas de designação, matrícula, referência, marca, modelo e ano reconhecidas no CSV. Os duplicados existentes no workspace são ignorados.</p><Button onClick={() => void importFleetAssetsFromCsv()} disabled={csvImporting || !csvAssetAnalysis || csvAssetAnalysis.suggestedMapping.display_name === undefined}>{csvImporting ? 'A importar…' : 'Importar activos'}</Button><Button variant="outline" onClick={() => void importFleetPeopleFromCsv()} disabled={csvPeopleImporting || !csvPreview || !canManageFleet}>{csvPeopleImporting ? 'A importar…' : 'Importar pessoas'}</Button><Button variant="outline" onClick={() => void importFleetAssignmentsFromCsv()} disabled={csvImporting || !csvPreview || !canManageFleet}>{csvImporting ? 'A importar…' : 'Importar afectações'}</Button><Button variant="outline" onClick={() => void importFleetContractsFromCsv()} disabled={csvContractsImporting || !csvPreview || !canManageFleet || counterpartiesQuery.isLoading || counterpartiesQuery.isError || contractsQuery.isLoading || contractsQuery.isError}>{csvContractsImporting ? 'A importar…' : 'Importar contratos'}</Button></div>}
         </div>}
       </section>
+      </>}
+
+
 
       <section aria-label="Indicadores do FKT Frotas" className="grid gap-3 sm:grid-cols-3">
         <DashboardMetricCard title="Activos" value={assetsQuery.isError ? '—' : assets.length} description="Registados no workspace" icon={<CarFront className="h-5 w-5" />} loading={assetsQuery.isLoading} />
         <DashboardMetricCard title="Em operação" value={assetsQuery.isError ? '—' : assets.filter(item => item.status === 'active').length} description="Activos com estado activo" icon={<Badge className="h-5 w-5 rounded-full p-0" />} loading={assetsQuery.isLoading} />
         <DashboardMetricCard title="Afectações activas" value={assignmentsQuery.isError ? '—' : activeAssignments.length} description="Pessoa e activo associados" icon={<UserRound className="h-5 w-5" />} loading={assignmentsQuery.isLoading} />
       </section>
+      </>}
 
+
+
+      {activeArea === 'assets' && <>
       <section id="fleet-assets" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold">Activos registados</h2>
@@ -1334,11 +1354,21 @@ export default function FleetDashboard() {
             {filteredAssets.map(asset => <Card key={asset.id}><CardHeader className="pb-2"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><CardTitle className="text-base">{asset.display_name}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{asset.asset_type === 'vehicle' ? 'Veículo' : asset.asset_type === 'equipment' ? 'Equipamento' : 'Outro activo'}{[asset.make, asset.model, asset.manufacture_year ? String(asset.manufacture_year) : '', asset.registration_number].filter(Boolean).length ? ' · ' + [asset.make, asset.model, asset.manufacture_year ? String(asset.manufacture_year) : '', asset.registration_number].filter(Boolean).join(' · ') : ' · Sem identificação complementar'}</p></div>{canManageFleet ? <div className="flex items-center gap-1"><Button size="sm" variant="outline" onClick={() => { setAssetId(asset.id); setPersonId(''); setAssignmentType('operator'); setAssignmentDialogOpen(true); }} disabled={people.length === 0 || asset.status === 'archived'}>Atribuir pessoa</Button><Button size="icon" variant="ghost" aria-label={'Editar ' + asset.display_name} onClick={() => openAssetEditor(asset)}><Pencil className="h-4 w-4" /></Button><Select value={asset.status} onValueChange={value => void updateAssetStatus(asset, value as 'active' | 'inactive' | 'maintenance' | 'archived')}><SelectTrigger className="h-8 w-[150px]" aria-label={'Estado de ' + asset.display_name}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Activo</SelectItem><SelectItem value="inactive">Inactivo</SelectItem><SelectItem value="maintenance">Em manutenção</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select></div> : <Badge variant="outline">{statusLabels[asset.status]}</Badge>}</div></CardHeader><CardContent className="text-sm text-muted-foreground">{asset.internal_reference && <p>Referência: {asset.internal_reference}</p>}{asset.notes && <p className="mt-2 line-clamp-2">{asset.notes}</p>}</CardContent></Card>)}
           </div>}
       </section>
+      </>}
 
+
+
+      {activeArea === 'operations' && <>
       <div id="fleet-events"><FleetEventsPanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name, registration_number: asset.registration_number, internal_reference: asset.internal_reference }))} canManage={canManageFleet} canViewEconomics={canViewEconomics} canExport={canExportFleet} /></div>
+      </>}
 
+
+      {activeArea === 'maintenance' && <>
       <div id="fleet-maintenance"><FleetMaintenancePanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name }))} canManage={canManageFleet} canExport={canExportFleet} /></div>
+      </>}
 
+
+      {activeArea === 'people' && <>
       <section id="fleet-assignments" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Afectações</h2><div className="flex items-center gap-2"><Select value={assignmentStatusFilter} onValueChange={setAssignmentStatusFilter}><SelectTrigger className="h-8 w-[150px]" aria-label="Filtrar afectações por estado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os estados</SelectItem><SelectItem value="active">Activas</SelectItem><SelectItem value="planned">Agendadas</SelectItem><SelectItem value="ended">Terminadas</SelectItem><SelectItem value="cancelled">Canceladas</SelectItem></SelectContent></Select><Badge variant="outline">{filteredAssignments.length} / {assignments.length}</Badge></div>{canExportFleet && <Button size="sm" variant="outline" onClick={exportAssignments} disabled={assignmentsQuery.isLoading || assignmentsQuery.isError || assetsQuery.isError || peopleQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar afectações</Button>}</div>
         {assignmentsQuery.isLoading || peopleQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
@@ -1347,6 +1377,7 @@ export default function FleetDashboard() {
           <div className="space-y-2">{filteredAssignments.map(item => <Card key={item.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><UserRound className="h-4 w-4 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{people.find(person => person.id === item.person_entity_id)?.name ?? 'Pessoa não encontrada'}</p><p className="text-sm text-muted-foreground">{assetName(item.asset_id)} · {item.assignment_type === 'operator' ? 'Condutor / operador' : item.assignment_type === 'keeper' ? 'Responsável' : 'Outra afectação'} · Desde {new Date(item.starts_at).toLocaleString('pt-PT')}{item.ends_at ? ' · Até ' + new Date(item.ends_at).toLocaleString('pt-PT') : ''}</p></div><div className="flex items-center gap-2"><Badge variant={item.status === 'active' ? 'default' : 'outline'}>{item.status === 'active' ? 'Activa' : item.status === 'planned' ? 'Agendada' : item.status === 'ended' ? 'Terminada' : 'Cancelada'}</Badge>{canManageFleet && item.status === 'planned' && <><Button size="sm" variant="outline" onClick={() => void startAssignment(item)} disabled={new Date(item.starts_at).getTime() > Date.now()}>Activar</Button><Button size="sm" variant="ghost" onClick={() => void cancelAssignment(item)}><Ban className="mr-1 h-3.5 w-3.5" />Cancelar</Button></>}{canManageFleet && item.status === 'active' && <Button size="sm" variant="outline" onClick={() => void endAssignment(item)}><CheckCircle2 className="mr-1 h-3.5 w-3.5" />Terminar</Button>}</div></CardContent></Card>)}</div>}
       </section>
 
+      {activeArea === 'contracts' && <>
       <section id="fleet-contracts" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Contratos e contrapartes</h2><div className="flex flex-wrap items-center gap-2"><Input value={contractSearch} onChange={event => setContractSearch(event.target.value)} placeholder="Pesquisar contrato, referência ou contraparte…" aria-label="Pesquisar contratos" className="h-8 w-[230px]" /><Select value={contractStatusFilter} onValueChange={setContractStatusFilter}><SelectTrigger className="h-8 w-[160px]" aria-label="Filtrar contratos por estado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os estados</SelectItem><SelectItem value="draft">Rascunho</SelectItem><SelectItem value="active">Activo</SelectItem><SelectItem value="expired">Expirado</SelectItem><SelectItem value="terminated">Terminado</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select><Badge variant="outline">{filteredContracts.length} / {contracts.length}</Badge>{canExportFleet && <Button size="sm" variant="outline" onClick={exportContracts} disabled={contractsQuery.isLoading || contractsQuery.isError || counterpartiesQuery.isLoading || counterpartiesQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar contratos</Button>}</div></div>
         {contractsQuery.isLoading || counterpartiesQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
@@ -1382,6 +1413,27 @@ export default function FleetDashboard() {
       </section>}
 
       {people.length === 0 && <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed p-4"><p className="text-sm text-muted-foreground">Ainda não existem pessoas para associar aos activos. Registe aqui uma pessoa ou importe uma lista CSV.</p>{canManageFleet && <Button size="sm" variant="outline" onClick={() => setPersonDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar pessoa</Button>}</div>}
+
+      </>}
+
+      {activeArea === 'finance' && (
+        <section aria-label="Economia da frota e Tesouraria" className="space-y-4">
+          <div>
+            <h2 className="font-semibold">Economia da frota e Tesouraria</h2>
+            <p className="mt-1 text-sm text-muted-foreground">O FKT Frota acompanha os custos e o contexto económico da operação. A Tesouraria do Core mantém o registo financeiro oficial da organização.</p>
+          </div>
+          <Card>
+            <CardHeader><CardTitle>Tesouraria do FKT Core</CardTitle></CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-sm text-muted-foreground">Pagamentos, recebimentos, liquidações e saldos devem ser tratados na Tesouraria. Não registe aqui um segundo movimento para representar o mesmo pagamento ou recebimento.</p>
+              <p className="text-sm text-muted-foreground">Os custos associados aos eventos Fleet permanecem no histórico operacional. A criação e associação automática de movimentos da Tesouraria a esses eventos ainda não está implementada; até existir essa ligação, registe o movimento financeiro uma única vez na Tesouraria e mantenha a referência ao evento Fleet.</p>
+              <a href="/finance" className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Abrir Tesouraria</a>
+            </CardContent>
+          </Card>
+        </section>
+      )}
+
+      </>}
 
       <Dialog open={personDialogOpen} onOpenChange={open => { setPersonDialogOpen(open); if (!open) { setPersonName(''); setPersonEmail(''); setPersonPhone(''); } }}>
         <DialogContent>
@@ -1473,6 +1525,8 @@ export default function FleetDashboard() {
           <DialogFooter><Button variant="outline" onClick={() => setAssignmentDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createAssignment()} disabled={!canManageFleet || !assetId || !personId || !assignmentStartsAt || Number.isNaN(new Date(assignmentStartsAt).getTime())}>Registar afectação</Button></DialogFooter>
         </DialogContent>
       </Dialog>
+        </main>
+      </div>
     </div>
   );
 }
