@@ -337,3 +337,26 @@ A revisão da primeira leitura Owner-only identificou que a listagem já escolhi
 - Foram acrescentados três testes pgTAP estruturais para estes limites.
 
 Commits: `1908ca5e` e `33f0e2ba`. A CI e a reconstrução de base de dados foram accionadas para estes commits; os resultados ainda estavam em execução na última consulta. Nenhuma migration remota foi aplicada e nenhuma Edge Function foi publicada.
+
+## 2.14 Decisões funcionais aprovadas — 24/12/2026
+
+As decisões seguintes foram confirmadas pelo responsável do produto e complementam os contratos técnicos anteriores. São requisitos funcionais; a sua aprovação não prova implementação.
+
+1. **Repositório central:** o FKT Cofre é o repositório documental transversal do FKT Core. Cada documento tem uma única identidade e armazenamento; pode ser consultado no Cofre e nos contextos das aplicações a que está associado, sem duplicação.
+2. **Documentos gerados:** todos os documentos gerados pelos módulos FKT são armazenados automaticamente no Cofre, identificando o módulo de origem.
+3. **Documentos importados:** ficheiros carregados pelo utilizador também ficam no Cofre e podem ser associados a módulos, entidades, projectos ou assuntos, sem duplicar o documento.
+4. **Proveniência:** conservar a origem do documento e, quando aplicável, o módulo, entidade, projecto ou assunto associado, autor e data de criação.
+5. **Desactivação de módulos:** desactivar um módulo não elimina documentos. O proprietário mantém o acesso autorizado pelo Cofre; a reactivação recupera o acesso contextual no módulo.
+6. **Eliminação:** eliminar ou desassociar um documento num módulo não o elimina do Cofre. A eliminação definitiva é centralizada no Cofre, por utilizador autorizado, com auditoria e respeito pelas obrigações legais de conservação.
+7. **Versionamento:** nunca sobrescrever versões anteriores. Cada actualização cria uma nova versão; autor, data e origem ficam registados. As versões anteriores podem ser consultadas e descarregadas; os contextos apresentam a versão actual.
+8. **Formatos:** aceitar PDF, documentos Office, imagens/fotografias, folhas de cálculo, texto e documentos gerados pelas aplicações FKT. Outros formatos ficam sujeitos a validação. Ficheiros executáveis ou potencialmente perigosos não são executados nem disponibilizados para abertura directa.
+9. **Partilha:** suportar acesso privado, interno ao workspace e externo através de ligação temporária, protegida e revogável, quando permitido. A partilha externa não torna o documento permanentemente público.
+10. **Auditoria:** registar carregamentos, consultas, descarregamentos, partilhas e destinatários, alterações e novas versões, eliminações e tentativas de eliminação, com actor, data e hora. Utilizadores comuns não podem alterar os registos.
+11. **Recuperação:** documentos eliminados passam por uma área temporária de recuperação. Só utilizadores autorizados podem restaurar. A eliminação definitiva respeita obrigações legais; a restauração preserva versões e auditoria.
+12. **Pesquisa:** permitir pesquisa por nome/título, tipo, data de criação, autor, aplicação de origem, entidade, projecto, assunto e palavras-chave, com filtros combináveis e resultados limitados às permissões do utilizador.
+13. **Capacidade:** armazenamento centralizado por workspace, sem duplicação. Limites por ficheiro configuráveis pelo Administrador Global, monitorização da capacidade e avisos de aproximação ao limite. Não eliminar documentos automaticamente por falta de espaço.
+14. **Integridade:** cada ficheiro tem uma impressão digital SHA-256; recalcular para cada nova versão. Usar o hash para verificar integridade e identificar ficheiros idênticos.
+15. **Backups:** cópias automáticas diárias, independentes do armazenamento principal, encriptadas e com retenção configurável; realizar testes periódicos de recuperação e registar operações de backup/restauro. Backups não substituem versionamento nem auditoria.
+16. **Integração Core:** os módulos utilizam o serviço documental central do Core; não mantêm um arquivo documental independente nem um segundo ciclo de vida documental. As relações e autorizações específicas de cada domínio são preservadas.
+
+**Estado:** decisões funcionais aprovadas. A implementação, cobertura de todos os módulos e validação operacional continuam sujeitas a verificação no código, testes e ambiente remoto. Não marcar requisitos como concluídos apenas por constarem desta especificação.
