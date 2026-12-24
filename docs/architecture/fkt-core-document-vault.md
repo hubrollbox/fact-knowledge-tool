@@ -302,3 +302,16 @@ O Cofre já declara UNIQUE(id, workspace_id) em fkt_documents e fkt_document_ver
 **Ajuste obrigatório ao plano:** a primeira migration Fleet–Cofre não pode declarar FKs para versões contratuais nem planos de manutenção até acrescentar as respectivas chaves compostas. A tabela de ligações deve começar apenas com alvos cuja chave composta esteja comprovada, ou incluir as constraints adicionais na mesma migration após confirmar a ausência de duplicados e a compatibilidade. Não criar ainda a migration: os gates antimalware/leitura/download continuam pendentes.
 
 Esta validação foi feita por leitura das migrations na main; não é uma consulta à Supabase remota e não prova que o schema remoto coincide com a branch. Não houve DDL, alteração de dados ou teste remoto.
+
+
+## 2.11 Cofre — primeira operação de leitura autenticada (24/12/2026)
+
+Foi acrescentada uma primeira fronteira de leitura server-side, limitada ao Owner do workspace:
+
+- `fkt_vault_list_owner_documents` devolve metadados e apenas a última versão com estado `clean`; não devolve bucket nem path.
+- `fkt_vault_resolve_owner_download` confirma novamente titularidade, workspace, documento não arquivado e versão `clean`; rejeita explicitamente o bucket de quarentena. O path só é devolvido à função server-side.
+- `fkt_vault_record_owner_download` regista o evento apenas depois de a Edge Function obter o objecto com sucesso.
+- A Edge Function `fkt-vault-read` autentica a sessão, verifica o estado da conta e usa service role apenas no servidor. A descarga é transmitida como anexo, sem URL assinada ou path exposto ao browser, com `no-store` e `nosniff`.
+- Os três RPCs só podem ser invocados por `service_role`; a autorização Owner é repetida dentro das funções SQL. Editors e Viewers continuam sem acesso através desta primeira operação.
+
+A migration e a Edge Function estão apenas no repositório. Não foram aplicadas migrations, publicadas Edge Functions, alterados secrets ou configurados recursos externos. Esta entrega ainda não prova execução dos testes pgTAP/CI, integração em runtime, cobertura de preview/exportação/processamento interno, nem validação E2E. Não activar o Cofre enquanto os gates do scanner e da leitura completa não estiverem comprovados.
