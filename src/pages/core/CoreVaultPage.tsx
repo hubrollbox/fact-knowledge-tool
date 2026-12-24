@@ -51,17 +51,23 @@ export default function CoreVaultPage() {
       return;
     }
     setLoading(true);
-    const { data, error } = await supabase.functions.invoke('fkt-vault-read', {
-      body: { action: 'list', workspace_id: workspace.id },
-    });
-    if (error) {
-      toast.error('Não foi possível consultar o Cofre. Confirme se o serviço está publicado.');
+    try {
+      const { data, error } = await supabase.functions.invoke('fkt-vault-read', {
+        body: { action: 'list', workspace_id: workspace.id },
+      });
+      if (error) {
+        toast.error('Não foi possível consultar o Cofre. Confirme se o serviço está publicado.');
+        setDocuments([]);
+      } else {
+        const result = data as { documents?: VaultDocument[] } | null;
+        setDocuments(Array.isArray(result?.documents) ? result.documents : []);
+      }
+    } catch {
+      toast.error('Não foi possível consultar o Cofre.');
       setDocuments([]);
-    } else {
-      const result = data as { documents?: VaultDocument[] } | null;
-      setDocuments(Array.isArray(result?.documents) ? result.documents : []);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, [workspace?.id, isOwner]);
 
   useEffect(() => { void load(); }, [load]);
