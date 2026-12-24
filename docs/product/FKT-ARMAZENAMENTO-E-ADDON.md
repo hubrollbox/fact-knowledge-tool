@@ -51,7 +51,7 @@ A proposta abaixo serve para dimensionamento e discussão comercial. Não altera
 | Pro | 100 GB | Capacidade partilhada para pequenas equipas e PME. |
 | Enterprise | Contratual | Dimensionada após levantamento de utilização, retenção e necessidades de recuperação. |
 
-**Recomendação:** manter esta matriz como hipótese de trabalho até existir medição de utilização real por workspace e análise de custos completos. A capacidade base não é espaço reservado fisicamente; é um limite lógico de utilização.
+**Recomendação:** manter esta matriz como hipótese de trabalho até existir medição de utilização real por workspace e análise de custos completos. A capacidade base não é espaço reservado fisicamente; é um limite lógico de utilização. As capacidades não se acumulam entre níveis: o nível activo determina uma única quota base (por exemplo, Pro = 100 GB, não Core 5 GB + Pro 100 GB). Os addons activos somam-se à quota base.
 
 ### Addons — catálogo inicial proposto
 
