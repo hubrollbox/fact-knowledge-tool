@@ -472,7 +472,6 @@ export default function FleetDashboard() {
   const previewCsvFile = async (file: File | null) => {
     setCsvPreview(null);
     setCsvFileName('');
-    setCsvFile(null);
     setCsvError('');
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
