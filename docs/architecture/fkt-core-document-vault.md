@@ -320,7 +320,7 @@ A migration e a Edge Function estão apenas no repositório. Não foram aplicada
 ## 2.12 Cofre — primeira superfície de utilização no Core (24/12/2026)
 
 - A rota autenticada `/cofre` e a entrada **Cofre** na secção Informação do Core passam a expor a operação de leitura Owner-only.
-- A página invoca `fkt-vault-read` para listar metadados e descarregar versões; a resposta binária é pedida como Blob e o browser não recebe bucket nem path.
+- A página invoca `fkt-vault-read` para listar metadados. A descarga usa `fetch` autenticado com o Bearer da sessão e recebe o corpo como Blob; não depende de opções não suportadas pelo `FunctionsClient` nem expõe bucket/path ao browser.
 - A listagem considera exclusivamente a versão mais recente de cada documento. Se a versão mais recente estiver pendente, em análise, infectada, não suportada ou em erro, o documento não aparece; não há fallback silencioso para uma versão antiga limpa.
 - Editors e Viewers recebem uma indicação de indisponibilidade, não uma listagem parcial nem acesso directo ao Storage.
 
