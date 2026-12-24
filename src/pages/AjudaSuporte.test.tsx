@@ -39,7 +39,15 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: mocks.support.user }) }));
-vi.mock('@/components/support/useSupportData', () => ({ useSupportData: () => mocks.support }));
+vi.mock('@/components/support/useSupportData', async () => {
+  const React = await import('react');
+  return {
+    useSupportData: () => {
+      const [newTicketOpen, setNewTicketOpen] = React.useState(false);
+      return { ...mocks.support, newTicketOpen, setNewTicketOpen };
+    },
+  };
+});
 vi.mock('@/components/layout/AppLayout', () => ({ AppLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
 
 import AjudaSuporte from './AjudaSuporte';
