@@ -1,7 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(8);
+SELECT plan(10);
 
 SELECT has_function(
   'public',
@@ -29,6 +29,19 @@ SELECT ok(
   'Only service_role can invoke the download resolver RPC'
 );
 
+SELECT has_function(
+  'public',
+  'fkt_vault_record_owner_download',
+  ARRAY['uuid', 'uuid', 'uuid', 'uuid'],
+  'Owner download audit RPC exists'
+);
+SELECT ok(
+  has_function_privilege('service_role', 'public.fkt_vault_record_owner_download(uuid,uuid,uuid,uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.fkt_vault_record_owner_download(uuid,uuid,uuid,uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.fkt_vault_record_owner_download(uuid,uuid,uuid,uuid)', 'EXECUTE'),
+  'Only service_role can invoke the download audit RPC'
+);
+
 SELECT ok(
   position('workspace_is_owner' in pg_get_functiondef(
     'public.fkt_vault_list_owner_documents(uuid,uuid)'::regprocedure
@@ -51,13 +64,16 @@ SELECT ok(
   'Document listing only returns clean versions'
 );
 SELECT ok(
-  position('document_downloaded' in pg_get_functiondef(
-    'public.fkt_vault_resolve_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
-  )) > 0
-  AND position('fkt-vault-quarantine' in pg_get_functiondef(
+  position('fkt-vault-quarantine' in pg_get_functiondef(
     'public.fkt_vault_resolve_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
   )) > 0,
-  'Download resolution audits access and rejects quarantine objects'
+  'Download resolution rejects quarantine objects'
+);
+SELECT ok(
+  position('document_downloaded' in pg_get_functiondef(
+    'public.fkt_vault_record_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
+  )) > 0,
+  'Successful download audit is recorded by a separate server-only RPC'
 );
 
 SELECT * FROM finish();
