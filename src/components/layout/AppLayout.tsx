@@ -166,14 +166,15 @@ export function AppLayout({ children }: AppLayoutProps) {
     const activeModule = moduleGroups.find(group =>
       path === group.primary.href || path.startsWith(`${group.primary.href}/`)
     );
+    if (activeModule) groups.push(activeModule.slug);
     if (path === '/gestao' || path.startsWith('/gestao/')) groups.push('workspace');
     if (path === '/ajuda-suporte' || path.startsWith('/ajuda-suporte/') || path === '/gestao/perfil') {
       groups.push('account-support');
     }
 
     setOpenModules(groups);
-    setModuleSectionOpen(false);
-    setMobileModuleSectionOpen(false);
+    setModuleSectionOpen(Boolean(activeModule));
+    setMobileModuleSectionOpen(Boolean(activeModule));
   }, [location.pathname, moduleGroups]);
 
   useEffect(() => {
