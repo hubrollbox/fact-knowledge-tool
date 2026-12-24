@@ -29,14 +29,6 @@ Para cada execução:
 
 A pausa de operações não está automatizada nem implementada por este runbook. Não alterar permissões, activar manutenção ou bloquear uploads em produção sem autorização e procedimento operacional próprios.
 
-- Executar a rotina diariamente e após alterações relevantes, sempre que possível.
-- Usar um disco físico cifrado, com acesso restrito. Manter, se existir, uma segunda cópia física separada.
-- Nunca colocar palavras-passe, connection strings, tokens ou chaves em scripts, commits, issues ou logs.
-- Não apagar cópias antigas antes de confirmar a integridade da nova cópia.
-- Uma exportação concluída não equivale a um restauro testado.
-- A cópia PostgreSQL não contém os objectos binários do Storage.
-- Este procedimento não cria agendamento automático: exige execução diária por uma pessoa até existir uma solução de automação aprovada.
-
 ## 2. Preparação única
 
 Instalar a Supabase CLI e Docker Desktop. A documentação Supabase indica que `supabase db dump` executa o `pg_dump` num contentor Docker.
