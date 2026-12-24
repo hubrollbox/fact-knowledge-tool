@@ -2,7 +2,7 @@ import { Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { inputClass, ticketModules, type TicketFormValue } from './supportConfig';
+import { inputClass, ticketModules, type ModuleKey, type TicketFormValue } from './supportConfig';
 
 export function NewTicketForm({ form, files, saving, onForm, onFiles, onSubmit, onCancel }: {
   form: TicketFormValue; files: File[]; saving: boolean;
