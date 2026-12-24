@@ -35,8 +35,19 @@ export const statusStyles: Record<TicketStatus, string> = {
   resolved: 'border border-border bg-background text-muted-foreground',
 };
 export const inputClass = 'w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring';
-export function moduleToneClass(_key: ModuleKey) {
-  return 'border-l-primary bg-muted/40 text-foreground';
+export function moduleToneClass(key: ModuleKey) {
+  const tones: Record<ModuleKey, string> = {
+    core: 'border-l-muted-foreground bg-muted/40 text-foreground',
+    works: 'border-l-primary bg-muted/40 text-foreground',
+    inspect: 'border-l-accent-foreground bg-muted/40 text-foreground',
+    perito: 'border-l-ring bg-muted/40 text-foreground',
+    lex: 'border-l-secondary-foreground bg-muted/40 text-foreground',
+    vet: 'border-l-muted-foreground bg-muted/40 text-foreground',
+    compliance: 'border-l-destructive bg-muted/40 text-foreground',
+    fleet: 'border-l-foreground bg-muted/40 text-foreground',
+    dev: 'border-l-border bg-muted/40 text-foreground',
+  };
+  return tones[key];
 }
 export function formatDate(value: string) {
   const date = new Date(value);
