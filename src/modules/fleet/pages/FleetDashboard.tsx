@@ -49,6 +49,16 @@ type FleetSource = {
   created_at: string;
 };
 
+type FleetImportBatch = {
+  id: string;
+  source_id: string;
+  provider_report_type: string;
+  file_name: string;
+  status: string;
+  total_rows: number;
+  created_at: string;
+};
+
 type FleetContractVersion = {
   id: string;
   contract_id: string;
@@ -91,7 +101,7 @@ type FleetQuery<T> = PromiseLike<{ data: T | null; error: { message: string } | 
   single: () => FleetQuery<{ id: string }>;
 };
 
-type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions' | 'fleet_sources' | 'fleet_maintenance_plans' | 'fleet_events') => FleetQuery<unknown> };
+type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions' | 'fleet_sources' | 'fleet_import_batches' | 'fleet_import_rows' | 'fleet_maintenance_plans' | 'fleet_events') => FleetQuery<unknown> };
 type FleetCapabilityClient = { rpc: (fn: 'fkt_fleet_can', args: { _workspace_id: string; _capability: 'view_fleet' | 'manage_fleet' | 'view_economics' | 'export_fleet_data' }) => PromiseLike<{ data: boolean | null; error: { message: string } | null }> };
 const fleetDb = supabase as unknown as FleetDataClient;
 const capabilityDb = supabase as unknown as FleetCapabilityClient;
@@ -172,6 +182,8 @@ export default function FleetDashboard() {
   const [assignmentStatusFilter, setAssignmentStatusFilter] = useState('all');
   const [csvPreview, setCsvPreview] = useState<FleetCsvPreview | null>(null);
   const [csvFileName, setCsvFileName] = useState('');
+  const [csvFile, setCsvFile] = useState<File | null>(null);
+  const [financialBatchSaving, setFinancialBatchSaving] = useState(false);
   const [financialCsvMapping, setFinancialCsvMapping] = useState<Partial<Record<FleetFinancialImportField, string>>>({});
   const [csvAssetType, setCsvAssetType] = useState<'vehicle' | 'equipment' | 'other'>('vehicle');
   const [csvImporting, setCsvImporting] = useState(false);
@@ -434,6 +446,7 @@ export default function FleetDashboard() {
   const previewCsvFile = async (file: File | null) => {
     setCsvPreview(null);
     setCsvFileName('');
+    setCsvFile(null);
     setCsvError('');
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
@@ -451,6 +464,7 @@ export default function FleetDashboard() {
         return;
       }
       setCsvPreview(result);
+      setCsvFile(file);
       const financialAnalysis = analyzeFleetFinancialCsv(result);
       setFinancialCsvMapping(Object.fromEntries(
         Object.entries(financialAnalysis.suggestedMapping).map(([field, index]) => [field, String(index)])
