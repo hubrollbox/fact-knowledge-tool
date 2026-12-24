@@ -142,6 +142,17 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Documento indisponível." }, 404);
     }
 
+    const { error: auditError } = await callRpc<void>(admin, "fkt_vault_record_owner_download", {
+      _actor_id: authData.user.id,
+      _workspace_id: body.workspace_id,
+      _document_id: resolved.document_id,
+      _version_id: resolved.version_id,
+    });
+    if (auditError) {
+      console.error("vault_download_audit_failed", auditError.code ?? "unknown");
+      return json({ error: "Não foi possível concluir o registo de auditoria." }, 500);
+    }
+
     const filename = safeDownloadName(resolved.original_name);
     return new Response(file.stream(), {
       status: 200,
