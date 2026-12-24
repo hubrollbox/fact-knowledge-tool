@@ -315,3 +315,13 @@ Foi acrescentada uma primeira fronteira de leitura server-side, limitada ao Owne
 - Os três RPCs só podem ser invocados por `service_role`; a autorização Owner é repetida dentro das funções SQL. Editors e Viewers continuam sem acesso através desta primeira operação.
 
 A migration e a Edge Function estão apenas no repositório. Não foram aplicadas migrations, publicadas Edge Functions, alterados secrets ou configurados recursos externos. Esta entrega ainda não prova execução dos testes pgTAP/CI, integração em runtime, cobertura de preview/exportação/processamento interno, nem validação E2E. Não activar o Cofre enquanto os gates do scanner e da leitura completa não estiverem comprovados.
+
+
+## 2.12 Cofre — primeira superfície de utilização no Core (24/12/2026)
+
+- A rota autenticada `/cofre` e a entrada **Cofre** na secção Informação do Core passam a expor a operação de leitura Owner-only.
+- A página invoca `fkt-vault-read` para listar metadados e descarregar versões; a resposta binária é pedida como Blob e o browser não recebe bucket nem path.
+- A listagem considera exclusivamente a versão mais recente de cada documento. Se a versão mais recente estiver pendente, em análise, infectada, não suportada ou em erro, o documento não aparece; não há fallback silencioso para uma versão antiga limpa.
+- Editors e Viewers recebem uma indicação de indisponibilidade, não uma listagem parcial nem acesso directo ao Storage.
+
+Esta superfície está no código da `main`, mas a Edge Function e a migration ainda não foram publicadas/aplicadas. A validação CI e pgTAP foi accionada e estava em fila no último ponto de consulta. O estado Vercel `build-rate-limit` é independente e não confirma o build da aplicação. O Cofre continua bloqueado até à validação automatizada, configuração scanner, cobertura de leitura/preview/exportação e E2E.
