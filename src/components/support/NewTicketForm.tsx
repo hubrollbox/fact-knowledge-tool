@@ -2,11 +2,11 @@ import { Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { inputClass, ticketModules, type ModuleKey } from './supportConfig';
+import { inputClass, ticketModules, type TicketFormValue } from './supportConfig';
 
 export function NewTicketForm({ form, files, saving, onForm, onFiles, onSubmit, onCancel }: {
-  form: { module: ModuleKey; category: string; subject: string; description: string }; files: File[]; saving: boolean;
-  onForm: (value: { module: ModuleKey; category: string; subject: string; description: string }) => void;
+  form: TicketFormValue; files: File[]; saving: boolean;
+  onForm: (value: TicketFormValue) => void;
   onFiles: (files: File[]) => void; onSubmit: (event: React.FormEvent) => void; onCancel: () => void;
 }) {
   return <form onSubmit={onSubmit} className="space-y-4 rounded-lg border border-border bg-card p-5">
