@@ -49,3 +49,5 @@ export function formatReviewDate(value: string | null) {
 }
 export const emptyFaqForm = () => ({ id: '', module: 'core' as ModuleKey, category: 'Utilização', question: '', answer: '', is_published: false, sort_order: 10 });
 export const emptyTicketForm = () => ({ module: 'core' as ModuleKey, category: 'Dúvida', subject: '', description: '' });
+export type SupportFaqFormValue = ReturnType<typeof emptyFaqForm>;
+export type TicketFormValue = ReturnType<typeof emptyTicketForm>;
