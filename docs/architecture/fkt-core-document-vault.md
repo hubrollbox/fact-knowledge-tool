@@ -360,3 +360,17 @@ As decisões seguintes foram confirmadas pelo responsável do produto e compleme
 16. **Integração Core:** os módulos utilizam o serviço documental central do Core; não mantêm um arquivo documental independente nem um segundo ciclo de vida documental. As relações e autorizações específicas de cada domínio são preservadas.
 
 **Estado:** decisões funcionais aprovadas. A implementação, cobertura de todos os módulos e validação operacional continuam sujeitas a verificação no código, testes e ambiente remoto. Não marcar requisitos como concluídos apenas por constarem desta especificação.
+
+
+## Implementação — histórico de versões no Cofre (24/12/2026)
+
+- [x] A listagem do Cofre passa a apresentar todas as versões com estado `clean`, desde que a versão actual do documento também esteja `clean`.
+- [x] O Owner pode descarregar qualquer versão histórica limpa; a resolução continua a validar workspace, titularidade, documento não arquivado, bucket privado e exclusão da quarentena.
+- [x] Cada download histórico gera o evento `document_downloaded` associado à versão efectivamente descarregada.
+- [x] A interface agrupa as versões por documento e disponibiliza a descarga individual.
+- [x] Testes pgTAP actualizados para verificar que a resolução e a auditoria já não impõem a restrição à versão mais recente.
+- [ ] CI e Supabase Database Tests desta alteração ainda em execução no momento do registo.
+- [ ] Esta alteração é código/migration versionada; não foi aplicada à Supabase remota nem publicada a Edge Function.
+- [ ] O acesso continua limitado ao Owner. Partilha, pesquisa transversal, recuperação/eliminações, integração integral de todos os consumidores, scanner real e backups/restauro continuam sujeitos aos respectivos critérios e validações.
+
+Commits na `main`: `e0fbf9f` (migration), `9328d7d` (testes), `848633c` (interface).
