@@ -1423,10 +1423,6 @@ export default function FleetDashboard() {
 
       </>}
 
-
-
-      </>}
-
       {activeArea === 'finance' && (
         <section aria-label="Economia da frota e Tesouraria" className="space-y-4">
           <div>
