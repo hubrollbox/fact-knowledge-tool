@@ -3,7 +3,7 @@ import { Download, FileText, RefreshCw, ShieldCheck } from 'lucide-react';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { toast } from 'sonner';
@@ -82,11 +82,11 @@ export default function CoreVaultPage() {
         return;
       }
 
-      const response = await fetch(`${supabase.supabaseUrl}/functions/v1/fkt-vault-read`, {
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/fkt-vault-read`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${sessionData.session.access_token}`,
-          apikey: supabase.supabaseKey,
+          apikey: SUPABASE_PUBLISHABLE_KEY,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
