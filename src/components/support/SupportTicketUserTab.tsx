@@ -4,7 +4,7 @@ import { SupportTicketFilters } from './SupportTicketFilters';
 import { SupportTicketList } from './SupportTicketList';
 import { SupportTicketDetail } from './SupportTicketDetail';
 import { NewTicketForm } from './NewTicketForm';
-import type { TicketFormValue, SupportAttachment, SupportMessage, SupportTicket, TicketEvent, TicketStatus } from './supportConfig';
+import type { TicketFormValue, SupportAttachment, SupportMessage, SupportTicket, TicketEvent, TicketStatus, ModuleKey } from './supportConfig';
 
 export function SupportTicketUserTab({ filteredTickets, selectedTicket, messages, events, attachments, isGlobalAdmin, newTicketOpen, form, files, reply, saving, filters, onFilter, onClearFilters, onOpen, onBack, onNew, onCancelNew, onForm, onFiles, onSubmit, onReply, onReplyChange, onStatus }: {
   filteredTickets: SupportTicket[]; selectedTicket: SupportTicket | null; messages: SupportMessage[]; events: TicketEvent[]; attachments: SupportAttachment[];
