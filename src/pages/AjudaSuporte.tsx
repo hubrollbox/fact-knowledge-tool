@@ -97,7 +97,7 @@ export default function AjudaSuporte() {
       <QueryState loading={support.loading} skeletonRows={3}>
         {tab === 'help' && <SupportHelpTab faqs={support.faqs} user={Boolean(user)} query={knowledgeQuery} module={knowledgeModule} onQuery={setKnowledgeQuery} onModule={setKnowledgeModule} />}
         {tab === 'tickets' && user && <SupportTicketUserTab
-          tickets={support.tickets} filteredTickets={filteredTickets} selectedTicket={support.selectedTicket}
+          filteredTickets={filteredTickets} selectedTicket={support.selectedTicket}
           messages={support.messages} events={support.ticketEvents} attachments={support.attachments}
           isGlobalAdmin={support.isGlobalAdmin} newTicketOpen={support.newTicketOpen} form={support.ticketForm}
           files={support.selectedFiles} reply={support.reply} saving={support.saving}
