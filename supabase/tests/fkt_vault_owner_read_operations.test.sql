@@ -66,8 +66,11 @@ SELECT ok(
 SELECT ok(
   position('fkt-vault-quarantine' in pg_get_functiondef(
     'public.fkt_vault_resolve_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
+  )) > 0
+  AND position('storage.buckets' in pg_get_functiondef(
+    'public.fkt_vault_resolve_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
   )) > 0,
-  'Download resolution rejects quarantine objects'
+  'Download resolution rejects quarantine and public buckets'
 );
 SELECT ok(
   position('document_downloaded' in pg_get_functiondef(
