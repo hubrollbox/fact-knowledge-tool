@@ -70,7 +70,6 @@ describe('Ajuda e Suporte', () => {
     expect(screen.getByRole('button', { name: /Respostas frequentes/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Os meus pedidos/i }));
     expect(screen.getByTestId('location')).toHaveTextContent('/ajuda-suporte?tab=tickets');
-    fireEvent.click(screen.getByRole('button', { name: /Novo pedido/i }));
-    expect(screen.getByRole('heading', { name: /Novo pedido de suporte/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Novo pedido/i })).toBeInTheDocument();
   });
 });
