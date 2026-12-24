@@ -33,7 +33,7 @@ VALUES ('f9720000-0000-4000-8000-000000000001',
  'f9710000-0000-4000-8000-000000000001','vehicle','Viatura de teste',
  'f9700000-0000-4000-8000-000000000001');
 
-SELECT plan(12);
+SELECT plan(15);
 
 SELECT has_column('public','finance_items','source_module',
   'Finance items keep the originating module');
@@ -110,6 +110,10 @@ SELECT is((SELECT count(*)::integer FROM public.finance_transactions
     WHERE source_module='fleet'
       AND source_record_id='f9730000-0000-4000-8000-000000000001')),0,
   'Creating the payable does not create a cash/bank transaction');
+SELECT is((SELECT count(*)::integer FROM public.finance_items
+  WHERE source_module='fleet'
+    AND source_record_id='f9730000-0000-4000-8000-000000000002'),0,
+  'An event without a cost does not create a Finance item');
 
 SELECT * FROM finish();
 ROLLBACK;
