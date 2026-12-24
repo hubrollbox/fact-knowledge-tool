@@ -1284,6 +1284,8 @@ export default function FleetDashboard() {
         {canViewContractVersions && !contractVersionsQuery.isError && !contractVersionsQuery.isLoading && expiringContractCount > 0 && <div className="rounded-lg border p-3"><p className="text-sm font-medium">Contratos a terminar</p><ul className="mt-2 space-y-1 text-sm">{Array.from(new Set(contractVersions.filter(version => version.valid_from <= todayFleet && version.valid_until !== null && version.valid_until >= todayFleet && version.valid_until <= maintenanceAlertThrough).map(version => version.contract_id))).slice(0, 5).map(contractId => { const contract = contracts.find(item => item.id === contractId); const version = contractVersions.filter(item => item.contract_id === contractId && item.valid_from <= todayFleet && item.valid_until !== null && item.valid_until >= todayFleet).sort((a, b) => b.version_number - a.version_number)[0]; return <li key={contractId}>{version?.valid_until ? fleetDisplayDate(version.valid_until) : ''} · {contract?.contract_type ?? 'Contrato'}{contract?.reference ? ' · ' + contract.reference : ''}</li>; })}</ul></div>}
       </section>
 
+      </>}
+
       {activeArea === 'imports' && <>
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Fontes de actividade</h2><div className="flex items-center gap-2">{canExportFleet && <Button size="sm" variant="outline" onClick={exportSources} disabled={sourcesQuery.isLoading || sourcesQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar fontes</Button>}{canManageFleet && <Button size="sm" variant="outline" onClick={() => setSourceDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar fonte</Button>}</div></div>
@@ -1327,12 +1329,14 @@ export default function FleetDashboard() {
 
 
 
+      {activeArea === 'overview' && <>
       <section aria-label="Indicadores do FKT Frotas" className="grid gap-3 sm:grid-cols-3">
         <DashboardMetricCard title="Activos" value={assetsQuery.isError ? '—' : assets.length} description="Registados no workspace" icon={<CarFront className="h-5 w-5" />} loading={assetsQuery.isLoading} />
         <DashboardMetricCard title="Em operação" value={assetsQuery.isError ? '—' : assets.filter(item => item.status === 'active').length} description="Activos com estado activo" icon={<Badge className="h-5 w-5 rounded-full p-0" />} loading={assetsQuery.isLoading} />
         <DashboardMetricCard title="Afectações activas" value={assignmentsQuery.isError ? '—' : activeAssignments.length} description="Pessoa e activo associados" icon={<UserRound className="h-5 w-5" />} loading={assignmentsQuery.isLoading} />
       </section>
       </>}
+
 
 
 
@@ -1416,6 +1420,10 @@ export default function FleetDashboard() {
 
       </>}
 
+
+
+      </>}
+
       {activeArea === 'finance' && (
         <section aria-label="Economia da frota e Tesouraria" className="space-y-4">
           <div>
@@ -1432,8 +1440,6 @@ export default function FleetDashboard() {
           </Card>
         </section>
       )}
-
-      </>}
 
       <Dialog open={personDialogOpen} onOpenChange={open => { setPersonDialogOpen(open); if (!open) { setPersonName(''); setPersonEmail(''); setPersonPhone(''); } }}>
         <DialogContent>
