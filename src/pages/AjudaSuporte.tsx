@@ -18,7 +18,7 @@ import { SupportTicketUserTab } from '@/components/support/SupportTicketUserTab'
 import { SupportManageTab } from '@/components/support/SupportManageTab';
 import { SupportVisitorCta } from '@/components/support/SupportVisitorCta';
 import { useSupportData } from '@/components/support/useSupportData';
-import { type FAQ, type ModuleKey, type SupportTicket, type TicketStatus } from '@/components/support/supportConfig';
+import { type FAQ, type ModuleKey, type TicketStatus } from '@/components/support/supportConfig';
 
 type SupportTab = 'help' | 'tickets' | 'manage';
 
