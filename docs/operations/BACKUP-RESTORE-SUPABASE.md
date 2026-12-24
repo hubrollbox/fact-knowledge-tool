@@ -13,6 +13,29 @@
 - Uma exportação concluída não equivale a um restauro testado.
 - A cópia PostgreSQL não contém os objectos binários do Storage.
 - Este procedimento não cria agendamento automático: exige execução diária por uma pessoa até existir uma solução de automação aprovada.
+- **A exportação da base de dados e a cópia do Storage são operações separadas; este procedimento não cria, por si só, um ponto de recuperação transaccionalmente consistente.**
+
+## 1.1 Consistência entre PostgreSQL e Storage
+
+Os metadados dos ficheiros residem na base de dados, enquanto o conteúdo binário é guardado no Storage. Se houver uploads, eliminações ou alterações durante a exportação/cópia, a base de dados e os objectos copiados podem representar estados diferentes.
+
+Para cada execução:
+
+1. Definir uma janela de cópia e registar a hora de início/fim em UTC.
+2. Sempre que operacionalmente possível, suspender temporariamente operações que alterem ficheiros (upload, substituição, movimento e eliminação) durante a exportação PostgreSQL e a cópia Storage. Não suspender leitura/download.
+3. Se não for possível suspender essas operações, identificar a cópia como **não consistente no tempo** e não a considerar um ponto de recuperação validado; será necessária reconciliação adicional de metadados e objectos.
+4. Registar a janela e qualquer actividade de escrita que tenha ocorrido.
+5. Só considerar a recuperação comprovada depois de um restauro de teste que valide conjuntamente registos e ficheiros.
+
+A pausa de operações não está automatizada nem implementada por este runbook. Não alterar permissões, activar manutenção ou bloquear uploads em produção sem autorização e procedimento operacional próprios.
+
+- Executar a rotina diariamente e após alterações relevantes, sempre que possível.
+- Usar um disco físico cifrado, com acesso restrito. Manter, se existir, uma segunda cópia física separada.
+- Nunca colocar palavras-passe, connection strings, tokens ou chaves em scripts, commits, issues ou logs.
+- Não apagar cópias antigas antes de confirmar a integridade da nova cópia.
+- Uma exportação concluída não equivale a um restauro testado.
+- A cópia PostgreSQL não contém os objectos binários do Storage.
+- Este procedimento não cria agendamento automático: exige execução diária por uma pessoa até existir uma solução de automação aprovada.
 
 ## 2. Preparação única
 
