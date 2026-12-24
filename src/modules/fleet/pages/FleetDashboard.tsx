@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CarFront, Plus, Search, UserRound, Link2, CheckCircle2, Download, Pencil, Power, Ban } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -157,7 +158,9 @@ export default function FleetDashboard() {
   const canExportFleet = exportCapabilityQuery.data === true;
   const canViewContractVersions = viewCapabilityQuery.data === true && canViewEconomics;
   const canCreateContractVersion = canViewContractVersions && canManageFleet;
-  const [activeArea, setActiveArea] = useState<'overview' | 'assets' | 'people' | 'operations' | 'maintenance' | 'contracts' | 'imports' | 'finance'>('overview');
+  const { area } = useParams<{ area?: string }>();
+  const validAreas = ['overview', 'assets', 'people', 'operations', 'maintenance', 'contracts', 'imports', 'finance'] as const;
+  const activeArea = validAreas.includes(area as typeof validAreas[number]) ? area as typeof validAreas[number] : 'overview';
   const [search, setSearch] = useState('');
   const [assetTypeFilter, setAssetTypeFilter] = useState('all');
   const [assetStatusFilter, setAssetStatusFilter] = useState('all');
@@ -1228,32 +1231,7 @@ export default function FleetDashboard() {
         description="Activos, pessoas e afectações operacionais num único espaço de trabalho."
       />
 
-      <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <aside className="lg:sticky lg:top-20 lg:self-start">
-          <nav aria-label="Áreas do FKT Frotas" className="flex gap-1 overflow-x-auto rounded-lg border bg-card p-2 lg:flex-col lg:overflow-visible">
-            {[
-              ['overview', 'Visão geral'],
-              ['assets', 'Viaturas e activos'],
-              ['people', 'Pessoas e afectações'],
-              ['operations', 'Operação e histórico'],
-              ['maintenance', 'Manutenção'],
-              ['contracts', 'Contratos'],
-              ['imports', 'Importações e fontes'],
-              ['finance', 'Economia e Tesouraria'],
-            ].map(([area, label]) => (
-              <button
-                key={area}
-                type="button"
-                aria-current={activeArea === area ? 'page' : undefined}
-                onClick={() => setActiveArea(area as typeof activeArea)}
-                className={`shrink-0 rounded-md px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeArea === area ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'}`}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
-        </aside>
-        <main className="min-w-0 space-y-6">
+      <div className="space-y-6">
       {activeArea === 'overview' && <>
       <section aria-label="Percurso de demonstração do FKT Frotas" className="rounded-lg border p-4 space-y-3">
         <div>
@@ -1530,7 +1508,7 @@ export default function FleetDashboard() {
           <DialogFooter><Button variant="outline" onClick={() => setAssignmentDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createAssignment()} disabled={!canManageFleet || !assetId || !personId || !assignmentStartsAt || Number.isNaN(new Date(assignmentStartsAt).getTime())}>Registar afectação</Button></DialogFooter>
         </DialogContent>
       </Dialog>
-        </main>
+
       </div>
     </div>
   );
