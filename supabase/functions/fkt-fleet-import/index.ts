@@ -245,7 +245,8 @@ Deno.serve(async (req: Request) => {
       }
       const safeFields = { ...mappedFields };
       delete safeFields.person_or_item;
-      const fingerprint = await sha256Text(JSON.stringify({ mapping_version: 1, mapped_fields: safeFields }));
+      const canonicalFields = Object.fromEntries(Object.entries(safeFields).sort(([left], [right]) => left.localeCompare(right)));
+      const fingerprint = await sha256Text(JSON.stringify({ mapping_version: 1, mapped_fields: canonicalFields }));
       const duplicateInFile = rowFingerprints.has(fingerprint);
       rowFingerprints.add(fingerprint);
       if (duplicateInFile) warnings.push("Linha repetida no próprio ficheiro; será excluída da revisão.");
