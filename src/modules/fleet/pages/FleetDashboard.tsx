@@ -105,6 +105,12 @@ type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'f
 type FleetCapabilityClient = { rpc: (fn: 'fkt_fleet_can', args: { _workspace_id: string; _capability: 'view_fleet' | 'manage_fleet' | 'view_economics' | 'export_fleet_data' }) => PromiseLike<{ data: boolean | null; error: { message: string } | null }> };
 const fleetDb = supabase as unknown as FleetDataClient;
 const capabilityDb = supabase as unknown as FleetCapabilityClient;
+type FleetReviewClient = {
+  rpc: (fn: 'fkt_fleet_review_import_row', args: {
+    _workspace_id: string; _batch_id: string; _row_id: string; _decision: 'accept' | 'reject'; _reason: string | null;
+  }) => PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }>;
+};
+const fleetReviewDb = supabase as unknown as FleetReviewClient;
 
 type Person = { id: string; name: string; entity_type: 'person' | 'organization' };
 
@@ -185,6 +191,9 @@ export default function FleetDashboard() {
   const [csvFileName, setCsvFileName] = useState('');
   const [financialImportSaving, setFinancialImportSaving] = useState(false);
   const [expandedImportBatchId, setExpandedImportBatchId] = useState<string | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<FleetImportRow | null>(null);
+  const [reviewReason, setReviewReason] = useState('');
+  const [reviewSaving, setReviewSaving] = useState(false);
   const [financialCsvMapping, setFinancialCsvMapping] = useState<Partial<Record<FleetFinancialImportField, string>>>({});
   const [csvAssetType, setCsvAssetType] = useState<'vehicle' | 'equipment' | 'other'>('vehicle');
   const [csvImporting, setCsvImporting] = useState(false);
@@ -507,6 +516,32 @@ export default function FleetDashboard() {
       toast.error(error instanceof Error ? error.message : 'Não foi possível registar o relatório.');
     } finally {
       setFinancialImportSaving(false);
+    }
+  };
+
+  const decideImportRow = async (row: FleetImportRow, decision: 'accept' | 'reject', reason: string | null = null) => {
+    if (!workspace?.id || !expandedImportBatchId || !canManageFleet || !canViewEconomics) return;
+    setReviewSaving(true);
+    try {
+      const { error } = await fleetReviewDb.rpc('fkt_fleet_review_import_row', {
+        _workspace_id: workspace.id,
+        _batch_id: expandedImportBatchId,
+        _row_id: row.id,
+        _decision: decision,
+        _reason: reason,
+      });
+      if (error) throw new Error(error.message);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['fleet-import-rows', workspace.id, expandedImportBatchId] }),
+        queryClient.invalidateQueries({ queryKey: ['fleet-import-batches', workspace.id] }),
+      ]);
+      setReviewTarget(null);
+      setReviewReason('');
+      toast.success(decision === 'accept' ? 'Linha aceite e decisão auditada.' : 'Linha rejeitada e motivo auditado.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível registar a decisão.');
+    } finally {
+      setReviewSaving(false);
     }
   };
 
@@ -1337,7 +1372,7 @@ export default function FleetDashboard() {
                 {importRowsQuery.isLoading ? <p className="text-xs text-muted-foreground">A carregar linhas…</p>
                   : importRowsQuery.isError ? <p className="text-xs text-destructive">Não foi possível consultar as linhas deste relatório.</p>
                   : (importRowsQuery.data ?? []).length === 0 ? <p className="text-xs text-muted-foreground">Este lote não tem linhas disponíveis para consulta.</p>
-                  : <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-left text-xs"><thead><tr className="border-b text-muted-foreground"><th className="py-2 pr-3">Linha</th><th className="py-2 pr-3">Referência</th><th className="py-2 pr-3">Estado</th><th className="py-2 pr-3">Mapeamento</th><th className="py-2">Campos mapeados</th></tr></thead><tbody>{(importRowsQuery.data ?? []).map(row => <tr key={row.id} className="border-b align-top"><td className="py-2 pr-3 tabular-nums">{row.source_row_number}</td><td className="py-2 pr-3">{row.source_record_key ?? '—'}</td><td className="py-2 pr-3">{row.row_status}</td><td className="py-2 pr-3">{row.mapping_status}</td><td className="py-2">{Object.entries(row.source_payload?.mapped_fields ?? {}).filter(([field]) => field !== 'person_or_item').map(([field, value]) => <div key={field}><span className="text-muted-foreground">{field}:</span> {value || '—'}</div>)}{(row.warnings ?? []).map((warning, index) => <p key={index} className="text-amber-700">{warning}</p>)}</td></tr>)}</tbody></table></div>}
+                  : <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-xs"><thead><tr className="border-b text-muted-foreground"><th className="py-2 pr-3">Linha</th><th className="py-2 pr-3">Referência</th><th className="py-2 pr-3">Estado</th><th className="py-2 pr-3">Mapeamento</th><th className="py-2">Campos mapeados e observações</th><th className="py-2">Decisão</th></tr></thead><tbody>{(importRowsQuery.data ?? []).map(row => <tr key={row.id} className="border-b align-top"><td className="py-2 pr-3 tabular-nums">{row.source_row_number}</td><td className="py-2 pr-3">{row.source_record_key ?? '—'}</td><td className="py-2 pr-3">{row.row_status === 'pending' ? 'Pendente' : row.row_status === 'accepted' ? 'Aceite' : row.row_status === 'rejected' ? 'Rejeitada' : row.row_status === 'duplicate' ? 'Duplicada' : row.row_status}</td><td className="py-2 pr-3">{row.mapping_status}</td><td className="py-2">{Object.entries(row.source_payload?.mapped_fields ?? {}).filter(([field]) => field !== 'person_or_item').map(([field, value]) => <div key={field}><span className="text-muted-foreground">{field}:</span> {value || '—'}</div>)}{(row.warnings ?? []).map((warning, index) => <p key={index} className="text-amber-700">{warning}</p>)}</td><td className="py-2"><div className="flex flex-wrap gap-1">{row.row_status === 'pending' && canManageFleet && <><Button size="sm" onClick={() => void decideImportRow(row, 'accept')} disabled={reviewSaving}>Aceitar</Button><Button size="sm" variant="outline" onClick={() => { setReviewTarget(row); setReviewReason(''); }} disabled={reviewSaving}>Rejeitar</Button></>}</div></td></tr>)}</tbody></table></div>}
               </div>}
             </div>;
           })}</div>}
@@ -1556,6 +1591,23 @@ export default function FleetDashboard() {
           </Card>
         </section>
       )}
+
+      <Dialog open={!!reviewTarget} onOpenChange={open => { if (!open && !reviewSaving) { setReviewTarget(null); setReviewReason(''); } }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Rejeitar linha {reviewTarget?.source_row_number}</DialogTitle>
+            <DialogDescription>O motivo é obrigatório e ficará associado à decisão na auditoria. A rejeição não cria nem altera movimentos na Tesouraria.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="fleet-import-review-reason">Motivo da rejeição *</Label>
+            <Textarea id="fleet-import-review-reason" value={reviewReason} onChange={event => setReviewReason(event.target.value)} maxLength={1000} rows={3} placeholder="Indique o motivo concreto da rejeição." />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setReviewTarget(null)} disabled={reviewSaving}>Cancelar</Button>
+            <Button variant="destructive" onClick={() => reviewTarget && void decideImportRow(reviewTarget, 'reject', reviewReason.trim())} disabled={reviewSaving || !reviewReason.trim()}>Confirmar rejeição</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={personDialogOpen} onOpenChange={open => { setPersonDialogOpen(open); if (!open) { setPersonName(''); setPersonEmail(''); setPersonPhone(''); } }}>
         <DialogContent>
