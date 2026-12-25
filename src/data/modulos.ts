@@ -295,8 +295,8 @@ export const modulos: Modulo[] = [
     ],
     rotaPrincipal: '/fleet',
     descricaoLonga: [
-      'O âmbito previsto para o FKT Frotas abrange activos, pessoas, afectações, contratos, actividade e informação económica no mesmo workspace FKT Core.',
-      'O âmbito previsto contempla registo de activos e pessoas, afectações, contratos e versões, histórico de eventos operacionais, importação e exportação CSV, planeamento de manutenção e alertas por data e odómetro. A integração automática com plataformas externas e a reconciliação económica avançada não fazem parte da oferta actual.',
+      'O FKT Frotas organiza activos, pessoas, afectações, contratos, eventos operacionais e informação económica no mesmo workspace FKT Core.',
+      'A base operacional contempla registo de activos e pessoas, afectações, contratos e versões, histórico de eventos operacionais, importação e exportação CSV, planeamento de manutenção e alertas por data e odómetro. Eventos Fleet com custo positivo geram automaticamente um compromisso a pagar na Tesouraria do mesmo workspace; esta criação não regista movimento de caixa nem liquidação. A criação automática de receitas e a reconciliação económica avançada não estão implementadas. A integração automática com plataformas externas não faz parte da oferta actual.',
       'O FKT Frotas não é um sistema de rastreamento GPS, despacho ou contabilidade certificada. Os apuramentos e decisões económicas exigem revisão humana.',
     ],
     funcionalidades: [
@@ -309,14 +309,14 @@ export const modulos: Modulo[] = [
       { icone: 'Wallet', titulo: 'Custos registados', descricao: 'Registo e consulta de custos associados a eventos, sujeitos às permissões económicas. Não constitui contabilidade nem cálculo de lucro.' },
     ],
     faq: [
-      { q: 'O que é o FKT Frotas?', a: 'O FKT Frotas é um módulo de gestão operacional de frotas, activável por workspace pelo Administrador Global. A base operacional está implementada; a integração Fleet–Tesouraria, o acesso documental pelo Cofre e o pipeline persistente de importações continuam em desenvolvimento.' },
+      { q: 'O que é o FKT Frotas?', a: 'O FKT Frotas é um módulo de gestão operacional de frotas, activável por workspace pelo Administrador Global. A base operacional está implementada. Os eventos com custo positivo criam automaticamente um compromisso a pagar na Tesouraria do mesmo workspace; o acesso documental pelo Cofre e o pipeline persistente de importações continuam em desenvolvimento.' },
       { q: 'O FKT Frotas destina-se apenas a operadores de transporte?', a: 'O módulo destina-se a organizações com diferentes tipos de frota e actividade. A adequação de cada requisito legal ou operacional tem de ser confirmada por categoria e jurisdição.' },
       { q: 'Posso importar relatórios da Uber e da Bolt?', a: 'Não existe um formato validado especificamente para relatórios Uber ou Bolt, nem sincronização automática ou ligação directa por API. A importação CSV genérica existe, mas os modelos específicos destas plataformas não estão validados.' },
-      { q: 'O FKT Frotas calcula automaticamente o lucro?', a: 'Não. O FKT Frotas não substitui contabilidade certificada nem permite determinar lucro líquido sem bases completas. A integração com a Tesouraria Core e os cálculos de resultado continuam por concluir.' },
+      { q: 'O FKT Frotas calcula automaticamente o lucro?', a: 'Não. O FKT Frotas não substitui contabilidade certificada nem permite determinar lucro líquido sem bases completas. Os custos positivos registados em eventos geram um compromisso a pagar na Tesouraria, mas não criam um movimento de caixa nem uma liquidação. A criação automática de receitas e os cálculos de resultado não estão implementados.' },
       { q: 'O FKT Frotas inclui GPS, despacho ou pagamentos automáticos?', a: 'Não. Rastreamento GPS em tempo real, despacho e rotas, pagamentos automáticos e contabilidade certificada não fazem parte do âmbito anunciado.' },
       { q: 'Que operações estão previstas?', a: 'A base operacional contempla activos, pessoas, afectações, contratos e versões, eventos operacionais, importação/exportação CSV, manutenção e alertas por data e odómetro. A ingestão persistente e algumas integrações continuam em desenvolvimento.' },
       { q: 'Como são actualizados os alertas de manutenção?', a: 'Os alertas por odómetro dependem da leitura mais recente registada no histórico do activo; não estimam quilometragem futura.' },
-      { q: 'Posso importar dados por CSV?', a: 'O código actual permite importar CSV de activos, pessoas, afectações, contratos e eventos, com validação no browser e gravação directa nos respectivos registos. Ainda não existe pipeline persistente de lotes, ficheiro original, reconciliação e recuperação de importações. Os formatos Uber/Bolt não estão validados.' },
+      { q: 'Posso importar dados por CSV?', a: 'O código actual permite importar CSV de activos, pessoas, afectações, contratos e eventos, com validação no browser e gravação directa nos respectivos registos. Ainda não existe pipeline persistente de lotes, ficheiro original, reconciliação e recuperação de importações. A análise preliminar de cabeçalhos financeiros Uber/Bolt não cria receitas nem movimentos na Tesouraria; os formatos específicos destas plataformas não estão validados.' },
       { q: 'Já está disponível?', a: 'O FKT Frotas pode ser activado por workspace pelo Administrador Global. A disponibilidade em cada workspace depende dessa activação; as integrações ainda em desenvolvimento estão identificadas nesta página.' },
     ],
     fluxo: [
