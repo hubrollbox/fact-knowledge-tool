@@ -12,9 +12,9 @@ O FKT não é uma ferramenta de fact-checking, um ERP genérico, um software de 
 
 O FKT Core é a base funcional da plataforma e pode ser utilizado gratuitamente, sem período experimental ou prazo automático de conversão para pagamento. Inclui a gestão transversal de espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda e acompanhamento da actividade.
 
-A área Finance (Tesouraria) integra o Core e não é um módulo adicional. O FKT Cofre é o serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. A capacidade de armazenamento será definida por plano, com possibilidade de contratação de capacidade adicional através de addons; os limites e preços ainda não estão aprovados.
+A área Finance (Tesouraria) integra o Core e não é um módulo adicional. O FKT Cofre é o serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. A base de identidade documental, versões, metadados de integridade e fluxos de quarentena está implementada progressivamente; nem todos os percursos e integrações estão disponíveis. Alguns fluxos calculam checksums SHA-256, sem garantia de verificação universal de todos os ficheiros. A capacidade de armazenamento será definida por plano, com possibilidade de contratação de capacidade adicional através de addons; os limites e preços ainda não estão aprovados.
 
-As contas sem actividade durante 12 meses consecutivos serão bloqueadas. A definição técnica exacta do que conta como actividade deve ser documentada antes da implementação desta regra.
+Um workspace sem actividade funcional durante 12 meses consecutivos tem o acesso ao Core bloqueado. A reactivação depende exclusivamente do Administrador Global, exige motivo e fica registada em auditoria; a actividade do utilizador não reativa automaticamente o acesso.
 
 ## Módulos especializados
 
@@ -24,13 +24,15 @@ As contas sem actividade durante 12 meses consecutivos serão bloqueadas. A defi
 - [FKT Vistoria](https://v0-fact-knowledge-tool.vercel.app/modulos/perito) — organização de vistorias técnicas imobiliárias. Estado público: em preparação; sem acesso público aberto.
 - [FKT Jurídico](https://v0-fact-knowledge-tool.vercel.app/modulos/juridico) — dossiers, factos, documentos, prazos e estruturação de análise FIRAC. Está em avaliação exclusivamente por convite e não está disponível para utilização operacional.
 - [FKT Veterinária](https://v0-fact-knowledge-tool.vercel.app/modulos/vet) — informação de animais, ninhadas e alojamento. Estado público: em preparação; sem acesso público aberto.
-- [FKT Frotas](https://v0-fact-knowledge-tool.vercel.app/modulos/fleet) — âmbito previsto para activos, pessoas, afectações, contratos, eventos e manutenção. Em preparação; não disponível para utilização, contratação ou pedido de activação.
+- [FKT Frotas](https://v0-fact-knowledge-tool.vercel.app/modulos/fleet) — base operacional em regime de activação controlada por workspace: activos, pessoas, afectações, contratos, eventos, manutenção e importação/exportação CSV. Eventos com custo positivo geram automaticamente um compromisso a pagar na Tesouraria do mesmo workspace, sem criar movimento de caixa ou liquidação. A criação automática de receitas, o acesso documental pelo Cofre e o pipeline persistente de importações não estão implementados. Não existe integração automática Uber/Bolt nem formatos específicos validados.
 
 A apresentação de um módulo no catálogo descreve o seu âmbito e não significa que esteja operacional. A disponibilidade e o acesso são indicados na respectiva página.
 
 ## Modelo comercial
 
 O FKT Core é gratuito. As contas sem actividade durante 12 meses consecutivos serão bloqueadas, de acordo com uma definição técnica de actividade a documentar. Os níveis comerciais Solo, Pro e Enterprise são transversais à plataforma. Os módulos especializados são contratados separadamente, quando estiverem disponíveis. Os preços gerais, limites e condições comerciais ainda não estão definidos e serão comunicados antes de qualquer contratação.
+
+O procedimento de cópia de segurança actualmente documentado é manual e ainda não foi executado, automatizado ou validado por restauro de teste. Não existe anúncio de backup automático diário.
 
 ## Aplicações Android
 
