@@ -101,7 +101,9 @@ function isValidAmount(value: string): boolean {
   return parts.slice(1).every(part => part.length === 3);
 }
 async function sha256(bytes: Uint8Array): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  const digest = await crypto.subtle.digest("SHA-256", copy.buffer);
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 async function sha256Text(value: string): Promise<string> {
@@ -295,7 +297,7 @@ Deno.serve(async (req: Request) => {
       rejected_rows: outcome.rejected_rows,
       duplicate_rows: outcome.duplicate_rows,
       file_sha256: fileHash,
-      status: outcome.rejected_rows > 0 ? "partially_rejected" : "ready_for_review",
+      status: (outcome.rejected_rows ?? 0) > 0 ? "partially_rejected" : "ready_for_review",
     });
   } catch (error) {
     console.error("fleet_import_ingestion_failed", error instanceof Error ? error.message : "unknown");
