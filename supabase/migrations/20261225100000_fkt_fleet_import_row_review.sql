@@ -73,7 +73,7 @@ BEGIN
   SET row_status=CASE WHEN _decision='accept' THEN 'accepted' ELSE 'rejected' END,
       warnings=CASE
         WHEN _decision='reject' THEN warnings || jsonb_build_array('Rejeitada pelo utilizador: ' || _clean_reason)
-        WHEN _clean_reason IS NOT NULL THEN warnings || jsonb_build_array('Nota de revisão: ' || _reason)
+        WHEN _clean_reason IS NOT NULL THEN warnings || jsonb_build_array('Nota de revisão: ' || _clean_reason)
         ELSE warnings
       END
   WHERE id=_row_id AND batch_id=_batch_id AND workspace_id=_workspace_id;
