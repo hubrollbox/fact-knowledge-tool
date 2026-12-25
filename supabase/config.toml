@@ -46,3 +46,6 @@ verify_jwt = true
 
 [functions.upload-dossier-document]
 verify_jwt = true
+
+[functions.fkt-fleet-import]
+verify_jwt = true
