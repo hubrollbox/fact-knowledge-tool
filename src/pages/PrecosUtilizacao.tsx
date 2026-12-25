@@ -77,7 +77,7 @@ export default function PrecosUtilizacao() {
                 <p className="text-lg font-semibold">Gratuito.</p>
               </div>
               <p className="leading-relaxed text-muted-foreground">
-                Comece por reunir a actividade num só lugar. O Core dá-lhe a estrutura transversal para organizar o trabalho e acompanhar o que está por fazer, em curso e concluído.
+                O FKT Core é gratuito, sem período experimental nem conversão automática para um plano pago. A elegibilidade de acesso mantém-se enquanto existir actividade funcional no workspace; após 12 meses consecutivos sem actividade funcional, o acesso é bloqueado. A reactivação depende do Administrador Global, com motivo registado.
               </p>
               <Button asChild>
                 <Link to="/login?mode=register">Começar gratuitamente <ArrowRight className="ml-2 h-4 w-4" /></Link>
@@ -91,7 +91,7 @@ export default function PrecosUtilizacao() {
                 </div>
               ))}
             </div>
-            <p className="mx-auto mt-5 max-w-3xl text-center text-sm text-muted-foreground"><strong>FKT Cofre.</strong> Serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo espaço de trabalho. A disponibilização operacional depende da conclusão das validações técnicas e de segurança.</p>
+            <p className="mx-auto mt-5 max-w-3xl text-center text-sm text-muted-foreground"><strong>FKT Cofre.</strong> Serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. A base de identidade documental, versões e quarentena está implementada progressivamente; nem todos os percursos e integrações estão disponíveis. Os limites de armazenamento e preços adicionais ainda não estão aprovados.</p>
           </div>
         </section>
 
