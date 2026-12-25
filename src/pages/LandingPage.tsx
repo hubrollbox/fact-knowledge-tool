@@ -107,7 +107,7 @@ export default function LandingPage() {
               ))}
             </div>
             <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">O mesmo ambiente reúne o Core — incluindo Tesouraria — e os módulos especializados activados. A visão transversal permite acompanhar o trabalho sem separar a gestão comum dos processos específicos. O acesso depende das permissões atribuídas e da activação de cada módulo.</p>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground"><strong>Arquivo documental.</strong> Serviço transversal incluído no âmbito do FKT Core; ainda não disponível operacionalmente nesta versão.</p>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground"><strong>FKT Cofre.</strong> Serviço documental transversal integrado no FKT Core. A base de identidade documental, versões e fluxos de quarentena está implementada de forma progressiva; a disponibilidade depende dos percursos de utilização e das integrações que tenham sido validados. Não confundir o Cofre com a funcionalidade legada de dossiers arquivados.</p>
           </div>
         </section>
 
