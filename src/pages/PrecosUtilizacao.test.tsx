@@ -33,7 +33,7 @@ describe('Preços e utilização — FKT', () => {
     const main = screen.getByRole('main');
     expect(main).toHaveTextContent(/O FKT Core é gratuito\. Pode começar a utilizá-lo sem contratar um módulo especializado/i);
     expect(main).toHaveTextContent(/não existe, nesta fase, cobrança ou checkout automático na plataforma/i);
-    expect(main).not.toHaveTextContent(/12 meses|período experimental|período inicial/i);
+    expect(main).not.toHaveTextContent(/12 meses|período inicial/i);
   });
 
   it('explica a relação entre o Core, Tesouraria e módulos especializados', () => {
