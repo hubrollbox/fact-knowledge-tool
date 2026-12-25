@@ -30,23 +30,23 @@ DECLARE
   _rejected integer;
   _pending integer;
   _status text;
-  _reason text := NULLIF(btrim(_reason), '');
+  _clean_reason text := NULLIF(btrim(_reason), '');
 BEGIN
   IF _actor_id IS NULL THEN
     RAISE EXCEPTION 'Sessão inválida' USING ERRCODE='42501';
   END IF;
   IF _workspace_id IS NULL OR _batch_id IS NULL OR _row_id IS NULL
-    OR _decision NOT IN ('accept','reject') THEN
+    OR _decision IS NULL OR _decision NOT IN ('accept','reject') THEN
     RAISE EXCEPTION 'Decisão ou identificadores inválidos' USING ERRCODE='22023';
   END IF;
   IF NOT private.fleet_has_capability(_workspace_id,'manage_fleet')
     OR NOT private.fleet_has_capability(_workspace_id,'view_economics') THEN
     RAISE EXCEPTION 'Sem permissões para rever importações financeiras Fleet' USING ERRCODE='42501';
   END IF;
-  IF _decision='reject' AND (_reason IS NULL OR char_length(_reason)>1000) THEN
+  IF _decision='reject' AND (_clean_reason IS NULL OR char_length(_clean_reason)>1000) THEN
     RAISE EXCEPTION 'A rejeição exige um motivo com até 1.000 caracteres' USING ERRCODE='22023';
   END IF;
-  IF _decision='accept' AND _reason IS NOT NULL AND char_length(_reason)>1000 THEN
+  IF _decision='accept' AND _clean_reason IS NOT NULL AND char_length(_clean_reason)>1000 THEN
     RAISE EXCEPTION 'A nota excede 1.000 caracteres' USING ERRCODE='22023';
   END IF;
 
@@ -72,8 +72,8 @@ BEGIN
   UPDATE public.fleet_import_rows
   SET row_status=CASE WHEN _decision='accept' THEN 'accepted' ELSE 'rejected' END,
       warnings=CASE
-        WHEN _decision='reject' THEN warnings || jsonb_build_array('Rejeitada pelo utilizador: ' || _reason)
-        WHEN _reason IS NOT NULL THEN warnings || jsonb_build_array('Nota de revisão: ' || _reason)
+        WHEN _decision='reject' THEN warnings || jsonb_build_array('Rejeitada pelo utilizador: ' || _clean_reason)
+        WHEN _clean_reason IS NOT NULL THEN warnings || jsonb_build_array('Nota de revisão: ' || _reason)
         ELSE warnings
       END
   WHERE id=_row_id AND batch_id=_batch_id AND workspace_id=_workspace_id;
@@ -107,7 +107,7 @@ BEGIN
       'row_id',_row_id,
       'source_row_number',_row.source_row_number,
       'decision',_decision,
-      'reason',_reason,
+      'reason',_clean_reason,
       'previous_status',_row.row_status,
       'new_status',CASE WHEN _decision='accept' THEN 'accepted' ELSE 'rejected' END
     )
