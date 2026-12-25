@@ -77,7 +77,7 @@ export default function PrecosUtilizacao() {
                 <p className="text-lg font-semibold">Gratuito.</p>
               </div>
               <p className="leading-relaxed text-muted-foreground">
-                O FKT Core é gratuito, sem período experimental nem conversão automática para um plano pago. A elegibilidade de acesso mantém-se enquanto existir actividade funcional no workspace; após 12 meses consecutivos sem actividade funcional, o acesso é bloqueado. A reactivação depende do Administrador Global, com motivo registado.
+                O FKT Core é gratuito, sem período experimental nem conversão automática para um plano pago. O acesso está sujeito às condições de utilização e segurança publicadas nos Termos e Condições.
               </p>
               <Button asChild>
                 <Link to="/login?mode=register">Começar gratuitamente <ArrowRight className="ml-2 h-4 w-4" /></Link>
