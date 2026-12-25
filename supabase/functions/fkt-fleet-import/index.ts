@@ -184,6 +184,11 @@ Deno.serve(async (req: Request) => {
       return response({ error: "O CSV tem de conter cabeçalhos e entre 1 e 5.000 linhas, com até 100 colunas." }, 400);
     }
     for (const [, value] of indexes) if (Number(value) >= parsed.headers.length) return response({ error: "O mapeamento referencia uma coluna inexistente." }, 400);
+    const personalHeader = /(driver|motorista|condutor|person|user|nome|name|email|phone|telefone)/;
+    for (const [, column] of indexes) {
+      const header = parsed.headers[column].normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+      if (personalHeader.test(header)) return response({ error: "Não associe colunas de nomes, motoristas ou contactos a campos financeiros." }, 400);
+    }
     const referenceOrDateMapped = ["external_reference", "transaction_date", "period_start", "period_end"].some(field => Number.isInteger(mapping[field]));
     if (!referenceOrDateMapped) return response({ error: "Mapeie uma referência externa ou uma data/período." }, 400);
 
@@ -264,7 +269,7 @@ Deno.serve(async (req: Request) => {
       _workspace_id: workspaceId,
       _source_id: sourceId,
       _actor_id: authData.user.id,
-      _file_name: file.name.slice(0, 255),
+      _file_name: source.provider === "uber_fleet_portal" ? "relatorio-uber.csv" : "relatorio-bolt.csv",
       _file_sha256: fileHash,
       _file_size_bytes: bytes.byteLength,
       _provider_report_type: source.report_type,
