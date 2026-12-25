@@ -15,7 +15,7 @@ const fields = [
   "adjustment_amount", "net_payout", "currency",
 ] as const;
 type ImportField = typeof fields[number];
-type ParsedCsv = { headers: string[]; rows: string[][]; malformedRows: number[] };
+type ParsedCsv = { headers: string[]; rows: string[][]; rowNumbers: number[]; malformedRows: number[] };
 
 function response(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -68,7 +68,7 @@ function parseCsv(text: string): ParsedCsv {
   const data = rows.map((values, index) => ({ values, line: starts[index + 1] }));
   const malformedRows = data.filter(item => item.values.length !== headers.length).map(item => item.line);
   if (unterminated !== null && unterminated > 1 && !malformedRows.includes(unterminated)) malformedRows.push(unterminated);
-  return { headers, rows: data.map(item => item.values), malformedRows: malformedRows.sort((a,b)=>a-b) };
+  return { headers, rows: data.map(item => item.values), rowNumbers: data.map(item => item.line), malformedRows: malformedRows.sort((a,b)=>a-b) };
 }
 function isValidDate(value: string): boolean {
   const input = value.trim();
@@ -139,17 +139,23 @@ Deno.serve(async (req: Request) => {
     if (file.size < 1 || file.size > MAX_FILE_BYTES || file.name.length < 1 || file.name.length > 255) {
       return response({ error: "O CSV deve ter entre 1 byte e 5 MiB." }, 413);
     }
-    const mapping = JSON.parse(mappingValue) as Record<string, unknown>;
-    if (!mapping || typeof mapping !== "object" || Array.isArray(mapping) || Object.keys(mapping).some(key => !fields.includes(key as ImportField))) {
+    if (!file.name.toLowerCase().endsWith(".csv") && file.type !== "text/csv") return response({ error: "O ficheiro tem de ser CSV." }, 415);
+    const rawMapping = JSON.parse(mappingValue) as Record<string, unknown>;
+    if (!rawMapping || typeof rawMapping !== "object" || Array.isArray(rawMapping) || Object.keys(rawMapping).some(key => !fields.includes(key as ImportField))) {
       return response({ error: "Mapeamento inválido." }, 400);
     }
-    const indexes = Object.entries(mapping).filter(([key, value]) => key !== "person_or_item" && value !== null && value !== undefined);
+    const mapping: Record<string, number> = {};
+    for (const [field, rawIndex] of Object.entries(rawMapping)) {
+      if (field === "person_or_item" || rawIndex === null || rawIndex === undefined || rawIndex === "") continue;
+      const column = Number(rawIndex);
+      if (!Number.isInteger(column) || column < 0 || column >= MAX_COLUMNS) return response({ error: "Índice de coluna inválido." }, 400);
+      mapping[field] = column;
+    }
+    const indexes = Object.entries(mapping);
     const usedIndexes = new Set<number>();
     for (const [, value] of indexes) {
-      if (!Number.isInteger(value) || Number(value) < 0 || Number(value) >= MAX_COLUMNS || usedIndexes.has(Number(value))) {
-        return response({ error: "Cada campo deve apontar para uma coluna distinta e válida." }, 400);
-      }
-      usedIndexes.add(Number(value));
+      if (usedIndexes.has(value)) return response({ error: "Cada campo deve apontar para uma coluna distinta e válida." }, 400);
+      usedIndexes.add(value);
     }
     const amountFields = ["gross_amount", "commission_amount", "tips_amount", "bonuses_amount", "adjustment_amount", "net_payout"];
     if (!amountFields.some(field => Number.isInteger(mapping[field])) || !Number.isInteger(mapping.currency)) {
@@ -188,7 +194,7 @@ Deno.serve(async (req: Request) => {
     const invalidCurrencyRows: number[] = [];
     for (let index = 0; index < parsed.rows.length; index++) {
       const values = parsed.rows[index];
-      const rowNumber = index + 2;
+      const rowNumber = parsed.rowNumbers[index] ?? index + 2;
       const warnings: string[] = [];
       const mappedFields: Record<string, string> = {};
       for (const [field, column] of Object.entries(mapping)) {
@@ -227,10 +233,7 @@ Deno.serve(async (req: Request) => {
       const fingerprint = await sha256Text(JSON.stringify(normalizedValues));
       const duplicateInFile = rowFingerprints.has(fingerprint);
       rowFingerprints.add(fingerprint);
-      if (duplicateInFile && rowStatus !== "rejected") {
-        rowStatus = "rejected";
-        warnings.push("Linha repetida no próprio ficheiro.");
-      }
+      if (duplicateInFile) warnings.push("Linha repetida no próprio ficheiro; será excluída da revisão.");
       const safeFields = { ...mappedFields };
       delete safeFields.person_or_item;
       rowRecords.push({
@@ -248,6 +251,12 @@ Deno.serve(async (req: Request) => {
       });
     }
     const validCurrencies = Array.from(currencies);
+    if (validCurrencies.length > 1) {
+      for (const row of rowRecords) {
+        row.row_status = "rejected";
+        row.warnings.push("O relatório contém mais do que uma moeda; a linha não pode avançar para revisão.");
+      }
+    }
     const declaredCurrency = validCurrencies.length === 1 && invalidCurrencyRows.length === 0 ? validCurrencies[0] : null;
     const fileHash = await sha256(bytes);
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -274,7 +283,7 @@ Deno.serve(async (req: Request) => {
       rejected_rows: outcome.rejected_rows,
       duplicate_rows: outcome.duplicate_rows,
       file_sha256: fileHash,
-      status: "ready_for_review",
+      status: outcome.rejected_rows > 0 ? "partially_rejected" : "ready_for_review",
     });
   } catch (error) {
     console.error("fleet_import_ingestion_failed", error instanceof Error ? error.message : "unknown");
