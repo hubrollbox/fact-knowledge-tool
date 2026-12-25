@@ -14,7 +14,7 @@ O FKT Core é a base funcional da plataforma e pode ser utilizado gratuitamente,
 
 A área Finance (Tesouraria) integra o Core e não é um módulo adicional. O FKT Cofre é o serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. A base de identidade documental, versões, metadados de integridade e fluxos de quarentena está implementada progressivamente; nem todos os percursos e integrações estão disponíveis. Alguns fluxos calculam checksums SHA-256, sem garantia de verificação universal de todos os ficheiros. A capacidade de armazenamento será definida por plano, com possibilidade de contratação de capacidade adicional através de addons; os limites e preços ainda não estão aprovados.
 
-Um workspace sem actividade funcional durante 12 meses consecutivos tem o acesso ao Core bloqueado. A reactivação depende exclusivamente do Administrador Global, exige motivo e fica registada em auditoria; a actividade do utilizador não reativa automaticamente o acesso.
+As condições de acesso e a regra de elegibilidade por inactividade constam dos Termos e Condições públicos.
 
 ## Módulos especializados
 
