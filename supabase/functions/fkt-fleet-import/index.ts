@@ -278,6 +278,7 @@ Deno.serve(async (req: Request) => {
     });
     if (registerError) {
       if (registerError.code === "42501") return response({ error: "A fonte ou as permissões já não estão válidas." }, 403);
+      if (registerError.code === "22023") return response({ error: "Os dados não passaram a validação do servidor. Confirme o mapeamento e a moeda suportada pela Tesouraria." }, 400);
       throw new Error("Import registration failed");
     }
     const outcome = result as { duplicate_file?: boolean; batch_id?: string; total_rows?: number; rejected_rows?: number; duplicate_rows?: number };
