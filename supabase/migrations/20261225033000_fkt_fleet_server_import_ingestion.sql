@@ -138,8 +138,13 @@ BEGIN
       _final_status := 'rejected';
       _rejected := _rejected + 1;
     ELSIF EXISTS (
-      SELECT 1 FROM public.fleet_import_rows r
-      WHERE r.workspace_id=_workspace_id AND r.row_fingerprint=_fingerprint
+      SELECT 1
+      FROM public.fleet_import_rows r
+      JOIN public.fleet_import_batches prior_batch
+        ON prior_batch.id=r.batch_id AND prior_batch.workspace_id=r.workspace_id
+      WHERE r.workspace_id=_workspace_id
+        AND prior_batch.source_id=_source_id
+        AND r.row_fingerprint=_fingerprint
     ) THEN
       _final_status := 'duplicate';
       _rejected := _rejected + 1;
