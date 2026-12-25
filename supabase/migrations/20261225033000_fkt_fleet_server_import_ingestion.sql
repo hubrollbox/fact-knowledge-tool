@@ -3,7 +3,7 @@ BEGIN;
 CREATE TABLE public.fleet_import_audit_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   workspace_id uuid NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE,
-  batch_id uuid REFERENCES public.fleet_import_batches(id) ON DELETE RESTRICT,
+  batch_id uuid REFERENCES public.fleet_import_batches(id) ON DELETE SET NULL,
   actor_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   action text NOT NULL CHECK (action IN ('batch_registered','duplicate_file_rejected')),
   file_sha256 text NOT NULL CHECK (file_sha256 ~ '^[a-f0-9]{64}$'),
@@ -120,8 +120,8 @@ BEGIN
     IF jsonb_typeof(_row)<>'object'
       OR COALESCE(_row->>'source_row_number','') !~ '^[1-9][0-9]*$'
       OR COALESCE(_row->>'row_fingerprint','') !~ '^[a-f0-9]{64}$'
-      OR jsonb_typeof(_row->'source_payload')<>'object'
-      OR jsonb_typeof(_row->'warnings')<>'array'
+      OR COALESCE(jsonb_typeof(_row->'source_payload'),'')<>'object'
+      OR COALESCE(jsonb_typeof(_row->'warnings'),'')<>'array'
       OR COALESCE(_row->>'row_status','') NOT IN ('pending','rejected') THEN
       RAISE EXCEPTION 'Estrutura de linha inválida' USING ERRCODE='22023';
     END IF;
