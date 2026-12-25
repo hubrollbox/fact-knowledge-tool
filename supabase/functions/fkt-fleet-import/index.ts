@@ -73,7 +73,7 @@ function parseCsv(text: string): ParsedCsv {
 function isValidDate(value: string): boolean {
   const input = value.trim();
   let year: number, month: number, day: number;
-  const iso = input.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T].*)?$/);
+  const iso = input.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:0\d|1\d|2[0-3]):[0-5]\d)?)?$/);
   const local = input.match(/^(\d{2})[/.](\d{2})[/.](\d{4})$/);
   if (iso) [, year, month, day] = iso.map(Number) as [number, number, number, number];
   else if (local) [, day, month, year] = local.map(Number) as [number, number, number, number];
