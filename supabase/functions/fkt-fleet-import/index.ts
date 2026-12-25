@@ -140,7 +140,9 @@ Deno.serve(async (req: Request) => {
       return response({ error: "O CSV deve ter entre 1 byte e 5 MiB." }, 413);
     }
     if (!file.name.toLowerCase().endsWith(".csv") && file.type !== "text/csv") return response({ error: "O ficheiro tem de ser CSV." }, 415);
-    const rawMapping = JSON.parse(mappingValue) as Record<string, unknown>;
+    let rawMapping: Record<string, unknown>;
+    try { rawMapping = JSON.parse(mappingValue) as Record<string, unknown>; }
+    catch { return response({ error: "Mapeamento inválido." }, 400); }
     if (!rawMapping || typeof rawMapping !== "object" || Array.isArray(rawMapping) || Object.keys(rawMapping).some(key => !fields.includes(key as ImportField))) {
       return response({ error: "Mapeamento inválido." }, 400);
     }
@@ -179,7 +181,12 @@ Deno.serve(async (req: Request) => {
     try { csvText = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
     catch { return response({ error: "O CSV não está codificado em UTF-8 válido." }, 415); }
     if (csvText.includes("\u0000")) return response({ error: "O CSV contém caracteres inválidos." }, 400);
-    const parsed = parseCsv(csvText);
+    let parsed: ParsedCsv;
+    try { parsed = parseCsv(csvText); }
+    catch (error) {
+      if (error instanceof Error && error.message === "CELL_TOO_LARGE") return response({ error: "Uma célula CSV excede o limite de 5.000 caracteres." }, 400);
+      throw error;
+    }
     if (parsed.headers.length < 2 || parsed.headers.length > MAX_COLUMNS || parsed.rows.length < 1 || parsed.rows.length > MAX_ROWS) {
       return response({ error: "O CSV tem de conter cabeçalhos e entre 1 e 5.000 linhas, com até 100 colunas." }, 400);
     }
@@ -234,13 +241,12 @@ Deno.serve(async (req: Request) => {
           warnings.push("Data inválida no campo " + field + ".");
         }
       }
-      const normalizedValues = values.map(value => value.trim().replace(/\s+/g, " "));
-      const fingerprint = await sha256Text(JSON.stringify(normalizedValues));
+      const safeFields = { ...mappedFields };
+      delete safeFields.person_or_item;
+      const fingerprint = await sha256Text(JSON.stringify({ mapping_version: 1, mapped_fields: safeFields }));
       const duplicateInFile = rowFingerprints.has(fingerprint);
       rowFingerprints.add(fingerprint);
       if (duplicateInFile) warnings.push("Linha repetida no próprio ficheiro; será excluída da revisão.");
-      const safeFields = { ...mappedFields };
-      delete safeFields.person_or_item;
       rowRecords.push({
         source_row_number: rowNumber,
         source_record_key: safeFields.external_reference?.slice(0, 240) || null,
