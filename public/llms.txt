@@ -10,7 +10,7 @@ Uma conta pode participar em vários espaços de trabalho, trabalhando num espa�
 
 ## Plataforma e serviços transversais
 
-- **FKT Core** — base funcional gratuita permanentemente, sem período experimental nem conversão automática para pagamento. Um workspace sem actividade funcional durante 12 meses consecutivos tem o acesso bloqueado; a reactivação depende exclusivamente do Administrador Global, com motivo e auditoria. Inclui espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda e acompanhamento.
+- **FKT Core** — base funcional gratuita permanentemente, sem período experimental nem conversão automática para pagamento. Inclui espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda e acompanhamento. As condições de acesso constam dos Termos e Condições.
 - **Finance (Tesouraria)** — área funcional integrada no Core; não é um módulo adicional.
 - **FKT Cofre** — serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. A base de identidade documental, versões, metadados de integridade e fluxos de quarentena está implementada progressivamente; nem todos os percursos e integrações estão disponíveis. Checksums SHA-256 dependem do percurso de carregamento/processamento. Não anunciar verificação universal de todos os ficheiros.
 
@@ -28,7 +28,7 @@ A descrição pública de um módulo não significa que todas as funcionalidades
 
 ## Modelo comercial
 
-O FKT Core é gratuito permanentemente, sujeito à regra de bloqueio por 12 meses consecutivos sem actividade funcional e reactivação exclusiva pelo Administrador Global. Os níveis Solo, Pro e Enterprise são transversais à plataforma. Os módulos especializados são contratados separadamente quando disponíveis. O armazenamento tem capacidade base por enquadramento comercial e poderá ser aumentado através de um addon associado ao workspace; quotas, preços e disponibilidade ainda não estão aprovados.
+O FKT Core é gratuito permanentemente. Os níveis Solo, Pro e Enterprise são transversais à plataforma. Os módulos especializados são contratados separadamente quando disponíveis. O armazenamento tem capacidade base por enquadramento comercial e poderá ser aumentado através de um addon associado ao workspace; quotas, preços e disponibilidade ainda não estão aprovados.
 
 O procedimento de cópia de segurança actualmente documentado é manual e ainda não foi executado, automatizado ou validado por restauro de teste. Não existe anúncio de backup automático diário.
 
