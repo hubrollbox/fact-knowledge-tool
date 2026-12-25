@@ -6,11 +6,11 @@ As FAQ são documentação funcional da plataforma. Não devem ser atualizadas a
 
 As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição do produto e os mesmos estados de acesso. A disponibilidade comercial e a possibilidade técnica de activar um módulo são conceitos separados.
 
-- **FKT Core:** gratuito e transversal. Documentar apenas capacidades comuns efectivamente disponíveis.
+- **FKT Core:** gratuito permanentemente e transversal. A regra de elegibilidade por inactividade e a reactivação administrativa são explicadas apenas nos Termos e Condições públicos; não divulgar o período interno nas páginas comerciais, FAQ ou conteúdos de descoberta.
 - **FKT Obras, FKT Inspecção, FKT Vistoria e FKT Conformidade:** estão em preparação para os respectivos gates. Só poderão ser apresentados como piloto depois de cumpridos os critérios de prontidão da issue #511; não existe, nesta fase, candidatura pública nem pedido normal de activação.
 - **FKT Jurídico:** avaliação exclusivamente por convite; não existe pedido público de activação nem acesso operacional.
 - **FKT Veterináriaerinária:** em preparação; acesso geral ainda não aberto.
-- **FKT Frotas:** em preparação; não disponível para utilização, contratação ou pedido de activação.
+- **FKT Frotas:** base operacional implementada e disponibilizada por activação controlada do workspace. Eventos com custo positivo criam automaticamente um compromisso a pagar na Tesouraria; não criam movimento de caixa nem liquidação. O acesso documental pelo Cofre e o pipeline persistente de importações continuam em desenvolvimento. Não existem formatos Uber/Bolt validados nem integração automática.
 - **FKT Dev:** fora do catálogo comercial e da navegação pública dos módulos. Preservar código e registos históricos; as FAQ Dev devem permanecer despublicadas.
 
 A ordem pública do catálogo deve seguir a nomenclatura aprovada: Obras, Inspecção, Vistoria, Jurídico, Veterinária, Conformidade e Frotas. O catálogo público é uma lista própria; não deve ser inferido da lista interna usada pelos selectors da aplicação.
@@ -121,11 +121,13 @@ Foi criada a migração `supabase/migrations/20261204000400_align_public_faq_wit
 
 ## Regra específica do FKT Frotas
 
-- O FKT Frotas está em preparação; não está disponível para utilização, contratação ou pedido de activação. Não comunicar «testes controlados» nem sugerir que existe um acesso de piloto.
-- A comunicação pública deve apresentar os elementos como âmbito previsto: activos, pessoas, afectações, contratos e versões, eventos operacionais, importação/exportação CSV, manutenção planeada e alertas por data/odómetro.
+- O FKT Frotas tem base operacional implementada e é disponibilizado por activação controlada do workspace; não confundir essa disponibilidade com acesso público irrestrito ou com conclusão de todas as integrações.
+- A base funcional contempla activos, pessoas, afectações, contratos e versões, eventos operacionais, importação/exportação CSV, manutenção e alertas por data/odómetro.
+- Eventos Fleet com custo positivo criam automaticamente um compromisso a pagar na Tesouraria do mesmo workspace. A criação do compromisso não cria movimento de caixa nem liquidação.
+- A criação automática de receitas, o acesso documental pelo FKT Cofre e o pipeline persistente de importações continuam por implementar.
 - Não anunciar sincronização automática com Uber, Bolt ou outras plataformas, rastreamento GPS, despacho, pagamentos automáticos, contabilidade certificada ou cálculo de lucro.
-- Os formatos de importação para Uber/Bolt não estão validados. Não instruir importações em workspaces reais antes da disponibilização formal e da validação dos modelos.
-- Os alertas por odómetro, quando disponibilizados, utilizarão a leitura mais recente registada em eventos; não estimam quilometragem futura. Os custos dependem das permissões económicas.
+- A análise preliminar de cabeçalhos financeiros Uber/Bolt não cria receitas nem movimentos na Tesouraria. Os formatos específicos destas plataformas não estão validados.
+- Os alertas por odómetro utilizam a leitura mais recente registada em eventos; não estimam quilometragem futura. Os custos dependem das permissões económicas.
 - Não publicar instruções operacionais como disponíveis em produção enquanto os critérios funcionais e os percursos autenticados não estiverem validados. A presença de código no repositório não comprova disponibilidade na Base de Conhecimento.
 
 ## Regra específica do FKT Jurídico
@@ -557,3 +559,14 @@ O Arquivo é o serviço documental transversal incluído no FKT Core. A comunica
 A pesquisa do repositório encontrou migrations e funções de base para documentos, versões, eventos, quarentena e registo de anexos Works. Contudo, a consulta read-only ao ledger da Supabase de produção terminou na versão `20261219151056`; as migrations Cofre de 19 e 20/12 não constam do ledger remoto. Assim, não há prova de que essa base esteja aplicada em produção nem de que o Cofre esteja operacional para os utilizadores.
 
 A formulação pública em `public/llms.txt` passa a ser: componente documental transversal prevista no Core para a Release 1.0, em preparação e ainda sem acesso geral. Não anunciar pesquisa documental, gestão de versões ou arquivo transversal como funcionalidades disponíveis antes da implementação, aplicação das migrations e validação dos percursos completos.
+
+
+## Reconciliação editorial das novas implementações — 25/12/2026
+
+- Landing page: substituída a afirmação de indisponibilidade total do arquivo pelo estado progressivo do FKT Cofre, sem prometer disponibilidade universal.
+- Preços: confirmado Core gratuito sem período experimental; a regra interna de inactividade é remetida para os Termos e Condições.
+- Segurança e Privacidade: distinguidos metadados/checksums e quarentena por percurso, sem afirmar cobertura universal; backups documentados como manuais e ainda não testados.
+- Termos: actualizada a regra de bloqueio por inactividade, incluindo a condição de não existir módulo operacional activo e a reactivação exclusiva pelo Administrador Global.
+- FKT Frotas: actualizada a integração automática de custos positivos para compromissos a pagar na Tesouraria; não confundir com movimento, liquidação ou receita.
+- FAQ Core: criada migração `20261225090000_align_public_core_faq_with_permanent_free_core.sql`. **Preparada no Git; ainda não aplicada à Supabase de produção.**
+- Não foi executada qualquer alteração à Supabase de produção nesta revisão.
