@@ -501,6 +501,7 @@ export default function FleetDashboard() {
         queryClient.invalidateQueries({ queryKey: ['fleet-import-rows', workspace.id] }),
       ]);
       setExpandedImportBatchId(data.batch_id);
+      setCsvFile(null);
       toast.success(`Relatório registado: ${data.total_rows} linhas, ${data.rejected_rows} rejeitadas ou duplicadas.`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível registar o relatório.');
