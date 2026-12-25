@@ -181,7 +181,9 @@ export default function FleetDashboard() {
   const [contractVersionStatusFilter, setContractVersionStatusFilter] = useState<'all' | 'current' | 'upcoming' | 'expired' | 'open_ended'>('all');
   const [assignmentStatusFilter, setAssignmentStatusFilter] = useState('all');
   const [csvPreview, setCsvPreview] = useState<FleetCsvPreview | null>(null);
+  const [csvFile, setCsvFile] = useState<File | null>(null);
   const [csvFileName, setCsvFileName] = useState('');
+  const [financialImportSaving, setFinancialImportSaving] = useState(false);
   const [expandedImportBatchId, setExpandedImportBatchId] = useState<string | null>(null);
   const [financialCsvMapping, setFinancialCsvMapping] = useState<Partial<Record<FleetFinancialImportField, string>>>({});
   const [csvAssetType, setCsvAssetType] = useState<'vehicle' | 'equipment' | 'other'>('vehicle');
@@ -313,7 +315,7 @@ export default function FleetDashboard() {
     enabled: !!workspace?.id && activeModules.includes('fleet') && canViewEconomics,
     queryFn: async () => {
       const { data, error } = await fleetDb.from('fleet_import_batches')
-        .select('id,source_id,provider_report_type,file_name,status,total_rows,created_at')
+        .select('id,source_id,provider_report_type,file_name,status,total_rows,accepted_rows,rejected_rows,created_at')
         .eq('workspace_id', workspace!.id)
         .order('created_at', { ascending: false });
       if (error) throw error;
@@ -469,8 +471,47 @@ export default function FleetDashboard() {
     ]);
   };
 
+  const registerFinancialCsvBatch = async () => {
+    if (!workspace?.id || !csvFile || !csvPreview || !selectedSource || !canManageFleet || !canViewEconomics) return;
+    if (selectedSource.status !== 'active' || !['uber_fleet_portal', 'bolt_fleet_portal'].includes(selectedSource.provider)) {
+      toast.error('Seleccione uma fonte Uber ou Bolt activa.');
+      return;
+    }
+    setFinancialImportSaving(true);
+    try {
+      const form = new FormData();
+      form.append('workspace_id', workspace.id);
+      form.append('source_id', selectedSource.id);
+      form.append('mapping', JSON.stringify(Object.fromEntries(
+        Object.entries(financialCsvMapping).filter(([, column]) => column !== undefined).map(([field, column]) => [field, Number(column)])
+      )));
+      form.append('file', csvFile, csvFile.name);
+      const { data, error } = await supabase.functions.invoke('fkt-fleet-import', { body: form });
+      if (error) {
+        let message = error.message || 'Não foi possível registar o relatório.';
+        try {
+          const details = await error.context?.json();
+          if (typeof details?.error === 'string') message = details.error;
+        } catch { /* Keep the safe generic error. */ }
+        throw new Error(message);
+      }
+      if (!data || typeof data.batch_id !== 'string') throw new Error('O servidor não confirmou o registo do lote.');
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['fleet-import-batches', workspace.id] }),
+        queryClient.invalidateQueries({ queryKey: ['fleet-import-rows', workspace.id] }),
+      ]);
+      setExpandedImportBatchId(data.batch_id);
+      toast.success(`Relatório registado: ${data.total_rows} linhas, ${data.rejected_rows} rejeitadas ou duplicadas.`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível registar o relatório.');
+    } finally {
+      setFinancialImportSaving(false);
+    }
+  };
+
   const previewCsvFile = async (file: File | null) => {
     setCsvPreview(null);
+    setCsvFile(null);
     setCsvFileName('');
     setCsvError('');
     if (!file) return;
@@ -489,6 +530,7 @@ export default function FleetDashboard() {
         return;
       }
       setCsvPreview(result);
+      setCsvFile(file);
       const financialAnalysis = analyzeFleetFinancialCsv(result);
       setFinancialCsvMapping(Object.fromEntries(
         Object.entries(financialAnalysis.suggestedMapping).map(([field, index]) => [field, String(index)])
@@ -1287,7 +1329,7 @@ export default function FleetDashboard() {
             const expanded = expandedImportBatchId === batch.id;
             return <div key={batch.id} className="space-y-2 rounded-md border p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="min-w-0"><p className="text-sm font-medium">{batch.file_name}</p><p className="text-xs text-muted-foreground">{source?.source_label ?? 'Fonte não disponível'} · {batch.provider_report_type} · {batch.total_rows} linhas · {new Date(batch.created_at).toLocaleString('pt-PT')}</p></div>
+                <div className="min-w-0"><p className="text-sm font-medium">{batch.file_name}</p><p className="text-xs text-muted-foreground">{source?.source_label ?? 'Fonte não disponível'} · {batch.provider_report_type} · {batch.total_rows} linhas · {batch.rejected_rows} rejeitadas/duplicadas · {new Date(batch.created_at).toLocaleString('pt-PT')}</p></div>
                 <div className="flex items-center gap-2"><Badge variant={batch.status === 'ready_for_review' ? 'secondary' : batch.status === 'partially_rejected' ? 'outline' : batch.status === 'rejected' ? 'destructive' : 'outline'}>{batch.status === 'ready_for_review' ? 'Aguarda revisão' : batch.status === 'partially_rejected' ? 'Revisão parcial' : batch.status === 'rejected' ? 'Rejeitado' : batch.status}</Badge><Button size="sm" variant="outline" onClick={() => setExpandedImportBatchId(expanded ? null : batch.id)}>{expanded ? 'Fechar linhas' : 'Ver linhas'}</Button></div>
               </div>
               {expanded && <div className="space-y-2 border-t pt-3">
@@ -1390,7 +1432,7 @@ export default function FleetDashboard() {
             </div>
             {csvFinancialAnalysis.unmappedHeaders.length > 0 && <p className="text-xs text-muted-foreground">Cabeçalhos não reconhecidos automaticamente: {csvFinancialAnalysis.unmappedHeaders.join(' · ')}. Podem ser associados manualmente acima.</p>}
             {csvFinancialAnalysis.duplicateRows.length > 0 && <p className="text-xs text-amber-700">Possíveis linhas repetidas: {csvFinancialAnalysis.duplicateRows.slice(0, 10).join(', ')}{csvFinancialAnalysis.duplicateRows.length > 10 ? '…' : ''}. A comparação é integral, não identifica ainda duplicação económica entre relatórios.</p>}
-            <p className="text-xs text-muted-foreground">Pré-visualização local apenas. A gravação aguarda um serviço de ingestão no servidor; o browser não escreve directamente nas tabelas de importação. Não são criados lançamentos na Tesouraria.</p>
+            <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted-foreground">O servidor valida o ficheiro, calcula os hashes, exclui nomes de motoristas, detecta duplicados e regista auditoria. O original não é guardado e não são criados lançamentos na Tesouraria.</p>{canManageFleet && canViewEconomics && <Button size="sm" onClick={() => void registerFinancialCsvBatch()} disabled={financialImportSaving || !csvFile || !selectedSource || selectedSource.status !== 'active' || !['uber_fleet_portal', 'bolt_fleet_portal'].includes(selectedSource.provider) || !csvFinancialAnalysis}>{financialImportSaving ? 'A validar e registar…' : 'Registar para revisão'}</Button>}</div>
           </div>}
           <div className="overflow-x-auto rounded-md border"><table className="w-full min-w-[560px] text-left text-xs"><thead className="bg-muted/60"><tr>{csvPreview.headers.map((header, index) => <th key={index} className="px-3 py-2 font-semibold">{header || '(sem nome)'}</th>)}</tr></thead><tbody>{csvPreview.previewRows.map((row, rowIndex) => <tr key={rowIndex} className="border-t">{csvPreview.headers.map((_, columnIndex) => <td key={columnIndex} className="max-w-[240px] truncate px-3 py-2">{row[columnIndex] ?? '—'}</td>)}</tr>)}</tbody></table></div>
           {csvPreview.totalRows > csvPreview.previewRows.length && <p className="text-xs text-muted-foreground">A mostrar {csvPreview.previewRows.length} das {csvPreview.totalRows} linhas.</p>}
