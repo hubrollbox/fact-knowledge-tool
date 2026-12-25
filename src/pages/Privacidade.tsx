@@ -12,7 +12,7 @@ export default function Privacidade() {
       <PublicHeader />
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Política de Privacidade</h1>
-        <p className="text-sm text-muted-foreground">Última revisão: 22 de dezembro de 2026</p>
+        <p className="text-sm text-muted-foreground">Última revisão: 25 de dezembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <h2 className="text-lg font-semibold">1. Responsável pelo tratamento</h2>
@@ -59,7 +59,9 @@ export default function Privacidade() {
           <p>Para exercer direitos, contacte brandadministration@gmail.com. Pode também apresentar reclamação à Comissão Nacional de Protecção de Dados (CNPD), em <a href="https://www.cnpd.pt/" target="_blank" rel="noreferrer">www.cnpd.pt</a>.</p>
 
           <h2 className="text-lg font-semibold">8. Segurança</h2>
-          <p>O FKT utiliza controlos técnicos de acesso, permissões e políticas de segurança na infraestrutura. São aplicados controlos proporcionais à natureza dos dados e aos riscos conhecidos. Nenhum sistema de transmissão ou armazenamento pode ser garantido como absolutamente seguro.</p>
+          <p>O FKT utiliza controlos técnicos de acesso, permissões e políticas de segurança na infraestrutura. O FKT Cofre mantém identidade documental, versões e metadados de integridade; alguns fluxos calculam e registam checksums SHA-256 e utilizam quarentena antes da disponibilização do ficheiro. A cobertura depende do percurso e do módulo, não devendo ser entendida como garantia de verificação universal de todos os documentos.</p>
+          <p>Existe um procedimento documentado para exportação manual da base de dados e cópia separada dos objectos do Storage. Esse procedimento ainda não está comprovado como rotina automática nem como recuperação testada. Não é anunciada uma garantia de backup diário ou de restauro.</p>
+          <p>Nenhum sistema de transmissão ou armazenamento pode ser garantido como absolutamente seguro.</p>
           <p>Os utilizadores devem proteger as suas credenciais, utilizar dispositivos actualizados e comunicar de imediato qualquer acesso suspeito. As medidas técnicas e organizativas são revistas à medida que a plataforma evolui.</p>
 
           <h2 className="text-lg font-semibold">9. Cookies e armazenamento no dispositivo</h2>
