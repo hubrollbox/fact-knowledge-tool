@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(20);
+SELECT plan(22);
 
 SELECT has_table('public', 'compliance_profiles', 'organisation profile table exists');
 SELECT has_table('public', 'compliance_treatments', 'treatment register table exists');
@@ -106,6 +106,25 @@ SELECT ok(
       AND NOT tgisinternal
   ),
   'Treatment revision mutation trigger is installed'
+);
+
+-- Exercise the trigger function itself: direct table grants alone do not prove immutability.
+CREATE TEMP TABLE compliance_revision_immutability_probe (id integer PRIMARY KEY);
+CREATE TRIGGER compliance_revision_immutability_probe_trigger
+  BEFORE UPDATE OR DELETE ON pg_temp.compliance_revision_immutability_probe
+  FOR EACH ROW EXECUTE FUNCTION private.compliance_reject_revision_mutation();
+INSERT INTO pg_temp.compliance_revision_immutability_probe (id) VALUES (1);
+
+SELECT throws_ok(
+  $UPDATE pg_temp.compliance_revision_immutability_probe SET id = 2 WHERE id = 1$,
+  '55000', 'Treatment revisions are immutable',
+  'Immutable revision trigger rejects UPDATE'
+);
+
+SELECT throws_ok(
+  $DELETE FROM pg_temp.compliance_revision_immutability_probe WHERE id = 1$,
+  '55000', 'Treatment revisions are immutable',
+  'Immutable revision trigger rejects DELETE'
 );
 
 SELECT ok(
