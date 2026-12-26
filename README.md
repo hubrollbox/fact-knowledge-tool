@@ -12,7 +12,7 @@ O FKT não é uma ferramenta de fact-checking, um ERP genérico, um software de 
 
 O FKT Core é a base funcional da plataforma e pode ser utilizado gratuitamente, sem período experimental ou prazo automático de conversão para pagamento. Inclui a gestão transversal de espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda e acompanhamento da actividade.
 
-A área Finance (Tesouraria) integra o Core e não é um módulo adicional. O FKT Cofre é o serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. A base de identidade documental, versões, metadados de integridade e fluxos de quarentena está implementada progressivamente; nem todos os percursos e integrações estão disponíveis. Alguns fluxos calculam checksums SHA-256, sem garantia de verificação universal de todos os ficheiros. A capacidade de armazenamento será definida por plano, com possibilidade de contratação de capacidade adicional através de addons; os limites e preços ainda não estão aprovados.
+A área Finance (Tesouraria) integra o Core e não é um módulo adicional. O FKT Cofre é o serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. A listagem de documentos do Cofre está disponível no Core para utilizadores autorizados. Os percursos de carregamento, análise antimalware, disponibilização/descarga segura e integração transversal continuam sujeitos a validação; não existe verificação universal de todos os ficheiros. A capacidade de armazenamento será definida por plano, com possibilidade de contratação de capacidade adicional através de addons; os limites e preços ainda não estão aprovados.
 
 As condições de acesso e a regra de elegibilidade por inactividade constam dos Termos e Condições públicos.
 
@@ -30,7 +30,7 @@ A apresentação de um módulo no catálogo descreve o seu âmbito e não signif
 
 ## Modelo comercial
 
-O FKT Core é gratuito. As contas sem actividade durante 12 meses consecutivos serão bloqueadas, de acordo com uma definição técnica de actividade a documentar. Os níveis comerciais Solo, Pro e Enterprise são transversais à plataforma. Os módulos especializados são contratados separadamente, quando estiverem disponíveis. Os preços gerais, limites e condições comerciais ainda não estão definidos e serão comunicados antes de qualquer contratação.
+O FKT Core é gratuito. A regra de inactividade só se aplica quando o workspace não tem qualquer módulo operacional activo: após 12 meses consecutivos sem uma operação funcional iniciada por um utilizador e concluída com sucesso, o workspace é bloqueado. Login, navegação, leitura e automações sem acção funcional humana não contam. Enquanto existir pelo menos um módulo operacional activo, o Core mantém-se acessível. A reactivação de um workspace bloqueado depende exclusivamente do Administrador Global, exige motivo e fica registada em auditoria. Os níveis comerciais Solo, Pro e Enterprise são transversais à plataforma. Os módulos especializados são contratados separadamente, quando estiverem disponíveis. Os preços gerais, limites e condições comerciais ainda não estão definidos e serão comunicados antes de qualquer contratação.
 
 O procedimento de cópia de segurança actualmente documentado é manual e ainda não foi executado, automatizado ou validado por restauro de teste. Não existe anúncio de backup automático diário.
 
