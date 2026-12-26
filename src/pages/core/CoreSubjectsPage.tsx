@@ -204,7 +204,6 @@ export default function CoreSubjectsPage() {
         <Dialog open={formOpen} onOpenChange={open => { if (!open) reset(); else setFormOpen(true); }}>
           <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl"><DialogHeader><DialogTitle>{editing ? 'Editar assunto' : 'Novo assunto'}</DialogTitle></DialogHeader>
             <form onSubmit={save} className="space-y-5">
-            <div className="flex items-center gap-2"><BookOpen className="h-4 w-4" /><h2 className="font-semibold">{editing ? 'Editar assunto' : 'Novo assunto'}</h2></div>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2"><Label htmlFor="core-subject-title">Título *</Label><Input id="core-subject-title" required maxLength={180} value={form.title} onChange={e => setForm(v => ({ ...v, title: e.target.value }))} /></div>
               <div className="space-y-2"><Label htmlFor="core-subject-reference">Referência</Label><Input id="core-subject-reference" value={form.reference_code} onChange={e => setForm(v => ({ ...v, reference_code: e.target.value }))} /></div>
