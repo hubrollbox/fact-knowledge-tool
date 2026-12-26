@@ -1,6 +1,6 @@
 # FKT Compliance — dicionário físico F1
 
-**Estado actualizado em 05/12/2026:** o desenho físico F1 foi materializado numa migração candidata na `main` (`20261204180000_fkt_compliance_treatment_register.sql`) e numa interface de perfil organizacional/registo de tratamentos. A migração continua a ser candidata local/CI; não é autorização de aplicação remota. O dicionário mantém valor como contrato e referência de revisão, mas os pontos abaixo que afirmam inexistência de migração/interface são substituídos por esta nota.  
+**Estado actualizado em 26/12/2026:** F1 continua candidata local/CI em `20261204180000_fkt_compliance_treatment_register.sql`; não foi aplicada à Supabase oficial. A migração candidata contém perfil organizacional, registo de tratamentos, RPCs, RLS/grants mínimos e revisões append-only com trigger de imutabilidade. A CI geral passou; a última execução de Database Tests falhou em duas asserções de allow-list, entretanto corrigidas; nova execução está pendente. A interface continua parcial. Em produção, Conformidade está desactivado nos dois workspaces históricos e as RPCs de Administração Global já não permitem listar nem activar o módulo. Esta protecção operacional não equivale a aprovação de F1.  
 **Base:** decisões F0 aprovadas em #433; modelo lógico `fkt-compliance-data-model.md`.  
 **Âmbito F1:** fundação relacional inicial do perfil organizacional e registo de tratamentos, com UI parcial na `main`. Sem activação, catálogo jurídico pré-carregado, nem escrita na Supabase remota.
 
@@ -13,7 +13,7 @@
 - A escrita futura será feita por RPCs transaccionais com `SECURITY DEFINER`, `SET search_path = ''`, actor derivado de `auth.uid()`, papel Core, módulo activo e capacidade funcional verificados no servidor.
 - Wrappers públicos serão `SECURITY INVOKER`; execução revogada a `PUBLIC` e `anon`.
 - Histórico, revisões e eventos são append-only. Não permitir UPDATE/DELETE a utilizadores nem por RPC de edição corrente.
-- Compliance não é acrescentado à constraint de módulos nem ao selector nesta fase. O módulo permanece inactivo.
+- Compliance permanece fora dos allow-lists de activação e listagem da Administração Global. As constraints de slug conservam o valor histórico `compliance` para compatibilidade dos dois registos desactivados; não constituem autorização de activação.
 - Não usar `core_tasks` como fonte de verdade de avaliações/acções.
 - Nenhuma tabela de evidências nem bucket é criada nesta primeira migração: o pipeline de ficheiros, caminhos, limites, MIME e policies carece de especificação própria F1b.
 
@@ -222,7 +222,7 @@ A atribuição é independente do papel Core. Owner/Editor/Viewer não são aval
 
 1. Bucket e tabela `compliance_evidence`: especificação F1b de Storage e validação de ficheiros ainda por fechar.
 2. Exportações: snapshot/manifesto e checksum exigem contrato documental privado F1c.
-3. Activação global, selector, rota, UI e dados de demonstração.
+3. Activação global, selector de Administração Global e dados de demonstração. As rotas/UI parciais existentes não constituem autorização de utilização; o acesso permanece bloqueado enquanto a fundação F1 não for aprovada.
 4. Catálogo jurídico publicado ou requisitos sem revisão profissional.
 5. Incidentes, direitos dos titulares, AIPD/DPIA, NIS2, DORA e AI Act como workflows.
 
@@ -230,7 +230,7 @@ A atribuição é independente do papel Core. Owner/Editor/Viewer não são aval
 
 - [x] Confirmar chave `UNIQUE (workspace_id, user_id)` em `workspace_members`; os campos históricos de responsável/avaliador não bloqueiam remoção de membership.
 - [x] Confirmar helpers `private.workspace_can_read(uuid)`, `private.workspace_can_write(uuid)` e `private.is_fkt_global_admin()`; os três são `SECURITY DEFINER`, executáveis por `authenticated` e não por `anon`.
-- [x] Confirmar constraint actual de slugs: `compliance` ainda não é aceite; esta PR não altera activação.
+- [x] Confirmar que `compliance` permanece apenas como slug histórico nas constraints e que as RPCs de Administração Global excluem o módulo dos allow-lists.
 - [ ] Definir política de retenção por categoria antes de dados reais/piloto; não assumir retenção ilimitada.
 - [ ] Validar com profissional de privacidade a distinção dos campos do artigo 30.º, n.os 1 e 2, incluindo `processing_categories` por responsável associado e regras condicionais por papel.
 - [ ] Rever se os campos opcionais de categorias de titulares/dados são necessários no registo do subcontratante e evitar obrigatoriedade indevida.
@@ -255,10 +255,9 @@ Nenhuma escrita foi executada na Supabase remota.
 
 Consultas read-only executadas directamente na base de dados:
 
-- [x] Não existem tabelas `public.compliance_*`.
-- [x] Não existem funções `public.compliance_*`.
+- [x] Antes de F1, não existiam tabelas `public.compliance_*` nem funções `public.compliance_*`; continuam ausentes na Supabase oficial em 26/12/2026.
 - [x] A última migração registada é `20261204152816 publish_fkt_user_manual_faq`.
-- [x] `workspace_modules_slug_check` aceita `juridico`, `canil`, `dev`, `obras`, `inspect` e `perito`; não aceita `compliance`.
+- [x] A constraint `workspace_modules_slug_check` conserva `compliance` como slug histórico; os dois registos correspondentes estão desactivados.
 - [x] `workspaces_modulo_check` aceita apenas `juridico`, `canil`, `dev`, `obras` e `inspect`; não aceita `compliance`.
 - [x] Os helpers `private.workspace_can_read(uuid)`, `private.workspace_can_write(uuid)` e `private.is_fkt_global_admin()` são SECURITY DEFINER; `anon` não tem EXECUTE e `authenticated` tem EXECUTE. `is_fkt_global_admin` usa `search_path = ''`; os outros dois usam `search_path = pg_catalog, public, auth`. Esta diferença fica registada para revisão de hardening antes de expor novas RPCs.
 - [x] As policies existentes de `workspaces` e `workspace_members` aplicam helpers privados de autorização e restringem operações a membros/papéis autorizados.
@@ -269,7 +268,7 @@ Consultas read-only executadas directamente na base de dados:
 
 1. Rever a relação entre o campo legado `workspaces.modulo` e o catálogo actual `workspace_modules`. Não alargar mecanicamente ambas as constraints: definir qual é a fonte de verdade para novos workspaces e preservar compatibilidade dos registos existentes.
 2. Quando a migração de domínio for criada, declarar explicitamente os privilégios de schema/tabela e RLS. A Data API já não expõe automaticamente novas tabelas públicas por defeito; não presumir exposição só por criar tabelas.
-3. Manter `compliance` fora das duas constraints e fora do selector até existir migração validada, RPCs, testes e autorização de activação.
+3. Manter `compliance` fora dos allow-lists administrativos e do selector até existir migração validada, RPCs, testes e autorização de activação. Não remover o slug das constraints sem plano de migração dos registos históricos.
 4. A migração deve ser criada no ambiente local através do fluxo oficial do Supabase CLI e validada localmente/CI. Não usar `apply_migration` nem `execute_sql` para alterar produção nesta fase.
 
 ### Portas ainda abertas
@@ -280,11 +279,11 @@ Consultas read-only executadas directamente na base de dados:
 - [ ] Contrato F1b de Storage: bucket privado, caminhos vinculados a workspace/registo, MIME allowlist, tamanho máximo, checksum, antivírus/inspecção quando disponível, URLs assinados curtos, remoção lógica e retenção.
 - [ ] Matriz pgTAP SEC-01 a SEC-26 com testes positivos e negativos.
 - [x] Migração candidata F1, grants mínimos, RLS e RPCs presentes na `main`.
-- [ ] Confirmar execução da migração F1 em base local limpa e CI, com evidência ligada ao commit.
+- [ ] Confirmar execução da migração F1 em base local limpa e CI, com evidência ligada ao commit. A última execução falhou em duas asserções administrativas, entretanto corrigidas; aguardar nova execução.
 - [ ] Validar a interface com sessões reais e papéis autorizados; confirmar o comportamento após aplicação da migração.
 
 ### Nota sobre Supabase Data API
 
 O changelog oficial da Supabase indica que, desde 30/10/2026, novas tabelas deixam de ser automaticamente expostas à Data API. A migração terá de configurar explicitamente o acesso necessário, sem conceder privilégios genéricos, e manter RLS activa. Referência: https://supabase.com/changelog?types=breaking-change
 
-Nenhuma escrita ou alteração de schema foi executada na Supabase remota nesta auditoria.
+Nenhuma escrita ou alteração de schema F1 foi executada na Supabase remota. As únicas alterações remotas posteriores foram a desactivação autorizada dos dois registos de Compliance e a aplicação das duas migrations de bloqueio administrativo (`fkt_compliance_activation_guard` e `fkt_compliance_activation_listing_guard`).
