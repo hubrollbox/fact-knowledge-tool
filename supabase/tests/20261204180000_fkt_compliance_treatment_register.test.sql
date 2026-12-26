@@ -116,13 +116,13 @@ CREATE TRIGGER compliance_revision_immutability_probe_trigger
 INSERT INTO pg_temp.compliance_revision_immutability_probe (id) VALUES (1);
 
 SELECT throws_ok(
-  $UPDATE pg_temp.compliance_revision_immutability_probe SET id = 2 WHERE id = 1$,
+  $$UPDATE pg_temp.compliance_revision_immutability_probe SET id = 2 WHERE id = 1$$,
   '55000', 'Treatment revisions are immutable',
   'Immutable revision trigger rejects UPDATE'
 );
 
 SELECT throws_ok(
-  $DELETE FROM pg_temp.compliance_revision_immutability_probe WHERE id = 1$,
+  $$DELETE FROM pg_temp.compliance_revision_immutability_probe WHERE id = 1$$,
   '55000', 'Treatment revisions are immutable',
   'Immutable revision trigger rejects DELETE'
 );
