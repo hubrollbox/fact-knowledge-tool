@@ -85,6 +85,21 @@ CREATE TABLE public.compliance_treatment_revisions (
     ON DELETE RESTRICT
 );
 
+CREATE OR REPLACE FUNCTION private.compliance_reject_revision_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'Treatment revisions are immutable'
+    USING ERRCODE = '55000';
+END;
+$function$;
+
+CREATE TRIGGER compliance_treatment_revisions_immutable
+  BEFORE UPDATE OR DELETE ON public.compliance_treatment_revisions
+  FOR EACH ROW EXECUTE FUNCTION private.compliance_reject_revision_mutation();
+
 CREATE INDEX compliance_treatments_workspace_status_idx
   ON public.compliance_treatments (workspace_id, status, updated_at DESC);
 
