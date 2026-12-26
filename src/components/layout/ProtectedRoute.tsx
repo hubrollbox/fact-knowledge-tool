@@ -113,6 +113,17 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     return <Navigate to="/dashboard" replace />;
   }
 
+  if (module === 'juridico' && !isGlobalAdmin) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-6">
+        <div className="max-w-lg space-y-3 text-center">
+          <h1 className="text-xl font-semibold">FKT Lex em avaliação por convite</h1>
+          <p className="text-sm text-muted-foreground">A aprovação de uma avaliação não concede acesso. O módulo permanece bloqueado até à validação funcional e de segurança e à autorização específica.</p>
+        </div>
+      </div>
+    );
+  }
+
   if (module && isModulesError) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-6">
