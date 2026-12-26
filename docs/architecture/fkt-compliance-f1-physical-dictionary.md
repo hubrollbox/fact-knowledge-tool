@@ -1,5 +1,8 @@
 # FKT Compliance — dicionário físico F1
 
+> A cobertura do artigo 30.º do RGPD foi analisada em `docs/architecture/fkt-compliance-article-30-gap-analysis.md`. A análise identifica lacunas no registo do subcontratante, entidades/contactos, prazos de apagamento por categoria e exportação integral. Não é parecer jurídico nem autoriza aplicação da F1.
+
+
 **Estado actualizado em 26/12/2026:** F1 continua candidata local/CI em `20261204180000_fkt_compliance_treatment_register.sql`; não foi aplicada à Supabase oficial. A migração candidata contém perfil organizacional, registo de tratamentos, RPCs, RLS/grants mínimos e revisões append-only com trigger de imutabilidade. A CI geral passou; a última execução de Database Tests falhou em duas asserções de allow-list, entretanto corrigidas; nova execução está pendente. A interface continua parcial. Em produção, Conformidade está desactivado nos dois workspaces históricos e as RPCs de Administração Global já não permitem listar nem activar o módulo. Esta protecção operacional não equivale a aprovação de F1.  
 **Base:** decisões F0 aprovadas em #433; modelo lógico `fkt-compliance-data-model.md`.  
 **Âmbito F1:** fundação relacional inicial do perfil organizacional e registo de tratamentos, com UI parcial na `main`. Sem activação, catálogo jurídico pré-carregado, nem escrita na Supabase remota.
