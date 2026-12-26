@@ -54,7 +54,7 @@ INSERT INTO public.obras_orcamento_linhas
  (id,orcamento_versao_id,workspace_id,obra_id,ordem,descricao,tipo_linha,quantidade,unidade,preco_unitario,created_by)
 VALUES ('f1390000-0000-4000-8000-000000000001','e1390000-0000-4000-8000-000000000001','b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',1,'Aplicação de revestimento','quantidade',100,'m2',25,'a1390000-0000-4000-8000-000000000001');
 
-SELECT plan(22);
+SELECT plan(23);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000001',true);
