@@ -1,26 +1,22 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { hasFktAccountAccess } from "./account-approval.ts";
 
-Deno.test("allows only approved accounts", async () => {
-  assertEquals(
-    await hasFktAccountAccess(async () => ({ data: [{ status: "approved" }], error: null })),
-    true,
-  );
-  assertEquals(
-    await hasFktAccountAccess(async () => ({ data: [{ status: "pending" }], error: null })),
-    false,
-  );
+Deno.test("allows Core-eligible pending and approved accounts", async () => {
+  for (const status of ["pending", "approved"]) {
+    assertEquals(
+      await hasFktAccountAccess(async () => ({ data: [{ status }], error: null })),
+      true,
+    );
+  }
 });
 
 Deno.test("blocks rejected and unknown account states", async () => {
-  assertEquals(
-    await hasFktAccountAccess(async () => ({ data: [{ status: "rejected" }], error: null })),
-    false,
-  );
-  assertEquals(
-    await hasFktAccountAccess(async () => ({ data: [{ status: "unknown" }], error: null })),
-    false,
-  );
+  for (const status of ["rejected", "unknown"]) {
+    assertEquals(
+      await hasFktAccountAccess(async () => ({ data: [{ status }], error: null })),
+      false,
+    );
+  }
 });
 
 Deno.test("fails closed when the account-state check fails or returns no status", async () => {
@@ -30,6 +26,10 @@ Deno.test("fails closed when the account-state check fails or returns no status"
   );
   assertEquals(
     await hasFktAccountAccess(async () => ({ data: [], error: null })),
+    false,
+  );
+  assertEquals(
+    await hasFktAccountAccess(async () => ({ data: [{}], error: null })),
     false,
   );
 });
