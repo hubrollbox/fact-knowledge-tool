@@ -55,6 +55,7 @@ O perfil não guarda um papel RGPD global. O papel é definido por actividade.
 - `transfer_destinations text[] not null default '{}'`
 - `transfer_safeguards text null`
 - `retention_period text null` (descrição documentada; não converter em prazo universal)
+- A proposta para evolução deste campo para regras por categoria está em `fkt-compliance-treatment-retention-model.md`; não é DDL aprovado nem motor de eliminação.
 - `security_measures text null` — descrição geral das medidas técnicas e organizativas, quando possível.
 - `article_30_exception_claimed boolean not null default false`
 - `article_30_exception_reason text null`
