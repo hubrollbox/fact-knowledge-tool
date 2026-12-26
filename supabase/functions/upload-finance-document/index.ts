@@ -53,6 +53,9 @@ Deno.serve(async(req:Request)=>{
   const workspaceId=form.get("workspace_id"),recordType=form.get("record_type"),recordId=form.get("record_id"),file=form.get("file");
   if(typeof workspaceId!=="string"||!isUuid(workspaceId)||typeof recordType!=="string"||!["item","transaction"].includes(recordType)||typeof recordId!=="string"||!isUuid(recordId)||!(file instanceof File))return response({error:"Documento financeiro inválido."},400);
   if(file.size<1||file.size>MAX_SIZE||file.name.length<1||file.name.length>180)return response({error:"Ficheiro inválido ou superior a 10 MiB."},413);
+  const {data:canUpload,error:authorizationError}=await user.rpc("fkt_vault_can_upload_finance_document",{_workspace_id:workspaceId,_record_type:recordType,_record_id:recordId});
+  if(authorizationError)throw authorizationError;
+  if(canUpload!==true)return response({error:"Sem autorização para anexar documentos a este registo financeiro."},403);
   admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
   const bytes=new Uint8Array(await file.arrayBuffer()),mime=detectMime(bytes,file.name);
   if(!mime||mime!==file.type)return response({error:"O conteúdo não corresponde a PDF, JPEG, PNG ou WebP válido."},415);
