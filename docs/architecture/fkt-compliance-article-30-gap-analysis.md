@@ -24,7 +24,7 @@ Comparar o esquema candidato F1 (\`20261204180000_fkt_compliance_treatment_regis
 
 | Requisito | Campo F1 actual | Estado / lacuna |
 |---|---|---|
-| a) Nome/contactos do subcontratante e de cada responsável por conta do qual actua; representantes e EPD, quando aplicável | Perfil organizacional do workspace | Insuficiente: não existe relação estruturada por cada responsável-cliente, nem contactos dos respectivos representantes/EPD. |
+| a) Nome/contactos do subcontratante e de cada responsável por conta do qual actua; representantes e EPD, quando aplicável | `compliance_parties`, `compliance_treatment_parties` e `compliance_treatment_designations` no modelo lógico | O desenho já prevê a relação estruturada por tratamento, incluindo papéis `controller`, `joint_controller`, `processor`, `subprocessor`, `recipient` e `representative`, além da designação EPD. **Lacuna física:** falta implementar e testar estas tabelas e as suas FKs/RLS/RPCs na F1. |
 | b) Categorias de actividades de tratamento efectuadas por conta de cada responsável | \`purposes\` | Não equivale necessariamente a categorias de actividades de tratamento; falta campo e associação explícita ao responsável correspondente. |
 | c) Transferências para países terceiros/organizações internacionais e garantias aplicáveis | Campos genéricos de transferência | Parcial: falta associar transferências ao responsável por conta do qual o subcontratante actua e clarificar garantias/documentação. |
 | d) Descrição geral das medidas técnicas e organizativas | \`security_measures\` | Cobertura textual inicial, sem validação de suficiência ou eficácia. |
@@ -53,4 +53,4 @@ Comparar o esquema candidato F1 (\`20261204180000_fkt_compliance_treatment_regis
 - Não transformar o registo de tratamentos num inventário de dados pessoais recolhidos pelo próprio FKT.
 - Não aplicar a migração F1 à Supabase oficial nem reactivar o módulo com base nesta análise.
 
-**Conclusão técnica:** o esquema candidato cobre parte dos campos do artigo 30.º, n.º 1, mas não demonstra cobertura suficiente do n.º 2 e apresenta lacunas no detalhe dos prazos de apagamento, entidades/contactos e transferências. A F1 necessita de revisão do modelo antes de ser considerada pronta para produção.
+**Conclusão técnica:** o modelo lógico já contempla entidades/contactos, responsáveis por conta de quem o subcontratante actua, categorias de actividades e designações EPD. A migration F1 candidata ainda não implementa esse modelo. A lacuna principal é, portanto, de concretização física e validação, não de ausência de desenho. Mantêm-se lacunas nos prazos de apagamento por categoria, nas transferências e na exportação integral. A F1 não está pronta para produção.
