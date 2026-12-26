@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(19);
+SELECT plan(20);
 
 SELECT has_table('public', 'compliance_profiles', 'organisation profile table exists');
 SELECT has_table('public', 'compliance_treatments', 'treatment register table exists');
@@ -136,6 +136,16 @@ SELECT ok(
     for 200
   )) > 0,
   'Compliance is excluded from Global Administrator activation workspace listing'
+);
+
+SELECT ok(
+  position('if _module_slug = ''juridico''' in lower(
+    pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)
+  )) > 0
+  AND position('o fkt lex permanece em avaliação por convite' in lower(
+    pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)
+  )) > 0,
+  'Global Admin direct activation keeps Lex invitation-only after final module guards'
 );
 
 SELECT * FROM finish();
