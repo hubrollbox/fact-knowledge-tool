@@ -280,6 +280,7 @@ jobs:
           # Reapply both final Compliance guards afterwards so CI matches the current production boundary.
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261226003000_fkt_compliance_activation_guard.sql
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261226125000_fkt_compliance_activation_listing_guard.sql
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261226140000_restore_lex_and_compliance_activation_guards.sql
           # Restore the final public FAQ content after legacy migration repeatability replays.
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261219144500_align_lex_public_faq_with_invitation_flow.sql
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261219152000_clarify_core_initial_free_period_faq.sql
