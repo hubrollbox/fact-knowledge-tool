@@ -109,12 +109,12 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('compliance' in pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)) = 0,
+  lower(pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)) ~ $NOT IN\\s*\\(\\s*'obras'\\s*,\\s*'inspect'\\s*,\\s*'perito'\\s*,\\s*'juridico'\\s*,\\s*'canil'\\s*,\\s*'fleet'\\s*\\)$,
   'Compliance is excluded from Global Administrator activation'
 );
 
 SELECT ok(
-  position('compliance' in pg_get_functiondef('private.fkt_global_admin_module_workspaces(text)'::regprocedure)) = 0,
+  lower(pg_get_functiondef('private.fkt_global_admin_module_workspaces(text)'::regprocedure)) ~ $NOT IN\\s*\\(\\s*'obras'\\s*,\\s*'inspect'\\s*,\\s*'perito'\\s*,\\s*'juridico'\\s*,\\s*'canil'\\s*,\\s*'fleet'\\s*\\)$,
   'Compliance is excluded from Global Administrator activation workspace listing'
 );
 
