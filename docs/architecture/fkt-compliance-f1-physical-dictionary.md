@@ -1,9 +1,9 @@
 # FKT Compliance — dicionário físico F1
 
-> A cobertura do artigo 30.º do RGPD foi analisada em `docs/architecture/fkt-compliance-article-30-gap-analysis.md`. A análise identifica lacunas no registo do subcontratante, entidades/contactos, prazos de apagamento por categoria e exportação integral. Não é parecer jurídico nem autoriza aplicação da F1.
+> A cobertura do artigo 30.º do RGPD foi analisada em `docs/architecture/fkt-compliance-article-30-gap-analysis.md`. O modelo lógico já prevê intervenientes, responsáveis conjuntos, representantes, EPD/DPO e categorias de actividades por responsável; estas entidades ainda não constam da migration F1 candidata. Mantêm-se lacunas de implementação física, prazos por categoria, transferências e exportação integral. Não é parecer jurídico nem autoriza aplicação da F1.
 
 
-**Estado actualizado em 26/12/2026:** F1 continua candidata local/CI em `20261204180000_fkt_compliance_treatment_register.sql`; não foi aplicada à Supabase oficial. A migração candidata contém perfil organizacional, registo de tratamentos, RPCs, RLS/grants mínimos e revisões append-only com trigger de imutabilidade. A CI geral passou; a última execução de Database Tests falhou em duas asserções de allow-list, entretanto corrigidas; nova execução está pendente. A interface continua parcial. Em produção, Conformidade está desactivado nos dois workspaces históricos e as RPCs de Administração Global já não permitem listar nem activar o módulo. Esta protecção operacional não equivale a aprovação de F1.  
+**Estado actualizado em 26/12/2026:** F1 continua candidata local/CI em `20261204180000_fkt_compliance_treatment_register.sql`; não foi aplicada à Supabase oficial. A migração candidata contém perfil organizacional, registo de tratamentos, RPCs, RLS/grants mínimos e revisões append-only com trigger de imutabilidade. A CI geral passou no commit `d6c4cbd`; a execução DB Tests `51951106790` confirmou três falhas nas asserções administrativas porque o workflow reaplicava a migration Fleet histórica depois dos guards Compliance. O workflow foi corrigido no commit `bfd8398` para reaplicar os dois guards no fim; a nova execução `51951576099` está em curso. A interface continua parcial. Em produção, Conformidade está desactivado nos dois workspaces históricos e as RPCs de Administração Global já não permitem listar nem activar o módulo. Esta protecção operacional não equivale a aprovação de F1.  
 **Base:** decisões F0 aprovadas em #433; modelo lógico `fkt-compliance-data-model.md`.  
 **Âmbito F1:** fundação relacional inicial do perfil organizacional e registo de tratamentos, com UI parcial na `main`. Sem activação, catálogo jurídico pré-carregado, nem escrita na Supabase remota.
 
@@ -282,7 +282,7 @@ Consultas read-only executadas directamente na base de dados:
 - [ ] Contrato F1b de Storage: bucket privado, caminhos vinculados a workspace/registo, MIME allowlist, tamanho máximo, checksum, antivírus/inspecção quando disponível, URLs assinados curtos, remoção lógica e retenção.
 - [ ] Matriz pgTAP SEC-01 a SEC-26 com testes positivos e negativos.
 - [x] Migração candidata F1, grants mínimos, RLS e RPCs presentes na `main`.
-- [ ] Confirmar execução da migração F1 em base local limpa e CI, com evidência ligada ao commit. A última execução falhou em duas asserções administrativas, entretanto corrigidas; aguardar nova execução.
+- [ ] Confirmar execução da migração F1 em base local limpa e CI, com evidência ligada ao commit. A última execução falhou em três asserções administrativas devido à ordem de reaplicação das migrations no workflow; corrigido em `bfd8398`, aguardar o resultado de `51951576099`.
 - [ ] Validar a interface com sessões reais e papéis autorizados; confirmar o comportamento após aplicação da migração.
 
 ### Nota sobre Supabase Data API
