@@ -109,7 +109,7 @@ function itemIsActive(pathname: string, item: NavigationItem) {
 
 export function AppLayout({ children }: AppLayoutProps) {
   const { user, signOut } = useAuth();
-  const { workspace, workspaceChoices, setWorkspace, activeModules } = useModuloActivo();
+  const { workspace, workspaceChoices, setWorkspace, activeModules, isModulesError, refetchModules } = useModuloActivo();
   const { isOwner: isWorkspaceOwner, canWrite } = useWorkspaceRole();
   const { isGlobalAdmin } = useFktGlobalAdmin();
   const navigate = useNavigate();
@@ -584,6 +584,12 @@ export function AppLayout({ children }: AppLayoutProps) {
 
         <main className={cn('min-h-0 flex-1 overflow-y-auto pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0', location.pathname.startsWith('/obras') && 'works-main')}>
           <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-4 md:px-6 md:py-6">
+            {isModulesError && (
+              <section role="alert" className="flex flex-col gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-muted-foreground">Não foi possível carregar a lista de módulos activos. A navegação pode estar incompleta; o acesso não foi alterado.</p>
+                <Button type="button" variant="outline" size="sm" onClick={() => void refetchModules()}>Tentar novamente</Button>
+              </section>
+            )}
             {location.pathname.startsWith('/obras') && <OfflineSyncStatus />}
             {children}
           </div>
