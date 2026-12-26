@@ -79,7 +79,7 @@ Do trabalho à decisão. Com registo, rastreabilidade e prova.
 FKT — Gestão técnica com evidência.
 
 **Camada 2 — Base transversal**  
-FKT Core — base gratuita da plataforma, que assegura a conta, o espaço de trabalho e as capacidades comuns. Inclui os serviços transversais Tesouraria e Arquivo, quando operacional.
+FKT Core — base gratuita da plataforma, que assegura a conta, o espaço de trabalho e as capacidades comuns. Inclui os serviços transversais Tesouraria e FKT Cofre.
 
 **Camada 3 — Módulos verticais (activáveis)**  
 FKT Obras · FKT Inspecção · FKT Conformidade · FKT Vistoria · FKT Jurídico · FKT Veterinária · FKT Frotas
@@ -90,7 +90,7 @@ FKT Obras · FKT Inspecção · FKT Conformidade · FKT Vistoria · FKT Jurídic
 |---|---|---|
 | FKT Core | Base transversal: conta, espaço de trabalho, entidades, projectos, assuntos, tarefas, evidências, histórico | Gratuito |
 | Tesouraria | Serviço transversal do Core (tesouraria) | Incluído no Core — não é módulo activável |
-| Arquivo | Serviço transversal do Core (arquivo documental) | Requisito da Release 1.0. Incluído no Core — não é módulo activável |
+| FKT Cofre | Serviço documental transversal do Core | Listagem disponível para utilizadores autorizados; carregamento, análise antimalware e disponibilização segura dos ficheiros ainda em validação |
 | FKT Obras | Fiscalização e gestão de obras | Em preparação — gate de piloto pendente |
 | FKT Inspecção | Inspecções, HACCP, segurança alimentar | Em preparação — gate de piloto pendente |
 | FKT Conformidade | Conformidade e gestão de obrigações | Em preparação — gate de piloto pendente |
@@ -117,12 +117,12 @@ Se não conseguir, o nome falhou.
 ### 3.5 Regras de apresentação
 
 - O FKT Core é a base transversal gratuita, não um módulo vertical nem um add-on comercial.
-- Tesouraria e Arquivo são serviços transversais incluídos no Core, não módulos activáveis; o Arquivo só é anunciado como disponível depois de estar operacional.
+- Tesouraria e FKT Cofre são serviços transversais incluídos no Core, não módulos activáveis. A comunicação do Cofre deve distinguir a listagem já disponível dos percursos de upload, análise antimalware e disponibilização de ficheiros ainda não validados.
 - A camada 3 nunca é apresentada sem o prefixo «FKT». «Obras» sozinho não é nome; é abreviatura em contexto.
 - A camada 1 nunca é omitida. O FKT é sempre a plataforma; os módulos são camadas.
 - FKT Obras não representa o FKT. É um módulo. A comunicação institucional apresenta sempre Core + arquitectura modular + módulos como camadas.
 - FKT Frotas não é comunicado como disponível enquanto estiver em preparação.
-- Arquivo não é comunicado como disponível antes de estar operacional. A Release 1.0 depende dele.
+- O FKT Cofre só pode ser anunciado com o âmbito efectivamente validado: listagem de documentos disponível; uploads, análise antimalware e disponibilização segura ainda não concluídos.
 - FKT Core é gratuito e deve ser comunicado como tal. Não divulgar publicamente prazos de reactivação, contadores ou mecanismos administrativos de controlo. O ciclo interno de 12 meses e a eventual reactivação pelo Administrador Global são procedimentos operacionais, não uma condição comercial, um período experimental ou uma subscrição. Não prometer utilização ilimitada: comunicar apenas limites funcionais ou técnicos que estejam efectivamente definidos e sejam relevantes para o utilizador.
 
 ## 4. Identidade verbal
