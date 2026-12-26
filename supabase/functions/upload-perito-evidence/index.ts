@@ -80,6 +80,9 @@ Deno.serve(async(req:Request)=>{
     if(file.size<1||file.size>MAX_SIZE||file.name.length>255||(typeof caption==="string"&&caption.length>2000))
       return response({error:"Ficheiro inválido ou superior a 10 MiB."},413);
     const captured=capturedAt?new Date(capturedAt):null;if(captured&&Number.isNaN(captured.getTime()))return response({error:"Data de captura inválida."},400);
+    const {data:canUpload,error:authorizationError}=await user.rpc("fkt_vault_can_upload_perito_evidence",{_workspace_id:workspaceId,_observation_id:observationId});
+    if(authorizationError)throw authorizationError;
+    if(canUpload!==true)return response({error:"Sem autorização para anexar evidência a esta observação."},403);
     admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
     const bytes=new Uint8Array(await file.arrayBuffer());const mime=detectMime(bytes,file.name);
     if(!mime||mime!==file.type)return response({error:"O conteúdo não corresponde a JPEG, PNG, WebP ou PDF válido."},415);
