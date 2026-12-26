@@ -3,7 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare, Building2, FolderKanban,
   Dog, Calendar, HardHat, LifeBuoy, ListChecks, ClipboardCheck,
-  MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight, Wallet, CarFront, Archive
+  MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight, Wallet, CarFront, Archive, Plus
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -267,7 +267,6 @@ export function AppLayout({ children }: AppLayoutProps) {
     </NavLink>
   );
 
-  const mobileItems = [homeItem, fieldItem];
 
   return (
     <div className={cn(
@@ -579,17 +578,29 @@ export function AppLayout({ children }: AppLayoutProps) {
         </main>
       </div>
 
-      <nav aria-label="Navegação rápida" className={cn(
-        'fixed inset-x-0 bottom-0 z-30 grid border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-lg backdrop-blur md:hidden',
-        mobileItems.length === 1 ? 'grid-cols-2' : mobileItems.length === 2 ? 'grid-cols-3' : 'grid-cols-4'
-      )}>
-        {mobileItems.map(item => (
-          <NavLink key={item.href} to={item.href} end={item.exact} className={linkClass(item, true)}>
-            <item.icon className="h-5 w-5" />
-            <span>{item.label}</span>
-            {item.href === '/dashboard' && <span className="text-[9px] font-normal leading-none">{currentDateLabel}</span>}
-          </NavLink>
-        ))}
+      <nav aria-label="Navegação rápida" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-lg backdrop-blur md:hidden">
+        <NavLink to={homeItem.href} end={homeItem.exact} className={linkClass(homeItem, true)}>
+          <homeItem.icon className="h-5 w-5" />
+          <span>Hoje</span>
+        </NavLink>
+        <NavLink to="/tarefas" end className={linkClass(workItems[0], true)}>
+          <CheckSquare className="h-5 w-5" />
+          <span>Tarefas</span>
+        </NavLink>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => navigate('/tarefas')}
+          aria-label="Nova tarefa"
+          className="flex h-auto min-h-14 flex-col items-center justify-center gap-1 rounded-none px-1 text-[11px] font-semibold text-primary"
+        >
+          <Plus className="h-6 w-6" />
+          <span>Nova</span>
+        </Button>
+        <NavLink to={fieldItem.href} end={fieldItem.exact} className={linkClass(fieldItem, true)}>
+          <fieldItem.icon className="h-5 w-5" />
+          <span>Campo</span>
+        </NavLink>
         <Button variant="ghost" ref={moreTriggerRef} type="button" onClick={() => setMoreOpen(true)} aria-haspopup="dialog" aria-expanded={moreOpen} aria-controls="fkt-more-navigation" className={cn('flex h-auto min-h-14 flex-col items-center justify-center gap-1 rounded-none px-1 text-[11px] font-medium', moreOpen || moreActive ? 'text-primary' : 'text-muted-foreground')}>
           <MoreHorizontal className="h-5 w-5" />
           <span>Mais</span>
