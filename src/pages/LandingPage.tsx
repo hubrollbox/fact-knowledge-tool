@@ -1,4 +1,4 @@
-import { useEffect, type ComponentType } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { setPublicPageMetadata } from '@/lib/seo';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -28,6 +28,14 @@ const corePillars = [
 
 export default function LandingPage() {
   const { user, loading } = useAuth();
+  const [showMobileCta, setShowMobileCta] = useState(false);
+
+  useEffect(() => {
+    const updateVisibility = () => setShowMobileCta(window.scrollY > 420);
+    updateVisibility();
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    return () => window.removeEventListener('scroll', updateVisibility);
+  }, []);
 
   useEffect(() => {
     setPublicPageMetadata(
@@ -90,7 +98,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="core" className="px-6 py-20 md:py-24">
+        <section id="core" className="scroll-mt-24 px-6 py-20 md:py-24">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="mx-auto max-w-3xl space-y-4 text-center">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">O ponto de partida</p>
@@ -134,6 +142,36 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <section className="px-6 py-16 md:py-20">
+          <div className="mx-auto max-w-6xl space-y-8">
+            <div className="mx-auto max-w-3xl space-y-3 text-center">
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">Para quem</p>
+              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Trabalho técnico que exige contexto e evidência.</h2>
+              <p className="leading-relaxed text-muted-foreground">Comece pela área que melhor corresponde à sua actividade. A disponibilidade concreta de cada módulo está identificada na respectiva página.</p>
+            </div>
+            <div className="grid gap-5 md:grid-cols-3">
+              <article className="rounded-lg border border-border bg-card p-6">
+                <HardHat className="mb-4 h-6 w-6 text-primary" />
+                <h3 className="font-semibold">Fiscalização de obra</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Organização de trabalho, acompanhamento de assuntos e relação entre registos e evidências de obra.</p>
+                <Link to="/modulos/obras" className="mt-4 inline-flex items-center text-sm font-medium text-primary hover:underline">Conhecer Obras <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              </article>
+              <article className="rounded-lg border border-border bg-card p-6">
+                <ClipboardList className="mb-4 h-6 w-6 text-primary" />
+                <h3 className="font-semibold">Segurança alimentar</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Registo e acompanhamento de verificações e evidências no contexto de procedimentos HACCP.</p>
+                <Link to="/modulos/inspect" className="mt-4 inline-flex items-center text-sm font-medium text-primary hover:underline">Conhecer Inspect <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              </article>
+              <article className="rounded-lg border border-border bg-card p-6">
+                <FileText className="mb-4 h-6 w-6 text-primary" />
+                <h3 className="font-semibold">Vistoria imobiliária</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Organização de processos de vistoria, observações técnicas e evidência associada.</p>
+                <Link to="/modulos/perito" className="mt-4 inline-flex items-center text-sm font-medium text-primary hover:underline">Conhecer Perito <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              </article>
+            </div>
+          </div>
+        </section>
+
         <section id="modulos" className="border-y border-border bg-secondary/30 px-6 py-20 md:py-24">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="mx-auto max-w-3xl space-y-4 text-center">
@@ -170,6 +208,11 @@ export default function LandingPage() {
           </div>
         </section>
       </main>
+      {showMobileCta && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur md:hidden">
+          <Button asChild className="w-full"><Link to="/login?mode=register">Criar conta gratuita <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+        </div>
+      )}
       <Footer />
     </div>
   );
