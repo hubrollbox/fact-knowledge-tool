@@ -214,6 +214,14 @@ Deno.serve(async (req: Request) => {
     }
     if (!workspaceId) throw new Error("Contexto Works não encontrado.");
 
+    const { data: canUpload, error: authorizationError } = await userClient.rpc("fkt_vault_can_upload_works_photo", {
+      _action_id: actionId ? String(actionId) : null,
+      _visita_id: visitId ? String(visitId) : null,
+      _ocorrencia_id: occurrenceId ? String(occurrenceId) : null,
+    });
+    if (authorizationError) throw authorizationError;
+    if (canUpload !== true) return response({ error: "Sem autorização para carregar esta fotografia Works." }, 403);
+
     const { data: uploadStatuses, error: uploadStatusError } = await callRpc<PhotoUploadStatus[]>(
       admin, "fkt_vault_get_works_photo_upload_status",
       { _photo_id: photoId, _actor_id: userId },
