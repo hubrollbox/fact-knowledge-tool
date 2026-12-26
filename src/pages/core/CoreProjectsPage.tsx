@@ -113,7 +113,6 @@ export default function CoreProjectsPage() {
         <Dialog open={formOpen} onOpenChange={open => { if (!open) reset(); else setFormOpen(true); }}>
           <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl"><DialogHeader><DialogTitle>{editing ? 'Editar projecto' : 'Novo projecto'}</DialogTitle></DialogHeader>
             <form onSubmit={save} className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-2 md:col-span-2"><h2 className="font-semibold">{editing ? 'Editar projecto' : 'Novo projecto'}</h2></div>
           <div className="space-y-2"><Label htmlFor="core-project-name">Nome *</Label><Input id="core-project-name" required maxLength={180} value={form.name} onChange={e => setForm(v => ({ ...v, name: e.target.value }))} /></div>
           <div className="space-y-2"><Label>Estado</Label><Select value={form.status} onValueChange={v => setForm(f => ({ ...f, status: v as ProjectStatus }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(statusLabels).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div>
           <div className="space-y-2"><Label htmlFor="core-project-start">Data de início</Label><Input id="core-project-start" type="date" value={form.start_date} onChange={e => setForm(v => ({ ...v, start_date: e.target.value }))} /></div>
