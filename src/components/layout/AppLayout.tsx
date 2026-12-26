@@ -249,7 +249,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       'flex items-center rounded-md text-sm font-medium transition-colors',
       compact ? 'min-h-11 flex-col justify-center gap-1 px-1 text-[11px]' : 'gap-3 px-3 py-2.5',
       active
-        ? 'bg-slate-800 text-white'
+        ? 'bg-primary text-primary-foreground'
         : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
     );
   };
@@ -317,7 +317,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                   <section key={group.slug} className={cn('space-y-1', group.themeClass)}>
                     <div className="flex items-center">
                       {sidebarCollapsed ? (
-                        <NavLink to={group.primary.href} title={group.label} className={cn('flex flex-1 items-center justify-center rounded-md px-2 py-2.5 text-sm', active ? 'bg-slate-800 text-white' : 'text-sidebar-foreground hover:bg-sidebar-accent')}>
+                        <NavLink to={group.primary.href} title={group.label} className={cn('flex flex-1 items-center justify-center rounded-md px-2 py-2.5 text-sm', active ? 'bg-primary text-primary-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent')}>
                           <group.primary.icon className="h-4 w-4" />
                           <span className="sr-only">{group.label}</span>
                         </NavLink>
@@ -370,12 +370,12 @@ export function AppLayout({ children }: AppLayoutProps) {
             </Button>
           </div>
           {openModules.includes('account-support') && <>
-            <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-slate-800 text-white')}>
+            <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-primary text-primary-foreground')}>
               <LifeBuoy className="h-4 w-4 shrink-0" />
               {!sidebarCollapsed && 'Ajuda e manual'}
               {sidebarCollapsed && <span className="sr-only">Ajuda e manual</span>}
             </NavLink>
-            <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-slate-800 text-white')}>
+            <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-primary text-primary-foreground')}>
               <UserCircle className="h-4 w-4 shrink-0" />
               {!sidebarCollapsed && 'Perfil'}
               {sidebarCollapsed && <span className="sr-only">Perfil</span>}
@@ -435,7 +435,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 end={item.exact}
                 className={({ isActive }) => cn(
                   'flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm',
-                  isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted'
+                  isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'
                 )}
               >
                 <item.icon className="h-4 w-4" />
@@ -474,9 +474,9 @@ export function AppLayout({ children }: AppLayoutProps) {
 
                         </div>
                         {expanded && <div className="ml-4 space-y-1 border-l pl-3">
-                          <NavLink to={group.primary.href} end={group.primary.exact} className={({ isActive }) => cn('flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm', isActive || active ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><group.primary.icon className="h-4 w-4" />{group.label}</NavLink>
+                          <NavLink to={group.primary.href} end={group.primary.exact} className={({ isActive }) => cn('flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm', isActive || active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><group.primary.icon className="h-4 w-4" />{group.label}</NavLink>
                           {group.links.map(item => (
-                            <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
+                            <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
                               <item.icon className="h-4 w-4" />{item.label}
                             </NavLink>
                           ))}
@@ -491,7 +491,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           {globalAdminItems.length > 0 && (
             <section className="space-y-1 border-t border-border pt-3">
               {globalAdminItems.map(item => (
-                <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
+                <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
                   <item.icon className="h-4 w-4" />{item.label}
                 </NavLink>
               ))}
@@ -505,7 +505,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                   {openModules.includes('workspace') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                 </Button>
               </div>
-              {openModules.includes('workspace') && adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
+              {openModules.includes('workspace') && adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
             </section>
           )}
           <div className="my-3 border-t border-border" />
@@ -516,10 +516,10 @@ export function AppLayout({ children }: AppLayoutProps) {
             </Button>
           </div>
           {openModules.includes('account-support') && <>
-            <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
+            <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
               <LifeBuoy className="h-4 w-4" />Ajuda e manual
             </NavLink>
-            <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
+            <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
               <UserCircle className="h-4 w-4" />Perfil
             </NavLink>
             <Button variant="ghost" type="button" onClick={() => setDark(value => !value)} className="flex min-h-11 w-full justify-start gap-3 rounded-md px-3 py-2.5 text-left text-sm hover:bg-muted">
