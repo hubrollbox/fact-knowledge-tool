@@ -98,7 +98,6 @@ export default function CoreEntitiesPage() {
           <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
             <DialogHeader><DialogTitle>{editing ? 'Editar entidade' : 'Nova entidade'}</DialogTitle></DialogHeader>
             <form onSubmit={save} className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2 md:col-span-2"><h2 className="font-semibold">{editing ? 'Editar entidade' : 'Nova entidade'}</h2></div>
             <div className="space-y-2"><Label htmlFor="core-entity-name">Nome *</Label><Input id="core-entity-name" required maxLength={180} value={form.name} onChange={e => setForm(v => ({ ...v, name: e.target.value }))} /></div>
             <div className="space-y-2"><Label>Tipo</Label><Select value={form.entity_type} onValueChange={v => setForm(f => ({ ...f, entity_type: v as EntityType }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="organization">Organização</SelectItem><SelectItem value="person">Pessoa</SelectItem></SelectContent></Select></div>
             <div className="space-y-2"><Label htmlFor="core-entity-email">Email</Label><Input id="core-entity-email" type="email" value={form.email} onChange={e => setForm(v => ({ ...v, email: e.target.value }))} /></div>
