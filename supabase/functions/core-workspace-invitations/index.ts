@@ -30,6 +30,46 @@ const randomToken = (): string => {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 };
 
+const MAX_REQUEST_BYTES = 16 * 1024;
+
+async function readRequestBody(req: Request): Promise<unknown> {
+  const contentType = req.headers.get("content-type") ?? "";
+  if (!contentType.toLowerCase().startsWith("application/json")) {
+    throw new TypeError("INVALID_CONTENT_TYPE");
+  }
+  const contentLength = req.headers.get("content-length");
+  if (contentLength !== null &&
+    (!/^\d+$/.test(contentLength) || Number(contentLength) > MAX_REQUEST_BYTES)) {
+    throw new RangeError("REQUEST_TOO_LARGE");
+  }
+  if (!req.body) throw new SyntaxError("EMPTY_REQUEST_BODY");
+
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_REQUEST_BYTES) {
+        await reader.cancel("Request exceeds limit");
+        throw new RangeError("REQUEST_TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+}
+
 type HandlerDependencies = {
   // The Supabase client is deliberately abstracted for deterministic handler tests.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -52,6 +92,15 @@ export async function handleRequest(
   if (req.method !== "POST") return json({ error: "Método não permitido." }, 405);
 
   try {
+    let body: unknown;
+    try {
+      body = await readRequestBody(req);
+    } catch (error) {
+      if (error instanceof RangeError) return json({ error: "Pedido demasiado grande." }, 413);
+      if (error instanceof TypeError || error instanceof SyntaxError) return json({ error: "Pedido JSON inválido." }, 400);
+      throw error;
+    }
+
     const authorization = req.headers.get("Authorization");
     if (!authorization?.startsWith("Bearer ")) return json({ error: "Sessão inválida." }, 401);
 
@@ -85,13 +134,13 @@ export async function handleRequest(
       });
     };
 
-    const body = await req.json();
-    if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.action !== "string") {
+    if (!body || typeof body !== "object" || Array.isArray(body) || typeof (body as Record<string, unknown>).action !== "string") {
       return json({ error: "Pedido inválido." }, 400);
     }
+    const requestBody = body as Record<string, unknown>;
 
-    if (body.action === "accept") {
-      const rawToken = typeof body.token === "string" ? body.token : "";
+    if (requestBody.action === "accept") {
+      const rawToken = typeof requestBody.token === "string" ? requestBody.token : "";
       if (!/^[A-Za-z0-9_-]{40,60}$/.test(rawToken)) return json({ error: "Convite inválido." }, 400);
       if (!authData.user.email || !authData.user.email_confirmed_at) {
         return json({ error: "É necessário iniciar sessão com um endereço de email verificado." }, 403);
@@ -116,18 +165,18 @@ export async function handleRequest(
       return json({ workspace_id: data.workspace_id, accepted: true });
     }
 
-    if (typeof body.workspace_id !== "string") return json({ error: "Workspace inválido." }, 400);
+    if (typeof requestBody.workspace_id !== "string") return json({ error: "Workspace inválido." }, 400);
     const { data: workspace, error: workspaceError } = await admin
       .from("workspaces")
       .select("id, user_id, name")
-      .eq("id", body.workspace_id)
+      .eq("id", requestBody.workspace_id)
       .maybeSingle();
     if (workspaceError) throw workspaceError;
     if (!workspace) return json({ error: "Workspace não encontrado." }, 404);
     const isOwner = workspace.user_id === authData.user.id;
     if (!isOwner && !isGlobalAdmin) return json({ error: "Só o titular ou o administrador global pode gerir os convites deste workspace." }, 403);
 
-    if (body.action === "send_setup_confirmation") {
+    if (requestBody.action === "send_setup_confirmation") {
       if (!isOwner) return json({ error: "Só o titular pode concluir a configuração deste workspace." }, 403);
       if (!authData.user.email || !authData.user.email_confirmed_at) {
         return json({ error: "É necessário confirmar o endereço de email antes de concluir a configuração." }, 403);
@@ -183,21 +232,21 @@ export async function handleRequest(
       return json({ sent: true, email: authData.user.email });
     }
 
-    if (body.action === "list") {
+    if (requestBody.action === "list") {
       const { data, error } = await admin
         .from("workspace_invites")
         .select("id, invited_email, role, status, expires_at, created_at, accepted_at")
-        .eq("workspace_id", body.workspace_id)
+        .eq("workspace_id", requestBody.workspace_id)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return json({ invites: data ?? [] });
     }
 
-    if (body.action === "list_members") {
+    if (requestBody.action === "list_members") {
       const { data: memberships, error } = await admin
         .from("workspace_members")
         .select("user_id, role")
-        .eq("workspace_id", body.workspace_id)
+        .eq("workspace_id", requestBody.workspace_id)
         .order("role", { ascending: true });
       if (error) throw error;
 
@@ -224,16 +273,16 @@ export async function handleRequest(
       return json({ owner, members });
     }
 
-    if (body.action === "remove_member") {
-      if (typeof body.member_user_id !== "string"
-        || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.member_user_id)) {
+    if (requestBody.action === "remove_member") {
+      if (typeof requestBody.member_user_id !== "string"
+        || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestBody.member_user_id)) {
         return json({ error: "Membro inválido." }, 400);
       }
-      if (body.member_user_id === workspace.user_id) {
+      if (requestBody.member_user_id === workspace.user_id) {
         return json({ error: "O titular do workspace não pode ser removido." }, 403);
       }
-      const { data, error } = await mutate(body.workspace_id, "remove_member", {
-        member_user_id: body.member_user_id,
+      const { data, error } = await mutate(requestBody.workspace_id, "remove_member", {
+        member_user_id: requestBody.member_user_id,
       });
       if (error) {
         const status = error.code === "42501" ? 403 : error.code === "P0002" ? 404 : 400;
@@ -242,18 +291,18 @@ export async function handleRequest(
       return json({ removed: true, user_id: data?.user_id });
     }
 
-    if (body.action === "set_member_role") {
-      if (typeof body.member_user_id !== "string"
-        || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.member_user_id)
-        || !["editor", "viewer"].includes(body.role)) {
+    if (requestBody.action === "set_member_role") {
+      if (typeof requestBody.member_user_id !== "string"
+        || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestBody.member_user_id)
+        || !["editor", "viewer"].includes(requestBody.role)) {
         return json({ error: "Membro ou papel inválido." }, 400);
       }
-      if (body.member_user_id === workspace.user_id) {
+      if (requestBody.member_user_id === workspace.user_id) {
         return json({ error: "O titular do workspace não pode ser alterado como membro." }, 403);
       }
-      const { data, error } = await mutate(body.workspace_id, "set_member_role", {
-        member_user_id: body.member_user_id,
-        role: body.role,
+      const { data, error } = await mutate(requestBody.workspace_id, "set_member_role", {
+        member_user_id: requestBody.member_user_id,
+        role: requestBody.role,
       });
       if (error) {
         const status = error.code === "42501" ? 403 : error.code === "P0002" ? 404 : 400;
@@ -262,16 +311,16 @@ export async function handleRequest(
       return json({ member: data });
     }
 
-    if (body.action === "create") {
-      const email = normalizeEmail(body.email);
-      const role = body.role;
+    if (requestBody.action === "create") {
+      const email = normalizeEmail(requestBody.email);
+      const role = requestBody.role;
       if (!email || !["editor", "viewer"].includes(role)) {
         return json({ error: "Indique um email válido e o papel Editor ou Viewer." }, 400);
       }
 
       const inviteId = crypto.randomUUID();
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
-      const { error: createError } = await mutate(body.workspace_id, "create", {
+      const { error: createError } = await mutate(requestBody.workspace_id, "create", {
         invite_id: inviteId,
         email,
         role,
@@ -291,7 +340,7 @@ export async function handleRequest(
 
       const rawToken = randomToken();
       const tokenHash = await sha256(rawToken);
-      const { error: activateError } = await mutate(body.workspace_id, "activate", {
+      const { error: activateError } = await mutate(requestBody.workspace_id, "activate", {
         invite_id: inviteId,
         token_hash: tokenHash,
       });
@@ -323,7 +372,7 @@ export async function handleRequest(
       }
 
       if (!delivery?.ok) {
-        const { error: resetError } = await mutate(body.workspace_id, "delivery_failed", {
+        const { error: resetError } = await mutate(requestBody.workspace_id, "delivery_failed", {
           invite_id: inviteId,
         });
         if (resetError) throw resetError;
@@ -332,8 +381,8 @@ export async function handleRequest(
       return json({ id: inviteId, status: "pending", expires_at: expiresAt, delivery_configured: true }, 201);
     }
 
-    if (body.action === "resend") {
-      if (typeof body.invite_id !== "string") return json({ error: "Convite inválido." }, 400);
+    if (requestBody.action === "resend") {
+      if (typeof requestBody.invite_id !== "string") return json({ error: "Convite inválido." }, 400);
       const resendKey = dependencies.getEnv("RESEND_API_KEY");
       const fromEmail = dependencies.getEnv("INVITATIONS_FROM_EMAIL");
       const appUrl = dependencies.getEnv("APP_URL");
@@ -343,14 +392,14 @@ export async function handleRequest(
 
       const { data: invite, error: inviteError } = await admin.from("workspace_invites")
         .select("id, invited_email, role, status, expires_at")
-        .eq("id", body.invite_id)
-        .eq("workspace_id", body.workspace_id)
+        .eq("id", requestBody.invite_id)
+        .eq("workspace_id", requestBody.workspace_id)
         .eq("status", "pending_delivery")
         .maybeSingle();
       if (inviteError) throw inviteError;
       if (!invite) return json({ error: "Convite pendente de envio não encontrado." }, 404);
       if (new Date(invite.expires_at).getTime() <= Date.now()) {
-        const { error: expireError } = await mutate(body.workspace_id, "expire", {
+        const { error: expireError } = await mutate(requestBody.workspace_id, "expire", {
           invite_id: invite.id,
         });
         if (expireError) throw expireError;
@@ -359,7 +408,7 @@ export async function handleRequest(
 
       const rawToken = randomToken();
       const tokenHash = await sha256(rawToken);
-      const { error: activateError } = await mutate(body.workspace_id, "resend", {
+      const { error: activateError } = await mutate(requestBody.workspace_id, "resend", {
         invite_id: invite.id,
         token_hash: tokenHash,
       });
@@ -391,7 +440,7 @@ export async function handleRequest(
       }
 
       if (!delivery?.ok) {
-        const { error: resetError } = await mutate(body.workspace_id, "delivery_failed", {
+        const { error: resetError } = await mutate(requestBody.workspace_id, "delivery_failed", {
           invite_id: invite.id,
         });
         if (resetError) throw resetError;
@@ -400,15 +449,15 @@ export async function handleRequest(
       return json({ id: invite.id, status: "pending", expires_at: invite.expires_at, delivery_configured: true }, 200);
     }
 
-    if (body.action === "revoke" || body.action === "set_role") {
-      if (typeof body.invite_id !== "string") return json({ error: "Convite inválido." }, 400);
-      const action = body.action === "revoke" ? "revoke" : "set_invite_role";
-      if (action === "set_invite_role" && !["editor", "viewer"].includes(body.role)) {
+    if (requestBody.action === "revoke" || requestBody.action === "set_role") {
+      if (typeof requestBody.invite_id !== "string") return json({ error: "Convite inválido." }, 400);
+      const action = requestBody.action === "revoke" ? "revoke" : "set_invite_role";
+      if (action === "set_invite_role" && !["editor", "viewer"].includes(requestBody.role)) {
         return json({ error: "Papel inválido." }, 400);
       }
-      const { data, error } = await mutate(body.workspace_id, action, {
-        invite_id: body.invite_id,
-        ...(action === "set_invite_role" ? { role: body.role } : {}),
+      const { data, error } = await mutate(requestBody.workspace_id, action, {
+        invite_id: requestBody.invite_id,
+        ...(action === "set_invite_role" ? { role: requestBody.role } : {}),
       });
       if (error) {
         const status = error.code === "42501" ? 403 : error.code === "P0002" ? 404 : 400;
