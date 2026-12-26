@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(16);
+SELECT plan(18);
 
 SELECT has_table(
   'private', 'fkt_works_photo_uploads',
@@ -141,4 +141,9 @@ SELECT ok(
   'Campo finalization creates the action link and records idempotency atomically'
 );
 
+SELECT ok(to_regprocedure('public.fkt_vault_can_upload_works_photo(uuid,uuid,uuid)') IS NOT NULL,
+  'Works photo upload authorization preflight exists');
+SELECT ok(has_function_privilege('authenticated','public.fkt_vault_can_upload_works_photo(uuid,uuid,uuid)','EXECUTE')
+  AND NOT has_function_privilege('anon','public.fkt_vault_can_upload_works_photo(uuid,uuid,uuid)','EXECUTE'),
+  'Only authenticated users can invoke Works photo upload authorization preflight');
 SELECT * FROM finish();
