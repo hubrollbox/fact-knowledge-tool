@@ -1,19 +1,32 @@
 import { Link } from 'react-router-dom';
+import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { useAuth } from '@/contexts/AuthContext';
 
 export function PublicHeader() {
   const { user } = useAuth();
+
   return (
-    <header className="border-b border-border bg-background/80 backdrop-blur-sm sticky top-0 z-50">
-      <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3">
-        <Link to="/" className="text-lg font-bold tracking-tight" aria-label="FKT — Fact Knowledge Tool">FKT</Link>
-        <nav className="flex flex-wrap items-center gap-1 text-sm" aria-label="Navegação principal">
+    <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <Link to="/" className="shrink-0 text-lg font-bold tracking-tight" aria-label="FKT — Fact Knowledge Tool">
+          FKT
+        </Link>
+
+        <nav className="hidden items-center gap-1 text-sm md:flex" aria-label="Navegação principal">
           <div className="group relative">
             <Button asChild variant="ghost" size="sm">
               <Link to="/#core" aria-haspopup="true">Plataforma</Link>
             </Button>
-            <div className="absolute left-0 top-full z-50 hidden min-w-36 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md group-hover:block group-focus-within:block max-md:static max-md:block max-md:min-w-0 max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:pl-3 max-md:shadow-none">
+            <div className="absolute left-0 top-full z-50 hidden min-w-36 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md group-hover:block group-focus-within:block">
               <Link to="/sobre" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Sobre</Link>
             </div>
           </div>
@@ -21,7 +34,7 @@ export function PublicHeader() {
             <Button asChild variant="ghost" size="sm">
               <Link to="/modulos" aria-haspopup="true">Aplicações</Link>
             </Button>
-            <div className="absolute left-0 top-full z-50 hidden min-w-36 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md group-hover:block group-focus-within:block max-md:static max-md:block max-md:min-w-0 max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:pl-3 max-md:shadow-none">
+            <div className="absolute left-0 top-full z-50 hidden min-w-36 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md group-hover:block group-focus-within:block">
               <Link to="/aplicacoes/addons" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Add-ons</Link>
             </div>
           </div>
@@ -30,6 +43,50 @@ export function PublicHeader() {
           {!user && <Button asChild variant="outline" size="sm" className="border-primary/60 font-semibold"><Link to="/login">Entrar</Link></Button>}
           {user && <Button asChild size="sm"><Link to="/dashboard">Abrir aplicação</Link></Button>}
         </nav>
+
+        <div className="flex items-center gap-2 md:hidden">
+          {!user && (
+            <Button asChild variant="outline" size="sm" className="border-primary/60 font-semibold">
+              <Link to="/login">Entrar</Link>
+            </Button>
+          )}
+          {user && (
+            <Button asChild size="sm">
+              <Link to="/dashboard">Abrir aplicação</Link>
+            </Button>
+          )}
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button type="button" variant="outline" size="icon" aria-label="Abrir menu">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[ min(20rem, 88vw) ]">
+              <SheetHeader className="mb-6 text-left">
+                <SheetTitle>Menu FKT</SheetTitle>
+              </SheetHeader>
+              <nav className="flex flex-col gap-1" aria-label="Navegação móvel">
+                <SheetClose asChild><Link to="/#core" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Plataforma</Link></SheetClose>
+                <SheetClose asChild><Link to="/sobre" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Sobre</Link></SheetClose>
+                <SheetClose asChild><Link to="/modulos" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Aplicações</Link></SheetClose>
+                <SheetClose asChild><Link to="/aplicacoes/addons" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Add-ons</Link></SheetClose>
+                <SheetClose asChild><Link to="/precos" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Preços</Link></SheetClose>
+                <SheetClose asChild><Link to="/ajuda-suporte" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Suporte</Link></SheetClose>
+                <div className="mt-4 border-t border-border pt-4">
+                  {!user ? (
+                    <SheetClose asChild>
+                      <Button asChild className="w-full"><Link to="/registo">Criar conta gratuita</Link></Button>
+                    </SheetClose>
+                  ) : (
+                    <SheetClose asChild>
+                      <Button asChild className="w-full"><Link to="/dashboard">Abrir aplicação</Link></Button>
+                    </SheetClose>
+                  )}
+                </div>
+              </nav>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
     </header>
   );
