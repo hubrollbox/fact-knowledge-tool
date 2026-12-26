@@ -100,7 +100,7 @@ SELECT ok(
 SELECT ok(
   position('v.id=_version_id' in regexp_replace(pg_get_functiondef(
     'public.fkt_vault_resolve_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
-  ), '\\s+', '', 'g')) > 0
+  ), '[[:space:]]+', '', 'g')) > 0
   AND position('latest.version_number' in pg_get_functiondef(
     'public.fkt_vault_resolve_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
   )) = 0,
@@ -109,7 +109,7 @@ SELECT ok(
 SELECT ok(
   position('v.id=_version_id' in regexp_replace(pg_get_functiondef(
     'public.fkt_vault_record_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
-  ), '\\s+', '', 'g')) > 0
+  ), '[[:space:]]+', '', 'g')) > 0
   AND position('latest.version_number' in pg_get_functiondef(
     'public.fkt_vault_record_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
   )) = 0,
