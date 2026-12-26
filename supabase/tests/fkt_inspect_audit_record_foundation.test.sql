@@ -40,7 +40,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(188);
+SELECT plan(189);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -1888,6 +1888,25 @@ SELECT is(
 
 DROP TRIGGER test_fail_inspect_audit_assignment ON public.inspect_audit_assignments;
 DROP FUNCTION public.test_fail_inspect_audit_assignment();
+
+RESET ROLE;
+UPDATE public.fkt_account_approvals
+SET status='rejected',reviewed_at=clock_timestamp(),reviewed_by=user_id,
+    review_note='Rejeição temporária da fixture para teste'
+WHERE user_id='c5200000-0000-4000-8000-000000000001';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT throws_ok(
+  $q$SELECT public.inspect_get_audit_submission_report_payload(
+    current_setting('test.audit_amendment_submission')::uuid
+  )$q$,
+  '42501',NULL,'Proprietário com conta rejeitada não obtém payload de relatório Inspect'
+);
+RESET ROLE;
+UPDATE public.fkt_account_approvals
+SET status='approved',reviewed_at=clock_timestamp(),reviewed_by=user_id,
+    review_note='Restauro da fixture após teste'
+WHERE user_id='c5200000-0000-4000-8000-000000000001';
 
 SELECT * FROM finish();
 ROLLBACK;
