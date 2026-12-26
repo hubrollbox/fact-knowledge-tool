@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(15);
+SELECT plan(16);
 
 SELECT has_table(
   'private', 'fkt_works_photo_uploads',
@@ -112,6 +112,20 @@ SELECT ok(
       AND polname = 'obras_fotos_demo_seed_insert'
   ),
   'Direct metadata insertion is restricted to the fixed synthetic Demo photo'
+);
+
+SELECT ok(
+  position('owner_id' IN coalesce((
+    SELECT with_check FROM pg_policies
+    WHERE schemaname='storage' AND tablename='objects'
+      AND policyname='obras_fotos_demo_seed_insert'
+  ),'')) > 0
+  AND position('auth.uid()' IN coalesce((
+    SELECT with_check FROM pg_policies
+    WHERE schemaname='storage' AND tablename='objects'
+      AND policyname='obras_fotos_demo_seed_insert'
+  ),'')) > 0,
+  'The fixed Demo Storage exception is bound to the authenticated uploader'
 );
 
 SELECT ok(
