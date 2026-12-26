@@ -57,6 +57,9 @@ Deno.serve(async(req:Request)=>{
   const docName=(typeof nome==="string"&&nome.trim()?nome.trim():file.name),docCategory=typeof categoria==="string"?categoria:"prova";
   if(file.size<1||file.size>MAX_SIZE||file.name.length>255||docName.length>255||!categories.includes(docCategory)||(typeof notas==="string"&&notas.length>10000))return response({error:"Ficheiro ou metadados inválidos."},413);
   const docDate=typeof date==="string"&&date?new Date(date):null;if(docDate&&(!/^\d{4}-\d{2}-\d{2}$/.test(date as string)||Number.isNaN(docDate.getTime())))return response({error:"Data do documento inválida."},400);
+  const {data:canUpload,error:authorizationError}=await user.rpc("fkt_vault_can_upload_lex_document",{_workspace_id:workspaceId,_process_id:processId});
+  if(authorizationError)throw authorizationError;
+  if(canUpload!==true)return response({error:"Sem autorização para anexar documentos a este processo."},403);
   admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
   const bytes=new Uint8Array(await file.arrayBuffer()),mime=detectMime(bytes,file.name);
   if(!mime||mime!==file.type)return response({error:"O conteúdo não corresponde a PDF, JPEG ou PNG válido."},415);
