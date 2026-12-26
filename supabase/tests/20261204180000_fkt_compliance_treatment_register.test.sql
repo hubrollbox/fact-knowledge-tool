@@ -99,12 +99,12 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT EXISTS (
+  EXISTS (
     SELECT 1 FROM pg_trigger
     WHERE tgrelid='public.compliance_treatment_revisions'::regclass
       AND tgname='compliance_treatment_revisions_immutable'
       AND NOT tgisinternal
-  ) = false,
+  ),
   'Treatment revision mutation trigger is installed'
 );
 
