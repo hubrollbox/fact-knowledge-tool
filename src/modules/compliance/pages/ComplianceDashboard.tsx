@@ -79,6 +79,29 @@ const exportTreatments = (items: Treatment[]) => {
   URL.revokeObjectURL(url);
 };
 
+type ComplianceQueryError = { code?: string; status?: number } | null | undefined;
+
+const getComplianceLoadError = (errors: unknown[]) => {
+  const details = errors.filter(Boolean) as ComplianceQueryError[];
+  const codes = details.map((error) => error?.code).filter(Boolean);
+  if (codes.some((code) => code === '42P01' || code === 'PGRST205')) {
+    return {
+      title: 'Fundação de dados F1 em falta',
+      message: 'A estrutura de dados do FKT Conformidade não está instalada neste ambiente. O módulo não pode ser utilizado neste momento. Esta falha não indica, por si só, um problema de permissões do workspace.',
+    };
+  }
+  if (details.some((error) => error?.code === '42501' || error?.status === 401 || error?.status === 403)) {
+    return {
+      title: 'Acesso à informação recusado',
+      message: 'A base de dados recusou o acesso aos registos do FKT Conformidade. Confirme a sessão e as permissões atribuídas ao seu utilizador neste workspace.',
+    };
+  }
+  return {
+    title: 'Falha ao carregar o FKT Conformidade',
+    message: 'Ocorreu uma falha inesperada ao consultar os registos. A causa não foi identificada como ausência da migração F1 nem como falta de permissões. Tente novamente mais tarde.',
+  };
+};
+
 export default function ComplianceDashboard() {
   const { workspace } = useModuloActivo();
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
@@ -227,7 +250,13 @@ export default function ComplianceDashboard() {
     return <div className="flex min-h-[45vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
   }
   if (profileQuery.isError || treatmentsQuery.isError) {
-    return <p className="text-sm text-destructive">Não foi possível carregar o registo Compliance. Confirme se a migração F1 foi aplicada e se tem acesso ao workspace.</p>;
+    const loadError = getComplianceLoadError([profileQuery.error, treatmentsQuery.error]);
+    return (
+      <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-4 text-sm">
+        <p className="font-semibold text-destructive">{loadError.title}</p>
+        <p className="mt-1 text-muted-foreground">{loadError.message}</p>
+      </div>
+    );
   }
 
   return (
