@@ -1,6 +1,11 @@
 BEGIN;
-SELECT plan(6);
+SELECT plan(8);
 
+SELECT ok(to_regprocedure('public.fkt_vault_can_upload_works_document(uuid,uuid)') IS NOT NULL,
+  'Works document upload authorization preflight exists');
+SELECT ok(has_function_privilege('authenticated','public.fkt_vault_can_upload_works_document(uuid,uuid)','EXECUTE')
+  AND NOT has_function_privilege('anon','public.fkt_vault_can_upload_works_document(uuid,uuid)','EXECUTE'),
+  'Only authenticated users can invoke Works document upload authorization preflight');
 SELECT has_table('private', 'fkt_works_document_uploads', 'Works quarantine upload context exists');
 SELECT has_function(
   'public',
