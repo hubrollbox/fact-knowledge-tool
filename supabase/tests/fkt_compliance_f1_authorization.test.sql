@@ -20,8 +20,8 @@ WHERE status='pending'
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES
- ('b9330000-0000-4000-8000-000000000001','a9330000-0000-4000-8000-000000000001','core','Compliance F1 workspace A'),
- ('b9330000-0000-4000-8000-000000000002','a9330000-0000-4000-8000-000000000004','core','Compliance F1 workspace B');
+ ('b9330000-0000-4000-8000-000000000001','a9330000-0000-4000-8000-000000000001','obras','Compliance F1 workspace A'),
+ ('b9330000-0000-4000-8000-000000000002','a9330000-0000-4000-8000-000000000004','obras','Compliance F1 workspace B');
 
 INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
 VALUES
