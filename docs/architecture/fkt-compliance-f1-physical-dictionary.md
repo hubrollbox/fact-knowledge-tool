@@ -1,5 +1,7 @@
 # FKT Compliance — dicionário físico F1
 
+> **Correcção de guardas administrativos em produção (26/12/2026):** migration `restore_lex_and_compliance_activation_guards` aplicada e registada no ledger remoto (`20261226130742`). A função final bloqueia activação directa de Lex, mantém Compliance fora da allow-list e mantém Fleet permitido. Verificação read-only posterior confirmou os três pontos. CI DB Tests ainda pendente nesta data.
+
 > A cobertura do artigo 30.º do RGPD foi analisada em `docs/architecture/fkt-compliance-article-30-gap-analysis.md`. O modelo lógico já prevê intervenientes, responsáveis conjuntos, representantes, EPD/DPO e categorias de actividades por responsável; estas entidades ainda não constam da migration F1 candidata. Mantêm-se lacunas de implementação física, prazos por categoria, transferências e exportação integral. Não é parecer jurídico nem autoriza aplicação da F1.
 
 
