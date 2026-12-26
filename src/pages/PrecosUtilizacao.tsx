@@ -135,21 +135,55 @@ export default function PrecosUtilizacao() {
                 Solo, Pro e Enterprise são níveis transversais à plataforma: enquadram a forma de utilização, colaboração, gestão e suporte. Os módulos especializados são contratados separadamente e só podem ser acrescentados quando estiverem disponíveis para o nível e para a actividade em causa.
               </p>
             </div>
-            <div className="grid gap-5 md:grid-cols-3">
-              {plans.map((plan) => (
-                <Card key={plan.name} className="h-full">
-                  <CardHeader className="space-y-3">
-                    <CardTitle className="text-2xl">{plan.name}</CardTitle>
-                    <p className="text-sm font-medium text-foreground">{plan.audience}</p>
-                  </CardHeader>
-                  <CardContent className="flex h-[calc(100%-5rem)] flex-col justify-between gap-5 text-sm leading-6 text-muted-foreground">
-                    <p>{plan.description}</p>
-                    <Button asChild variant="outline" className="w-full">
-                      <a href={getContactoMailto(`Informação sobre o nível FKT — ${plan.name}`)}>Falar sobre este nível <ArrowRight className="ml-2 h-4 w-4" /></a>
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
+            <div className="overflow-x-auto rounded-lg border border-border bg-card">
+              <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+                <thead className="bg-secondary/50">
+                  <tr>
+                    <th scope="col" className="p-4 font-semibold">Enquadramento</th>
+                    <th scope="col" className="p-4 font-semibold">Core</th>
+                    <th scope="col" className="p-4 font-semibold">Solo</th>
+                    <th scope="col" className="p-4 font-semibold">Pro</th>
+                    <th scope="col" className="p-4 font-semibold">Enterprise</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  <tr>
+                    <th scope="row" className="p-4 font-medium">Preço</th>
+                    <td className="p-4">Gratuito</td>
+                    <td className="p-4">A comunicar</td>
+                    <td className="p-4">A comunicar</td>
+                    <td className="p-4">A comunicar</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" className="p-4 font-medium">Âmbito</th>
+                    <td className="p-4">Gestão transversal</td>
+                    <td className="p-4">Profissional independente</td>
+                    <td className="p-4">Equipas e PME</td>
+                    <td className="p-4">Necessidades específicas</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" className="p-4 font-medium">Utilizadores e permissões</th>
+                    <td className="p-4">Condições do Core</td>
+                    <td className="p-4">Limites por definir</td>
+                    <td className="p-4">Limites por definir</td>
+                    <td className="p-4">A definir por âmbito</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" className="p-4 font-medium">Armazenamento</th>
+                    <td className="p-4">Quota por definir</td>
+                    <td className="p-4">Quota por definir</td>
+                    <td className="p-4">Quota por definir</td>
+                    <td className="p-4">A definir por âmbito</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" className="p-4 font-medium">Módulos especializados</th>
+                    <td className="p-4">Add-ons, quando disponíveis</td>
+                    <td className="p-4">Contratação separada</td>
+                    <td className="p-4">Contratação separada</td>
+                    <td className="p-4">Contratação separada</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
             <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">
               Os preços gerais, limites e condições comerciais ainda estão por definir. Serão comunicados antes de qualquer contratação; não existe, nesta fase, cobrança ou checkout automático na plataforma.
