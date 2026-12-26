@@ -24,6 +24,7 @@ type Props = {
   records: RecordRow[];
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
 const BUCKET = 'inspect-evidencias';
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -62,7 +63,7 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [ids, idsKey, recordKind]);
+  }, [ids, recordKind]);
 
   useEffect(() => { void refresh(); }, [refresh]);
   const downloadEvidence = async (item: EvidenceRow) => {
