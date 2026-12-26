@@ -60,11 +60,8 @@ export default function LandingPage() {
               <br />
               <span className="text-muted-foreground">O trabalho organizado. A evidência ligada.</span>
             </h1>
-            <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-              O FKT liga a gestão do trabalho à informação que lhe dá contexto. Organize clientes, projectos, assuntos e tarefas, acompanhe responsabilidades e mantenha os registos e as evidências associados a cada actividade e decisão.
-            </p>
-            <p className="mx-auto max-w-3xl leading-relaxed text-muted-foreground">
-              Comece pelo FKT Core, gratuito. Organize a actividade e utilize as capacidades transversais da plataforma, incluindo Tesouraria. Quando precisar de processos especializados, acrescente os módulos adequados à sua actividade, sujeitos à respectiva disponibilidade.
+            <p className="mx-auto max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">
+              Organize o trabalho, ligue registos e documentos ao seu contexto e acompanhe decisões num único espaço.
             </p>
             <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
               <Button asChild size="lg"><Link to="/login?mode=register">Criar conta gratuita <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
