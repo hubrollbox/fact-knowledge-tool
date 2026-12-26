@@ -5,6 +5,7 @@ import { BookOpen, Pencil, Plus, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -49,6 +50,7 @@ export default function CoreSubjectsPage() {
   const [links, setLinks] = useState<Record<string, { entities: string[]; projects: string[]; tasks: string[] }>>({});
   const [form, setForm] = useState(emptyForm);
   const [editing, setEditing] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
@@ -100,7 +102,7 @@ export default function CoreSubjectsPage() {
   useEffect(() => { void load(); }, [load]);
 
   const reset = () => {
-    setEditing(null); setForm(emptyForm);
+    setEditing(null); setForm(emptyForm); setFormOpen(false);
     setEntityIds([]); setProjectIds([]); setTaskIds([]);
   };
   const toggle = (values: string[], setter: (next: string[]) => void, id: string, checked: boolean) => {
@@ -139,6 +141,7 @@ export default function CoreSubjectsPage() {
 
   const edit = (item: Subject) => {
     setEditing(item.id);
+    setFormOpen(true);
     setForm({
       title: item.title, description: item.description ?? '',
       subject_type: item.subject_type as SubjectType, status: item.status as SubjectStatus,
@@ -197,8 +200,10 @@ export default function CoreSubjectsPage() {
       <PageHeader title="Assuntos" description="Acompanhe temas e dossiers transversais do espaço de trabalho."
         breadcrumbs={[{ label: 'FKT Core', href: '/dashboard' }, { label: 'Assuntos' }]} />
       {!workspace ? <p className="text-sm text-muted-foreground">Seleccione ou configure um espaço de trabalho para gerir assuntos.</p> : <>
-        <Card><CardContent className="p-4">
-          <form onSubmit={save} className="space-y-5">
+        <div className="flex justify-end"><Button type="button" disabled={!canWrite} onClick={() => { reset(); setFormOpen(true); }}><Plus className="mr-2 h-4 w-4" />Novo assunto</Button></div>
+        <Dialog open={formOpen} onOpenChange={open => { if (!open) reset(); else setFormOpen(true); }}>
+          <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl"><DialogHeader><DialogTitle>{editing ? 'Editar assunto' : 'Novo assunto'}</DialogTitle></DialogHeader>
+            <form onSubmit={save} className="space-y-5">
             <div className="flex items-center gap-2"><BookOpen className="h-4 w-4" /><h2 className="font-semibold">{editing ? 'Editar assunto' : 'Novo assunto'}</h2></div>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2"><Label htmlFor="core-subject-title">Título *</Label><Input id="core-subject-title" required maxLength={180} value={form.title} onChange={e => setForm(v => ({ ...v, title: e.target.value }))} /></div>
@@ -218,8 +223,9 @@ export default function CoreSubjectsPage() {
               <Button type="submit" disabled={!canWrite || saving || !form.title.trim()}><Plus className="mr-2 h-4 w-4" />{saving ? 'A guardar…' : editing ? 'Guardar alterações' : 'Criar assunto'}</Button>
               {editing && <Button type="button" variant="outline" onClick={reset}>Cancelar</Button>}
             </div>
-          </form>
-        </CardContent></Card>
+            </form>
+          </DialogContent>
+        </Dialog>
         <section className="space-y-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><h2 className="font-semibold">Assuntos do espaço de trabalho</h2><span className="text-sm text-muted-foreground">{filteredItems.length} de {items.length}</span></div>
           <Input type="search" aria-label="Pesquisar assuntos" placeholder="Pesquisar por título, referência, estado ou relação…" value={search} onChange={event => setSearch(event.target.value)} />
