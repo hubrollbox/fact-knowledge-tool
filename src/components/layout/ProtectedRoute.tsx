@@ -15,7 +15,7 @@ import { isCampoRoute, isInspectFieldTaskRoute, resolveCampoEntryRoute } from '@
 export function ProtectedRoute({ children, module, allowNoWorkspace = false, requireWorkspaceOwner = false }: { children: React.ReactNode; module?: ModuloSlug; allowNoWorkspace?: boolean; requireWorkspaceOwner?: boolean }) {
   const location = useLocation();
   const { user, loading: authLoading } = useAuth();
-  const { workspace, moduloSlug, activeModules, workMode, isLoading: workspaceLoading } = useModuloActivo();
+  const { workspace, moduloSlug, activeModules, workMode, isLoading: workspaceLoading, isModulesError, refetchModules } = useModuloActivo();
   const { isOwner: isWorkspaceOwner, isLoading: roleLoading } = useWorkspaceRole();
   const { isGlobalAdmin, isLoading: adminLoading } = useFktGlobalAdmin();
   const accountAccess = useFktAccountAccess();
@@ -111,6 +111,18 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
 
   if (requireWorkspaceOwner && !isWorkspaceOwner && !isGlobalAdmin) {
     return <Navigate to="/dashboard" replace />;
+  }
+
+  if (module && isModulesError) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-6">
+        <div className="max-w-lg space-y-3 text-center">
+          <h1 className="text-xl font-semibold">Não foi possível confirmar o acesso ao módulo</h1>
+          <p className="text-sm text-muted-foreground">A consulta aos módulos activos falhou. O acesso não foi alterado; tente novamente.</p>
+          <button type="button" className="text-sm underline" onClick={() => void refetchModules()}>Tentar novamente</button>
+        </div>
+      </div>
+    );
   }
 
   if (module && !activeModules.includes(module)) {
