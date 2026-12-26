@@ -1,7 +1,8 @@
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { Link } from 'react-router-dom';
-import { Archive, ArrowUpRight } from 'lucide-react';
+import { Archive, ArrowUpRight, Plus, CheckSquare, Building2, BookOpen } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { CoreAttentionBoard } from '@/components/dashboard/CoreAttentionBoard';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { CountdownWidgetsBoard } from '@/components/dashboard/CountdownWidgetsBoard';
@@ -27,6 +28,12 @@ export default function CoreDashboard() {
           </div>
         ) : (
           <>
+            <section aria-label="Criar rapidamente" className="flex flex-wrap gap-2">
+              <Button asChild><Link to="/tarefas"><Plus className="mr-2 h-4 w-4" /><CheckSquare className="mr-2 h-4 w-4" />Nova tarefa</Link></Button>
+              <Button asChild variant="outline"><Link to="/entidades"><Building2 className="mr-2 h-4 w-4" />Nova entidade</Link></Button>
+              <Button asChild variant="outline"><Link to="/assuntos"><BookOpen className="mr-2 h-4 w-4" />Novo assunto</Link></Button>
+            </section>
+            <CoreAttentionBoard />
             <Card>
               <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-start gap-3">
@@ -43,7 +50,6 @@ export default function CoreDashboard() {
                 </Link>
               </CardContent>
             </Card>
-            <CoreAttentionBoard />
             <GlobalAdminSupportToday />
             <CountdownWidgetsBoard />
           </>
