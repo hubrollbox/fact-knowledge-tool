@@ -118,9 +118,11 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000002',true);
 SELECT lives_ok($q$
-   'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
-   current_setting('test.measurement_id')::uuid,'aprovada','Conferida em obra'
- ) $q$,
+   SELECT public.works_decide_measurement(
+     'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
+     current_setting('test.measurement_id')::uuid,'aprovada','Conferida em obra'
+   )
+ $q$,
  'Designated fiscal approver can approve a submitted measurement'
 );
 SELECT is(
@@ -188,9 +190,11 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000002',true);
 SELECT lives_ok($q$
-   'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
-   current_setting('test.execution_id')::uuid,'confirmada','Execução observada'
- ) $q$,
+   SELECT public.works_decide_execution(
+     'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
+     current_setting('test.execution_id')::uuid,'confirmada','Execução observada'
+   )
+ $q$,
  'Designated fiscal approver can confirm reported execution'
 );
 SELECT is(
