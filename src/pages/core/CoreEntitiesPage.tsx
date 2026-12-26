@@ -32,6 +32,7 @@ export default function CoreEntitiesPage() {
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
+  const [search, setSearch] = useState('');
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestId.current;
@@ -75,6 +76,8 @@ export default function CoreEntitiesPage() {
     setForm({ name: item.name, entity_type: item.entity_type as EntityType, email: item.email ?? '', phone: item.phone ?? '', tax_id: item.tax_id ?? '', address: item.address ?? '', notes: item.notes ?? '' });
   };
 
+  const filteredItems = items.filter(item => [item.name, item.email, item.phone, item.tax_id, item.address, item.entity_type === 'person' ? 'Pessoa' : 'Organização'].some(value => value?.toLocaleLowerCase('pt-PT').includes(search.trim().toLocaleLowerCase('pt-PT'))));
+
   const remove = async (id: string) => {
     if (!workspace?.id || !window.confirm('Eliminar esta entidade? As associações a projectos também serão eliminadas.')) return;
     const workspaceId = workspace.id;
@@ -101,8 +104,9 @@ export default function CoreEntitiesPage() {
           </form>
         </CardContent></Card>
         <section className="space-y-3">
-          <div className="flex items-center justify-between"><h2 className="font-semibold">Entidades registadas</h2><span className="text-sm text-muted-foreground">{items.length}</span></div>
-          {loading ? <p className="text-sm text-muted-foreground">A carregar…</p> : items.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não existem entidades neste espaço de trabalho.</p> : items.map(item => <Card key={item.id}><CardContent className="flex items-center gap-3 p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><h2 className="font-semibold">Entidades registadas</h2><span className="text-sm text-muted-foreground">{filteredItems.length} de {items.length}</span></div>
+          <Input type="search" aria-label="Pesquisar entidades" placeholder="Pesquisar por nome, email, telefone ou NIF…" value={search} onChange={event => setSearch(event.target.value)} />
+          {loading ? <p className="text-sm text-muted-foreground">A carregar…</p> : items.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não existem entidades neste espaço de trabalho.</p> : filteredItems.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Não foram encontradas entidades para esta pesquisa.</p> : filteredItems.map(item => <Card key={item.id}><CardContent className="flex items-center gap-3 p-4">
             {item.entity_type === 'person' ? <UserRound className="h-5 w-5 text-muted-foreground" /> : <Building2 className="h-5 w-5 text-muted-foreground" />}
             <div className="min-w-0 flex-1"><p className="font-medium">{item.name}</p><p className="text-sm text-muted-foreground">{item.entity_type === 'person' ? 'Pessoa' : 'Organização'}{item.email ? ' · ' + item.email : ''}{item.phone ? ' · ' + item.phone : ''}</p></div>
             <CoreRecordReader recordType="entity" recordId={item.id} title={item.name} />
