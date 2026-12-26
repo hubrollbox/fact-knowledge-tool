@@ -31,6 +31,8 @@ type ResolvedDownload = {
   original_name: string;
   detected_mime_type: string | null;
   byte_size: number;
+  checksum_sha256: string;
+  scan_sha256: string;
 };
 
 function callRpc<T>(client: AdminClient, name: string, args: Record<string, unknown>): Promise<RpcResult<T>> {
@@ -118,7 +120,7 @@ Deno.serve(async (req: Request) => {
       return json({ documents: Array.isArray(data) ? data : [] });
     }
 
-    const { data, error } = await callRpc<ResolvedDownload[]>(admin, "fkt_vault_resolve_owner_download", {
+    const { data, error } = await callRpc<ResolvedDownload[]>(admin, "fkt_vault_resolve_owner_download_integrity", {
       _actor_id: authData.user.id,
       _workspace_id: body.workspace_id,
       _document_id: body.document_id,
@@ -140,6 +142,21 @@ Deno.serve(async (req: Request) => {
     if (storageError || !file || file.size !== Number(resolved.byte_size)) {
       console.error("vault_download_storage_failed");
       return json({ error: "Documento indisponível." }, 404);
+    }
+
+    const fileBytes = await file.arrayBuffer();
+    const actualSha256 = Array.from(
+      new Uint8Array(await crypto.subtle.digest("SHA-256", fileBytes)),
+      (value) => value.toString(16).padStart(2, "0"),
+    ).join("");
+    if (
+      !/^[0-9a-f]{64}$/.test(resolved.checksum_sha256) ||
+      !/^[0-9a-f]{64}$/.test(resolved.scan_sha256) ||
+      actualSha256 !== resolved.checksum_sha256 ||
+      actualSha256 !== resolved.scan_sha256
+    ) {
+      console.error("vault_download_integrity_mismatch");
+      return json({ error: "A integridade do documento não pôde ser confirmada. O ficheiro não foi entregue." }, 409);
     }
 
     const { error: auditError } = await callRpc<void>(admin, "fkt_vault_record_owner_download", {
