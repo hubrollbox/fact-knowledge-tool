@@ -6,6 +6,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -35,6 +36,7 @@ export default function CoreProjectsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [search, setSearch] = useState('');
 
@@ -64,7 +66,7 @@ export default function CoreProjectsPage() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const reset = () => { setEditing(null); setForm(emptyForm); setSelectedEntityIds([]); };
+  const reset = () => { setEditing(null); setForm(emptyForm); setSelectedEntityIds([]); setFormOpen(false); };
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!workspace?.id || !form.name.trim()) return;
@@ -92,7 +94,7 @@ export default function CoreProjectsPage() {
     }
   };
 
-  const edit = (item: Project) => { setEditing(item.id); setForm({ name: item.name, description: item.description ?? '', status: item.status as ProjectStatus, start_date: item.start_date ?? '', due_date: item.due_date ?? '' }); setSelectedEntityIds(entityLinks[item.id] ?? []); };
+  const edit = (item: Project) => { setEditing(item.id); setFormOpen(true); setForm({ name: item.name, description: item.description ?? '', status: item.status as ProjectStatus, start_date: item.start_date ?? '', due_date: item.due_date ?? '' }); setSelectedEntityIds(entityLinks[item.id] ?? []); };
   const filteredItems = items.filter(item => [item.name, item.description, statusLabels[item.status as ProjectStatus], ...(entityLinks[item.id] ?? []).map(id => entities.find(entity => entity.id === id)?.name ?? '')].some(value => value?.toLocaleLowerCase('pt-PT').includes(search.trim().toLocaleLowerCase('pt-PT'))));
 
   const remove = async (id: string) => {
@@ -107,7 +109,10 @@ export default function CoreProjectsPage() {
     <div className="space-y-6">
       <PageHeader title="Projectos" description="Organize o trabalho transversal do espaço de trabalho." breadcrumbs={[{ label: 'FKT Core', href: '/dashboard' }, { label: 'Projectos' }]} />
       {!workspace ? <p className="text-sm text-muted-foreground">Seleccione ou configure um espaço de trabalho para gerir projectos.</p> : <>
-        <Card><CardContent className="p-4"><form onSubmit={save} className="grid gap-4 md:grid-cols-2">
+        <div className="flex justify-end"><Button type="button" disabled={!canWrite} onClick={() => { reset(); setFormOpen(true); }}><Plus className="mr-2 h-4 w-4" />Novo projecto</Button></div>
+        <Dialog open={formOpen} onOpenChange={open => { if (!open) reset(); else setFormOpen(true); }}>
+          <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl"><DialogHeader><DialogTitle>{editing ? 'Editar projecto' : 'Novo projecto'}</DialogTitle></DialogHeader>
+            <form onSubmit={save} className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2 md:col-span-2"><h2 className="font-semibold">{editing ? 'Editar projecto' : 'Novo projecto'}</h2></div>
           <div className="space-y-2"><Label htmlFor="core-project-name">Nome *</Label><Input id="core-project-name" required maxLength={180} value={form.name} onChange={e => setForm(v => ({ ...v, name: e.target.value }))} /></div>
           <div className="space-y-2"><Label>Estado</Label><Select value={form.status} onValueChange={v => setForm(f => ({ ...f, status: v as ProjectStatus }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(statusLabels).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div>
@@ -116,7 +121,7 @@ export default function CoreProjectsPage() {
           <div className="space-y-2 md:col-span-2"><Label htmlFor="core-project-description">Descrição</Label><Textarea id="core-project-description" rows={3} value={form.description} onChange={e => setForm(v => ({ ...v, description: e.target.value }))} /></div>
           <fieldset className="space-y-2 md:col-span-2"><legend className="text-sm font-medium">Entidades associadas</legend><p className="text-xs text-muted-foreground">Uma entidade pode participar em vários projectos; a associação não cria uma hierarquia obrigatória.</p>{entities.length === 0 ? <p className="text-sm text-muted-foreground">Registe primeiro as entidades para as poder associar.</p> : <div className="grid gap-2 sm:grid-cols-2">{entities.map(entity => <label key={entity.id} className="flex items-center gap-2 rounded-md border p-2 text-sm"><Checkbox checked={selectedEntityIds.includes(entity.id)} onCheckedChange={checked => setSelectedEntityIds(current => checked === true ? [...new Set([...current, entity.id])] : current.filter(id => id !== entity.id))} />{entity.name}</label>)}</div>}</fieldset>
           <div className="flex gap-2 md:col-span-2"><Button type="submit" disabled={!canWrite || saving || !form.name.trim()}><Plus className="mr-2 h-4 w-4" />{saving ? 'A guardar…' : editing ? 'Guardar alterações' : 'Criar projecto'}</Button>{editing && <Button type="button" variant="outline" onClick={reset}>Cancelar</Button>}</div>
-        </form></CardContent></Card>
+        </form></DialogContent></Dialog>
         <section className="space-y-3"><div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><h2 className="font-semibold">Projectos</h2><span className="text-sm text-muted-foreground">{filteredItems.length} de {items.length}</span></div>
           <Input type="search" aria-label="Pesquisar projectos" placeholder="Pesquisar por nome, descrição, estado ou entidade…" value={search} onChange={event => setSearch(event.target.value)} />
           {loading ? <p className="text-sm text-muted-foreground">A carregar…</p> : items.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não existem projectos neste espaço de trabalho.</p> : filteredItems.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Não foram encontrados projectos para esta pesquisa.</p> : filteredItems.map(item => <Card key={item.id}><CardContent className="flex items-center gap-3 p-4"><FolderKanban className="h-5 w-5 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{item.name}</p><p className="text-sm text-muted-foreground">{statusLabels[item.status as ProjectStatus]}{item.due_date ? ' · Até ' + new Date(item.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : ''}</p>{item.description && <p className="mt-1 text-sm text-muted-foreground">{item.description}</p>}{(entityLinks[item.id]?.length ?? 0) > 0 && <p className="mt-1 text-xs text-muted-foreground">Entidades: {(entityLinks[item.id] ?? []).map(id => entities.find(entity => entity.id === id)?.name).filter(Boolean).join(', ')}</p>}</div><CoreRecordReader recordType="project" recordId={item.id} title={item.name} />{canWrite && <><Button type="button" size="icon" variant="ghost" aria-label={'Editar ' + item.name} onClick={() => edit(item)}><Pencil className="h-4 w-4" /></Button><Button type="button" size="icon" variant="ghost" aria-label={'Eliminar ' + item.name} onClick={() => void remove(item.id)}><Trash2 className="h-4 w-4" /></Button></>}</CardContent></Card>)}
