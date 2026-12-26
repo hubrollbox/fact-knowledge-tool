@@ -2,7 +2,12 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(8);
+SELECT plan(10);
+SELECT ok(to_regprocedure('public.fkt_vault_can_upload_lex_document(uuid,uuid)') IS NOT NULL,
+  'Lex upload authorization preflight exists');
+SELECT ok(has_function_privilege('authenticated','public.fkt_vault_can_upload_lex_document(uuid,uuid)','EXECUTE')
+  AND NOT has_function_privilege('anon','public.fkt_vault_can_upload_lex_document(uuid,uuid)','EXECUTE'),
+  'Only authenticated users can invoke Lex upload authorization preflight');
 SELECT ok(to_regclass('private.fkt_lex_document_uploads') IS NOT NULL,'Private Lex quarantine context exists');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='private.fkt_lex_document_uploads'::regclass),'Lex quarantine context has RLS enabled');
 SELECT ok(NOT has_table_privilege('authenticated','private.fkt_lex_document_uploads','SELECT')
