@@ -116,8 +116,10 @@ export default function Sobre() {
               ao seu caso e às suas obrigações.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Button asChild variant="outline"><Link to="/seguranca">Consultar segurança</Link></Button>
-              <Button asChild variant="ghost"><Link to="/privacidade">Consultar privacidade <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <Button asChild><Link to="/login?mode=register">Criar conta gratuita <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <Button asChild variant="outline"><Link to="/modulos">Ver aplicações</Link></Button>
+              <Button asChild variant="ghost"><Link to="/seguranca">Consultar segurança</Link></Button>
+              <Button asChild variant="ghost"><Link to="/privacidade">Consultar privacidade</Link></Button>
             </div>
           </section>
         </div>
