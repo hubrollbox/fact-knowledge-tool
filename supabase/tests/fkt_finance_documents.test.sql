@@ -21,7 +21,12 @@ VALUES ('f9200000-0000-4000-8000-000000000001','f9100000-0000-4000-8000-00000000
 INSERT INTO public.workspace_members(workspace_id,user_id,role)
 VALUES ('f9200000-0000-4000-8000-000000000001','f9100000-0000-4000-8000-000000000002','viewer');
 
-SELECT plan(16);
+SELECT plan(18);
+SELECT ok(to_regprocedure('public.fkt_vault_can_upload_finance_document(uuid,text,uuid)') IS NOT NULL,
+  'Finance upload authorization preflight exists');
+SELECT ok(has_function_privilege('authenticated','public.fkt_vault_can_upload_finance_document(uuid,text,uuid)','EXECUTE')
+  AND NOT has_function_privilege('anon','public.fkt_vault_can_upload_finance_document(uuid,text,uuid)','EXECUTE'),
+  'Only authenticated users can invoke Finance upload authorization preflight');
 
 SELECT ok(to_regclass('public.finance_documents') IS NOT NULL,'Tabela de metadados documentais criada');
 SELECT ok((SELECT public=false FROM storage.buckets WHERE id='fkt-finance-documents'),'Bucket documental é privado');
