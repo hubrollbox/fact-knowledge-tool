@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-export type AdminModuleSlug = 'juridico' | 'canil' | 'obras' | 'inspect' | 'perito' | 'compliance' | 'fleet';
+export type AdminModuleSlug = 'juridico' | 'canil' | 'obras' | 'inspect' | 'perito' | 'fleet';
 
 export type AdminModuleWorkspace = {
   workspace_id: string;
@@ -50,7 +50,6 @@ export function GlobalAdminModuleActivation({
               <option value="perito">FKT Vistoria</option>
               <option value="juridico">FKT Jurídico</option>
               <option value="canil">FKT Veterinária</option>
-              <option value="compliance">FKT Conformidade</option>
               <option value="fleet">FKT Frotas</option>
             </select>
           </div>
@@ -61,8 +60,6 @@ export function GlobalAdminModuleActivation({
         </div>
         {moduleSlug === 'juridico' ? (
           <p className="rounded-md border p-3 text-sm text-muted-foreground">O FKT Jurídico está em avaliação por convite. A aprovação de uma avaliação não concede acesso e a activação manual está bloqueada até à validação funcional e de segurança.</p>
-        ) : moduleSlug === 'compliance' ? (
-          <p className="rounded-md border p-3 text-sm text-muted-foreground">O FKT Conformidade pode ser activado manualmente para demonstrações, pilotos ou testes controlados. A activação fica registada no histórico administrativo.</p>
         ) : moduleSlug === 'fleet' ? (
           <p className="rounded-md border p-3 text-sm text-muted-foreground">O FKT Frotas está em desenvolvimento. A activação deve limitar-se a workspaces autorizados para piloto e não representa disponibilidade comercial ou conclusão funcional do módulo.</p>
         ) : null}
