@@ -6,7 +6,7 @@ import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { ModuloIcon } from '@/components/modulos/ModuloIcon';
 import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { setPublicPageMetadata } from '@/lib/seo';
 
 const moduleThemeClasses: Record<string, string> = {
@@ -19,7 +19,22 @@ const moduleThemeClasses: Record<string, string> = {
   fleet: 'fkt-fleet-theme',
 };
 
+const sectorFilters = [
+  { label: 'Todos', slugs: null },
+  { label: 'Construção', slugs: ['obras'] },
+  { label: 'Alimentar', slugs: ['inspect'] },
+  { label: 'Imobiliário', slugs: ['perito'] },
+  { label: 'Jurídico', slugs: ['juridico'] },
+  { label: 'Frota', slugs: ['fleet'] },
+  { label: 'Veterinário', slugs: ['canil'] },
+  { label: 'Transversal', slugs: ['compliance'] },
+] as const;
+
 export default function ModulosHub() {
+  const [activeSector, setActiveSector] = useState<string>('Todos');
+  const selectedSector = sectorFilters.find((sector) => sector.label === activeSector) ?? sectorFilters[0];
+  const visibleModules = modulosPublicos.filter((mod) => !selectedSector.slugs || (selectedSector.slugs as readonly string[]).includes(mod.slug));
+
   useEffect(() => {
     setPublicPageMetadata(
       'Módulos FKT — Especializações por actividade',
@@ -83,8 +98,24 @@ export default function ModulosHub() {
             </p>
           </div>
 
+          <div className="mb-6 flex flex-wrap justify-center gap-2" role="group" aria-label="Filtrar módulos por sector">
+            {sectorFilters.map((sector) => (
+              <button
+                key={sector.label}
+                type="button"
+                aria-pressed={activeSector === sector.label}
+                onClick={() => setActiveSector(sector.label)}
+                className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${activeSector === sector.label ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background text-muted-foreground hover:border-primary/50 hover:text-foreground'}`}
+              >
+                {sector.label}
+              </button>
+            ))}
+          </div>
+          <p className="mb-4 text-center text-xs text-muted-foreground" aria-live="polite">
+            {visibleModules.length} {visibleModules.length === 1 ? 'módulo' : 'módulos'}
+          </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {modulosPublicos.map((mod) => (
+            {visibleModules.map((mod) => (
               <Link key={mod.slug} to={getModuloPublicoPath(mod.slug)} className="group">
                 <Card className={`h-full transition-all group-hover:shadow-md group-hover:border-primary/40 ${moduleThemeClasses[mod.slug] ?? ''}`}>
                   <CardHeader className="space-y-3">
