@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FileText, ImagePlus, Loader2, ExternalLink } from 'lucide-react';
+import { FileText, ImagePlus, Loader2, ExternalLink, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
@@ -32,6 +32,7 @@ const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 export function InspectRecordEvidenceList({ recordKind, records }: Props) {
   const [evidence, setEvidence] = useState<EvidenceRow[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [busyRecordId, setBusyRecordId] = useState<string | null>(null);
   const [busyEvidenceId, setBusyEvidenceId] = useState<string | null>(null);
   const idsKey = records.map(record => record.id).filter(Boolean).join(',');
@@ -40,9 +41,11 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
   const refresh = useCallback(async () => {
     if (!ids.length) {
       setEvidence([]);
+      setLoadError(false);
       return;
     }
     setLoading(true);
+    setLoadError(false);
     try {
       const recordColumn = ({ monitoring: 'monitoring_record_id', cleaning: 'cleaning_record_id', receipt: 'receipt_id', receipt_item: 'receipt_item_id' } as const)[recordKind];
       const { data, error } = await db.from('inspect_record_evidence')
@@ -54,6 +57,7 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
       const rows = (data ?? []) as EvidenceRow[];
       setEvidence(rows);
     } catch (error) {
+      setLoadError(true);
       toast({ title: 'Não foi possível carregar as evidências', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
     } finally {
       setLoading(false);
@@ -119,6 +123,16 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
   return (
     <div className="mt-3 space-y-2 border-t pt-3">
       <p className="text-xs font-medium text-muted-foreground">Evidências dos registos</p>
+      {loadError && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/30 p-3">
+          <p className="text-xs text-destructive">Não foi possível carregar a lista de evidências. A ausência de resultados não confirma que não existam ficheiros.</p>
+          <Button type="button" size="sm" variant="outline" onClick={() => void refresh()} disabled={loading}>
+            {loading ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="mr-2 h-3.5 w-3.5" />}
+            Tentar novamente
+          </Button>
+        </div>
+      )}
+      {loading && evidence.length === 0 && !loadError && <p className="text-xs text-muted-foreground">A carregar evidências…</p>}
       {records.map(record => {
         const items = evidenceFor(record.id);
         const date = record.date ?? (recordKind === 'monitoring' ? record.observed_at : recordKind === 'cleaning' ? record.performed_at : undefined);
