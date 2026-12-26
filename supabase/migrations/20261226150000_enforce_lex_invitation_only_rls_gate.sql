@@ -52,6 +52,22 @@ $function$;
 REVOKE ALL ON FUNCTION private.workspace_module_access_allowed(uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION private.workspace_module_access_allowed(uuid, text) TO authenticated;
 
+DROP POLICY IF EXISTS fkt_module_access_gate ON public.juridico_clientes;
+CREATE POLICY fkt_module_access_gate
+  ON public.juridico_clientes
+  AS RESTRICTIVE
+  FOR ALL TO authenticated
+  USING (private.workspace_module_access_allowed(workspace_id, 'juridico'))
+  WITH CHECK (private.workspace_module_access_allowed(workspace_id, 'juridico'));
+
+DROP POLICY IF EXISTS fkt_module_access_gate ON public.juridico_conflito_pesquisas;
+CREATE POLICY fkt_module_access_gate
+  ON public.juridico_conflito_pesquisas
+  AS RESTRICTIVE
+  FOR ALL TO authenticated
+  USING (private.workspace_module_access_allowed(workspace_id, 'juridico'))
+  WITH CHECK (private.workspace_module_access_allowed(workspace_id, 'juridico'));
+
 COMMENT ON FUNCTION private.workspace_module_access_allowed(uuid, text) IS
   'Restrictive module gate. Non-admin access requires the central module entitlement predicate; invitation-only Lex remains denied even if legacy active rows exist. Global Admin retains the privileged access exception.';
 
