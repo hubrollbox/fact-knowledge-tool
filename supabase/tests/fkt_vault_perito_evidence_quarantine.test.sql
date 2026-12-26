@@ -2,7 +2,11 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(9);
+SELECT plan(11);
+SELECT ok(to_regprocedure('public.fkt_vault_can_upload_perito_evidence(uuid,uuid)') IS NOT NULL,
+ 'Perito upload authorization preflight exists');
+SELECT ok(has_function_privilege('authenticated','public.fkt_vault_can_upload_perito_evidence(uuid,uuid)','EXECUTE') AND NOT has_function_privilege('anon','public.fkt_vault_can_upload_perito_evidence(uuid,uuid)','EXECUTE'),
+ 'Only authenticated users can invoke Perito upload authorization preflight');
 SELECT ok(to_regclass('private.fkt_perito_evidence_uploads') IS NOT NULL,'Private Perito quarantine context exists');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='private.fkt_perito_evidence_uploads'::regclass),'Perito quarantine context has RLS enabled');
 SELECT ok(NOT has_table_privilege('authenticated','private.fkt_perito_evidence_uploads','SELECT')
