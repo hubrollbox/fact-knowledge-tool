@@ -51,6 +51,7 @@ export default function CoreSubjectsPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState('');
   const requestId = useRef(0);
   const activeWorkspaceId = useRef(workspace?.id);
   activeWorkspaceId.current = workspace?.id;
@@ -161,6 +162,16 @@ export default function CoreSubjectsPage() {
     }
   };
 
+  const filteredItems = items.filter(item => {
+    const itemLinks = links[item.id] ?? { entities: [], projects: [], tasks: [] };
+    const related = [
+      ...entities.filter(value => itemLinks.entities.includes(value.id)).map(value => value.name),
+      ...projects.filter(value => itemLinks.projects.includes(value.id)).map(value => value.name),
+      ...tasks.filter(value => itemLinks.tasks.includes(value.id)).map(value => value.title),
+    ];
+    return [item.title, item.description, item.reference_code, statusLabels[item.status as SubjectStatus], typeLabels[item.subject_type as SubjectType], ...related].some(value => value?.toLocaleLowerCase('pt-PT').includes(search.trim().toLocaleLowerCase('pt-PT')));
+  });
+
   const relationList = <T extends { id: string }>(
     title: string, values: T[], selected: string[], setter: (next: string[]) => void,
     getLabel: (value: T) => string, emptyLabel: string
@@ -210,8 +221,9 @@ export default function CoreSubjectsPage() {
           </form>
         </CardContent></Card>
         <section className="space-y-3">
-          <div className="flex items-center justify-between"><h2 className="font-semibold">Assuntos do espaço de trabalho</h2><span className="text-sm text-muted-foreground">{items.length}</span></div>
-          {loading ? <p className="text-sm text-muted-foreground">A carregar…</p> : items.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não existem assuntos neste espaço de trabalho.</p> : items.map(item => {
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><h2 className="font-semibold">Assuntos do espaço de trabalho</h2><span className="text-sm text-muted-foreground">{filteredItems.length} de {items.length}</span></div>
+          <Input type="search" aria-label="Pesquisar assuntos" placeholder="Pesquisar por título, referência, estado ou relação…" value={search} onChange={event => setSearch(event.target.value)} />
+          {loading ? <p className="text-sm text-muted-foreground">A carregar…</p> : items.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não existem assuntos neste espaço de trabalho.</p> : filteredItems.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Não foram encontrados assuntos para esta pesquisa.</p> : filteredItems.map(item => {
             const itemLinks = links[item.id] ?? { entities: [], projects: [], tasks: [] };
             const related = [
               ...entities.filter(value => itemLinks.entities.includes(value.id)).map(value => value.name),
