@@ -18,6 +18,26 @@ Deno.test("workspace invitation handler rejects unsupported methods before Supab
   assertEquals(await response.json(), { error: "Método não permitido." });
 });
 
+Deno.test("workspace invitation handler rejects oversized request bodies before Supabase access", async () => {
+  const response = await handleRequest(new Request("http://localhost/functions/v1/core-workspace-invitations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "list", padding: "x".repeat(17 * 1024) }),
+  }));
+  assertEquals(response.status, 413);
+  assertEquals(await response.json(), { error: "Pedido demasiado grande." });
+});
+
+Deno.test("workspace invitation handler rejects malformed JSON before Supabase access", async () => {
+  const response = await handleRequest(new Request("http://localhost/functions/v1/core-workspace-invitations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{invalid",
+  }));
+  assertEquals(response.status, 400);
+  assertEquals(await response.json(), { error: "Pedido JSON inválido." });
+});
+
 Deno.test("workspace invitation handler rejects a missing Bearer token before Supabase access", async () => {
   const response = await handleRequest(new Request("http://localhost/functions/v1/core-workspace-invitations", {
     method: "POST",
