@@ -240,7 +240,7 @@ A atribuição é independente do papel Core. Owner/Editor/Viewer não são aval
 - [ ] Definir política de retenção por categoria antes de dados reais/piloto; não assumir retenção ilimitada.
 - [ ] Validar com profissional de privacidade a distinção dos campos do artigo 30.º, n.os 1 e 2, incluindo `processing_categories` por responsável associado e regras condicionais por papel.
 - [ ] Rever se os campos opcionais de categorias de titulares/dados são necessários no registo do subcontratante e evitar obrigatoriedade indevida.
-- [ ] Implementar testes pgTAP positivos/negativos para isolamento, viewer, membro sem atribuição, avaliador revogado, módulo inactivo e histórico imutável.
+- [ ] Completar testes pgTAP positivos/negativos para isolamento, viewer, membro sem atribuição, avaliador revogado, módulo inactivo e histórico imutável. Cobertura parcial adicionada em `supabase/tests/fkt_compliance_f1_authorization.test.sql`; isolamento básico, recusa de Viewer/externo, módulo inactivo, alteração cross-workspace via RPC e imutabilidade UPDATE/DELETE passaram em pgTAP no commit `33d2fd85352a071cf8aad4a8f3ae72f2c20745da` (run `51952868157`). A matriz SEC-01 a SEC-26 permanece aberta.
 - [ ] Executar apenas em CI/local; sem aplicação remota.
 
 ## 8. Resultado da auditoria read-only — 04/12/2026
