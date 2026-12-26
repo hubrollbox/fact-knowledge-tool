@@ -160,10 +160,24 @@ function InspectPortfolio() {
   if (workspaceLoading || roleLoading || organisationQuery.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
   if (!workspace) return <p className="p-8">Não existe um workspace associado a esta conta.</p>;
   if (!activeModules.includes('inspect')) return <div className="mx-auto max-w-3xl p-8"><h1 className="text-2xl font-semibold">FKT Inspect</h1><p className="mt-2 text-muted-foreground">A gestão de carteira só está disponível quando o workspace tiver o módulo Inspect activo. Não alterámos o módulo activo desta conta.</p></div>;
-  if (organisationQuery.isError) return <p className="p-8 text-destructive">Não foi possível carregar a organização Inspect. Verifica as permissões e a migração da base de dados.</p>;
+  if (organisationQuery.isError) return (
+    <div role="alert" className="mx-auto max-w-3xl space-y-3 p-8">
+      <p className="text-destructive">Não foi possível carregar a organização Inspect. Verifica as permissões e a migração da base de dados.</p>
+      <Button type="button" variant="outline" onClick={() => void organisationQuery.refetch()}>Tentar novamente</Button>
+    </div>
+  );
 
   if (clientsQuery.isError || establishmentsQuery.isError || relationsQuery.isError) {
-    return <p className="p-8 text-destructive">Não foi possível carregar a carteira Inspect. Verifica as permissões e a migração da base de dados e tenta novamente.</p>;
+    return (
+      <div role="alert" className="mx-auto max-w-3xl space-y-3 p-8">
+        <p className="text-destructive">Não foi possível carregar a carteira Inspect. Verifica as permissões e a migração da base de dados.</p>
+        <Button type="button" variant="outline" onClick={() => void Promise.all([
+          clientsQuery.refetch(),
+          establishmentsQuery.refetch(),
+          relationsQuery.refetch(),
+        ])}>Tentar novamente</Button>
+      </div>
+    );
   }
 
   if (!organisation && !hasOwnerAccess) return (
