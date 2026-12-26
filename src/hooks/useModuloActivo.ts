@@ -74,7 +74,7 @@ export function useModuloActivo() {
   const workspace = workspaceContext?.workspace ?? null;
   const workspaceChoices = workspaceContext?.choices ?? [];
 
-  const { data: activeModules = [], isLoading: modulesLoading, error: modulesError, isError: modulesIsError } = useQuery({
+  const { data: activeModules = [], isLoading: modulesLoading, error: modulesError, isError: modulesIsError, refetch: refetchModules } = useQuery({
     queryKey: ['workspace-modules', workspace?.id],
     queryFn: async () => {
       if (!workspace) return [];
@@ -232,6 +232,8 @@ export function useModuloActivo() {
     isChangingWorkspace: selectWorkspace.isPending,
     moduloActivo,
     activeModules,
+    isModulesError: modulesIsError,
+    refetchModules,
     workMode,
     createWorkspace: createWorkspace.mutateAsync,
     isCreatingWorkspace: createWorkspace.isPending,
