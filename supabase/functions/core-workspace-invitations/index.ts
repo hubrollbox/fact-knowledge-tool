@@ -294,7 +294,7 @@ export async function handleRequest(
     if (requestBody.action === "set_member_role") {
       if (typeof requestBody.member_user_id !== "string"
         || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestBody.member_user_id)
-        || !["editor", "viewer"].includes(requestBody.role)) {
+        || typeof requestBody.role !== "string" || !["editor", "viewer"].includes(requestBody.role)) {
         return json({ error: "Membro ou papel inválido." }, 400);
       }
       if (requestBody.member_user_id === workspace.user_id) {
@@ -314,7 +314,7 @@ export async function handleRequest(
     if (requestBody.action === "create") {
       const email = normalizeEmail(requestBody.email);
       const role = requestBody.role;
-      if (!email || !["editor", "viewer"].includes(role)) {
+      if (!email || typeof role !== "string" || !["editor", "viewer"].includes(role)) {
         return json({ error: "Indique um email válido e o papel Editor ou Viewer." }, 400);
       }
 
@@ -452,7 +452,7 @@ export async function handleRequest(
     if (requestBody.action === "revoke" || requestBody.action === "set_role") {
       if (typeof requestBody.invite_id !== "string") return json({ error: "Convite inválido." }, 400);
       const action = requestBody.action === "revoke" ? "revoke" : "set_invite_role";
-      if (action === "set_invite_role" && !["editor", "viewer"].includes(requestBody.role)) {
+      if (action === "set_invite_role" && (typeof requestBody.role !== "string" || !["editor", "viewer"].includes(requestBody.role))) {
         return json({ error: "Papel inválido." }, 400);
       }
       const { data, error } = await mutate(requestBody.workspace_id, action, {
