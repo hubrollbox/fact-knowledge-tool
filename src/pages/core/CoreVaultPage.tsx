@@ -43,19 +43,23 @@ export default function CoreVaultPage() {
   const { isOwner } = useWorkspaceRole();
   const [documents, setDocuments] = useState<VaultDocument[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [downloading, setDownloading] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!workspace?.id || !isOwner) {
       setDocuments([]);
+      setLoadError(false);
       return;
     }
     setLoading(true);
+    setLoadError(false);
     try {
       const { data, error } = await supabase.functions.invoke('fkt-vault-read', {
         body: { action: 'list', workspace_id: workspace.id },
       });
       if (error) {
+        setLoadError(true);
         toast.error('Não foi possível consultar o Cofre. Confirme se o serviço está publicado.');
         setDocuments([]);
       } else {
@@ -63,6 +67,7 @@ export default function CoreVaultPage() {
         setDocuments(Array.isArray(result?.documents) ? result.documents : []);
       }
     } catch {
+      setLoadError(true);
       toast.error('Não foi possível consultar o Cofre.');
       setDocuments([]);
     } finally {
@@ -152,7 +157,7 @@ export default function CoreVaultPage() {
       ) : (
         <>
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">{documentGroups.length} documento(s) disponíveis</p>
+            <p className="text-sm text-muted-foreground">{loadError ? 'Lista indisponível' : `${documentGroups.length} documento(s) disponíveis`}</p>
             <Button type="button" size="sm" variant="outline" onClick={() => void load()} disabled={loading}>
               <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               Actualizar
@@ -161,6 +166,14 @@ export default function CoreVaultPage() {
 
           {loading ? (
             <p className="py-8 text-center text-sm text-muted-foreground">A carregar documentos…</p>
+          ) : loadError ? (
+            <div role="alert" className="rounded-lg border border-destructive/30 p-6 text-center">
+              <p className="font-medium text-destructive">Não foi possível carregar os documentos do Cofre.</p>
+              <p className="mt-1 text-sm text-muted-foreground">A lista está indisponível; não significa que o Cofre esteja vazio.</p>
+              <Button type="button" className="mt-3" variant="outline" onClick={() => void load()} disabled={loading}>
+                <RefreshCw className="mr-2 h-4 w-4" />Tentar novamente
+              </Button>
+            </div>
           ) : documentGroups.length === 0 ? (
             <div className="rounded-lg border border-dashed p-10 text-center">
               <FileText className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
