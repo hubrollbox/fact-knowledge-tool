@@ -1,4 +1,5 @@
 -- Behavioural tests for FKT Works measurement and reported-execution workflows.
+-- Includes negative cases for author self-approval and self-confirmation.
 -- Fixtures are rolled back; local/CI only.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
