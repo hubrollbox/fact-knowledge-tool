@@ -180,6 +180,27 @@ O catálogo inicial inclui moedas fiduciárias e BTC. Os valores são mantidos n
 - Os dados antigos da Tesouraria experimental guardados no browser não são migrados automaticamente para a Tesouraria.
 - Os valores e saldos são informação operacional baseada nos dados registados; confirme-os com os documentos e fontes externas relevantes.
 
+## 1.11 FKT Cofre — documentos do workspace
+
+O FKT Cofre é o serviço documental transversal do FKT Core. É distinto da antiga área «Arquivo» em `/gestao/arquivo`, que é uma funcionalidade legada e não está em utilização.
+
+### Consultar documentos
+
+1. Confirme que está no workspace correcto.
+2. Na navegação do FKT Core, abra «Cofre», na secção «Informação».
+3. Consulte a lista de documentos e as versões apresentadas.
+4. Para obter uma versão disponível, escolha «Descarregar» junto dessa versão.
+
+A consulta nesta área está actualmente limitada ao Owner (Proprietário) do workspace. Editors e Viewers não dispõem ainda de acesso à consulta documental nesta página. O servidor volta a verificar a autorização em cada operação.
+
+A lista apresenta apenas documentos cuja versão mais recente cumpre as condições de disponibilização. Versões pendentes, em análise, infectadas ou com erro não são apresentadas para descarga. A descarga é servida pelo backend e não expõe ao browser o caminho interno de armazenamento.
+
+### Limites actuais
+
+A página «Cofre» destina-se à consulta e descarga dos documentos já disponibilizados. O envio de documentos ocorre nos fluxos das aplicações que tenham essa integração disponível; a presença de um campo de anexo noutra área não prova, por si só, que o percurso esteja integrado com o Cofre. A pesquisa transversal não indexa o conteúdo interno de PDFs ou documentos Office.
+
+Não utilize a antiga rota `/gestao/arquivo` como substituto do FKT Cofre.
+
 ## 2. FKT Obras — manual operacional
 
 O FKT Obras liga o trabalho no terreno ao acompanhamento no escritório. Os passos seguintes correspondem aos percursos documentados para a interface. A disponibilidade de cada operação depende das permissões do utilizador.
