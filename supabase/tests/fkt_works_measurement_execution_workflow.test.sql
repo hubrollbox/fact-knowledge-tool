@@ -53,7 +53,7 @@ INSERT INTO public.obras_orcamento_linhas
  (id,orcamento_versao_id,workspace_id,obra_id,ordem,descricao,tipo_linha,quantidade,unidade,preco_unitario,created_by)
 VALUES ('f1390000-0000-4000-8000-000000000001','e1390000-0000-4000-8000-000000000001','b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',1,'Aplicação de revestimento','quantidade',100,'m2',25,'a1390000-0000-4000-8000-000000000001');
 
-SELECT plan(18);
+SELECT plan(20);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000001',true);
@@ -90,9 +90,26 @@ SELECT lives_ok(
 
 RESET ROLE;
 SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000001',true);
+INSERT INTO public.obras_orcamento_aprovadores (workspace_id,obra_id,user_id,assigned_by)
+VALUES ('b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000001');
+SELECT throws_ok(
+ $ SELECT public.works_decide_measurement(
+   'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
+   current_setting('test.measurement_id')::uuid,'aprovada','Auto-aprovação'
+ ) $,
+ '42501',NULL,'Measurement author cannot approve their own submission even when designated approver'
+);
+DELETE FROM public.obras_orcamento_aprovadores
+WHERE workspace_id='b1390000-0000-4000-8000-000000000001'
+  AND obra_id='c1390000-0000-4000-8000-000000000001'
+  AND user_id='a1390000-0000-4000-8000-000000000001';
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000002',true);
 SELECT lives_ok(
- $$ SELECT public.works_decide_measurement(
+ $ SELECT public.works_decide_measurement(
    'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
    current_setting('test.measurement_id')::uuid,'aprovada','Conferida em obra'
  ) $$,
@@ -137,9 +154,26 @@ SELECT lives_ok(
 
 RESET ROLE;
 SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000001',true);
+INSERT INTO public.obras_orcamento_aprovadores (workspace_id,obra_id,user_id,assigned_by)
+VALUES ('b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000001');
+SELECT throws_ok(
+ $ SELECT public.works_decide_execution(
+   'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
+   current_setting('test.execution_id')::uuid,'confirmada','Auto-confirmação'
+ ) $,
+ '42501',NULL,'Execution author cannot confirm their own submission even when designated approver'
+);
+DELETE FROM public.obras_orcamento_aprovadores
+WHERE workspace_id='b1390000-0000-4000-8000-000000000001'
+  AND obra_id='c1390000-0000-4000-8000-000000000001'
+  AND user_id='a1390000-0000-4000-8000-000000000001';
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000002',true);
 SELECT lives_ok(
- $$ SELECT public.works_decide_execution(
+ $ SELECT public.works_decide_execution(
    'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
    current_setting('test.execution_id')::uuid,'confirmada','Execução observada'
  ) $$,
