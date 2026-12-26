@@ -90,11 +90,12 @@ SELECT lives_ok(
 );
 
 RESET ROLE;
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000001',true);
--- Temporarily assign the author as approver to prove separation of duties is enforced server-side.
+-- Temporarily assign the author as approver in the privileged test fixture;
+-- the authenticated actor must still be blocked from deciding their own record.
 INSERT INTO public.obras_orcamento_aprovadores (workspace_id,obra_id,user_id,assigned_by)
 VALUES ('b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000001');
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000001',true);
 SELECT throws_ok(
  $ SELECT public.works_decide_measurement(
    'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
@@ -155,10 +156,10 @@ SELECT lives_ok(
 );
 
 RESET ROLE;
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000001',true);
 INSERT INTO public.obras_orcamento_aprovadores (workspace_id,obra_id,user_id,assigned_by)
 VALUES ('b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000001');
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000001',true);
 SELECT throws_ok(
  $ SELECT public.works_decide_execution(
    'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
