@@ -1,6 +1,6 @@
 # FKT Core — Cofre documental transversal (Release 1.0)
 
-**Estado:** implementação parcial na `main`; o Cofre ainda não está operacional para utilizadores.  
+**Estado:** implementação parcial na `main`; a listagem de documentos está funcional e foi confirmada na aplicação em 26/12/2026. Uploads, análise antimalware, leitura/descarga de bytes e integração transversal continuam sujeitos aos gates descritos abaixo.  
 **Issues de execução:** [#568](https://github.com/hubrollbox/fact-knowledge-tool/issues/568) e [#571](https://github.com/hubrollbox/fact-knowledge-tool/issues/571).  
 **Branch de referência:** `main`.
 
@@ -39,7 +39,7 @@ O quadro é um mapa inicial. Não prova que todos os consumidores, buckets, poli
 
 ## 2.2 Gate antimalware — estado actual
 
-A fundação privada do Cofre, a máquina de estados, o bucket privado de quarentena e as migrations dos fluxos seleccionados estão no repositório e foram aplicados na Supabase oficial. As Edge Functions de upload identificadas estão publicadas. Isto não significa que o Cofre esteja operacional: o scanner ClamAV ainda não está ligado por um percurso privado comprovado, e os testes E2E de ficheiros limpos, infectados e falhas continuam pendentes.
+A fundação privada do Cofre, a máquina de estados, o bucket privado de quarentena e as migrations dos fluxos seleccionados estão no repositório e foram aplicados na Supabase oficial. As Edge Functions de upload identificadas estão publicadas. A listagem de metadados está funcional e foi confirmada pelo utilizador em 26/12/2026, após correcção da autorização das RPCs chamadas com service_role. Isto não valida uploads nem a disponibilização dos bytes: o scanner ClamAV ainda não está ligado por um percurso privado comprovado, e os testes E2E de ficheiros limpos, infectados e falhas continuam pendentes.
 
 O serviço ClamAV em Go e o Worker Cloudflare isolado existem no repositório e têm testes automatizados. O Worker continua sob `spikes/cloudflare-scanner-gateway`; ainda não foi ligado aos uploads FKT nem foi demonstrada a invocação real do scanner. A análise de ficheiros históricos, a cobertura transversal de leitura/preview/download/exportação e a recuperação também não estão concluídas.
 
