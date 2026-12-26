@@ -257,6 +257,12 @@ Deno.serve(async (req: Request) => {
       if (existingDocError) throw existingDocError;
       if (!existingDoc) return response({ error: "Documento de destino não encontrado nesta obra." }, 404);
     }
+    const { data: canUpload, error: authorizationError } = await userClient.rpc("fkt_vault_can_upload_works_document", {
+      _obra_id: obra.id,
+      _existing_document_id: typeof existingDocumentId === "string" ? existingDocumentId : null,
+    });
+    if (authorizationError) throw authorizationError;
+    if (canUpload !== true) return response({ error: "Sem autorização para arquivar documentos nesta obra." }, 403);
     const documentId = typeof existingDocumentId === "string" ? existingDocumentId : crypto.randomUUID();
     const versionId = crypto.randomUUID();
     const storagePath = `${obra.workspace_id}/${obra.id}/${documentId}/${versionId}/${safeStorageName(file.name)}`;
