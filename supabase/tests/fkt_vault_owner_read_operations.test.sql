@@ -43,13 +43,13 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('workspace_is_owner' in pg_get_functiondef(
+  position('fkt_vault_actor_is_workspace_owner' in pg_get_functiondef(
     'public.fkt_vault_list_owner_documents(uuid,uuid)'::regprocedure
   )) > 0,
   'Document listing independently checks workspace ownership'
 );
 SELECT ok(
-  position('workspace_is_owner' in pg_get_functiondef(
+  position('fkt_vault_actor_is_workspace_owner' in pg_get_functiondef(
     'public.fkt_vault_resolve_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
   )) > 0,
   'Download resolver independently checks workspace ownership'
@@ -129,7 +129,7 @@ SELECT ok(
   'Only service_role can invoke the integrity-aware download resolver'
 );
 SELECT ok(
-  position('workspace_is_owner' in pg_get_functiondef(
+  position('fkt_vault_actor_is_workspace_owner' in pg_get_functiondef(
     'public.fkt_vault_resolve_owner_download_integrity(uuid,uuid,uuid,uuid)'::regprocedure
   )) > 0
   AND position('security_status = ''clean''' in pg_get_functiondef(
