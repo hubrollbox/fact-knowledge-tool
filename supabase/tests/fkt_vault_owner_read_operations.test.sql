@@ -1,7 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(15);
+SELECT plan(19);
 
 SELECT has_function(
   'public',
@@ -114,6 +114,40 @@ SELECT ok(
     'public.fkt_vault_record_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
   )) = 0,
   'Download audit accepts any clean historical version'
+);
+
+SELECT has_function(
+  'public',
+  'fkt_vault_resolve_owner_download_integrity',
+  ARRAY['uuid', 'uuid', 'uuid', 'uuid'],
+  'Integrity-aware Owner download resolver RPC exists'
+);
+SELECT ok(
+  has_function_privilege('service_role', 'public.fkt_vault_resolve_owner_download_integrity(uuid,uuid,uuid,uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.fkt_vault_resolve_owner_download_integrity(uuid,uuid,uuid,uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.fkt_vault_resolve_owner_download_integrity(uuid,uuid,uuid,uuid)', 'EXECUTE'),
+  'Only service_role can invoke the integrity-aware download resolver'
+);
+SELECT ok(
+  position('workspace_is_owner' in pg_get_functiondef(
+    'public.fkt_vault_resolve_owner_download_integrity(uuid,uuid,uuid,uuid)'::regprocedure
+  )) > 0
+  AND position('security_status = ''clean''' in pg_get_functiondef(
+    'public.fkt_vault_resolve_owner_download_integrity(uuid,uuid,uuid,uuid)'::regprocedure
+  )) > 0,
+  'Integrity-aware resolver enforces Owner access and clean scan status'
+);
+SELECT ok(
+  position('checksum_sha256' in pg_get_functiondef(
+    'public.fkt_vault_resolve_owner_download_integrity(uuid,uuid,uuid,uuid)'::regprocedure
+  )) > 0
+  AND position('scan_sha256' in pg_get_functiondef(
+    'public.fkt_vault_resolve_owner_download_integrity(uuid,uuid,uuid,uuid)'::regprocedure
+  )) > 0
+  AND position('storage.buckets' in pg_get_functiondef(
+    'public.fkt_vault_resolve_owner_download_integrity(uuid,uuid,uuid,uuid)'::regprocedure
+  )) > 0,
+  'Resolver returns both SHA-256 values and excludes public/quarantine storage'
 );
 
 SELECT * FROM finish();
