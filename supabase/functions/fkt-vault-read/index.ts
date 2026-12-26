@@ -37,10 +37,11 @@ type ResolvedDownload = {
 
 function callRpc<T>(client: AdminClient, name: string, args: Record<string, unknown>): Promise<RpcResult<T>> {
   const invoke = client.rpc as unknown as (
+    this: AdminClient,
     rpcName: string,
     rpcArgs: Record<string, unknown>,
   ) => Promise<RpcResult<T>>;
-  return invoke(name, args);
+  return invoke.call(client, name, args);
 }
 
 function json(body: unknown, status = 200): Response {
