@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(7);
+SELECT plan(8);
 
 SELECT ok(
   NOT private.workspace_module_is_active(gen_random_uuid(), 'juridico'),
@@ -19,6 +19,12 @@ SELECT ok(
   position('IF _module_slug = ''juridico''' IN
     pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)) > 0,
   'Global Admin direct activation is blocked for Lex'
+);
+
+SELECT ok(
+  position('workspace_module_is_active' IN
+    pg_get_functiondef('private.workspace_module_access_allowed(uuid,text)'::regprocedure)) > 0,
+  'The RLS module gate delegates to the central entitlement predicate so legacy Lex rows do not grant customer access'
 );
 
 SELECT ok(
