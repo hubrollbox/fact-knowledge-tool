@@ -176,7 +176,7 @@ SELECT ok(
   'Global Admin activation adds Fleet'
 );
 SELECT ok(
-  lower(pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)) ~ $NOT IN\\s*\\(\\s*'obras'\\s*,\\s*'inspect'\\s*,\\s*'perito'\\s*,\\s*'juridico'\\s*,\\s*'canil'\\s*,\\s*'fleet'\\s*\\)$,
+  pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure) ~ $re$NOT IN[[:space:]]*\([[:space:]]*'obras'[[:space:]]*,[[:space:]]*'inspect'[[:space:]]*,[[:space:]]*'perito'[[:space:]]*,[[:space:]]*'juridico'[[:space:]]*,[[:space:]]*'canil'[[:space:]]*,[[:space:]]*'fleet'[[:space:]]*\)$re$,
   'Global Admin activation excludes Compliance until F1 approval'
 );
 SELECT ok(
