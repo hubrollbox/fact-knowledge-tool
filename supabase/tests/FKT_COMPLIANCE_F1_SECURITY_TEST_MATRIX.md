@@ -1,7 +1,20 @@
 # FKT Compliance F1 — matriz de testes de segurança SEC-01 a SEC-26
 
-**Estado:** especificação de testes; ainda não executada.  
+**Estado:** execução parcial em CI (26/12/2026); não constitui aprovação SEC-01 a SEC-26.  
 **Objectivo:** transformar os requisitos RLS/RPC/Storage em casos positivos e negativos verificáveis antes de piloto.
+
+
+## Estado de execução — 26/12/2026
+
+O ficheiro `fkt_compliance_f1_authorization.test.sql` cobre parcialmente os seguintes cenários, com fixtures locais e JWTs simulados pelo contexto PostgreSQL:
+
+- Leitura isolada por workspace para Owner, Editor e Viewer; leitura negada a utilizador externo (cobertura parcial SEC-03 a SEC-06 e SEC-08).
+- Criação de tratamento por Owner/Editor e recusa de Viewer/utilizador externo (parte de SEC-09 e SEC-11; não testa operações reservadas a avaliador).
+- Recusa de escrita quando o módulo está inactivo (parte de SEC-13; o comportamento de SELECT com módulo inactivo continua por decidir/testar).
+- Recusa, pela RPC, de alteração de tratamento de outro workspace (parte de SEC-14/SEC-17; não substitui testes directos das FKs compostas).
+- Trigger de revisões rejeita UPDATE e DELETE (parte de SEC-19).
+
+**Execução:** CI `51952868201` passou; o passo pgTAP da execução Database Tests `51952868157` passou no commit `33d2fd85352a071cf8aad4a8f3ae72f2c20745da`. A execução global ainda estava a concluir verificações de concorrência de outros módulos. Os restantes cenários continuam pendentes; não declarar 26/26.
 
 ## Fixtures obrigatórias
 
