@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(8);
+SELECT plan(10);
 
 SELECT ok(
   NOT private.workspace_module_is_active(gen_random_uuid(), 'juridico'),
@@ -25,6 +25,18 @@ SELECT ok(
   position('workspace_module_is_active' IN
     pg_get_functiondef('private.workspace_module_access_allowed(uuid,text)'::regprocedure)) > 0,
   'The RLS module gate delegates to the central entitlement predicate so legacy Lex rows do not grant customer access'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='juridico_clientes'
+    AND policyname='fkt_module_access_gate' AND permissive='RESTRICTIVE'),
+  'Lex client records have a restrictive module activation gate'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='juridico_conflito_pesquisas'
+    AND policyname='fkt_module_access_gate' AND permissive='RESTRICTIVE'),
+  'Lex conflict-search records have a restrictive module activation gate'
 );
 
 SELECT ok(
