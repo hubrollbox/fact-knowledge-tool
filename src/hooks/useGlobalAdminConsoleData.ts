@@ -59,7 +59,7 @@ export type GlobalAdminModuleActivity = {
   activeModuleTypes: number;
 };
 
-const adminModuleSlugs = ['obras', 'inspect', 'perito', 'juridico', 'canil', 'compliance', 'fleet'] as const;
+const adminModuleSlugs = ['obras', 'inspect', 'perito', 'juridico', 'canil', 'fleet'] as const;
 
 type Params = {
   isGlobalAdmin: boolean;
