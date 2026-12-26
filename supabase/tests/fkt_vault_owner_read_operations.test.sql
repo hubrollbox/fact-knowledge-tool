@@ -98,18 +98,18 @@ SELECT ok(
   'Listing excludes quarantine and public storage buckets'
 );
 SELECT ok(
-  position('v.id = _version_id' in pg_get_functiondef(
+  position('v.id=_version_id' in regexp_replace(pg_get_functiondef(
     'public.fkt_vault_resolve_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
-  )) > 0
+  ), '\\s+', '', 'g')) > 0
   AND position('latest.version_number' in pg_get_functiondef(
     'public.fkt_vault_resolve_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
   )) = 0,
   'Download resolver accepts any clean historical version'
 );
 SELECT ok(
-  position('v.id = _version_id' in pg_get_functiondef(
+  position('v.id=_version_id' in regexp_replace(pg_get_functiondef(
     'public.fkt_vault_record_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
-  )) > 0
+  ), '\\s+', '', 'g')) > 0
   AND position('latest.version_number' in pg_get_functiondef(
     'public.fkt_vault_record_owner_download(uuid,uuid,uuid,uuid)'::regprocedure
   )) = 0,
