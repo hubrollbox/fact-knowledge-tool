@@ -20,8 +20,8 @@ function correspondePesquisa(animal: Animal, termo: string) {
 
 export function CanilDashboard() {
   const navigate = useNavigate();
-  const { data: animais, isLoading: loadingA } = useAnimais();
-  const { data: animaisArquivados, isLoading: loadingArquivados } = useAnimaisArquivados();
+  const { data: animais, isLoading: loadingA, isError: erroAnimais, refetch: refetchAnimais } = useAnimais();
+  const { data: animaisArquivados, isLoading: loadingArquivados, isError: erroArquivados, refetch: refetchArquivados } = useAnimaisArquivados();
   const [pesquisa, setPesquisa] = useState('');
   const [estado, setEstado] = useState<EstadoAnimais>('todos');
   const termo = pesquisa.trim().toLocaleLowerCase('pt-PT');
@@ -98,6 +98,13 @@ export function CanilDashboard() {
         {loadingA || loadingArquivados ? (
           <div className="flex items-center justify-center py-12">
             <QueryState loading skeletonRows={3}>{null}</QueryState>
+          </div>
+        ) : erroAnimais || erroArquivados ? (
+          <div role="alert" className="space-y-3 rounded-md border border-destructive/30 p-4">
+            <p className="text-sm text-destructive">Não foi possível carregar todos os registos de animais. Os dados em falta não serão apresentados como uma lista vazia.</p>
+            <Button type="button" variant="outline" size="sm" onClick={() => void Promise.all([refetchAnimais(), refetchArquivados()])}>
+              Tentar novamente
+            </Button>
           </div>
         ) : (
           <div className="space-y-6">
