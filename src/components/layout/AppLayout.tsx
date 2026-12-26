@@ -128,7 +128,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   const demoWorkspace = isDemoWorkspace(user, workspace?.id);
   const moduleGroups = useMemo(() => modulos
-    .filter(item => activeModules.includes(item.slug) && Boolean(moduleNavigation[item.slug]))
+    .filter(item => (activeModules.includes(item.slug) && Boolean(moduleNavigation[item.slug])) && (item.slug !== 'juridico' || isGlobalAdmin))
     .map(module => ({
       slug: module.slug,
       themeClass: ({ obras: 'fkt-works-theme', inspect: 'fkt-inspect-theme', juridico: 'fkt-lex-theme', perito: 'fkt-perito-theme', canil: 'fkt-vet-theme', compliance: 'fkt-compliance-theme', fleet: '' } as const)[module.slug as 'obras' | 'inspect' | 'juridico' | 'perito' | 'canil' | 'compliance' | 'fleet'],
@@ -137,7 +137,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       links: moduleNavigation[module.slug].links.filter(item =>
         item.href !== '/obras/nova' || canWrite
       ),
-    })), [activeModules, canWrite]);
+    })), [activeModules, canWrite, isGlobalAdmin]);
   const currentDateLabel = new Intl.DateTimeFormat('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date());
   const homeItem: NavigationItem = { label: 'Hoje', href: '/dashboard', icon: Home, exact: true };
   const fieldItem: NavigationItem = { label: 'Campo', href: '/campo', icon: HardHat, exact: true };
