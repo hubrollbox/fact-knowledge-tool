@@ -10,24 +10,6 @@ import { getModuloPublicoPath, modulosPublicos } from '@/data/catalogoPublico';
 import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-const plans = [
-  {
-    name: 'Solo',
-    audience: 'Para profissionais independentes',
-    description: 'Para profissionais que trabalham individualmente e precisam de organizar a actividade, acompanhar tarefas e manter a informação ligada ao trabalho, incluindo em mobilidade.',
-  },
-  {
-    name: 'Pro',
-    audience: 'Para equipas e PME',
-    description: 'Para equipas e PME que precisam de gerir membros, papéis e permissões, colaborar e acompanhar a actividade e a informação da organização.',
-  },
-  {
-    name: 'Enterprise',
-    audience: 'Para organizações com necessidades específicas',
-    description: 'Para organizações com necessidades operacionais ou de governação específicas, sujeitas a levantamento, avaliação de viabilidade e definição de âmbito, implementação e suporte.',
-  },
-];
-
 const coreBenefits = [
   'Entidades, projectos e assuntos relacionados',
   'Tarefas, agenda e responsabilidades',
@@ -211,7 +193,7 @@ export default function PrecosUtilizacao() {
               <h2 className="text-3xl font-bold tracking-tight">Antes de começar</h2>
             </div>
             <div className="divide-y divide-border rounded-lg border border-border">
-              <details className="p-4">
+              <details className="p-4" open>
                 <summary className="cursor-pointer font-medium">O FKT Core é gratuito?</summary>
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">Sim. O FKT Core é gratuito. Pode começar a utilizá-lo sem contratar um módulo especializado.</p>
               </details>
