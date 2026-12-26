@@ -5,12 +5,12 @@ import { CountdownWidgetsBoard } from '@/components/dashboard/CountdownWidgetsBo
 import { GlobalAdminSupportToday } from '@/components/dashboard/GlobalAdminSupportToday';
 
 export default function CoreDashboard() {
-  const { isLoading, isError } = useModuloActivo();
+  const { isLoading, isError, isModulesError } = useModuloActivo();
 
   return (
     <AppLayout>
       <div className="space-y-6">
-        {isError ? (
+        {isError && !isModulesError ? (
           <section role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4">
             <h2 className="font-medium">Não foi possível carregar o espaço de trabalho</h2>
             <p className="mt-1 text-sm text-muted-foreground">
