@@ -45,7 +45,7 @@ INSERT INTO public.fkt_support_faq
 SELECT
   'fleet',
   'Tesouraria',
-  'Como são registadas as receitas dos contratos Fleet?',
+  'Como são registadas as receitas dos contratos Frotas?',
   'Os valores expressamente registados nas condições de cada versão contratual podem originar um ou vários compromissos a receber na Tesouraria Core, associados ao contrato e à contraparte. O compromisso não é um recebimento e não cria movimento de caixa. Os recebimentos efectivos, parciais ou totais, são registados através da liquidação na Tesouraria. O sistema não presume montantes, periodicidade ou vencimentos: estes dependem do que foi acordado e registado no contrato.',
   true,
   100,
@@ -54,7 +54,7 @@ WHERE NOT EXISTS (
   SELECT 1
   FROM public.fkt_support_faq
   WHERE module = 'fleet'
-    AND question = 'Como são registadas as receitas dos contratos Fleet?'
+    AND question = 'Como são registadas as receitas dos contratos Frotas?'
 );
 
 COMMIT;
