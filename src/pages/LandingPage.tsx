@@ -65,9 +65,10 @@ export default function LandingPage() {
             </p>
             <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
               <Button asChild size="lg"><Link to="/login?mode=register">Criar conta gratuita <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-              <Button asChild size="lg" variant="outline"><a href="#como-funciona">Ver como funciona</a></Button>
+              <Button asChild size="lg" variant="outline"><Link to="/como-funciona">Ver como funciona</Link></Button>
             </div>
             <p className="text-xs text-muted-foreground">A criação de conta exige confirmação do email. A activação dos módulos especializados está sujeita ao processo de aprovação aplicável.</p>
+            <Link to="/novidades" className="inline-flex items-center text-sm font-medium text-primary hover:underline">Consultar estado dos módulos e novidades <ArrowRight className="ml-2 h-4 w-4" /></Link>
           </div>
         </section>
 
