@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT has_table('public','fleet_contract_economic_components',
   'Existe a tabela de componentes económicos contratuais');
@@ -27,22 +27,20 @@ SELECT ok(
       AND polname='fleet_contract_economic_components_insert'),
   'Existem políticas explícitas de leitura e inserção'
 );
-SELECT ok(
-  position('view_economics' in pg_get_expr(polqual,polrelid)) > 0
-  AND position('view_fleet' in pg_get_expr(polqual,polrelid)) > 0
+SELECT ok((
+  SELECT position('view_economics' in pg_get_expr(polqual,polrelid)) > 0
+    AND position('view_fleet' in pg_get_expr(polqual,polrelid)) > 0
   FROM pg_policy
   WHERE polrelid='public.fleet_contract_economic_components'::regclass
-    AND polname='fleet_contract_economic_components_select',
-  'A leitura exige visibilidade Fleet e económica'
-);
-SELECT ok(
-  position('manage_fleet' in pg_get_expr(polwithcheck,polrelid)) > 0
-  AND position('view_economics' in pg_get_expr(polwithcheck,polrelid)) > 0
+    AND polname='fleet_contract_economic_components_select'
+), 'A leitura exige visibilidade Fleet e económica');
+SELECT ok((
+  SELECT position('manage_fleet' in pg_get_expr(polwithcheck,polrelid)) > 0
+    AND position('view_economics' in pg_get_expr(polwithcheck,polrelid)) > 0
   FROM pg_policy
   WHERE polrelid='public.fleet_contract_economic_components'::regclass
-    AND polname='fleet_contract_economic_components_insert',
-  'A criação exige gestão Fleet e visibilidade económica'
-);
+    AND polname='fleet_contract_economic_components_insert'
+), 'A criação exige gestão Fleet e visibilidade económica');
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_constraint
     WHERE conrelid='public.fleet_contract_economic_components'::regclass
