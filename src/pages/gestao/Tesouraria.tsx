@@ -249,8 +249,8 @@ export default function Tesouraria() {
       const accountsForAsset = accountBalances.filter(account => account.asset_code === assetCode);
       const itemsForAsset = items.filter(item => item.asset_code === assetCode);
       const balance = accountsForAsset.reduce((sum, account) => sum + account.balance, 0);
-      const receivable = itemsForAsset.filter(item => item.item_type === 'receivable').reduce((sum, item) => sum + Number(item.amount), 0);
-      const payable = itemsForAsset.filter(item => item.item_type === 'payable').reduce((sum, item) => sum + Number(item.amount), 0);
+      const receivable = sumOutstandingByType(itemsForAsset, allocations, 'receivable');
+      const payable = sumOutstandingByType(itemsForAsset, allocations, 'payable');
       const overdue = itemsForAsset.filter(item => item.due_date && item.due_date < today()).length;
       return { assetCode, balance, receivable, payable, overdue };
     });
