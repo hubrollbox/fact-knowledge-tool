@@ -12,7 +12,7 @@ on:
       - '.github/workflows/android-poc-apk.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-campo-android:
@@ -71,3 +71,20 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+
+      - name: Prepare public evaluation APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk fkt-campo-android-debug.apk
+          sha256sum fkt-campo-android-debug.apk > fkt-campo-android-debug.apk.sha256
+
+      - name: Publish or update public Android evaluation release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: campo-android-evaluation
+          name: FKT Campo Android — avaliação
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: |
+            fkt-campo-android-debug.apk
+            fkt-campo-android-debug.apk.sha256
