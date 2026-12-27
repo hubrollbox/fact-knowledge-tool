@@ -23,6 +23,8 @@ export function PublicHeader() {
             <Button asChild variant="ghost" size="sm"><Link to="/#core" aria-haspopup="true">Plataforma</Link></Button>
             <div className="absolute left-0 top-full z-50 hidden min-w-36 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md group-hover:block group-focus-within:block">
               <Link to="/sobre" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Sobre</Link>
+              <Link to="/como-funciona" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Ver como funciona</Link>
+              <Link to="/novidades" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Novidades</Link>
             </div>
           </div>
           <div className="group relative">
@@ -31,7 +33,12 @@ export function PublicHeader() {
               <Link to="/aplicacoes/addons" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Add-ons</Link>
             </div>
           </div>
-          <Button asChild variant="ghost" size="sm"><Link to="/precos">Preços</Link></Button>
+          <div className="group relative">
+            <Button asChild variant="ghost" size="sm"><Link to="/precos" aria-haspopup="true">Preços</Link></Button>
+            <div className="absolute left-0 top-full z-50 hidden min-w-44 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md group-hover:block group-focus-within:block">
+              <Link to="/precos/programa-fundador" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Programa Fundador</Link>
+            </div>
+          </div>
           <Button asChild variant="ghost" size="sm"><Link to="/ajuda-suporte">Suporte</Link></Button>
           <Button asChild variant="ghost" size="sm"><Link to="/contacto">Contacto</Link></Button>
           {!user && <Button asChild variant="outline" size="sm" className="border-primary/60 font-semibold"><Link to="/login">Entrar</Link></Button>}
@@ -47,9 +54,12 @@ export function PublicHeader() {
               <nav className="flex flex-col gap-1" aria-label="Navegação móvel">
                 <SheetClose asChild><Link to="/#core" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Plataforma</Link></SheetClose>
                 <SheetClose asChild><Link to="/sobre" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Sobre</Link></SheetClose>
+                <SheetClose asChild><Link to="/como-funciona" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Ver como funciona</Link></SheetClose>
+                <SheetClose asChild><Link to="/novidades" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Novidades</Link></SheetClose>
                 <SheetClose asChild><Link to="/modulos" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Aplicações</Link></SheetClose>
                 <SheetClose asChild><Link to="/aplicacoes/addons" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Add-ons</Link></SheetClose>
                 <SheetClose asChild><Link to="/precos" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Preços</Link></SheetClose>
+                <SheetClose asChild><Link to="/precos/programa-fundador" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Programa Fundador</Link></SheetClose>
                 <SheetClose asChild><Link to="/ajuda-suporte" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Suporte</Link></SheetClose>
                 <SheetClose asChild><Link to="/contacto" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Contacto</Link></SheetClose>
                 <div className="mt-4 border-t border-border pt-4">
