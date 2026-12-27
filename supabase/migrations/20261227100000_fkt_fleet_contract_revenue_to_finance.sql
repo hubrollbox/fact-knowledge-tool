@@ -1,5 +1,9 @@
 BEGIN;
 
+-- Composite version reference keeps contract/version/workspace aligned.
+ALTER TABLE public.fleet_contract_versions
+  ADD CONSTRAINT fleet_contract_versions_id_workspace_unique UNIQUE(id,workspace_id);
+
 -- Contractual receivables are separate Fleet records. Each agreed instalment
 -- produces exactly one Core Finance receivable, never a cash movement.
 CREATE TABLE public.fleet_contract_revenue_commitments (
@@ -42,12 +46,14 @@ CREATE POLICY fleet_contract_revenue_commitments_insert
     AND created_by=(SELECT auth.uid())
     AND EXISTS (
       SELECT 1 FROM public.fleet_contracts c
-      WHERE c.id=contract_id AND c.workspace_id=workspace_id
+      WHERE c.id=fleet_contract_revenue_commitments.contract_id
+        AND c.workspace_id=fleet_contract_revenue_commitments.workspace_id
     )
     AND EXISTS (
       SELECT 1 FROM public.fleet_contract_versions v
-      WHERE v.id=contract_version_id AND v.contract_id=contract_id
-        AND v.workspace_id=workspace_id
+      WHERE v.id=fleet_contract_revenue_commitments.contract_version_id
+        AND v.contract_id=fleet_contract_revenue_commitments.contract_id
+        AND v.workspace_id=fleet_contract_revenue_commitments.workspace_id
     )
   );
 
