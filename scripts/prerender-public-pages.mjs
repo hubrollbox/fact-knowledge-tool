@@ -39,9 +39,10 @@ function escapeAttribute(value) {
   return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 }
 
-function applyMetadata(html, metadata, structuredData) {
+function applyMetadata(html, route, metadata, structuredData) {
   const title = escapeAttribute(metadata.title);
   const description = escapeAttribute(metadata.description);
+  const canonicalUrl = escapeAttribute("https://v0-fact-knowledge-tool.vercel.app" + (route === "/" ? "/" : route));
   const jsonLd = JSON.stringify(structuredData).replaceAll("<", "\\u003c");
   const withMetadata = html
     .replace(/<title>[^<]*<\/title>/, "<title>" + title + "</title>")
@@ -51,7 +52,7 @@ function applyMetadata(html, metadata, structuredData) {
     .replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/, '<meta name="twitter:title" content="' + title + '" />')
     .replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, '<meta name="twitter:description" content="' + description + '" />');
 
-  return withMetadata.replace("</head>", '<script id="fkt-jsonld" type="application/ld+json">' + jsonLd + "</script></head>");
+  return withMetadata.replace("</head>", '<link rel="canonical" href="' + canonicalUrl + '" /><meta property="og:url" content="' + canonicalUrl + '" /><script id="fkt-jsonld" type="application/ld+json">' + jsonLd + "</script></head>");
 }
 
 const vite = await createServer({
@@ -81,6 +82,7 @@ try {
 
     const html = applyMetadata(
       template.replace(root, '<div id="root">' + markup + '</div>'),
+      route,
       getPublicPageMetadata(route),
       getPublicPageStructuredDataForRoute(route),
     );
