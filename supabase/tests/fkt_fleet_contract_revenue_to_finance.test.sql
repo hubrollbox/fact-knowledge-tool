@@ -53,7 +53,7 @@ VALUES ('f9940000-0000-4000-8000-000000000001',
   'Conta EUR Fleet teste','bank','EUR',0,
   'f9950000-0000-4000-8000-000000000001');
 
-SELECT plan(16);
+SELECT plan(15);
 
 SELECT has_table('public','fleet_contract_revenue_commitments',
   'Tabela de compromissos de receita contratual existe');
