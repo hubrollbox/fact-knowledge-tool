@@ -65,7 +65,7 @@ type FleetContractVersion = {
   version_number: number;
   valid_from: string;
   valid_until: string | null;
-  terms: { summary?: string };
+  terms: { summary?: string; revenue?: { description: string; amount: number; asset_code: string; due_date: string | null } };
 
   notes: string | null;
   created_at: string;
@@ -249,6 +249,13 @@ export default function FleetDashboard() {
   const [counterpartyId, setCounterpartyId] = useState('');
   const [contractType, setContractType] = useState('');
   const [contractReference, setContractReference] = useState('');
+  const [initialVersionFrom, setInitialVersionFrom] = useState(() => fleetLocalDate(new Date()));
+  const [initialVersionUntil, setInitialVersionUntil] = useState('');
+  const [initialVersionSummary, setInitialVersionSummary] = useState('');
+  const [initialRevenueDescription, setInitialRevenueDescription] = useState('');
+  const [initialRevenueAmount, setInitialRevenueAmount] = useState('');
+  const [initialRevenueAssetCode, setInitialRevenueAssetCode] = useState('EUR');
+  const [initialRevenueDueDate, setInitialRevenueDueDate] = useState('');
   const [versionDialogOpen, setVersionDialogOpen] = useState(false);
   const [versionContractId, setVersionContractId] = useState('');
   const [versionValidFrom, setVersionValidFrom] = useState(() => fleetLocalDate(new Date()));
@@ -1197,17 +1204,36 @@ export default function FleetDashboard() {
   };
 
   const createContract = async () => {
-    if (!workspace?.id || !canManageFleet || !counterpartyId || !contractType.trim()) return;
-    const { error } = await fleetDb.from('fleet_contracts').insert({
+    if (!workspace?.id || !canManageFleet || !counterpartyId || !contractType.trim() || !initialVersionFrom || !initialVersionSummary.trim()) return;
+    if (initialVersionUntil && initialVersionUntil < initialVersionFrom) { toast.error('A data final não pode ser anterior à data inicial.'); return; }
+    const hasRevenue = !!initialRevenueDescription.trim() || !!initialRevenueAmount.trim();
+    if (hasRevenue && (!initialRevenueDescription.trim() || !initialRevenueAmount.trim() || !initialRevenueAssetCode.trim())) {
+      toast.error('Para registar uma condição de receita, indique descrição, montante e activo financeiro.'); return;
+    }
+    const amount = hasRevenue ? Number(initialRevenueAmount.replace(',', '.')) : null;
+    if (hasRevenue && (!Number.isFinite(amount) || (amount ?? 0) <= 0)) { toast.error('Indique um montante válido superior a zero.'); return; }
+    const { data: contract, error } = await fleetDb.from('fleet_contracts').insert({
       workspace_id: workspace.id,
       counterparty_entity_id: counterpartyId,
       contract_type: contractType.trim(),
       reference: contractReference.trim() || null,
       status: 'draft',
+    }).select('id').single();
+    if (error || !contract?.id) { toast.error('Não foi possível registar o contrato: ' + (error?.message ?? 'Identificador não devolvido.')); return; }
+    const terms = {
+      summary: initialVersionSummary.trim(),
+      ...(hasRevenue ? { revenue: { description: initialRevenueDescription.trim(), amount, asset_code: initialRevenueAssetCode.trim().toUpperCase(), due_date: initialRevenueDueDate || null } } : {}),
+    };
+    const { error: versionError } = await fleetDb.from('fleet_contract_versions').insert({
+      workspace_id: workspace.id, contract_id: contract.id, version_number: 1,
+      valid_from: initialVersionFrom, valid_until: initialVersionUntil || null,
+      terms, notes: null,
     });
-    if (error) { toast.error('Não foi possível registar o contrato: ' + error.message); return; }
-    toast.success('Contrato registado como rascunho.');
+    if (versionError) { toast.error('Contrato criado como rascunho, mas não foi possível guardar a versão inicial: ' + versionError.message); await refresh(); return; }
+    toast.success(hasRevenue ? 'Contrato e condições económicas guardados como rascunho. O recebível será criado quando activar o contrato.' : 'Contrato e versão inicial guardados como rascunho.');
     setContractDialogOpen(false); setCounterpartyId(''); setContractType(''); setContractReference('');
+    setInitialVersionFrom(fleetLocalDate(new Date())); setInitialVersionUntil(''); setInitialVersionSummary('');
+    setInitialRevenueDescription(''); setInitialRevenueAmount(''); setInitialRevenueAssetCode('EUR'); setInitialRevenueDueDate('');
     await refresh();
   };
 
@@ -1234,12 +1260,23 @@ export default function FleetDashboard() {
 
   const updateContractStatus = async (contract: FleetContract, status: 'draft' | 'active' | 'expired' | 'terminated' | 'archived') => {
     if (!workspace?.id || !canManageFleet || contract.status === status) return;
-    const { error } = await fleetDb.from('fleet_contracts')
-      .update({ status })
-      .eq('id', contract.id)
-      .eq('workspace_id', workspace.id);
+    const { error } = await fleetDb.from('fleet_contracts').update({ status }).eq('id', contract.id).eq('workspace_id', workspace.id);
     if (error) { toast.error('Não foi possível actualizar o estado do contrato: ' + error.message); return; }
-    toast.success('Estado do contrato actualizado.');
+    if (status === 'active') {
+      const initialRevenueVersion = contractVersions.find(version => version.contract_id === contract.id && version.terms?.revenue);
+      const revenue = initialRevenueVersion?.terms?.revenue;
+      if (initialRevenueVersion && revenue && canCreateContractRevenue) {
+        const alreadyCreated = contractRevenueQuery.data?.some(item => item.contract_version_id === initialRevenueVersion.id);
+        if (!alreadyCreated) {
+          const { error: revenueError } = await fleetDb.from('fleet_contract_revenue_commitments').insert({
+            workspace_id: workspace.id, contract_id: contract.id, contract_version_id: initialRevenueVersion.id,
+            description: revenue.description, amount: revenue.amount, asset_code: revenue.asset_code, due_date: revenue.due_date,
+          });
+          if (revenueError) toast.error('Contrato activado, mas o recebível não foi criado: ' + revenueError.message);
+          else toast.success('Contrato activado e compromisso criado na Tesouraria. Não foi registado qualquer recebimento.');
+        } else toast.success('Estado do contrato actualizado; o compromisso já existe na Tesouraria.');
+      } else toast.success('Contrato activado.');
+    } else toast.success('Estado do contrato actualizado.');
     await refresh();
   };
 
@@ -1808,14 +1845,23 @@ export default function FleetDashboard() {
       </Dialog>
 
       <Dialog open={contractDialogOpen} onOpenChange={open => { setContractDialogOpen(open); if (!open) { setEditingContract(null); setCounterpartyId(''); setContractType(''); setContractReference(''); } }}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>{editingContract ? 'Editar identificação do contrato' : 'Novo contrato'}</DialogTitle><DialogDescription>Altere a contraparte ou a identificação. As versões e respectivas condições contratuais não são modificadas.</DialogDescription></DialogHeader>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <DialogHeader><DialogTitle>{editingContract ? 'Editar identificação do contrato' : 'Novo contrato'}</DialogTitle><DialogDescription>{editingContract ? 'Altere a identificação. As condições e versões existentes são preservadas.' : 'Registe o contrato e a sua primeira versão no mesmo passo. As condições económicas são opcionais e só originam um recebível quando o contrato for activado.'}</DialogDescription></DialogHeader>
           <div className="space-y-3">
             <div className="space-y-2"><Label>Contraparte</Label><Select value={counterpartyId} onValueChange={setCounterpartyId}><SelectTrigger><SelectValue placeholder="Seleccionar entidade Core" /></SelectTrigger><SelectContent>{counterparties.map(entity => <SelectItem key={entity.id} value={entity.id}>{entity.name}</SelectItem>)}</SelectContent></Select></div>
             <div className="space-y-2"><Label htmlFor="fleet-contract-type">Tipo de contrato *</Label><Input id="fleet-contract-type" value={contractType} onChange={event => setContractType(event.target.value)} maxLength={80} placeholder="Ex.: Prestação de serviços" /></div>
             <div className="space-y-2"><Label htmlFor="fleet-contract-reference">Referência</Label><Input id="fleet-contract-reference" value={contractReference} onChange={event => setContractReference(event.target.value)} maxLength={120} /></div>
+            {!editingContract && <>
+              <div className="border-t pt-3"><p className="font-medium">Primeira versão contratual</p><p className="text-xs text-muted-foreground">As condições ficam associadas à versão e ao respectivo período de vigência.</p></div>
+              <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="fleet-initial-version-from">Válida desde *</Label><Input id="fleet-initial-version-from" type="date" value={initialVersionFrom} onChange={event => setInitialVersionFrom(event.target.value)} /></div><div className="space-y-2"><Label htmlFor="fleet-initial-version-until">Válida até</Label><Input id="fleet-initial-version-until" type="date" value={initialVersionUntil} min={initialVersionFrom} onChange={event => setInitialVersionUntil(event.target.value)} /></div></div>
+              <div className="space-y-2"><Label htmlFor="fleet-initial-version-summary">Resumo das condições *</Label><Textarea id="fleet-initial-version-summary" value={initialVersionSummary} onChange={event => setInitialVersionSummary(event.target.value)} maxLength={4000} rows={3} placeholder="Condições efectivamente acordadas e referência ao documento." /></div>
+              <div className="border-t pt-3"><p className="font-medium">Condições económicas (opcional)</p><p className="text-xs text-muted-foreground">Indique apenas valores acordados. Não é criada qualquer receita ou recebimento nesta fase.</p></div>
+              <div className="space-y-2"><Label htmlFor="fleet-initial-revenue-description">Descrição do valor a receber</Label><Input id="fleet-initial-revenue-description" value={initialRevenueDescription} onChange={event => setInitialRevenueDescription(event.target.value)} maxLength={240} placeholder="Ex.: Valor contratual mensal" /></div>
+              <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="fleet-initial-revenue-amount">Montante</Label><Input id="fleet-initial-revenue-amount" inputMode="decimal" value={initialRevenueAmount} onChange={event => setInitialRevenueAmount(event.target.value)} placeholder="0,00" /></div><div className="space-y-2"><Label htmlFor="fleet-initial-revenue-asset">Activo financeiro</Label><Input id="fleet-initial-revenue-asset" value={initialRevenueAssetCode} onChange={event => setInitialRevenueAssetCode(event.target.value)} maxLength={16} placeholder="EUR" /></div></div>
+              <div className="space-y-2"><Label htmlFor="fleet-initial-revenue-due">Primeiro vencimento (se acordado)</Label><Input id="fleet-initial-revenue-due" type="date" value={initialRevenueDueDate} onChange={event => setInitialRevenueDueDate(event.target.value)} /></div>
+            </>}
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => { setContractDialogOpen(false); setEditingContract(null); }}>Cancelar</Button><Button onClick={() => void (editingContract ? saveContractDetails() : createContract())} disabled={!canManageFleet || !counterpartyId || !contractType.trim()}>{editingContract ? 'Guardar alterações' : 'Registar contrato'}</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => { setContractDialogOpen(false); setEditingContract(null); }}>Cancelar</Button><Button onClick={() => void (editingContract ? saveContractDetails() : createContract())} disabled={!canManageFleet || !counterpartyId || !contractType.trim() || (!editingContract && (!initialVersionFrom || !initialVersionSummary.trim() || (!!initialVersionUntil && initialVersionUntil < initialVersionFrom)))}>{editingContract ? 'Guardar alterações' : 'Registar contrato e versão'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
