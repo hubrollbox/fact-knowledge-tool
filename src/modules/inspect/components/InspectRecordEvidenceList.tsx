@@ -26,7 +26,6 @@ type Props = {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
-const BUCKET = 'inspect-evidencias';
 const MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 
@@ -69,7 +68,10 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
   const downloadEvidence = async (item: EvidenceRow) => {
     setBusyEvidenceId(item.id);
     try {
-      const { data: file, error } = await db.storage.from(BUCKET).download(item.storage_path);
+      const { data: file, error } = await db.functions.invoke('download-inspect-record-evidence', {
+        body: { evidence_id: item.id },
+        responseType: 'blob',
+      });
       if (error) throw error;
       const objectUrl = URL.createObjectURL(file);
       const link = document.createElement('a');
