@@ -2,25 +2,27 @@ BEGIN;
 
 -- Public product nomenclature is Portuguese. Normalize interim English labels
 -- from the previous FAQ update and retain the established FKT Frotas wording.
+-- Restore the approved Portuguese product name across every Fleet FAQ row.
+-- The earlier canonical-name migration converted all legacy wording to English.
+UPDATE public.fkt_support_faq
+SET question = replace(question, 'FKT Fleet', 'FKT Frotas'),
+    answer = replace(answer, 'FKT Fleet', 'FKT Frotas'),
+    updated_at = now()
+WHERE module = 'fleet'
+  AND (question LIKE '%FKT Fleet%' OR answer LIKE '%FKT Fleet%');
+
+-- Normalize the remaining legacy question wording to the current public title.
 UPDATE public.fkt_support_faq
 SET question = CASE question
-  WHEN 'O que é o FKT Fleet?' THEN 'O que é o FKT Frotas?'
-  WHEN 'O FKT Fleet calcula automaticamente o lucro?' THEN 'O FKT Frotas calcula automaticamente o lucro?'
-  WHEN 'O FKT Fleet já está disponível?' THEN 'O FKT Frotas já está disponível?'
-  WHEN 'Que informação está prevista no FKT Fleet?' THEN 'Que informação está prevista no FKT Frotas?'
-  WHEN 'O FKT Fleet tem GPS ou sincronização automática com plataformas?' THEN 'O FKT Frotas tem GPS ou sincronização automática com plataformas?'
-  WHEN 'Como são registadas as receitas dos contratos Fleet?' THEN 'Como são registadas as receitas dos contratos Frotas?'
+  WHEN 'Que informação posso gerir no FKT Frotas?' THEN 'Que informação está prevista no FKT Frotas?'
+  WHEN 'O Fleet tem GPS ou sincronização automática com plataformas?' THEN 'O FKT Frotas tem GPS ou sincronização automática com plataformas?'
   ELSE question
 END,
 updated_at = now()
 WHERE module = 'fleet'
   AND question IN (
-    'O que é o FKT Fleet?',
-    'O FKT Fleet calcula automaticamente o lucro?',
-    'O FKT Fleet já está disponível?',
-    'Que informação está prevista no FKT Fleet?',
-    'O FKT Fleet tem GPS ou sincronização automática com plataformas?',
-    'Como são registadas as receitas dos contratos Fleet?'
+    'Que informação posso gerir no FKT Frotas?',
+    'O Fleet tem GPS ou sincronização automática com plataformas?'
   );
 
 UPDATE public.fkt_support_faq
