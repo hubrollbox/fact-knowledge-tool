@@ -572,3 +572,13 @@ A política de retenção/eliminação continua pendente e é coordenada com a i
 | `inspect_suppliers` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
 
 **Limite:** esta fotografia enumera metadados de policies (tabela, comando e roles), não reproduz nem valida as expressões `USING`/`WITH CHECK`, permissões de funções, triggers ou comportamento efectivo por JWT. A matriz semântica por operação continua por reconciliar; não marcar a aceitação de #158 como concluída apenas com estes números. Não foram alteradas policies, grants, funções ou dados.
+
+
+## GRANTs directos e Storage — fotografia read-only de 27/12/2026
+
+- Nas 68 tabelas `public.inspect_*`, o role `authenticated` tem apenas `SELECT` directo em 65 tabelas; não tem GRANT directo de tabela em `inspect_access_invitations`, `inspect_cleaning_schedule_cursors` e `inspect_monitoring_schedule_cursors`.
+- Não foram observados GRANTs directos de tabela para `anon` ou `PUBLIC` nas 68 tabelas Inspect.
+- Buckets `inspect-evidencias` e `inspect-relatorios` confirmados privados. Limites observados: 10 MiB para PDF/JPEG/PNG em evidências; 20 MiB para PDF em relatórios.
+- Policy Storage observada: `inspect_evidencias_read_linked` permite SELECT autenticado quando o objecto está ligado a evidência operacional autorizada ou a evidência de auditoria autorizada, através dos helpers Inspect. Não foi observada policy directa para o bucket de relatórios; a descarga continua mediada por Edge Function, conforme reconciliação de implementação.
+
+**Limite:** GRANTs e policies são camadas distintas. A ausência de GRANT directo não significa ausência de acesso por RPC/Edge Function; esta fotografia não testa tokens/JWT nem valida o corpo de todas as funções. Não foram alterados GRANTs, policies, buckets ou ficheiros.
