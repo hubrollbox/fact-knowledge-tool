@@ -117,15 +117,11 @@ function itemIsActive(pathname: string, item: NavigationItem) {
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const { workspace, activeModules, isModulesError, refetchModules } = useModuloActivo();
   const { canWrite } = useWorkspaceRole();
   const { isGlobalAdmin } = useFktGlobalAdmin();
   const navigate = useNavigate();
-  const handleSignOut = async () => {
-    const signedOut = await signOut();
-    if (signedOut) navigate('/');
-  };
   const location = useLocation();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [moduleSectionOpen, setModuleSectionOpen] = useState(false);
