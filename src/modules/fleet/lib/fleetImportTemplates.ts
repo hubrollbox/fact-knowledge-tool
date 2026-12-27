@@ -1,5 +1,5 @@
 const templates = {
-  assets: ['Designação;Matrícula;Referência interna;Marca;Modelo;Ano de fabrico'],
+  assets: ['Designação;Matrícula;Referência interna;Marca;Modelo;Ano de fabrico;VIN;Número de série;Fonte de energia'],
   people: ['Nome;Email;Telefone'],
   assignments: ['Activo;Pessoa;Data início;Tipo'],
   contracts: ['Contraparte;Tipo;Referência;Estado;Início;Fim;Resumo;Notas'],
