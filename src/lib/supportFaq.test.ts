@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterKnowledgeFaqs, getPublicKnowledgeFaqs, getSupportModuleLabel, getVisibleSupportModules } from './supportFaq';
+import { filterKnowledgeFaqs, getPublicKnowledgeFaqs, getSupportModuleLabel, getVisibleSupportModules, groupKnowledgeFaqs } from './supportFaq';
 
 const faqs = [
   { id: '1', module: 'core', category: 'Permissões', question: 'Como altero permissões?', answer: 'Aceda ao workspace.', is_published: true, reviewed_at: '2026-12-01T10:00:00Z' },
@@ -46,6 +46,24 @@ describe('support knowledge FAQ helpers', () => {
 
   it('requires every search term to match', () => {
     expect(filterKnowledgeFaqs(faqs, { query: 'visita inexistente' })).toEqual([]);
+  });
+
+  it('groups FAQs by module and category while preserving their order', () => {
+    const grouped = groupKnowledgeFaqs([
+      ...faqs,
+      { id: '5', module: 'core', category: 'Permissões', question: 'Outra pergunta?', answer: 'Outra resposta.', is_published: true },
+    ]);
+
+    expect(grouped.map((group) => ({
+      module: group.module,
+      category: group.category,
+      ids: group.faqs.map((faq) => faq.id),
+    }))).toEqual([
+      { module: 'core', category: 'Permissões', ids: ['1', '5'] },
+      { module: 'works', category: 'Diário', ids: ['2'] },
+      { module: 'dev', category: 'Legado', ids: ['3'] },
+      { module: 'core', category: 'Conta', ids: ['4'] },
+    ]);
   });
 });
 

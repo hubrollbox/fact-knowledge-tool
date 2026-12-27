@@ -42,6 +42,30 @@ export function filterKnowledgeFaqs<T extends KnowledgeFaqRecord>(
   });
 }
 
+export type KnowledgeFaqGroup<T extends KnowledgeFaqRecord> = {
+  module: T['module'];
+  category: T['category'];
+  faqs: T[];
+};
+
+export function groupKnowledgeFaqs<T extends KnowledgeFaqRecord>(
+  faqs: T[],
+): KnowledgeFaqGroup<T>[] {
+  const groups = new Map<string, KnowledgeFaqGroup<T>>();
+
+  faqs.forEach((faq) => {
+    const key = `${faq.module}\u0000${faq.category}`;
+    const group = groups.get(key);
+    if (group) {
+      group.faqs.push(faq);
+    } else {
+      groups.set(key, { module: faq.module, category: faq.category, faqs: [faq] });
+    }
+  });
+
+  return [...groups.values()];
+}
+
 
 /** Keeps retired module identifiers available to administrators without exposing them in normal user filters. */
 export function getVisibleSupportModules<T extends { value: string }>(modules: T[], canViewLegacy: boolean): T[] {
