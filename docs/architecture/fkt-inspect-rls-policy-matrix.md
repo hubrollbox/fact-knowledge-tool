@@ -903,3 +903,27 @@ A análise recursiva dos corpos das funções privadas chamadas pelas policies i
 - A única função sem EXECUTE directo para `authenticated` é `private.workspace_role_for_user(uuid, uuid)`; é chamada por helpers privilegiados, não directamente pelas policies. Não alargar o grant sem necessidade demonstrada.
 
 A análise é estática dos corpos SQL/PLpgSQL obtidos por `pg_get_functiondef`; não substitui testes com sessões/roles reais nem prova todos os caminhos dinâmicos possíveis. A ambiguidade funcional em `fkt_account_is_approved()` mantém-se: aceita `pending` e `approved`, carecendo de reconciliação com a regra de aprovação de conta.
+
+
+## Reconciliação do gate de elegibilidade da conta e configuração PostgREST — 27/12/2026
+
+### `pending` em `private.fkt_account_is_approved()`
+
+A condição não é um desvio acidental. Foi reconciliada com:
+
+- Migration `20261213180000_separate_account_core_trial_and_module_access.sql`: comentário e cabeçalho declaram que `pending` é o estado normal após registo; apenas `rejected` é bloqueado pelo gate global. A mesma migration separa explicitamente elegibilidade da conta, trial Core, membership e entitlement dos módulos.
+- Migration `20261212120000_fkt_account_approval_gate.sql`: cria o estado inicial `pending` para novas contas e o fluxo de revisão do Administrador Global.
+- Teste `supabase/tests/fkt_account_approval_gate.test.sql`: verifica explicitamente que uma conta pendente passa o gate de elegibilidade; o teste de separação Core repete essa expectativa.
+- Implementação cliente `supabase/functions/_shared/account-approval.ts`: conjunto de estados elegíveis inclui `pending` e `approved`.
+
+**Conclusão:** `pending` significa conta registada ainda sem decisão administrativa, mas elegível para a camada de conta/Core; não significa aprovação de módulos nem acesso automático a workspaces. O estado `rejected` é o bloqueado. Não alterar esta regra como correcção de RLS.
+
+### Configuração PostgREST observável na BD
+
+Consulta read-only à BD oficial:
+
+- `authenticator` tem `pgrst.db_pre_request=public.fkt_enforce_account_approval` na configuração de role; confirma que o hook de pré-pedido está configurado.
+- `current_setting('pgrst.db_schemas', true)` e `current_setting('pgrst.db_extra_search_path', true)` devolvem NULL na sessão SQL usada para a consulta.
+- A configuração de role observada para `authenticator` não contém `pgrst.db_schemas` nem `pgrst.db_extra_search_path`.
+
+**Conclusão limitada:** estes dados não revelam a lista efectiva de schemas expostos pelo serviço PostgREST gerido pela Supabase. A exposição de `private` continua por confirmar nas definições da API do projecto. Não inferir que está exposto ou não exposto a partir de USAGE/ACL ou destes `current_setting`.
