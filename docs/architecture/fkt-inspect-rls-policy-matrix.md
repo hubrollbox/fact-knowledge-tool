@@ -592,3 +592,13 @@ A política de retenção/eliminação continua pendente e é coordenada com a i
 - O repositório não define em `supabase/config.toml` a lista de schemas expostos pelo PostgREST; essa configuração é externa ao ficheiro versionado. Por isso, esta consulta SQL **não confirma** se `private` está ou não exposto pela Data API do projecto.
 
 **Conclusão limitada:** os ACLs SQL não mostram execução anónima/pública, mas também não permitem afirmar que as funções privadas sejam inacessíveis por API. Antes de aprovar esta fronteira, confirmar a lista efectiva de schemas expostos no Supabase Dashboard/API settings e, se `private` estiver exposto, restringi-lo/retirar exposição; não alterar grants em produção sem revisão do impacto nos helpers usados por policies e RPCs. Esta nota não reabre a revisão geral de funções `SECURITY DEFINER`; regista apenas a fronteira de exposição do schema.
+
+
+### Verificação adicional da configuração PostgREST — 27/12/2026
+
+- Consultados `pg_db_role_setting` para o role `authenticator`, role `postgres` e configuração ao nível da base de dados: não foi encontrada definição `pgrst.db_schemas` nestes catálogos.
+- `current_setting('pgrst.db_schemas', true)` também devolveu NULL na sessão SQL usada.
+- Isto **não revela a lista efectiva de schemas expostos**: a configuração pode ser gerida pelo serviço PostgREST/Supabase fora destes parâmetros SQL consultáveis. A documentação oficial do Supabase indica que a lista de schemas expostos é gerida em Dashboard → Integrations → Data API → Exposed schemas.
+- Resultado: a exposição de `private` permanece **não confirmada**. Não é correcto inferir que está exposto, nem que está protegido, a partir destes resultados.
+
+Referência operacional: [Supabase — Securing your API](https://supabase.com/docs/guides/api/securing-your-api). Não foram alteradas configurações.
