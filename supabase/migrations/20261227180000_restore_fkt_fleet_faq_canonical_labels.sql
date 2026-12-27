@@ -16,13 +16,15 @@ UPDATE public.fkt_support_faq
 SET question = CASE question
   WHEN 'Que informação posso gerir no FKT Frotas?' THEN 'Que informação está prevista no FKT Frotas?'
   WHEN 'O Fleet tem GPS ou sincronização automática com plataformas?' THEN 'O FKT Frotas tem GPS ou sincronização automática com plataformas?'
+  WHEN 'Como são registadas as receitas dos contratos Fleet?' THEN 'Como são registadas as receitas dos contratos Frotas?'
   ELSE question
 END,
 updated_at = now()
 WHERE module = 'fleet'
   AND question IN (
     'Que informação posso gerir no FKT Frotas?',
-    'O Fleet tem GPS ou sincronização automática com plataformas?'
+    'O Fleet tem GPS ou sincronização automática com plataformas?',
+    'Como são registadas as receitas dos contratos Fleet?'
   );
 
 UPDATE public.fkt_support_faq
