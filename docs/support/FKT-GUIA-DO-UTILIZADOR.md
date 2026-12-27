@@ -4,13 +4,9 @@
 **Idioma:** português europeu.  
 **Nota de disponibilidade:** o catálogo público não significa que todos os módulos estejam activados. Após registo, confirmação de email (quando exigida) e aceitação dos Termos aplicáveis, o utilizador pode aceder ao FKT Core. A Tesouraria faz parte do Core e não exige activação ou subscrição própria. Os módulos verticais especializados continuam sujeitos às respectivas regras de disponibilização.
 
-## 1. Conhecer a plataforma
+## 1. Começar: conta e acesso
 
-O FKT é uma plataforma modular. O FKT Core fornece a conta, o espaço de trabalho, os membros, os papéis, as permissões e os elementos transversais. Cada módulo mantém os seus próprios processos e dados.
-
-O utilizador trabalha num único espaço de trabalho, que pode ter vários módulos activos em simultâneo. A navegação apresenta as áreas disponíveis desses módulos no mesmo ambiente; não é necessário mudar o módulo activo para alternar entre tarefas de domínios diferentes. Cada módulo mantém os seus próprios processos, regras e registos: partilhar o workspace e o dashboard não mistura nem duplica os dados de origem.
-
-### 1.1 Criar conta e iniciar sessão
+### Criar conta e iniciar sessão
 
 Crie a conta com o endereço de email e a palavra-passe que pretende utilizar. Confirme o endereço através da ligação enviada por email, quando solicitado. Depois da confirmação e da aceitação dos Termos aplicáveis, pode iniciar sessão e configurar o FKT Core.
 
@@ -18,17 +14,23 @@ Não é necessária aprovação administrativa da conta para aceder ao Core. Se 
 
 Na V1 não existem pagamentos nem checkout. O registo cria uma conta FKT e o workspace comum. A Tesouraria é uma capacidade do Core, incluída sem compra, subscrição ou activação separada. Os módulos verticais especializados mantêm regras próprias de disponibilização; a criação da conta não os activa.
 
-### 1.2 Recuperar o acesso
+### Recuperar o acesso
 
 No ecrã de início de sessão, utilize a opção de recuperação de palavra-passe e siga a mensagem enviada para o endereço associado à conta. Se não receber a mensagem, confirme a pasta de correio não solicitado e se introduziu o endereço correcto. Não partilhe palavras-passe nem códigos de recuperação com o suporte.
 
-### 1.3 Espaço de trabalho
+## 2. Workspace, equipa e navegação
+
+O FKT é uma plataforma modular. O FKT Core fornece a conta, o espaço de trabalho, os membros, os papéis, as permissões e os elementos transversais. Cada módulo mantém os seus próprios processos e dados.
+
+O utilizador trabalha num único espaço de trabalho, que pode ter vários módulos activos em simultâneo. A navegação apresenta as áreas disponíveis desses módulos no mesmo ambiente; não é necessário mudar o módulo activo para alternar entre tarefas de domínios diferentes. Cada módulo mantém os seus próprios processos, regras e registos: partilhar o workspace e o dashboard não mistura nem duplica os dados de origem.
+
+### Espaço de trabalho
 
 O espaço de trabalho é o contexto de organização e colaboração. Os membros, papéis, permissões e registos são associados a esse contexto.
 
 Antes de criar ou consultar informação, confirme o espaço de trabalho activo. Se não encontrar um registo, verifique primeiro se está no espaço de trabalho correcto e se o seu papel permite consultar esse tipo de informação.
 
-### 1.4 Módulos
+### Módulos
 
 O FKT Core é a base transversal gratuita da plataforma. Inclui identidade, workspace, equipa, permissões e a área Tesouraria. A Tesouraria não é um módulo vertical, não tem subscrição nem activação próprias e fica disponível ao Owner do workspace. Os módulos especializados, como FKT Obras, FKT Inspecção, FKT Vistoria, FKT Jurídico, FKT Veterinária, FKT Conformidade e FKT Frotas, têm regras de disponibilização próprias; a criação da conta não os activa nem concede acesso automático.
 
@@ -36,7 +38,7 @@ Quando um workspace tem vários módulos activos, as respectivas áreas ficam di
 
 Campo e Escritório são modos de trabalho da mesma aplicação. Não correspondem a módulos, workspaces ou contas separados; a experiência apresentada depende da preferência definida para o utilizador. A escolha do modo altera a navegação, não os papéis nem as permissões.
 
-### 1.5 Papéis e permissões
+### Papéis e permissões
 
 Existem três papéis de cliente no espaço de trabalho:
 
@@ -48,7 +50,7 @@ Não existe um papel de «Administrador» de workspace. O Owner não é Administ
 
 O **Administrador Global FKT** é uma função única de administração da plataforma, separada dos papéis de cliente. Não é titular nem membro dos workspaces dos clientes. Só o Administrador Global pode gerir e publicar FAQ ou gerir pedidos na área Ajuda e Suporte.
 
-### 1.6 Gerir membros e convites
+### Gerir membros e convites
 
 A gestão da equipa está disponível ao Owner (titular do workspace), em «Gestão da organização» > «Equipa e permissões».
 
@@ -73,7 +75,7 @@ Se o estado indicar «Pendente de envio», o convite foi registado, mas a mensag
 
 A alteração de papel ou a remoção de acesso afecta as permissões no workspace. Não transforma o membro em Owner nem em Administrador Global.
 
-### 1.7 Pesquisa transversal
+### Pesquisa transversal
 
 1. Na barra superior, escolha «Pesquisar». Também pode usar Ctrl+K (Windows/Linux) ou Command+K (Mac).
 2. Escreva pelo menos dois caracteres.
@@ -82,9 +84,13 @@ A alteração de papel ou a remoção de acesso afecta as permissões no workspa
 
 A pesquisa transversal procura texto nos registos e metadados acessíveis. Não indexa o conteúdo interno de ficheiros PDF ou documentos Office.
 
-### 1.8 Terminar sessão
+### Terminar sessão
 
 Abra o menu lateral e, junto à informação da conta na parte inferior, escolha «Terminar sessão».
+
+## 3. Tesouraria — FKT Core
+
+## 4. FKT Cofre — documentos do workspace
 
 ## 1.9 Utilizar vários módulos no mesmo workspace
 
@@ -201,7 +207,7 @@ A página «Cofre» destina-se à consulta e descarga dos documentos já disponi
 
 Não utilize a antiga rota `/gestao/arquivo` como substituto do FKT Cofre.
 
-## 2. FKT Obras — manual operacional
+## 5. FKT Obras — trabalho no terreno e no escritório
 
 O FKT Obras liga o trabalho no terreno ao acompanhamento no escritório. Os passos seguintes correspondem aos percursos documentados para a interface. A disponibilidade de cada operação depende das permissões do utilizador.
 
@@ -320,7 +326,7 @@ Uma quantidade reportada pelo Empreiteiro não equivale a uma medição aprovada
 
 As operações de edição de rascunhos de medições e execução reportada só devem ser utilizadas quando estiverem disponíveis na versão publicada e validadas no ambiente de produção. A existência de código ou de uma migração no repositório não comprova que a funcionalidade esteja operacional.
 
-## 3. Módulos ainda sem acesso geral
+## 6. Módulos sem acesso geral
 
 As áreas seguintes distinguem o âmbito previsto do estado de acesso configurado no catálogo do produto. A presença de rotas ou código no repositório não comprova disponibilidade operacional. Consulte o estado apresentado no catálogo público e utilize apenas módulos efectivamente activados no seu workspace. Quando um módulo não tem acesso aberto, esta secção não constitui um guia de utilização; os percursos só devem ser documentados após validação na aplicação publicada.
 
@@ -375,7 +381,7 @@ O âmbito previsto contempla registo de veículos e outros activos, pessoas, afe
 
 O FKT Frotas não inclui rastreamento GPS, despacho, sincronização automática com Uber/Bolt, pagamentos automáticos, contabilidade certificada nem cálculo garantido de lucro. Os custos registados e os apuramentos exigem controlo e revisão humana.
 
-## 4. Ajuda e suporte
+## 7. Ajuda e suporte
 
 1. Depois de iniciar sessão, abra «Ajuda e Suporte» na navegação da aplicação.
 2. Pesquise por palavra, expressão ou módulo.
@@ -387,7 +393,7 @@ O FKT Frotas não inclui rastreamento GPS, despacho, sincronização automática
 
 Nunca envie palavras-passe, códigos de autenticação, chaves secretas ou documentos de terceiros sem autorização.
 
-## 5. Segurança e boas práticas
+## 8. Segurança e boas práticas
 
 - Confirme o espaço de trabalho antes de criar ou consultar registos.
 - Registe factos observados e distinga-os de hipóteses ou conclusões.
@@ -398,14 +404,13 @@ Nunca envie palavras-passe, códigos de autenticação, chaves secretas ou docum
 - Não considere um registo, checklist ou relatório como certificação legal ou técnica.
 - A informação introduzida deve ser exacta, adequada ao fim e limitada ao necessário.
 
-## 6. Como interpretar este manual
+## 9. Como interpretar este manual
 
 As instruções operacionais só devem ser publicadas quando o percurso correspondente estiver implementado, integrado, publicado e validado com os perfis e permissões relevantes. Os capítulos de módulos indisponíveis explicam o âmbito e as limitações, não autorizam a sua utilização.
 
 Sempre que a interface mudar, este manual e as FAQ da Ajuda e Suporte devem ser revistos em conjunto. A data de revisão só deve ser actualizada após validação funcional efectiva.
 
-
-## 7. Aplicações instaláveis — estado de avaliação (27/12/2026)
+## 10. Aplicações instaláveis — estado de avaliação (27/12/2026)
 
 O FKT disponibiliza duas experiências ligadas à mesma plataforma:
 
