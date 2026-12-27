@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(13);
+SELECT plan(14);
 
 SELECT has_table('public','fleet_contract_economic_components',
   'Existe a tabela de componentes económicos contratuais');
@@ -65,6 +65,12 @@ SELECT ok(
       AND conname='fleet_contract_economic_components_value_check'),
   'A base fixa exige montante e as bases variáveis exigem taxa'
 );
+SELECT ok((
+  SELECT position('IS NOT NULL' in pg_get_constraintdef(oid)) > 0
+  FROM pg_constraint
+  WHERE conrelid='public.fleet_contract_economic_components'::regclass
+    AND conname='fleet_contract_economic_components_value_check'
+), 'Os campos de montante e taxa não aceitam valores nulos');
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_constraint
     WHERE conrelid='public.fleet_contract_economic_components'::regclass
