@@ -1,6 +1,11 @@
 name: Android POC APK
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - capacitor.config.json
+      - .github/workflows/android-poc-apk.yml
   workflow_dispatch:
 
 permissions:
