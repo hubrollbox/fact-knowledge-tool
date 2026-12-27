@@ -47,6 +47,7 @@ export default function PrecosUtilizacao() {
               </Button>
             </div>
             <p className="text-sm text-muted-foreground">Sem custos para começar. Sem obrigação de contratar módulos.</p>
+            <Link to="/precos/programa-fundador" className="inline-flex items-center justify-center text-sm font-semibold text-primary hover:underline">Programa Fundador — junte-se aos primeiros 20 <ArrowRight className="ml-2 h-4 w-4" /></Link>
           </div>
         </section>
 
