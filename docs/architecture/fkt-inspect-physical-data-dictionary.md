@@ -1,8 +1,8 @@
 # FKT Inspect — dicionário físico de dados
 
-> **Estado actualizado — 03/12/2026:** este dicionário contém secções históricas e notas de estado que foram ultrapassadas por integrações posteriores. Para o estado real do repositório e da única Supabase, prevalece [FKT Inspect — reconciliação entre arquitectura e implementação](fkt-inspect-implementation-reconciliation.md), incluindo as actualizações de 02/12/2026. Não usar descrições históricas deste ficheiro como prova de estado actual.
+> **Estado actualizado — 27/12/2026:** o inventário físico actual da Supabase oficial está acrescentado no final deste documento. A fotografia read-only identifica 68 tabelas `public.inspect_*`, todas com RLS activa, e enumera as colunas, PKs e número de FKs observados. As secções anteriores conservam material histórico e não devem ser tomadas isoladamente como descrição actual.
 
-**Estado da proposta original:** a descrição seguinte foi redigida antes das integrações subsequentes e está desactualizada. A monitorização, higienização e restantes domínios indicados na reconciliação foram entretanto implementados; consultar o documento de reconciliação antes de qualquer decisão técnica. Este dicionário continua a ser referência histórica de modelo, não prova autónoma do estado actual nem autorização para aplicar DDL.  
+**Fontes de verdade:** esquema físico observado na Supabase para o estado publicado; migrations em `supabase/migrations` para a evolução versionada; [matriz RLS e Storage](fkt-inspect-rls-policy-matrix.md) para os princípios de autorização; [reconciliação de implementação](fkt-inspect-implementation-reconciliation.md) para o estado e limitações conhecidos. Este inventário não aprova a semântica de cada policy/RPC, não prova runtime autenticado e não autoriza DDL remoto.  
 **Âmbito:** gestão HACCP operacional de um estabelecimento de restauração, com auditorias integradas.  
 **Regra de segurança:** não aplicar propostas à BD remota sem revisão do esquema Core, RLS/GRANT, migrações locais, pgTAP e autorização explícita.
 
