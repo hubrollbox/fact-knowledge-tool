@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Plus, TimerReset } from 'lucide-react';
+import { DashboardWidgetHeader } from '@/components/dashboard/DashboardWidgetHeader';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -171,16 +172,16 @@ export function CountdownWidgetsBoard() {
 
   return (
     <section className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-semibold">Contagens decrescentes</h2>
-          
-        </div>
-        {canWrite && <Button onClick={openCreate}>
-          <Plus className="h-4 w-4 mr-2" />
-          Nova contagem
-        </Button>}
-      </div>
+      <DashboardWidgetHeader
+        title="Contagens decrescentes"
+        icon={<TimerReset className="h-4 w-4" />}
+        trailing={canWrite ? (
+          <Button onClick={openCreate}>
+            <Plus className="mr-2 h-4 w-4" />
+            Nova contagem
+          </Button>
+        ) : null}
+      />
 
       {!canWrite && !roleLoading && (
         <p className="text-xs text-muted-foreground">Apenas membros com permissões de edição podem gerir as contagens.</p>
@@ -201,7 +202,7 @@ export function CountdownWidgetsBoard() {
         <Card>
           <CardContent className="py-10 text-center">
             <TimerReset className="h-10 w-10 mx-auto text-muted-foreground mb-2" />
-            <p className="text-sm text-muted-foreground">Ainda não existem contagens criadas.</p>
+            <p className="text-sm text-muted-foreground">Sem contagens para mostrar.</p>
           </CardContent>
         </Card>
       ) : (
