@@ -550,6 +550,12 @@ export default function FleetDashboard() {
   const contractVersions = contractVersionsQuery.data ?? [];
   const sources = sourcesQuery.data ?? [];
   const selectedSource = sources.find(source => source.id === selectedSourceId) ?? null;
+  const selectedReportType = selectedSource?.report_type.trim().toLocaleLowerCase('pt-PT') ?? '';
+  const selectedReportIsSuggested = selectedSource?.provider === 'uber_fleet_portal'
+    ? selectedReportType.includes('driver payments') || selectedReportType.includes('pagamentos ao motorista')
+    : selectedSource?.provider === 'bolt_fleet_portal'
+      ? selectedReportType.includes('driver earnings') || selectedReportType.includes('ganhos por motorista')
+      : false;
   const csvAnalysis = csvPreview ? analyzeFleetCsv(csvPreview) : null;
   const csvAssetAnalysis = csvPreview ? analyzeFleetAssetsCsv(csvPreview) : null;
   const csvFinancialAnalysis = csvPreview ? analyzeFleetFinancialCsv(csvPreview) : null;
@@ -1779,7 +1785,7 @@ export default function FleetDashboard() {
           {csvAnalysis && csvAnalysis.duplicateRows.length > 0 && <p className="text-xs text-amber-700">Possíveis duplicados exactos nas linhas: {csvAnalysis.duplicateRows.slice(0, 10).join(', ')}{csvAnalysis.duplicateRows.length > 10 ? '…' : ''}. A comparação usa a linha integral, não uma chave de negócio.</p>}
           {csvAssetAnalysis && <div className="space-y-1 rounded-md border p-3"><p className="text-sm font-medium">Mapeamento para fichas de activos</p>{Object.entries(csvAssetAnalysis.suggestedMapping).length ? <ul className="grid gap-1 text-xs sm:grid-cols-2">{Object.entries(csvAssetAnalysis.suggestedMapping).map(([field, index]) => <li key={field}>{({ display_name: 'Designação', registration_number: 'Matrícula', internal_reference: 'Referência interna', make: 'Marca', model: 'Modelo', manufacture_year: 'Ano de fabrico' } as Record<string, string>)[field]} ← {csvPreview.headers[index]}</li>)}</ul> : <p className="text-xs text-muted-foreground">Não foram reconhecidas colunas de activos. É necessária uma coluna Designação/Nome para importar.</p>}<p className="text-xs text-muted-foreground">{csvAssetAnalysis.validRows.length} linhas candidatas para fichas de activos; {csvAssetAnalysis.duplicateRows.length} duplicados exactos no ficheiro.</p></div>}
           {csvFinancialAnalysis && <div className="space-y-3 rounded-md border p-3">
-            <div><p className="text-sm font-medium">Mapeamento financeiro sugerido — Uber / Bolt</p><p className="text-xs text-muted-foreground">As correspondências automáticas são sugestões baseadas em cabeçalhos genéricos e exemplos ilustrativos; não identificam a plataforma nem certificam o significado dos valores. Confirme cada coluna e corrija o mapeamento antes de registar. Cabeçalhos desconhecidos podem ser associados manualmente. O registo fica para revisão e não cria movimentos na Tesouraria.</p></div>
+            <div><p className="text-sm font-medium">Mapeamento financeiro sugerido — Uber / Bolt</p><p className="text-xs text-muted-foreground">As correspondências automáticas são sugestões baseadas em cabeçalhos genéricos e exemplos ilustrativos; não identificam a plataforma nem certificam o significado dos valores. Confirme cada coluna e corrija o mapeamento antes de registar. Cabeçalhos desconhecidos podem ser associados manualmente. O registo fica para revisão e não cria movimentos na Tesouraria.</p>{selectedSource && !selectedReportIsSuggested && <p className="mt-1 text-xs text-amber-700">O tipo de relatório registado nesta fonte não corresponde aos relatórios para os quais preparámos sugestões preliminares (Uber Driver Payments ou Bolt Driver Earnings). Pode continuar com mapeamento manual, mas confirme cuidadosamente a origem e o significado de cada coluna.</p>}</div>
             <div className="grid gap-2 sm:grid-cols-3">
               <div className="rounded-md bg-muted/40 p-2"><p className="text-xs text-muted-foreground">Colunas reconhecidas</p><p className="font-semibold">{Object.keys(csvFinancialAnalysis.suggestedMapping).length}</p></div>
               <div className="rounded-md bg-muted/40 p-2"><p className="text-xs text-muted-foreground">Linhas duplicadas</p><p className="font-semibold">{csvFinancialAnalysis.duplicateRows.length}</p></div>
