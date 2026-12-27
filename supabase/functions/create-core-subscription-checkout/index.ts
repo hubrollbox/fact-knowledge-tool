@@ -169,7 +169,7 @@ Deno.serve(async (req: Request) => {
         customer_id: customer.revolut_customer_id,
         plan_variation_id: pending.plan_variation_id,
         external_reference: pending.external_reference,
-        setup_order_redirect_url: new URL("/dashboard?billing=return", appUrl).toString(),
+        setup_order_redirect_url: new URL("/definicoes/subscricoes?billing=return", appUrl).toString(),
         idempotency_key: pending.idempotency_key,
       }, { environment, apiKey });
       subscriptionId = subscription.id;
