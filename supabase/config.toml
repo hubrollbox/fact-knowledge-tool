@@ -41,6 +41,9 @@ verify_jwt = false
 [functions.create-core-subscription-checkout]
 verify_jwt = true
 
+[functions.confirm-core-subscription]
+verify_jwt = true
+
 [functions.upload-finance-document]
 verify_jwt = true
 
