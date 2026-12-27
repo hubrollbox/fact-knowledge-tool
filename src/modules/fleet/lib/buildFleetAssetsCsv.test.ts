@@ -11,6 +11,9 @@ describe('buildFleetAssetsCsv', () => {
       make: 'Marca',
       model: 'Modelo',
       manufacture_year: 2022,
+      vin: 'VF1AAAAA',
+      serial_number: 'SERIE-01',
+      energy_source: 'Gasóleo',
       status: 'active',
       assigned_people: ['Ana Silva'],
     }]);
@@ -28,6 +31,9 @@ describe('buildFleetAssetsCsv', () => {
       make: null,
       model: null,
       manufacture_year: null,
+      vin: null,
+      serial_number: null,
+      energy_source: null,
       status: 'active',
       assigned_people: [],
     }]);
