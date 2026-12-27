@@ -38,16 +38,18 @@ GRANT INSERT (workspace_id,contract_id,contract_version_id,description,amount,as
 CREATE POLICY fleet_contract_revenue_commitments_select
   ON public.fleet_contract_revenue_commitments FOR SELECT TO authenticated
   USING (private.fleet_has_capability(workspace_id,'view_fleet')
-    OR private.fleet_has_capability(workspace_id,'manage_fleet'));
+    AND private.fleet_has_capability(workspace_id,'view_economics'));
 CREATE POLICY fleet_contract_revenue_commitments_insert
   ON public.fleet_contract_revenue_commitments FOR INSERT TO authenticated
   WITH CHECK (
     private.fleet_has_capability(workspace_id,'manage_fleet')
+    AND private.fleet_has_capability(workspace_id,'view_economics')
     AND created_by=(SELECT auth.uid())
     AND EXISTS (
       SELECT 1 FROM public.fleet_contracts c
       WHERE c.id=fleet_contract_revenue_commitments.contract_id
         AND c.workspace_id=fleet_contract_revenue_commitments.workspace_id
+        AND c.status='active'
     )
     AND EXISTS (
       SELECT 1 FROM public.fleet_contract_versions v
