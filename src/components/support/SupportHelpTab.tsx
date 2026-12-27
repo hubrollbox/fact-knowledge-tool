@@ -29,6 +29,6 @@ export function SupportHelpTab({ faqs, user, query, module, onQuery, onModule }:
         })}</div> : <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">Não foram encontradas respostas publicadas com estes critérios.</p>}
       </div>}
     </section>
-    {searched && <UserManual query={query} />}
+    <UserManual query={query} />
   </div>;
 }
