@@ -13,10 +13,10 @@ SELECT ok(
   'Clientes só podem consultar os cálculos directamente'
 );
 SELECT ok(has_function('public','fkt_fleet_calculate_import_row',ARRAY['uuid','uuid','uuid','uuid']),'RPC de cálculo por linha existe');
-SELECT ok(has_function('public','fkt_fleet_review_import_calculation',ARRAY['uuid','uuid','text','text']),'RPC de aprovação/rejeição existe');
+SELECT ok(has_function('public','fkt_fleet_review_import_calculation',ARRAY['uuid','uuid','text']),'RPC de aprovação/rejeição existe');
 SELECT ok(
   (SELECT prosecdef FROM pg_proc WHERE oid='public.fkt_fleet_calculate_import_row(uuid,uuid,uuid,uuid)'::regprocedure)
-  AND (SELECT prosecdef FROM pg_proc WHERE oid='public.fkt_fleet_review_import_calculation(uuid,uuid,text,text)'::regprocedure),
+  AND (SELECT prosecdef FROM pg_proc WHERE oid='public.fkt_fleet_review_import_calculation(uuid,uuid,text)'::regprocedure),
   'Ambos os RPC executam com SECURITY DEFINER'
 );
 SELECT ok(
