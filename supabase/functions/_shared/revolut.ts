@@ -127,7 +127,7 @@ export type RevolutOrder = {
 };
 
 export async function createRevolutCustomer(
-  input: { email: string; full_name?: string; idempotency_key?: string },
+  input: { email: string; full_name?: string },
   options: RevolutRequestOptions = {},
 ): Promise<RevolutCustomer> {
   const email = input.email.trim();
@@ -142,9 +142,6 @@ export async function createRevolutCustomer(
     "customers",
     {
       method: "POST",
-      ...(input.idempotency_key
-        ? { headers: { "Idempotency-Key": input.idempotency_key } }
-        : {}),
       body: JSON.stringify({
         email,
         ...(fullName ? { full_name: fullName } : {}),
