@@ -6,6 +6,9 @@ export type FleetAssetExportRow = {
   make: string | null;
   model: string | null;
   manufacture_year: number | null;
+  vin: string | null;
+  serial_number: string | null;
+  energy_source: string | null;
   status: string;
   assigned_people: string[];
 };
@@ -18,7 +21,7 @@ function safeCsvCell(value: string | number | null): string {
 }
 
 export function buildFleetAssetsCsv(rows: FleetAssetExportRow[]): string {
-  const headers = ['Activo', 'Matrícula / identificação', 'Referência interna', 'Tipo', 'Marca', 'Modelo', 'Ano', 'Estado', 'Pessoas afectas'];
+  const headers = ['Activo', 'Matrícula / identificação', 'Referência interna', 'Tipo', 'Marca', 'Modelo', 'Ano', 'VIN', 'Número de série', 'Fonte de energia', 'Estado', 'Pessoas afectas'];
   const records = rows.map(row => [
     row.display_name,
     row.registration_number,
@@ -27,6 +30,9 @@ export function buildFleetAssetsCsv(rows: FleetAssetExportRow[]): string {
     row.make,
     row.model,
     row.manufacture_year,
+    row.vin,
+    row.serial_number,
+    row.energy_source,
     row.status,
     row.assigned_people.join(' | '),
   ]);
