@@ -111,20 +111,23 @@ Deno.test("sends the API version and Sandbox credentials only to the Sandbox hos
 Deno.test("creates a Revolut customer using the supplied email and name", async () => {
   let requestUrl = "";
   let requestBody: Record<string, unknown> = {};
+  let requestHeaders = new Headers();
   const customer = await createRevolutCustomer(
-    { email: "billing@example.com", full_name: "FKT Test" },
+    { email: "billing@example.com", full_name: "FKT Test", idempotency_key: "fkt-customer-test" },
     {
       environment: "sandbox",
       apiKey: "sandbox-test-key",
       fetcher: async (input, init) => {
         requestUrl = String(input);
         requestBody = JSON.parse(String(init?.body));
+        requestHeaders = new Headers(init?.headers);
         return Response.json({ id: "customer-123", email: "billing@example.com" });
       },
     },
   );
   assertEquals(requestUrl, "https://sandbox-merchant.revolut.com/api/customers");
   assertEquals(requestBody, { email: "billing@example.com", full_name: "FKT Test" });
+  assertEquals(requestHeaders.get("Idempotency-Key"), "fkt-customer-test");
   assertEquals(customer.id, "customer-123");
 });
 
