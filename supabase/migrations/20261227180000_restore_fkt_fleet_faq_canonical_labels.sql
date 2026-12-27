@@ -35,8 +35,7 @@ SET answer = CASE question
   WHEN 'O FKT Fleet tem GPS ou sincronização automática com plataformas?' THEN 'Não. O FKT Fleet não disponibiliza rastreamento GPS, despacho, pagamentos automáticos nem sincronização automática ou ligação directa por API com Uber, Bolt ou outras plataformas.'
   ELSE answer
 END,
-updated_at = now(),
-reviewed_at = NULL
+updated_at = now()
 WHERE module = 'fleet' AND is_published = true
   AND question IN (
     'O que é o FKT Fleet?',
