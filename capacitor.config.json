@@ -1,5 +1,5 @@
 {
-  "appId": "pt.fkt.campo",
-  "appName": "FKT Campo",
+  "appId": "pt.fkt.campo.poc",
+  "appName": "FKT Campo — POC técnica",
   "webDir": "dist"
 }
