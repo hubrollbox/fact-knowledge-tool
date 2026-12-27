@@ -11,19 +11,57 @@ import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const coreBenefits = [
+  'Gestão de espaços de trabalho, membros e permissões',
   'Entidades, projectos e assuntos relacionados',
-  'Tarefas, agenda e responsabilidades',
-  'Trabalho organizado num espaço comum',
-  'Registos e evidências associados à actividade',
-  'Tesouraria integrada na base da plataforma',
-  'Uma base preparada para módulos especializados',
+  'Tarefas, agenda e acompanhamento da actividade',
+  'Tesouraria integrada na plataforma',
+  'Base comum para utilizar módulos especializados',
+];
+
+const plans = [
+  {
+    name: 'Solo',
+    audience: 'Para profissionais independentes',
+    description: 'Uma utilização individual, simples e organizada, com foco na execução do trabalho.',
+    points: [
+      'Enquadramento para actividade individual',
+      'Utilização transversal da plataforma',
+      'Módulos especializados contratados à parte',
+    ],
+  },
+  {
+    name: 'Pro',
+    audience: 'Para equipas e PME',
+    description: 'Colaboração, gestão de membros e acompanhamento da actividade de uma equipa.',
+    points: [
+      'Enquadramento para trabalho em equipa',
+      'Papéis, permissões e colaboração',
+      'Módulos especializados contratados à parte',
+    ],
+  },
+  {
+    name: 'Enterprise',
+    audience: 'Para organizações',
+    description: 'Uma solução enquadrada nas necessidades operacionais e de governação da organização.',
+    points: [
+      'Levantamento e desenho da solução',
+      'Configuração e implementação acompanhadas',
+      'Integrações e suporte mediante acordo',
+    ],
+  },
+];
+
+const founderBenefits = [
+  '3 meses gratuitos na subscrição base',
+  'Depois, 50% de desconto na subscrição base',
+  'Desconto mantido enquanto essa subscrição se mantiver activa, sem interrupção',
 ];
 
 export default function PrecosUtilizacao() {
   useEffect(() => {
     setPublicPageMetadata(
-      'Planos e utilização FKT — Comece gratuitamente',
-      'Conheça o FKT Core gratuito, os níveis comerciais Solo, Pro e Enterprise e os módulos especializados para diferentes actividades técnicas.',
+      'Planos e preços FKT — Core gratuito, Solo, Pro e Enterprise',
+      'Conheça o FKT Core gratuito, os planos transversais Solo, Pro e Enterprise, os módulos add-on e os complementos disponíveis ou em preparação.',
     );
   }, []);
 
@@ -31,60 +69,106 @@ export default function PrecosUtilizacao() {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <PublicHeader />
       <main className="flex-1">
-        <section className="px-6 py-20 md:py-24">
+        <section className="px-6 py-16 md:py-24">
           <div className="mx-auto max-w-4xl space-y-6 text-center">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Planos e utilização</p>
-            <h1 className="text-4xl font-bold tracking-tight md:text-6xl">O trabalho técnico, finalmente organizado.</h1>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Planos e preços</p>
+            <h1 className="text-4xl font-bold tracking-tight md:text-6xl">Uma plataforma. O plano certo. Os módulos de que precisa.</h1>
             <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">
-              Do primeiro registo à decisão final, o FKT ajuda a organizar actividade, acompanhar responsabilidades e manter a evidência ligada ao trabalho. Comece com a base gratuita e acrescente ferramentas especializadas quando fizerem sentido.
+              O FKT começa com uma base gratuita. Escolha depois o nível de utilização adequado à sua actividade e acrescente apenas os módulos e complementos de que necessita.
             </p>
             <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
               <Button asChild size="lg">
                 <Link to="/login?mode=register">Criar conta gratuita <ArrowRight className="ml-2 h-4 w-4" /></Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link to="/#como-funciona">Conhecer a plataforma</Link>
+                <Link to="/aplicacoes">Conhecer os módulos</Link>
               </Button>
             </div>
-            <p className="text-sm text-muted-foreground">Sem custos para começar. Sem obrigação de contratar módulos.</p>
-            <Link to="/precos/programa-fundador" className="inline-flex items-center justify-center text-sm font-semibold text-primary hover:underline">Programa Fundador — junte-se aos primeiros 20 <ArrowRight className="ml-2 h-4 w-4" /></Link>
+            <p className="text-sm text-muted-foreground">Sem período experimental e sem conversão automática para um plano pago.</p>
           </div>
         </section>
 
-        <section className="border-y border-border bg-secondary/30 px-6 py-16">
-          <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-[0.9fr_1.1fr] md:items-center">
-            <div className="space-y-5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">A base da plataforma</p>
-              <div className="space-y-2">
+        <section className="px-6 pb-16">
+          <div className="mx-auto max-w-6xl">
+            <div className="grid gap-6 rounded-2xl border border-primary/20 bg-card p-6 md:grid-cols-[0.85fr_1.15fr] md:items-center md:p-10">
+              <div className="space-y-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Incluído para começar</p>
                 <h2 className="text-3xl font-bold tracking-tight">FKT Core</h2>
-                <p className="text-lg font-semibold">Gratuito.</p>
+                <p className="text-2xl font-semibold">Gratuito</p>
+                <p className="leading-relaxed text-muted-foreground">
+                  A base transversal da plataforma. Pode utilizar o Core sem contratar qualquer módulo especializado.
+                </p>
+                <Button asChild>
+                  <Link to="/login?mode=register">Começar gratuitamente <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                </Button>
               </div>
-              <p className="leading-relaxed text-muted-foreground">
-                O FKT Core é gratuito, sem período experimental nem conversão automática para um plano pago. O acesso está sujeito às condições de utilização e segurança publicadas nos Termos e Condições.
-              </p>
-              <Button asChild>
-                <Link to="/login?mode=register">Começar gratuitamente <ArrowRight className="ml-2 h-4 w-4" /></Link>
-              </Button>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {coreBenefits.map((item) => (
+                  <li key={item} className="flex gap-3 rounded-lg bg-secondary/50 p-4 text-sm leading-5">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {coreBenefits.map((item) => (
-                <div key={item} className="flex gap-3 rounded-lg border border-border bg-card p-4 text-sm leading-5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <span>{item}</span>
-                </div>
+            <p className="mx-auto mt-4 max-w-4xl text-center text-sm leading-6 text-muted-foreground">
+              O FKT Core inclui a Tesouraria e o serviço documental transversal FKT Cofre. A disponibilidade de operações documentais específicas depende dos percursos e integrações já validados.
+            </p>
+          </div>
+        </section>
+
+        <section className="border-y border-border bg-secondary/20 px-6 py-16">
+          <div className="mx-auto max-w-6xl space-y-8">
+            <div className="mx-auto max-w-3xl space-y-3 text-center">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Subscrição base</p>
+              <h2 className="text-3xl font-bold tracking-tight">Três níveis. Uma só plataforma.</h2>
+              <p className="leading-relaxed text-muted-foreground">
+                Solo, Pro e Enterprise são planos transversais. Definem o enquadramento de utilização, colaboração, gestão e suporte — não correspondem a módulos diferentes.
+              </p>
+            </div>
+            <div className="grid gap-5 md:grid-cols-3">
+              {plans.map((plan) => (
+                <Card key={plan.name} className="flex h-full flex-col">
+                  <CardHeader className="space-y-3">
+                    <CardTitle className="text-2xl">{plan.name}</CardTitle>
+                    <p className="text-sm font-medium text-foreground">{plan.audience}</p>
+                    <p className="text-sm leading-6 text-muted-foreground">{plan.description}</p>
+                    <div className="border-t border-border pt-4">
+                      <p className="text-sm font-semibold">Preço a comunicar antes da contratação</p>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="flex flex-1 flex-col justify-between gap-6">
+                    <ul className="space-y-3">
+                      {plan.points.map((point) => (
+                        <li key={point} className="flex gap-2 text-sm leading-5 text-muted-foreground">
+                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <a
+                      href={getContactoMailto(`Informação sobre o plano ${plan.name} — FKT`)}
+                      className="inline-flex items-center text-sm font-semibold text-primary hover:underline"
+                    >
+                      Pedir informação <ArrowRight className="ml-2 h-4 w-4" />
+                    </a>
+                  </CardContent>
+                </Card>
               ))}
             </div>
-            <p className="mx-auto mt-5 max-w-3xl text-center text-sm text-muted-foreground"><strong>FKT Cofre.</strong> Serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. A base de identidade documental, versões e quarentena está implementada progressivamente; nem todos os percursos e integrações estão disponíveis. Os limites de armazenamento e preços adicionais ainda não estão aprovados.</p>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">
+              Os valores, a periodicidade, o IVA e os limites aplicáveis serão apresentados de forma clara antes de qualquer contratação. Não são publicados valores ou limites ainda não aprovados.
+            </p>
           </div>
         </section>
 
         <section className="px-6 py-16">
           <div className="mx-auto max-w-6xl space-y-8">
             <div className="mx-auto max-w-3xl space-y-3 text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Quando precisa de mais</p>
-              <h2 className="text-3xl font-bold tracking-tight">Ferramentas para o trabalho que faz.</h2>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Módulos especializados</p>
+              <h2 className="text-3xl font-bold tracking-tight">Acrescente apenas as ferramentas de que precisa.</h2>
               <p className="leading-relaxed text-muted-foreground">
-                Os módulos FKT acrescentam processos próprios de cada actividade à mesma plataforma. Não precisa de mudar de sistema nem de criar um espaço de trabalho separado.
+                Todos os módulos especializados são add-ons à subscrição base. Contrata apenas os módulos relevantes para a sua actividade, quando estiverem disponíveis.
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -95,125 +179,111 @@ export default function PrecosUtilizacao() {
                       <CardTitle className="text-lg">{module.nome}</CardTitle>
                       <ModuloEstadoPublico modulo={module} />
                     </CardHeader>
-                    <CardContent className="flex h-[calc(100%-4rem)] flex-col justify-between gap-4 text-sm leading-6 text-muted-foreground">
+                    <CardContent className="flex flex-col justify-between gap-4 text-sm leading-6 text-muted-foreground">
                       <p>{module.tagline ?? module.descricao}</p>
-                      <span className="inline-flex items-center font-medium text-foreground">Conhecer o módulo <ArrowRight className="ml-2 h-4 w-4" /></span>
+                      <span className="inline-flex items-center font-medium text-foreground">
+                        Conhecer módulo <ArrowRight className="ml-2 h-4 w-4" />
+                      </span>
                     </CardContent>
                   </Card>
                 </Link>
               ))}
             </div>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">
-              Os módulos são contratados separadamente e a sua disponibilidade depende do estado de desenvolvimento, validação e activação. Consulte cada página para conhecer o âmbito e o estado de acesso. Não precisa de um módulo especializado para utilizar o FKT Core.
+            <p className="text-center text-sm text-muted-foreground">
+              A página de cada módulo identifica o seu âmbito e o estado de disponibilidade. A apresentação no catálogo não significa que esteja operacional ou aberto a contratação.
             </p>
           </div>
         </section>
 
-        <section className="border-y border-border bg-secondary/30 px-6 py-16">
-          <div className="mx-auto max-w-6xl space-y-8">
+        <section className="border-y border-border bg-secondary/20 px-6 py-16">
+          <div className="mx-auto max-w-5xl space-y-8">
             <div className="mx-auto max-w-3xl space-y-3 text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Níveis comerciais</p>
-              <h2 className="text-3xl font-bold tracking-tight">A dimensão certa para a sua actividade.</h2>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Complementos</p>
+              <h2 className="text-3xl font-bold tracking-tight">Capacidade e integrações, quando precisar.</h2>
               <p className="leading-relaxed text-muted-foreground">
-                Solo, Pro e Enterprise são níveis transversais à plataforma: enquadram a forma de utilização, colaboração, gestão e suporte. Os módulos especializados são contratados separadamente e só podem ser acrescentados quando estiverem disponíveis para o nível e para a actividade em causa.
+                Os complementos não substituem o plano base nem os módulos. Acrescentam capacidades ou serviços específicos.
               </p>
             </div>
-            <div className="overflow-x-auto rounded-lg border border-border bg-card">
-              <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-                <thead className="bg-secondary/50">
-                  <tr>
-                    <th scope="col" className="p-4 font-semibold">Enquadramento</th>
-                    <th scope="col" className="p-4 font-semibold">Core</th>
-                    <th scope="col" className="p-4 font-semibold">Solo</th>
-                    <th scope="col" className="p-4 font-semibold">Pro</th>
-                    <th scope="col" className="p-4 font-semibold">Enterprise</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  <tr>
-                    <th scope="row" className="p-4 font-medium">Preço</th>
-                    <td className="p-4">Gratuito</td>
-                    <td className="p-4">A comunicar</td>
-                    <td className="p-4">A comunicar</td>
-                    <td className="p-4">A comunicar</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" className="p-4 font-medium">Âmbito</th>
-                    <td className="p-4">Gestão transversal</td>
-                    <td className="p-4">Profissional independente</td>
-                    <td className="p-4">Equipas e PME</td>
-                    <td className="p-4">Necessidades específicas</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" className="p-4 font-medium">Utilizadores e permissões</th>
-                    <td className="p-4">Condições do Core</td>
-                    <td className="p-4">Limites por definir</td>
-                    <td className="p-4">Limites por definir</td>
-                    <td className="p-4">A definir por âmbito</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" className="p-4 font-medium">Armazenamento</th>
-                    <td className="p-4">Quota por definir</td>
-                    <td className="p-4">Quota por definir</td>
-                    <td className="p-4">Quota por definir</td>
-                    <td className="p-4">A definir por âmbito</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" className="p-4 font-medium">Módulos especializados</th>
-                    <td className="p-4">Add-ons, quando disponíveis</td>
-                    <td className="p-4">Contratação separada</td>
-                    <td className="p-4">Contratação separada</td>
-                    <td className="p-4">Contratação separada</td>
-                  </tr>
-                </tbody>
-              </table>
+            <div className="grid gap-5 md:grid-cols-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Armazenamento adicional</CardTitle>
+                  <p className="text-sm leading-6 text-muted-foreground">
+                    A capacidade do FKT Cofre é partilhada pelo workspace e utilizada pelas aplicações e módulos autorizados. Pode ser reforçada através de um add-on, independentemente do plano.
+                  </p>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm font-medium">Escalões e preços a definir.</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Google e iCloud</CardTitle>
+                  <p className="text-sm leading-6 text-muted-foreground">
+                    Integrações previstas como complementos gratuitos. Encontram-se em desenvolvimento e ainda não estão disponíveis para utilização.
+                  </p>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm font-medium">Sem custo previsto; disponibilidade por anunciar.</p>
+                </CardContent>
+              </Card>
             </div>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">
-              Os preços gerais, limites e condições comerciais ainda estão por definir. Serão comunicados antes de qualquer contratação; não existe, nesta fase, cobrança ou checkout automático na plataforma.
-            </p>
-          </div>
-        </section>
-
-        <section className="border-y border-border bg-secondary/30 px-6 py-14">
-          <div className="mx-auto max-w-4xl space-y-4 text-center">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Armazenamento documental</p>
-            <h2 className="text-3xl font-bold tracking-tight">Espaço para a evidência do seu trabalho.</h2>
-            <p className="leading-relaxed text-muted-foreground">
-              O FKT Cofre centraliza documentos e evidências do espaço de trabalho, partilhados pelas aplicações e módulos autorizados. A capacidade base acompanha o enquadramento comercial; quando precisar de mais espaço, poderá contratar armazenamento adicional sem criar outro espaço de trabalho.
-            </p>
-            <p className="text-sm text-muted-foreground">
-              As quotas, os preços e a disponibilidade deste complemento ainda estão por aprovar e serão comunicados antes de qualquer contratação.
-            </p>
           </div>
         </section>
 
         <section className="px-6 py-16">
+          <div className="mx-auto max-w-5xl">
+            <div className="grid gap-8 rounded-2xl border border-border bg-card p-6 md:grid-cols-[1fr_1fr] md:items-center md:p-10">
+              <div className="space-y-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Condição para os primeiros clientes</p>
+                <h2 className="text-3xl font-bold tracking-tight">Programa Fundador</h2>
+                <p className="text-muted-foreground">Uma condição especial limitada aos primeiros 20 clientes elegíveis.</p>
+                <Button asChild variant="outline">
+                  <Link to="/precos/programa-fundador">Consultar condições <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                </Button>
+              </div>
+              <div className="space-y-4">
+                {founderBenefits.map((item) => (
+                  <div key={item} className="flex gap-3 text-sm leading-6">
+                    <Check className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                    <span>{item}</span>
+                  </div>
+                ))}
+                <p className="border-t border-border pt-4 text-sm leading-6 text-muted-foreground">
+                  O benefício aplica-se apenas à subscrição base Solo, Pro ou Enterprise. Não abrange módulos, armazenamento ou outros complementos. A elegibilidade e as condições contratuais têm de ser formalizadas; manifestar interesse não reserva uma vaga nem activa um desconto.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="border-t border-border bg-secondary/20 px-6 py-16">
           <div className="mx-auto max-w-3xl space-y-6">
             <div className="space-y-2 text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Dúvidas frequentes</p>
-              <h2 className="text-3xl font-bold tracking-tight">Antes de começar</h2>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Perguntas frequentes</p>
+              <h2 className="text-3xl font-bold tracking-tight">Como funciona a contratação?</h2>
             </div>
-            <div className="divide-y divide-border rounded-lg border border-border">
-              <details className="p-4" open>
-                <summary className="cursor-pointer font-medium">O FKT Core é gratuito?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Sim. O FKT Core é gratuito. Pode começar a utilizá-lo sem contratar um módulo especializado.</p>
+            <div className="divide-y divide-border rounded-xl border border-border bg-card">
+              <details className="p-5">
+                <summary className="cursor-pointer font-medium">Tenho de pagar para utilizar o FKT Core?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O FKT Core é gratuito e pode ser utilizado sem contratar módulos especializados.</p>
               </details>
-              <details className="p-4">
-                <summary className="cursor-pointer font-medium">Posso utilizar apenas o Core?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Sim. O Core é a base transversal da plataforma e tem utilidade própria. Os módulos são opcionais e destinam-se a actividades com necessidades específicas.</p>
+              <details className="p-5">
+                <summary className="cursor-pointer font-medium">O plano inclui módulos especializados?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. Solo, Pro e Enterprise são a subscrição base. Cada módulo especializado é contratado separadamente, como add-on, quando estiver disponível.</p>
               </details>
-              <details className="p-4">
-                <summary className="cursor-pointer font-medium">Como funcionam os módulos?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Cada módulo acrescenta processos especializados à plataforma. A disponibilidade e as condições de acesso são indicadas na respectiva página.</p>
+              <details className="p-5">
+                <summary className="cursor-pointer font-medium">Posso comprar armazenamento adicional em qualquer plano?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Sim. O armazenamento adicional é associado ao workspace e partilhado pelos módulos e aplicações autorizados desse espaço de trabalho.</p>
               </details>
-              <details className="p-4">
-                <summary className="cursor-pointer font-medium">Onde posso consultar os preços?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Os preços e as condições de cada nível ou módulo são comunicados antes de qualquer contratação. Pode pedir informação à equipa FKT.</p>
+              <details className="p-5">
+                <summary className="cursor-pointer font-medium">Quando conheço o preço final?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Antes de contratar, recebe o preço, a periodicidade, o IVA, os limites e as condições aplicáveis ao plano e aos add-ons escolhidos.</p>
               </details>
             </div>
             <div className="space-y-3 text-center">
-              <h3 className="text-xl font-semibold">Quer perceber qual o enquadramento adequado?</h3>
-              <p className="text-sm text-muted-foreground">Explique-nos a sua actividade. A equipa FKT ajuda a esclarecer as opções disponíveis.</p>
+              <h3 className="text-xl font-semibold">Precisa de esclarecer a solução adequada?</h3>
+              <p className="text-sm text-muted-foreground">Descreva a sua actividade e peça informação comercial à equipa FKT.</p>
               <Button asChild>
                 <a href={getContactoMailto('Pedido de informação comercial FKT')}>Falar com a equipa FKT <ArrowRight className="ml-2 h-4 w-4" /></a>
               </Button>
