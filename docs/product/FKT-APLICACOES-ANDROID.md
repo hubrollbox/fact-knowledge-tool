@@ -120,6 +120,23 @@ A POC Capacitor compilada em 27-12-2026 empacotou os assets da aplicação web e
 
 As secções técnicas seguintes são notas de levantamento histórico do repositório. Quando mencionam “Escritório Android”, “duas aplicações Android” ou requisitos equivalentes, devem ser lidas como registos da decisão anterior, agora substituída. Não constituem requisitos actuais de implementação. A matriz Core aí registada serve apenas como referência funcional da aplicação web Escritório e do backend partilhado.
 
+
+## 11. Arquitectura e POC FKT Campo Android — estado em 27-12-2026
+
+**Decisão provisória:** Capacitor para a POC. O Campo existente é React/Vite para browser; Capacitor permite reutilizar a interface e os contratos actuais. React Native/Expo exigiria portar a camada visual DOM para componentes nativos, sem benefício demonstrado nesta fase. Reavaliar se os requisitos nativos ou os limites do WebView o justificarem.
+
+A entrada Android está separada da aplicação Escritório:
+- `index.campo.html` e `src/campo-android/main.tsx` são os pontos de entrada dedicados.
+- `src/campo-android/CampoAndroidApp.tsx` monta os providers partilhados e apenas as rotas Campo necessárias.
+- `src/campo-android/CampoAndroidHome.tsx` limita a primeira POC ao piloto Inspect.
+- `npm run build:campo` gera os assets dedicados e prepara o `dist/index.html` para Capacitor.
+- O CI foi actualizado para validar este build separado.
+
+**Limites actuais:** a POC ainda é uma aplicação React em WebView empacotada para Android, não uma implementação nativa completa. Não existe ainda prova de captura/upload de evidência no runtime Android. O fluxo offline de Works não é incluído nesta entrada Android. O APK anterior, que empacotava a aplicação web completa, não conta como validação.
+
+**Estado de validação:** build dedicado, typecheck e lint concluídos com sucesso no CI do commit da POC. Testes automatizados gerais ainda em execução no momento desta actualização. APK dedicado, instalação em dispositivo, sessão/workspace, permissões, sessão expirada, erro de rede e captura de evidência permanecem pendentes.
+
+
 ---
 
 ## 14. Levantamento técnico inicial do repositório — Fase 2
