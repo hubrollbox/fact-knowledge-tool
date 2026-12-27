@@ -1,5 +1,8 @@
 BEGIN;
 
+ALTER TABLE public.fleet_contract_versions
+  ADD CONSTRAINT fleet_contract_versions_id_contract_unique UNIQUE(id,contract_id);
+
 -- Structured economic components belong to an immutable contract version.
 -- This records agreed rules only; it does not calculate settlements or create
 -- Finance items. Those require sourced activity and a reviewed calculation.
@@ -95,9 +98,11 @@ CREATE POLICY fleet_contract_economic_components_insert
         AND v.contract_id=fleet_contract_economic_components.contract_id
         AND v.workspace_id=fleet_contract_economic_components.workspace_id
         AND v.valid_from <= fleet_contract_economic_components.valid_from
-        AND (v.valid_until IS NULL OR
-          fleet_contract_economic_components.valid_until IS NULL OR
-          fleet_contract_economic_components.valid_until <= v.valid_until)
+        AND (v.valid_until IS NULL OR (
+          fleet_contract_economic_components.valid_from <= v.valid_until
+          AND fleet_contract_economic_components.valid_until IS NOT NULL
+          AND fleet_contract_economic_components.valid_until <= v.valid_until
+        ))
     )
   );
 
