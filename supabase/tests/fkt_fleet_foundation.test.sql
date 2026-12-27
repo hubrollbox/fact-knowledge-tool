@@ -3,7 +3,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(49);
+SELECT plan(51);
 
 SELECT has_table('public','fleet_assets','Fleet assets table exists');
 SELECT has_table('public','fleet_assignments','Fleet assignments table exists');
@@ -144,6 +144,12 @@ SELECT ok(
    FROM pg_policy WHERE polrelid='public.fleet_contract_revenue_commitments'::regclass
      AND polname='fleet_contract_revenue_commitments_insert'),
   'Creating contractual receivables requires Finance item management permission'
+);
+SELECT has_function('public','fkt_finance_can',ARRAY['uuid','text'],'Finance capability probe exists for scoped clients');
+SELECT ok(
+  has_function_privilege('authenticated','public.fkt_finance_can(uuid,text)','EXECUTE')
+  AND NOT has_function_privilege('anon','public.fkt_finance_can(uuid,text)','EXECUTE'),
+  'Finance capability probe is available only to authenticated users'
 );
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid='public.fleet_contract_revenue_commitments'::regclass
