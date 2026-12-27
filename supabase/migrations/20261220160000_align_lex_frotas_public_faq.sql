@@ -14,8 +14,7 @@ SET question = CASE question
   WHEN 'O Fleet tem GPS ou sincronização automática com plataformas?' THEN 'O FKT Frotas tem GPS ou sincronização automática com plataformas?'
   ELSE question
 END
-WHERE (module = 'lex' AND question = 'O que inclui o MVP do FKT Lex?')
-   );
+WHERE module = 'lex' AND question = 'O que inclui o MVP do FKT Lex?';
 
 UPDATE public.fkt_support_faq
 SET is_published = true,
