@@ -93,9 +93,12 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
         // Read private photos through the authenticated Storage API instead
         // of issuing bearer URLs that remain usable after membership removal.
         const photoDownloads = await Promise.all(data.map(async (photo) => {
-          const { data: blob, error } = await supabase.storage.from('obras-fotos').download(photo.storage_path);
+          const { data: blob, error } = await supabase.functions.invoke('download-works-photo', {
+            body: { photo_id: photo.id },
+            responseType: 'blob',
+          });
           if (error) return { photo, url: null as string | null, error };
-          if (!blob) return { photo, url: null as string | null, error: new Error('O Storage não devolveu o ficheiro.') };
+          if (!(blob instanceof Blob)) return { photo, url: null as string | null, error: new Error('O serviço não devolveu a fotografia.') };
           return { photo, url: URL.createObjectURL(blob), error: null };
         }));
         const failedPhotoDownload = photoDownloads.find((result) => result.error);
