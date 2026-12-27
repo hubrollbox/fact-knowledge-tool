@@ -14,6 +14,7 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { SupportHelpTab } from '@/components/support/SupportHelpTab';
+import { UserManual } from '@/components/support/UserManual';
 import { SupportTicketUserTab } from '@/components/support/SupportTicketUserTab';
 import { SupportManageTab } from '@/components/support/SupportManageTab';
 import { SupportVisitorCta } from '@/components/support/SupportVisitorCta';
@@ -130,7 +131,8 @@ export default function AjudaSuporte() {
           onRefresh={() => void support.refresh()}
         />}
       </QueryState>
-      {!user && <SupportVisitorCta />}
+      {tab === 'help' && <UserManual query={knowledgeQuery} />}
+      {!user && <SupportVisitorCta />
       <AlertDialog open={Boolean(faqToDelete)} onOpenChange={open => { if (!open) setFaqToDelete(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
