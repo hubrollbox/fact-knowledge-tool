@@ -584,7 +584,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         </main>
       </div>
 
-      <nav aria-label="Navegação rápida" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-lg backdrop-blur md:hidden">
+      <nav aria-label="Navegação rápida" className={cn('fixed inset-x-0 bottom-0 z-30 grid border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-lg backdrop-blur md:hidden', canWrite ? 'grid-cols-5' : 'grid-cols-4')}>
         <NavLink to={homeItem.href} end={homeItem.exact} className={linkClass(homeItem, true)}>
           <homeItem.icon className="h-5 w-5" />
           <span>Hoje</span>
@@ -593,16 +593,18 @@ export function AppLayout({ children }: AppLayoutProps) {
           <CheckSquare className="h-5 w-5" />
           <span>Tarefas</span>
         </NavLink>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => navigate('/tarefas#nova-tarefa')}
-          aria-label="Nova tarefa"
-          className="flex h-auto min-h-14 flex-col items-center justify-center gap-1 rounded-none px-1 text-[11px] font-semibold text-primary"
-        >
-          <Plus className="h-6 w-6" />
-          <span>Nova</span>
-        </Button>
+        {canWrite && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => navigate('/tarefas#nova-tarefa')}
+            aria-label="Nova tarefa"
+            className="flex h-auto min-h-14 flex-col items-center justify-center gap-1 rounded-none px-1 text-[11px] font-semibold text-primary"
+          >
+            <Plus className="h-6 w-6" />
+            <span>Nova</span>
+          </Button>
+        )}
         <NavLink to={fieldItem.href} end={fieldItem.exact} className={linkClass(fieldItem, true)}>
           <fieldItem.icon className="h-5 w-5" />
           <span>Campo</span>
