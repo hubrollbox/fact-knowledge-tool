@@ -64,12 +64,20 @@ describe('Ajuda e Suporte', () => {
     mocks.support.isGlobalAdmin = false;
   });
 
-  it('sincroniza o separador de pedidos e disponibiliza a abertura de novo pedido', () => {
+  it('apresenta os pedidos num cartão próprio e abre a respectiva área', () => {
     render(<MemoryRouter initialEntries={['/ajuda-suporte']}><AjudaSuporte /><LocationDisplay /></MemoryRouter>);
 
-    expect(screen.getByRole('button', { name: /Respostas frequentes/i })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Os meus pedidos/i }));
+    expect(screen.getByRole('heading', { name: 'Os meus pedidos' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Respostas frequentes/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Consultar' }));
     expect(screen.getByTestId('location')).toHaveTextContent('/ajuda-suporte?tab=tickets');
     expect(screen.getByRole('button', { name: /Novo pedido/i })).toBeInTheDocument();
+  });
+
+  it('não apresenta o cartão de pedidos a visitantes sem sessão iniciada', () => {
+    mocks.support.user = null;
+    render(<MemoryRouter initialEntries={['/ajuda-suporte']}><AjudaSuporte /><LocationDisplay /></MemoryRouter>);
+
+    expect(screen.queryByRole('heading', { name: 'Os meus pedidos' })).not.toBeInTheDocument();
   });
 });
