@@ -63,7 +63,7 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question = 'O que é o FKT Fleet?'
+      AND question = 'O que é o FKT Frotas?'
       AND answer ILIKE '%organizar activos, pessoas, afectações%'
       AND answer ILIKE '%activação controlada%'
   ),
@@ -74,7 +74,7 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question = 'O FKT Fleet já está disponível?'
+      AND question = 'O FKT Frotas já está disponível?'
       AND answer ILIKE '%activação expressa pelo Administrador Global%'
       AND answer ILIKE '%não está disponível para contratação%'
   ),
@@ -85,12 +85,12 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question = 'O que é o FKT Fleet?'
+      AND question = 'O que é o FKT Frotas?'
   )
   AND NOT EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question ILIKE '%Frotas%'
+      AND question ILIKE '%Fleet%'
   ),
   'A FAQ pública utiliza a designação oficial FKT Frotas'
 );
@@ -119,7 +119,7 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question = 'Que informação está prevista no FKT Fleet?'
+      AND question = 'Que informação está prevista no FKT Frotas?'
       AND answer ILIKE '%versões contratuais%'
       AND answer ILIKE '%compromissos a receber%'
   ),
@@ -130,7 +130,7 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question = 'O FKT Fleet tem GPS ou sincronização automática com plataformas?'
+      AND question = 'O FKT Frotas tem GPS ou sincronização automática com plataformas?'
       AND answer ILIKE '%não disponibiliza rastreamento GPS%'
       AND answer ILIKE '%não existe sincronização automática%'
   ),
