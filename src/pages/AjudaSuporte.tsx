@@ -8,7 +8,7 @@ import { Footer } from '@/components/layout/Footer';
 import { setPublicPageMetadata } from '@/lib/seo';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSearchParams } from 'react-router-dom';
-import { Search, Ticket, ShieldCheck } from 'lucide-react';
+import { Ticket, ShieldCheck } from 'lucide-react';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -89,11 +89,22 @@ export default function AjudaSuporte() {
   const page = (
     <div className={user ? 'flex flex-col space-y-6' : 'mx-auto flex w-full max-w-6xl flex-col space-y-6 px-4 py-6 sm:px-6'}>
       <PageHeader title="Ajuda e Suporte" description={user ? 'Consulte as respostas frequentes e acompanhe os seus pedidos de suporte.' : 'Consulte as respostas públicas sobre o FKT e saiba como contactar o suporte.'} />
-      {user && <nav aria-label="Separadores de suporte" className="flex flex-wrap gap-2 border-b border-border pb-3">
-        <Button type="button" variant={tab === 'help' ? 'default' : 'outline'} onClick={() => changeTab('help')}><Search className="h-4 w-4" /> Respostas frequentes</Button>
-        <Button type="button" variant={tab === 'tickets' ? 'default' : 'outline'} onClick={() => changeTab('tickets')}><Ticket className="h-4 w-4" /> Os meus pedidos</Button>
-        {support.isGlobalAdmin && <Button type="button" variant={tab === 'manage' ? 'default' : 'outline'} onClick={() => changeTab('manage')}><ShieldCheck className="h-4 w-4" /> Gestão de suporte</Button>}
-      </nav>}
+      {user && <div className="grid gap-3 sm:grid-cols-2">
+        <section className="flex items-center justify-between gap-4 rounded-lg border border-border bg-card p-4">
+          <div className="flex min-w-0 items-start gap-3">
+            <Ticket className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
+            <div><h2 className="font-semibold">Os meus pedidos</h2><p className="mt-1 text-sm text-muted-foreground">Consulte o estado dos pedidos e as respostas do suporte.</p></div>
+          </div>
+          <Button type="button" variant="outline" onClick={() => changeTab('tickets')}>Consultar</Button>
+        </section>
+        {support.isGlobalAdmin && <section className="flex items-center justify-between gap-4 rounded-lg border border-border bg-card p-4">
+          <div className="flex min-w-0 items-start gap-3">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
+            <div><h2 className="font-semibold">Gestão de suporte</h2><p className="mt-1 text-sm text-muted-foreground">Gerir pedidos e respostas frequentes.</p></div>
+          </div>
+          <Button type="button" variant="outline" onClick={() => changeTab('manage')}>Abrir</Button>
+        </section>}
+      </div>}
       <QueryState loading={support.loading} skeletonRows={3}>
         {tab === 'help' && <SupportHelpTab faqs={support.faqs} user={Boolean(user)} query={knowledgeQuery} module={knowledgeModule} onQuery={setKnowledgeQuery} onModule={setKnowledgeModule} />}
         {tab === 'tickets' && user && <SupportTicketUserTab
