@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare, Building2, FolderKanban,
+  Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare, Building2, FolderKanban,
   Dog, Calendar, HardHat, CircleHelp, ListChecks, ClipboardCheck,
   MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight, Wallet, CarFront, Archive, Plus
 } from 'lucide-react';
@@ -154,14 +154,11 @@ export function AppLayout({ children }: AppLayoutProps) {
   const currentDateLabel = new Intl.DateTimeFormat('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date());
   const homeItem: NavigationItem = { label: 'Hoje', href: '/dashboard', icon: Home, exact: true };
   const fieldItem: NavigationItem = { label: 'Campo', href: '/campo', icon: HardHat, exact: true };
-  const adminItems: NavigationItem[] = isWorkspaceOwner || isGlobalAdmin
-    ? [{ label: 'Organização e equipa', href: '/definicoes', icon: Settings }]
-    : [];
   const globalAdminItems: NavigationItem[] = isGlobalAdmin
     ? [{ label: 'Administração FKT', href: '/admin', icon: ShieldCheck, exact: true }]
     : [];
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
-  const allSecondaryItems = [...workItems, ...informationItems, ...archiveItems, ...financeItems, ...allModuleItems, ...adminItems, ...globalAdminItems];
+  const allSecondaryItems = [...workItems, ...informationItems, ...archiveItems, ...financeItems, ...allModuleItems, ...globalAdminItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
   const [openModules, setOpenModules] = useState<string[]>([]);
   const toggleModule = (slug: string) => setOpenModules(current =>
@@ -377,21 +374,6 @@ export function AppLayout({ children }: AppLayoutProps) {
         </nav>
 
         <div className="space-y-1 border-t border-sidebar-border p-3">
-          {adminItems.length > 0 && (
-            <section className="space-y-1">
-              <div className="flex items-center">
-                {!sidebarCollapsed ? <span className="min-w-0 flex-1 px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{workspace?.name || 'Workspace'}</span> : <Button type="button" variant="ghost" size="icon" title="Workspace" aria-label={openModules.includes('workspace') ? 'Recolher Workspace' : 'Expandir Workspace'} aria-expanded={openModules.includes('workspace')} onClick={() => toggleModule('workspace')} className="h-9 w-full"><Building2 className="h-4 w-4" /></Button>}
-                {!sidebarCollapsed && <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('workspace') ? 'Recolher Workspace' : 'Expandir Workspace'} aria-expanded={openModules.includes('workspace')} onClick={() => toggleModule('workspace')} className="h-9 w-9 shrink-0">
-                  {openModules.includes('workspace') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                </Button>}
-              </div>
-              {openModules.includes('workspace') && adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
-            </section>
-          )}
-          <Button type="button" variant="ghost" size="sm" className="w-full justify-start text-red-600 hover:bg-red-500/10 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300" onClick={handleSignOut}>
-            <LogOut className="h-4 w-4" />
-            {!sidebarCollapsed && <span className="ml-2">Terminar sessão</span>}
-          </Button>
           <Button type="button" variant="ghost" size="sm" className="w-full justify-start" onClick={() => setSidebarCollapsed(value => !value)} aria-label={sidebarCollapsed ? 'Expandir navegação' : 'Recolher navegação'}>
             <Menu className="h-4 w-4" />
             {!sidebarCollapsed && <span className="ml-2">Recolher</span>}
@@ -498,22 +480,6 @@ export function AppLayout({ children }: AppLayoutProps) {
               ))}
             </section>
           )}
-          {adminItems.length > 0 && (
-            <section className="space-y-1">
-              <div className="flex items-center justify-between px-3 pt-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{workspace?.name || 'Workspace'}</p>
-                <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('workspace') ? 'Recolher Workspace' : 'Expandir Workspace'} aria-expanded={openModules.includes('workspace')} onClick={() => toggleModule('workspace')} className="h-8 w-8">
-                  {openModules.includes('workspace') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                </Button>
-              </div>
-              {openModules.includes('workspace') && adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
-            </section>
-          )}
-          <div className="mt-3 border-t border-border pt-3">
-            <Button type="button" variant="ghost" onClick={handleSignOut} className="flex min-h-11 w-full justify-start gap-3 rounded-md px-3 py-2.5 text-sm text-red-600 hover:bg-red-500/10 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300">
-              <LogOut className="h-4 w-4" />Terminar sessão
-            </Button>
-          </div>
         </nav>
       </aside>
 
