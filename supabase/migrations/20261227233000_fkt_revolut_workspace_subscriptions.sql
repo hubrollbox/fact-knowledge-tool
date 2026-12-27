@@ -21,7 +21,7 @@ CREATE TABLE public.fkt_workspace_subscriptions (
   plan_slug text NOT NULL CHECK (plan_slug IN ('solo', 'pro', 'enterprise')),
   billing_interval text NOT NULL CHECK (billing_interval IN ('monthly', 'annual')),
   status text NOT NULL DEFAULT 'checkout_pending'
-    CHECK (status IN ('checkout_pending', 'pending', 'active', 'overdue', 'cancelled', 'expired', 'failed')),
+    CHECK (status IN ('checkout_pending', 'pending', 'active', 'overdue', 'cancelled', 'finished', 'failed')),
   provider_status text,
   revolut_customer_id text NOT NULL REFERENCES public.fkt_revolut_customers(revolut_customer_id) ON DELETE RESTRICT,
   revolut_subscription_id text UNIQUE,
