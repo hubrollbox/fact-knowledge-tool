@@ -8,6 +8,9 @@ import LandingPage from "@/pages/LandingPage";
 import ModulosHub from "@/pages/modulos/ModulosHub";
 import ModuloDetalhe from "@/pages/modulos/ModuloDetalhe";
 import PrecosUtilizacao from "@/pages/PrecosUtilizacao";
+import ComoFunciona from "@/pages/ComoFunciona";
+import ProgramaFundador from "@/pages/ProgramaFundador";
+import Novidades from "@/pages/Novidades";
 import Seguranca from "@/pages/Seguranca";
 import Termos from "@/pages/Termos";
 import Privacidade from "@/pages/Privacidade";
@@ -27,6 +30,9 @@ export const publicPrerenderRoutes = [
   "/modulos/compliance",
   "/modulos/fleet",
   "/precos",
+  "/precos/programa-fundador",
+  "/como-funciona",
+  "/novidades",
   "/ajuda-suporte",
   "/seguranca",
   "/termos",
@@ -55,6 +61,15 @@ export function createPublicPageElement(path: string) {
       break;
     case "/precos":
       page = <Route path="/precos" element={<PrecosUtilizacao />} />;
+      break;
+    case "/precos/programa-fundador":
+      page = <Route path="/precos/programa-fundador" element={<ProgramaFundador />} />;
+      break;
+    case "/como-funciona":
+      page = <Route path="/como-funciona" element={<ComoFunciona />} />;
+      break;
+    case "/novidades":
+      page = <Route path="/novidades" element={<Novidades />} />;
       break;
     case "/ajuda-suporte":
       page = <Route path="/ajuda-suporte" element={<AjudaSuporte />} />;
@@ -110,6 +125,18 @@ export function getPublicPageMetadata(path: string) {
     "/precos": {
       title: "Planos e utilização FKT — Core gratuito e módulos",
       description: "Conheça o FKT Core gratuito, os níveis comerciais e os módulos especializados. Preços e condições são apresentados antes de qualquer contratação.",
+    },
+    "/precos/programa-fundador": {
+      title: "Programa Fundador FKT — Junte-se aos primeiros 20",
+      description: "Condições de referência do Programa Fundador FKT, limitado aos primeiros 20 clientes elegíveis.",
+    },
+    "/como-funciona": {
+      title: "Ver como funciona — FKT",
+      description: "Conheça o funcionamento do FKT, os vídeos demonstrativos e como pedir acesso ao workspace de demonstração.",
+    },
+    "/novidades": {
+      title: "Estado dos módulos e novidades — FKT",
+      description: "Consulte o estado público de acesso dos módulos FKT e acompanhe as novidades da plataforma.",
     },
     "/ajuda-suporte": {
       title: "Ajuda e Suporte — FKT",
