@@ -87,5 +87,7 @@ jobs:
         run: deno check supabase/functions/_shared/revolut.ts
       - name: Type-check Revolut subscription webhook
         run: deno check --node-modules-dir=auto supabase/functions/revolut-webhook/index.ts
+      - name: Type-check Revolut Core subscription checkout
+        run: deno check --node-modules-dir=auto supabase/functions/create-core-subscription-checkout/index.ts
       - name: Type-check Core workspace invitations function
         run: deno check --node-modules-dir=auto supabase/functions/core-workspace-invitations/index.ts
