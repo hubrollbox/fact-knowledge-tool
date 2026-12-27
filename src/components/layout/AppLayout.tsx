@@ -119,7 +119,7 @@ function itemIsActive(pathname: string, item: NavigationItem) {
 export function AppLayout({ children }: AppLayoutProps) {
   const { user, signOut } = useAuth();
   const { workspace, activeModules, isModulesError, refetchModules } = useModuloActivo();
-  const { isOwner: isWorkspaceOwner, canWrite } = useWorkspaceRole();
+  const { canWrite } = useWorkspaceRole();
   const { isGlobalAdmin } = useFktGlobalAdmin();
   const navigate = useNavigate();
   const handleSignOut = async () => {
