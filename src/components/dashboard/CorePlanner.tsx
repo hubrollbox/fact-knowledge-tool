@@ -86,7 +86,7 @@ export function CorePlanner() {
       taskTitleRef.current?.focus();
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [location.hash]);
+  }, [location.hash, location.key]);
 
   const loadTasks = useCallback(async () => {
     const requestId = ++loadRequestId.current;
