@@ -55,6 +55,12 @@ SELECT ok(
 );
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_constraint
+    WHERE conrelid='public.fleet_contract_versions'::regclass
+      AND conname='fleet_contract_versions_id_contract_unique'),
+  'A versão tem chave única composta para impedir associação ao contrato errado'
+);
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_constraint
     WHERE conrelid='public.fleet_contract_economic_components'::regclass
       AND conname='fleet_contract_economic_components_value_check'),
   'A base fixa exige montante e as bases variáveis exigem taxa'
