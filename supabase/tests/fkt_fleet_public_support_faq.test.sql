@@ -10,7 +10,7 @@ SELECT ok(
       AND conname='fkt_support_faq_module_check'
       AND pg_get_constraintdef(oid) LIKE '%fleet%'
   ),
-  'A FAQ pública aceita o módulo Fleet'
+  'A FAQ pública aceita o código interno do módulo Frotas'
 );
 
 SELECT ok(
@@ -20,7 +20,7 @@ SELECT ok(
       AND conname='fkt_support_tickets_module_check'
       AND pg_get_constraintdef(oid) LIKE '%fleet%'
   ),
-  'Os pedidos de suporte aceitam o módulo Fleet'
+  'Os pedidos de suporte aceitam o código interno do módulo Frotas'
 );
 
 SELECT ok(
