@@ -11,7 +11,9 @@ if (rootElement.hasChildNodes()) {
   createRoot(rootElement).render(app);
 }
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+const isDesktopShell = "__TAURI_INTERNALS__" in window;
+
+if (import.meta.env.PROD && !isDesktopShell && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register('/sw.js').catch(() => {
       console.error('service_worker_registration_failed');
