@@ -166,6 +166,7 @@ Estas orientações não autorizam alterações às páginas públicas nesta fas
 - [ ] Testar permissões, isolamento entre workspaces, falhas de rede e recuperação de sessão.
 - [ ] Confirmar sincronização online e consistência dos dados.
 - [ ] Preparar distribuição, suporte e documentação pública.
+- [ ] Completar o gate de evidência em `docs/operations/FKT-ANDROID-LAUNCH-VALIDATION.md`.
 
 ### Fase 6 — Evolução posterior
 - [ ] Avaliar modo offline e sincronização diferida.
