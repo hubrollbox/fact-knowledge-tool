@@ -2,6 +2,7 @@
 
 **Finalidade:** orientar a utilização da plataforma e dos módulos, com passos concretos apenas para percursos confirmados.  
 **Idioma:** português europeu.  
+**Critério editorial:** só são descritos como procedimentos os percursos implementados, publicados e validados. O âmbito previsto ou a existência de código não confirmam disponibilidade operacional.  
 **Nota de disponibilidade:** o catálogo público não significa que todos os módulos estejam activados. Após registo, confirmação de email (quando exigida) e aceitação dos Termos aplicáveis, o utilizador pode aceder ao FKT Core. A Tesouraria faz parte do Core e não exige activação ou subscrição própria. Os módulos verticais especializados continuam sujeitos às respectivas regras de disponibilização.
 
 ## Plataforma FKT — conta, workspace e navegação
@@ -22,9 +23,18 @@ O FKT é uma plataforma modular. O FKT Core fornece a conta, o espaço de trabal
 
 O utilizador trabalha num único espaço de trabalho, que pode ter vários módulos activos em simultâneo. A navegação apresenta as áreas disponíveis desses módulos no mesmo ambiente; não é necessário mudar o módulo activo para alternar entre tarefas de domínios diferentes. Cada módulo mantém os seus próprios processos, regras e registos: partilhar o workspace e o dashboard não mistura nem duplica os dados de origem.
 
+### Campo e Escritório
+
+Campo e Escritório são dimensões transversais da plataforma FKT, não módulos, contas ou espaços de trabalho independentes.
+
+- **Campo:** recolher informação, fotografias, documentos e evidências no terreno.
+- **Escritório:** organizar, analisar, validar e produzir resultados.
+
+As duas experiências utilizam a mesma identidade, o mesmo espaço de trabalho, os mesmos módulos, dados e regras de autorização. A escolha da experiência inicial no onboarding é uma preferência de entrada: não concede permissões nem activa módulos. A disponibilidade de cada experiência depende da distribuição efectivamente publicada e das autorizações do utilizador. Não trate builds de avaliação ou versões experimentais como aplicações de produção; os canais e versões disponíveis são indicados no site FKT.
+
 ### Espaço de trabalho
 
-O espaço de trabalho é o contexto de organização e colaboração. Os membros, papéis, permissões e registos são associados a esse contexto.
+O espaço de trabalho é o contexto de organização e colaboração. Os membros, papéis, permissões e registos são associados a esse contexto. Pode reunir vários módulos activos em simultâneo; a equipa e o contexto de trabalho são partilhados, mas cada módulo conserva os seus próprios registos, regras e permissões.
 
 Antes de criar ou consultar informação, confirme o espaço de trabalho activo. Se não encontrar um registo, verifique primeiro se está no espaço de trabalho correcto e se o seu papel permite consultar esse tipo de informação.
 
@@ -42,7 +52,7 @@ O **Administrador Global FKT** é uma função única de administração da plat
 
 ### Gerir membros e convites
 
-A gestão da equipa está disponível ao Owner (titular do workspace), em «Gestão da organização» > «Equipa e permissões».
+A gestão da equipa está disponível ao Owner (titular do workspace), em «Definições» > «Organização e equipa».
 
 **Convidar uma pessoa**
 
@@ -76,7 +86,7 @@ A pesquisa transversal procura texto nos registos e metadados acessíveis. Não 
 
 ### Terminar sessão
 
-Abra o menu lateral e, junto à informação da conta na parte inferior, escolha «Terminar sessão».
+Abra «Definições» e escolha «Terminar sessão» no canto superior direito.
 
 ### Utilizar vários módulos no mesmo workspace
 
@@ -88,7 +98,7 @@ Um workspace pode reunir mais do que um módulo activo. A organização, a equip
 - Se uma fonte estiver indisponível ou só tiver carregado parte dos resultados, a interface deve indicar essa limitação; a contagem de itens carregados não equivale ao total de pendências.
 - A activação de um módulo e as permissões de cada utilizador continuam a ser verificadas separadamente. A presença de um módulo na navegação não concede permissões adicionais.
 
-## FKT Core — Tesouraria e Cofre
+## FKT Core
 
 ### Tesouraria
 
@@ -176,24 +186,11 @@ O catálogo inicial inclui moedas fiduciárias e BTC. Os valores são mantidos n
 
 ### FKT Cofre
 
-O FKT Cofre é o serviço documental transversal do FKT Core. É distinto da antiga área «Arquivo» em `/gestao/arquivo`, que é uma funcionalidade legada e não está em utilização.
+O FKT Cofre é o serviço documental transversal incluído no FKT Core. Não é um módulo activável nem uma aplicação independente.
 
-### Consultar documentos
+A listagem de documentos está disponível para utilizadores autorizados. O carregamento de ficheiros, a análise antimalware e a disponibilização segura dos ficheiros continuam em validação. Por isso, não presuma que pode carregar, descarregar ou partilhar documentos através do Cofre, nem que um anexo existente noutra área está integrado com este serviço.
 
-1. Confirme que está no workspace correcto.
-2. Na navegação do FKT Core, abra «Cofre», na secção «Informação».
-3. Consulte a lista de documentos e as versões apresentadas.
-4. Para obter uma versão disponível, escolha «Descarregar» junto dessa versão.
-
-A consulta nesta área está actualmente limitada ao Owner (Proprietário) do workspace. Editors e Viewers não dispõem ainda de acesso à consulta documental nesta página. O servidor volta a verificar a autorização em cada operação.
-
-A lista apresenta apenas documentos cuja versão mais recente cumpre as condições de disponibilização. Versões pendentes, em análise, infectadas ou com erro não são apresentadas para descarga. A descarga é servida pelo backend e não expõe ao browser o caminho interno de armazenamento.
-
-### Limites actuais
-
-A página «Cofre» destina-se à consulta e descarga dos documentos já disponibilizados. O envio de documentos ocorre nos fluxos das aplicações que tenham essa integração disponível; a presença de um campo de anexo noutra área não prova, por si só, que o percurso esteja integrado com o Cofre. A pesquisa transversal não indexa o conteúdo interno de PDFs ou documentos Office.
-
-Não utilize a antiga rota `/gestao/arquivo` como substituto do FKT Cofre.
+A antiga área «Arquivo» em `/gestao/arquivo` é uma funcionalidade legada e não substitui o FKT Cofre.
 
 ## FKT Conformidade
 
@@ -365,19 +362,6 @@ As operações de edição de rascunhos de medições e execução reportada só
 
 Distinga observação directa, evidência, hipótese, análise, conclusão e recomendação. O sistema não substitui a competência nem a responsabilidade do técnico. Não anunciar certificação, avaliação formal de mercado ou diagnóstico automático.
 
-## Aplicações instaláveis
-
-O FKT disponibiliza duas experiências ligadas à mesma plataforma:
-
-- **FKT Escritório:** aplicação web e aplicação desktop instalável. Existem builds temporárias de avaliação para Windows e Linux. O instalador macOS ainda não está disponível na execução actual.
-- **FKT Campo:** aplicação Android. A APK disponível nesta fase é uma debug/POC experimental, não destinada a produção nem à utilização com dados reais.
-
-As ligações de acesso são apresentadas na página pública do FKT, na secção «Aplicações instaláveis». Os instaladores Desktop encontram-se nos artefactos `fkt-escritorio-windows` e `fkt-escritorio-linux` da execução de 27/12/2026 e expiram em 26/01/2027. A APK experimental Campo encontra-se no artefacto `fkt-campo-android-debug-poc-not-for-production` e expira em 03/01/2027.
-
-**Limitações importantes:** os instaladores Desktop ainda não foram testados em computadores reais nem validados como versões finais de produção. A APK Campo também não concluiu a validação funcional e de segurança. Não utilizar estas builds com dados reais. O Campo funciona online nesta fase; não assumir funcionamento offline. Campo e Escritório partilham a mesma conta, workspace, permissões, backend e dados.
-
-Estas builds são artefactos temporários de CI para avaliação. Não representam ainda uma distribuição permanente nem substituem uma release assinada e validada.
-
 ## Ajuda e suporte
 
 1. Depois de iniciar sessão, abra «Ajuda e Suporte» na navegação da aplicação.
@@ -401,11 +385,3 @@ Nunca envie palavras-passe, códigos de autenticação, chaves secretas ou docum
 - Confirme o estado de sincronização antes de fechar a aplicação após trabalho offline.
 - Não considere um registo, checklist ou relatório como certificação legal ou técnica.
 - A informação introduzida deve ser exacta, adequada ao fim e limitada ao necessário.
-
-
-## Como interpretar este manual
-
-As instruções operacionais só devem ser publicadas quando o percurso correspondente estiver implementado, integrado, publicado e validado com os perfis e permissões relevantes. Os capítulos de módulos indisponíveis explicam o âmbito e as limitações, não autorizam a sua utilização.
-
-Sempre que a interface mudar, este manual e as FAQ da Ajuda e Suporte devem ser revistos em conjunto. A data de revisão só deve ser actualizada após validação funcional efectiva.
-
