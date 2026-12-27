@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build-campo-android:
-    name: Capacitor packaging smoke test (not a usable Campo app)
+    name: Build dedicated FKT Campo Android app
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -38,11 +38,11 @@ jobs:
       - name: Install pinned Capacitor 9 toolchain for this POC
         run: npm install --no-save --no-package-lock @capacitor/core@9.2.1 @capacitor/cli@9.2.1 @capacitor/android@9.2.1
 
-      - name: Build FKT Campo web assets
+      - name: Build dedicated FKT Campo Android web assets
         env:
           VITE_SUPABASE_URL: https://gllrqrqonwuacjxbtgnp.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_njxS0avsG4AzjYWbLvZW-A_iiB7cuHS
-        run: npm run build
+        run: npm run build:campo
 
       - name: Generate Android project and sync web assets
         run: |
