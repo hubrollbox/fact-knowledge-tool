@@ -63,9 +63,9 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question = 'O que é o FKT Frotas?'
-      AND answer ILIKE '%módulo especializado em preparação%'
-      AND answer ILIKE '%não está disponível para utilização%'
+      AND question = 'O que é o FKT Fleet?'
+      AND answer ILIKE '%organizar activos, pessoas, afectações%'
+      AND answer ILIKE '%activação controlada%'
   ),
   'A apresentação de Frotas descreve o âmbito previsto e os limites de disponibilidade'
 );
@@ -74,9 +74,9 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question = 'O FKT Frotas já está disponível?'
-      AND answer ILIKE '%não está disponível para utilização%'
-      AND answer ILIKE '%contratação ou pedido de activação%'
+      AND question = 'O FKT Fleet já está disponível?'
+      AND answer ILIKE '%activação expressa pelo Administrador Global%'
+      AND answer ILIKE '%não está disponível para contratação%'
   ),
   'A FAQ de disponibilidade de Frotas descreve correctamente o acesso'
 );
@@ -85,12 +85,12 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question = 'O que é o FKT Frotas?'
+      AND question = 'O que é o FKT Fleet?'
   )
   AND NOT EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question ILIKE '%Fleet%'
+      AND question ILIKE '%Frotas%'
   ),
   'A FAQ pública utiliza a designação oficial FKT Frotas'
 );
@@ -109,8 +109,8 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
       AND question = 'Posso importar relatórios da Uber e da Bolt?'
-      AND answer ILIKE '%não existe um formato de importação validado%'
-      AND answer ILIKE '%não está disponível para utilização%'
+      AND answer ILIKE '%formato especificamente validado%'
+      AND answer ILIKE '%nem sincronização automática%'
   ),
   'A importação de relatórios Uber e Bolt não é apresentada como integração disponível'
 );
@@ -119,9 +119,9 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question = 'Que informação está prevista no FKT Frotas?'
-      AND answer ILIKE '%âmbito previsto%'
-      AND answer ILIKE '%ainda não estão disponíveis para utilização%'
+      AND question = 'Que informação está prevista no FKT Fleet?'
+      AND answer ILIKE '%versões contratuais%'
+      AND answer ILIKE '%compromissos a receber%'
   ),
   'O âmbito de Frotas é distinguido das funcionalidades disponíveis'
 );
@@ -130,9 +130,9 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
-      AND question = 'O FKT Frotas tem GPS ou sincronização automática com plataformas?'
-      AND answer ILIKE '%não inclui rastreamento GPS%'
-      AND answer ILIKE '%não está disponível para utilização%'
+      AND question = 'O FKT Fleet tem GPS ou sincronização automática com plataformas?'
+      AND answer ILIKE '%não disponibiliza rastreamento GPS%'
+      AND answer ILIKE '%não existe sincronização automática%'
   ),
   'A FAQ de Frotas descreve correctamente as integrações excluídas e a disponibilidade'
 );
@@ -153,7 +153,7 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'fleet' AND is_published
       AND question = 'O custo dos eventos é visível a todos os utilizadores?'
-      AND answer ILIKE '%permissões económicas%'
+      AND answer ILIKE '%permissões de economia e Tesouraria%'
       AND answer ILIKE '%não constitui contabilidade certificada%'
   ),
   'A informação económica de Frotas depende de permissões e apreciação humana'
