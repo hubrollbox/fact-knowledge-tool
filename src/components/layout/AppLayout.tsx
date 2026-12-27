@@ -272,7 +272,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   return (
     <div className={cn(
-      'flex h-dvh overflow-hidden bg-background',
+      'flex h-dvh flex-col overflow-hidden bg-background',
       location.pathname.startsWith('/obras') && 'fkt-works-theme',
       location.pathname.startsWith('/canil') && 'fkt-vet-theme',
       location.pathname.startsWith('/juridico') && 'fkt-lex-theme',
