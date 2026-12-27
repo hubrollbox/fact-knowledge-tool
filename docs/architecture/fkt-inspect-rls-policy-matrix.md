@@ -486,3 +486,89 @@ As RPCs Inspect consultadas têm `EXECUTE` para `authenticated`, sem `EXECUTE` p
 A revisão estática dos três fluxos Edge Function confirmou validação de sessão/conta, autorização por RPC, validação de tipo/tamanho no upload e verificação SHA-256 do PDF gerado/descarregado. Não foram executados pedidos autenticados de runtime.
 
 A política de retenção/eliminação continua pendente e é coordenada com a issue #473. Não executar purge nem definir prazos arbitrários.
+
+
+---
+
+## Fotografia de policies public.inspect_* — 27/12/2026
+
+**Fonte:** consulta read-only a `pg_policies` na Supabase oficial `gllrqrqonwuacjxbtgnp`.
+
+- 68 tabelas `public.inspect_*` identificadas.
+- 268 policies no total.
+- As 68 tabelas têm RLS activa (inventário físico em `fkt-inspect-physical-data-dictionary.md`).
+- Todas as policies observadas indicam o role `authenticated`; não foi observada policy dirigida a `anon` ou `PUBLIC` nesta superfície.
+- As duas tabelas de cursores (`inspect_cleaning_schedule_cursors` e `inspect_monitoring_schedule_cursors`) têm uma policy `ALL` cada; o acesso efectivo continua limitado por GRANTs/RPCs e não se deve criar acesso directo apenas para silenciar avisos.
+
+| Tabela | Policies | Comandos declarados | Roles |
+|---|---:|---|---|
+| `inspect_access_events` | 3 | ALL, SELECT | authenticated |
+| `inspect_access_grant_permissions` | 3 | ALL, SELECT | authenticated |
+| `inspect_access_grants` | 3 | ALL, SELECT | authenticated |
+| `inspect_access_invitations` | 3 | ALL, SELECT | authenticated |
+| `inspect_areas` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_audit_assignment_events` | 3 | ALL, SELECT | authenticated |
+| `inspect_audit_assignments` | 3 | ALL, SELECT | authenticated |
+| `inspect_audit_criteria` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_audit_evidence` | 3 | ALL, SELECT | authenticated |
+| `inspect_audit_internal_notes` | 4 | ALL, INSERT, SELECT | authenticated |
+| `inspect_audit_measurements` | 4 | ALL, INSERT, SELECT | authenticated |
+| `inspect_audit_result_events` | 3 | ALL, SELECT | authenticated |
+| `inspect_audit_results` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_audit_sections` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_audit_state_events` | 3 | ALL, SELECT | authenticated |
+| `inspect_audit_submission_amendment_events` | 3 | ALL, SELECT | authenticated |
+| `inspect_audit_submission_amendment_items` | 3 | ALL, SELECT | authenticated |
+| `inspect_audit_submissions` | 3 | ALL, SELECT | authenticated |
+| `inspect_audit_template_events` | 3 | ALL, SELECT | authenticated |
+| `inspect_audit_template_versions` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_audit_templates` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_audits` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_cleaning_assignments` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_cleaning_plans` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_cleaning_record_events` | 3 | ALL, SELECT | authenticated |
+| `inspect_cleaning_records` | 3 | ALL, SELECT | authenticated |
+| `inspect_cleaning_schedule_cursors` | 1 | ALL | authenticated |
+| `inspect_cleaning_tasks` | 3 | ALL, SELECT | authenticated |
+| `inspect_client_establishments` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_clients` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_control_measures` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_control_parameters` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_equipment` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_establishment_memberships` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_establishments` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_food_products` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_food_safety_plan_versions` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_food_safety_plans` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_haccp_version_events` | 3 | ALL, SELECT | authenticated |
+| `inspect_hazards` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_lot_events` | 3 | ALL, SELECT | authenticated |
+| `inspect_lot_openings` | 3 | ALL, SELECT | authenticated |
+| `inspect_lot_receipt_items` | 4 | ALL, INSERT, SELECT | authenticated |
+| `inspect_lot_transformation_inputs` | 4 | ALL, INSERT, SELECT | authenticated |
+| `inspect_lot_transformations` | 4 | ALL, INSERT, SELECT | authenticated |
+| `inspect_lots` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_monitoring_assignments` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_monitoring_controls` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_monitoring_record_events` | 3 | ALL, SELECT | authenticated |
+| `inspect_monitoring_records` | 3 | ALL, SELECT | authenticated |
+| `inspect_monitoring_schedule_cursors` | 1 | ALL | authenticated |
+| `inspect_monitoring_tasks` | 3 | ALL, SELECT | authenticated |
+| `inspect_nonconformities` | 4 | ALL, INSERT, SELECT | authenticated |
+| `inspect_nonconformity_actions` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_nonconformity_events` | 3 | ALL, SELECT | authenticated |
+| `inspect_nonconformity_evidence` | 4 | ALL, INSERT, SELECT | authenticated |
+| `inspect_nonconformity_sources` | 4 | ALL, INSERT, SELECT | authenticated |
+| `inspect_nonconformity_verifications` | 3 | ALL, SELECT | authenticated |
+| `inspect_organisations` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_parties` | 3 | ALL, SELECT | authenticated |
+| `inspect_process_steps` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_processes` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_receipt_events` | 3 | ALL, SELECT | authenticated |
+| `inspect_receipt_items` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_receipts` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+| `inspect_record_evidence` | 3 | ALL, SELECT | authenticated |
+| `inspect_reports` | 3 | ALL, SELECT | authenticated |
+| `inspect_suppliers` | 5 | ALL, INSERT, SELECT, UPDATE | authenticated |
+
+**Limite:** esta fotografia enumera metadados de policies (tabela, comando e roles), não reproduz nem valida as expressões `USING`/`WITH CHECK`, permissões de funções, triggers ou comportamento efectivo por JWT. A matriz semântica por operação continua por reconciliar; não marcar a aceitação de #158 como concluída apenas com estes números. Não foram alteradas policies, grants, funções ou dados.
