@@ -37,9 +37,11 @@ SELECT ok(
   'Suporta bases bruta e líquida'
 );
 SELECT ok(
-  position('pending_review' in pg_get_functiondef('public.fkt_fleet_calculate_import_row(uuid,uuid,uuid,uuid)'::regprocedure))>0
+  (SELECT column_default LIKE '%pending_review%'
+   FROM information_schema.columns
+   WHERE table_schema='public' AND table_name='fleet_import_calculations' AND column_name='status')
   AND position('ON CONFLICT' in pg_get_functiondef('public.fkt_fleet_calculate_import_row(uuid,uuid,uuid,uuid)'::regprocedure))>0,
-  'Cálculo fica pendente de revisão e é idempotente'
+  'Cálculo fica pendente de revisão por omissão e é idempotente'
 );
 SELECT ok(position('finance_items' in pg_get_functiondef('public.fkt_fleet_calculate_import_row(uuid,uuid,uuid,uuid)'::regprocedure))=0,'Calcular não cria compromisso financeiro');
 SELECT ok(
@@ -53,8 +55,15 @@ SELECT ok(
   'A aprovação impede compromissos duplicados'
 );
 SELECT ok(
-  position('receivable' in pg_get_functiondef('public.fkt_fleet_review_import_calculation(uuid,uuid,text)'::regprocedure))>0
-  AND position('payable' in pg_get_functiondef('public.fkt_fleet_review_import_calculation(uuid,uuid,text)'::regprocedure))>0,
+  EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid='public.fleet_import_calculations'::regclass
+      AND conname='fleet_import_calculations_settlement_direction_check'
+      AND pg_get_constraintdef(oid) LIKE '%receivable%'
+      AND pg_get_constraintdef(oid) LIKE '%payable%'
+  )
+  AND position('_calc.settlement_direction' in pg_get_functiondef(
+    'public.fkt_fleet_review_import_calculation(uuid,uuid,text)'::regprocedure))>0,
   'A aprovação respeita a direcção a receber ou a pagar'
 );
 
