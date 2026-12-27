@@ -32,7 +32,7 @@ export default function CoreDashboard() {
         ) : (
           <>
             {canWrite && (
-              <section aria-label="Criar rapidamente" className="flex justify-end">
+              <section aria-label="Criar rapidamente" className="col-span-full flex justify-end">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button type="button"><Plus className="mr-2 h-4 w-4" />Criar</Button>
