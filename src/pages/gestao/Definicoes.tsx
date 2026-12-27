@@ -1,7 +1,9 @@
-import { Link } from "react-router-dom";
-import { ArrowRight, UserRound, SlidersHorizontal, Building2, Users, Blocks, CreditCard, ShieldCheck } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, UserRound, SlidersHorizontal, Building2, Users, Blocks, CreditCard, ShieldCheck, LogOut } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useWorkspaceRole } from "@/hooks/useWorkspaceRole";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
 
 type SettingsItem = {
   title: string;
@@ -13,6 +15,13 @@ type SettingsItem = {
 
 export default function Definicoes() {
   const { isOwner } = useWorkspaceRole();
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSignOut = async () => {
+    const signedOut = await signOut();
+    if (signedOut) navigate("/");
+  };
 
   const personal: SettingsItem[] = [
     { title: "O meu perfil", description: "Dados pessoais, nome de apresentação e serviços ligados.", href: "/gestao/perfil", icon: UserRound, available: true },
@@ -51,9 +60,14 @@ export default function Definicoes() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Definições</h1>
-        <p className="text-sm text-muted-foreground">Configurações da conta e do espaço de trabalho, de acordo com as tuas permissões.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Definições</h1>
+          <p className="text-sm text-muted-foreground">Configurações da conta e do espaço de trabalho, de acordo com as tuas permissões.</p>
+        </div>
+        <Button type="button" variant="outline" onClick={handleSignOut} className="shrink-0 text-destructive hover:text-destructive">
+          <LogOut className="mr-2 h-4 w-4" />Terminar sessão
+        </Button>
       </div>
       <section className="space-y-3">
         <div><h2 className="text-lg font-semibold">Conta pessoal</h2><p className="text-sm text-muted-foreground">Opções associadas à tua conta.</p></div>
