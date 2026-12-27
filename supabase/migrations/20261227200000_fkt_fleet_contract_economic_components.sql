@@ -40,9 +40,9 @@ CREATE TABLE public.fleet_contract_economic_components (
     FOREIGN KEY(contract_version_id,contract_id)
     REFERENCES public.fleet_contract_versions(id,contract_id) ON DELETE RESTRICT,
   CONSTRAINT fleet_contract_economic_components_value_check CHECK (
-    (calculation_basis='fixed_amount' AND fixed_amount > 0 AND rate IS NULL)
+    (calculation_basis='fixed_amount' AND fixed_amount IS NOT NULL AND fixed_amount > 0 AND rate IS NULL)
     OR
-    (calculation_basis<>'fixed_amount' AND fixed_amount IS NULL AND rate > 0)
+    (calculation_basis<>'fixed_amount' AND fixed_amount IS NULL AND rate IS NOT NULL AND rate > 0)
   ),
   CONSTRAINT fleet_contract_economic_components_percentage_check CHECK (
     component_kind NOT IN ('percentage','revenue_share')
