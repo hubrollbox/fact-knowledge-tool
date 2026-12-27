@@ -10,7 +10,7 @@ As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição d
 - **FKT Obras, FKT Inspecção, FKT Vistoria e FKT Conformidade:** estão em preparação para os respectivos gates. Só poderão ser apresentados como piloto depois de cumpridos os critérios de prontidão da issue #511; não existe, nesta fase, candidatura pública nem pedido normal de activação.
 - **FKT Jurídico:** avaliação exclusivamente por convite; não existe pedido público de activação nem acesso operacional.
 - **FKT Veterináriaerinária:** em preparação; acesso geral ainda não aberto.
-- **FKT Frotas:** base operacional implementada, com acesso sujeito a activação controlada do workspace e aos gates aplicáveis. Eventos com custo positivo criam um compromisso a pagar na Tesouraria; compromissos de receita são criados a partir de valores expressamente registados numa versão contratual e geram recebíveis ligados à contraparte. Os recebimentos, incluindo parciais, são registados exclusivamente pela liquidação da Tesouraria; criar um compromisso não cria movimento de caixa. O pipeline de importação persistente é executado no servidor e conserva hash, fonte e campos financeiros mapeados, sem guardar o ficheiro original nem nomes de motoristas. Continuam por validar amostras reais Uber/Bolt e formatos específicos; não existe sincronização automática nem API directa. A integração documental pelo FKT Cofre continua em desenvolvimento.
+- **FKT Fleet:** base operacional implementada, com acesso sujeito a activação controlada do workspace e aos gates aplicáveis. Eventos com custo positivo criam um compromisso a pagar na Tesouraria; compromissos de receita são criados a partir de valores expressamente registados numa versão contratual e geram recebíveis ligados à contraparte. Os recebimentos, incluindo parciais, são registados exclusivamente pela liquidação da Tesouraria; criar um compromisso não cria movimento de caixa. O pipeline de importação persistente é executado no servidor e conserva hash, fonte e campos financeiros mapeados, sem guardar o ficheiro original nem nomes de motoristas. Continuam por validar amostras reais Uber/Bolt e formatos específicos; não existe sincronização automática nem API directa. A integração documental pelo FKT Cofre continua em desenvolvimento.
 - **FKT Dev:** fora do catálogo comercial e da navegação pública dos módulos. Preservar código e registos históricos; as FAQ Dev devem permanecer despublicadas.
 
 A ordem pública do catálogo deve seguir a nomenclatura aprovada: Obras, Inspecção, Vistoria, Jurídico, Veterinária, Conformidade e Frotas. O catálogo público é uma lista própria; não deve ser inferido da lista interna usada pelos selectors da aplicação.
@@ -570,3 +570,17 @@ A formulação pública em `public/llms.txt` passa a ser: componente documental 
 - FKT Frotas: actualizada a integração automática de custos positivos para compromissos a pagar na Tesouraria; não confundir com movimento, liquidação ou receita.
 - FAQ Core: criada migração `20261225090000_align_public_core_faq_with_permanent_free_core.sql`. **Preparada no Git; ainda não aplicada à Supabase de produção.**
 - Não foi executada qualquer alteração à Supabase de produção nesta revisão.
+
+
+## Revisão editorial FKT Fleet — 27/12/2026
+
+A revisão da base publicada identificou nove FAQ Fleet desactualizadas: descreviam fluxos já implementados como indisponíveis. Foi preparada a migration `20261227170000_align_fkt_fleet_faq_with_contract_finance.sql` para alinhar as respostas com a implementação actual e acrescentar a explicação dos compromissos de receita contratual.
+
+- A gestão operacional, contratos/versionamento, eventos, manutenção e importação CSV genérica são descritos como funcionalidades da base operacional sujeita a activação controlada.
+- A disponibilidade pública/comercial continua limitada; não prometer activação geral.
+- Os formatos Uber/Bolt não estão validados; não anunciar API, sincronização automática ou GPS.
+- Distinguir sempre compromisso a receber/pagar de recebimento/pagamento e movimento de caixa.
+- Não afirmar cálculo de lucro líquido nem contabilidade certificada.
+- `reviewed_at` permanece NULL até confirmação visual da FAQ publicada.
+- A migration está preparada na `main`, mas ainda não foi aplicada à Supabase oficial; requer autorização específica.
+
