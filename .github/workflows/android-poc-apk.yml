@@ -53,9 +53,7 @@ jobs:
           npx cap sync android
 
       - name: Install Android build platform
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Build debug APK
         working-directory: android
