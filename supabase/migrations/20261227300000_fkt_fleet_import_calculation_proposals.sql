@@ -18,10 +18,6 @@ CREATE TABLE public.fleet_import_calculations (
   status text NOT NULL DEFAULT 'pending_review'
     CHECK (status IN ('pending_review','approved','rejected')),
   calculation_snapshot jsonb NOT NULL CHECK (jsonb_typeof(calculation_snapshot)='object'),
-  finance_item_id uuid,
-  reviewed_by uuid REFERENCES auth.users(id) ON DELETE RESTRICT,
-  reviewed_at timestamptz,
-  review_note text CHECK (review_note IS NULL OR char_length(review_note)<=1000),
   created_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT DEFAULT auth.uid(),
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   CONSTRAINT fleet_import_calculations_row_fk
@@ -39,14 +35,6 @@ CREATE TABLE public.fleet_import_calculations (
   CONSTRAINT fleet_import_calculations_component_fk
     FOREIGN KEY(component_id,workspace_id)
     REFERENCES public.fleet_contract_economic_components(id,workspace_id) ON DELETE RESTRICT,
-  CONSTRAINT fleet_import_calculations_finance_item_fk
-    FOREIGN KEY(finance_item_id,workspace_id)
-    REFERENCES public.finance_items(id,workspace_id) ON DELETE RESTRICT,
-  CONSTRAINT fleet_import_calculations_review_state_check CHECK (
-    (status='pending_review' AND reviewed_by IS NULL AND reviewed_at IS NULL AND finance_item_id IS NULL)
-    OR (status='approved' AND reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL AND finance_item_id IS NOT NULL)
-    OR (status='rejected' AND reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL AND finance_item_id IS NULL)
-  ),
   CONSTRAINT fleet_import_calculations_row_component_unique
     UNIQUE(workspace_id,import_row_id,component_id),
   CONSTRAINT fleet_import_calculations_id_workspace_unique UNIQUE(id,workspace_id)
@@ -209,125 +197,10 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.fkt_fleet_review_import_calculation(
-  _workspace_id uuid,
-  _calculation_id uuid,
-  _decision text,
-  _reason text DEFAULT NULL
-) RETURNS jsonb
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = ''
-AS $function$
-DECLARE
-  _actor uuid := auth.uid();
-  _calculation public.fleet_import_calculations%ROWTYPE;
-  _contract public.fleet_contracts%ROWTYPE;
-  _batch public.fleet_import_batches%ROWTYPE;
-  _finance_item_id uuid;
-  _description text;
-  _reference text;
-  _clean_reason text := NULLIF(btrim(_reason),'');
-BEGIN
-  IF _actor IS NULL THEN
-    RAISE EXCEPTION 'Sessão inválida' USING ERRCODE='42501';
-  END IF;
-  IF _decision NOT IN ('approve','reject') THEN
-    RAISE EXCEPTION 'Decisão inválida' USING ERRCODE='22023';
-  END IF;
-  IF NOT private.fleet_has_capability(_workspace_id,'manage_fleet')
-    OR NOT private.fleet_has_capability(_workspace_id,'view_economics')
-    OR NOT private.finance_has_capability(_workspace_id,'manage_items') THEN
-    RAISE EXCEPTION 'Sem permissões para aprovar liquidações Fleet na Tesouraria' USING ERRCODE='42501';
-  END IF;
-  IF _decision='reject' AND _clean_reason IS NOT NULL AND char_length(_clean_reason)>1000 THEN
-    RAISE EXCEPTION 'A nota de rejeição excede 1.000 caracteres' USING ERRCODE='22023';
-  END IF;
-  IF _decision='approve' AND _clean_reason IS NOT NULL AND char_length(_clean_reason)>1000 THEN
-    RAISE EXCEPTION 'A nota excede 1.000 caracteres' USING ERRCODE='22023';
-  END IF;
-
-  SELECT * INTO _calculation FROM public.fleet_import_calculations
-  WHERE id=_calculation_id AND workspace_id=_workspace_id FOR UPDATE;
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'Cálculo não encontrado neste workspace' USING ERRCODE='P0002';
-  END IF;
-
-  IF _calculation.status='approved' THEN
-    RETURN jsonb_build_object('calculation_id',_calculation.id,'status','approved',
-      'finance_item_id',_calculation.finance_item_id,'created',false);
-  END IF;
-  IF _calculation.status<>'pending_review' THEN
-    RAISE EXCEPTION 'Este cálculo já foi rejeitado e não pode ser aprovado' USING ERRCODE='55000';
-  END IF;
-
-  IF _decision='reject' THEN
-    UPDATE public.fleet_import_calculations
-    SET status='rejected',reviewed_by=_actor,reviewed_at=clock_timestamp(),review_note=COALESCE(_clean_reason,'Rejeitado pelo utilizador')
-    WHERE id=_calculation.id AND workspace_id=_workspace_id;
-    RETURN jsonb_build_object('calculation_id',_calculation.id,'status','rejected','created',false);
-  END IF;
-
-  SELECT * INTO _contract FROM public.fleet_contracts
-  WHERE id=_calculation.contract_id AND workspace_id=_workspace_id;
-  IF NOT FOUND OR _contract.status<>'active' THEN
-    RAISE EXCEPTION 'O contrato tem de continuar activo para aprovar a liquidação' USING ERRCODE='55000';
-  END IF;
-  SELECT * INTO _batch FROM public.fleet_import_batches
-  WHERE id=_calculation.import_batch_id AND workspace_id=_workspace_id;
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'Lote de origem não encontrado' USING ERRCODE='P0002';
-  END IF;
-
-  _description := left('FKT Frotas · ' || COALESCE(_contract.reference,'Contrato') ||
-    ' · ' || CASE WHEN _calculation.settlement_direction='receivable' THEN 'Comissão a receber' ELSE 'Comissão a pagar' END,240);
-  _reference := 'Fleet calculation ' || _calculation.id::text;
-
-  INSERT INTO public.finance_items(
-    workspace_id,item_type,description,entity_id,asset_code,amount,
-    issue_date,document_reference,status,notes,created_by,source_module,source_record_id
-  ) VALUES (
-    _workspace_id,_calculation.settlement_direction,_description,_contract.counterparty_entity_id,
-    _calculation.asset_code,_calculation.calculated_amount,CURRENT_DATE,_reference,'open',
-    'Liquidação aprovada a partir de importação Fleet. Lote ' || _batch.id::text ||
-      ', linha ' || _calculation.import_row_id::text || '. Base: ' || _calculation.calculation_basis ||
-      '; origem: ' || _calculation.source_amount::text || ' ' || _calculation.source_asset_code ||
-      '; taxa: ' || _calculation.calculation_rate::text || '%. A criação do compromisso não representa recebimento ou pagamento.',
-    _actor,'fleet',_calculation.id
-  )
-  ON CONFLICT (workspace_id,source_module,source_record_id)
-    WHERE source_module IS NOT NULL
-    DO NOTHING
-  RETURNING id INTO _finance_item_id;
-
-  IF _finance_item_id IS NULL THEN
-    SELECT id INTO _finance_item_id FROM public.finance_items
-    WHERE workspace_id=_workspace_id AND source_module='fleet' AND source_record_id=_calculation.id;
-  END IF;
-  IF _finance_item_id IS NULL THEN
-    RAISE EXCEPTION 'Não foi possível criar ou recuperar o compromisso na Tesouraria' USING ERRCODE='23514';
-  END IF;
-
-  UPDATE public.fleet_import_calculations
-  SET status='approved',reviewed_by=_actor,reviewed_at=clock_timestamp(),
-      review_note=_clean_reason,finance_item_id=_finance_item_id
-  WHERE id=_calculation.id AND workspace_id=_workspace_id;
-
-  RETURN jsonb_build_object('calculation_id',_calculation.id,'status','approved',
-    'finance_item_id',_finance_item_id,'created',true);
-END;
-$function$;
-
 REVOKE ALL ON FUNCTION public.fkt_fleet_calculate_import_row(uuid,uuid,uuid,uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.fkt_fleet_calculate_import_row(uuid,uuid,uuid,uuid) TO authenticated;
-REVOKE ALL ON FUNCTION public.fkt_fleet_review_import_calculation(uuid,uuid,text,text) FROM PUBLIC,anon;
-GRANT EXECUTE ON FUNCTION public.fkt_fleet_review_import_calculation(uuid,uuid,text,text) TO authenticated;
-
 COMMENT ON TABLE public.fleet_import_calculations IS
   'Cálculos auditáveis de comissões/partilhas importadas. Só a aprovação humana cria um compromisso na Tesouraria; nunca regista recebimentos ou pagamentos.';
 COMMENT ON FUNCTION public.fkt_fleet_calculate_import_row(uuid,uuid,uuid,uuid) IS
   'Calcula uma proposta sobre receita bruta/líquida para uma linha aceite e componente contratual activo. Não cria movimentos financeiros.';
-COMMENT ON FUNCTION public.fkt_fleet_review_import_calculation(uuid,uuid,text,text) IS
-  'Aprova ou rejeita uma proposta de liquidação Fleet. A aprovação cria exactamente um compromisso na Tesouraria, sem registar fluxo de caixa.';
-
 COMMIT;
