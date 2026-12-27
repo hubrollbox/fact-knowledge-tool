@@ -70,7 +70,6 @@ jobs:
           test -s "$ANDROID_KEYSTORE_PATH"
 
       - name: Prepare production Android identity
-        env:
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
