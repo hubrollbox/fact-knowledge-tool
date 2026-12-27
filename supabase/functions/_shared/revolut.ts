@@ -74,9 +74,14 @@ export async function verifyRevolutWebhookSignature(
   if (!timestamp || !/^\d{10,16}$/.test(timestamp) ||
       !signatureHeader || !signingSecret) return false;
 
-  const timestampMs = Number(timestamp);
-  if (!Number.isSafeInteger(timestampMs) ||
-      Math.abs(nowMs - timestampMs) > WEBHOOK_TOLERANCE_MS) return false;
+  const timestampValue = Number(timestamp);
+  if (!Number.isSafeInteger(timestampValue)) return false;
+  // Revolut examples use Unix seconds; accept milliseconds as well for
+  // compatibility with gateways that forward millisecond timestamps.
+  const timestampMs = timestampValue < 100_000_000_000
+    ? timestampValue * 1000
+    : timestampValue;
+  if (Math.abs(nowMs - timestampMs) > WEBHOOK_TOLERANCE_MS) return false;
 
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
