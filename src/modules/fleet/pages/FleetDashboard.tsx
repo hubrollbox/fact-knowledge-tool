@@ -59,6 +59,14 @@ type FleetImportRow = {
   mapping_status: string; row_status: string; warnings: string[];
 };
 
+type FleetContractEconomicComponent = {
+  id: string; contract_id: string; contract_version_id: string; description: string;
+  component_kind: 'fixed_fee' | 'percentage' | 'revenue_share' | 'fixed_remuneration' | 'custom';
+  settlement_direction: 'receivable' | 'payable'; calculation_basis: string;
+  fixed_amount: number | string | null; rate: number | string | null; asset_code: string;
+  periodicity: string; valid_from: string; valid_until: string | null;
+};
+
 type FleetContractVersion = {
   id: string;
   contract_id: string;
@@ -106,7 +114,7 @@ type FleetQuery<T> = PromiseLike<{ data: T | null; error: { message: string } | 
   single: () => FleetQuery<{ id: string }>;
 };
 
-type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions' | 'fleet_sources' | 'fleet_import_batches' | 'fleet_import_rows' | 'fleet_maintenance_plans' | 'fleet_events' | 'fleet_contract_revenue_commitments' | 'finance_items' | 'finance_allocations' | 'finance_transactions') => FleetQuery<unknown> };
+type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions' | 'fleet_sources' | 'fleet_import_batches' | 'fleet_import_rows' | 'fleet_maintenance_plans' | 'fleet_events' | 'fleet_contract_revenue_commitments' | 'fleet_contract_economic_components' | 'finance_items' | 'finance_allocations' | 'finance_transactions') => FleetQuery<unknown> };
 type FleetCapabilityClient = { rpc: (fn: 'fkt_fleet_can', args: { _workspace_id: string; _capability: 'view_fleet' | 'manage_fleet' | 'view_economics' | 'export_fleet_data' }) => PromiseLike<{ data: boolean | null; error: { message: string } | null }> };
 const fleetDb = supabase as unknown as FleetDataClient;
 const capabilityDb = supabase as unknown as FleetCapabilityClient;
@@ -269,6 +277,18 @@ export default function FleetDashboard() {
   const [revenueAssetCode, setRevenueAssetCode] = useState('');
   const [revenueDueDate, setRevenueDueDate] = useState('');
   const [revenueSaving, setRevenueSaving] = useState(false);
+  const [economicDialogOpen, setEconomicDialogOpen] = useState(false);
+  const [economicVersionId, setEconomicVersionId] = useState('');
+  const [economicDescription, setEconomicDescription] = useState('');
+  const [economicKind, setEconomicKind] = useState<'fixed_fee' | 'percentage' | 'revenue_share' | 'fixed_remuneration' | 'custom'>('fixed_fee');
+  const [economicDirection, setEconomicDirection] = useState<'receivable' | 'payable'>('receivable');
+  const [economicBasis, setEconomicBasis] = useState('fixed_amount');
+  const [economicValue, setEconomicValue] = useState('');
+  const [economicAssetCode, setEconomicAssetCode] = useState('EUR');
+  const [economicPeriodicity, setEconomicPeriodicity] = useState('monthly');
+  const [economicValidFrom, setEconomicValidFrom] = useState(() => fleetLocalDate(new Date()));
+  const [economicValidUntil, setEconomicValidUntil] = useState('');
+  const [economicSaving, setEconomicSaving] = useState(false);
   const [assetType, setAssetType] = useState<'vehicle' | 'equipment' | 'other'>('vehicle');
   const [name, setName] = useState('');
   const [registration, setRegistration] = useState('');
@@ -401,6 +421,19 @@ export default function FleetDashboard() {
         .order('valid_from', { ascending: false });
       if (error) throw error;
       return (data ?? []) as FleetContractVersion[];
+    },
+  });
+
+  const contractEconomicComponentsQuery = useQuery({
+    queryKey: ['fleet-contract-economic-components', workspace?.id],
+    enabled: !!workspace?.id && activeModules.includes('fleet') && canViewContractVersions && canViewEconomics,
+    queryFn: async () => {
+      const { data, error } = await fleetDb.from('fleet_contract_economic_components')
+        .select('id,contract_id,contract_version_id,description,component_kind,settlement_direction,calculation_basis,fixed_amount,rate,asset_code,periodicity,valid_from,valid_until')
+        .eq('workspace_id', workspace!.id)
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as FleetContractEconomicComponent[];
     },
   });
 
@@ -572,6 +605,7 @@ export default function FleetDashboard() {
       queryClient.invalidateQueries({ queryKey: ['fleet-contracts', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-contract-versions', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-contract-revenue-commitments', workspace?.id] }),
+      queryClient.invalidateQueries({ queryKey: ['fleet-contract-economic-components', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-sources', workspace?.id] }),
     ]);
   };
@@ -1314,6 +1348,47 @@ export default function FleetDashboard() {
     await refresh();
   };
 
+  const createContractEconomicComponent = async () => {
+    if (!workspace?.id || !canCreateContractVersion || !economicVersionId || !economicDescription.trim()
+      || !economicValue.trim() || !economicAssetCode.trim() || !economicValidFrom) return;
+    const value = Number(economicValue.replace(',', '.'));
+    if (!Number.isFinite(value) || value <= 0) {
+      toast.error('Indique um montante ou uma taxa válida superior a zero.');
+      return;
+    }
+    const version = contractVersions.find(item => item.id === economicVersionId);
+    if (!version) { toast.error('A versão contratual já não está disponível.'); return; }
+    if (economicValidFrom < version.valid_from
+      || (version.valid_until && (!economicValidUntil || economicValidUntil > version.valid_until))
+      || (economicValidUntil && economicValidUntil < economicValidFrom)) {
+      toast.error('A vigência do componente tem de estar contida na vigência da versão contratual.');
+      return;
+    }
+    if (['percentage', 'revenue_share'].includes(economicKind)
+      && (!['gross_revenue', 'net_revenue'].includes(economicBasis) || value > 100)) {
+      toast.error('A percentagem exige uma base de receita e um valor entre 0 e 100.');
+      return;
+    }
+    setEconomicSaving(true);
+    try {
+      const isFixed = economicBasis === 'fixed_amount';
+      const { error } = await fleetDb.from('fleet_contract_economic_components').insert({
+        workspace_id: workspace.id, contract_id: version.contract_id, contract_version_id: version.id,
+        description: economicDescription.trim(), component_kind: economicKind,
+        settlement_direction: economicDirection, calculation_basis: economicBasis,
+        fixed_amount: isFixed ? value : null, rate: isFixed ? null : value,
+        asset_code: economicAssetCode.trim().toUpperCase(), periodicity: economicPeriodicity,
+        valid_from: economicValidFrom, valid_until: economicValidUntil || null,
+      });
+      if (error) throw error;
+      toast.success('Condição económica registada. Não foi calculada qualquer liquidação.');
+      setEconomicDialogOpen(false); setEconomicVersionId(''); setEconomicDescription(''); setEconomicValue('');
+      await queryClient.invalidateQueries({ queryKey: ['fleet-contract-economic-components', workspace.id] });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível registar a condição económica.');
+    } finally { setEconomicSaving(false); }
+  };
+
   const createContractRevenueCommitment = async () => {
     if (!workspace?.id || !canCreateContractRevenue || !revenueVersionId || !revenueDescription.trim()
       || !revenueAmount.trim() || !revenueAssetCode.trim()) return;
@@ -1749,6 +1824,19 @@ export default function FleetDashboard() {
                       </div>;
                     })}
                     {canCreateContractVersion && <Button size="sm" variant="outline" onClick={() => {
+                      setEconomicVersionId(version.id); setEconomicDescription(''); setEconomicKind('fixed_fee');
+                      setEconomicDirection('receivable'); setEconomicBasis('fixed_amount'); setEconomicValue('');
+                      setEconomicAssetCode('EUR'); setEconomicPeriodicity('monthly');
+                      setEconomicValidFrom(version.valid_from); setEconomicValidUntil(version.valid_until ?? '');
+                      setEconomicDialogOpen(true);
+                    }}>Adicionar condição económica</Button>}
+                    {(contractEconomicComponentsQuery.data ?? []).filter(component => component.contract_version_id === version.id).map(component => <div key={component.id} className="rounded-md border p-2 text-xs space-y-1">
+                      <p className="font-medium">{component.description}</p>
+                      <p>{component.component_kind === 'fixed_fee' ? 'Renda / valor fixo' : component.component_kind === 'percentage' ? 'Comissão' : component.component_kind === 'revenue_share' ? 'Partilha de receitas' : component.component_kind === 'fixed_remuneration' ? 'Remuneração fixa' : 'Condição personalizada'} · {component.settlement_direction === 'receivable' ? 'A receber' : 'A pagar'}</p>
+                      <p>{component.calculation_basis === 'fixed_amount' ? Number(component.fixed_amount).toLocaleString('pt-PT') + ' ' + component.asset_code : Number(component.rate).toLocaleString('pt-PT') + (['gross_revenue','net_revenue'].includes(component.calculation_basis) ? '%' : ' por ' + component.calculation_basis)} · {component.periodicity}</p>
+                      <p className="text-muted-foreground">Vigência: {fleetDisplayDate(component.valid_from)}{component.valid_until ? ' a ' + fleetDisplayDate(component.valid_until) : ' · sem data final'}</p>
+                    </div>)}
+                    {canCreateContractVersion && <Button size="sm" variant="outline" onClick={() => {
                       setRevenueVersionId(version.id);
                       setRevenueDescription('');
                       setRevenueAmount('');
@@ -1891,6 +1979,25 @@ export default function FleetDashboard() {
             <div className="space-y-2"><Label htmlFor="fleet-version-notes">Notas internas</Label><Textarea id="fleet-version-notes" value={versionNotes} onChange={event => setVersionNotes(event.target.value)} maxLength={2000} rows={2} /></div>
           </div>
           <DialogFooter><Button variant="outline" onClick={() => setVersionDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createContractVersion()} disabled={!canCreateContractVersion || !versionContractId || !versionValidFrom || !versionSummary.trim() || (!!versionValidUntil && versionValidUntil < versionValidFrom)}>Registar versão</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={economicDialogOpen} onOpenChange={open => { setEconomicDialogOpen(open); if (!open && !economicSaving) { setEconomicVersionId(''); setEconomicDescription(''); setEconomicValue(''); } }}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <DialogHeader><DialogTitle>Condição económica contratual</DialogTitle><DialogDescription>Registe uma condição acordada para esta versão. Não são calculadas comissões nem criados movimentos na Tesouraria.</DialogDescription></DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-2"><Label htmlFor="fleet-economic-description">Descrição *</Label><Input id="fleet-economic-description" value={economicDescription} onChange={event => setEconomicDescription(event.target.value)} maxLength={240} placeholder="Ex.: Comissão sobre receita semanal" /></div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2"><Label>Tipo</Label><Select value={economicKind} onValueChange={value => { const kind = value as typeof economicKind; setEconomicKind(kind); if (kind === 'percentage' || kind === 'revenue_share') setEconomicBasis('gross_revenue'); else if (kind === 'fixed_fee' || kind === 'fixed_remuneration') setEconomicBasis('fixed_amount'); }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="fixed_fee">Renda / valor fixo</SelectItem><SelectItem value="percentage">Comissão</SelectItem><SelectItem value="revenue_share">Partilha de receitas</SelectItem><SelectItem value="fixed_remuneration">Remuneração fixa</SelectItem><SelectItem value="custom">Personalizada</SelectItem></SelectContent></Select></div>
+              <div className="space-y-2"><Label>Fluxo</Label><Select value={economicDirection} onValueChange={value => setEconomicDirection(value as typeof economicDirection)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="receivable">A receber</SelectItem><SelectItem value="payable">A pagar</SelectItem></SelectContent></Select></div>
+            </div>
+            <div className="space-y-2"><Label>Base de cálculo</Label><Select value={economicBasis} onValueChange={setEconomicBasis}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="fixed_amount">Montante fixo</SelectItem><SelectItem value="gross_revenue">Receita bruta</SelectItem><SelectItem value="net_revenue">Receita líquida</SelectItem><SelectItem value="units">Unidades</SelectItem><SelectItem value="hours">Horas</SelectItem><SelectItem value="distance">Distância</SelectItem><SelectItem value="custom">Base personalizada</SelectItem></SelectContent></Select></div>
+            <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="fleet-economic-value">{economicBasis === 'fixed_amount' ? 'Montante *' : 'Taxa / valor unitário *'}</Label><Input id="fleet-economic-value" inputMode="decimal" value={economicValue} onChange={event => setEconomicValue(event.target.value)} /></div><div className="space-y-2"><Label htmlFor="fleet-economic-asset">Código monetário *</Label><Input id="fleet-economic-asset" value={economicAssetCode} onChange={event => setEconomicAssetCode(event.target.value)} maxLength={16} /></div></div>
+            <div className="space-y-2"><Label>Periodicidade</Label><Select value={economicPeriodicity} onValueChange={setEconomicPeriodicity}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="once">Única</SelectItem><SelectItem value="daily">Diária</SelectItem><SelectItem value="weekly">Semanal</SelectItem><SelectItem value="monthly">Mensal</SelectItem><SelectItem value="quarterly">Trimestral</SelectItem><SelectItem value="yearly">Anual</SelectItem><SelectItem value="per_activity">Por actividade</SelectItem><SelectItem value="custom">Personalizada</SelectItem></SelectContent></Select></div>
+            <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="fleet-economic-from">Válida desde *</Label><Input id="fleet-economic-from" type="date" min={contractVersions.find(item => item.id === economicVersionId)?.valid_from} max={contractVersions.find(item => item.id === economicVersionId)?.valid_until ?? undefined} value={economicValidFrom} onChange={event => setEconomicValidFrom(event.target.value)} /></div><div className="space-y-2"><Label htmlFor="fleet-economic-until">Válida até</Label><Input id="fleet-economic-until" type="date" min={economicValidFrom} max={contractVersions.find(item => item.id === economicVersionId)?.valid_until ?? undefined} value={economicValidUntil} onChange={event => setEconomicValidUntil(event.target.value)} /></div></div>
+            <p className="text-xs text-muted-foreground">Percentagens sobre receita: base bruta ou líquida, entre 0 e 100%. Os cálculos e liquidações serão tratados posteriormente, com actividade de origem e revisão.</p>
+          </div>
+          <DialogFooter><Button variant="outline" onClick={() => setEconomicDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createContractEconomicComponent()} disabled={!canCreateContractVersion || economicSaving || !economicDescription.trim() || !economicValue.trim() || !economicAssetCode.trim() || !economicValidFrom}>{economicSaving ? 'A guardar…' : 'Registar condição'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
