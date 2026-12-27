@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      ANDROID_KEYSTORE_PATH: \${{ runner.temp }}/fkt-campo-release.jks
+      ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/fkt-campo-release.jks
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,6 +45,9 @@ jobs:
         with:
           packages: platform-tools
 
+      - name: Install Android build platform
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
       - name: Install web dependencies
         run: npm ci
 
@@ -53,7 +56,7 @@ jobs:
 
       - name: Restore signing keystore
         env:
-          FKT_ANDROID_KEYSTORE_BASE64: \${{ secrets.FKT_ANDROID_KEYSTORE_BASE64 }}
+          FKT_ANDROID_KEYSTORE_BASE64: ${{ secrets.FKT_ANDROID_KEYSTORE_BASE64 }}
         shell: bash
         run: |
           test -n "$FKT_ANDROID_KEYSTORE_BASE64" || { echo "Missing FKT_ANDROID_KEYSTORE_BASE64 secret"; exit 1; }
@@ -62,8 +65,8 @@ jobs:
 
       - name: Prepare production Android identity
         env:
-          VERSION_NAME: \${{ inputs.version_name }}
-          VERSION_CODE: \${{ inputs.version_code }}
+          VERSION_NAME: ${{ inputs.version_name }}
+          VERSION_CODE: ${{ inputs.version_code }}
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
@@ -81,9 +84,8 @@ jobs:
       - name: Build dedicated FKT Campo web assets
         env:
           VITE_SUPABASE_URL: https://gllrqrqonwuacjxbtgnp.supabase.co
-          VITE_SUPABASE_PUBLISHABLE_KEY: \${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_njxS0avsG4AzjYWbLvZW-A_iiB7cuHS
         run: |
-          test -n "$VITE_SUPABASE_PUBLISHABLE_KEY" || { echo "Missing VITE_SUPABASE_PUBLISHABLE_KEY repository secret"; exit 1; }
           npm run build:campo
 
       - name: Generate Android project
@@ -93,9 +95,9 @@ jobs:
 
       - name: Configure release signing and version
         env:
-          KEYSTORE_PASSWORD: \${{ secrets.FKT_ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: \${{ secrets.FKT_ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: \${{ secrets.FKT_ANDROID_KEY_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.FKT_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.FKT_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.FKT_ANDROID_KEY_PASSWORD }}
         run: |
           test -n "$KEYSTORE_PASSWORD" || { echo "Missing FKT_ANDROID_KEYSTORE_PASSWORD secret"; exit 1; }
           test -n "$KEY_ALIAS" || { echo "Missing FKT_ANDROID_KEY_ALIAS secret"; exit 1; }
@@ -118,12 +120,9 @@ jobs:
           '''
           if 'signingConfigs {' not in text:
               text = text.replace('android {', 'android {\n' + signing, 1)
-          text = text.replace('    buildTypes {', f'''    defaultConfig {{
-                  versionCode {version["versionCode"]}
-                  versionName "{version["versionName"]}"
-              }}
-
-              buildTypes {{''', 1)
+          import re
+          text = re.sub(r'versionCode\\s+\\d+', f'versionCode {version["versionCode"]}', text, count=1)
+          text = re.sub(r'versionName\\s+["\\'][^"\\']+["\\']', f'versionName "{version["versionName"]}"', text, count=1)
           text = text.replace('            release {', '            release {\n                signingConfig signingConfigs.release', 1)
           gradle.write_text(text)
           PY
@@ -131,23 +130,23 @@ jobs:
       - name: Build signed release APK
         working-directory: android
         env:
-          ANDROID_KEYSTORE_PATH: \${{ env.ANDROID_KEYSTORE_PATH }}
-          KEYSTORE_PASSWORD: \${{ secrets.FKT_ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: \${{ secrets.FKT_ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: \${{ secrets.FKT_ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_PATH: ${{ env.ANDROID_KEYSTORE_PATH }}
+          KEYSTORE_PASSWORD: ${{ secrets.FKT_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.FKT_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.FKT_ANDROID_KEY_PASSWORD }}
         run: ./gradlew --no-daemon assembleRelease
 
       - name: Verify APK signature
         run: |
           APK="android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          apksigner verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           sha256sum "$APK" > "$APK.sha256"
 
       - name: Publish signed APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: fkt-campo-android-release-\${{ inputs.version_name }}
+          name: fkt-campo-android-release-${{ inputs.version_name }}
           path: |
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/apk/release/app-release.apk.sha256
