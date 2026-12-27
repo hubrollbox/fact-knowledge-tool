@@ -1,7 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT ok(
   EXISTS (
@@ -113,6 +113,15 @@ SELECT ok(
       AND (answer ILIKE '%ainda não está disponível para utilização%'
         OR answer ILIKE '%ainda não estão disponíveis para utilização%')),
   'As FAQ publicadas já não apresentam como indisponíveis as funcionalidades implementadas'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+    WHERE module='fleet' AND is_published
+      AND question='Como são registadas as receitas dos contratos Frotas?'
+      AND answer ILIKE '%compromissos a receber%'
+      AND answer ILIKE '%liquidação na Tesouraria%'),
+  'A pergunta de receitas dos contratos usa a nomenclatura pública FKT Frotas'
 );
 
 SELECT * FROM finish();
