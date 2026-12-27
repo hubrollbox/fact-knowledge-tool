@@ -124,8 +124,6 @@ export function AppLayout({ children }: AppLayoutProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [moduleSectionOpen, setModuleSectionOpen] = useState(false);
-  const [mobileModuleSectionOpen, setMobileModuleSectionOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const morePanelRef = useRef<HTMLElement | null>(null);
   const moreTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -177,8 +175,6 @@ export function AppLayout({ children }: AppLayoutProps) {
     if (path === '/gestao' || path.startsWith('/gestao/')) groups.push('workspace');
 
     setOpenModules(groups);
-    setModuleSectionOpen(Boolean(activeModule));
-    setMobileModuleSectionOpen(Boolean(activeModule));
   }, [location.pathname, moduleGroups]);
 
   useEffect(() => {
@@ -322,13 +318,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           {moduleGroups.length > 0 && (
             <>
               <div className="my-3 border-t border-sidebar-border" />
-              {!sidebarCollapsed && (
-                <Button type="button" variant="ghost" onClick={() => setModuleSectionOpen(value => !value)} aria-expanded={moduleSectionOpen} className="h-8 w-full justify-between px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground">
-                  Aplicações
-                  {moduleSectionOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                </Button>
-              )}
-              {(sidebarCollapsed || moduleSectionOpen) && moduleGroups.map(group => {
+              {moduleGroups.map(group => {
                 const expanded = openModules.includes(group.slug);
                 const active = itemIsActive(location.pathname, group.primary) || group.links.some(item => itemIsActive(location.pathname, item));
                 return (
@@ -423,24 +413,8 @@ export function AppLayout({ children }: AppLayoutProps) {
             ))}
           </section>
           {moduleGroups.length > 0 && (
-            <section aria-label="Aplicações activas" className="space-y-1">
-              <div className="flex items-center justify-between px-3 pt-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Aplicações</p>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={mobileModuleSectionOpen ? 'Recolher Aplicações' : 'Expandir Aplicações'}
-                  aria-expanded={mobileModuleSectionOpen}
-                  onClick={() => setMobileModuleSectionOpen(value => !value)}
-                  className="h-8 w-8"
-                >
-                  {mobileModuleSectionOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                </Button>
-              </div>
-              {mobileModuleSectionOpen && (
-                <div className="space-y-1">
-                  {moduleGroups.map(group => {
+            <section aria-label="Aplicações activas" className="space-y-1 border-t border-border pt-3">
+              {moduleGroups.map(group => {
                     const expanded = openModules.includes(group.slug);
                     const active = itemIsActive(location.pathname, group.primary) || group.links.some(item => itemIsActive(location.pathname, item));
                     return (
@@ -462,9 +436,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                         </div>}
                       </section>
                     );
-                  })}
-                </div>
-              )}
+              })}
             </section>
           )}
           {globalAdminItems.length > 0 && (
