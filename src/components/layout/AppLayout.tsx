@@ -245,18 +245,21 @@ export function AppLayout({ children }: AppLayoutProps) {
     );
   };
 
-  const DesktopLink = ({ item }: { item: NavigationItem }) => (
+  const DesktopLink = ({ item }: { item: NavigationItem }) => {
+    const active = itemIsActive(location.pathname, item);
+    return (
     <NavLink to={item.href} end={item.exact} title={item.label} className={linkClass(item)}>
       <item.icon className="h-4 w-4 shrink-0" />
       {!sidebarCollapsed && (item.href === '/dashboard' ? (
         <span className="flex min-w-0 flex-col leading-tight">
           <span>{item.label}</span>
-          <span className="text-[10px] font-normal text-muted-foreground">{currentDateLabel}</span>
+          <span className={cn('text-[10px] font-normal', active ? 'text-primary-foreground/80' : 'text-muted-foreground')}>{currentDateLabel}</span>
         </span>
       ) : <span className="truncate">{item.label}</span>)}
       {sidebarCollapsed && <span className="sr-only">{item.label}</span>}
     </NavLink>
-  );
+    );
+  };
 
 
   return (
