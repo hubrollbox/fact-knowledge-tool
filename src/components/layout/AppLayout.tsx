@@ -532,6 +532,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           <Footer />
         </main>
       </div>
+      </div>
 
       <nav aria-label="Navegação rápida" className={cn('fixed inset-x-0 bottom-0 z-30 grid border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-lg backdrop-blur md:hidden', canWrite ? 'grid-cols-5' : 'grid-cols-4')}>
         <NavLink to={homeItem.href} end={homeItem.exact} className={linkClass(homeItem, true)}>
