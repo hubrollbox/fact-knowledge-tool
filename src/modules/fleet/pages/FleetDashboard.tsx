@@ -35,6 +35,9 @@ type FleetAsset = {
   make: string | null;
   model: string | null;
   manufacture_year: number | null;
+  vin: string | null;
+  serial_number: string | null;
+  energy_source: string | null;
   status: 'active' | 'inactive' | 'maintenance' | 'archived';
   notes: string | null;
   created_at: string;
@@ -304,6 +307,9 @@ export default function FleetDashboard() {
   const [make, setMake] = useState('');
   const [model, setModel] = useState('');
   const [manufactureYear, setManufactureYear] = useState('');
+  const [vin, setVin] = useState('');
+  const [serialNumber, setSerialNumber] = useState('');
+  const [energySource, setEnergySource] = useState('');
   const [notes, setNotes] = useState('');
   const [personId, setPersonId] = useState('');
   const [assetId, setAssetId] = useState('');
@@ -319,7 +325,7 @@ export default function FleetDashboard() {
     enabled: !!workspace?.id && activeModules.includes('fleet'),
     queryFn: async () => {
       const { data, error } = await fleetDb.from('fleet_assets')
-        .select('id,workspace_id,asset_type,display_name,internal_reference,registration_number,make,model,manufacture_year,status,notes,created_at')
+        .select('id,workspace_id,asset_type,display_name,internal_reference,registration_number,make,model,manufacture_year,vin,serial_number,energy_source,status,notes,created_at')
         .eq('workspace_id', workspace!.id)
         .order('display_name', { ascending: true });
       if (error) throw error;
@@ -1154,12 +1160,15 @@ export default function FleetDashboard() {
       make: make.trim() || null,
       model: model.trim() || null,
       manufacture_year: year,
+      vin: vin.trim().toUpperCase() || null,
+      serial_number: serialNumber.trim() || null,
+      energy_source: energySource.trim() || null,
       notes: notes.trim() || null,
     }).select('id').single();
     if (error || !createdAsset) { toast.error('Não foi possível registar o activo: ' + (error?.message ?? 'Não foi devolvido o identificador do activo.')); return; }
     toast.success('Activo registado.');
     setAssetDialogOpen(false);
-    setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setNotes('');
+    setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setVin(''); setSerialNumber(''); setEnergySource(''); setNotes('');
     await refresh();
     if (people.length > 0) {
       setAssetId(createdAsset.id);
@@ -1199,11 +1208,14 @@ export default function FleetDashboard() {
       make: make.trim() || null,
       model: model.trim() || null,
       manufacture_year: year,
+      vin: vin.trim().toUpperCase() || null,
+      serial_number: serialNumber.trim() || null,
+      energy_source: energySource.trim() || null,
       notes: notes.trim() || null,
     }).eq('id', editingAsset.id).eq('workspace_id', workspace.id);
     if (error) { toast.error('Não foi possível guardar o activo: ' + error.message); return; }
     toast.success('Ficha do activo actualizada.');
-    setEditingAsset(null); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setNotes('');
+    setEditingAsset(null); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setVin(''); setSerialNumber(''); setEnergySource(''); setNotes('');
     await refresh();
   };
 
@@ -1215,6 +1227,9 @@ export default function FleetDashboard() {
     setMake(asset.make ?? '');
     setModel(asset.model ?? '');
     setManufactureYear(asset.manufacture_year ? String(asset.manufacture_year) : '');
+    setVin(asset.vin ?? '');
+    setSerialNumber(asset.serial_number ?? '');
+    setEnergySource(asset.energy_source ?? '');
     setNotes(asset.notes ?? '');
   };
 
@@ -1816,7 +1831,7 @@ export default function FleetDashboard() {
       {activeArea === 'assets' && <>
       <section id="fleet-assets" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2"><h2 className="font-semibold">Activos registados</h2><div className="flex gap-2">{canExportFleet && <Button size="sm" variant="outline" onClick={exportAssetRegister} disabled={assetsQuery.isLoading || assignmentsQuery.isLoading || peopleQuery.isLoading}><Download className="mr-1 h-4 w-4" />Exportar</Button>}{canManageFleet && <Button size="sm" onClick={() => { setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setNotes(''); setAssetDialogOpen(true); }}><Plus className="mr-1 h-4 w-4" />Novo activo</Button>}</div></div>
+          <div className="flex items-center gap-2"><h2 className="font-semibold">Activos registados</h2><div className="flex gap-2">{canExportFleet && <Button size="sm" variant="outline" onClick={exportAssetRegister} disabled={assetsQuery.isLoading || assignmentsQuery.isLoading || peopleQuery.isLoading}><Download className="mr-1 h-4 w-4" />Exportar</Button>}{canManageFleet && <Button size="sm" onClick={() => { setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setVin(''); setSerialNumber(''); setEnergySource(''); setNotes(''); setAssetDialogOpen(true); }}><Plus className="mr-1 h-4 w-4" />Novo activo</Button>}</div></div>
           <div className="flex w-full flex-wrap items-center gap-2">
             <div className="relative min-w-[220px] flex-1 sm:max-w-xs"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={search} onChange={event => setSearch(event.target.value)} placeholder="Pesquisar nome, matrícula ou referência…" className="pl-9" /></div>
             <Select value={assetTypeFilter} onValueChange={setAssetTypeFilter}><SelectTrigger className="w-[150px]" aria-label="Filtrar activos por tipo"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os tipos</SelectItem><SelectItem value="vehicle">Veículos</SelectItem><SelectItem value="equipment">Equipamentos</SelectItem><SelectItem value="other">Outros activos</SelectItem></SelectContent></Select>
@@ -1987,7 +2002,7 @@ export default function FleetDashboard() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={assetDialogOpen} onOpenChange={open => { setAssetDialogOpen(open); if (!open) { setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setNotes(''); } }}>
+      <Dialog open={assetDialogOpen} onOpenChange={open => { setAssetDialogOpen(open); if (!open) { setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setVin(''); setSerialNumber(''); setEnergySource(''); setNotes(''); } }}>
         <DialogContent>
           <DialogHeader><DialogTitle>Novo activo</DialogTitle><DialogDescription>Registe um veículo ou outro activo operacional. Os restantes dados podem ser completados posteriormente.</DialogDescription></DialogHeader>
           <div className="space-y-3">
@@ -1996,6 +2011,9 @@ export default function FleetDashboard() {
             <div className="space-y-2"><Label htmlFor="fleet-asset-registration">Matrícula / identificação</Label><Input id="fleet-asset-registration" value={registration} onChange={event => setRegistration(event.target.value)} maxLength={80} /></div>
             <div className="space-y-2"><Label htmlFor="fleet-asset-internal-reference">Referência interna</Label><Input id="fleet-asset-internal-reference" value={internalReference} onChange={event => setInternalReference(event.target.value)} maxLength={100} placeholder="Ex.: FROTA-001" /></div>
             <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="fleet-asset-make">Marca</Label><Input id="fleet-asset-make" value={make} onChange={event => setMake(event.target.value)} maxLength={80} /></div><div className="space-y-2"><Label htmlFor="fleet-asset-model">Modelo</Label><Input id="fleet-asset-model" value={model} onChange={event => setModel(event.target.value)} maxLength={80} /></div><div className="space-y-2"><Label htmlFor="fleet-asset-year">Ano de fabrico</Label><Input id="fleet-asset-year" type="number" min="1886" max="2200" value={manufactureYear} onChange={event => setManufactureYear(event.target.value)} /></div></div>
+            <div className="space-y-2"><Label htmlFor="fleet-asset-vin">VIN</Label><Input id="fleet-asset-vin" value={vin} onChange={event => setVin(event.target.value.toUpperCase())} maxLength={32} placeholder="Número de identificação do veículo" /></div>
+            <div className="space-y-2"><Label htmlFor="fleet-asset-serial">Número de série</Label><Input id="fleet-asset-serial" value={serialNumber} onChange={event => setSerialNumber(event.target.value)} maxLength={100} /></div>
+            <div className="space-y-2"><Label htmlFor="fleet-asset-energy">Combustível / fonte de energia</Label><Input id="fleet-asset-energy" value={energySource} onChange={event => setEnergySource(event.target.value)} maxLength={60} placeholder="Ex.: gasóleo, eléctrico, GPL" /></div>
             <div className="space-y-2"><Label htmlFor="fleet-asset-notes">Notas</Label><Textarea id="fleet-asset-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={2000} rows={2} /></div>
           </div>
           <DialogFooter><Button variant="outline" onClick={() => setAssetDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createAsset()} disabled={!canManageFleet || !name.trim()}>Registar activo</Button></DialogFooter>
@@ -2010,6 +2028,9 @@ export default function FleetDashboard() {
             <div className="space-y-2"><Label htmlFor="fleet-edit-registration">Matrícula / identificação</Label><Input id="fleet-edit-registration" value={registration} onChange={event => setRegistration(event.target.value)} maxLength={80} /></div>
             <div className="space-y-2"><Label htmlFor="fleet-edit-internal-reference">Referência interna</Label><Input id="fleet-edit-internal-reference" value={internalReference} onChange={event => setInternalReference(event.target.value)} maxLength={100} /></div>
             <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="fleet-edit-make">Marca</Label><Input id="fleet-edit-make" value={make} onChange={event => setMake(event.target.value)} maxLength={80} /></div><div className="space-y-2"><Label htmlFor="fleet-edit-model">Modelo</Label><Input id="fleet-edit-model" value={model} onChange={event => setModel(event.target.value)} maxLength={80} /></div><div className="space-y-2"><Label htmlFor="fleet-edit-year">Ano de fabrico</Label><Input id="fleet-edit-year" type="number" min="1886" max="2200" value={manufactureYear} onChange={event => setManufactureYear(event.target.value)} /></div></div>
+            <div className="space-y-2"><Label htmlFor="fleet-edit-vin">VIN</Label><Input id="fleet-edit-vin" value={vin} onChange={event => setVin(event.target.value.toUpperCase())} maxLength={32} placeholder="Número de identificação do veículo" /></div>
+            <div className="space-y-2"><Label htmlFor="fleet-edit-serial">Número de série</Label><Input id="fleet-edit-serial" value={serialNumber} onChange={event => setSerialNumber(event.target.value)} maxLength={100} /></div>
+            <div className="space-y-2"><Label htmlFor="fleet-edit-energy">Combustível / fonte de energia</Label><Input id="fleet-edit-energy" value={energySource} onChange={event => setEnergySource(event.target.value)} maxLength={60} placeholder="Ex.: gasóleo, eléctrico, GPL" /></div>
             <div className="space-y-2"><Label htmlFor="fleet-edit-notes">Notas</Label><Textarea id="fleet-edit-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={2000} rows={3} /></div>
           </div>
           <DialogFooter><Button variant="outline" onClick={() => setEditingAsset(null)}>Cancelar</Button><Button onClick={() => void saveAssetDetails()} disabled={!canManageFleet || !name.trim()}>Guardar alterações</Button></DialogFooter>
