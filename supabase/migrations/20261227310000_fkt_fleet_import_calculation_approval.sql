@@ -37,7 +37,7 @@ BEGIN
   IF _actor IS NULL THEN
     RAISE EXCEPTION 'Sessão inválida' USING ERRCODE='42501';
   END IF;
-  IF _decision NOT IN ('approve','reject') THEN
+  IF _decision IS NULL OR _decision NOT IN ('approve','reject') THEN
     RAISE EXCEPTION 'Decisão de revisão inválida' USING ERRCODE='22023';
   END IF;
   IF NOT private.fleet_has_capability(_workspace_id,'manage_fleet')
@@ -94,7 +94,7 @@ BEGIN
     source_module,source_record_id
   ) VALUES (
     _workspace_id,_calc.settlement_direction,_description,_contract.counterparty_entity_id,
-    _calc.asset_code,_calc.calculated_amount,CURRENT_DATE,_batch.period_end,
+    _calc.asset_code,_calc.calculated_amount,CURRENT_DATE,NULL,
     'Fleet calculation ' || _calc.id::text,'open',
     'Compromisso criado após aprovação humana de cálculo variável Fleet. ' ||
       'Linha importada ' || _calc.import_row_id::text || '; contrato ' || _calc.contract_id::text ||
