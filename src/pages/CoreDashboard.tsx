@@ -16,16 +16,16 @@ export default function CoreDashboard() {
 
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {isError && !isModulesError ? (
-          <section role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4">
+          <section role="alert" className="col-span-full rounded-lg border border-destructive/40 bg-destructive/5 p-4">
             <h2 className="font-medium">Não foi possível carregar o espaço de trabalho</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               O dashboard não consegue confirmar os módulos e os dados deste workspace. Verifique a ligação e tente novamente.
             </p>
           </section>
         ) : isLoading ? (
-          <div className="space-y-3" aria-label="A carregar o espaço de trabalho">
+          <div className="col-span-full space-y-3" aria-label="A carregar o espaço de trabalho">
             <div className="h-28 animate-pulse rounded-lg bg-muted" />
             <div className="h-40 animate-pulse rounded-lg bg-muted" />
           </div>
@@ -51,7 +51,7 @@ export default function CoreDashboard() {
                 </DropdownMenu>
               </section>
             )}
-            <CoreAttentionBoard />
+            <div className="lg:col-span-2"><CoreAttentionBoard /></div>
             <Card>
               <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-start gap-3">
@@ -69,7 +69,7 @@ export default function CoreDashboard() {
               </CardContent>
             </Card>
             <GlobalAdminSupportToday />
-            <CountdownWidgetsBoard />
+            <div className="lg:col-span-2"><CountdownWidgetsBoard /></div>
           </>
         )}
       </div>
