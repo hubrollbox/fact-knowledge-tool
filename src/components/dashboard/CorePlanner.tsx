@@ -258,7 +258,7 @@ export function CorePlanner() {
       ) : (
         <div className="space-y-2">
           {[...pending, ...completed].map(task => (
-            <Card key={task.id}><CardContent className="flex items-start gap-3 p-3">
+            <Card key={task.id}><CardContent className="flex flex-wrap items-start gap-3 p-3">
               {canWrite ? (
                 <Checkbox checked={task.status === 'done'} onCheckedChange={value => void toggleTask(task, value === true)} aria-label={task.status === 'done' ? 'Reabrir tarefa' : 'Concluir tarefa'} className="mt-1" />
               ) : (
@@ -281,7 +281,7 @@ export function CorePlanner() {
               </div>
               <CoreRecordReader recordType="task" recordId={task.id} title={task.title} />
               {canWrite && (
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
                   <Select value={task.assigned_to ?? 'unassigned'} onValueChange={value => void assignTask(task, value)}>
                     <SelectTrigger className="h-8 w-[190px] max-w-full" aria-label={`Responsável pela tarefa ${task.title}`}>
                       <SelectValue />
