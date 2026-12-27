@@ -58,7 +58,11 @@ A consulta de políticas é uma fotografia do estado actual da BD; não substitu
 
 ## 4. Lacunas confirmadas
 
-- O documento de arquitectura do Cofre identifica consumidores directos antigos de Storage em Lex (`useDocumentos.ts`), dossiers legados (`DocumentosTab.tsx`) e fila offline de fotografias Works (`useWorksOfflineQueue.ts` / `useFotosObra.ts`). Estes percursos não ficam cobertos apenas por existir uma Edge Function de upload.
+- A leitura de evidência Inspect (`InspectRecordEvidenceList.tsx`) ainda usa `storage.from('inspect-evidencias').download(...)` directamente no cliente, apesar de o upload já passar por `upload-inspect-record-evidence`.
+- A leitura de fotografias Works (`useFotosObra.ts`) usa `storage.from('obras-fotos').download(...)` directamente no cliente; não usa URL assinada, mas continua a depender de Storage/RLS no cliente e não do endpoint comum do Cofre.
+- O upload Lex actual (`useDocumentos.ts`) já invoca `upload-lex-document`; a consulta do hook devolve metadados sem implementar leitura/download do binário. Não classificar este upload como directo.
+- O upload de dossiers (`DocumentosTab.tsx`) já invoca `upload-dossier-document`, mas a remoção do objecto ainda chama `storage.from('documentos').remove(...)` no cliente.
+- A fila Works offline (`useWorksOfflineQueue.ts`) sincroniza fotografias através de `upload-works-photo`; a captura pendente local é um fluxo separado e não equivale a leitura de fotografias já submetidas.
 - A documentação de fotografias Works regista que URLs assinadas antigas podem continuar válidas até aos 300 segundos de expiração; a remoção lógica impede novas leituras/emissões, mas não revoga instantaneamente uma URL já emitida.
 - Não existe política de retenção/purga física aprovada para todos os buckets.
 - O scanner/gateway não está comprovado em operação ponta a ponta. A configuração ausente/inválida deve manter os uploads bloqueados; não se pode declarar o Cofre operacional.
