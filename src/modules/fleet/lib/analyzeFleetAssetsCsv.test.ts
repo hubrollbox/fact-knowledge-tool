@@ -11,6 +11,9 @@ describe('analyzeFleetAssetsCsv', () => {
       make: 2,
       model: 3,
       manufacture_year: 4,
+      vin: 5,
+      serial_number: 6,
+      energy_source: 7,
     });
   });
 
