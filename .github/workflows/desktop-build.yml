@@ -1,4 +1,5 @@
 name: FKT Escritório Desktop
+run-name: Build FKT Escritório desktop instalável
 
 on:
   workflow_dispatch:
