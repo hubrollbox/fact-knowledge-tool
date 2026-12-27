@@ -106,7 +106,7 @@ export default function Subscricoes() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Subscrições e facturação</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Subscrições e pagamentos</h1>
         <p className="text-sm text-muted-foreground">Gerir o nível comercial transversal do workspace. Os módulos especializados são contratados separadamente.</p>
       </div>
 
