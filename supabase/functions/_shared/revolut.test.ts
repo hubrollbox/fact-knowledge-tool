@@ -3,6 +3,7 @@ import {
   createRevolutCustomer,
   createRevolutSubscription,
   getRevolutBaseUrl,
+  getRevolutPlanVariationId,
   retrieveRevolutOrder,
   retrieveRevolutSubscription,
   revolutRequest,
@@ -234,4 +235,38 @@ Deno.test("retrieves subscription state and setup order checkout URL", async () 
     "https://sandbox-merchant.revolut.com/api/subscriptions/subscription-123",
     "https://sandbox-merchant.revolut.com/api/orders/order-123",
   ]);
+});
+
+
+Deno.test("resolves only explicitly configured plan variation IDs", () => {
+  const values: Record<string, string> = {
+    REVOLUT_PLAN_VARIATION_SOLO_MONTHLY: "123e4567-e89b-42d3-a456-426614174000",
+    REVOLUT_PLAN_VARIATION_PRO_ANNUAL: "223e4567-e89b-42d3-a456-426614174000",
+  };
+  assertEquals(
+    getRevolutPlanVariationId("solo", "monthly", (name) => values[name]),
+    values.REVOLUT_PLAN_VARIATION_SOLO_MONTHLY,
+  );
+  assertEquals(
+    getRevolutPlanVariationId("pro", "annual", (name) => values[name]),
+    values.REVOLUT_PLAN_VARIATION_PRO_ANNUAL,
+  );
+});
+
+Deno.test("does not invent missing or malformed plan variation IDs", () => {
+  let missingError = "";
+  try {
+    getRevolutPlanVariationId("enterprise", "monthly", () => undefined);
+  } catch (error) {
+    missingError = (error as Error).message;
+  }
+  assertEquals(missingError, "REVOLUT_PLAN_VARIATION_NOT_CONFIGURED_ENTERPRISE_MONTHLY");
+
+  let invalidError = "";
+  try {
+    getRevolutPlanVariationId("solo", "annual", () => "not-a-revolut-id");
+  } catch (error) {
+    invalidError = (error as Error).message;
+  }
+  assertEquals(invalidError, "REVOLUT_PLAN_VARIATION_NOT_CONFIGURED_SOLO_ANNUAL");
 });
