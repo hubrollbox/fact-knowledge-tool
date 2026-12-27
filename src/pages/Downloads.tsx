@@ -48,8 +48,8 @@ export default function Downloads() {
           <Card>
             <CardHeader><CardTitle>Android</CardTitle></CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-sm text-muted-foreground">Versão experimental para testes. Não é uma versão de produção.</p>
-              <DownloadLink href="https://github.com/hubrollbox/fact-knowledge-tool/releases/download/campo-android-evaluation/fkt-campo-android-debug.apk">Descarregar para Android</DownloadLink>
+              <p className="text-sm text-muted-foreground">APK assinada v1.0.0 para testes de avaliação. Ainda não foi validada em equipamento real.</p>
+              <DownloadLink href="https://github.com/hubrollbox/fact-knowledge-tool/releases/download/campo-v1.0.0/fkt-campo-android-release.apk">Descarregar para Android</DownloadLink>
             </CardContent>
           </Card>
         </div>
@@ -62,7 +62,7 @@ export default function Downloads() {
             <Card><CardHeader><CardTitle className="flex items-center gap-2"><Monitor className="h-5 w-5" />Windows</CardTitle></CardHeader><CardContent className="space-y-2 text-sm text-muted-foreground"><ol className="list-decimal space-y-1 pl-5"><li>Descarregue e extraia o ficheiro ZIP.</li><li>Execute o instalador incluído.</li><li>Siga os passos apresentados.</li><li>Abra o FKT Escritório e entre com a sua conta FKT.</li></ol><p>Se o Windows apresentar um aviso de segurança, não force a instalação.</p></CardContent></Card>
             <Card><CardHeader><CardTitle className="flex items-center gap-2"><Apple className="h-5 w-5" />macOS</CardTitle></CardHeader><CardContent className="space-y-2 text-sm text-muted-foreground"><ol className="list-decimal space-y-1 pl-5"><li>Descarregue e extraia o ficheiro ZIP.</li><li>Abra o ficheiro DMG.</li><li>Instale a aplicação conforme indicado.</li><li>Abra o FKT Escritório e entre com a sua conta FKT.</li></ol><p>A assinatura e notarização não estão confirmadas. Não altere as definições de segurança para forçar a abertura.</p></CardContent></Card>
             <Card><CardHeader><CardTitle className="flex items-center gap-2"><Terminal className="h-5 w-5" />Linux</CardTitle></CardHeader><CardContent className="space-y-2 text-sm text-muted-foreground"><ol className="list-decimal space-y-1 pl-5"><li>Descarregue e extraia o ficheiro ZIP.</li><li>Instale o pacote adequado à sua distribuição.</li><li>Se utilizar AppImage, conceda permissão de execução e abra o ficheiro.</li><li>Entre com a sua conta FKT.</li></ol></CardContent></Card>
-            <Card><CardHeader><CardTitle className="flex items-center gap-2"><Smartphone className="h-5 w-5" />Android</CardTitle></CardHeader><CardContent className="space-y-2 text-sm text-muted-foreground"><ol className="list-decimal space-y-1 pl-5"><li>Descarregue a APK para o dispositivo.</li><li>Abra o ficheiro APK.</li><li>O Android poderá pedir autorização para instalar aplicações desta origem.</li><li>Não prossiga se não reconhecer a origem ou se surgir um aviso de segurança.</li></ol><p>Não utilize esta versão experimental em dispositivos de trabalho com dados reais.</p></CardContent></Card>
+            <Card><CardHeader><CardTitle className="flex items-center gap-2"><Smartphone className="h-5 w-5" />Android</CardTitle></CardHeader><CardContent className="space-y-2 text-sm text-muted-foreground"><ol className="list-decimal space-y-1 pl-5"><li>Descarregue a APK para o dispositivo.</li><li>Abra o ficheiro APK.</li><li>O Android poderá pedir autorização para instalar aplicações desta origem.</li><li>Não prossiga se não reconhecer a origem ou se surgir um aviso de segurança.</li></ol><p>Esta versão destina-se a testes. Não a utilize com dados reais ou confidenciais.</p></CardContent></Card>
           </div>
         </div>
       </section>
