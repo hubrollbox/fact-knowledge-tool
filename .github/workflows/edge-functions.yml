@@ -81,5 +81,9 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/create-module-checkout/index.ts
       - name: Type-check Stripe webhook function
         run: deno check --node-modules-dir=auto supabase/functions/stripe-webhook/index.ts
+      - name: Test Revolut Merchant API and webhook security helper
+        run: deno test supabase/functions/_shared/revolut.test.ts
+      - name: Type-check Revolut Merchant API helper
+        run: deno check supabase/functions/_shared/revolut.ts
       - name: Type-check Core workspace invitations function
         run: deno check --node-modules-dir=auto supabase/functions/core-workspace-invitations/index.ts
