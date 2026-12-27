@@ -66,6 +66,7 @@ type FleetContractVersion = {
   valid_from: string;
   valid_until: string | null;
   terms: { summary?: string };
+
   notes: string | null;
   created_at: string;
 };
@@ -101,7 +102,7 @@ type FleetQuery<T> = PromiseLike<{ data: T | null; error: { message: string } | 
   single: () => FleetQuery<{ id: string }>;
 };
 
-type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions' | 'fleet_sources' | 'fleet_import_batches' | 'fleet_import_rows' | 'fleet_maintenance_plans' | 'fleet_events') => FleetQuery<unknown> };
+type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions' | 'fleet_sources' | 'fleet_import_batches' | 'fleet_import_rows' | 'fleet_maintenance_plans' | 'fleet_events' | 'fleet_contract_revenue_commitments') => FleetQuery<unknown> };
 type FleetCapabilityClient = { rpc: (fn: 'fkt_fleet_can', args: { _workspace_id: string; _capability: 'view_fleet' | 'manage_fleet' | 'view_economics' | 'export_fleet_data' }) => PromiseLike<{ data: boolean | null; error: { message: string } | null }> };
 const fleetDb = supabase as unknown as FleetDataClient;
 const capabilityDb = supabase as unknown as FleetCapabilityClient;
@@ -224,6 +225,13 @@ export default function FleetDashboard() {
   const [versionValidUntil, setVersionValidUntil] = useState('');
   const [versionSummary, setVersionSummary] = useState('');
   const [versionNotes, setVersionNotes] = useState('');
+  const [revenueDialogOpen, setRevenueDialogOpen] = useState(false);
+  const [revenueVersionId, setRevenueVersionId] = useState('');
+  const [revenueDescription, setRevenueDescription] = useState('');
+  const [revenueAmount, setRevenueAmount] = useState('');
+  const [revenueAssetCode, setRevenueAssetCode] = useState('');
+  const [revenueDueDate, setRevenueDueDate] = useState('');
+  const [revenueSaving, setRevenueSaving] = useState(false);
   const [assetType, setAssetType] = useState<'vehicle' | 'equipment' | 'other'>('vehicle');
   const [name, setName] = useState('');
   const [registration, setRegistration] = useState('');
@@ -359,6 +367,19 @@ export default function FleetDashboard() {
     },
   });
 
+  const contractRevenueQuery = useQuery({
+    queryKey: ['fleet-contract-revenue-commitments', workspace?.id],
+    enabled: !!workspace?.id && activeModules.includes('fleet') && canViewContractVersions,
+    queryFn: async () => {
+      const { data, error } = await fleetDb.from('fleet_contract_revenue_commitments')
+        .select('id,contract_id,contract_version_id,description,amount,asset_code,due_date,created_at')
+        .eq('workspace_id', workspace!.id)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as Array<{id:string;contract_id:string;contract_version_id:string;description:string;amount:number|string;asset_code:string;due_date:string|null;created_at:string}>;
+    },
+  });
+
   const counterpartiesQuery = useQuery({
     queryKey: ['fleet-counterparties', workspace?.id],
     enabled: !!workspace?.id && activeModules.includes('fleet'),
@@ -476,6 +497,7 @@ export default function FleetDashboard() {
       queryClient.invalidateQueries({ queryKey: ['fleet-assignments', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-contracts', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-contract-versions', workspace?.id] }),
+      queryClient.invalidateQueries({ queryKey: ['fleet-contract-revenue-commitments', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-sources', workspace?.id] }),
     ]);
   };
@@ -1184,6 +1206,43 @@ export default function FleetDashboard() {
     await refresh();
   };
 
+  const createContractRevenueCommitment = async () => {
+    if (!workspace?.id || !canCreateContractVersion || !revenueVersionId || !revenueDescription.trim()
+      || !revenueAmount.trim() || !revenueAssetCode.trim()) return;
+    const amount = Number(revenueAmount.replace(',', '.'));
+    if (!Number.isFinite(amount) || amount <= 0) {
+      toast.error('Indique um montante válido superior a zero.');
+      return;
+    }
+    setRevenueSaving(true);
+    try {
+      const version = contractVersions.find(item => item.id === revenueVersionId);
+      if (!version) throw new Error('A versão contratual seleccionada já não está disponível.');
+      const { error } = await fleetDb.from('fleet_contract_revenue_commitments').insert({
+        workspace_id: workspace.id,
+        contract_id: version.contract_id,
+        contract_version_id: version.id,
+        description: revenueDescription.trim(),
+        amount,
+        asset_code: revenueAssetCode.trim().toUpperCase(),
+        due_date: revenueDueDate || null,
+      });
+      if (error) throw error;
+      toast.success('Compromisso criado na Tesouraria. Ainda não foi registado qualquer recebimento.');
+      setRevenueDialogOpen(false);
+      setRevenueVersionId('');
+      setRevenueDescription('');
+      setRevenueAmount('');
+      setRevenueAssetCode('');
+      setRevenueDueDate('');
+      await refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível criar o compromisso.');
+    } finally {
+      setRevenueSaving(false);
+    }
+  };
+
   const getPersonName = (id: string) => people.find(person => person.id === id)?.name ?? 'Pessoa não encontrada';
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
   const exportSources = () => {
@@ -1559,6 +1618,20 @@ export default function FleetDashboard() {
                   <p className="text-sm font-medium">Versão {version.version_number}</p>
                   <p className="text-xs text-muted-foreground">Vigência: {new Date(version.valid_from + 'T00:00:00').toLocaleDateString('pt-PT')}{version.valid_until ? ' a ' + new Date(version.valid_until + 'T00:00:00').toLocaleDateString('pt-PT') : ' (sem data final)'}</p>
                   <p className="mt-1 text-sm">{version.terms?.summary ?? 'Sem resumo das condições.'}</p>
+                  <div className="mt-2 space-y-2">
+                    {contractRevenueQuery.data?.filter(item => item.contract_version_id === version.id).map(item => <div key={item.id} className="rounded-md bg-muted/40 p-2 text-xs">
+                      <span className="font-medium">{item.description}</span> · {Number(item.amount).toLocaleString('pt-PT')} {item.asset_code}
+                      {item.due_date ? ' · Vencimento: ' + fleetDisplayDate(item.due_date) : ' · Sem vencimento definido'}
+                    </div>)}
+                    {canCreateContractVersion && <Button size="sm" variant="outline" onClick={() => {
+                      setRevenueVersionId(version.id);
+                      setRevenueDescription('');
+                      setRevenueAmount('');
+                      setRevenueAssetCode('');
+                      setRevenueDueDate('');
+                      setRevenueDialogOpen(true);
+                    }}>Adicionar compromisso a receber</Button>}
+                  </div>
                 </div>)}
               </>}
             </div>)}
@@ -1684,6 +1757,22 @@ export default function FleetDashboard() {
             <div className="space-y-2"><Label htmlFor="fleet-version-notes">Notas internas</Label><Textarea id="fleet-version-notes" value={versionNotes} onChange={event => setVersionNotes(event.target.value)} maxLength={2000} rows={2} /></div>
           </div>
           <DialogFooter><Button variant="outline" onClick={() => setVersionDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createContractVersion()} disabled={!canCreateContractVersion || !versionContractId || !versionValidFrom || !versionSummary.trim() || (!!versionValidUntil && versionValidUntil < versionValidFrom)}>Registar versão</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={revenueDialogOpen} onOpenChange={open => { setRevenueDialogOpen(open); if (!open) { setRevenueVersionId(''); setRevenueDescription(''); setRevenueAmount(''); setRevenueAssetCode(''); setRevenueDueDate(''); } }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Novo compromisso contratual</DialogTitle><DialogDescription>Registe um valor efectivamente acordado nesta versão. Cada compromisso é criado na Tesouraria como valor a receber, sem registar entrada de dinheiro.</DialogDescription></DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-2"><Label htmlFor="fleet-revenue-description">Descrição *</Label><Input id="fleet-revenue-description" value={revenueDescription} onChange={event => setRevenueDescription(event.target.value)} maxLength={240} placeholder="Ex.: Renda mensal de Janeiro" /></div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2"><Label htmlFor="fleet-revenue-amount">Montante *</Label><Input id="fleet-revenue-amount" inputMode="decimal" value={revenueAmount} onChange={event => setRevenueAmount(event.target.value)} placeholder="0,00" /></div>
+              <div className="space-y-2"><Label htmlFor="fleet-revenue-asset">Código do activo financeiro *</Label><Input id="fleet-revenue-asset" value={revenueAssetCode} onChange={event => setRevenueAssetCode(event.target.value)} maxLength={16} placeholder="Ex.: EUR" /></div>
+            </div>
+            <div className="space-y-2"><Label htmlFor="fleet-revenue-due">Data de vencimento</Label><Input id="fleet-revenue-due" type="date" value={revenueDueDate} onChange={event => setRevenueDueDate(event.target.value)} /></div>
+            <p className="text-xs text-muted-foreground">Pode adicionar vários compromissos à mesma versão, conforme o contrato. O recebimento é registado depois, na Tesouraria.</p>
+          </div>
+          <DialogFooter><Button variant="outline" onClick={() => setRevenueDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createContractRevenueCommitment()} disabled={!canCreateContractVersion || revenueSaving || !revenueDescription.trim() || !revenueAmount.trim() || !revenueAssetCode.trim()}>{revenueSaving ? 'A guardar…' : 'Criar compromisso'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
