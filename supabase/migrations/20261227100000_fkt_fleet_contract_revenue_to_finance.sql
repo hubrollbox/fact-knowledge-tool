@@ -43,7 +43,7 @@ CREATE INDEX fleet_contract_revenue_commitments_contract_idx
 ALTER TABLE public.fleet_contract_revenue_commitments ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.fleet_contract_revenue_commitments FROM PUBLIC,anon,authenticated;
 GRANT SELECT ON TABLE public.fleet_contract_revenue_commitments TO authenticated;
-GRANT INSERT (workspace_id,contract_id,contract_version_id,description,amount,asset_code,due_date)
+GRANT INSERT (id,workspace_id,contract_id,contract_version_id,description,amount,asset_code,due_date)
   ON public.fleet_contract_revenue_commitments TO authenticated;
 
 CREATE POLICY fleet_contract_revenue_commitments_select
