@@ -2009,7 +2009,7 @@ export default function FleetDashboard() {
       </Dialog>
 
       <Dialog open={assetDialogOpen} onOpenChange={open => { setAssetDialogOpen(open); if (!open) { setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setVin(''); setSerialNumber(''); setEnergySource(''); setNotes(''); } }}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Novo activo</DialogTitle><DialogDescription>Registe um veículo ou outro activo operacional. Os restantes dados podem ser completados posteriormente.</DialogDescription></DialogHeader>
           <div className="space-y-3">
             <div className="space-y-2"><Label>Tipo de activo</Label><Select value={assetType} onValueChange={value => setAssetType(value as typeof assetType)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="vehicle">Veículo</SelectItem><SelectItem value="equipment">Equipamento</SelectItem><SelectItem value="other">Outro activo</SelectItem></SelectContent></Select></div>
@@ -2027,7 +2027,7 @@ export default function FleetDashboard() {
       </Dialog>
 
       <Dialog open={!!editingAsset} onOpenChange={open => { if (!open) setEditingAsset(null); }}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Editar activo</DialogTitle><DialogDescription>Actualize a identificação e as notas do activo.</DialogDescription></DialogHeader>
           <div className="space-y-3">
             <div className="space-y-2"><Label htmlFor="fleet-edit-name">Designação *</Label><Input id="fleet-edit-name" value={name} onChange={event => setName(event.target.value)} maxLength={180} /></div>
