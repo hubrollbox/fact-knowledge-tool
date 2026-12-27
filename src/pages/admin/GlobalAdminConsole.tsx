@@ -17,6 +17,8 @@ import { GlobalAdminAccountDecisionHistory } from '@/components/admin/GlobalAdmi
 import { GlobalAdminAccountPanel } from '@/components/admin/GlobalAdminAccountPanel';
 import { GlobalAdminModuleActivation, type AdminModuleSlug } from '@/components/admin/GlobalAdminModuleActivation';
 import { useGlobalAdminConsoleData } from '@/hooks/useGlobalAdminConsoleData';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2 } from 'lucide-react';
 import { GlobalAdminCoreActivityManagement } from '@/components/admin/GlobalAdminCoreActivityManagement';
 import { GlobalAdminModuleActivationRequests } from '@/components/admin/GlobalAdminModuleActivationRequests';
@@ -30,6 +32,7 @@ function isAdminTab(value: string | null): value is AdminTab {
 
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading } = useAuth();
+  const { workspace, workspaceChoices, setWorkspace, isChangingWorkspace } = useModuloActivo();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -107,6 +110,26 @@ export default function GlobalAdminConsole() {
 
   return (
     <AdminShell>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3">
+        <div className="min-w-0">
+          <p className="text-sm font-medium">Workspace em contexto</p>
+          <p className="text-xs text-muted-foreground">Seleccione o espaço de trabalho a consultar na plataforma.</p>
+        </div>
+        <Select
+          value={workspace?.id ?? ''}
+          onValueChange={(value) => { void setWorkspace(value).catch(() => undefined); }}
+          disabled={isChangingWorkspace || workspaceChoices.length === 0}
+        >
+          <SelectTrigger className="w-full max-w-xs" aria-label="Seleccionar workspace na Administração Global">
+            <SelectValue placeholder="Seleccionar workspace" />
+          </SelectTrigger>
+          <SelectContent align="end">
+            {workspaceChoices.map((choice) => (
+              <SelectItem key={choice.id} value={choice.id}>{choice.name || 'Workspace sem nome'}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
       <Tabs
         value={activeTab}
         onValueChange={(value) => {
