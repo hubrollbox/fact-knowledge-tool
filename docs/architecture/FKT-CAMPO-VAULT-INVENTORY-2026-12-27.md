@@ -1,0 +1,85 @@
+# FKT Campo — inventário do Cofre e contratos de ficheiros
+
+**Data:** 27/12/2026  
+**Base:** `main` em `c244306c3e2d7586000d5e53cc3969c65fa47e64`; leitura directa da BD Supabase oficial `gllrqrqonwuacjxbtgnp`.  
+**Âmbito:** inventário técnico inicial para a issue #1108. Não constitui validação ponta a ponta nem autorização para activar fluxos móveis.
+
+## 1. Buckets observados na Supabase
+
+Consulta read-only a `storage.buckets`: os 10 buckets abaixo estão privados (`public=false`).
+
+| Bucket | Limite configurado | Tipos permitidos |
+|---|---:|---|
+| `documentos` | Sem limite definido no bucket | Sem lista definida |
+| `fkt-finance-documents` | 10 MiB | PDF, JPEG, PNG, WebP |
+| `fkt-perito-evidence` | 10 MiB | JPEG, PNG, WebP, PDF |
+| `fkt-support-attachments` | 10 MiB | PDF, JPEG, PNG, WebP, texto |
+| `fkt-vault-quarantine` | 25 MiB | PDF, JPEG, PNG, WebP, texto, DOCX, XLSX, PPTX |
+| `inspect-evidencias` | 10 MiB | PDF, JPEG, PNG |
+| `inspect-relatorios` | 20 MiB | PDF |
+| `obras-acoes-anexos` | 25 MiB | PDF, DOCX, XLSX, PPTX, texto, JPEG, PNG |
+| `obras-documentos` | 25 MiB | PDF, formatos Office, texto, JPEG, PNG |
+| `obras-fotos` | 20 MiB | JPEG, PNG, WebP |
+
+Os limites do bucket não substituem a validação de cada Edge Function. Exemplo: os uploads Inspect/Perito/Finance aplicam limites próprios de 10 MiB; Works documentos/acções aplicam 25 MiB; Works fotografias 20 MiB.
+
+## 2. Fluxos de upload identificados no código
+
+Os seguintes endpoints validam sessão com `auth.getUser`, verificam o acesso à conta e executam autorização contextual/RPC antes de escrever. Os fluxos indicados usam quarentena e `scanWithAntimalware`; a promoção só deve ocorrer após estado `clean`.
+
+| Origem | Edge Function | Bucket final | Autorização contextual |
+|---|---|---|---|
+| Works — documentos | `upload-works-document` | `obras-documentos` | Obra/workspace e `fkt_vault_can_upload_works_document`; registo e conclusão por RPC do Cofre |
+| Works — fotografias | `upload-works-photo` | `obras-fotos` | Visita/ocorrência/acção e `fkt_vault_can_upload_works_photo` |
+| Works — anexos de acção | `upload-works-action-attachment` | `obras-acoes-anexos` | Acção e autorização Works; preserva ligação à versão documental |
+| Inspect — evidência | `upload-inspect-record-evidence` | `inspect-evidencias` | RPC específica para evidência de registo ou auditoria |
+| Perito — evidência | `upload-perito-evidence` | `fkt-perito-evidence` | `fkt_vault_can_upload_perito_evidence` |
+| Lex — documentos | `upload-lex-document` | `documentos` | `fkt_vault_can_upload_lex_document` |
+| Finanças — documentos | `upload-finance-document` | `fkt-finance-documents` | `fkt_vault_can_upload_finance_document` |
+| Dossiers legado | `upload-dossier-document` | `documentos` | Fluxo legado; não assumir equivalência com Lex |
+| Suporte — anexos | `upload-support-attachment` | `fkt-support-attachments` | Titularidade do ticket |
+
+O endpoint de leitura comum `fkt-vault-read` valida a sessão, autorização por RPC, descarrega internamente o objecto e compara tamanho/hash SHA-256 antes de devolver bytes com `Cache-Control: private, no-store`. Não devolve URL assinada ao cliente.
+
+O relatório PDF de auditoria Inspect usa `download-inspect-audit-report`: revalida a atribuição/permissão em cada pedido e confirma dimensão e SHA-256 antes de devolver o PDF.
+
+## 3. Políticas Storage observadas na produção
+
+Consulta read-only a `pg_policies` para `storage.objects` e `storage.buckets`:
+
+- `fkt-vault-quarantine`: policy restritiva impede acesso de `anon` e `authenticated` a todas as operações.
+- Upload directo autenticado está explicitamente negado (`WITH CHECK false`) em vários buckets protegidos: Finance, Perito, Suporte, Lex, Works documentos e dossiers.
+- Inspect evidências, Works documentos, Works acções, Works fotografias, Lex, Finance e Perito têm políticas de leitura condicionadas por metadados associados e autorização contextual.
+- Finance distingue `view_documents` e `manage_documents`.
+- Works fotografias exclui metadados removidos (`removed_at IS NULL`) da leitura; a remoção é lógica.
+- O bucket `documentos` ainda tem políticas separadas para o percurso legado de duas pastas e Lex de três pastas. Não os tratar como um único contrato.
+
+A consulta de políticas é uma fotografia do estado actual da BD; não substitui testes com sessões de Owner, Editor, Viewer e utilizador de outro workspace.
+
+## 4. Lacunas confirmadas
+
+- O documento de arquitectura do Cofre identifica consumidores directos antigos de Storage em Lex (`useDocumentos.ts`), dossiers legados (`DocumentosTab.tsx`) e fila offline de fotografias Works (`useWorksOfflineQueue.ts` / `useFotosObra.ts`). Estes percursos não ficam cobertos apenas por existir uma Edge Function de upload.
+- A documentação de fotografias Works regista que URLs assinadas antigas podem continuar válidas até aos 300 segundos de expiração; a remoção lógica impede novas leituras/emissões, mas não revoga instantaneamente uma URL já emitida.
+- Não existe política de retenção/purga física aprovada para todos os buckets.
+- O scanner/gateway não está comprovado em operação ponta a ponta. A configuração ausente/inválida deve manter os uploads bloqueados; não se pode declarar o Cofre operacional.
+- Não foi executado teste autenticado de upload, preview, download, revogação ou continuidade Campo/Escritório nesta actividade.
+
+## 5. Decisão para FKT Campo
+
+O Campo não deve criar um cliente genérico de Storage nem reutilizar paths/URLs assinados. Deve invocar apenas os endpoints/RPCs específicos já existentes, depois de o contrato de cada origem ser validado. Até ao gate antimalware e aos testes E2E, manter bloqueados os fluxos de upload/descarga de produção.
+
+## 6. Referências
+
+- `docs/architecture/fkt-core-document-vault.md`
+- `docs/privacy/FKT-WORKS-PHOTO-REMOVAL-AND-PRESERVATION-DESIGN.md`
+- `supabase/functions/fkt-vault-read/index.ts`
+- `supabase/functions/upload-works-document/index.ts`
+- `supabase/functions/upload-works-photo/index.ts`
+- `supabase/functions/upload-works-action-attachment/index.ts`
+- `supabase/functions/upload-inspect-record-evidence/index.ts`
+- `supabase/functions/upload-perito-evidence/index.ts`
+- `supabase/functions/upload-lex-document/index.ts`
+- `supabase/functions/upload-finance-document/index.ts`
+- `supabase/functions/upload-dossier-document/index.ts`
+- `supabase/functions/upload-support-attachment/index.ts`
+- `supabase/functions/download-inspect-audit-report/index.ts`
