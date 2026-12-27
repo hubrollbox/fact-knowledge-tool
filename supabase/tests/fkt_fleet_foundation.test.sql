@@ -3,7 +3,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(47);
+SELECT plan(49);
 
 SELECT has_table('public','fleet_assets','Fleet assets table exists');
 SELECT has_table('public','fleet_assignments','Fleet assignments table exists');
@@ -132,6 +132,18 @@ SELECT ok(
   NOT has_table_privilege('authenticated','public.fleet_contract_revenue_commitments','UPDATE')
   AND NOT has_table_privilege('authenticated','public.fleet_contract_revenue_commitments','DELETE'),
   'Contractual receivables are immutable to authenticated clients'
+);
+SELECT ok(
+  (SELECT pg_get_expr(polqual,polrelid) LIKE '%view_finance%'
+   FROM pg_policy WHERE polrelid='public.fleet_contract_revenue_commitments'::regclass
+     AND polname='fleet_contract_revenue_commitments_select'),
+  'Reading contractual receivables requires Finance view permission'
+);
+SELECT ok(
+  (SELECT pg_get_expr(polwithcheck,polrelid) LIKE '%manage_items%'
+   FROM pg_policy WHERE polrelid='public.fleet_contract_revenue_commitments'::regclass
+     AND polname='fleet_contract_revenue_commitments_insert'),
+  'Creating contractual receivables requires Finance item management permission'
 );
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid='public.fleet_contract_revenue_commitments'::regclass
