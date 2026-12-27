@@ -1,4 +1,4 @@
--- Core concrete record reads are activity; list queries are not instrumented.
+-- Core concrete record reads are audited but do not count as functional activity.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
@@ -33,8 +33,9 @@ SELECT ok(
 
 SELECT ok(
   position('workspace_core_read_events' in pg_get_functiondef('public.fkt_core_read_record(text,uuid)'::regprocedure)) > 0
-  AND position('last_functional_activity_at' in pg_get_functiondef('public.fkt_core_read_record(text,uuid)'::regprocedure)) > 0,
-  'A successful concrete read is audited and refreshes activity'
+  AND position('workspace_core_activity_state' in pg_get_functiondef('public.fkt_core_read_record(text,uuid)'::regprocedure)) = 0
+  AND position('last_functional_activity_at' in pg_get_functiondef('public.fkt_core_read_record(text,uuid)'::regprocedure)) = 0,
+  'A successful concrete read is audited but does not refresh functional activity'
 );
 
 SELECT ok(
@@ -53,7 +54,7 @@ SELECT ok(
 
 SELECT ok(
   to_regprocedure('public.fkt_core_record_document_view(uuid,uuid)') IS NULL,
-  'The unsafe client-callable Cofre activity marker is removed until a real server read path exists'
+  'The obsolete client-callable Cofre activity marker remains removed'
 );
 
 SELECT * FROM finish();
