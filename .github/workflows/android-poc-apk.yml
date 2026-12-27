@@ -1,0 +1,65 @@
+name: Android POC APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-escritorio-poc:
+    name: Build FKT Escritório POC (debug APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Install pinned Capacitor 9 toolchain for this POC
+        run: npm install --no-save --no-package-lock @capacitor/core@9.2.1 @capacitor/cli@9.2.1 @capacitor/android@9.2.1
+
+      - name: Build FKT web application
+        env:
+          VITE_SUPABASE_URL: https://gllrqrqonwuacjxbtgnp.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_njxS0avsG4AzjYWbLvZW-A_iiB7cuHS
+        run: npm run build
+
+      - name: Generate Android project and sync web assets
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Install Android build platform
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Publish APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fkt-escritorio-poc-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
