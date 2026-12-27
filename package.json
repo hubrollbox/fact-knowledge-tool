@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "prerender:public": "node --conditions=module-sync scripts/prerender-public-pages.mjs",
-    "verify:public-prerender": "node scripts/verify-public-prerender.mjs"
+    "verify:public-prerender": "node scripts/verify-public-prerender.mjs",
+    "build:campo": "vite build --mode campo && node scripts/prepare-campo-android.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
