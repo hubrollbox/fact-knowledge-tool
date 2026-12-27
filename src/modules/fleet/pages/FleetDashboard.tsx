@@ -189,8 +189,6 @@ export default function FleetDashboard() {
   });
   const canViewFinance = financeViewCapabilityQuery.data === true;
   const canManageFinanceItems = financeManageItemsCapabilityQuery.data === true;
-  const canCreateContractRevenue = canCreateContractVersion && canManageFinanceItems;
-
   const exportCapabilityQuery = useQuery({
     queryKey: ['fleet-capability', workspace?.id, 'export_fleet_data'],
     enabled: !!workspace?.id && activeModules.includes('fleet'),
@@ -203,6 +201,7 @@ export default function FleetDashboard() {
   const canExportFleet = exportCapabilityQuery.data === true;
   const canViewContractVersions = viewCapabilityQuery.data === true && canViewEconomics;
   const canCreateContractVersion = canViewContractVersions && canManageFleet;
+  const canCreateContractRevenue = canCreateContractVersion && canManageFinanceItems;
   const { area } = useParams<{ area?: string }>();
   const validAreas = ['overview', 'assets', 'people', 'operations', 'maintenance', 'contracts', 'imports', 'finance'] as const;
   const activeArea = validAreas.includes(area as typeof validAreas[number]) ? area as typeof validAreas[number] : 'overview';
