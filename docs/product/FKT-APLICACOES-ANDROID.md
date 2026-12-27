@@ -562,3 +562,30 @@ A regra de trial descrita nas secções históricas acima foi substituída:
 - Não tornar a publicação dependente de lojas de aplicações nem de diagnóstico específico do Play Protect.
 
 **Estado técnico confirmado:** o package.json tem build dedicado build:campo, mas não apresenta dependências/scripts de empacotamento desktop. Não foi ainda implementado nem validado qualquer instalador Windows, macOS ou Linux.
+
+
+## 17. Estado real das builds Desktop e Campo — 27/12/2026
+
+Esta secção prevalece sobre notas históricas anteriores que indiquem que não existem instaladores Desktop ou que a assinatura Android ainda não foi configurada.
+
+### FKT Escritório Desktop — execução CI 52167003209
+
+- Windows: job concluído com sucesso; artefacto `fkt-escritorio-windows` publicado (7 474 028 bytes).
+- Linux: job concluído com sucesso; artefacto `fkt-escritorio-linux` publicado (91 243 844 bytes).
+- macOS: job ainda em fila na última verificação; não existe artefacto macOS nesta execução.
+- Os dois artefactos disponíveis expiram em 26/01/2027.
+- A página pública FKT apresenta ligações para a execução e identifica os artefactos por sistema operativo.
+- **Limite:** build CI concluída não equivale a teste de instalação, arranque, autenticação, navegação e encerramento em computadores reais. As builds são apenas para avaliação e não estão aprovadas como distribuição de produção.
+
+### FKT Campo Android
+
+- A keystore local foi criada e os quatro GitHub Actions Secrets de assinatura foram configurados.
+- O workflow `.github/workflows/android-release.yml` ainda não produziu uma APK release assinada validada. As execuções observadas continuam a falhar sem jobs identificáveis na API.
+- A APK debug/POC do workflow 52126628930 continua a ser a única APK comprovadamente gerada e instalada pelo utilizador; expira em 03/01/2027 e não é para produção.
+
+### Comunicação pública
+
+- A página inicial, a página «Como funciona», a página «Novidades», a FAQ pública e o manual identificam as builds Desktop como temporárias e não validadas em equipamento real.
+- A APK Campo permanece identificada como experimental/debug.
+- O site FKT é o ponto público de descoberta. Nesta fase, os botões encaminham para os artefactos temporários do GitHub Actions; a distribuição permanente alojada no site continua pendente.
+- Não anunciar macOS nem APK Campo de produção enquanto não existirem artefactos e validação correspondentes.
