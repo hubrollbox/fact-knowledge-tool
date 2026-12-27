@@ -5,7 +5,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 
 const mocks = vi.hoisted(() => ({
   support: {
-    user: { id: 'user-1' },
+    user: { id: 'user-1' } as { id: string } | null,
     isGlobalAdmin: false,
     loading: false,
     faqs: [],
