@@ -1086,10 +1086,17 @@ export default function FleetDashboard() {
     const makeColumn = analysis.suggestedMapping.make;
     const modelColumn = analysis.suggestedMapping.model;
     const yearColumn = analysis.suggestedMapping.manufacture_year;
+    const vinColumn = analysis.suggestedMapping.vin;
+    const serialColumn = analysis.suggestedMapping.serial_number;
+    const energyColumn = analysis.suggestedMapping.energy_source;
     const existingRegistrations = new Set(assets.map(asset => asset.registration_number?.trim().toLocaleLowerCase('en')).filter(Boolean));
     const existingReferences = new Set(assets.map(asset => asset.internal_reference?.trim().toLocaleLowerCase('en')).filter(Boolean));
+    const existingVins = new Set(assets.map(asset => asset.vin?.trim().toUpperCase()).filter(Boolean));
+    const existingSerials = new Set(assets.map(asset => asset.serial_number?.trim().toUpperCase()).filter(Boolean));
     const seenRegistrations = new Set<string>();
     const seenReferences = new Set<string>();
+    const seenVins = new Set<string>();
+    const seenSerials = new Set<string>();
     const rows: Record<string, unknown>[] = [];
     let skipped = 0;
     let invalid = 0;
@@ -1102,8 +1109,15 @@ export default function FleetDashboard() {
       const reference = referenceColumn === undefined ? '' : (values[referenceColumn] ?? '').trim();
       const normalizedRegistration = registration.toLocaleLowerCase('en');
       const normalizedReference = reference.toLocaleLowerCase('en');
+      const vin = vinColumn === undefined ? '' : (values[vinColumn] ?? '').trim().toUpperCase();
+      const serialNumber = serialColumn === undefined ? '' : (values[serialColumn] ?? '').trim();
+      const normalizedSerial = serialNumber.toUpperCase();
+      const energySource = energyColumn === undefined ? '' : (values[energyColumn] ?? '').trim();
+      if (vin.length > 32 || serialNumber.length > 100 || energySource.length > 60) { invalid += 1; continue; }
       if ((normalizedRegistration && (existingRegistrations.has(normalizedRegistration) || seenRegistrations.has(normalizedRegistration))) ||
-          (normalizedReference && (existingReferences.has(normalizedReference) || seenReferences.has(normalizedReference)))) {
+          (normalizedReference && (existingReferences.has(normalizedReference) || seenReferences.has(normalizedReference))) ||
+          (vin && (existingVins.has(vin) || seenVins.has(vin))) ||
+          (normalizedSerial && (existingSerials.has(normalizedSerial) || seenSerials.has(normalizedSerial)))) {
         skipped += 1;
         continue;
       }
@@ -1115,6 +1129,8 @@ export default function FleetDashboard() {
       }
       if (normalizedRegistration) seenRegistrations.add(normalizedRegistration);
       if (normalizedReference) seenReferences.add(normalizedReference);
+      if (vin) seenVins.add(vin);
+      if (normalizedSerial) seenSerials.add(normalizedSerial);
       rows.push({
         workspace_id: workspace.id,
         asset_type: csvAssetType,
@@ -1124,6 +1140,9 @@ export default function FleetDashboard() {
         make: makeColumn === undefined ? null : (values[makeColumn]?.trim() || null),
         model: modelColumn === undefined ? null : (values[modelColumn]?.trim() || null),
         manufacture_year: manufactureYear,
+        vin: vin || null,
+        serial_number: serialNumber || null,
+        energy_source: energySource || null,
       });
     }
     if (rows.length === 0) {
@@ -1652,6 +1671,9 @@ export default function FleetDashboard() {
       make: asset.make,
       model: asset.model,
       manufacture_year: asset.manufacture_year,
+      vin: asset.vin,
+      serial_number: asset.serial_number,
+      energy_source: asset.energy_source,
       status: statusLabels[asset.status],
       assigned_people: activeAssignments
         .filter(assignment => assignment.asset_id === asset.id)
