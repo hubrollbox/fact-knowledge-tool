@@ -12,8 +12,8 @@ SELECT ok(
   AND NOT has_table_privilege('authenticated','public.fleet_import_calculations','DELETE'),
   'Clientes só podem consultar os cálculos directamente'
 );
-SELECT ok(has_function('public','fkt_fleet_calculate_import_row',ARRAY['uuid','uuid','uuid','uuid']),'RPC de cálculo por linha existe');
-SELECT ok(has_function('public','fkt_fleet_review_import_calculation',ARRAY['uuid','uuid','text']),'RPC de aprovação/rejeição existe');
+SELECT has_function('public','fkt_fleet_calculate_import_row',ARRAY['uuid','uuid','uuid','uuid'],'RPC de cálculo por linha existe');
+SELECT has_function('public','fkt_fleet_review_import_calculation',ARRAY['uuid','uuid','text'],'RPC de aprovação/rejeição existe');
 SELECT ok(
   (SELECT prosecdef FROM pg_proc WHERE oid='public.fkt_fleet_calculate_import_row(uuid,uuid,uuid,uuid)'::regprocedure)
   AND (SELECT prosecdef FROM pg_proc WHERE oid='public.fkt_fleet_review_import_calculation(uuid,uuid,text)'::regprocedure),
@@ -21,8 +21,8 @@ SELECT ok(
 );
 SELECT ok(
   has_function_privilege('authenticated','public.fkt_fleet_calculate_import_row(uuid,uuid,uuid,uuid)','EXECUTE')
-  AND has_function_privilege('authenticated','public.fkt_fleet_review_import_calculation(uuid,uuid,text,text)','EXECUTE')
-  AND NOT has_function_privilege('anon','public.fkt_fleet_review_import_calculation(uuid,uuid,text,text)','EXECUTE'),
+  AND has_function_privilege('authenticated','public.fkt_fleet_review_import_calculation(uuid,uuid,text)','EXECUTE')
+  AND NOT has_function_privilege('anon','public.fkt_fleet_review_import_calculation(uuid,uuid,text)','EXECUTE'),
   'Só utilizadores autenticados podem chamar os RPC'
 );
 SELECT ok(
@@ -43,18 +43,18 @@ SELECT ok(
 );
 SELECT ok(position('finance_items' in pg_get_functiondef('public.fkt_fleet_calculate_import_row(uuid,uuid,uuid,uuid)'::regprocedure))=0,'Calcular não cria compromisso financeiro');
 SELECT ok(
-  position('finance_items' in pg_get_functiondef('public.fkt_fleet_review_import_calculation(uuid,uuid,text,text)'::regprocedure))>0
-  AND position('manage_items' in pg_get_functiondef('public.fkt_fleet_review_import_calculation(uuid,uuid,text,text)'::regprocedure))>0,
+  position('finance_items' in pg_get_functiondef('public.fkt_fleet_review_import_calculation(uuid,uuid,text)'::regprocedure))>0
+  AND position('manage_items' in pg_get_functiondef('public.fkt_fleet_review_import_calculation(uuid,uuid,text)'::regprocedure))>0,
   'A aprovação cria compromisso apenas com permissão Tesouraria'
 );
 SELECT ok(
-  position('ON CONFLICT' in pg_get_functiondef('public.fkt_fleet_review_import_calculation(uuid,uuid,text,text)'::regprocedure))>0
-  AND position('source_record_id' in pg_get_functiondef('public.fkt_fleet_review_import_calculation(uuid,uuid,text,text)'::regprocedure))>0,
+  position('ON CONFLICT' in pg_get_functiondef('public.fkt_fleet_review_import_calculation(uuid,uuid,text)'::regprocedure))>0
+  AND position('source_record_id' in pg_get_functiondef('public.fkt_fleet_review_import_calculation(uuid,uuid,text)'::regprocedure))>0,
   'A aprovação impede compromissos duplicados'
 );
 SELECT ok(
-  position('receivable' in pg_get_functiondef('public.fkt_fleet_review_import_calculation(uuid,uuid,text,text)'::regprocedure))>0
-  AND position('payable' in pg_get_functiondef('public.fkt_fleet_review_import_calculation(uuid,uuid,text,text)'::regprocedure))>0,
+  position('receivable' in pg_get_functiondef('public.fkt_fleet_review_import_calculation(uuid,uuid,text)'::regprocedure))>0
+  AND position('payable' in pg_get_functiondef('public.fkt_fleet_review_import_calculation(uuid,uuid,text)'::regprocedure))>0,
   'A aprovação respeita a direcção a receber ou a pagar'
 );
 
