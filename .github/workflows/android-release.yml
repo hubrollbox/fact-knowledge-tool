@@ -128,13 +128,32 @@ jobs:
               }
 
           '''
-          if 'signingConfigs {' not in text:
-              text = text.replace('android {', 'android {\n' + signing, 1)
           import re
-          text = re.sub(r"versionCode\s+\d+", f'versionCode {version["versionCode"]}', text, count=1)
-          text = re.sub(r'versionName\s+"[^"]+"', f'versionName "{version["versionName"]}"', text, count=1)
-          text = text.replace('            release {', '            release {\n                signingConfig signingConfigs.release', 1)
+          if 'signingConfigs {' not in text:
+              text, count = re.subn(r'android\\s*\\{', lambda m: m.group(0) + '\\n' + signing, text, count=1)
+              if count != 1:
+                  raise SystemExit('Could not insert Android signingConfigs block')
+          text = re.sub(r"versionCode\\s+\\d+", f'versionCode {version["versionCode"]}', text, count=1)
+          text = re.sub(r'versionName\\s+"[^"]+"', f'versionName "{version["versionName"]}"', text, count=1)
+          build_types = re.search(r'(?m)^([ \\t]*)buildTypes\\s*\\{', text)
+          if not build_types:
+              raise SystemExit('Could not find Android buildTypes block')
+          release_pattern = re.compile(r'(?m)^([ \\t]*)release\\s*\\{')
+          release_match = release_pattern.search(text, build_types.end())
+          if not release_match:
+              raise SystemExit('Could not find release build type')
+          block_start = release_match.end()
+          block_end = text.find('\\n' + release_match.group(1) + '}', block_start)
+          if block_end < 0:
+              raise SystemExit('Could not find end of release build type')
+          release_block = text[block_start:block_end]
+          if 'signingConfig signingConfigs.release' not in release_block:
+              indent = release_match.group(1) + '    '
+              text = text[:block_start] + '\\n' + indent + 'signingConfig signingConfigs.release' + text[block_start:]
+          if 'signingConfigs.release' not in text:
+              raise SystemExit('Release signing config was not applied')
           gradle.write_text(text)
+          print('Verified: release build type references signingConfigs.release')
           PY
 
       - name: Build signed release APK
