@@ -168,9 +168,9 @@ Deno.test("creates a pending subscription with idempotency and hosted checkout r
         requestHeaders = new Headers(init?.headers);
         requestBody = JSON.parse(String(init?.body));
         return Response.json({
-          id: "subscription-123",
+          id: "123e4567-e89b-42d3-a456-426614174000",
           status: "pending",
-          setup_order_id: "order-123",
+          setup_order_id: "223e4567-e89b-42d3-a456-426614174000",
         });
       },
     },
@@ -184,7 +184,7 @@ Deno.test("creates a pending subscription with idempotency and hosted checkout r
     setup_order_redirect_url: "https://app.example.com/billing/return",
   });
   assertEquals(subscription.status, "pending");
-  assertEquals(subscription.setup_order_id, "order-123");
+  assertEquals(subscription.setup_order_id, "223e4567-e89b-42d3-a456-426614174000");
 });
 
 Deno.test("rejects non-HTTPS subscription return URLs", async () => {
@@ -217,23 +217,23 @@ Deno.test("retrieves subscription state and setup order checkout URL", async () 
   const requestedUrls: string[] = [];
   const fetcher: typeof fetch = async (input) => {
     requestedUrls.push(String(input));
-    if (String(input).endsWith("/subscriptions/subscription-123")) {
-      return Response.json({ id: "subscription-123", status: "active" });
+    if (String(input).endsWith("/subscriptions/123e4567-e89b-42d3-a456-426614174000")) {
+      return Response.json({ id: "123e4567-e89b-42d3-a456-426614174000", status: "active" });
     }
     return Response.json({
-      id: "order-123",
+      id: "223e4567-e89b-42d3-a456-426614174000",
       state: "pending",
-      checkout_url: "https://checkout.revolut.com/pay/order-123",
+      checkout_url: "https://checkout.revolut.com/pay/223e4567-e89b-42d3-a456-426614174000",
     });
   };
   const options = { environment: "sandbox" as const, apiKey: "sandbox-test-key", fetcher };
-  const subscription = await retrieveRevolutSubscription("subscription-123", options);
-  const order = await retrieveRevolutOrder("order-123", options);
+  const subscription = await retrieveRevolutSubscription("123e4567-e89b-42d3-a456-426614174000", options);
+  const order = await retrieveRevolutOrder("223e4567-e89b-42d3-a456-426614174000", options);
   assertEquals(subscription.status, "active");
-  assertEquals(order.checkout_url, "https://checkout.revolut.com/pay/order-123");
+  assertEquals(order.checkout_url, "https://checkout.revolut.com/pay/223e4567-e89b-42d3-a456-426614174000");
   assertEquals(requestedUrls, [
-    "https://sandbox-merchant.revolut.com/api/subscriptions/subscription-123",
-    "https://sandbox-merchant.revolut.com/api/orders/order-123",
+    "https://sandbox-merchant.revolut.com/api/subscriptions/123e4567-e89b-42d3-a456-426614174000",
+    "https://sandbox-merchant.revolut.com/api/orders/223e4567-e89b-42d3-a456-426614174000",
   ]);
 });
 
