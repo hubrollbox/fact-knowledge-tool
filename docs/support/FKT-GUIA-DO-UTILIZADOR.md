@@ -403,3 +403,17 @@ Nunca envie palavras-passe, códigos de autenticação, chaves secretas ou docum
 As instruções operacionais só devem ser publicadas quando o percurso correspondente estiver implementado, integrado, publicado e validado com os perfis e permissões relevantes. Os capítulos de módulos indisponíveis explicam o âmbito e as limitações, não autorizam a sua utilização.
 
 Sempre que a interface mudar, este manual e as FAQ da Ajuda e Suporte devem ser revistos em conjunto. A data de revisão só deve ser actualizada após validação funcional efectiva.
+
+
+## 7. Aplicações instaláveis — estado de avaliação (27/12/2026)
+
+O FKT disponibiliza duas experiências ligadas à mesma plataforma:
+
+- **FKT Escritório:** aplicação web e aplicação desktop instalável. Existem builds temporárias de avaliação para Windows e Linux. O instalador macOS ainda não está disponível na execução actual.
+- **FKT Campo:** aplicação Android. A APK disponível nesta fase é uma debug/POC experimental, não destinada a produção nem à utilização com dados reais.
+
+As ligações de acesso são apresentadas na página pública do FKT, na secção «Aplicações instaláveis». Os instaladores Desktop encontram-se nos artefactos `fkt-escritorio-windows` e `fkt-escritorio-linux` da execução de 27/12/2026 e expiram em 26/01/2027. A APK experimental Campo encontra-se no artefacto `fkt-campo-android-debug-poc-not-for-production` e expira em 03/01/2027.
+
+**Limitações importantes:** os instaladores Desktop ainda não foram testados em computadores reais nem validados como versões finais de produção. A APK Campo também não concluiu a validação funcional e de segurança. Não utilizar estas builds com dados reais. O Campo funciona online nesta fase; não assumir funcionamento offline. Campo e Escritório partilham a mesma conta, workspace, permissões, backend e dados.
+
+Estas builds são artefactos temporários de CI para avaliação. Não representam ainda uma distribuição permanente nem substituem uma release assinada e validada.
