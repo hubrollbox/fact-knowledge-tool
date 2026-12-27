@@ -15,7 +15,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-release:
@@ -143,12 +143,19 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           sha256sum "$APK" > "$APK.sha256"
 
-      - name: Publish signed APK artifact
-        uses: actions/upload-artifact@v4
+      - name: Prepare permanent release assets
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk fkt-campo-android-release.apk
+          cp android/app/build/outputs/apk/release/app-release.apk.sha256 fkt-campo-android-release.apk.sha256
+
+      - name: Publish signed APK as GitHub release
+        uses: softprops/action-gh-release@v2
         with:
-          name: fkt-campo-android-release-${{ inputs.version_name }}
-          path: |
-            android/app/build/outputs/apk/release/app-release.apk
-            android/app/build/outputs/apk/release/app-release.apk.sha256
-          if-no-files-found: error
-          retention-days: 30
+          tag_name: campo-v${{ inputs.version_name }}
+          name: FKT Campo v${{ inputs.version_name }}
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: |
+            fkt-campo-android-release.apk
+            fkt-campo-android-release.apk.sha256
