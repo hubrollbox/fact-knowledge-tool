@@ -134,7 +134,18 @@ A entrada Android está separada da aplicação Escritório:
 
 **Limites actuais:** a POC ainda é uma aplicação React em WebView empacotada para Android, não uma implementação nativa completa. Não existe ainda prova de captura/upload de evidência no runtime Android. O fluxo offline de Works não é incluído nesta entrada Android. O APK anterior, que empacotava a aplicação web completa, não conta como validação.
 
-**Estado de validação:** build dedicado, typecheck e lint concluídos com sucesso no CI do commit da POC. Testes automatizados gerais ainda em execução no momento desta actualização. APK dedicado, instalação em dispositivo, sessão/workspace, permissões, sessão expirada, erro de rede e captura de evidência permanecem pendentes.
+**Estado de validação — 27-12-2026:**
+- [x] Build dedicado, typecheck, lint e CI aprovados.
+- [x] APK debug dedicado gerado no workflow [52126628930](https://github.com/hubrollbox/fact-knowledge-tool/actions/runs/52126628930), commit `1a13ee68bed0cdc207c4332f84fcd493e1e200b9`.
+- [x] Instalação e abertura inicial confirmadas pelo utilizador num dispositivo Android.
+- [ ] Validar autenticação, workspace, permissões, sessão expirada e erro de rede.
+- [ ] Validar captura e envio de evidência através de fluxo suportado e seguro.
+
+O artefacto actual chama-se `fkt-campo-android-debug-poc-not-for-production`, tem cerca de 4,8 MB e expira em **03-01-2027**. A obtenção faz-se pela execução GitHub Actions acima, descarregando o artefacto e extraindo o APK. Esta disponibilidade é temporária; não equivale a uma publicação permanente nem à distribuição pela Google Play.
+
+**Aviso de instalação:** por se tratar de uma APK debug instalada fora da Google Play, o Android pode apresentar um aviso do Google Play Protect. A origem do ficheiro deve ser confirmada antes de prosseguir. A aceitação do aviso pelo utilizador não constitui validação de segurança nem aprovação da Google.
+
+A POC continua a ser uma aplicação React em WebView empacotada para Android, não uma implementação nativa completa. Não existe ainda prova de captura/upload de evidência no runtime Android. O fluxo offline de Works não é incluído nesta entrada Android.
 
 
 ---
