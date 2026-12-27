@@ -1,6 +1,10 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
+  createRevolutCustomer,
+  createRevolutSubscription,
   getRevolutBaseUrl,
+  retrieveRevolutOrder,
+  retrieveRevolutSubscription,
   revolutRequest,
   verifyRevolutWebhookSignature,
 } from "./revolut.ts";
@@ -100,4 +104,134 @@ Deno.test("sends the API version and Sandbox credentials only to the Sandbox hos
   assertEquals(authorization, "Bearer sandbox-test-key");
   assertEquals(apiVersion, "2026-10-06");
   assertEquals(result.id, "sandbox-subscription");
+});
+
+
+Deno.test("creates a Revolut customer using the supplied email and name", async () => {
+  let requestUrl = "";
+  let requestBody: Record<string, unknown> = {};
+  const customer = await createRevolutCustomer(
+    { email: "billing@example.com", full_name: "FKT Test" },
+    {
+      environment: "sandbox",
+      apiKey: "sandbox-test-key",
+      fetcher: async (input, init) => {
+        requestUrl = String(input);
+        requestBody = JSON.parse(String(init?.body));
+        return Response.json({ id: "customer-123", email: "billing@example.com" });
+      },
+    },
+  );
+  assertEquals(requestUrl, "https://sandbox-merchant.revolut.com/api/customers");
+  assertEquals(requestBody, { email: "billing@example.com", full_name: "FKT Test" });
+  assertEquals(customer.id, "customer-123");
+});
+
+Deno.test("rejects invalid customer email before calling Revolut", async () => {
+  let called = false;
+  try {
+    await createRevolutCustomer(
+      { email: "not-an-email" },
+      {
+        environment: "sandbox",
+        apiKey: "sandbox-test-key",
+        fetcher: async () => {
+          called = true;
+          return Response.json({});
+        },
+      },
+    );
+  } catch (error) {
+    assertEquals((error as Error).message, "REVOLUT_CUSTOMER_EMAIL_INVALID");
+  }
+  assertEquals(called, false);
+});
+
+Deno.test("creates a pending subscription with idempotency and hosted checkout redirect", async () => {
+  let requestUrl = "";
+  let requestHeaders = new Headers();
+  let requestBody: Record<string, unknown> = {};
+  const subscription = await createRevolutSubscription(
+    {
+      customer_id: "customer-123",
+      plan_variation_id: "variation-123",
+      external_reference: "workspace-123:pro:monthly",
+      setup_order_redirect_url: "https://app.example.com/billing/return",
+      idempotency_key: "fkt-workspace-123-pro-monthly",
+    },
+    {
+      environment: "sandbox",
+      apiKey: "sandbox-test-key",
+      fetcher: async (input, init) => {
+        requestUrl = String(input);
+        requestHeaders = new Headers(init?.headers);
+        requestBody = JSON.parse(String(init?.body));
+        return Response.json({
+          id: "subscription-123",
+          status: "pending",
+          setup_order_id: "order-123",
+        });
+      },
+    },
+  );
+  assertEquals(requestUrl, "https://sandbox-merchant.revolut.com/api/subscriptions");
+  assertEquals(requestHeaders.get("Idempotency-Key"), "fkt-workspace-123-pro-monthly");
+  assertEquals(requestBody, {
+    customer_id: "customer-123",
+    plan_variation_id: "variation-123",
+    external_reference: "workspace-123:pro:monthly",
+    setup_order_redirect_url: "https://app.example.com/billing/return",
+  });
+  assertEquals(subscription.status, "pending");
+  assertEquals(subscription.setup_order_id, "order-123");
+});
+
+Deno.test("rejects non-HTTPS subscription return URLs", async () => {
+  let called = false;
+  try {
+    await createRevolutSubscription(
+      {
+        customer_id: "customer-123",
+        plan_variation_id: "variation-123",
+        external_reference: "workspace-123:pro:monthly",
+        setup_order_redirect_url: "http://app.example.com/return",
+        idempotency_key: "idempotency-key",
+      },
+      {
+        environment: "sandbox",
+        apiKey: "sandbox-test-key",
+        fetcher: async () => {
+          called = true;
+          return Response.json({});
+        },
+      },
+    );
+  } catch (error) {
+    assertEquals((error as Error).message, "REVOLUT_SUBSCRIPTION_REDIRECT_URL_INVALID");
+  }
+  assertEquals(called, false);
+});
+
+Deno.test("retrieves subscription state and setup order checkout URL", async () => {
+  const requestedUrls: string[] = [];
+  const fetcher: typeof fetch = async (input) => {
+    requestedUrls.push(String(input));
+    if (String(input).endsWith("/subscriptions/subscription-123")) {
+      return Response.json({ id: "subscription-123", status: "active" });
+    }
+    return Response.json({
+      id: "order-123",
+      state: "pending",
+      checkout_url: "https://checkout.revolut.com/pay/order-123",
+    });
+  };
+  const options = { environment: "sandbox" as const, apiKey: "sandbox-test-key", fetcher };
+  const subscription = await retrieveRevolutSubscription("subscription-123", options);
+  const order = await retrieveRevolutOrder("order-123", options);
+  assertEquals(subscription.status, "active");
+  assertEquals(order.checkout_url, "https://checkout.revolut.com/pay/order-123");
+  assertEquals(requestedUrls, [
+    "https://sandbox-merchant.revolut.com/api/subscriptions/subscription-123",
+    "https://sandbox-merchant.revolut.com/api/orders/order-123",
+  ]);
 });
