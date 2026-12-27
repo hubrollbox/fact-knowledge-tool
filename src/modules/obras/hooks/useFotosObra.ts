@@ -95,7 +95,6 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
         const photoDownloads = await Promise.all(data.map(async (photo) => {
           const { data: blob, error } = await supabase.functions.invoke('download-works-photo', {
             body: { photo_id: photo.id },
-            responseType: 'blob',
           });
           if (error) return { photo, url: null as string | null, error };
           if (!(blob instanceof Blob)) return { photo, url: null as string | null, error: new Error('O serviço não devolveu a fotografia.') };
