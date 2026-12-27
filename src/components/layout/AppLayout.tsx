@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare, Building2, FolderKanban,
+  Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare, Building2, FolderKanban,
   Dog, Calendar, HardHat, Headset, ListChecks, ClipboardCheck,
   MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight, Wallet, CarFront, Archive, Plus
 } from 'lucide-react';
@@ -12,7 +12,6 @@ import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertasBadge } from '@/components/AlertasBadge';
 import { Footer } from '@/components/layout/Footer';
 import { GlobalSearch } from '@/components/search/GlobalSearch';
@@ -118,7 +117,7 @@ function itemIsActive(pathname: string, item: NavigationItem) {
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const { workspace, activeModules, isModulesError, refetchModules } = useModuloActivo();
   const { isOwner: isWorkspaceOwner, canWrite } = useWorkspaceRole();
   const { isGlobalAdmin } = useFktGlobalAdmin();
@@ -241,11 +240,6 @@ export function AppLayout({ children }: AppLayoutProps) {
     document.documentElement.classList.toggle('dark', dark);
     localStorage.setItem('fkt-theme', dark ? 'dark' : 'light');
   }, [dark]);
-
-  const handleSignOut = async () => {
-    const signedOut = await signOut();
-    if (signedOut) navigate('/');
-  };
 
   const linkClass = (item: NavigationItem, compact = false) => ({ isActive }: { isActive: boolean }) => {
     const active = isActive || itemIsActive(location.pathname, item);
