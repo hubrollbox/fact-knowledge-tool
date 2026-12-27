@@ -14,7 +14,7 @@ on:
       - ".github/workflows/desktop-build.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -93,3 +93,36 @@ jobs:
             src-tauri/target/release/bundle/rpm/*.rpm
           if-no-files-found: error
           retention-days: 30
+
+
+  publish-evaluation-release:
+    name: Publish public evaluation downloads
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download platform installers
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: false
+
+      - name: Package stable public filenames
+        run: |
+          cd release-assets
+          for platform in windows macos linux; do
+            test -d "fkt-escritorio-$platform"
+            zip -r "../fkt-escritorio-$platform.zip" "fkt-escritorio-$platform"
+          done
+
+      - name: Publish or update public evaluation release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-evaluation
+          name: FKT Escritório — avaliação
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: |
+            fkt-escritorio-windows.zip
+            fkt-escritorio-macos.zip
+            fkt-escritorio-linux.zip
