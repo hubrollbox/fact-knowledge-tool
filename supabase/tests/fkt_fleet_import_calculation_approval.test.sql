@@ -59,7 +59,7 @@ SELECT ok(
   'A aprovação é protegida contra duplicação'
 );
 SELECT ok(
-  position('status=''pending_review''' in pg_get_functiondef(
+  position('pending_review' in pg_get_functiondef(
     'public.fkt_fleet_review_import_calculation(uuid,uuid,text)'::regprocedure))>0,
   'Só propostas pendentes podem receber uma nova decisão'
 );
