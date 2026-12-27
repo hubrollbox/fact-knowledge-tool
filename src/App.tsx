@@ -19,6 +19,9 @@ registerOfflineDomainLifecycleAdapter(worksOfflineLifecycleAdapter);
 
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const PrecosUtilizacao = lazy(() => import("./pages/PrecosUtilizacao"));
+const ComoFunciona = lazy(() => import("./pages/ComoFunciona"));
+const ProgramaFundador = lazy(() => import("./pages/ProgramaFundador"));
+const Novidades = lazy(() => import("./pages/Novidades"));
 const Login = lazy(() => import("./pages/Login"));
 const AceitarTermos = lazy(() => import("./pages/AceitarTermos"));
 const RedefinirPalavraPasse = lazy(() => import("./pages/RedefinirPalavraPasse"));
@@ -137,6 +140,9 @@ const App = () => (
             <Route path="/aceitar-termos" element={<ProtectedRoute allowNoWorkspace><AceitarTermos /></ProtectedRoute>} />
             <Route path="/redefinir-palavra-passe" element={<RedefinirPalavraPasse />} />
             <Route path="/precos" element={<PrecosUtilizacao />} />
+            <Route path="/precos/programa-fundador" element={<ProgramaFundador />} />
+            <Route path="/como-funciona" element={<ComoFunciona />} />
+            <Route path="/novidades" element={<Novidades />} />
             <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><AdminRoute><AppLayout><GlobalAdminConsole /></AppLayout></AdminRoute></ProtectedRoute>} />
             <Route path="/campo" element={<ProtectedRoute allowNoWorkspace><CampoEntry /></ProtectedRoute>} />
             <Route path="/campo/hoje" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Campo"><CampoHoje /></CampoAppLayout></ProtectedRoute>} />
