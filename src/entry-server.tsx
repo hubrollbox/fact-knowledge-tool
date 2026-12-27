@@ -16,6 +16,7 @@ import Termos from "@/pages/Termos";
 import Privacidade from "@/pages/Privacidade";
 import Licenca from "@/pages/Licenca";
 import AjudaSuporte from "@/pages/AjudaSuporte";
+import Downloads from "@/pages/Downloads";
 import { getModuloPublico } from "@/data/catalogoPublico";
 import { getPublicPageStructuredData } from "@/lib/publicStructuredData";
 
@@ -32,6 +33,7 @@ export const publicPrerenderRoutes = [
   "/precos",
   "/precos/programa-fundador",
   "/como-funciona",
+  "/downloads",
   "/novidades",
   "/ajuda-suporte",
   "/seguranca",
@@ -67,6 +69,9 @@ export function createPublicPageElement(path: string) {
       break;
     case "/como-funciona":
       page = <Route path="/como-funciona" element={<ComoFunciona />} />;
+      break;
+    case "/downloads":
+      page = <Route path="/downloads" element={<Downloads />} />;
       break;
     case "/novidades":
       page = <Route path="/novidades" element={<Novidades />} />;
@@ -133,6 +138,10 @@ export function getPublicPageMetadata(path: string) {
     "/como-funciona": {
       title: "Ver como funciona — FKT",
       description: "Conheça o funcionamento do FKT, os vídeos demonstrativos e como pedir acesso ao workspace de demonstração.",
+    },
+    "/downloads": {
+      title: "Downloads — FKT",
+      description: "Descarregue as aplicações FKT Campo e FKT Escritório. Consulte versões de avaliação, requisitos e instruções de instalação.",
     },
     "/novidades": {
       title: "Estado dos módulos e novidades — FKT",
