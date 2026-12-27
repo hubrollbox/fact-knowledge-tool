@@ -524,13 +524,13 @@ A regra de trial descrita nas secções históricas acima foi substituída:
 ## 15. Distribuição Android — decisão de canal (27-12-2026)
 
 - A única APK a distribuir é a do **FKT Campo**. O FKT Escritório continua web/desktop.
-- Canal inicial: **página oficial FKT**, com ligação para o asset de uma **GitHub Release**. A Release fornece um URL estável por versão e evita depender de artefactos temporários do GitHub Actions.
+- Canal inicial: **site oficial FKT**, como único ponto público de descoberta e download. O alojamento técnico dos ficheiros será integrado no próprio site.
 - A distribuição inicial será directa, fora da Google Play. Não anunciar presença na Play Store.
 - O artefacto debug/POC do workflow 52126628930 é apenas para avaliação técnica, expira em 03-01-2027 e não deve ser promovido a release.
 - Cada release pública terá APK assinada, versão, data, requisitos mínimos, changelog e SHA-256 publicados.
 - A chave de assinatura deve ser criada e guardada fora do repositório; o workflow recebe-a exclusivamente por GitHub Actions Secrets. Nunca colocar keystore, passwords ou chave privada no Git.
 - A página pública só muda para «descarregar FKT Campo» quando existir uma release assinada e o teste de instalação/actualização/integridade estiver concluído.
-- O aviso Play Protect não será contornado nem instruído a ignorar. A publicação fica bloqueada até existir diagnóstico baseado no pacote assinado e evidência verificável.
+- O Play Protect não é critério de distribuição nesta fase; não há publicação na Google Play.
 
 **Bloqueio actual:** não existe ainda evidência de keystore de release nem dos GitHub Secrets de assinatura. Sem esses elementos não é possível gerar uma APK assinada para distribuição. A APK debug actual continua identificada como não destinada a produção.
 
