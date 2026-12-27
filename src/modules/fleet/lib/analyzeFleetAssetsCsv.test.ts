@@ -4,7 +4,7 @@ import { parseFleetCsv } from './parseFleetCsv';
 
 describe('analyzeFleetAssetsCsv', () => {
   it('maps Portuguese and English asset headers independently of activity reports', () => {
-    const preview = parseFleetCsv('Designação;Matrícula;Marca;Modelo;Ano\nCarrinha 1;AA-00-AA;Ford;Transit;2022');
+    const preview = parseFleetCsv('Designação;Matrícula;Marca;Modelo;Ano;VIN;Número de série;Combustível\nCarrinha 1;AA-00-AA;Ford;Transit;2022;VF1AAAAA;SERIE-01;Gasóleo');
     expect(analyzeFleetAssetsCsv(preview).suggestedMapping).toEqual({
       display_name: 0,
       registration_number: 1,
