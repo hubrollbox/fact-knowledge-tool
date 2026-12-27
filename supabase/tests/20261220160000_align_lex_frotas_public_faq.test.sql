@@ -110,7 +110,7 @@ SELECT ok(
     WHERE module = 'fleet' AND is_published
       AND question = 'Posso importar relatórios da Uber e da Bolt?'
       AND answer ILIKE '%formato especificamente validado%'
-      AND answer ILIKE '%nem sincronização automática%'
+      AND answer ILIKE '%não existe sincronização automática%'
   ),
   'A importação de relatórios Uber e Bolt não é apresentada como integração disponível'
 );
