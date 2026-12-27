@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, Mail, Send } from 'lucide-react';
+import { ArrowLeft, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -52,20 +52,12 @@ export default function Contacto() {
               <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Vamos falar sobre o seu trabalho.</h1>
               <p className="leading-relaxed text-muted-foreground">Envie um pedido de informação ou solicite uma demonstração. Indique a actividade e o que pretende acompanhar com o FKT.</p>
             </div>
-            <div className="rounded-lg border border-border bg-card p-5">
-              <div className="flex items-center gap-3"><Mail className="h-5 w-5 text-primary" /><h2 className="font-semibold">Contacto por email</h2></div>
-              <a className="mt-2 inline-block text-sm text-primary underline-offset-4 hover:underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-            </div>
-            <div className="rounded-lg border border-border bg-secondary/30 p-5">
-              <div className="flex items-center gap-3"><CalendarDays className="h-5 w-5 text-primary" /><h2 className="font-semibold">Demonstrações</h2></div>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Após recebermos o pedido, responderemos por email para avaliar a necessidade e, se aplicável, combinar uma data. Não existe ainda um calendário de marcação automática.</p>
-            </div>
           </section>
 
           <section className="rounded-xl border border-border bg-card p-5 sm:p-8">
             <div className="mb-6 space-y-2">
-              <h2 className="text-xl font-semibold">Enviar pedido</h2>
-              <p className="text-sm text-muted-foreground">O formulário prepara uma mensagem no seu programa de email. A mensagem só é enviada depois de a confirmar nesse programa.</p>
+              <h2 className="text-xl font-semibold">Formulário de contacto</h2>
+              <p className="text-sm text-muted-foreground">Preencha os campos para pedir informações ou uma demonstração. Ao submeter, será aberta uma mensagem no seu programa de email para confirmação do envio.</p>
             </div>
             <form onSubmit={submit} className="space-y-5">
               <div className="grid gap-4 sm:grid-cols-2">
