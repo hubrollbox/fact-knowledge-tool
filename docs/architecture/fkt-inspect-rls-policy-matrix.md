@@ -890,3 +890,16 @@ Consulta read-only às expressões de `pg_policies`, resolvidas contra `pg_proc`
 - Funções identificadas: `fkt_account_is_approved`, `inspect_can_access_audit_evidence`, `inspect_can_access_internal_audit_notes`, `inspect_can_access_record_evidence`, `inspect_can_create_audit`, `inspect_can_edit_audit_results`, `inspect_can_edit_audit_template_version`, `inspect_can_edit_food_safety_plan`, `inspect_can_manage_audit_templates`, `inspect_can_manage_establishment_membership`, `inspect_can_read_audit`, `inspect_can_read_establishment_history`, `inspect_can_read_food_safety_plan`, `inspect_has_active_audit_assignment`, `inspect_has_active_establishment_role`, `inspect_is_audit_workspace_manager`, `inspect_is_audit_workspace_member`, `inspect_workspace_module_access_allowed`, `workspace_can_read`, `workspace_can_write`, `workspace_has_owner_access`, `workspace_module_access_allowed`.
 
 **Limite:** esta lista cobre chamadas directas encontradas no texto das policies. Não é uma análise completa da árvore de chamadas transitivas, dos privilégios do owner das funções ou da exposição do schema pela Data API. A função `fkt_account_is_approved()` tem semântica a confirmar: a definição observada aceita estados `pending` e `approved`; não concluir que isso é defeito sem reconciliar a regra de negócio de aprovação de conta.
+
+
+## Árvore transitiva de helpers RLS — 27/12/2026
+
+A análise recursiva dos corpos das funções privadas chamadas pelas policies identificou **28 funções distintas**, até profundidade 5 (inclui as 22 chamadas directamente pelas policies):
+
+- 28/28 são `SECURITY DEFINER`.
+- 28/28 têm `search_path` configurado; 27 usam `search_path = ''` e uma função usa explicitamente `pg_catalog, public, auth`.
+- 28/28 pertencem ao owner `postgres`.
+- 27/28 permitem EXECUTE a `authenticated`; 0/28 permitem EXECUTE a `anon` ou `PUBLIC`.
+- A única função sem EXECUTE directo para `authenticated` é `private.workspace_role_for_user(uuid, uuid)`; é chamada por helpers privilegiados, não directamente pelas policies. Não alargar o grant sem necessidade demonstrada.
+
+A análise é estática dos corpos SQL/PLpgSQL obtidos por `pg_get_functiondef`; não substitui testes com sessões/roles reais nem prova todos os caminhos dinâmicos possíveis. A ambiguidade funcional em `fkt_account_is_approved()` mantém-se: aceita `pending` e `approved`, carecendo de reconciliação com a regra de aprovação de conta.
