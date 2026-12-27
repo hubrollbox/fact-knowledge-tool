@@ -59,6 +59,8 @@ type FleetImportRow = {
   mapping_status: string; row_status: string; warnings: string[];
 };
 
+type FleetImportCalculation = { id: string; import_row_id: string; component_id: string; calculated_amount: number | string; asset_code: string; settlement_direction: 'receivable' | 'payable'; calculation_basis: 'gross_revenue' | 'net_revenue'; status: 'pending_review' | 'approved' | 'rejected'; };
+
 type FleetContractEconomicComponent = {
   id: string; contract_id: string; contract_version_id: string; description: string;
   component_kind: 'fixed_fee' | 'percentage' | 'revenue_share' | 'fixed_remuneration' | 'custom';
@@ -114,7 +116,7 @@ type FleetQuery<T> = PromiseLike<{ data: T | null; error: { message: string } | 
   single: () => FleetQuery<{ id: string }>;
 };
 
-type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions' | 'fleet_sources' | 'fleet_import_batches' | 'fleet_import_rows' | 'fleet_maintenance_plans' | 'fleet_events' | 'fleet_contract_revenue_commitments' | 'fleet_contract_economic_components' | 'finance_items' | 'finance_allocations' | 'finance_transactions') => FleetQuery<unknown> };
+type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions' | 'fleet_sources' | 'fleet_import_batches' | 'fleet_import_rows' | 'fleet_maintenance_plans' | 'fleet_events' | 'fleet_contract_revenue_commitments' | 'fleet_contract_economic_components' | 'fleet_import_calculations' | 'finance_items' | 'finance_allocations' | 'finance_transactions') => FleetQuery<unknown> };
 type FleetCapabilityClient = { rpc: (fn: 'fkt_fleet_can', args: { _workspace_id: string; _capability: 'view_fleet' | 'manage_fleet' | 'view_economics' | 'export_fleet_data' }) => PromiseLike<{ data: boolean | null; error: { message: string } | null }> };
 const fleetDb = supabase as unknown as FleetDataClient;
 const capabilityDb = supabase as unknown as FleetCapabilityClient;
@@ -124,6 +126,8 @@ type FleetReviewClient = {
   }) => PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }>;
 };
 const fleetReviewDb = supabase as unknown as FleetReviewClient;
+type FleetCalculationClient = { rpc: (fn: 'fkt_fleet_calculate_import_row', args: { _workspace_id: string; _batch_id: string; _row_id: string; _component_id: string }) => PromiseLike<{ data: { calculation_id: string; calculated_amount: number; asset_code: string; status: string; created: boolean } | null; error: { message: string; code?: string } | null }> };
+const fleetCalculationDb = supabase as unknown as FleetCalculationClient;
 type FinanceCapabilityClient = {
   rpc: (fn: 'fkt_finance_can', args: { _workspace_id: string; _capability: 'view_finance' | 'manage_items' }) =>
     PromiseLike<{ data: boolean | null; error: { message: string } | null }>;
@@ -233,6 +237,8 @@ export default function FleetDashboard() {
   const [reviewTarget, setReviewTarget] = useState<FleetImportRow | null>(null);
   const [reviewReason, setReviewReason] = useState('');
   const [reviewSaving, setReviewSaving] = useState(false);
+  const [calculationComponentByRow, setCalculationComponentByRow] = useState<Record<string, string>>({});
+  const [calculationSavingRowId, setCalculationSavingRowId] = useState<string | null>(null);
   const [financialCsvMapping, setFinancialCsvMapping] = useState<Partial<Record<FleetFinancialImportField, string>>>({});
   const [csvAssetType, setCsvAssetType] = useState<'vehicle' | 'equipment' | 'other'>('vehicle');
   const [csvImporting, setCsvImporting] = useState(false);
@@ -408,6 +414,20 @@ export default function FleetDashboard() {
         .order('source_row_number', { ascending: true });
       if (error) throw error;
       return (data ?? []) as FleetImportRow[];
+    },
+  });
+
+  const importCalculationsQuery = useQuery({
+    queryKey: ['fleet-import-calculations', workspace?.id, expandedImportBatchId],
+    enabled: !!workspace?.id && !!expandedImportBatchId && activeArea === 'imports' && canViewEconomics,
+    queryFn: async () => {
+      const { data, error } = await fleetDb.from('fleet_import_calculations')
+        .select('id,import_row_id,component_id,calculated_amount,asset_code,settlement_direction,calculation_basis,status')
+        .eq('workspace_id', workspace!.id)
+        .eq('import_batch_id', expandedImportBatchId!)
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as FleetImportCalculation[];
     },
   });
 
@@ -647,6 +667,23 @@ export default function FleetDashboard() {
     } finally {
       setFinancialImportSaving(false);
     }
+  };
+
+  const calculateImportRow = async (row: FleetImportRow) => {
+    if (!workspace?.id || !expandedImportBatchId || !canManageFleet || !canViewEconomics) return;
+    const componentId = calculationComponentByRow[row.id];
+    if (!componentId) { toast.error('Seleccione uma condição económica contratual.'); return; }
+    setCalculationSavingRowId(row.id);
+    try {
+      const { data, error } = await fleetCalculationDb.rpc('fkt_fleet_calculate_import_row', {
+        _workspace_id: workspace.id, _batch_id: expandedImportBatchId, _row_id: row.id, _component_id: componentId,
+      });
+      if (error) throw new Error(error.message);
+      await queryClient.invalidateQueries({ queryKey: ['fleet-import-calculations', workspace.id, expandedImportBatchId] });
+      toast.success(data?.created ? 'Cálculo registado para revisão humana.' : 'Já existia um cálculo para esta linha e condição.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível calcular esta linha.');
+    } finally { setCalculationSavingRowId(null); }
   };
 
   const decideImportRow = async (row: FleetImportRow, decision: 'accept' | 'reject', reason: string | null = null) => {
@@ -1618,7 +1655,17 @@ export default function FleetDashboard() {
                 {importRowsQuery.isLoading ? <p className="text-xs text-muted-foreground">A carregar linhas…</p>
                   : importRowsQuery.isError ? <p className="text-xs text-destructive">Não foi possível consultar as linhas deste relatório.</p>
                   : (importRowsQuery.data ?? []).length === 0 ? <p className="text-xs text-muted-foreground">Este lote não tem linhas disponíveis para consulta.</p>
-                  : <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-xs"><thead><tr className="border-b text-muted-foreground"><th className="py-2 pr-3">Linha</th><th className="py-2 pr-3">Referência</th><th className="py-2 pr-3">Estado</th><th className="py-2 pr-3">Mapeamento</th><th className="py-2">Campos mapeados e observações</th><th className="py-2">Decisão</th></tr></thead><tbody>{(importRowsQuery.data ?? []).map(row => <tr key={row.id} className="border-b align-top"><td className="py-2 pr-3 tabular-nums">{row.source_row_number}</td><td className="py-2 pr-3">{row.source_record_key ?? '—'}</td><td className="py-2 pr-3">{row.row_status === 'pending' ? 'Pendente' : row.row_status === 'accepted' ? 'Aceite' : row.row_status === 'rejected' ? 'Rejeitada' : row.row_status === 'duplicate' ? 'Duplicada' : row.row_status}</td><td className="py-2 pr-3">{row.mapping_status}</td><td className="py-2">{Object.entries(row.source_payload?.mapped_fields ?? {}).filter(([field]) => field !== 'person_or_item').map(([field, value]) => <div key={field}><span className="text-muted-foreground">{field}:</span> {value || '—'}</div>)}{(row.warnings ?? []).map((warning, index) => <p key={index} className="text-amber-700">{warning}</p>)}</td><td className="py-2"><div className="flex flex-wrap gap-1">{row.row_status === 'pending' && canManageFleet && <><Button size="sm" onClick={() => void decideImportRow(row, 'accept')} disabled={reviewSaving}>Aceitar</Button><Button size="sm" variant="outline" onClick={() => { setReviewTarget(row); setReviewReason(''); }} disabled={reviewSaving}>Rejeitar</Button></>}</div></td></tr>)}</tbody></table></div>}
+                  : <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-xs"><thead><tr className="border-b text-muted-foreground"><th className="py-2 pr-3">Linha</th><th className="py-2 pr-3">Referência</th><th className="py-2 pr-3">Estado</th><th className="py-2 pr-3">Mapeamento</th><th className="py-2">Campos mapeados e observações</th><th className="py-2">Decisão</th></tr></thead><tbody>{(importRowsQuery.data ?? []).map(row => <tr key={row.id} className="border-b align-top"><td className="py-2 pr-3 tabular-nums">{row.source_row_number}</td><td className="py-2 pr-3">{row.source_record_key ?? '—'}</td><td className="py-2 pr-3">{row.row_status === 'pending' ? 'Pendente' : row.row_status === 'accepted' ? 'Aceite' : row.row_status === 'rejected' ? 'Rejeitada' : row.row_status === 'duplicate' ? 'Duplicada' : row.row_status}</td><td className="py-2 pr-3">{row.mapping_status}</td><td className="py-2">{Object.entries(row.source_payload?.mapped_fields ?? {}).filter(([field]) => field !== 'person_or_item').map(([field, value]) => <div key={field}><span className="text-muted-foreground">{field}:</span> {value || '—'}</div>)}{(row.warnings ?? []).map((warning, index) => <p key={index} className="text-amber-700">{warning}</p>)}</td><td className="py-2"><div className="flex flex-col items-start gap-2">
+                    {row.row_status === 'pending' && canManageFleet && <div className="flex flex-wrap gap-1"><Button size="sm" onClick={() => void decideImportRow(row, 'accept')} disabled={reviewSaving}>Aceitar</Button><Button size="sm" variant="outline" onClick={() => { setReviewTarget(row); setReviewReason(''); }} disabled={reviewSaving}>Rejeitar</Button></div>}
+                    {row.row_status === 'accepted' && canManageFleet && canViewEconomics && <div className="flex flex-wrap items-center gap-1">
+                      <Select value={calculationComponentByRow[row.id] ?? ''} onValueChange={value => setCalculationComponentByRow(current => ({ ...current, [row.id]: value }))}>
+                        <SelectTrigger className="h-8 min-w-[180px]"><SelectValue placeholder="Condição contratual" /></SelectTrigger>
+                        <SelectContent>{(contractEconomicComponentsQuery.data ?? []).filter(component => ['percentage','revenue_share'].includes(component.component_kind) && ['gross_revenue','net_revenue'].includes(component.calculation_basis)).map(component => <SelectItem key={component.id} value={component.id}>{component.description} · {component.rate}%</SelectItem>)}</SelectContent>
+                      </Select>
+                      <Button size="sm" variant="outline" onClick={() => void calculateImportRow(row)} disabled={calculationSavingRowId === row.id || !calculationComponentByRow[row.id]}>{calculationSavingRowId === row.id ? 'A calcular…' : 'Calcular'}</Button>
+                    </div>}
+                    {(importCalculationsQuery.data ?? []).filter(item => item.import_row_id === row.id).map(item => <p key={item.id} className="text-xs text-muted-foreground">{Number(item.calculated_amount).toLocaleString('pt-PT')} {item.asset_code} · {item.settlement_direction === 'receivable' ? 'A receber' : 'A pagar'} · {item.status === 'pending_review' ? 'Pendente de revisão' : item.status}</p>)}
+                  </div></td></tr>)}</tbody></table></div>}
               </div>}
             </div>;
           })}</div>}
