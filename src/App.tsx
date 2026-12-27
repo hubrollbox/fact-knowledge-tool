@@ -36,6 +36,7 @@ const CampoEntry = lazy(() => import("./pages/CampoEntry"));
 const CampoHoje = lazy(() => import("./pages/CampoHoje"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AjudaSuporte = lazy(() => import("./pages/AjudaSuporte"));
+const Contacto = lazy(() => import("./pages/Contacto"));
 
 const DossiersList = lazy(() => import("./pages/dossiers/DossiersList"));
 const DossierNovo = lazy(() => import("./pages/dossiers/DossierNovo"));
@@ -128,6 +129,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/sobre" element={<Sobre />} />
+            <Route path="/contacto" element={<Contacto />} />
 
             <Route path="/login" element={<Login />} />
             <Route path="/convite/aceitar" element={<ProtectedRoute allowNoWorkspace><AceitarConviteWorkspace /></ProtectedRoute>} />
