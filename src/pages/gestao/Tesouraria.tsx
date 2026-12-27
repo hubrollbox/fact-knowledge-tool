@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ArrowDownCircle, ArrowLeftRight, ArrowUpCircle, Download, Landmark, Plus, Wallet, Users } from 'lucide-react';
+import { sumOutstandingByType } from '@/pages/gestao/financeCalculations';
 
 type Asset = { code: string; asset_type: string; decimal_places: number; is_active: boolean };
 type Account = {
