@@ -1,7 +1,7 @@
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { Link } from 'react-router-dom';
-import { Archive, ArrowUpRight, Plus, CheckSquare, Building2, BookOpen } from 'lucide-react';
+import { Archive, ArrowUpRight, Plus, Building2, BookOpen } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CoreAttentionBoard } from '@/components/dashboard/CoreAttentionBoard';
@@ -32,7 +32,7 @@ export default function CoreDashboard() {
           <>
             {canWrite && (
               <section aria-label="Criar rapidamente" className="flex flex-wrap gap-2">
-                <Button asChild><Link to="/tarefas#nova-tarefa"><Plus className="mr-2 h-4 w-4" /><CheckSquare className="mr-2 h-4 w-4" />Nova tarefa</Link></Button>
+                <Button asChild><Link to="/tarefas#nova-tarefa"><Plus className="mr-2 h-4 w-4" />Nova tarefa</Link></Button>
                 <Button asChild variant="outline"><Link to="/entidades#nova-entidade"><Building2 className="mr-2 h-4 w-4" />Nova entidade</Link></Button>
                 <Button asChild variant="outline"><Link to="/assuntos#novo-assunto"><BookOpen className="mr-2 h-4 w-4" />Novo assunto</Link></Button>
               </section>
