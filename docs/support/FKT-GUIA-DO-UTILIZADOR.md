@@ -4,7 +4,7 @@
 **Idioma:** português europeu.  
 **Nota de disponibilidade:** o catálogo público não significa que todos os módulos estejam activados. Após registo, confirmação de email (quando exigida) e aceitação dos Termos aplicáveis, o utilizador pode aceder ao FKT Core. A Tesouraria faz parte do Core e não exige activação ou subscrição própria. Os módulos verticais especializados continuam sujeitos às respectivas regras de disponibilização.
 
-## 1. Começar: conta e acesso
+## Plataforma FKT — conta, workspace e navegação
 
 ### Criar conta e iniciar sessão
 
@@ -18,8 +18,6 @@ Na V1 não existem pagamentos nem checkout. O registo cria uma conta FKT e o wor
 
 No ecrã de início de sessão, utilize a opção de recuperação de palavra-passe e siga a mensagem enviada para o endereço associado à conta. Se não receber a mensagem, confirme a pasta de correio não solicitado e se introduziu o endereço correcto. Não partilhe palavras-passe nem códigos de recuperação com o suporte.
 
-## 2. Workspace, equipa e navegação
-
 O FKT é uma plataforma modular. O FKT Core fornece a conta, o espaço de trabalho, os membros, os papéis, as permissões e os elementos transversais. Cada módulo mantém os seus próprios processos e dados.
 
 O utilizador trabalha num único espaço de trabalho, que pode ter vários módulos activos em simultâneo. A navegação apresenta as áreas disponíveis desses módulos no mesmo ambiente; não é necessário mudar o módulo activo para alternar entre tarefas de domínios diferentes. Cada módulo mantém os seus próprios processos, regras e registos: partilhar o workspace e o dashboard não mistura nem duplica os dados de origem.
@@ -29,14 +27,6 @@ O utilizador trabalha num único espaço de trabalho, que pode ter vários módu
 O espaço de trabalho é o contexto de organização e colaboração. Os membros, papéis, permissões e registos são associados a esse contexto.
 
 Antes de criar ou consultar informação, confirme o espaço de trabalho activo. Se não encontrar um registo, verifique primeiro se está no espaço de trabalho correcto e se o seu papel permite consultar esse tipo de informação.
-
-### Módulos
-
-O FKT Core é a base transversal gratuita da plataforma. Inclui identidade, workspace, equipa, permissões e a área Tesouraria. A Tesouraria não é um módulo vertical, não tem subscrição nem activação próprias e fica disponível ao Owner do workspace. Os módulos especializados, como FKT Obras, FKT Inspecção, FKT Vistoria, FKT Jurídico, FKT Veterinária, FKT Conformidade e FKT Frotas, têm regras de disponibilização próprias; a criação da conta não os activa nem concede acesso automático.
-
-Quando um workspace tem vários módulos activos, as respectivas áreas ficam disponíveis na mesma navegação e no mesmo ambiente. O dashboard Core apresenta as pendências das fontes operacionais que já têm integração; não substitui os ecrãs próprios dos módulos nem afirma um total global quando a consulta é parcial. Os registos continuam no módulo de origem e sujeitos às respectivas permissões.
-
-Campo e Escritório são modos de trabalho da mesma aplicação. Não correspondem a módulos, workspaces ou contas separados; a experiência apresentada depende da preferência definida para o utilizador. A escolha do modo altera a navegação, não os papéis nem as permissões.
 
 ### Papéis e permissões
 
@@ -98,7 +88,9 @@ Um workspace pode reunir mais do que um módulo activo. A organização, a equip
 - Se uma fonte estiver indisponível ou só tiver carregado parte dos resultados, a interface deve indicar essa limitação; a contagem de itens carregados não equivale ao total de pendências.
 - A activação de um módulo e as permissões de cada utilizador continuam a ser verificadas separadamente. A presença de um módulo na navegação não concede permissões adicionais.
 
-## 3. Tesouraria — gestão financeira do FKT Core
+## FKT Core — Tesouraria e Cofre
+
+### Tesouraria
 
 A Tesouraria é uma área funcional do FKT Core. Não é um módulo vertical, não exige pedido de activação nem subscrição própria. O Owner do workspace tem acesso automático. Um membro só pode consultar ou operar Tesouraria quando, além de ter membership válida no workspace, receber do Owner a concessão explícita da capacidade correspondente. A aprovação global da conta continua a aplicar-se: uma conta rejeitada não ganha acesso Tesouraria através de uma concessão. O Administrador Global não recebe acesso financeiro apenas por ter esse papel.
 
@@ -182,7 +174,7 @@ O catálogo inicial inclui moedas fiduciárias e BTC. Os valores são mantidos n
 - Os dados antigos da Tesouraria experimental guardados no browser não são migrados automaticamente para a Tesouraria.
 - Os valores e saldos são informação operacional baseada nos dados registados; confirme-os com os documentos e fontes externas relevantes.
 
-## 4. FKT Cofre — documentos do workspace
+### FKT Cofre
 
 O FKT Cofre é o serviço documental transversal do FKT Core. É distinto da antiga área «Arquivo» em `/gestao/arquivo`, que é uma funcionalidade legada e não está em utilização.
 
@@ -203,7 +195,48 @@ A página «Cofre» destina-se à consulta e descarga dos documentos já disponi
 
 Não utilize a antiga rota `/gestao/arquivo` como substituto do FKT Cofre.
 
-## 5. FKT Obras — trabalho no terreno e no escritório
+## FKT Conformidade
+
+**Estado e âmbito:** apoio à organização da informação de privacidade, começando pelo perfil da organização e pelo registo de actividades de tratamento, no enquadramento do RGPD (Regulamento (UE) 2016/679) e da Lei n.º 58/2019.
+
+O FKT Conformidade integra o catálogo público, mas não está disponível para pedido de activação na V1. Esta secção descreve apenas o âmbito do módulo; não constitui um guia de utilização nem confirma que os fluxos estejam activados, publicados ou validados.
+
+O registo de actividades, por si só, não demonstra conformidade com o RGPD. O FKT não certifica conformidade, não substitui avaliação jurídica ou profissional e não determina automaticamente a aplicabilidade de obrigações. NIS2, DORA e AI Act não devem ser considerados abrangidos por este âmbito inicial.
+
+## FKT Frotas
+
+O FKT Frotas está em preparação. Não está disponível para utilização, contratação ou pedido de activação. A disponibilidade será anunciada quando o módulo cumprir os critérios aplicáveis.
+
+O âmbito previsto contempla registo de veículos e outros activos, pessoas, afectações temporais, contratos e versões, eventos operacionais, importação/exportação CSV e planeamento de manutenção com alertas por data e odómetro. Estas capacidades ainda não estão disponíveis para utilização. Os formatos de importação serão comunicados quando estiverem validados.
+
+O FKT Frotas não inclui rastreamento GPS, despacho, sincronização automática com Uber/Bolt, pagamentos automáticos, contabilidade certificada nem cálculo garantido de lucro. Os custos registados e os apuramentos exigem controlo e revisão humana.
+
+## FKT Inspecção
+
+**Estado e âmbito:** gestão de segurança alimentar em restauração, incluindo planos HACCP, processos e etapas, perigos, medidas de controlo, parâmetros, monitorização, higienização, recepção, rastreabilidade, desvios e acções correctivas.
+
+O FKT Inspecção integra o catálogo público, mas o acesso geral ainda não está aberto. O âmbito descrito acima é informação sobre o módulo, não uma lista de funcionalidades operacionais disponíveis. O estabelecimento e os profissionais responsáveis continuam a determinar os limites, frequências e medidas aplicáveis. O FKT Inspecção não certifica nem garante conformidade legal.
+
+## FKT Jurídico
+
+O FKT Jurídico organiza dossiers jurídicos e relaciona intervenientes, clientes, factos, documentos, fontes, questões, diligências e conclusões. O âmbito previsto inclui:
+
+- **Dossier:** identificação do processo, assunto, intervenientes, estado e histórico.
+- **Factos:** registo com origem e data e associação a documentos/evidências.
+- **Clientes:** cadastro reutilizável limitado ao workspace e associação opcional às partes processuais.
+- **Verificação de conflitos:** pesquisa de potenciais correspondências no próprio workspace, com registo de auditoria. Os resultados exigem apreciação humana; não existe decisão automática nem pesquisa externa ou entre workspaces.
+- **Análise FIRAC:** estruturação por Factos, Issue (questão), Rule (regra), Application (aplicação) e Conclusion (conclusão).
+- **Documentos:** associação ao dossier com armazenamento privado e acesso sujeito às permissões aplicáveis.
+- **Prazos e diligências:** datas introduzidas pelo utilizador, alertas de proximidade/atraso e cronologia. Os alertas não calculam nem validam prazos legais.
+- **Relatório:** relatório de trabalho com análise FIRAC e cronologia, preparado para impressão/guardar em PDF.
+
+A cronologia organiza factos e diligências; não substitui os registos de origem. O relatório de trabalho não equivale a documento certificado ou assinado electronicamente.
+
+**Disponibilidade:** o FKT Jurídico está em avaliação exclusivamente por convite. Não existe pedido público de activação nem acesso operacional. Qualquer utilização futura dependerá de validação funcional e de segurança e de autorização específica. Esta secção descreve o âmbito previsto; não constitui um manual de funcionalidades disponíveis.
+
+FIRAC apoia a estruturação do raciocínio; não constitui aconselhamento jurídico automático, não valida fontes nem conclusões e não substitui a responsabilidade do profissional habilitado.
+
+## FKT Obras
 
 O FKT Obras liga o trabalho no terreno ao acompanhamento no escritório. Os passos seguintes correspondem aos percursos documentados para a interface. A disponibilidade de cada operação depende das permissões do utilizador.
 
@@ -322,91 +355,17 @@ Uma quantidade reportada pelo Empreiteiro não equivale a uma medição aprovada
 
 As operações de edição de rascunhos de medições e execução reportada só devem ser utilizadas quando estiverem disponíveis na versão publicada e validadas no ambiente de produção. A existência de código ou de uma migração no repositório não comprova que a funcionalidade esteja operacional.
 
-## 6. Módulos sem acesso geral
+## FKT Veterinária
 
-As áreas seguintes distinguem o âmbito previsto do estado de acesso configurado no catálogo do produto. A presença de rotas ou código no repositório não comprova disponibilidade operacional. Consulte o estado apresentado no catálogo público e utilize apenas módulos efectivamente activados no seu workspace. Quando um módulo não tem acesso aberto, esta secção não constitui um guia de utilização; os percursos só devem ser documentados após validação na aplicação publicada.
+**Estado e âmbito:** fichas de animais, identificação, histórico e registos relacionados com a actividade. A informação registada não substitui actos clínicos nem a responsabilidade médico-veterinária.
 
-### 6.1 FKT Inspecção
+## FKT Vistoria
 
-Âmbito previsto: gestão de segurança alimentar em restauração, incluindo planos HACCP, processos e etapas, perigos, medidas de controlo, parâmetros, monitorização, higienização, recepção, rastreabilidade, desvios e acções correctivas.
-
-O FKT Inspecção integra o catálogo público, mas o acesso geral ainda não está aberto. O âmbito descrito acima é informação sobre o módulo, não uma lista de funcionalidades operacionais disponíveis. O estabelecimento e os profissionais responsáveis continuam a determinar os limites, frequências e medidas aplicáveis. O FKT Inspecção não certifica nem garante conformidade legal.
-
-### 6.2 FKT Vistoria
-
-Âmbito previsto: organização de processos de vistoria imobiliária, imóveis, zonas, observações, evidências, medições, análise, conclusões, recomendações e relatórios.
+**Estado e âmbito:** organização de processos de vistoria imobiliária, imóveis, zonas, observações, evidências, medições, análise, conclusões, recomendações e relatórios.
 
 Distinga observação directa, evidência, hipótese, análise, conclusão e recomendação. O sistema não substitui a competência nem a responsabilidade do técnico. Não anunciar certificação, avaliação formal de mercado ou diagnóstico automático.
 
-### 6.3 FKT Jurídico
-
-O FKT Jurídico organiza dossiers jurídicos e relaciona intervenientes, clientes, factos, documentos, fontes, questões, diligências e conclusões. O âmbito previsto inclui:
-
-- **Dossier:** identificação do processo, assunto, intervenientes, estado e histórico.
-- **Factos:** registo com origem e data e associação a documentos/evidências.
-- **Clientes:** cadastro reutilizável limitado ao workspace e associação opcional às partes processuais.
-- **Verificação de conflitos:** pesquisa de potenciais correspondências no próprio workspace, com registo de auditoria. Os resultados exigem apreciação humana; não existe decisão automática nem pesquisa externa ou entre workspaces.
-- **Análise FIRAC:** estruturação por Factos, Issue (questão), Rule (regra), Application (aplicação) e Conclusion (conclusão).
-- **Documentos:** associação ao dossier com armazenamento privado e acesso sujeito às permissões aplicáveis.
-- **Prazos e diligências:** datas introduzidas pelo utilizador, alertas de proximidade/atraso e cronologia. Os alertas não calculam nem validam prazos legais.
-- **Relatório:** relatório de trabalho com análise FIRAC e cronologia, preparado para impressão/guardar em PDF.
-
-A cronologia organiza factos e diligências; não substitui os registos de origem. O relatório de trabalho não equivale a documento certificado ou assinado electronicamente.
-
-**Disponibilidade:** o FKT Jurídico está em avaliação exclusivamente por convite. Não existe pedido público de activação nem acesso operacional. Qualquer utilização futura dependerá de validação funcional e de segurança e de autorização específica. Esta secção descreve o âmbito previsto; não constitui um manual de funcionalidades disponíveis.
-
-FIRAC apoia a estruturação do raciocínio; não constitui aconselhamento jurídico automático, não valida fontes nem conclusões e não substitui a responsabilidade do profissional habilitado.
-
-### 6.4 FKT Veterinária
-
-Âmbito previsto: fichas de animais, identificação, histórico e registos relacionados com a actividade. A informação registada não substitui actos clínicos nem a responsabilidade médico-veterinária.
-
-### 6.5 FKT Conformidade
-
-Âmbito previsto: apoio à organização da informação de privacidade, começando pelo perfil da organização e pelo registo de actividades de tratamento, no enquadramento do RGPD (Regulamento (UE) 2016/679) e da Lei n.º 58/2019.
-
-O FKT Conformidade integra o catálogo público, mas não está disponível para pedido de activação na V1. Esta secção descreve apenas o âmbito do módulo; não constitui um guia de utilização nem confirma que os fluxos estejam activados, publicados ou validados.
-
-O registo de actividades, por si só, não demonstra conformidade com o RGPD. O FKT não certifica conformidade, não substitui avaliação jurídica ou profissional e não determina automaticamente a aplicabilidade de obrigações. NIS2, DORA e AI Act não devem ser considerados abrangidos por este âmbito inicial.
-
-### 6.6 FKT Frotas
-
-O FKT Frotas está em preparação. Não está disponível para utilização, contratação ou pedido de activação. A disponibilidade será anunciada quando o módulo cumprir os critérios aplicáveis.
-
-O âmbito previsto contempla registo de veículos e outros activos, pessoas, afectações temporais, contratos e versões, eventos operacionais, importação/exportação CSV e planeamento de manutenção com alertas por data e odómetro. Estas capacidades ainda não estão disponíveis para utilização. Os formatos de importação serão comunicados quando estiverem validados.
-
-O FKT Frotas não inclui rastreamento GPS, despacho, sincronização automática com Uber/Bolt, pagamentos automáticos, contabilidade certificada nem cálculo garantido de lucro. Os custos registados e os apuramentos exigem controlo e revisão humana.
-
-## 7. Ajuda e suporte
-
-1. Depois de iniciar sessão, abra «Ajuda e Suporte» na navegação da aplicação.
-2. Pesquise por palavra, expressão ou módulo.
-3. Se não encontrar resposta, escolha «Novo pedido».
-4. Seleccione o módulo e o tipo de pedido; indique o assunto, o que estava a tentar fazer e os passos que executou.
-5. Inclua a mensagem de erro e, se necessário, anexos permitidos até 10 MB por ficheiro. Evite dados pessoais desnecessários.
-
-**Pedidos relacionados com o FKT Jurídico:** indique a área em causa (dossier, clientes/conflitos, factos, FIRAC, documentos, prazos, cronologia ou relatório), o estado do processo e o resultado esperado. Para erros técnicos, descreva os passos que antecederam o erro e inclua a mensagem apresentada. Não inclua nomes reais de clientes, NIF, números de processo, peças processuais ou outros dados confidenciais em pedidos de suporte, salvo se existir autorização e necessidade estrita; prefira exemplos fictícios ou dados anonimizados.
-
-Nunca envie palavras-passe, códigos de autenticação, chaves secretas ou documentos de terceiros sem autorização.
-
-## 8. Segurança e boas práticas
-
-- Confirme o espaço de trabalho antes de criar ou consultar registos.
-- Registe factos observados e distinga-os de hipóteses ou conclusões.
-- Associe documentos e fotografias ao registo correcto.
-- Não partilhe credenciais.
-- Não tente aceder a áreas sem permissão.
-- Confirme o estado de sincronização antes de fechar a aplicação após trabalho offline.
-- Não considere um registo, checklist ou relatório como certificação legal ou técnica.
-- A informação introduzida deve ser exacta, adequada ao fim e limitada ao necessário.
-
-## 9. Como interpretar este manual
-
-As instruções operacionais só devem ser publicadas quando o percurso correspondente estiver implementado, integrado, publicado e validado com os perfis e permissões relevantes. Os capítulos de módulos indisponíveis explicam o âmbito e as limitações, não autorizam a sua utilização.
-
-Sempre que a interface mudar, este manual e as FAQ da Ajuda e Suporte devem ser revistos em conjunto. A data de revisão só deve ser actualizada após validação funcional efectiva.
-
-## 10. Aplicações instaláveis — estado de avaliação (27/12/2026)
+## Aplicações instaláveis
 
 O FKT disponibiliza duas experiências ligadas à mesma plataforma:
 
@@ -418,3 +377,35 @@ As ligações de acesso são apresentadas na página pública do FKT, na secçã
 **Limitações importantes:** os instaladores Desktop ainda não foram testados em computadores reais nem validados como versões finais de produção. A APK Campo também não concluiu a validação funcional e de segurança. Não utilizar estas builds com dados reais. O Campo funciona online nesta fase; não assumir funcionamento offline. Campo e Escritório partilham a mesma conta, workspace, permissões, backend e dados.
 
 Estas builds são artefactos temporários de CI para avaliação. Não representam ainda uma distribuição permanente nem substituem uma release assinada e validada.
+
+## Ajuda e suporte
+
+1. Depois de iniciar sessão, abra «Ajuda e Suporte» na navegação da aplicação.
+2. Pesquise por palavra, expressão ou módulo.
+3. Se não encontrar resposta, escolha «Novo pedido».
+4. Seleccione o módulo e o tipo de pedido; indique o assunto, o que estava a tentar fazer e os passos que executou.
+5. Inclua a mensagem de erro e, se necessário, anexos permitidos até 10 MB por ficheiro. Evite dados pessoais desnecessários.
+
+**Pedidos relacionados com o FKT Jurídico:** indique a área em causa (dossier, clientes/conflitos, factos, FIRAC, documentos, prazos, cronologia ou relatório), o estado do processo e o resultado esperado. Para erros técnicos, descreva os passos que antecederam o erro e inclua a mensagem apresentada. Não inclua nomes reais de clientes, NIF, números de processo, peças processuais ou outros dados confidenciais em pedidos de suporte, salvo se existir autorização e necessidade estrita; prefira exemplos fictícios ou dados anonimizados.
+
+Nunca envie palavras-passe, códigos de autenticação, chaves secretas ou documentos de terceiros sem autorização.
+
+
+## Segurança e boas práticas
+
+- Confirme o espaço de trabalho antes de criar ou consultar registos.
+- Registe factos observados e distinga-os de hipóteses ou conclusões.
+- Associe documentos e fotografias ao registo correcto.
+- Não partilhe credenciais.
+- Não tente aceder a áreas sem permissão.
+- Confirme o estado de sincronização antes de fechar a aplicação após trabalho offline.
+- Não considere um registo, checklist ou relatório como certificação legal ou técnica.
+- A informação introduzida deve ser exacta, adequada ao fim e limitada ao necessário.
+
+
+## Como interpretar este manual
+
+As instruções operacionais só devem ser publicadas quando o percurso correspondente estiver implementado, integrado, publicado e validado com os perfis e permissões relevantes. Os capítulos de módulos indisponíveis explicam o âmbito e as limitações, não autorizam a sua utilização.
+
+Sempre que a interface mudar, este manual e as FAQ da Ajuda e Suporte devem ser revistos em conjunto. A data de revisão só deve ser actualizada após validação funcional efectiva.
+
