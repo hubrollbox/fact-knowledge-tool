@@ -93,7 +93,30 @@ O Core é gratuito. A regra de bloqueio por inactividade mantém-se conforme a d
 - #1108 — Cofre, anexos e evidências.
 - #1110 — segurança, continuidade e lançamento.
 
-## 9. Relação com documentação técnica anterior
+## 9. Código Campo já existente no repositório
+
+A leitura da branch `main` em 27-12-2026 identificou uma experiência Campo web já existente:
+
+- `src/core/campo/CampoShell.tsx` — shell transversal e contexto de workspace.
+- `src/pages/CampoEntry.tsx` — ponto de entrada, resolução do destino e instruções de instalação PWA.
+- `src/pages/CampoHoje.tsx` — áreas de trabalho disponíveis.
+- `src/modules/obras/pages/WorksCampo.tsx` — fluxos de visita, ocorrência e fotografia, com RPCs de domínio.
+- `src/modules/inspect/pages/InspectCampo.tsx` — consulta de tarefas Inspect com políticas/RLS existentes.
+- `src/App.tsx` — rotas protegidas `/campo`, `/campo/hoje`, `/campo/perito`, `/obras/campo` e `/inspect/campo`.
+
+Isto é uma base funcional web reutilizável e reduz trabalho duplicado. **Não comprova uma aplicação Android nativa nem que todos os fluxos estejam prontos para o novo âmbito móvel.**
+
+Antes de reutilizar cada fluxo no Android, confirmar:
+- compatibilidade da navegação e dos componentes com ecrãs móveis;
+- sessão, workspace e autorização server-side;
+- comportamento de câmara, ficheiros e upload no runtime Android;
+- tratamento de rede e de operações pendentes.
+
+Nota: `WorksCampo` usa actualmente `useWorksOfflineQueue`. A decisão para a primeira versão Android continua a ser online; não transportar automaticamente esse comportamento offline para o Campo Android sem nova decisão e validação.
+
+A POC Capacitor compilada em 27-12-2026 empacotou os assets da aplicação web existente. Foi classificada como smoke test de empacotamento, não como aplicação Campo utilizável nem decisão tecnológica final.
+
+## 10. Relação com documentação técnica anterior
 
 As secções técnicas seguintes são notas de levantamento histórico do repositório. Quando mencionam “Escritório Android”, “duas aplicações Android” ou requisitos equivalentes, devem ser lidas como registos da decisão anterior, agora substituída. Não constituem requisitos actuais de implementação. A matriz Core aí registada serve apenas como referência funcional da aplicação web Escritório e do backend partilhado.
 
