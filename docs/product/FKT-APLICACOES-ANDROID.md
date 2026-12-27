@@ -1,200 +1,103 @@
-# FKT — Aplicações Android: Escritório e Campo
+# FKT — Escritório e Campo
 
-**Estado:** visão de produto aprovada; âmbito funcional do Escritório e da primeira versão do Campo confirmado; critérios de aceitação, arquitectura e implementação por definir.  
-**Repositório:** `hubrollbox/fact-knowledge-tool`  
-**Decisão:** duas aplicações Android distintas, integradas no mesmo ecossistema FKT.
+**Estado:** decisão de produto confirmada em 27-12-2026.  
+**Repositório:** `hubrollbox/fact-knowledge-tool`
 
-## 1. Objectivo
+> **Decisão actual:** o FKT Escritório é a aplicação web existente, optimizada para desktop. O FKT Campo é a única aplicação móvel Android. A definição anterior de duas aplicações Android fica substituída.
 
-Disponibilizar duas aplicações Android complementares:
+## 1. Objectivo e separação de responsabilidades
 
-- **FKT Escritório** — aplicação gratuita que disponibiliza, em Android, todas as capacidades do FKT Core que já estejam operacionais na aplicação web, adaptadas à utilização móvel.
-- **FKT Campo** — aplicação destinada à execução de trabalho técnico no terreno. Deve apresentar uma interface comum, adaptada aos módulos activos e às permissões do utilizador. Não será criada uma APK por módulo.
+- **FKT Escritório (web/desktop):** gestão, configuração, planeamento, análise, administração e trabalho documental no ambiente web actual. Não será criada uma APK do Escritório.
+- **FKT Campo (Android):** aplicação móvel própria para executar trabalho técnico no terreno. Não é uma versão reduzida do Escritório nem uma aplicação por módulo.
 
-As duas aplicações são distintas na instalação e na experiência, mas não constituem plataformas independentes. O Zoho Books mantém-se apenas como referência de usabilidade para o Escritório, não como especificação a copiar.
+A experiência do Escritório continua acessível através da web em ecrãs móveis quando necessário, mas isso não constitui uma segunda aplicação móvel.
 
-## 2. Âmbito funcional confirmado — FKT Escritório
+## 2. FKT Campo — âmbito funcional da primeira versão
 
-A primeira versão do FKT Escritório deve incluir todas as capacidades do FKT Core que estejam efectivamente operacionais na aplicação web, adaptadas a Android. O inventário documental actual identifica:
-
-- gestão de workspaces;
-- gestão de membros e permissões;
-- entidades;
-- projectos;
-- assuntos;
-- tarefas;
-- agenda;
-- acompanhamento da actividade;
-- Tesouraria (Finance), que integra o Core;
-- **FKT Cofre** — serviço documental transversal pertencente ao FKT Core e partilhado pelas aplicações FKT Escritório e FKT Campo. A cobertura funcional móvel depende das operações do Cofre efectivamente implementadas e validadas.
-
-**Exclusão de legado:** a rota web `/gestao/arquivo` e a página `src/pages/gestao/Arquivo.tsx` correspondem a uma funcionalidade antiga de dossiers arquivados/restauráveis. Por decisão de produto confirmada em 23/12/2026, essa funcionalidade é legado e já não está em uso. Não integra o Core funcional actual nem o âmbito das aplicações Android; não deve ser reactivada nem confundida com o FKT Cofre.
-
-**Estado do FKT Cofre:** existe fundação técnica e documentação/migrações no repositório, mas o serviço não deve ser apresentado como operacional de ponta a ponta enquanto os gates de segurança de ficheiros, incluindo o pipeline antimalware, não estiverem concluídos e validados.
-
-A lista deve ser confirmada contra a aplicação web durante a preparação técnica, para distinguir capacidades realmente operacionais de funcionalidades apenas documentadas ou parcialmente implementadas. Esta confirmação não reduz o âmbito aprovado: o objectivo continua a ser cobrir todas as capacidades Core operacionais.
-
-## 3. Continuidade entre aplicações
-
-As duas aplicações pertencem ao mesmo ecossistema e devem utilizar:
-
-- a mesma conta e autenticação FKT;
-- o mesmo workspace e contexto de organização;
-- os mesmos dados e registos autorizados;
-- as mesmas permissões, módulos activos e regras de acesso;
-- uma fonte de verdade comum no backend.
-
-O trabalho efectuado numa aplicação deve ficar disponível na outra, respeitando permissões e o estado de sincronização. Não se criam contas, workspaces ou cópias funcionais independentes para cada aplicação.
-
-## 4. Âmbito funcional confirmado — FKT Campo (primeira versão)
-
-A primeira versão do FKT Campo deve permitir, sempre dentro das permissões do utilizador e das capacidades disponibilizadas por cada módulo:
-
+Dentro das permissões do utilizador e das capacidades efectivamente suportadas por cada módulo:
 - consultar trabalho e tarefas atribuídos;
 - executar tarefas e checklists;
 - criar e actualizar registos autorizados;
 - recolher fotografias e outras evidências;
 - registar observações e notas;
-- executar aprovações quando o módulo o permitir.
+- executar aprovações apenas quando o módulo o permitir.
 
-A primeira versão funciona online. Não inclui funcionamento offline nem sincronização diferida. A disponibilidade de cada operação depende do módulo activo e das respectivas capacidades e autorizações; esta definição não significa que todos os módulos já suportem todos os fluxos.
+A primeira versão funciona online. Offline e sincronização diferida ficam fora do primeiro lançamento. Não anunciar fluxos que ainda não estejam implementados e validados.
 
-## 5. Modelo comercial
+## 3. Continuidade entre Escritório e Campo
 
-- O **FKT Core é gratuito** e funciona como porta de entrada para o ecossistema FKT.
-- A gratuitidade não é um período experimental nem termina automaticamente ao fim de 12 meses.
-- Enquanto existir pelo menos um módulo operacional activo, o Core mantém-se acessível, mesmo sem actividade funcional durante 12 meses ou mais.
-- Só quando não existir qualquer módulo operacional activo se aplica o bloqueio após 12 meses consecutivos sem operação funcional iniciada pelo utilizador e concluída com sucesso.
-- Login, navegação, leitura e automações sem acção funcional humana não contam como actividade.
-- O FKT Escritório, enquanto aplicação de acesso ao Core, não deve introduzir um período experimental ou uma conversão automática para pagamento.
-- Não ficam definidos neste documento preços ou condições comerciais do FKT Campo nem dos módulos.
+As duas experiências usam:
+- a mesma conta e autenticação FKT;
+- os mesmos workspaces e contexto de organização;
+- os mesmos dados e registos;
+- as mesmas permissões, módulos activos e regras de acesso;
+- o backend como fonte única de verdade.
 
-## 6. Âmbito da primeira versão
+Uma operação concluída com sucesso no Campo fica disponível no Escritório através do backend, e vice-versa. Não criar contas, workspaces, autenticação ou bases de dados paralelas.
 
-- Duas aplicações Android distintas: FKT Escritório e FKT Campo.
-- FKT Escritório com todas as capacidades Core operacionais na aplicação web, adaptadas a Android.
-- FKT Campo com interface transversal, adaptável aos módulos activos e às permissões.
-- Integração com a conta, workspace, permissões e dados existentes do FKT.
-- Continuidade dos dados entre as duas aplicações, com comportamento online.
+## 4. FKT Core e serviços transversais
 
-**Fora da primeira versão:** funcionamento offline e sincronização diferida. Estes temas ficam no roadmap de evolução e não devem atrasar a primeira entrega.
+O FKT Core mantém-se na aplicação web Escritório. Tesouraria e FKT Cofre são serviços transversais do Core; a integração móvel do Cofre no Campo depende dos fluxos e gates de segurança efectivamente concluídos. A funcionalidade antiga `/gestao/arquivo` é legado e não deve ser reactivada nem confundida com o Cofre.
 
-## 7. Princípios de produto
+O Core é gratuito. A regra de bloqueio por inactividade mantém-se conforme a decisão normativa actual do produto; esta decisão de plataformas não altera regras comerciais ou de acesso.
 
-1. Uma plataforma FKT, duas aplicações Android especializadas.
-2. Uma só identidade, conta, workspace, modelo de permissões e fonte de verdade.
-3. O FKT Escritório disponibiliza o Core operacional, privilegiando gestão, consulta, análise e configuração.
-4. O FKT Campo privilegia execução técnica e recolha de informação no terreno.
-5. A interface do Campo adapta-se aos módulos activos e às permissões; não se fragmenta em aplicações por módulo.
-6. Nenhuma aplicação pode contornar as autorizações do servidor ou expor dados de outro workspace.
-7. Não anunciar como disponível qualquer funcionalidade que ainda não esteja implementada e validada.
+## 5. Princípios técnicos
 
-## 8. Critérios de aceitação — produto
+1. Uma plataforma e um backend; duas experiências com finalidades diferentes.
+2. Escritório permanece web/desktop; Campo é Android.
+3. O Campo apresenta apenas módulos, registos e operações autorizados.
+4. A autorização final permanece no servidor (RLS/RPC/Edge Functions).
+5. Não duplicar dados nem contornar o isolamento entre workspaces.
+6. A primeira versão é online; não prometer modo offline.
+7. Não declarar funcionalidade pronta sem evidência funcional e de segurança.
 
-Estes critérios definem o resultado funcional esperado. Não escolhem tecnologia nem substituem os testes técnicos de implementação.
+## 6. Critérios de aceitação
 
 ### FKT Escritório
-- Disponibiliza todas as capacidades do Core que estejam operacionais na aplicação web na data de fecho do âmbito, sem omissões silenciosas.
-- Cada capacidade incluída permite executar, em Android, as operações que o utilizador autorizado consegue executar na web, respeitando as limitações justificadas da experiência móvel.
-- A lista de capacidades e operações é inventariada e validada antes de declarar a aplicação pronta.
-- O utilizador consegue autenticar-se, seleccionar o workspace a que tem acesso e consultar/gerir os dados permitidos.
+- Mantém-se como aplicação web existente, optimizada para desktop.
+- Não existe APK, pacote Android nem fluxo de distribuição móvel próprio do Escritório.
+- A experiência web continua a ser a referência de gestão e administração.
 
 ### FKT Campo
-- Apresenta o trabalho e as tarefas atribuídos ao utilizador no contexto e workspace correctos.
-- Permite executar tarefas e checklists disponibilizadas pelo módulo activo.
-- Permite criar e actualizar apenas os registos autorizados.
-- Permite anexar fotografias e outras evidências aos registos/fluxos que as suportem.
-- Permite registar observações e notas nos fluxos autorizados.
-- Só apresenta/permite aprovações quando o módulo e as permissões do utilizador as suportem.
-- Não apresenta como disponível um fluxo que o módulo ainda não implemente.
+- Existe uma aplicação Android única, transversal aos módulos activos.
+- Autenticação, workspace, permissões e dados são os mesmos do FKT.
+- Só são apresentados fluxos implementados e autorizados.
+- Tarefas, registos e evidências gravados com sucesso ficam disponíveis no Escritório.
+- Falhas de rede/operação não são apresentadas como gravações concluídas.
+- Offline não é anunciado na primeira versão.
 
-### Integração, segurança e funcionamento
-- Ambas as aplicações usam a mesma conta FKT e os workspaces existentes; não criam um universo paralelo de dados.
-- Uma alteração efectuada numa aplicação fica disponível na outra através do backend, após conclusão bem-sucedida da operação online.
-- As permissões e o isolamento entre workspaces são aplicados pelo backend; a interface não é mecanismo de autorização.
-- Um utilizador sem acesso não consegue consultar nem alterar dados, mesmo que tente aceder directamente à operação.
-- A primeira versão exige ligação à Internet para operações com dados; não promete consulta ou edição offline.
-- Erros de rede ou de operação são apresentados sem comunicar falsamente que os dados foram gravados.
+### Segurança e lançamento
+- RLS, RPC e Edge Functions continuam a impor autorização no servidor.
+- São testados perfis e isolamento entre workspaces.
+- Cofre só é integrado nos fluxos comprovadamente seguros, incluindo os gates antimalware aplicáveis.
+- A publicação depende de testes funcionais e de segurança com evidência registada.
 
-### Condição de lançamento
-Nenhuma aplicação é declarada pronta ou publicada antes de os critérios aplicáveis estarem demonstrados em testes funcionais e de segurança, com evidência registada. Funcionalidades indisponíveis ou não validadas ficam identificadas como tal.
+## 7. Roadmap actualizado
 
-## 9. Orientação para as páginas públicas
+1. **Decisão de produto:** concluída — Escritório web/desktop; Campo Android.
+2. **Arquitectura Campo:** comparar opções e produzir POC apenas para Campo.
+3. **Contratos comuns:** sessão, workspace, permissões e acesso ao backend.
+4. **Shell Campo:** navegação transversal e apresentação de módulos/operacões autorizados.
+5. **Piloto Inspect:** validar autenticação, tarefa/registo, captura de evidência e consulta no Escritório.
+6. **Piloto Works:** integrar apenas depois de validar o shell e os contratos comuns.
+7. **Cofre e lançamento:** dependem dos gates de segurança; offline fica para versão posterior.
 
-As páginas públicas futuras devem apresentar as aplicações como duas experiências Android complementares:
+## 8. Issues relacionadas
 
-- **FKT Escritório:** acesso móvel às capacidades do FKT Core efectivamente operacionais.
-- **FKT Campo:** execução de trabalho técnico no terreno, de acordo com os módulos activos e as permissões.
+- #1102 — shell transversal FKT Campo.
+- #1103 — decisão de arquitectura e POC Android exclusivamente para Campo.
+- #1104 — MVP Android do Escritório: cancelada por deixar de corresponder ao produto aprovado.
+- #1105 — contratos comuns de sessão e workspace.
+- #1106 — piloto Campo Inspect.
+- #1107 — piloto Campo Works.
+- #1108 — Cofre, anexos e evidências.
+- #1110 — segurança, continuidade e lançamento.
 
-A comunicação pode descrever o âmbito de produto aprovado, mas deve distinguir claramente o que está planeado, em desenvolvimento e disponível. Não deve anunciar funcionalidades, compatibilidade por módulo, publicação nas lojas ou disponibilidade geral sem validação correspondente. A gratuitidade do Core pode ser comunicada sem prazo experimental; a regra de bloqueio por inactividade só deve ser explicada com condições exactas aprovadas e documentadas.
+## 9. Relação com documentação técnica anterior
 
-Estas orientações não autorizam alterações às páginas públicas nesta fase.
+As secções técnicas seguintes são notas de levantamento histórico do repositório. Quando mencionam “Escritório Android”, “duas aplicações Android” ou requisitos equivalentes, devem ser lidas como registos da decisão anterior, agora substituída. Não constituem requisitos actuais de implementação. A matriz Core aí registada serve apenas como referência funcional da aplicação web Escritório e do backend partilhado.
 
-## 10. Roadmap
-
-### Fase 1 — Definição do produto
-- [x] Confirmar duas aplicações Android distintas.
-- [x] Confirmar integração no mesmo ecossistema FKT.
-- [x] Confirmar gratuitidade do FKT Core e regra de bloqueio por inactividade.
-- [x] Adiar offline para uma versão posterior.
-- [x] Confirmar que o FKT Escritório inclui todas as capacidades Core operacionais na aplicação web, adaptadas a Android.
-- [x] Confirmar a proposta funcional da primeira versão do FKT Campo (consulta de trabalho atribuído, execução de tarefas/checklists, registos autorizados, evidências, observações/notas e aprovações suportadas pelo módulo; online).
-- [x] Definir critérios de aceitação funcionais e de segurança para as duas aplicações.\n- [x] Definir orientações e limites factuais para o conteúdo futuro das duas páginas públicas (sem alterar páginas nesta fase).
-
-### Fase 2 — Arquitectura e integração
-- [ ] Avaliar a arquitectura Android e a estratégia de partilha de código.
-- [ ] Definir autenticação, sessões, selecção/troca de workspace e permissões.
-- [ ] Definir contratos de API e acesso aos dados existentes.
-- [ ] Definir notificações, anexos, actualizações e distribuição das aplicações.
-- [ ] Definir telemetria e tratamento de erros sem recolha excessiva de dados.
-
-### Fase 3 — FKT Escritório
-- [ ] Implementar a aplicação Android.
-- [ ] Integrar as capacidades Core incluídas no âmbito aprovado.
-- [ ] Validar acessos, navegação, desempenho e continuidade com a aplicação web.
-- [ ] Publicar apenas após validação funcional e de segurança.
-
-### Fase 4 — FKT Campo
-- [ ] Implementar a aplicação Android com interface transversal.
-- [ ] Definir a adaptação da interface aos módulos activos e permissões.
-- [ ] Implementar os fluxos de trabalho de terreno aprovados por módulo.
-- [ ] Validar que os registos ficam disponíveis no Escritório e vice-versa.
-- [ ] Publicar apenas após validação funcional e de segurança.
-
-### Fase 5 — Integração e lançamento
-- [ ] Testar utilização alternada das duas aplicações com a mesma conta/workspace.
-- [ ] Testar permissões, isolamento entre workspaces, falhas de rede e recuperação de sessão.
-- [ ] Confirmar sincronização online e consistência dos dados.
-- [ ] Preparar distribuição, suporte e documentação pública.
-- [ ] Completar o gate de evidência em `docs/operations/FKT-ANDROID-LAUNCH-VALIDATION.md`.
-
-### Fase 6 — Evolução posterior
-- [ ] Avaliar modo offline e sincronização diferida.
-- [ ] Definir armazenamento local, fila, idempotência e resolução de conflitos.
-- [ ] Testar revogação de permissões e protecção dos dados locais.
-- [ ] Alargar capacidades de Campo aos módulos conforme a sua prontidão.
-
-## 11. Questões em aberto — não assumir decisões
-
-- Tecnologias/frameworks para as aplicações Android.
-- Se haverá componentes partilhados ou bases de código independentes.
-- Matriz de operações por módulo na aplicação Campo.
-- Política técnica de registo da actividade e tratamento de contas antigas, conforme a definição aprovada na secção 15.
-- Modelo de distribuição e publicação nas lojas.
-- Âmbito comercial de Campo e dos módulos.
-
-Estas decisões devem ser tratadas nas fases correspondentes, sem as antecipar por suposição.
-
-## 12. Relação com trabalho anterior
-
-A issue #468 documenta uma arquitectura anterior de Campo/Escritório como modos de uma única aplicação/PWA. Essa documentação contém trabalho técnico que pode continuar útil — sobretudo permissões, isolamento, segurança, sincronização e fluxos Works — mas a decisão de produto sobre a entrega Android fica substituída por este documento: **duas aplicações Android distintas**.
-
-Não apagar nem descartar automaticamente a implementação PWA/Campo existente. Avaliar o que pode ser reutilizado na arquitectura das duas aplicações e identificar explicitamente o que fica legado, é dependência ou exige adaptação.
-
-## 13. Critério de conclusão deste documento
-
-A visão e o âmbito funcional do FKT Escritório estão registados. Isto não significa que a arquitectura esteja escolhida, que as aplicações estejam implementadas ou que as páginas públicas tenham sido alteradas.
-
+---
 
 ## 14. Levantamento técnico inicial do repositório — Fase 2
 
@@ -453,7 +356,7 @@ Decisão confirmada pelo responsável do produto:
 
 - A funcionalidade antiga `/gestao/arquivo` (dossiers arquivados associados ao utilizador) é legado e actualmente não está em uso.
 - Não faz parte do Core funcional actual, não deve ser incluída nas aplicações Android e não deve ser reactivada como parte deste trabalho.
-- O **FKT Cofre** é o serviço documental transversal do FKT Core e deve ser utilizado por ambas as aplicações Android, com a mesma identidade documental, workspace, permissões e backend.
+- O **FKT Cofre** é o serviço documental transversal do FKT Core; a sua utilização no Escritório web e no Campo Android depende dos fluxos seguros disponíveis, com a mesma identidade documental, workspace, permissões e backend.
 - O Cofre não pode ser anunciado como plenamente operacional enquanto o pipeline antimalware e os restantes gates de segurança/integração não estiverem concluídos e validados.
 
 - [x] Distinguir a funcionalidade Arquivo legada do FKT Cofre.
@@ -462,7 +365,7 @@ Decisão confirmada pelo responsável do produto:
 - [ ] Validar e integrar no Android apenas as operações do FKT Cofre efectivamente operacionais e seguras.
 
 
-### 14.15 Matriz verificável das operações — FKT Escritório Android — Issue #1101
+### 14.15 Matriz verificável das operações — FKT Core web — inventário de referência (Issue #1101)
 
 **Data:** 27-12-2026
 **Estado:** inventário verificável por evidência estática e migrações versionadas; não substitui ensaios autenticados em ambiente remoto.
@@ -560,4 +463,4 @@ A regra de trial descrita nas secções históricas acima foi substituída:
 - A migration `20261223203000_rename_core_activity_access_policies.sql` elimina a nomenclatura interna de trial nas policies Core.
 - A Administração Global passa a listar workspaces bloqueados e a permitir reactivação auditada.
 - CI `51376676094` e Supabase Database Tests `51376672225` passaram integralmente, incluindo pgTAP e as verificações de concorrência do workflow.
-- A migration não foi aplicada à Supabase de produção. As aplicações Android só podem assumir a regra depois da validação e aplicação controlada em produção.
+- A migration não foi aplicada à Supabase de produção. O FKT Campo só pode assumir a regra depois da validação e aplicação controlada em produção.
