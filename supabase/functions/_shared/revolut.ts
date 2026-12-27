@@ -96,3 +96,112 @@ export async function verifyRevolutWebhookSignature(
     constantTimeEqual(candidate.trim(), expected)
   );
 }
+
+
+export type RevolutCustomer = {
+  id: string;
+  email: string;
+  full_name?: string;
+};
+
+export type RevolutSubscription = {
+  id: string;
+  status: string;
+  setup_order_id?: string;
+  customer_id?: string;
+  plan_variation_id?: string;
+};
+
+export type RevolutOrder = {
+  id: string;
+  state?: string;
+  checkout_url?: string;
+};
+
+export async function createRevolutCustomer(
+  input: { email: string; full_name?: string },
+  options: RevolutRequestOptions = {},
+): Promise<RevolutCustomer> {
+  const email = input.email.trim();
+  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error("REVOLUT_CUSTOMER_EMAIL_INVALID");
+  }
+  const fullName = input.full_name?.trim();
+  if (fullName && fullName.length > 200) {
+    throw new Error("REVOLUT_CUSTOMER_NAME_INVALID");
+  }
+  return await revolutRequest<RevolutCustomer>(
+    "customers",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        email,
+        ...(fullName ? { full_name: fullName } : {}),
+      }),
+    },
+    options,
+  );
+}
+
+export async function createRevolutSubscription(
+  input: {
+    customer_id: string;
+    plan_variation_id: string;
+    external_reference: string;
+    setup_order_redirect_url: string;
+    idempotency_key: string;
+  },
+  options: RevolutRequestOptions = {},
+): Promise<RevolutSubscription> {
+  for (const [field, value] of Object.entries(input)) {
+    if (typeof value !== "string" || !value.trim() || value.length > 512) {
+      throw new Error(`REVOLUT_SUBSCRIPTION_${field.toUpperCase()}_INVALID`);
+    }
+  }
+  const redirect = new URL(input.setup_order_redirect_url);
+  if (redirect.protocol !== "https:") {
+    throw new Error("REVOLUT_SUBSCRIPTION_REDIRECT_URL_INVALID");
+  }
+  return await revolutRequest<RevolutSubscription>(
+    "subscriptions",
+    {
+      method: "POST",
+      headers: { "Idempotency-Key": input.idempotency_key },
+      body: JSON.stringify({
+        customer_id: input.customer_id,
+        plan_variation_id: input.plan_variation_id,
+        external_reference: input.external_reference,
+        setup_order_redirect_url: redirect.toString(),
+      }),
+    },
+    options,
+  );
+}
+
+export async function retrieveRevolutSubscription(
+  subscriptionId: string,
+  options: RevolutRequestOptions = {},
+): Promise<RevolutSubscription> {
+  if (!/^[0-9a-f-]{16,64}$/i.test(subscriptionId)) {
+    throw new Error("REVOLUT_SUBSCRIPTION_ID_INVALID");
+  }
+  return await revolutRequest<RevolutSubscription>(
+    `subscriptions/${encodeURIComponent(subscriptionId)}`,
+    { method: "GET" },
+    options,
+  );
+}
+
+export async function retrieveRevolutOrder(
+  orderId: string,
+  options: RevolutRequestOptions = {},
+): Promise<RevolutOrder> {
+  if (!/^[0-9a-f-]{16,64}$/i.test(orderId)) {
+    throw new Error("REVOLUT_ORDER_ID_INVALID");
+  }
+  return await revolutRequest<RevolutOrder>(
+    `orders/${encodeURIComponent(orderId)}`,
+    { method: "GET" },
+    options,
+  );
+}
