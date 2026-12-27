@@ -47,7 +47,7 @@ CREATE TABLE public.fkt_workspace_subscriptions (
 
 CREATE UNIQUE INDEX fkt_workspace_subscriptions_one_current_per_workspace
   ON public.fkt_workspace_subscriptions (workspace_id)
-  WHERE status IN ('checkout_pending', 'pending', 'active', 'overdue');
+  WHERE status IN ('checkout_pending', 'pending', 'active', 'overdue', 'paused');
 
 CREATE INDEX fkt_workspace_subscriptions_status_period_idx
   ON public.fkt_workspace_subscriptions (status, current_period_end);
