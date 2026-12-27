@@ -274,7 +274,7 @@ export function CoreAttentionBoard() {
         <Badge variant="outline">{loading ? 'A carregar' : errors.length > 0 ? 'Resultados parciais' : sortedItems.length + ' itens carregados'}</Badge>
       </div>
 
-      {!workspaceLoading && modules.length === 0 && !activeModules.includes('compliance') && (
+      {!workspaceLoading && activeModules.length === 0 && (
         <Card><CardContent className="py-6 text-sm text-muted-foreground">Não existem módulos operacionais activos neste workspace.</CardContent></Card>
       )}
 
@@ -348,6 +348,15 @@ export function CoreAttentionBoard() {
           <CardContent className="p-4 text-sm text-muted-foreground">
             FKT Conformidade está activo, mas ainda não disponibiliza uma fonte de pendências integrada no painel «Hoje».
             A informação e os registos continuam disponíveis no FKT Conformidade.
+          </CardContent>
+        </Card>
+      )}
+
+      {activeModules.includes('fleet') && (
+        <Card>
+          <CardContent className="p-4 text-sm text-muted-foreground">
+            FKT Frotas está activo, mas ainda não disponibiliza uma fonte de pendências integrada no painel «Hoje».
+            Os contratos, compromissos e recebimentos continuam disponíveis nas áreas próprias de Frotas e Tesouraria.
           </CardContent>
         </Card>
       )}
