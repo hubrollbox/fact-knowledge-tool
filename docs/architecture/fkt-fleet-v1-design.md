@@ -295,3 +295,15 @@ A migration `20261227310000_fkt_fleet_import_calculation_approval.sql` acrescent
 - A interface apresenta os comandos «Aprovar e enviar à Tesouraria» e «Rejeitar» apenas para propostas pendentes; aprovar fica indisponível sem permissão de gestão de compromissos financeiros.
 
 A periodicidade contratual continua a ser informação de contexto nesta etapa: o motor calcula uma proposta por linha importada e componente. Consolidação por período, reconciliação de lotes, edição/correcção após aprovação e reversões permanecem fora deste incremento.
+
+
+## 20. Identificação técnica de activos (27/12/2026)
+
+O registo de activos passa a admitir, além da matrícula/referência já existente:
+- VIN, quando aplicável a veículos;
+- número de série, quando aplicável a equipamentos ou outros activos;
+- combustível ou fonte de energia em texto configurável, sem enumeração sectorial fechada.
+
+Os três campos são opcionais para preservar o suporte a activos em que não se aplicam. VIN e número de série são únicos por workspace quando preenchidos, sem impedir que workspaces diferentes reutilizem a mesma referência. O formulário permite criar e actualizar estes dados; não infere valores a partir da matrícula ou do modelo.
+
+Migration: `20261227320000_fkt_fleet_asset_technical_identifiers.sql`. A migration está versionada na `main`; a aplicação em produção depende de autorização específica.
