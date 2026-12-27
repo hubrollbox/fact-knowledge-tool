@@ -240,8 +240,8 @@ BEGIN
     OR NOT private.finance_has_capability(_workspace_id,'manage_items') THEN
     RAISE EXCEPTION 'Sem permissões para aprovar liquidações Fleet na Tesouraria' USING ERRCODE='42501';
   END IF;
-  IF _decision='reject' AND (_clean_reason IS NULL OR char_length(_clean_reason)>1000) THEN
-    RAISE EXCEPTION 'A rejeição exige um motivo até 1.000 caracteres' USING ERRCODE='22023';
+  IF _decision='reject' AND _clean_reason IS NOT NULL AND char_length(_clean_reason)>1000 THEN
+    RAISE EXCEPTION 'A nota de rejeição excede 1.000 caracteres' USING ERRCODE='22023';
   END IF;
   IF _decision='approve' AND _clean_reason IS NOT NULL AND char_length(_clean_reason)>1000 THEN
     RAISE EXCEPTION 'A nota excede 1.000 caracteres' USING ERRCODE='22023';
@@ -310,7 +310,7 @@ BEGIN
 
   UPDATE public.fleet_import_calculations
   SET status='approved',reviewed_by=_actor,reviewed_at=clock_timestamp(),
-      review_note=_reason,finance_item_id=_finance_item_id
+      review_note=_clean_reason,finance_item_id=_finance_item_id
   WHERE id=_calculation.id AND workspace_id=_workspace_id;
 
   RETURN jsonb_build_object('calculation_id',_calculation.id,'status','approved',
