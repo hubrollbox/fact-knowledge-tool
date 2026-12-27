@@ -1,5 +1,6 @@
 import { CoreRecordReader } from '@/components/core/CoreRecordReader';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Check, Circle, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -54,6 +55,8 @@ function formatTaskCountdown(dueDate: string, now: number) {
 }
 
 export function CorePlanner() {
+  const location = useLocation();
+  const taskTitleRef = useRef<HTMLInputElement | null>(null);
   const { workspace, isLoading: workspaceLoading } = useModuloActivo();
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const [tasks, setTasks] = useState<CoreTask[]>([]);
@@ -75,6 +78,15 @@ export function CorePlanner() {
     const interval = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    if (location.hash !== '#nova-tarefa') return;
+    const frame = window.requestAnimationFrame(() => {
+      taskTitleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      taskTitleRef.current?.focus();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.hash]);
 
   const loadTasks = useCallback(async () => {
     const requestId = ++loadRequestId.current;
@@ -192,9 +204,9 @@ export function CorePlanner() {
 
       {canWrite && !roleLoading && (
         <Card><CardContent className="space-y-3 p-4">
-          <div className="space-y-1">
+          <div id="nova-tarefa" className="space-y-1">
             <Label htmlFor="core-task-title">Nova tarefa</Label>
-            <Input id="core-task-title" value={title} maxLength={180} placeholder="O que é necessário fazer?" onChange={event => setTitle(event.target.value)} />
+            <Input ref={taskTitleRef} id="core-task-title" value={title} maxLength={180} placeholder="O que é necessário fazer?" onChange={event => setTitle(event.target.value)} />
           </div>
           <Textarea value={description} onChange={event => setDescription(event.target.value)} placeholder="Descrição (opcional)" rows={2} />
           <div className="grid gap-3 sm:grid-cols-2">
