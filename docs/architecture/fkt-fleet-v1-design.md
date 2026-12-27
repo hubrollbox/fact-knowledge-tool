@@ -307,3 +307,10 @@ O registo de activos passa a admitir, além da matrícula/referência já existe
 Os três campos são opcionais para preservar o suporte a activos em que não se aplicam. VIN e número de série são únicos por workspace quando preenchidos, sem impedir que workspaces diferentes reutilizem a mesma referência. O formulário permite criar e actualizar estes dados; não infere valores a partir da matrícula ou do modelo.
 
 Migration: `20261227320000_fkt_fleet_asset_technical_identifiers.sql`. A migration está versionada na `main`; a aplicação em produção depende de autorização específica.
+
+
+## 21. Sugestões preliminares de cabeçalhos Uber/Bolt (27/12/2026)
+
+O analisador financeiro sugere agora mapeamentos adicionais para cabeçalhos encontrados em exemplos públicos ilustrativos: identificador do motorista/parceiro, ganhos brutos, comissão/taxa da plataforma, gorjetas, incentivos e valor líquido a pagar. Estas sugestões complementam os aliases genéricos e deixam cabeçalhos desconhecidos disponíveis para mapeamento manual.
+
+**Limite importante:** os exemplos usados nos testes são sintéticos e não são exportações oficiais. Os aliases são apenas sugestões de interface; não identificam com segurança o fornecedor, não certificam o significado contabilístico dos campos e não autorizam a conversão automática em compromissos ou movimentos. O utilizador continua a confirmar o mapeamento e a revisão humana económica mantém-se obrigatória. A validação com CSV originais autorizados de Uber e Bolt em Portugal continua pendente.
