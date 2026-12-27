@@ -7,7 +7,8 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { AlertCircle, CalendarClock, CheckCircle2, CircleHelp } from 'lucide-react';
+import { AlertCircle, CalendarClock, CheckCircle2, CircleHelp, ClipboardList } from 'lucide-react';
+import { DashboardWidgetHeader } from '@/components/dashboard/DashboardWidgetHeader';
 import { sortAttentionItems } from '@/components/dashboard/coreAttentionUtils';
 
 type AttentionItem = {
@@ -266,13 +267,11 @@ export function CoreAttentionBoard() {
 
   return (
     <section className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold">O que exige a minha atenção</h2>
-          
-        </div>
-        <Badge variant="outline">{loading ? 'A carregar' : errors.length > 0 ? 'Resultados parciais' : sortedItems.length + ' itens carregados'}</Badge>
-      </div>
+      <DashboardWidgetHeader
+        title="O que exige a minha atenção"
+        icon={<ClipboardList className="h-4 w-4" />}
+        trailing={<Badge variant="outline">{loading ? 'A carregar' : errors.length > 0 ? 'Resultados parciais' : sortedItems.length + ' itens carregados'}</Badge>}
+      />
 
       {!workspaceLoading && activeModules.length === 0 && (
         <Card><CardContent className="py-6 text-sm text-muted-foreground">Não existem módulos operacionais activos neste workspace.</CardContent></Card>
