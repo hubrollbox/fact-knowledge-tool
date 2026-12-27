@@ -2,7 +2,7 @@
 
 **Catálogo funcional relacionado:** [FKT Core — catálogo funcional transversal](FKT-CORE-FUNCTIONAL-CATALOG.md). O catálogo descreve o âmbito funcional do Core; este documento continua a ser a fonte normativa das decisões comerciais.
 
-**Estado:** arquitectura comercial de referência aprovada. O Programa Fundador está definido quanto ao benefício e ao âmbito da subscrição base. Preços gerais, limites e restantes condições comerciais continuam por definir.
+**Estado:** arquitectura comercial e preços de referência dos níveis aprovados. Valores mensais sem IVA: Solo 19 €, Pro 59 € e Enterprise desde 199 €. A modalidade anual corresponde ao pagamento de 10 mensalidades. Os preços individuais dos módulos e do armazenamento adicional continuam por definir.
 
 ## 1. Princípio
 
@@ -22,28 +22,46 @@ Os níveis Solo, Pro e Enterprise são transversais a todos os módulos. Definem
 
 Destina-se a profissionais que trabalham individualmente, por conta própria ou em prática autónoma.
 
+Preço aprovado: **19 €/mês** ou **190 €/ano** (10 mensalidades).
+
+Limites aprovados:
+- 1 utilizador;
+- 1 workspace;
+- 5 GB de armazenamento base.
+
 Orientação:
 - utilização individual;
 - experiência simples e directa;
 - foco na execução do trabalho, incluindo utilização em mobilidade;
-- gestão de um espaço de trabalho, de acordo com os limites a definir;
 - acesso aos módulos contratados como add-ons, quando disponíveis para este nível.
 
 ### Pro — equipas, empresas e PME
 
 Destina-se a pequenas e médias empresas e a equipas profissionais.
 
+Preço aprovado: **59 €/mês** ou **590 €/ano** (10 mensalidades).
+
+Limites aprovados:
+- até 5 utilizadores;
+- até 3 workspaces;
+- 50 GB de armazenamento base.
+
 Orientação:
 - utilização por equipa;
 - gestão de membros, papéis e permissões;
 - colaboração e acompanhamento da actividade;
 - processamento e análise da informação;
-- gestão de espaços de trabalho, dentro dos limites a definir;
 - acesso aos módulos contratados como add-ons, quando disponíveis para este nível.
 
 ### Enterprise — grandes empresas e organizações
 
 Destina-se a organizações com necessidades operacionais, técnicas ou de governação específicas.
+
+Preço aprovado: **desde 199 €/mês** ou **desde 1 990 €/ano** (10 mensalidades).
+
+Limites de referência:
+- desde 10 utilizadores;
+- número de workspaces e capacidade de armazenamento definidos por contrato.
 
 Orientação:
 - levantamento de necessidades e desenho da solução;
@@ -53,6 +71,8 @@ Orientação:
 - implementação acompanhada;
 - suporte especializado e condições de serviço acordadas;
 - acesso aos módulos contratados como add-ons, nos termos definidos para a organização.
+
+Os preços indicados não incluem IVA; acresce IVA à taxa legal em vigor. A modalidade anual corresponde ao pagamento de 10 mensalidades (2 mensalidades sem cobrança).
 
 Enterprise não significa desenvolvimento ilimitado nem disponibilidade automática de qualquer integração. Cada adaptação depende de avaliação, viabilidade, âmbito, orçamento e acordo.
 
@@ -192,6 +212,13 @@ Nenhum valor indicativo deve ser apresentado como preço definitivo. Não deve s
 
 ## 10. Estado das decisões
 
+**Arquitectura comercial e preços base aprovados:**
+- Solo: 19 €/mês ou 190 €/ano; 1 utilizador, 1 workspace e 5 GB;
+- Pro: 59 €/mês ou 590 €/ano; até 5 utilizadores, 3 workspaces e 50 GB;
+- Enterprise: desde 199 €/mês ou 1 990 €/ano; desde 10 utilizadores, workspaces e armazenamento por contrato;
+- valores sem IVA; acresce IVA à taxa legal;
+- anual corresponde ao pagamento de 10 mensalidades (2 mensalidades sem cobrança).
+
 **Arquitectura comercial definida:**
 - plataforma única com FKT Core;
 - subscrição transversal com três níveis: Solo, Pro e Enterprise;
@@ -216,11 +243,10 @@ Nenhum valor indicativo deve ser apresentado como preço definitivo. Não deve s
 - assinatura digital nos autos;
 - implementação assistida.
 
-**Por definir antes da publicação de preços ou activação da faturação:**
-- preços dos níveis Solo, Pro e Enterprise;
+**Por definir antes da activação da faturação:**
 - preços e eventuais diferenças por nível para cada módulo;
-- limites de membros, espaços de trabalho, utilização e armazenamento;
-- matriz exacta de funcionalidades por nível;
+- preços e escalões de armazenamento adicional;
+- matriz exacta de funcionalidades por nível e regras de entitlement;
 - regras operacionais e contratuais do Programa Fundador;
 - âmbito técnico e funcional das integrações Google e iCloud;
 - especificação, dependências, prioridade de implementação e preço dos add-ons;
