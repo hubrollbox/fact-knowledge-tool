@@ -1260,10 +1260,14 @@ export default function FleetDashboard() {
 
   const updateContractStatus = async (contract: FleetContract, status: 'draft' | 'active' | 'expired' | 'terminated' | 'archived') => {
     if (!workspace?.id || !canManageFleet || contract.status === status) return;
+    const initialRevenueVersion = status === 'active' ? contractVersions.find(version => version.contract_id === contract.id && version.terms?.revenue) : undefined;
+    if (initialRevenueVersion?.terms?.revenue && !canCreateContractRevenue) {
+      toast.error('Este contrato tem uma condição de receita. A activação exige também permissões de gestão na Tesouraria.');
+      return;
+    }
     const { error } = await fleetDb.from('fleet_contracts').update({ status }).eq('id', contract.id).eq('workspace_id', workspace.id);
     if (error) { toast.error('Não foi possível actualizar o estado do contrato: ' + error.message); return; }
     if (status === 'active') {
-      const initialRevenueVersion = contractVersions.find(version => version.contract_id === contract.id && version.terms?.revenue);
       const revenue = initialRevenueVersion?.terms?.revenue;
       if (initialRevenueVersion && revenue && canCreateContractRevenue) {
         const alreadyCreated = contractRevenueQuery.data?.some(item => item.contract_version_id === initialRevenueVersion.id);
