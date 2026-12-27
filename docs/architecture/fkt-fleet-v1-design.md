@@ -249,3 +249,19 @@ A actual estrutura de compromissos contratuais permite vários recebíveis por v
 ### Critério de aceitação
 
 Um contrato deve conseguir representar pelo menos um modelo fixo, um variável e um misto, com versões e períodos distintos, sem alterar a fonte de verdade da Tesouraria Core. O cálculo variável só fica concluído depois de existir importação/actividade de origem, memória reproduzível, aprovação e reconciliação com a Tesouraria.
+ 
+## 17. Componentes económicos estruturados por versão contratual (27/12/2026)
+
+A migration `20261227200000_fkt_fleet_contract_economic_components.sql` introduz `fleet_contract_economic_components`, associada simultaneamente ao workspace, contrato e versão.
+
+Cada componente regista:
+- natureza: valor fixo, percentagem, partilha de receita, remuneração fixa ou condição personalizada;
+- direcção: valor a receber pelo operador ou a pagar pelo operador;
+- base: montante fixo, receita bruta/líquida, unidades, horas, distância ou base personalizada;
+- montante ou taxa, nunca ambos;
+- código monetário, periodicidade e vigência;
+- notas de cálculo e proveniência contratual.
+
+As linhas são append-only para clientes autenticados: podem consultar e acrescentar, não alterar nem apagar condições já registadas. A leitura exige `view_fleet` e `view_economics`; a criação exige `manage_fleet` e `view_economics`. A versão e o contrato são validados em conjunto, incluindo workspace e período de vigência.
+
+Limite explícito desta etapa: os componentes representam condições acordadas; não executam cálculos, não criam compromissos/recebimentos/pagamentos e não inferem impostos. O motor de liquidação depende de actividade de origem, regras de cálculo reproduzíveis, revisão e aprovação.
