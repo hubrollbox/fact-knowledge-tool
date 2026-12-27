@@ -13,7 +13,7 @@ SELECT ok(
 );
 SELECT ok(
   has_table_privilege('authenticated','public.fleet_contract_economic_components','SELECT')
-  AND has_table_privilege('authenticated','public.fleet_contract_economic_components','INSERT')
+  AND has_column_privilege('authenticated','public.fleet_contract_economic_components','workspace_id','INSERT')
   AND NOT has_table_privilege('authenticated','public.fleet_contract_economic_components','UPDATE')
   AND NOT has_table_privilege('authenticated','public.fleet_contract_economic_components','DELETE'),
   'Clientes autenticados só podem consultar e acrescentar componentes'
