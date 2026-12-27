@@ -105,7 +105,6 @@ Deno.serve(async (req: Request) => {
         {
           email: authData.user.email,
           full_name: typeof workspace.name === "string" ? workspace.name : undefined,
-          idempotency_key: `fkt-customer-${workspaceId}`,
         },
         { environment, apiKey },
       );
