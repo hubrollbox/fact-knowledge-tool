@@ -42,13 +42,9 @@ export default function ComoFunciona() {
       <section id="aplicacoes" className="border-y border-border bg-secondary/30 px-6 py-16">
         <div className="mx-auto max-w-5xl space-y-4 text-center">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Aplicações instaláveis</p>
-          <h2 className="text-2xl font-bold tracking-tight">Experimente as versões de avaliação.</h2>
-          <p className="mx-auto max-w-3xl text-sm leading-relaxed text-muted-foreground">O FKT Escritório tem builds temporárias para Windows e Linux. O instalador macOS ainda não está disponível. O FKT Campo tem apenas uma APK debug/POC. Nenhuma destas builds foi ainda validada como versão final de produção.</p>
-          <div className="flex flex-col justify-center gap-3 sm:flex-row">
-            <Button asChild><a href="https://github.com/hubrollbox/fact-knowledge-tool/actions/runs/52167003209" target="_blank" rel="noreferrer">Instaladores Desktop (Windows/Linux) <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
-            <Button asChild variant="outline"><a href="https://github.com/hubrollbox/fact-knowledge-tool/actions/runs/52126628930" target="_blank" rel="noreferrer">APK experimental Campo <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
-          </div>
-          <p className="text-xs text-muted-foreground">Artefactos temporários: Desktop até 26/01/2027; Campo até 03/01/2027. A instalação e utilização são da responsabilidade de quem participa na avaliação. Não utilizar dados reais.</p>
+          <h2 className="text-2xl font-bold tracking-tight">Descarregue as aplicações FKT.</h2>
+          <p className="mx-auto max-w-3xl text-sm leading-relaxed text-muted-foreground">Consulte os sistemas operativos disponíveis, o estado de cada versão de avaliação e as instruções de instalação na página de Downloads.</p>
+          <Button asChild><Link to="/downloads">Ver downloads e instruções <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
         </div>
       </section>
       <section className="px-6 py-16">
