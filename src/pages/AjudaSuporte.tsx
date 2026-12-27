@@ -132,7 +132,7 @@ export default function AjudaSuporte() {
         />}
       </QueryState>
       {tab === 'help' && <UserManual query={knowledgeQuery} />}
-      {!user && <SupportVisitorCta />
+      {!user && <SupportVisitorCta />}
       <AlertDialog open={Boolean(faqToDelete)} onOpenChange={open => { if (!open) setFaqToDelete(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
