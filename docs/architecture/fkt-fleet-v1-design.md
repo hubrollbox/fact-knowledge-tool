@@ -218,3 +218,34 @@ A futura migration terá de acrescentar estas chaves compostas antes de aceitar 
 **Sequência técnica ajustada:** começar por activos, afectações, contratos, eventos e entidades Core; acrescentar depois versões contratuais e planos de manutenção com as constraints necessárias; importar originais de lotes apenas quando existir ingestão persistente. Cada alvo terá FK composta com workspace_id e autorização server-side. O mesmo documento poderá ter várias ligações sem duplicar ficheiros.
 
 Esta pré-validação foi feita por leitura das migrations na main, não por consulta ao schema remoto. Não prova que o schema Supabase remoto coincide com a branch. Não foram criadas migrations nem alterados dados.
+
+## 16. Âmbito multissectorial e modelos contratuais — decisão de produto (27/12/2026)
+
+O FKT Frotas é uma solução transversal para gestão de frotas, não limitada a TVDE. Deve suportar, através do mesmo domínio e sem módulos sectoriais duplicados:
+- TVDE e táxis;
+- aluguer de veículos;
+- frotas próprias de empresas;
+- operadores que gerem activos de terceiros;
+- outras frotas de veículos e equipamentos.
+
+A categoria do activo, a actividade e a jurisdição determinam os campos, documentos, requisitos e alertas aplicáveis. Não assumir que regras TVDE se aplicam a táxis, frotas empresariais ou equipamentos.
+
+### Modelos económicos por contrato
+
+Cada contrato deve poder configurar um ou mais componentes económicos, combináveis:
+- renda ou valor fixo por período;
+- comissão percentual sobre uma base identificada;
+- partilha percentual de receitas;
+- remuneração fixa;
+- modelo misto (componentes fixos e variáveis);
+- condição personalizada, registada sem cálculo automático quando não exista regra estruturada.
+
+Cada componente deve identificar, quando aplicável: base de cálculo, percentagem/valor, moeda, periodicidade, período de vigência, despesas dedutíveis, ajustamentos, regras de arredondamento e condição de vencimento. Os campos não aplicáveis ficam ausentes, nunca assumidos como zero.
+
+As condições são versionadas por contrato. Os cálculos só podem ser executados quando a base e as regras estiverem explicitamente definidas; devem apresentar memória de cálculo, origem dos dados e revisão/aprovação humana. Não inferir impostos, retenções, enquadramento laboral ou fiscal. Não efectuar pagamentos/transferências automáticos.
+
+A actual estrutura de compromissos contratuais permite vários recebíveis por versão, mas não representa ainda todos estes modelos de remuneração nem calcula liquidações variáveis. A criação de compromissos fixos já implementada não deve ser apresentada como suporte completo a comissões, partilha de receitas ou remuneração de condutores.
+
+### Critério de aceitação
+
+Um contrato deve conseguir representar pelo menos um modelo fixo, um variável e um misto, com versões e períodos distintos, sem alterar a fonte de verdade da Tesouraria Core. O cálculo variável só fica concluído depois de existir importação/actividade de origem, memória reproduzível, aprovação e reconciliação com a Tesouraria.
