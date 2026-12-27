@@ -103,10 +103,16 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
 
 function itemIsActive(pathname: string, item: NavigationItem) {
   if (item.href === '/dashboard') return pathname === '/dashboard';
-  if (item.href === '/obras') return pathname === '/obras' || (pathname.startsWith('/obras/') && !pathname.startsWith('/obras/acoes') && !pathname.startsWith('/obras/formularios') && !pathname.startsWith('/obras/nova'));
-  if (item.href === '/fleet') return pathname === '/fleet';
-  if (item.href === '/inspect') return pathname === '/inspect';
-  if (item.href === '/canil') return pathname.startsWith('/canil') && !pathname.startsWith('/canil/agenda');
+
+  const module = Object.values(moduleNavigation).find(({ primary }) => primary.href === item.href);
+  if (module) {
+    if (pathname === item.href) return true;
+    const childIsActive = module.links.some(link =>
+      pathname === link.href || pathname.startsWith(`${link.href}/`)
+    );
+    return pathname.startsWith(`${item.href}/`) && !childIsActive;
+  }
+
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
@@ -474,7 +480,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
                         </div>
                         {expanded && <div className="ml-4 space-y-1 border-l pl-3">
-                          <NavLink to={group.primary.href} end={group.primary.exact} className={({ isActive }) => cn('flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm', isActive || active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><group.primary.icon className="h-4 w-4" />{group.label}</NavLink>
+                          <NavLink to={group.primary.href} end={group.primary.exact} className={({ isActive }) => cn('flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm', isActive || itemIsActive(location.pathname, group.primary) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><group.primary.icon className="h-4 w-4" />{group.label}</NavLink>
                           {group.links.map(item => (
                             <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
                               <item.icon className="h-4 w-4" />{item.label}
@@ -590,7 +596,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         <Button
           type="button"
           variant="ghost"
-          onClick={() => navigate('/tarefas')}
+          onClick={() => navigate('/tarefas#nova-tarefa')}
           aria-label="Nova tarefa"
           className="flex h-auto min-h-14 flex-col items-center justify-center gap-1 rounded-none px-1 text-[11px] font-semibold text-primary"
         >
