@@ -36,7 +36,7 @@ describe('analyzeFleetFinancialCsv', () => {
   });
 
   it('suggests provisional partner driver and earnings aliases from illustrative exports', () => {
-    const preview = parseFleetCsv('Partner Driver Identifier;Gross Earnings;Platform Fee;Tip Amount;Incentive Amount;Net Payout;Currency\\nDRV-1;420,00;-105,00;10,00;25,00;350,00;EUR');
+    const preview = parseFleetCsv('Partner Driver Identifier;Gross Earnings;Platform Fee;Tip Amount;Incentive Amount;Net Payout;Currency\nDRV-1;420,00;-105,00;10,00;25,00;350,00;EUR');
     const result = analyzeFleetFinancialCsv(preview);
     expect(result.suggestedMapping).toEqual({
       person_or_item: 0, gross_amount: 1, commission_amount: 2,
