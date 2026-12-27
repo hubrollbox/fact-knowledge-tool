@@ -1,4 +1,4 @@
-name: Android POC APK
+name: FKT Campo Android APK
 
 on:
   push:
@@ -12,8 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  build-escritorio-poc:
-    name: Build FKT Escritório POC (debug APK)
+  build-campo-android:
+    name: Build FKT Campo (debug APK)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -43,7 +43,7 @@ jobs:
       - name: Install pinned Capacitor 9 toolchain for this POC
         run: npm install --no-save --no-package-lock @capacitor/core@9.2.1 @capacitor/cli@9.2.1 @capacitor/android@9.2.1
 
-      - name: Build FKT web application
+      - name: Build FKT Campo web assets
         env:
           VITE_SUPABASE_URL: https://gllrqrqonwuacjxbtgnp.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_njxS0avsG4AzjYWbLvZW-A_iiB7cuHS
@@ -64,7 +64,7 @@ jobs:
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: fkt-escritorio-poc-debug-apk
+          name: fkt-campo-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
