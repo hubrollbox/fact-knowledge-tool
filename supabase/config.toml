@@ -38,6 +38,9 @@ verify_jwt = false
 [functions.revolut-webhook]
 verify_jwt = false
 
+[functions.create-core-subscription-checkout]
+verify_jwt = true
+
 [functions.upload-finance-document]
 verify_jwt = true
 
