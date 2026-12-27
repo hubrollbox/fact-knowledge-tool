@@ -87,8 +87,6 @@ export function UserManual({ query = '' }: { query?: string }) {
   }, [query]);
   const selected = visibleChapters.find((chapter) => chapter.id === selectedChapter);
 
-  if (!query.trim()) return null;
-
   return (
     <section className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
