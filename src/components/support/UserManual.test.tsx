@@ -7,19 +7,19 @@ describe('FKT public user manual', () => {
     render(<UserManual />);
 
     expect(screen.getByRole('button', { name: /Ocultar capítulos/i })).toBeInTheDocument();
-    const worksChapter = screen.getByRole('button', { name: /FKT Obras — manual operacional/i });
+    const worksChapter = screen.getByRole('button', { name: /^FKT Obras$/i });
     expect(worksChapter).toBeInTheDocument();
 
     fireEvent.click(worksChapter);
     expect(screen.getByRole('article')).toBeInTheDocument();
-    expect(screen.getByText(/2[.]1 Abrir uma obra/)).toBeInTheDocument();
+    expect(screen.getByText(/5[.]1 Abrir uma obra/)).toBeInTheDocument();
   });
 
   it('searches inside chapter content, not only chapter titles', () => {
     render(<UserManual query="recuperação palavra-passe" />);
 
-    expect(screen.getByRole('button', { name: /Conhecer a plataforma/i })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /FKT Obras — manual operacional/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Plataforma FKT — conta, workspace e navegação/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^FKT Obras$/i })).not.toBeInTheDocument();
   });
 
   it('does not expose a chapter when its content does not match the search', () => {
