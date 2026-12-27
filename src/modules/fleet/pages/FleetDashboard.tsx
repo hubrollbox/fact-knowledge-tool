@@ -1364,6 +1364,10 @@ export default function FleetDashboard() {
       toast.error('A vigência do componente tem de estar contida na vigência da versão contratual.');
       return;
     }
+    if (['fixed_fee', 'fixed_remuneration'].includes(economicKind) && economicBasis !== 'fixed_amount') {
+      toast.error('Rendas e remunerações fixas exigem uma base de montante fixo.');
+      return;
+    }
     if (['percentage', 'revenue_share'].includes(economicKind)
       && (!['gross_revenue', 'net_revenue'].includes(economicBasis) || value > 100)) {
       toast.error('A percentagem exige uma base de receita e um valor entre 0 e 100.');
