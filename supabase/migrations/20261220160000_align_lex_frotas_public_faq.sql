@@ -14,7 +14,22 @@ SET question = CASE question
   WHEN 'O Fleet tem GPS ou sincronização automática com plataformas?' THEN 'O FKT Frotas tem GPS ou sincronização automática com plataformas?'
   ELSE question
 END
-WHERE module = 'lex' AND question = 'O que inclui o MVP do FKT Lex?';
+WHERE (module = 'lex' AND question = 'O que inclui o MVP do FKT Lex?')
+   OR (module = 'fleet' AND question IN (
+     'O que é o FKT Fleet?',
+     'O FKT Fleet calcula automaticamente o lucro?',
+     'O FKT Fleet já está disponível?',
+     'Que informação posso gerir no FKT Fleet?',
+     'O Fleet tem GPS ou sincronização automática com plataformas?'
+   ));
+
+-- Repeated historical execution must also normalize every legacy Fleet label.
+UPDATE public.fkt_support_faq
+SET question = replace(question, 'FKT Fleet', 'FKT Frotas'),
+    answer = replace(answer, 'FKT Fleet', 'FKT Frotas'),
+    updated_at = now()
+WHERE module = 'fleet'
+  AND (question LIKE '%FKT Fleet%' OR answer LIKE '%FKT Fleet%');
 
 UPDATE public.fkt_support_faq
 SET is_published = true,
@@ -44,7 +59,7 @@ SET is_published = true,
       WHEN 'O custo dos eventos é visível a todos os utilizadores?' THEN
         'Não. A consulta de valores económicos depende das permissões de economia e Tesouraria atribuídas no workspace. Um custo positivo registado num evento pode criar um compromisso a pagar na Tesouraria Core; isso não representa um pagamento efectuado nem um movimento de caixa. O registo de custos não constitui contabilidade certificada.'
       WHEN 'O FKT Frotas tem GPS ou sincronização automática com plataformas?' THEN
-        'Não. O FKT Frotas não disponibiliza rastreamento GPS, despacho, pagamentos automáticos nem sincronização automática ou ligação directa por API com Uber, Bolt ou outras plataformas.'
+        'Não. O FKT Frotas não disponibiliza rastreamento GPS, despacho ou pagamentos automáticos. Também não existe sincronização automática nem ligação directa por API com Uber, Bolt ou outras plataformas.'
       WHEN 'Como são registadas as receitas dos contratos Frotas?' THEN
         'Os valores expressamente registados nas condições de cada versão contratual podem originar um ou vários compromissos a receber na Tesouraria Core, associados ao contrato e à contraparte. O compromisso não é um recebimento e não cria movimento de caixa. Os recebimentos efectivos, parciais ou totais, são registados através da liquidação na Tesouraria. O sistema não presume montantes, periodicidade ou vencimentos: estes dependem do que foi acordado e registado no contrato.'
       ELSE answer
