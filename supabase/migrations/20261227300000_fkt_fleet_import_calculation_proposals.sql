@@ -263,7 +263,7 @@ BEGIN
 
   IF _decision='reject' THEN
     UPDATE public.fleet_import_calculations
-    SET status='rejected',reviewed_by=_actor,reviewed_at=clock_timestamp(),review_note=_clean_reason
+    SET status='rejected',reviewed_by=_actor,reviewed_at=clock_timestamp(),review_note=COALESCE(_clean_reason,'Rejeitado pelo utilizador')
     WHERE id=_calculation.id AND workspace_id=_workspace_id;
     RETURN jsonb_build_object('calculation_id',_calculation.id,'status','rejected','created',false);
   END IF;
