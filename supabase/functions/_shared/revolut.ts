@@ -106,7 +106,7 @@ export type RevolutCustomer = {
 
 export type RevolutSubscription = {
   id: string;
-  status: string;
+  state: string;
   setup_order_id?: string;
   customer_id?: string;
   plan_variation_id?: string;
