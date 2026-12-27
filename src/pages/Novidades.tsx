@@ -10,6 +10,7 @@ import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
 import { setPublicPageMetadata } from '@/lib/seo';
 
 const updates = [
+  { date: '27/12/2026', title: 'FKT Escritório — builds de avaliação', description: 'Instaladores temporários para Windows e Linux já foram compilados. O macOS continua pendente. As builds ainda não foram validadas em computadores reais nem aprovadas para produção.' },
   { date: '27/12/2026', title: 'FKT Core gratuito', description: 'A base transversal da plataforma mantém-se gratuita e pode ser utilizada sem contratar módulos especializados.' },
   { date: '27/12/2026', title: 'FKT Frotas em piloto controlado', description: 'O módulo FKT Frotas encontra-se com acesso controlado por workspace, sujeito a autorização e validação.' },
 ];
