@@ -284,3 +284,23 @@ Deno.test("accepts Revolut webhook timestamps expressed as Unix seconds", async 
     body, timestamp, signature, "sandbox-signing-secret", now,
   ), true);
 });
+
+
+Deno.test("blocks all Revolut production API requests until explicitly enabled in a later release", async () => {
+  let called = false;
+  let errorMessage = "";
+  try {
+    await revolutRequest("customers", { method: "GET" }, {
+      environment: "production",
+      apiKey: "production-key-must-not-be-used",
+      fetcher: async () => {
+        called = true;
+        return Response.json({});
+      },
+    });
+  } catch (error) {
+    errorMessage = (error as Error).message;
+  }
+  assertEquals(errorMessage, "REVOLUT_PRODUCTION_DISABLED");
+  assertEquals(called, false);
+});
