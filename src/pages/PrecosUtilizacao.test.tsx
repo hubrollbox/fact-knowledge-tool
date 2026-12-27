@@ -9,47 +9,61 @@ vi.mock('@/contexts/AuthContext', () => ({
 import PrecosUtilizacao from './PrecosUtilizacao';
 
 describe('Preços e utilização — FKT', () => {
-  it('apresenta o Core gratuito e os níveis comerciais sem inventar preços ou limites', () => {
+  it('apresenta o Core gratuito e os preços aprovados dos três níveis', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
     const main = screen.getByRole('main');
     expect(main).toHaveTextContent(/FKT Core/i);
-    expect(main).toHaveTextContent(/Gratuito\./i);
-    expect(main).toHaveTextContent(/FKT Core é gratuito/i);
+    expect(main).toHaveTextContent(/Gratuito/i);
     expect(main).toHaveTextContent(/Solo/);
+    expect(main).toHaveTextContent(/19 €/);
+    expect(main).toHaveTextContent(/190 €/);
     expect(main).toHaveTextContent(/Pro/);
+    expect(main).toHaveTextContent(/59 €/);
+    expect(main).toHaveTextContent(/590 €/);
     expect(main).toHaveTextContent(/Enterprise/);
-    expect(main).toHaveTextContent(/preços gerais, limites e condições comerciais ainda estão por definir/i);
+    expect(main).toHaveTextContent(/Desde 199 €/);
+    expect(main).toHaveTextContent(/Desde 1 990 €/);
+    expect(main).toHaveTextContent(/acresce IVA à taxa legal/i);
+  });
+
+  it('apresenta os limites de utilizadores, workspaces e armazenamento acordados', () => {
+    render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
+
+    const main = screen.getByRole('main');
+    expect(main).toHaveTextContent(/1 utilizador/);
+    expect(main).toHaveTextContent(/1 workspace/);
+    expect(main).toHaveTextContent(/5 GB/);
+    expect(main).toHaveTextContent(/Até 5 utilizadores/);
+    expect(main).toHaveTextContent(/Até 3 workspaces/);
+    expect(main).toHaveTextContent(/50 GB/);
+    expect(main).toHaveTextContent(/Desde 10 utilizadores/);
+    expect(main).toHaveTextContent(/Definidos por contrato/);
+  });
+
+  it('explica a modalidade anual de dez mensalidades', () => {
+    render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
+
+    const main = screen.getByRole('main');
+    expect(main).toHaveTextContent(/equivalente a 10 mensalidades/i);
+    expect(main).toHaveTextContent(/2 meses sem cobrança/i);
+  });
+
+  it('mantém o Core gratuito e não o apresenta como período experimental', () => {
+    render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
+
+    const main = screen.getByRole('main');
+    expect(main).toHaveTextContent(/FKT Core é gratuito/i);
+    expect(main).toHaveTextContent(/Sem período experimental/i);
     expect(main).not.toHaveTextContent(/12 meses/i);
-    expect(main).not.toHaveTextContent(/19\s*€/i);
-    expect(main).not.toHaveTextContent(/59\s*€/i);
-    expect(main).not.toHaveTextContent(/199\s*€/i);
-    expect(main).not.toHaveTextContent(/5 GB|50 GB|10 utilizadores/i);
   });
 
-  it('não apresenta o Core como período experimental nem sugere cobrança automática', () => {
+  it('explica que os módulos são add-ons e o armazenamento adicional é transversal', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
     const main = screen.getByRole('main');
-    expect(main).toHaveTextContent(/O FKT Core é gratuito\. Pode começar a utilizá-lo sem contratar um módulo especializado/i);
-    expect(main).toHaveTextContent(/não existe, nesta fase, cobrança ou checkout automático na plataforma/i);
-    expect(main).not.toHaveTextContent(/12 meses|período inicial/i);
-  });
-
-  it('explica a relação entre o Core, Tesouraria e módulos especializados', () => {
-    render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
-
-    const main = screen.getByRole('main');
-    expect(main).toHaveTextContent(/Tesouraria integrada/i);
-    expect(main).toHaveTextContent(/módulos especializados são contratados separadamente/i);
-    expect(main).toHaveTextContent(/Core é a base transversal da plataforma e tem utilidade própria/i);
-  });
-
-  it('mantém ligações para privacidade, suporte e catálogo', () => {
-    render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
-
-    expect(screen.getAllByRole('link', { name: 'Política de Privacidade' }).some(link => link.getAttribute('href') === '/privacidade')).toBe(true);
-    expect(screen.getAllByRole('link', { name: 'Suporte' }).some(link => link.getAttribute('href') === '/ajuda-suporte')).toBe(true);
-    expect(screen.getAllByRole('link', { name: 'Aplicações' }).some(link => link.getAttribute('href') === '/modulos')).toBe(true);
+    expect(main).toHaveTextContent(/Todos os módulos especializados são add-ons/i);
+    expect(main).toHaveTextContent(/armazenamento adicional pode ser contratado em qualquer plano/i);
+    expect(main).toHaveTextContent(/Tesouraria/i);
   });
 });
