@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, UserRound, SlidersHorizontal, Building2, Users, Blocks, CreditCard, ShieldCheck } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { useWorkspaceRole } from "@/hooks/useWorkspaceRole";
 
 type SettingsItem = {
@@ -21,9 +21,9 @@ export default function Definicoes() {
   ];
 
   const workspace: SettingsItem[] = [
-    { title: "Organização e workspace", description: "Dados e configuração do espaço de trabalho.", href: "/gestao", icon: Building2, available: true },
-    { title: "Equipa e permissões", description: "Gestão de membros e respectivos níveis de acesso.", href: "/gestao", icon: Users, available: true },
-    { title: "Aplicações e módulos", description: "Consultar e gerir as aplicações disponíveis no workspace.", href: "/onboarding/modulos", icon: Blocks, available: true },
+    { title: "Organização e workspace", description: "Dados e configuração do espaço de trabalho.", href: "/gestao#workspace-organization", icon: Building2, available: true },
+    { title: "Equipa e permissões", description: "Gestão de membros e respectivos níveis de acesso.", href: "/gestao#workspace-team", icon: Users, available: true },
+    { title: "Aplicações e módulos", description: "Consultar e gerir as aplicações disponíveis no workspace.", href: "/gestao#workspace-modules", icon: Blocks, available: true },
     { title: "Subscrições e facturação", description: "Gestão comercial e dados de facturação.", icon: CreditCard, available: false },
   ];
 
