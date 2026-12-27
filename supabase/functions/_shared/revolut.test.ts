@@ -270,3 +270,14 @@ Deno.test("does not invent missing or malformed plan variation IDs", () => {
   }
   assertEquals(invalidError, "REVOLUT_PLAN_VARIATION_NOT_CONFIGURED_SOLO_ANNUAL");
 });
+
+
+Deno.test("accepts Revolut webhook timestamps expressed as Unix seconds", async () => {
+  const body = '{"event":"SUBSCRIPTION_INITIATED"}';
+  const now = 1_767_000_000_000;
+  const timestamp = String(Math.floor(now / 1000));
+  const signature = await sign(body, timestamp, "sandbox-signing-secret");
+  assertEquals(await verifyRevolutWebhookSignature(
+    body, timestamp, signature, "sandbox-signing-secret", now,
+  ), true);
+});
