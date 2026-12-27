@@ -38,12 +38,14 @@ GRANT INSERT (workspace_id,contract_id,contract_version_id,description,amount,as
 CREATE POLICY fleet_contract_revenue_commitments_select
   ON public.fleet_contract_revenue_commitments FOR SELECT TO authenticated
   USING (private.fleet_has_capability(workspace_id,'view_fleet')
-    AND private.fleet_has_capability(workspace_id,'view_economics'));
+    AND private.fleet_has_capability(workspace_id,'view_economics')
+    AND private.finance_has_capability(workspace_id,'view_finance'));
 CREATE POLICY fleet_contract_revenue_commitments_insert
   ON public.fleet_contract_revenue_commitments FOR INSERT TO authenticated
   WITH CHECK (
     private.fleet_has_capability(workspace_id,'manage_fleet')
     AND private.fleet_has_capability(workspace_id,'view_economics')
+    AND private.finance_has_capability(workspace_id,'manage_items')
     AND created_by=(SELECT auth.uid())
     AND EXISTS (
       SELECT 1 FROM public.fleet_contracts c
@@ -70,6 +72,11 @@ DECLARE
   _reference text;
   _version_number integer;
 BEGIN
+  IF NOT private.finance_has_capability(NEW.workspace_id,'manage_items') THEN
+    RAISE EXCEPTION 'É necessária permissão de gestão de compromissos na Tesouraria'
+      USING ERRCODE='42501';
+  END IF;
+
   SELECT c.counterparty_entity_id,c.reference,v.version_number
     INTO _counterparty,_reference,_version_number
   FROM public.fleet_contracts c
