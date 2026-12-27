@@ -143,6 +143,31 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <section id="fkt-campo-android" className="border-y border-border bg-secondary/30 px-6 py-16 md:py-20">
+          <div className="mx-auto max-w-4xl space-y-5 text-center">
+            <p className="text-xs uppercase tracking-wider text-muted-foreground">Aplicação Android</p>
+            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Campo — versão de teste disponível.</h2>
+            <p className="mx-auto max-w-3xl leading-relaxed text-muted-foreground">
+              A primeira APK técnica do FKT Campo já pode ser instalada para avaliação. O FKT Escritório mantém-se como aplicação web e não tem APK.
+            </p>
+            <div className="rounded-lg border border-border bg-card p-5 text-left">
+              <p className="font-semibold">Antes de instalar</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
+                <li>Esta é uma versão debug/POC, não destinada a produção nem à utilização com dados reais.</li>
+                <li>O Android pode apresentar um aviso do Google Play Protect por a instalação ser feita fora da Google Play. Confirme a origem oficial do ficheiro antes de prosseguir.</li>
+                <li>A validação funcional completa e a publicação na Google Play ainda não estão concluídas.</li>
+                <li>O artefacto de teste actualmente publicado no GitHub expira em 3 de Janeiro de 2027.</li>
+              </ul>
+            </div>
+            <Button asChild size="lg">
+              <a href="https://github.com/hubrollbox/fact-knowledge-tool/actions/runs/52126628930" target="_blank" rel="noreferrer">
+                Obter APK de teste no GitHub <ArrowRight className="ml-2 h-4 w-4" />
+              </a>
+            </Button>
+            <p className="text-xs text-muted-foreground">Na execução do GitHub Actions, descarregue o artefacto fkt-campo-android-debug-poc-not-for-production.</p>
+          </div>
+        </section>
+
         <section className="px-6 py-16 md:py-20">
           <div className="mx-auto max-w-6xl space-y-8">
             <div className="mx-auto max-w-3xl space-y-3 text-center">
