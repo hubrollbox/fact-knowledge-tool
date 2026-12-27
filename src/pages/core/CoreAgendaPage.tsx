@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, CalendarDays, ClipboardList, FolderKanban, Scale } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -235,13 +236,11 @@ export default function CoreAgendaPage() {
 
   return (
     <div className="space-y-6">
-      <header className="space-y-1">
-        <p className="text-sm text-muted-foreground">FKT Core</p>
-        <h1 className="text-2xl font-semibold tracking-tight">Agenda</h1>
-        <p className="text-sm text-muted-foreground">
-          Prazos e datas de início das tarefas, projectos e assuntos deste espaço de trabalho.
-        </p>
-      </header>
+      <PageHeader
+        title="Agenda"
+        description="Prazos e datas de início das tarefas, projectos e assuntos deste espaço de trabalho."
+        breadcrumbs={[{ label: 'FKT Core', href: '/dashboard' }, { label: 'Agenda' }]}
+      />
 
       {!workspace && !workspaceLoading ? (
         <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">
