@@ -3,12 +3,13 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(41);
+SELECT plan(45);
 
 SELECT has_table('public','fleet_assets','Fleet assets table exists');
 SELECT has_table('public','fleet_assignments','Fleet assignments table exists');
 SELECT has_table('public','fleet_contracts','Fleet contracts table exists');
 SELECT has_table('public','fleet_contract_versions','Fleet contract versions table exists');
+SELECT has_table('public','fleet_contract_revenue_commitments','Fleet contractual revenue commitments table exists');
 SELECT has_table('public','fleet_sources','Fleet source registry table exists');
 SELECT has_table('public','fleet_import_batches','Fleet import batches table exists');
 SELECT has_table('public','fleet_import_rows','Fleet import rows table exists');
@@ -18,6 +19,7 @@ SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_assets'::
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_assignments'::regclass),'Fleet assignments has RLS enabled');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_contracts'::regclass),'Fleet contracts has RLS enabled');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_contract_versions'::regclass),'Fleet contract versions has RLS enabled');
+SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_contract_revenue_commitments'::regclass),'Fleet contractual revenue commitments have RLS enabled');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_sources'::regclass),'Fleet sources has RLS enabled');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_import_batches'::regclass),'Fleet import batches has RLS enabled');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_import_rows'::regclass),'Fleet import rows has RLS enabled');
@@ -117,6 +119,24 @@ SELECT ok(
     WHERE n.nspname='public' AND c.relname='fleet_import_rows' AND p.polname='fleet_import_rows_select'
   ),
   'Fleet import rows have a read policy'
+);
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_policy WHERE polrelid='public.fleet_contract_revenue_commitments'::regclass AND polname='fleet_contract_revenue_commitments_select'),
+  'Fleet contractual receivables have an explicit read policy'
+);
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_policy WHERE polrelid='public.fleet_contract_revenue_commitments'::regclass AND polname='fleet_contract_revenue_commitments_insert'),
+  'Fleet contractual receivables have a restricted insert policy'
+);
+SELECT ok(
+  NOT has_table_privilege('authenticated','public.fleet_contract_revenue_commitments','UPDATE')
+  AND NOT has_table_privilege('authenticated','public.fleet_contract_revenue_commitments','DELETE'),
+  'Contractual receivables are immutable to authenticated clients'
+);
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid='public.fleet_contract_revenue_commitments'::regclass
+    AND tgname='fleet_contract_revenue_create_finance_item' AND NOT tgisinternal),
+  'Each contractual receivable creates its Core Finance commitment'
 );
 SELECT ok(NOT has_table_privilege('authenticated','public.fleet_import_batches','INSERT'),'Authenticated clients cannot create import batches directly');
 SELECT ok(NOT has_table_privilege('authenticated','public.fleet_import_batches','UPDATE'),'Authenticated clients cannot change import batch state directly');
