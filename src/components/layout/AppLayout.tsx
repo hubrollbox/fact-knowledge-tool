@@ -11,7 +11,8 @@ import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertasBadge } from '@/components/AlertasBadge';
 import { Footer } from '@/components/layout/Footer';
 import { GlobalSearch } from '@/components/search/GlobalSearch';
@@ -118,7 +119,7 @@ function itemIsActive(pathname: string, item: NavigationItem) {
 
 export function AppLayout({ children }: AppLayoutProps) {
   const { user, signOut } = useAuth();
-  const { workspace, workspaceChoices, setWorkspace, activeModules, isModulesError, refetchModules } = useModuloActivo();
+  const { workspace, activeModules, isModulesError, refetchModules } = useModuloActivo();
   const { isOwner: isWorkspaceOwner, canWrite } = useWorkspaceRole();
   const { isGlobalAdmin } = useFktGlobalAdmin();
   const navigate = useNavigate();
@@ -540,33 +541,51 @@ export function AppLayout({ children }: AppLayoutProps) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border bg-background px-3 py-2 md:px-4">
-          <div className="min-w-0 flex-1 md:hidden">
-            <p className="truncate text-sm font-semibold">{workspace?.name ?? 'FKT · Espaço de trabalho'}</p>
+        <header className="flex min-h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-3 py-2 md:px-4">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary">
+              <Layers className="h-4 w-4 text-primary-foreground" />
+            </div>
+            <span className="text-sm font-bold tracking-wider">FKT</span>
+            {demoWorkspace && (
+              <span className="ml-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[10px] font-bold tracking-wider text-amber-700">
+                DEMO
+              </span>
+            )}
           </div>
-          <div className="hidden flex-1 md:block">
-            <p className="text-sm font-medium text-muted-foreground">{workspace?.name ?? 'FKT · Espaço de trabalho'}</p>
+          <div className="flex shrink-0 items-center gap-1">
+            <AlertasBadge />
+            <GlobalSearch />
+            <Button asChild type="button" variant="ghost" size="icon" aria-label="Suporte" title="Suporte">
+              <NavLink to="/ajuda-suporte"><LifeBuoy className="h-4 w-4" /></NavLink>
+            </Button>
+            <Button asChild type="button" variant="ghost" size="icon" aria-label="Perfil" title="Perfil" className="rounded-full">
+              <NavLink to="/gestao/perfil">
+                <Avatar className="h-8 w-8">
+                  <AvatarImage src={String(user?.user_metadata?.avatar_url || user?.user_metadata?.picture || '')} alt="Fotografia do perfil" />
+                  <AvatarFallback className="text-xs">{user?.email?.slice(0, 1).toUpperCase() || <UserCircle className="h-4 w-4" />}</AvatarFallback>
+                </Avatar>
+              </NavLink>
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button type="button" variant="ghost" size="icon" aria-label="Definições" title="Definições">
+                  <Settings className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuItem onSelect={() => setDark(value => !value)}>
+                  {dark ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}
+                  {dark ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => navigate('/gestao/perfil')}>
+                  <UserCircle className="mr-2 h-4 w-4" />
+                  Conta e integrações
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
-          {workspaceChoices.length > 1 && (
-            <Select value={workspace?.id ?? ''} onValueChange={(value) => { void setWorkspace(value).catch(() => undefined); }}>
-              <SelectTrigger className="h-9 w-[150px] max-w-[42vw]" aria-label="Workspace activo">
-                <SelectValue placeholder="Workspace" />
-              </SelectTrigger>
-              <SelectContent align="end">
-                {workspaceChoices.map((choice) => (
-                  <SelectItem key={choice.id} value={choice.id}>{choice.name || 'Workspace sem nome'}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-          {demoWorkspace && (
-            <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[10px] font-bold tracking-wider text-amber-700">
-              DEMO
-            </span>
-          )}
-
-          <GlobalSearch />
-          <AlertasBadge />
         </header>
 
         <main className={cn('min-h-0 flex-1 overflow-y-auto pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0', location.pathname.startsWith('/obras') && 'works-main')}>
