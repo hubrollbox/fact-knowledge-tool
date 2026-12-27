@@ -3,12 +3,12 @@
 **Estado:** decisão de produto confirmada em 27-12-2026.  
 **Repositório:** `hubrollbox/fact-knowledge-tool`
 
-> **Decisão actual:** o FKT Escritório é a aplicação web existente, optimizada para desktop. O FKT Campo é a única aplicação móvel Android. A definição anterior de duas aplicações Android fica substituída.
+> **Decisão actual:** o FKT Escritório é uma aplicação desktop instalável para Windows, macOS e Linux, mantendo também acesso web. O FKT Campo é a aplicação móvel Android. Ambas partilham conta, workspace, permissões, backend e dados. A distribuição ao utilizador é feita exclusivamente através do site oficial FKT; Google Play e lojas de aplicações ficam fora desta fase.
 
 ## 1. Objectivo e separação de responsabilidades
 
-- **FKT Escritório (web/desktop):** gestão, configuração, planeamento, análise, administração e trabalho documental no ambiente web actual. Não será criada uma APK do Escritório.
-- **FKT Campo (Android):** aplicação móvel própria para executar trabalho técnico no terreno. Não é uma versão reduzida do Escritório nem uma aplicação por módulo.
+- **FKT Escritório (desktop + web):** aplicação instalável para Windows, macOS e Linux, destinada à gestão, configuração, planeamento, análise, administração e trabalho documental. Mantém também acesso através do navegador. O instalador abre numa janela própria; não é apenas um atalho do navegador nem uma APK.
+- **FKT Campo (Android):** aplicação móvel própria para executar trabalho técnico no terreno. É a única aplicação Android; não é uma versão reduzida do Escritório nem uma aplicação por módulo.
 
 A experiência do Escritório continua acessível através da web em ecrãs móveis quando necessário, mas isso não constitui uma segunda aplicação móvel.
 
@@ -44,7 +44,7 @@ O Core é gratuito. A regra de bloqueio por inactividade mantém-se conforme a d
 ## 5. Princípios técnicos
 
 1. Uma plataforma e um backend; duas experiências com finalidades diferentes.
-2. Escritório permanece web/desktop; Campo é Android.
+2. Escritório é desktop instalável e mantém versão web; Campo é Android.
 3. O Campo apresenta apenas módulos, registos e operações autorizados.
 4. A autorização final permanece no servidor (RLS/RPC/Edge Functions).
 5. Não duplicar dados nem contornar o isolamento entre workspaces.
@@ -54,9 +54,10 @@ O Core é gratuito. A regra de bloqueio por inactividade mantém-se conforme a d
 ## 6. Critérios de aceitação
 
 ### FKT Escritório
-- Mantém-se como aplicação web existente, optimizada para desktop.
-- Não existe APK, pacote Android nem fluxo de distribuição móvel próprio do Escritório.
-- A experiência web continua a ser a referência de gestão e administração.
+- Existe instalador desktop para Windows, macOS e Linux, além da versão web.
+- A aplicação instalada abre numa janela própria e reutiliza a base React e os serviços FKT existentes.
+- Autenticação, sessão, workspace, permissões e dados são os mesmos da versão web e do Campo.
+- Não existe APK Android do Escritório.
 
 ### FKT Campo
 - Existe uma aplicação Android única, transversal aos módulos activos.
@@ -74,13 +75,14 @@ O Core é gratuito. A regra de bloqueio por inactividade mantém-se conforme a d
 
 ## 7. Roadmap actualizado
 
-1. **Decisão de produto:** concluída — Escritório web/desktop; Campo Android.
+1. **Decisão de produto:** concluída — Escritório desktop instalável + web; Campo Android.
 2. **Arquitectura Campo:** comparar opções e produzir POC apenas para Campo.
 3. **Contratos comuns:** sessão, workspace, permissões e acesso ao backend.
 4. **Shell Campo:** navegação transversal e apresentação de módulos/operacões autorizados.
 5. **Piloto Inspect:** validar autenticação, tarefa/registo, captura de evidência e consulta no Escritório.
 6. **Piloto Works:** integrar apenas depois de validar o shell e os contratos comuns.
-7. **Cofre e lançamento:** dependem dos gates de segurança; offline fica para versão posterior.
+7. **Empacotamento e distribuição:** instaladores Escritório para Windows/macOS/Linux e APK Campo, disponibilizados exclusivamente no site FKT.
+8. **Cofre e lançamento:** dependem dos gates de segurança; offline fica para versão posterior.
 
 ## 8. Issues relacionadas
 
@@ -91,7 +93,8 @@ O Core é gratuito. A regra de bloqueio por inactividade mantém-se conforme a d
 - #1106 — piloto Campo Inspect.
 - #1107 — piloto Campo Works.
 - #1108 — Cofre, anexos e evidências.
-- #1110 — segurança, continuidade e lançamento.
+- #1110 — segurança, continuidade e lançamento das aplicações Campo e Escritório Desktop.
+- #1116 — APK assinada e distribuição do FKT Campo.
 
 ## 9. Código Campo já existente no repositório
 
@@ -530,3 +533,32 @@ A regra de trial descrita nas secções históricas acima foi substituída:
 - O aviso Play Protect não será contornado nem instruído a ignorar. A publicação fica bloqueada até existir diagnóstico baseado no pacote assinado e evidência verificável.
 
 **Bloqueio actual:** não existe ainda evidência de keystore de release nem dos GitHub Secrets de assinatura. Sem esses elementos não é possível gerar uma APK assinada para distribuição. A APK debug actual continua identificada como não destinada a produção.
+
+
+## 16. Decisão de distribuição e instalação — 27-12-2026
+
+### Canal único
+- O site oficial FKT é o único ponto público de descoberta e download das aplicações.
+- Não distribuir através da Google Play, Microsoft Store, Mac App Store ou lojas Linux nesta fase.
+- Os ficheiros podem usar armazenamento técnico de suporte, mas o utilizador inicia e conclui o download a partir do site FKT; não expor páginas de terceiros como canal alternativo.
+- Cada versão publicada deve apresentar versão, data, sistemas suportados, requisitos, notas de versão e hash SHA-256.
+
+### FKT Campo — Android
+- Produzir APK de release assinada, distinta da POC/debug.
+- Criar e guardar a keystore fora do repositório; disponibilizar os segredos apenas ao workflow de build, nunca no Git.
+- Validar instalação, actualização e integridade num dispositivo Android real.
+- O artefacto debug/POC do workflow 52126628930 expira em 03-01-2027 e não é uma versão pública.
+
+### FKT Escritório — Desktop
+- Produzir instaladores para Windows, macOS e Linux a partir da aplicação React existente.
+- Avaliar Tauri como empacotador inicial, privilegiando reutilização e baixo peso; não reescrever a aplicação.
+- Gerar artefactos por sistema operativo e validar arranque, autenticação, navegação Core, sessão e logout.
+- Assinatura/notarização pode ter requisitos próprios por sistema operativo. Uma limitação num sistema não deve bloquear os restantes; não anunciar um sistema sem artefacto e validação.
+
+### Limites
+- Ambas as aplicações usam a mesma conta, workspace, permissões, backend e dados.
+- Não criar bases de dados, identidade ou sincronização paralelas.
+- Não prometer modo offline novo nesta entrega.
+- Não tornar a publicação dependente de lojas de aplicações nem de diagnóstico específico do Play Protect.
+
+**Estado técnico confirmado:** o package.json tem build dedicado build:campo, mas não apresenta dependências/scripts de empacotamento desktop. Não foi ainda implementado nem validado qualquer instalador Windows, macOS ou Linux.
