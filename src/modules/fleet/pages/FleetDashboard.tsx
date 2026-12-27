@@ -59,7 +59,7 @@ type FleetImportRow = {
   mapping_status: string; row_status: string; warnings: string[];
 };
 
-type FleetImportCalculation = { id: string; import_row_id: string; component_id: string; calculated_amount: number | string; asset_code: string; settlement_direction: 'receivable' | 'payable'; calculation_basis: 'gross_revenue' | 'net_revenue'; status: 'pending_review' | 'approved' | 'rejected'; };
+type FleetImportCalculation = { id: string; import_row_id: string; component_id: string; calculated_amount: number | string; asset_code: string; settlement_direction: 'receivable' | 'payable'; calculation_basis: 'gross_revenue' | 'net_revenue'; status: 'pending_review' | 'approved' | 'rejected'; finance_item_id: string | null; reviewed_at: string | null; };
 
 type FleetContractEconomicComponent = {
   id: string; contract_id: string; contract_version_id: string; description: string;
@@ -128,6 +128,8 @@ type FleetReviewClient = {
 const fleetReviewDb = supabase as unknown as FleetReviewClient;
 type FleetCalculationClient = { rpc: (fn: 'fkt_fleet_calculate_import_row', args: { _workspace_id: string; _batch_id: string; _row_id: string; _component_id: string }) => PromiseLike<{ data: { calculation_id: string; calculated_amount: number; asset_code: string; status: string; created: boolean } | null; error: { message: string; code?: string } | null }> };
 const fleetCalculationDb = supabase as unknown as FleetCalculationClient;
+type FleetCalculationReviewClient = { rpc: (fn: 'fkt_fleet_review_import_calculation', args: { _workspace_id: string; _calculation_id: string; _decision: 'approve' | 'reject' }) => PromiseLike<{ data: { status: string; finance_item_id: string | null; changed: boolean } | null; error: { message: string; code?: string } | null }> };
+const fleetCalculationReviewDb = supabase as unknown as FleetCalculationReviewClient;
 type FinanceCapabilityClient = {
   rpc: (fn: 'fkt_finance_can', args: { _workspace_id: string; _capability: 'view_finance' | 'manage_items' }) =>
     PromiseLike<{ data: boolean | null; error: { message: string } | null }>;
@@ -422,7 +424,7 @@ export default function FleetDashboard() {
     enabled: !!workspace?.id && !!expandedImportBatchId && activeArea === 'imports' && canViewEconomics,
     queryFn: async () => {
       const { data, error } = await fleetDb.from('fleet_import_calculations')
-        .select('id,import_row_id,component_id,calculated_amount,asset_code,settlement_direction,calculation_basis,status')
+        .select('id,import_row_id,component_id,calculated_amount,asset_code,settlement_direction,calculation_basis,status,finance_item_id,reviewed_at')
         .eq('workspace_id', workspace!.id)
         .eq('import_batch_id', expandedImportBatchId!)
         .order('created_at', { ascending: true });
@@ -683,6 +685,27 @@ export default function FleetDashboard() {
       toast.success(data?.created ? 'Cálculo registado para revisão humana.' : 'Já existia um cálculo para esta linha e condição.');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível calcular esta linha.');
+    } finally { setCalculationSavingRowId(null); }
+  };
+
+  const reviewImportCalculation = async (calculation: FleetImportCalculation, decision: 'approve' | 'reject') => {
+    if (!workspace?.id || !canManageFleet || !canViewEconomics) return;
+    if (decision === 'approve' && !canManageFinanceItems) {
+      toast.error('Sem permissão para criar compromissos na Tesouraria.');
+      return;
+    }
+    setCalculationSavingRowId(calculation.import_row_id);
+    try {
+      const { data, error } = await fleetCalculationReviewDb.rpc('fkt_fleet_review_import_calculation', {
+        _workspace_id: workspace.id, _calculation_id: calculation.id, _decision: decision,
+      });
+      if (error) throw new Error(error.message);
+      await queryClient.invalidateQueries({ queryKey: ['fleet-import-calculations', workspace.id, expandedImportBatchId] });
+      toast.success(decision === 'approve'
+        ? 'Cálculo aprovado e compromisso criado na Tesouraria.'
+        : 'Cálculo rejeitado. Não foi criado qualquer compromisso.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível rever o cálculo.');
     } finally { setCalculationSavingRowId(null); }
   };
 
@@ -1664,7 +1687,13 @@ export default function FleetDashboard() {
                       </Select>
                       <Button size="sm" variant="outline" onClick={() => void calculateImportRow(row)} disabled={calculationSavingRowId === row.id || !calculationComponentByRow[row.id]}>{calculationSavingRowId === row.id ? 'A calcular…' : 'Calcular'}</Button>
                     </div>}
-                    {(importCalculationsQuery.data ?? []).filter(item => item.import_row_id === row.id).map(item => <p key={item.id} className="text-xs text-muted-foreground">{Number(item.calculated_amount).toLocaleString('pt-PT')} {item.asset_code} · {item.settlement_direction === 'receivable' ? 'A receber' : 'A pagar'} · {item.status === 'pending_review' ? 'Pendente de revisão' : item.status}</p>)}
+                    {(importCalculationsQuery.data ?? []).filter(item => item.import_row_id === row.id).map(item => <div key={item.id} className="flex flex-col items-start gap-1 text-xs text-muted-foreground">
+                      <p>{Number(item.calculated_amount).toLocaleString('pt-PT')} {item.asset_code} · {item.settlement_direction === 'receivable' ? 'A receber' : 'A pagar'} · {item.status === 'pending_review' ? 'Pendente de revisão' : item.status === 'approved' ? 'Aprovado · compromisso Tesouraria criado' : 'Rejeitado'}</p>
+                      {item.status === 'pending_review' && canManageFleet && canViewEconomics && <div className="flex gap-1">
+                        <Button size="sm" onClick={() => void reviewImportCalculation(item, 'approve')} disabled={calculationSavingRowId === row.id || !canManageFinanceItems}>Aprovar e enviar à Tesouraria</Button>
+                        <Button size="sm" variant="outline" onClick={() => void reviewImportCalculation(item, 'reject')} disabled={calculationSavingRowId === row.id}>Rejeitar</Button>
+                      </div>}
+                    </div>)}
                   </div></td></tr>)}</tbody></table></div>}
               </div>}
             </div>;
