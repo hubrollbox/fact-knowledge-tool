@@ -4,6 +4,17 @@ BEGIN;
 ALTER TABLE public.fleet_contract_versions
   ADD CONSTRAINT fleet_contract_versions_id_workspace_unique UNIQUE(id,workspace_id);
 
+-- Narrow authenticated capability probe for the Fleet UI; the underlying
+-- Finance capability helper remains private and performs the real check.
+CREATE OR REPLACE FUNCTION public.fkt_finance_can(_workspace_id uuid,_capability text)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY INVOKER SET search_path=''
+AS $function$
+  SELECT private.finance_has_capability(_workspace_id,_capability);
+$function$;
+REVOKE ALL ON FUNCTION public.fkt_finance_can(uuid,text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.fkt_finance_can(uuid,text) TO authenticated;
+
 -- Contractual receivables are separate Fleet records. Each agreed instalment
 -- produces exactly one Core Finance receivable, never a cash movement.
 CREATE TABLE public.fleet_contract_revenue_commitments (
