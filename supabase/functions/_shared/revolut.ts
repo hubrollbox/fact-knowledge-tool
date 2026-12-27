@@ -22,6 +22,9 @@ export async function revolutRequest<T>(
 ): Promise<T> {
   const environment = options.environment ??
     (Deno.env.get("REVOLUT_ENVIRONMENT") === "production" ? "production" : "sandbox");
+  if (environment === "production") {
+    throw new Error("REVOLUT_PRODUCTION_DISABLED");
+  }
   const apiKey = options.apiKey ?? Deno.env.get("REVOLUT_API_KEY") ?? "";
   if (!apiKey) throw new Error("REVOLUT_API_KEY_NOT_CONFIGURED");
 
