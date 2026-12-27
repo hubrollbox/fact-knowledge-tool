@@ -1,7 +1,6 @@
 import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { UserManual } from '@/components/support/UserManual';
 import { filterKnowledgeFaqs, getPublicKnowledgeFaqs, groupKnowledgeFaqs } from '@/lib/supportFaq';
 import { formatReviewDate, modules, type FAQ, type ModuleKey } from './supportConfig';
 
@@ -29,6 +28,5 @@ export function SupportHelpTab({ faqs, user, query, module, onQuery, onModule }:
         })}</div> : <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">Não foram encontradas respostas publicadas com estes critérios.</p>}
       </div>}
     </section>
-    <UserManual query={query} />
   </div>;
 }
