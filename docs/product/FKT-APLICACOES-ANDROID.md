@@ -254,7 +254,7 @@ A visão e o âmbito funcional do FKT Escritório estão registados. Isto não s
 - [x] Identificar a implementação actual de autenticação/sessão e o contexto de workspace.
 - [x] Identificar reutilização e limites dos fluxos Works Campo, offline e fotografias.
 - [x] Identificar que os fluxos de evidência e Storage variam por módulo.
-- [ ] Inventariar operações efectivamente disponíveis em cada área Core e respectivos perfis/permissões.
+- [x] Inventariar operações efectivamente disponíveis em cada área Core e respectivos perfis/permissões.
 - [ ] Construir matriz de atribuições, operações e permissões do Campo por módulo.
 - [ ] Definir contratos de integração móvel com o backend, incluindo sessão, workspace e evidências.
 - [ ] Comparar opções Android e decidir partilha de código com base no levantamento.
@@ -459,6 +459,85 @@ Decisão confirmada pelo responsável do produto:
 - [x] Excluir o Arquivo legado do âmbito funcional das aplicações Android.
 - [x] Registar o FKT Cofre como serviço documental transversal partilhado por Escritório e Campo.
 - [ ] Validar e integrar no Android apenas as operações do FKT Cofre efectivamente operacionais e seguras.
+
+
+### 14.15 Matriz verificável das operações — FKT Escritório Android — Issue #1101
+
+**Data:** 27-12-2026
+**Estado:** inventário verificável por evidência estática e migrações versionadas; não substitui ensaios autenticados em ambiente remoto.
+
+#### Legenda
+
+- **L** — leitura/listagem autorizada no workspace.
+- **E** — edição ou mutação autorizada.
+- **O** — apenas o Owner.
+- **C** — depende de uma capacidade Finance concedida.
+- **GA** — Administrador Global; sem membership de workspace, mas com acesso Owner-equivalente nas regras Core aplicáveis.
+- **P** — apenas parcialmente implementado; não anunciar como disponível.
+- **X** — negado ou fora de âmbito.
+- **—** — operação não aplicável.
+
+Os códigos abaixo aplicam-se ao mesmo workspace seleccionado. Conhecer o ID do workspace ou uma rota não concede acesso. Todas as operações continuam sujeitas à aprovação da conta, ao gate Core de actividade/módulo, à RLS/RPC, ao módulo activo aplicável e à revogação.
+
+| Operação | Owner | Editor | Viewer | Administrador Global | Outro workspace | Evidência técnica |
+|---|---|---|---|---|---|---|
+| Iniciar sessão / recuperar sessão | L | L | L | L | X | `AuthContext.tsx`; sessão Supabase; RLS/RPC continua responsável pela autorização |
+| Listar/seleccionar workspace autorizado | L | L | L | L | X | `workspace_can_read`; membership ou titularidade; não usar o pedido do cliente como autorização |
+| Consultar a equipa e convites | L | L | L | L | X | `core-workspace-invitations`; listagem server-managed |
+| Convidar membro como Editor/Viewer | O/GA | X | X | O/GA | X | Edge Function `core-workspace-invitations`; operação RPC `manage_core_workspace_admin_operation` |
+| Reenviar/revogar convite | O/GA | X | X | O/GA | X | Edge Function `core-workspace-invitations`; convite não acessível por tabela directa |
+| Alterar papel/remover membro | O/GA | X | X | O/GA | X | Edge Function; `remove_core_workspace_member`; RPC server-managed |
+| Alterar nome do workspace | O | X | X | X | X | Edge Function; configuração restrita ao titular |
+| Consultar entidades | L | L | L | L | X | `core_entities`; `private.workspace_can_read(workspace_id)` |
+| Criar/editar/eliminar entidade | E | E | X | E | X | `core_entities`; `private.workspace_can_write(workspace_id)` |
+| Consultar projectos | L | L | L | L | X | `core_projects`, `core_project_entities`; RLS por workspace |
+| Criar/editar/eliminar projecto e relações | E | E | X | E | X | RPC `save_core_project_with_entities`; RLS por workspace |
+| Consultar assuntos | L | L | L | L | X | `core_subjects` e tabelas de relações; RLS por workspace |
+| Criar/editar/eliminar assunto e relações | E | E | X | E | X | RPC `save_core_subject_with_links_and_dates`; RLS por workspace |
+| Consultar tarefas | L | L | L | L | X | `core_tasks`; `private.workspace_can_read(workspace_id)` |
+| Criar/editar/atribuir/concluir/reabrir/eliminar tarefa | E | E | X | E | X | `core_tasks`; RPC `fkt_core_task_assignees`; policies `workspace_can_write` |
+| Consultar agenda/prazos Core | L | L | L | L | X | `CoreAgendaPage`; tarefas, projectos e assuntos do workspace; a UI não demonstra uma agenda de equipa transversal |
+| Consultar Tesouraria | L/C | C | C | C | X | `finance_*`; `private.finance_has_capability(..., 'view_finance')` |
+| Gerir contas Finance | E/C | C | X/C | C | X | RPC/policies `manage_accounts`; não é papel genérico do workspace |
+| Criar/editar compromissos Finance | E/C | C | X/C | C | X | `manage_items`; policies/RLS em `finance_items` |
+| Criar movimentos/transferências/liquidar | E/C | C | X/C | C | X | `manage_transactions`; `fkt_finance_create_transfer`; `fkt_finance_settle_item` |
+| Reconciliação/importação Finance | E/C | C | X/C | C | X | `reconcile_transactions`/`manage_imports`; migração `20261215223000`; validar browser antes de anunciar |
+| Gerir capacidades/convites Finance | O | X | X | X | X | `fkt_finance_grant_capability/revoke_capability`; `manage_settings`; capacidades independentes dos papéis |
+| Consultar documento financeiro | L/C | C | C | C | X | `fkt_finance_document_permissions`; Storage policy; `view_documents`/`manage_documents` |
+| Anexar/substituir documento financeiro | E/C | C | X/C | C | X | `fkt_finance_register_document`; Edge/bucket `fkt-finance-documents`; pré-flight aplicável |
+| Exportar CSV Finance | L/C | C | C | C | X | UI de Tesouraria; não existe exportação Core comum; validar em browser |
+| Consultar Painel Hoje / actividade | L | L | L | L | X | projectores read-only e RLS; #459 continua pendente de validação funcional |
+| Consultar pesquisa Core | L | L | L | L | X | RPC `fkt_global_search`; `SECURITY INVOKER` e RLS das fontes; cobertura parcial por módulo |
+| Consultar Cofre / documentos vinculados | P | P | P | P | X | fundação em `fkt_document_vault`; owner-read RPCs em service_role/Edge Function |
+| Criar versão / carregar documento no Cofre | P | P | P | P | X | quarentena, scan e promoção implementados parcialmente; pipeline/gates ainda não fechados |
+| Descarregar/restaurar/documento histórico no Cofre | P | P | P | P | X | integração Owner-only observada em migrations; não é suficiente para anunciar por todos os perfis |
+| `/gestao/arquivo` / dossiers arquivados | X | X | X | X | X | legado excluído; `dossiers` pessoal por `user_id`; não confundir com o Cofre |
+
+#### Regras transversais da matriz
+
+1. **Owner, Editor e Viewer** são resolvidos por `workspace_members`, titularidade e `private.workspace_can_read/write`. Legado `admin` é tratado como Viewer.
+2. **Administrador Global** recebe leitura/escrita Core Owner-equivalente sem se tornar membro. Gestão sensível, como nome do workspace e capacidades Finance, mantém gates próprios e não é inferida automaticamente.
+3. **Utilizador de outro workspace** recebe `X` mesmo que conheça o UUID, URL ou ID de recurso. RLS, RPC e Edge Functions devem rejeitar o pedido.
+4. Finance não usa o mesmo modelo que o Core: acesso e escrita dependem das capacidades na tabela privada `finance_member_capabilities`; `manage_settings` é reservado ao Owner.
+5. O gate Core actual permite acesso permanente enquanto exista módulo operacional activo. Sem módulo activo, o acesso depende da actividade funcional humana e da reactivação administrativa; login e navegação não renovam actividade.
+6. A matriz distingue operação funcional, leitura e estado técnico. Enviar um ficheiro para quarentena não significa que esteja disponível; só o estado `clean`, comprovado por scan e promoção, pode ser anunciado como documento utilizável.
+
+#### Estado por operação
+
+- **Implementado com evidência RLS/RPC versionada:** workspace/Core básico, entidades, projectos, assuntos, tarefas e Tesouraria/Finance.
+- **Implementado mas não aceite para anúncio Android:** Pesquisa parcial, painel Hoje, agenda transversal, documentos financeiros até validação browser e módulos especializados.
+- **Parcial/documentado:** actividade, Cofre, pesquisa, notificações e entregáveis por domínio.
+- **Excluído:** `/gestao/arquivo`, dossiers pessoais legados, CRM/analytics legados, facturação fiscal, Base de Conhecimento/IA, OCR/voz e APIs/webhooks transversais.
+
+#### Critérios de saída desta matriz
+
+- [ ] Executar testes autenticados positivos e negativos para Owner, Editor, Viewer, Administrador Global e utilizador de outro workspace.
+- [ ] Confirmar no projecto Supabase a aplicação efectiva das migrations citadas e das policies remotas.
+- [ ] Corrigir qualquer divergência entre UI, RPC/Edge Function e RLS antes de marcar uma operação como disponível.
+- [ ] Fechar testes PGlite/pgTAP de isolamento, role, módulo activo, gate Core e revogação.
+- [ ] Validar cada operação Finance em browser, incluindo capacidades individuais e documentos.
+- [ ] Validar os gates Cofre aplicáveis — quarantine, scanner, promoção, download/SHA-256, retenção e revogação — antes de incluir o Cofre na matriz operacional.
+- [ ] Classificar cada módulo especializado por operação; não anunciar funcionalidades apenas porque uma rota, migration ou Edge Function existe no repositório.
 
 
 ## Regra normativa actual do FKT Core — 23/12/2026
