@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare, Building2, FolderKanban,
-  Dog, Calendar, HardHat, Headset, ListChecks, ClipboardCheck,
+  Dog, Calendar, HardHat, CircleHelp, ListChecks, ClipboardCheck,
   MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight, Wallet, CarFront, Archive, Plus
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -155,7 +155,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   const homeItem: NavigationItem = { label: 'Hoje', href: '/dashboard', icon: Home, exact: true };
   const fieldItem: NavigationItem = { label: 'Campo', href: '/campo', icon: HardHat, exact: true };
   const adminItems: NavigationItem[] = isWorkspaceOwner || isGlobalAdmin
-    ? [{ label: 'Organização e equipa', href: '/gestao', icon: Settings }]
+    ? [{ label: 'Organização e equipa', href: '/definicoes', icon: Settings }]
     : [];
   const globalAdminItems: NavigationItem[] = isGlobalAdmin
     ? [{ label: 'Administração FKT', href: '/admin', icon: ShieldCheck, exact: true }]
@@ -280,6 +280,41 @@ export function AppLayout({ children }: AppLayoutProps) {
       location.pathname.startsWith('/perito') && 'fkt-perito-theme',
       location.pathname.startsWith('/fleet') && 'fkt-fleet-theme'
     )}>
+      <header className="flex min-h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-3 py-2 md:px-4">
+  <div className="flex min-w-0 flex-1 items-center gap-2">
+    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary">
+      <Layers className="h-4 w-4 text-primary-foreground" />
+    </div>
+    <span className="text-sm font-bold tracking-wider">FKT</span>
+    {demoWorkspace && (
+      <span className="ml-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[10px] font-bold tracking-wider text-amber-700">
+        DEMO
+      </span>
+    )}
+  </div>
+  <div className="flex shrink-0 items-center gap-1">
+    <GlobalSearch />
+    <AlertasBadge />
+    <Button asChild type="button" variant="ghost" size="icon" aria-label="Suporte" title="Suporte">
+      <NavLink to="/ajuda-suporte"><CircleHelp className="h-4 w-4" /></NavLink>
+    </Button>
+    <Button asChild type="button" variant="ghost" size="icon" aria-label="Definições" title="Definições">
+      <NavLink to="/definicoes"><Settings className="h-4 w-4" /></NavLink>
+    </Button>
+    <Button asChild type="button" variant="ghost" size="icon" aria-label="Perfil" title="Perfil" className="rounded-full">
+      <NavLink to="/gestao/perfil">
+        <Avatar className="h-8 w-8">
+          <AvatarImage src={String(user?.user_metadata?.avatar_url || user?.user_metadata?.picture || '')} alt="Fotografia do perfil" />
+          <AvatarFallback className="text-xs">{user?.email?.slice(0, 1).toUpperCase() || <UserCircle className="h-4 w-4" />}</AvatarFallback>
+        </Avatar>
+      </NavLink>
+    </Button>
+    <Button type="button" variant="ghost" size="icon" aria-label={dark ? 'Mudar para modo claro' : 'Mudar para modo escuro'} title={dark ? 'Modo claro' : 'Modo escuro'} onClick={() => setDark(value => !value)}>
+      {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+    </Button>
+  </div>
+</header>
+      <div className="flex min-h-0 flex-1 overflow-hidden">
       <aside className={cn(
         'hidden md:flex shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200',
         sidebarCollapsed ? 'w-16' : 'w-60'
@@ -353,7 +388,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               {openModules.includes('workspace') && adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
             </section>
           )}
-          <Button type="button" variant="ghost" size="sm" className="w-full justify-start text-destructive hover:text-destructive" onClick={handleSignOut}>
+          <Button type="button" variant="ghost" size="sm" className="w-full justify-start text-red-600 hover:bg-red-500/10 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300" onClick={handleSignOut}>
             <LogOut className="h-4 w-4" />
             {!sidebarCollapsed && <span className="ml-2">Terminar sessão</span>}
           </Button>
@@ -475,7 +510,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             </section>
           )}
           <div className="mt-3 border-t border-border pt-3">
-            <Button type="button" variant="ghost" onClick={handleSignOut} className="flex min-h-11 w-full justify-start gap-3 rounded-md px-3 py-2.5 text-sm text-destructive hover:bg-muted">
+            <Button type="button" variant="ghost" onClick={handleSignOut} className="flex min-h-11 w-full justify-start gap-3 rounded-md px-3 py-2.5 text-sm text-red-600 hover:bg-red-500/10 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300">
               <LogOut className="h-4 w-4" />Terminar sessão
             </Button>
           </div>
@@ -483,41 +518,6 @@ export function AppLayout({ children }: AppLayoutProps) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex min-h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-3 py-2 md:px-4">
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary">
-              <Layers className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="text-sm font-bold tracking-wider">FKT</span>
-            {demoWorkspace && (
-              <span className="ml-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[10px] font-bold tracking-wider text-amber-700">
-                DEMO
-              </span>
-            )}
-          </div>
-          <div className="flex shrink-0 items-center gap-1">
-            <GlobalSearch />
-            <AlertasBadge />
-            <Button asChild type="button" variant="ghost" size="icon" aria-label="Suporte" title="Suporte">
-              <NavLink to="/ajuda-suporte"><Headset className="h-4 w-4" /></NavLink>
-            </Button>
-            <Button asChild type="button" variant="ghost" size="icon" aria-label="Definições" title="Definições">
-              <NavLink to="/definicoes"><Settings className="h-4 w-4" /></NavLink>
-            </Button>
-            <Button asChild type="button" variant="ghost" size="icon" aria-label="Perfil" title="Perfil" className="rounded-full">
-              <NavLink to="/gestao/perfil">
-                <Avatar className="h-8 w-8">
-                  <AvatarImage src={String(user?.user_metadata?.avatar_url || user?.user_metadata?.picture || '')} alt="Fotografia do perfil" />
-                  <AvatarFallback className="text-xs">{user?.email?.slice(0, 1).toUpperCase() || <UserCircle className="h-4 w-4" />}</AvatarFallback>
-                </Avatar>
-              </NavLink>
-            </Button>
-            <Button type="button" variant="ghost" size="icon" aria-label={dark ? 'Mudar para modo claro' : 'Mudar para modo escuro'} title={dark ? 'Modo claro' : 'Modo escuro'} onClick={() => setDark(value => !value)}>
-              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </Button>
-          </div>
-        </header>
-
         <main className={cn('min-h-0 flex-1 overflow-y-auto pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0', location.pathname.startsWith('/obras') && 'works-main')}>
           <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-4 md:px-6 md:py-6">
             {isModulesError && (
