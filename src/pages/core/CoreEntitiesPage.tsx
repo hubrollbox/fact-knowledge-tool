@@ -1,6 +1,7 @@
 import { CoreRecordReader } from '@/components/core/CoreRecordReader';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Building2, Pencil, Plus, Trash2, UserRound } from 'lucide-react';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -22,6 +23,8 @@ type EntityType = 'person' | 'organization';
 const emptyForm = { name: '', entity_type: 'organization' as EntityType, email: '', phone: '', tax_id: '', address: '', notes: '' };
 
 export default function CoreEntitiesPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { workspace } = useModuloActivo();
   const { canWrite } = useWorkspaceRole();
@@ -51,6 +54,14 @@ export default function CoreEntitiesPage() {
   useEffect(() => { void load(); }, [load]);
 
   const reset = () => { setEditing(null); setForm(emptyForm); setFormOpen(false); };
+
+  useEffect(() => {
+    if (location.hash !== '#nova-entidade' || !canWrite) return;
+    setEditing(null);
+    setForm(emptyForm);
+    setFormOpen(true);
+    navigate(`${location.pathname}${location.search}`, { replace: true });
+  }, [canWrite, location.hash, location.key, location.pathname, location.search, navigate]);
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!workspace?.id || !user || !form.name.trim()) return;
