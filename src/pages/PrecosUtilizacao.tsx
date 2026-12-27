@@ -59,8 +59,8 @@ const plans = [
     audience: 'Para organizações',
     description: 'Uma solução enquadrada nas necessidades operacionais e de governação da organização.',
     points: [
-      'Levantamento e desenho da solução',
-      'Configuração e implementação acompanhadas',
+      'Levantamento de necessidades e desenho da solução',
+      'Configuração enquadrada na proposta contratada',
       'Integrações e suporte mediante acordo',
     ],
   },
