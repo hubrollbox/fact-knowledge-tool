@@ -18,10 +18,7 @@ SELECT ok(
       AND column_name='reviewed_at'),
   'A decisão de revisão identifica autor e data'
 );
-SELECT ok(
-  has_function('public','fkt_fleet_review_import_calculation',ARRAY['uuid','uuid','text']),
-  'Existe RPC para aprovar ou rejeitar uma proposta'
-);
+SELECT has_function('public','fkt_fleet_review_import_calculation',ARRAY['uuid','uuid','text'],'Existe RPC para aprovar ou rejeitar uma proposta');
 SELECT ok(
   (SELECT prosecdef FROM pg_proc
    WHERE oid='public.fkt_fleet_review_import_calculation(uuid,uuid,text)'::regprocedure),
