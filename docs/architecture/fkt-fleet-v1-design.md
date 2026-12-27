@@ -265,3 +265,19 @@ Cada componente regista:
 As linhas são append-only para clientes autenticados: podem consultar e acrescentar, não alterar nem apagar condições já registadas. A leitura exige `view_fleet` e `view_economics`; a criação exige `manage_fleet` e `view_economics`. A versão e o contrato são validados em conjunto, incluindo workspace e período de vigência.
 
 Limite explícito desta etapa: os componentes representam condições acordadas; não executam cálculos, não criam compromissos/recebimentos/pagamentos e não inferem impostos. O motor de liquidação depende de actividade de origem, regras de cálculo reproduzíveis, revisão e aprovação.
+
+
+## 18. Propostas de cálculo variável a partir de importações (27/12/2026)
+
+A migration `20261227300000_fkt_fleet_import_calculation_proposals.sql` acrescenta `fleet_import_calculations` e o RPC `fkt_fleet_calculate_import_row`.
+
+A primeira etapa cobre apenas:
+- linhas financeiras previamente aceites na revisão do lote;
+- componentes contratuais activos do tipo comissão ou partilha de receitas;
+- bases de receita bruta (campo `gross_amount`) ou receita líquida (campo `net_payout`);
+- taxa percentual contratual e moeda de origem igual à moeda do componente;
+- vigência do componente compatível com o período declarado no lote.
+
+Cada execução guarda montante de origem, taxa, resultado, direcção, moeda e memória de cálculo com referências ao lote, linha, contrato, versão e componente. A combinação linha/componente é única e a criação é idempotente.
+
+O resultado fica em `pending_review`. A tabela não permite inserção, alteração ou eliminação directa por clientes autenticados; a criação é feita pelo RPC com `manage_fleet` e `view_economics`. Não existe nesta etapa aprovação final, compromisso de Tesouraria, recebimento ou pagamento. Também não há conversão cambial, dedução de despesas, cálculo fiscal ou cálculo por unidades/horas/distância.
