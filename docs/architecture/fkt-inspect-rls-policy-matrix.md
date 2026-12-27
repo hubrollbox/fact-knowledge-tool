@@ -878,3 +878,15 @@ Fonte: `pg_policies`, schema `public`, tabelas `inspect_%`, consulta read-only. 
 | `inspect_suppliers` | `inspect_suppliers_insert` | PERMISSIVE | authenticated | INSERT |  | private.inspect_has_active_establishment_role(inspect_organisation_id, establishment_id, ARRAY['manager'::text]) |
 | `inspect_suppliers` | `inspect_suppliers_select` | PERMISSIVE | authenticated | SELECT | (private.inspect_can_read_establishment_history(inspect_organisation_id, establishment_id) OR private.inspect_has_active_establishment_role(inspect_organisation_id, establishment_id, ARRAY['staff'::text])) |  |
 | `inspect_suppliers` | `inspect_suppliers_update` | PERMISSIVE | authenticated | UPDATE | private.inspect_has_active_establishment_role(inspect_organisation_id, establishment_id, ARRAY['manager'::text]) | private.inspect_has_active_establishment_role(inspect_organisation_id, establishment_id, ARRAY['manager'::text]) |
+
+
+## Funções privadas chamadas pelas policies — catálogo remoto — 27/12/2026
+
+Consulta read-only às expressões de `pg_policies`, resolvidas contra `pg_proc` no schema `private`:
+
+- Foram identificadas **22 funções privadas distintas** chamadas directamente pelas 268 policies Inspect/Core aplicadas às tabelas Inspect.
+- As 22 estão marcadas `SECURITY DEFINER` e configuram `search_path = ''`.
+- `has_function_privilege` confirmou EXECUTE para `authenticated` nas 22; sem EXECUTE para `anon` e para `PUBLIC` nas 22.
+- Funções identificadas: `fkt_account_is_approved`, `inspect_can_access_audit_evidence`, `inspect_can_access_internal_audit_notes`, `inspect_can_access_record_evidence`, `inspect_can_create_audit`, `inspect_can_edit_audit_results`, `inspect_can_edit_audit_template_version`, `inspect_can_edit_food_safety_plan`, `inspect_can_manage_audit_templates`, `inspect_can_manage_establishment_membership`, `inspect_can_read_audit`, `inspect_can_read_establishment_history`, `inspect_can_read_food_safety_plan`, `inspect_has_active_audit_assignment`, `inspect_has_active_establishment_role`, `inspect_is_audit_workspace_manager`, `inspect_is_audit_workspace_member`, `inspect_workspace_module_access_allowed`, `workspace_can_read`, `workspace_can_write`, `workspace_has_owner_access`, `workspace_module_access_allowed`.
+
+**Limite:** esta lista cobre chamadas directas encontradas no texto das policies. Não é uma análise completa da árvore de chamadas transitivas, dos privilégios do owner das funções ou da exposição do schema pela Data API. A função `fkt_account_is_approved()` tem semântica a confirmar: a definição observada aceita estados `pending` e `approved`; não concluir que isso é defeito sem reconciliar a regra de negócio de aprovação de conta.
