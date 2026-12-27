@@ -169,7 +169,7 @@ Deno.test("creates a pending subscription with idempotency and hosted checkout r
         requestBody = JSON.parse(String(init?.body));
         return Response.json({
           id: "123e4567-e89b-42d3-a456-426614174000",
-          status: "pending",
+          state: "pending",
           setup_order_id: "223e4567-e89b-42d3-a456-426614174000",
         });
       },
@@ -183,7 +183,7 @@ Deno.test("creates a pending subscription with idempotency and hosted checkout r
     external_reference: "workspace-123:pro:monthly",
     setup_order_redirect_url: "https://app.example.com/billing/return",
   });
-  assertEquals(subscription.status, "pending");
+  assertEquals(subscription.state, "pending");
   assertEquals(subscription.setup_order_id, "223e4567-e89b-42d3-a456-426614174000");
 });
 
@@ -218,7 +218,7 @@ Deno.test("retrieves subscription state and setup order checkout URL", async () 
   const fetcher: typeof fetch = async (input) => {
     requestedUrls.push(String(input));
     if (String(input).endsWith("/subscriptions/123e4567-e89b-42d3-a456-426614174000")) {
-      return Response.json({ id: "123e4567-e89b-42d3-a456-426614174000", status: "active" });
+      return Response.json({ id: "123e4567-e89b-42d3-a456-426614174000", state: "active" });
     }
     return Response.json({
       id: "223e4567-e89b-42d3-a456-426614174000",
@@ -229,7 +229,7 @@ Deno.test("retrieves subscription state and setup order checkout URL", async () 
   const options = { environment: "sandbox" as const, apiKey: "sandbox-test-key", fetcher };
   const subscription = await retrieveRevolutSubscription("123e4567-e89b-42d3-a456-426614174000", options);
   const order = await retrieveRevolutOrder("223e4567-e89b-42d3-a456-426614174000", options);
-  assertEquals(subscription.status, "active");
+  assertEquals(subscription.state, "active");
   assertEquals(order.checkout_url, "https://checkout.revolut.com/pay/223e4567-e89b-42d3-a456-426614174000");
   assertEquals(requestedUrls, [
     "https://sandbox-merchant.revolut.com/api/subscriptions/123e4567-e89b-42d3-a456-426614174000",
