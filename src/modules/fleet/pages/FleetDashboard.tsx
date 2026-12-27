@@ -81,6 +81,10 @@ type FleetContract = {
   created_at: string;
 };
 
+type FleetFinanceItem = { id: string; source_module: string | null; source_record_id: string | null; amount: number | string; asset_code: string; };
+type FleetFinanceAllocation = { id: string; item_id: string; transaction_id: string; amount: number | string; };
+type FleetFinanceTransaction = { id: string; transaction_date: string; amount: number | string; transaction_type: string; };
+
 type FleetAssignment = {
   id: string;
   asset_id: string;
@@ -102,7 +106,7 @@ type FleetQuery<T> = PromiseLike<{ data: T | null; error: { message: string } | 
   single: () => FleetQuery<{ id: string }>;
 };
 
-type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions' | 'fleet_sources' | 'fleet_import_batches' | 'fleet_import_rows' | 'fleet_maintenance_plans' | 'fleet_events' | 'fleet_contract_revenue_commitments') => FleetQuery<unknown> };
+type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions' | 'fleet_sources' | 'fleet_import_batches' | 'fleet_import_rows' | 'fleet_maintenance_plans' | 'fleet_events' | 'fleet_contract_revenue_commitments' | 'finance_items' | 'finance_allocations' | 'finance_transactions') => FleetQuery<unknown> };
 type FleetCapabilityClient = { rpc: (fn: 'fkt_fleet_can', args: { _workspace_id: string; _capability: 'view_fleet' | 'manage_fleet' | 'view_economics' | 'export_fleet_data' }) => PromiseLike<{ data: boolean | null; error: { message: string } | null }> };
 const fleetDb = supabase as unknown as FleetDataClient;
 const capabilityDb = supabase as unknown as FleetCapabilityClient;
@@ -403,6 +407,43 @@ export default function FleetDashboard() {
         .order('created_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as Array<{id:string;contract_id:string;contract_version_id:string;description:string;amount:number|string;asset_code:string;due_date:string|null;created_at:string}>;
+    },
+  });
+
+  const contractFinanceItemsQuery = useQuery({
+    queryKey: ['fleet-contract-finance-items', workspace?.id],
+    enabled: !!workspace?.id && activeModules.includes('fleet') && canViewFinance,
+    queryFn: async () => {
+      const { data, error } = await fleetDb.from('finance_items')
+        .select('id,source_module,source_record_id,amount,asset_code')
+        .eq('workspace_id', workspace!.id)
+        .eq('source_module', 'fleet');
+      if (error) throw error;
+      return (data ?? []) as FleetFinanceItem[];
+    },
+  });
+
+  const contractFinanceAllocationsQuery = useQuery({
+    queryKey: ['fleet-contract-finance-allocations', workspace?.id],
+    enabled: !!workspace?.id && activeModules.includes('fleet') && canViewFinance,
+    queryFn: async () => {
+      const { data, error } = await fleetDb.from('finance_allocations')
+        .select('id,item_id,transaction_id,amount')
+        .eq('workspace_id', workspace!.id);
+      if (error) throw error;
+      return (data ?? []) as FleetFinanceAllocation[];
+    },
+  });
+
+  const contractFinanceTransactionsQuery = useQuery({
+    queryKey: ['fleet-contract-finance-transactions', workspace?.id],
+    enabled: !!workspace?.id && activeModules.includes('fleet') && canViewFinance,
+    queryFn: async () => {
+      const { data, error } = await fleetDb.from('finance_transactions')
+        .select('id,transaction_date,amount,transaction_type')
+        .eq('workspace_id', workspace!.id);
+      if (error) throw error;
+      return (data ?? []) as FleetFinanceTransaction[];
     },
   });
 
@@ -1645,10 +1686,27 @@ export default function FleetDashboard() {
                   <p className="text-xs text-muted-foreground">Vigência: {new Date(version.valid_from + 'T00:00:00').toLocaleDateString('pt-PT')}{version.valid_until ? ' a ' + new Date(version.valid_until + 'T00:00:00').toLocaleDateString('pt-PT') : ' (sem data final)'}</p>
                   <p className="mt-1 text-sm">{version.terms?.summary ?? 'Sem resumo das condições.'}</p>
                   <div className="mt-2 space-y-2">
-                    {contractRevenueQuery.data?.filter(item => item.contract_version_id === version.id).map(item => <div key={item.id} className="rounded-md bg-muted/40 p-2 text-xs">
-                      <span className="font-medium">{item.description}</span> · {Number(item.amount).toLocaleString('pt-PT')} {item.asset_code}
-                      {item.due_date ? ' · Vencimento: ' + fleetDisplayDate(item.due_date) : ' · Sem vencimento definido'}
-                    </div>)}
+                    {contractRevenueQuery.data?.filter(item => item.contract_version_id === version.id).map(item => {
+                      const financeItem = contractFinanceItemsQuery.data?.find(entry =>
+                        entry.source_module === 'fleet' && entry.source_record_id === item.id);
+                      const itemAllocations = financeItem
+                        ? (contractFinanceAllocationsQuery.data ?? []).filter(entry => entry.item_id === financeItem.id)
+                        : [];
+                      const received = itemAllocations.reduce((sum, entry) => sum + Number(entry.amount), 0);
+                      const outstanding = Math.max(0, Number(item.amount) - received);
+                      return <div key={item.id} className="rounded-md bg-muted/40 p-2 text-xs space-y-1">
+                        <p><span className="font-medium">{item.description}</span> · {Number(item.amount).toLocaleString('pt-PT')} {item.asset_code}</p>
+                        <p>{item.due_date ? 'Vencimento: ' + fleetDisplayDate(item.due_date) : 'Sem vencimento definido'}</p>
+                        <p>Recebido: {received.toLocaleString('pt-PT')} {item.asset_code} · Por receber: {outstanding.toLocaleString('pt-PT')} {item.asset_code}</p>
+                        {itemAllocations.map(allocation => {
+                          const transaction = contractFinanceTransactionsQuery.data?.find(entry => entry.id === allocation.transaction_id);
+                          return <p key={allocation.id} className="text-muted-foreground">
+                            Recebimento de {Number(allocation.amount).toLocaleString('pt-PT')} {item.asset_code}
+                            {transaction?.transaction_date ? ' em ' + fleetDisplayDate(transaction.transaction_date) : ''}
+                          </p>;
+                        })}
+                      </div>;
+                    })}
                     {canCreateContractVersion && <Button size="sm" variant="outline" onClick={() => {
                       setRevenueVersionId(version.id);
                       setRevenueDescription('');
