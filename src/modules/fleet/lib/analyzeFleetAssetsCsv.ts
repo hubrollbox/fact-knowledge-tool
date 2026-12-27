@@ -7,6 +7,9 @@ export const fleetAssetImportFields = [
   'make',
   'model',
   'manufacture_year',
+  'vin',
+  'serial_number',
+  'energy_source',
 ] as const;
 
 export type FleetAssetImportField = typeof fleetAssetImportFields[number];
@@ -23,6 +26,9 @@ const aliases: Record<FleetAssetImportField, string[]> = {
   make: ['make', 'brand', 'marca', 'fabricante'],
   model: ['model', 'modelo'],
   manufacture_year: ['year', 'manufactureyear', 'ano', 'anofabrico'],
+  vin: ['vin', 'vehicleidentificationnumber', 'numerodeidentificacaodoveiculo'],
+  serial_number: ['serialnumber', 'serial', 'numerodeserie', 'numeroserie'],
+  energy_source: ['energysource', 'combustivel', 'combustivelenergia', 'fonteenergia', 'energia'],
 };
 
 function normalizeHeader(value: string): string {
