@@ -42,6 +42,7 @@ export default defineConfig(({ mode }) => {
       hmr: { overlay: false },
     },
     plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
+    build: mode === "campo" ? { rollupOptions: { input: path.resolve(__dirname, "index.campo.html") } } : undefined,
     resolve: {
       alias: { "@": path.resolve(__dirname, "./src") },
     },
