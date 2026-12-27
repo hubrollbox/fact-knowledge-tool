@@ -1,6 +1,7 @@
 import { CoreRecordReader } from '@/components/core/CoreRecordReader';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { BookOpen, Pencil, Plus, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -38,6 +39,8 @@ const typeLabels: Record<SubjectType, string> = {
 };
 
 export default function CoreSubjectsPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { workspace } = useModuloActivo();
   const { canWrite } = useWorkspaceRole();
   const [items, setItems] = useState<Subject[]>([]);
@@ -105,6 +108,17 @@ export default function CoreSubjectsPage() {
     setEditing(null); setForm(emptyForm); setFormOpen(false);
     setEntityIds([]); setProjectIds([]); setTaskIds([]);
   };
+
+  useEffect(() => {
+    if (location.hash !== '#novo-assunto' || !canWrite) return;
+    setEditing(null);
+    setForm(emptyForm);
+    setEntityIds([]);
+    setProjectIds([]);
+    setTaskIds([]);
+    setFormOpen(true);
+    navigate(`${location.pathname}${location.search}`, { replace: true });
+  }, [canWrite, location.hash, location.key, location.pathname, location.search, navigate]);
   const toggle = (values: string[], setter: (next: string[]) => void, id: string, checked: boolean) => {
     setter(checked ? [...values, id] : values.filter(value => value !== id));
   };
