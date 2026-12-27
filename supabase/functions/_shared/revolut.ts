@@ -205,3 +205,38 @@ export async function retrieveRevolutOrder(
     options,
   );
 }
+
+
+export type RevolutBasePlan = "solo" | "pro" | "enterprise";
+export type RevolutBillingInterval = "monthly" | "annual";
+
+const PLAN_VARIATION_ENV: Record<
+  RevolutBasePlan,
+  Record<RevolutBillingInterval, string>
+> = {
+  solo: {
+    monthly: "REVOLUT_PLAN_VARIATION_SOLO_MONTHLY",
+    annual: "REVOLUT_PLAN_VARIATION_SOLO_ANNUAL",
+  },
+  pro: {
+    monthly: "REVOLUT_PLAN_VARIATION_PRO_MONTHLY",
+    annual: "REVOLUT_PLAN_VARIATION_PRO_ANNUAL",
+  },
+  enterprise: {
+    monthly: "REVOLUT_PLAN_VARIATION_ENTERPRISE_MONTHLY",
+    annual: "REVOLUT_PLAN_VARIATION_ENTERPRISE_ANNUAL",
+  },
+};
+
+export function getRevolutPlanVariationId(
+  plan: RevolutBasePlan,
+  interval: RevolutBillingInterval,
+  getEnv: (name: string) => string | undefined = (name) => Deno.env.get(name),
+): string {
+  const variable = PLAN_VARIATION_ENV[plan][interval];
+  const variationId = getEnv(variable)?.trim();
+  if (!variationId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(variationId)) {
+    throw new Error(`REVOLUT_PLAN_VARIATION_NOT_CONFIGURED_${plan.toUpperCase()}_${interval.toUpperCase()}`);
+  }
+  return variationId;
+}
