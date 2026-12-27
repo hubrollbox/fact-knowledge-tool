@@ -1,11 +1,6 @@
-name: FKT Campo Android APK
+name: FKT Campo Android packaging smoke test
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - capacitor.config.json
-      - .github/workflows/android-poc-apk.yml
   workflow_dispatch:
 
 permissions:
@@ -13,7 +8,7 @@ permissions:
 
 jobs:
   build-campo-android:
-    name: Build FKT Campo (debug APK)
+    name: Capacitor packaging smoke test (not a usable Campo app)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -64,7 +59,7 @@ jobs:
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: fkt-campo-debug-apk
+          name: fkt-campo-capacitor-smoke-test-not-for-use
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
