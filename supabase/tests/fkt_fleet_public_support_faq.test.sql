@@ -26,7 +26,7 @@ SELECT ok(
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
     WHERE module='fleet' AND is_published
-      AND question='O que é o FKT Fleet?'
+      AND question='O que é o FKT Frotas?'
       AND answer ILIKE '%activos, pessoas, afectações%'
       AND answer ILIKE '%activação controlada%'),
   'A FAQ pública descreve o âmbito implementado e a activação controlada'
@@ -45,7 +45,7 @@ SELECT ok(
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
     WHERE module='fleet' AND is_published
-      AND question='O FKT Fleet já está disponível?'
+      AND question='O FKT Frotas já está disponível?'
       AND answer ILIKE '%activação expressa pelo Administrador Global%'
       AND answer ILIKE '%não está disponível para contratação%'),
   'A FAQ distingue activação controlada de disponibilidade pública'
@@ -54,7 +54,7 @@ SELECT ok(
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
     WHERE module='fleet' AND is_published
-      AND question='O FKT Fleet calcula automaticamente o lucro?'
+      AND question='O FKT Frotas calcula automaticamente o lucro?'
       AND answer ILIKE '%não substitui contabilidade certificada%'
       AND answer ILIKE '%revisão humana%'),
   'A FAQ evita alegações não sustentadas sobre lucro líquido'
@@ -81,7 +81,7 @@ SELECT ok(
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
     WHERE module='fleet' AND is_published
-      AND question='Que informação está prevista no FKT Fleet?'
+      AND question='Que informação está prevista no FKT Frotas?'
       AND answer ILIKE '%versões contratuais%'
       AND answer ILIKE '%compromissos a receber%'
       AND answer ILIKE '%importação/exportação CSV%'),
@@ -91,7 +91,7 @@ SELECT ok(
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
     WHERE module='fleet' AND is_published
-      AND question='Como são registadas as receitas dos contratos Fleet?'
+      AND question='Como são registadas as receitas dos contratos Frotas?'
       AND answer ILIKE '%compromissos a receber%'
       AND answer ILIKE '%não cria movimento de caixa%'
       AND answer ILIKE '%liquidação na Tesouraria%'),
