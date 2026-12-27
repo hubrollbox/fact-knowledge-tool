@@ -88,11 +88,7 @@ A pesquisa transversal procura texto nos registos e metadados acessíveis. Não 
 
 Abra o menu lateral e, junto à informação da conta na parte inferior, escolha «Terminar sessão».
 
-## 3. Tesouraria — FKT Core
-
-## 4. FKT Cofre — documentos do workspace
-
-## 1.9 Utilizar vários módulos no mesmo workspace
+### Utilizar vários módulos no mesmo workspace
 
 Um workspace pode reunir mais do que um módulo activo. A organização, a equipa e o contexto de trabalho são partilhados; cada módulo conserva os seus próprios registos, regras e permissões.
 
@@ -102,7 +98,7 @@ Um workspace pode reunir mais do que um módulo activo. A organização, a equip
 - Se uma fonte estiver indisponível ou só tiver carregado parte dos resultados, a interface deve indicar essa limitação; a contagem de itens carregados não equivale ao total de pendências.
 - A activação de um módulo e as permissões de cada utilizador continuam a ser verificadas separadamente. A presença de um módulo na navegação não concede permissões adicionais.
 
-## 1.10 Tesouraria — gestão financeira do FKT Core
+## 3. Tesouraria — gestão financeira do FKT Core
 
 A Tesouraria é uma área funcional do FKT Core. Não é um módulo vertical, não exige pedido de activação nem subscrição própria. O Owner do workspace tem acesso automático. Um membro só pode consultar ou operar Tesouraria quando, além de ter membership válida no workspace, receber do Owner a concessão explícita da capacidade correspondente. A aprovação global da conta continua a aplicar-se: uma conta rejeitada não ganha acesso Tesouraria através de uma concessão. O Administrador Global não recebe acesso financeiro apenas por ter esse papel.
 
@@ -186,7 +182,7 @@ O catálogo inicial inclui moedas fiduciárias e BTC. Os valores são mantidos n
 - Os dados antigos da Tesouraria experimental guardados no browser não são migrados automaticamente para a Tesouraria.
 - Os valores e saldos são informação operacional baseada nos dados registados; confirme-os com os documentos e fontes externas relevantes.
 
-## 1.11 FKT Cofre — documentos do workspace
+## 4. FKT Cofre — documentos do workspace
 
 O FKT Cofre é o serviço documental transversal do FKT Core. É distinto da antiga área «Arquivo» em `/gestao/arquivo`, que é uma funcionalidade legada e não está em utilização.
 
@@ -211,7 +207,7 @@ Não utilize a antiga rota `/gestao/arquivo` como substituto do FKT Cofre.
 
 O FKT Obras liga o trabalho no terreno ao acompanhamento no escritório. Os passos seguintes correspondem aos percursos documentados para a interface. A disponibilidade de cada operação depende das permissões do utilizador.
 
-### 2.1 Abrir uma obra
+### 5.1 Abrir uma obra
 
 1. Abra «FKT Obras» e entre em «Obras».
 2. Seleccione a obra que pretende consultar.
@@ -219,7 +215,7 @@ O FKT Obras liga o trabalho no terreno ao acompanhamento no escritório. Os pass
 
 O separador «Diário» reúne registos do tipo Diário de obra, Visita, Reunião e Fiscalização. Não existe um separador autónomo «Visitas» neste percurso.
 
-### 2.2 Registar no Diário
+### 5.2 Registar no Diário
 
 1. Abra a obra.
 2. No cabeçalho do detalhe, escolha «Registar no diário».
@@ -231,7 +227,7 @@ O separador «Diário» reúne registos do tipo Diário de obra, Visita, Reuniã
 
 A data e a descrição do que aconteceu são obrigatórias. O tipo tem um valor inicial seleccionado. A hora e a informação complementar são opcionais.
 
-### 2.3 Criar uma ocorrência
+### 5.3 Criar uma ocorrência
 
 1. Abra a obra e escolha «Nova ocorrência» no cabeçalho.
 2. Preencha «O que encontrou?» — o título é obrigatório.
@@ -246,7 +242,7 @@ A fotografia é opcional. O ficheiro tem de ser uma imagem e não pode exceder 2
 
 Registe primeiro os factos observados. Não apresente uma hipótese como se fosse uma causa confirmada.
 
-### 2.4 Criar e acompanhar uma acção
+### 5.4 Criar e acompanhar uma acção
 
 1. Abra a obra e escolha «Nova ação» no cabeçalho.
 2. Descreva a acção pretendida.
@@ -258,7 +254,7 @@ A descrição é obrigatória. Responsável, prazo, prioridade e associações s
 
 A Fila de acções permite consultar acções do espaço de trabalho e filtrar por estado, responsável, obra e prazo. A verificação de eficácia só está disponível depois de a acção estar concluída e quando se encontra associada a uma ocorrência.
 
-### 2.5 Formulários dinâmicos
+### 5.5 Formulários dinâmicos
 
 Os formulários são iniciados no detalhe de uma visita ou de uma ocorrência associada a uma visita. Uma ocorrência sem visita não apresenta o bloco de formulários.
 
@@ -272,7 +268,7 @@ A conclusão verifica campos obrigatórios e tipos de dados. Depois de concluíd
 
 Os tipos de campo documentados são Texto, Número, Data, Escolha, Confirmação, Anexo e Fotografia. Um campo do tipo Escolha exige opções configuradas no modelo.
 
-### 2.6 Criar um modelo de formulário
+### 5.6 Criar um modelo de formulário
 
 1. Abra a área «Modelos de formulários».
 2. Indique o nome do modelo.
@@ -284,7 +280,7 @@ Os tipos de campo documentados são Texto, Número, Data, Escolha, Confirmação
 
 Só os modelos activos ficam disponíveis para iniciar respostas. A publicação de um modelo não conclui nem valida automaticamente os formulários já iniciados.
 
-### 2.7 Relatórios
+### 5.7 Relatórios
 
 O FKT Obras distingue dois percursos:
 
@@ -293,7 +289,7 @@ O FKT Obras distingue dois percursos:
 
 O relatório cronológico do Diário não substitui o relatório individual da visita.
 
-### 2.8 Documentos e anexos
+### 5.8 Documentos e anexos
 
 Para arquivar um documento na obra:
 
@@ -306,7 +302,7 @@ Para arquivar um documento na obra:
 
 Os formatos documentados incluem PDF, ficheiros Office, TXT, JPG e PNG, até 25 MB. Os anexos de acções aceitam PDF, DOCX, XLSX, PPTX, TXT, JPG, JPEG e PNG, até 25 MB por ficheiro. Confirme sempre o nome e o conteúdo antes de guardar.
 
-### 2.9 Utilização sem ligação à Internet
+### 5.9 Utilização sem ligação à Internet
 
 O modo offline não corresponde a uma cópia integral da aplicação. A fila offline documentada abrange operações de Diário/visitas, ocorrências e novas fotografias pendentes de envio.
 
@@ -320,7 +316,7 @@ Quando a ligação regressar:
 
 Ao escolher a versão do servidor, as alterações locais em conflito são descartadas. Ao escolher a versão local, é necessária ligação para sincronizar. Não feche a aplicação antes de confirmar o estado final da fila.
 
-### 2.10 Medições e execução reportada
+### 5.10 Medições e execução reportada
 
 Uma quantidade reportada pelo Empreiteiro não equivale a uma medição aprovada pelo Fiscal. Um registo de execução também não equivale, por si só, a certificação, factura ou pagamento.
 
@@ -330,19 +326,19 @@ As operações de edição de rascunhos de medições e execução reportada só
 
 As áreas seguintes distinguem o âmbito previsto do estado de acesso configurado no catálogo do produto. A presença de rotas ou código no repositório não comprova disponibilidade operacional. Consulte o estado apresentado no catálogo público e utilize apenas módulos efectivamente activados no seu workspace. Quando um módulo não tem acesso aberto, esta secção não constitui um guia de utilização; os percursos só devem ser documentados após validação na aplicação publicada.
 
-### 3.1 FKT Inspecção
+### 6.1 FKT Inspecção
 
 Âmbito previsto: gestão de segurança alimentar em restauração, incluindo planos HACCP, processos e etapas, perigos, medidas de controlo, parâmetros, monitorização, higienização, recepção, rastreabilidade, desvios e acções correctivas.
 
 O FKT Inspecção integra o catálogo público, mas o acesso geral ainda não está aberto. O âmbito descrito acima é informação sobre o módulo, não uma lista de funcionalidades operacionais disponíveis. O estabelecimento e os profissionais responsáveis continuam a determinar os limites, frequências e medidas aplicáveis. O FKT Inspecção não certifica nem garante conformidade legal.
 
-### 3.2 FKT Vistoria
+### 6.2 FKT Vistoria
 
 Âmbito previsto: organização de processos de vistoria imobiliária, imóveis, zonas, observações, evidências, medições, análise, conclusões, recomendações e relatórios.
 
 Distinga observação directa, evidência, hipótese, análise, conclusão e recomendação. O sistema não substitui a competência nem a responsabilidade do técnico. Não anunciar certificação, avaliação formal de mercado ou diagnóstico automático.
 
-### 3.3 FKT Jurídico
+### 6.3 FKT Jurídico
 
 O FKT Jurídico organiza dossiers jurídicos e relaciona intervenientes, clientes, factos, documentos, fontes, questões, diligências e conclusões. O âmbito previsto inclui:
 
@@ -361,11 +357,11 @@ A cronologia organiza factos e diligências; não substitui os registos de orige
 
 FIRAC apoia a estruturação do raciocínio; não constitui aconselhamento jurídico automático, não valida fontes nem conclusões e não substitui a responsabilidade do profissional habilitado.
 
-### 3.4 FKT Veterinária
+### 6.4 FKT Veterinária
 
 Âmbito previsto: fichas de animais, identificação, histórico e registos relacionados com a actividade. A informação registada não substitui actos clínicos nem a responsabilidade médico-veterinária.
 
-### 3.5 FKT Conformidade
+### 6.5 FKT Conformidade
 
 Âmbito previsto: apoio à organização da informação de privacidade, começando pelo perfil da organização e pelo registo de actividades de tratamento, no enquadramento do RGPD (Regulamento (UE) 2016/679) e da Lei n.º 58/2019.
 
@@ -373,7 +369,7 @@ O FKT Conformidade integra o catálogo público, mas não está disponível para
 
 O registo de actividades, por si só, não demonstra conformidade com o RGPD. O FKT não certifica conformidade, não substitui avaliação jurídica ou profissional e não determina automaticamente a aplicabilidade de obrigações. NIS2, DORA e AI Act não devem ser considerados abrangidos por este âmbito inicial.
 
-### 3.6 FKT Frotas
+### 6.6 FKT Frotas
 
 O FKT Frotas está em preparação. Não está disponível para utilização, contratação ou pedido de activação. A disponibilidade será anunciada quando o módulo cumprir os critérios aplicáveis.
 
