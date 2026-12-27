@@ -251,10 +251,10 @@ export default function Tesouraria() {
       const balance = accountsForAsset.reduce((sum, account) => sum + account.balance, 0);
       const receivable = sumOutstandingByType(itemsForAsset, allocations, 'receivable');
       const payable = sumOutstandingByType(itemsForAsset, allocations, 'payable');
-      const overdue = itemsForAsset.filter(item => item.due_date && item.due_date < today()).length;
+      const overdue = itemsForAsset.filter(item => item.due_date && item.due_date < today() && remainingForItem(item, allocations) > 0).length;
       return { assetCode, balance, receivable, payable, overdue };
     });
-  }, [accountBalances, items]);
+  }, [accountBalances, items, allocations]);
 
   const cashflowForecast = useMemo(() => {
     const assetCodes = [...new Set([
