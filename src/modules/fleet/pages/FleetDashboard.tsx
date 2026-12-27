@@ -112,6 +112,11 @@ type FleetReviewClient = {
   }) => PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }>;
 };
 const fleetReviewDb = supabase as unknown as FleetReviewClient;
+type FinanceCapabilityClient = {
+  rpc: (fn: 'fkt_finance_can', args: { _workspace_id: string; _capability: 'view_finance' | 'manage_items' }) =>
+    PromiseLike<{ data: boolean | null; error: { message: string } | null }>;
+};
+const financeCapabilityDb = supabase as unknown as FinanceCapabilityClient;
 
 type Person = { id: string; name: string; entity_type: 'person' | 'organization' };
 
@@ -164,6 +169,28 @@ export default function FleetDashboard() {
     },
   });
   const canViewEconomics = economicsCapabilityQuery.data === true;
+  const financeViewCapabilityQuery = useQuery({
+    queryKey: ['finance-capability', workspace?.id, 'view_finance'],
+    enabled: !!workspace?.id && activeModules.includes('fleet'),
+    queryFn: async () => {
+      const { data, error } = await financeCapabilityDb.rpc('fkt_finance_can', { _workspace_id: workspace!.id, _capability: 'view_finance' });
+      if (error) throw error;
+      return data === true;
+    },
+  });
+  const financeManageItemsCapabilityQuery = useQuery({
+    queryKey: ['finance-capability', workspace?.id, 'manage_items'],
+    enabled: !!workspace?.id && activeModules.includes('fleet'),
+    queryFn: async () => {
+      const { data, error } = await financeCapabilityDb.rpc('fkt_finance_can', { _workspace_id: workspace!.id, _capability: 'manage_items' });
+      if (error) throw error;
+      return data === true;
+    },
+  });
+  const canViewFinance = financeViewCapabilityQuery.data === true;
+  const canManageFinanceItems = financeManageItemsCapabilityQuery.data === true;
+  const canCreateContractRevenue = canCreateContractVersion && canManageFinanceItems;
+
   const exportCapabilityQuery = useQuery({
     queryKey: ['fleet-capability', workspace?.id, 'export_fleet_data'],
     enabled: !!workspace?.id && activeModules.includes('fleet'),
@@ -369,7 +396,7 @@ export default function FleetDashboard() {
 
   const contractRevenueQuery = useQuery({
     queryKey: ['fleet-contract-revenue-commitments', workspace?.id],
-    enabled: !!workspace?.id && activeModules.includes('fleet') && canViewContractVersions,
+    enabled: !!workspace?.id && activeModules.includes('fleet') && canViewContractVersions && canViewFinance,
     queryFn: async () => {
       const { data, error } = await fleetDb.from('fleet_contract_revenue_commitments')
         .select('id,contract_id,contract_version_id,description,amount,asset_code,due_date,created_at')
@@ -1207,7 +1234,7 @@ export default function FleetDashboard() {
   };
 
   const createContractRevenueCommitment = async () => {
-    if (!workspace?.id || !canCreateContractVersion || !revenueVersionId || !revenueDescription.trim()
+    if (!workspace?.id || !canCreateContractRevenue || !revenueVersionId || !revenueDescription.trim()
       || !revenueAmount.trim() || !revenueAssetCode.trim()) return;
     const amount = Number(revenueAmount.replace(',', '.'));
     if (!Number.isFinite(amount) || amount <= 0) {
@@ -1605,7 +1632,7 @@ export default function FleetDashboard() {
       </section>
 
       {canViewContractVersions && <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Versões contratuais</h2><div className="flex flex-wrap items-center gap-2"><Select value={contractVersionStatusFilter} onValueChange={value => setContractVersionStatusFilter(value as typeof contractVersionStatusFilter)}><SelectTrigger className="h-8 w-[190px]" aria-label="Filtrar versões por vigência"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todas ({contractVersions.length})</SelectItem><SelectItem value="current">Em curso ({contractVersions.filter(version => contractVersionStatus(version) === "current").length})</SelectItem><SelectItem value="upcoming">Futuras ({contractVersions.filter(version => contractVersionStatus(version) === "upcoming").length})</SelectItem><SelectItem value="expired">Terminadas ({contractVersions.filter(version => contractVersionStatus(version) === "expired").length})</SelectItem><SelectItem value="open_ended">Sem data final ({contractVersions.filter(version => contractVersionStatus(version) === "open_ended").length})</SelectItem></SelectContent></Select>{canExportFleet && <Button size="sm" variant="outline" onClick={exportContractVersions} disabled={contractVersionsQuery.isLoading || contractVersionsQuery.isError || contractsQuery.isError || counterpartiesQuery.isError || filteredContractVersions.length === 0}><Download className="mr-2 h-4 w-4" />Exportar versões</Button>}{canCreateContractVersion && <Button size="sm" variant="outline" onClick={() => { setVersionContractId(''); setVersionValidFrom(fleetLocalDate(new Date())); setVersionValidUntil(''); setVersionSummary(''); setVersionNotes(''); setVersionDialogOpen(true); }} disabled={contracts.length === 0}><Plus className="mr-2 h-4 w-4" />Nova versão</Button>}</div></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Versões contratuais</h2><div className="flex flex-wrap items-center gap-2"><Select value={contractVersionStatusFilter} onValueChange={value => setContractVersionStatusFilter(value as typeof contractVersionStatusFilter)}><SelectTrigger className="h-8 w-[190px]" aria-label="Filtrar versões por vigência"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todas ({contractVersions.length})</SelectItem><SelectItem value="current">Em curso ({contractVersions.filter(version => contractVersionStatus(version) === "current").length})</SelectItem><SelectItem value="upcoming">Futuras ({contractVersions.filter(version => contractVersionStatus(version) === "upcoming").length})</SelectItem><SelectItem value="expired">Terminadas ({contractVersions.filter(version => contractVersionStatus(version) === "expired").length})</SelectItem><SelectItem value="open_ended">Sem data final ({contractVersions.filter(version => contractVersionStatus(version) === "open_ended").length})</SelectItem></SelectContent></Select>{canExportFleet && <Button size="sm" variant="outline" onClick={exportContractVersions} disabled={contractVersionsQuery.isLoading || contractVersionsQuery.isError || contractsQuery.isError || counterpartiesQuery.isError || filteredContractVersions.length === 0}><Download className="mr-2 h-4 w-4" />Exportar versões</Button>}{canCreateContractRevenue && <Button size="sm" variant="outline" onClick={() => { setVersionContractId(''); setVersionValidFrom(fleetLocalDate(new Date())); setVersionValidUntil(''); setVersionSummary(''); setVersionNotes(''); setVersionDialogOpen(true); }} disabled={contracts.length === 0}><Plus className="mr-2 h-4 w-4" />Nova versão</Button>}</div></div>
         <Card><CardContent className="space-y-3 p-4">
           <div className="space-y-1"><p className="font-medium">Consultar condições numa data</p><p className="text-sm text-muted-foreground">Identifique as versões cuja vigência inclui a data seleccionada.</p></div>
           <div className="flex flex-wrap items-end gap-3"><div className="space-y-1"><Label htmlFor="fleet-contract-reference-date">Data de referência</Label><Input id="fleet-contract-reference-date" type="date" value={contractReferenceDate} onChange={event => setContractReferenceDate(event.target.value)} /></div><Badge variant="outline">{applicableContractVersions.length} contrato(s) com versão aplicável</Badge></div>
@@ -1772,7 +1799,7 @@ export default function FleetDashboard() {
             <div className="space-y-2"><Label htmlFor="fleet-revenue-due">Data de vencimento</Label><Input id="fleet-revenue-due" type="date" value={revenueDueDate} onChange={event => setRevenueDueDate(event.target.value)} /></div>
             <p className="text-xs text-muted-foreground">Pode adicionar vários compromissos à mesma versão, conforme o contrato. O recebimento é registado depois, na Tesouraria.</p>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setRevenueDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createContractRevenueCommitment()} disabled={!canCreateContractVersion || revenueSaving || !revenueDescription.trim() || !revenueAmount.trim() || !revenueAssetCode.trim()}>{revenueSaving ? 'A guardar…' : 'Criar compromisso'}</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setRevenueDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createContractRevenueCommitment()} disabled={!canCreateContractRevenue || revenueSaving || !revenueDescription.trim() || !revenueAmount.trim() || !revenueAssetCode.trim()}>{revenueSaving ? 'A guardar…' : 'Criar compromisso'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
