@@ -34,14 +34,17 @@ O FKT Core é gratuito. A regra de inactividade só se aplica quando o workspace
 
 O procedimento de cópia de segurança actualmente documentado é manual e ainda não foi executado, automatizado ou validado por restauro de teste. Não existe anúncio de backup automático diário.
 
-## Aplicações Android
+## Aplicação Android — FKT Campo
 
-O FKT disponibilizará duas aplicações Android distintas, integradas no mesmo ecossistema:
+O **FKT Campo** é a única aplicação Android do FKT. O **FKT Escritório** mantém-se como aplicação web, optimizada para desktop, e não terá APK.
 
-- **FKT Escritório** — aplicação gratuita que disponibiliza as capacidades do FKT Core já operacionais na aplicação web, adaptadas à utilização em Android.
-- **FKT Campo** — aplicação orientada à execução de trabalho técnico no terreno, com interface transversal adaptada aos módulos activos e às permissões do utilizador.
+- **Estado:** APK de teste (debug/POC) gerada e instalação inicial confirmada num dispositivo Android.
+- **Disponibilidade temporária:** [abrir a execução no GitHub Actions](https://github.com/hubrollbox/fact-knowledge-tool/actions/runs/52126628930) e descarregar o artefacto `fkt-campo-android-debug-poc-not-for-production`. O artefacto actual expira em **03-01-2027**.
+- **Limites:** não é uma versão de produção nem uma publicação na Google Play. A validação funcional completa (autenticação, workspace, permissões, rede e evidências) continua pendente.
+- **Instalação:** por ser instalada fora da Google Play, o Android pode apresentar um aviso do Google Play Protect. Confirmar sempre que a origem é o repositório oficial FKT; não instalar cópias de origem desconhecida.
+- **Offline:** não incluído na primeira versão.
 
-As duas aplicações utilizam a mesma conta, workspace, permissões, dados e backend FKT. O trabalho realizado numa deve ficar disponível na outra, respeitando as autorizações e a consistência dos dados. O funcionamento offline e a sincronização diferida não fazem parte da primeira versão.
+O Campo e o Escritório utilizam a mesma conta, workspace, permissões, dados e backend FKT. O APK actual destina-se exclusivamente a testes e não deve ser utilizado para trabalho operacional ou dados reais.
 
 ## Páginas públicas
 
