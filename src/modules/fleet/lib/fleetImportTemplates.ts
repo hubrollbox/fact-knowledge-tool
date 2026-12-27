@@ -9,7 +9,7 @@ const templates = {
 const examples = {
   assets: [
     templates.assets[0],
-    '"Viatura demonstração FKT";"00-DEMO-01";"DEMO-VEIC-01";"Toyota";"Corolla";"2022"',
+    '"Viatura demonstração FKT";"00-DEMO-01";"DEMO-VEIC-01";"Toyota";"Corolla";"2022";"VIN-DEMO-0001";"SERIE-DEMO-0001";"Híbrido"',
   ],
   people: [
     templates.people[0],
