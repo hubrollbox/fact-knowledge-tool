@@ -281,3 +281,17 @@ A primeira etapa cobre apenas:
 Cada execução guarda montante de origem, taxa, resultado, direcção, moeda e memória de cálculo com referências ao lote, linha, contrato, versão e componente. A combinação linha/componente é única e a criação é idempotente.
 
 O resultado fica em `pending_review`. A tabela não permite inserção, alteração ou eliminação directa por clientes autenticados; a criação é feita pelo RPC com `manage_fleet` e `view_economics`. Não existe nesta etapa aprovação final, compromisso de Tesouraria, recebimento ou pagamento. Também não há conversão cambial, dedução de despesas, cálculo fiscal ou cálculo por unidades/horas/distância.
+
+
+## 19. Revisão humana e criação de compromisso na Tesouraria (27/12/2026)
+
+A migration `20261227310000_fkt_fleet_import_calculation_approval.sql` acrescenta revisão explícita das propostas variáveis.
+
+- A rejeição regista autor e data e não cria qualquer registo financeiro.
+- A aprovação exige permissões Fleet/económicas e `manage_items` na Tesouraria.
+- A aprovação cria um único `finance_items` do tipo a receber ou a pagar, conforme a direcção do componente contratual, associado à contraparte e à proposta original.
+- A chave de origem `fleet` + ID do cálculo e a restrição de unicidade impedem duplicação em tentativas repetidas.
+- O compromisso fica aberto na Tesouraria. Não é criado qualquer recebimento, pagamento ou movimento de caixa.
+- A interface apresenta os comandos «Aprovar e enviar à Tesouraria» e «Rejeitar» apenas para propostas pendentes; aprovar fica indisponível sem permissão de gestão de compromissos financeiros.
+
+A periodicidade contratual continua a ser informação de contexto nesta etapa: o motor calcula uma proposta por linha importada e componente. Consolidação por período, reconciliação de lotes, edição/correcção após aprovação e reversões permanecem fora deste incremento.
