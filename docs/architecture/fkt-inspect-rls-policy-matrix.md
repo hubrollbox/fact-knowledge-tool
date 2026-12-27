@@ -582,3 +582,13 @@ A política de retenção/eliminação continua pendente e é coordenada com a i
 - Policy Storage observada: `inspect_evidencias_read_linked` permite SELECT autenticado quando o objecto está ligado a evidência operacional autorizada ou a evidência de auditoria autorizada, através dos helpers Inspect. Não foi observada policy directa para o bucket de relatórios; a descarga continua mediada por Edge Function, conforme reconciliação de implementação.
 
 **Limite:** GRANTs e policies são camadas distintas. A ausência de GRANT directo não significa ausência de acesso por RPC/Edge Function; esta fotografia não testa tokens/JWT nem valida o corpo de todas as funções. Não foram alterados GRANTs, policies, buckets ou ficheiros.
+
+
+## Schema `private` e EXECUTE de funções Inspect — fotografia read-only de 27/12/2026
+
+- O catálogo PostgreSQL confirma `USAGE` no schema `private` para `authenticated`; `anon` e `service_role` não têm esse privilégio. Não existe privilégio `CREATE` para estes papéis.
+- Foram encontradas 101 rotinas `private.inspect_*`; 64 são `SECURITY DEFINER`.
+- 45 das 101 rotinas têm `EXECUTE` explícito para `authenticated`; nenhuma tem `EXECUTE` para `PUBLIC` ou `anon`.
+- O repositório não define em `supabase/config.toml` a lista de schemas expostos pelo PostgREST; essa configuração é externa ao ficheiro versionado. Por isso, esta consulta SQL **não confirma** se `private` está ou não exposto pela Data API do projecto.
+
+**Conclusão limitada:** os ACLs SQL não mostram execução anónima/pública, mas também não permitem afirmar que as funções privadas sejam inacessíveis por API. Antes de aprovar esta fronteira, confirmar a lista efectiva de schemas expostos no Supabase Dashboard/API settings e, se `private` estiver exposto, restringi-lo/retirar exposição; não alterar grants em produção sem revisão do impacto nos helpers usados por policies e RPCs. Esta nota não reabre a revisão geral de funções `SECURITY DEFINER`; regista apenas a fronteira de exposição do schema.
