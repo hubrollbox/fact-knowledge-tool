@@ -21,6 +21,11 @@ const coreBenefits = [
 const plans = [
   {
     name: 'Solo',
+    monthlyPrice: '19 €',
+    annualPrice: '190 €',
+    users: '1 utilizador',
+    workspaces: '1 workspace',
+    storage: '5 GB',
     audience: 'Para profissionais independentes',
     description: 'Uma utilização individual, simples e organizada, com foco na execução do trabalho.',
     points: [
@@ -31,6 +36,11 @@ const plans = [
   },
   {
     name: 'Pro',
+    monthlyPrice: '59 €',
+    annualPrice: '590 €',
+    users: 'Até 5 utilizadores',
+    workspaces: 'Até 3 workspaces',
+    storage: '50 GB',
     audience: 'Para equipas e PME',
     description: 'Colaboração, gestão de membros e acompanhamento da actividade de uma equipa.',
     points: [
@@ -41,6 +51,11 @@ const plans = [
   },
   {
     name: 'Enterprise',
+    monthlyPrice: 'Desde 199 €',
+    annualPrice: 'Desde 1 990 €',
+    users: 'Desde 10 utilizadores',
+    workspaces: 'Definidos por contrato',
+    storage: 'Definido por contrato',
     audience: 'Para organizações',
     description: 'Uma solução enquadrada nas necessidades operacionais e de governação da organização.',
     points: [
@@ -134,11 +149,15 @@ export default function PrecosUtilizacao() {
                     <p className="text-sm font-medium text-foreground">{plan.audience}</p>
                     <p className="text-sm leading-6 text-muted-foreground">{plan.description}</p>
                     <div className="border-t border-border pt-4">
-                      <p className="text-sm font-semibold">Preço a comunicar antes da contratação</p>
+                      <p className="text-3xl font-bold tracking-tight">{plan.monthlyPrice}<span className="ml-1 text-sm font-normal text-muted-foreground">/ mês</span></p>
+                      <p className="mt-1 text-sm text-muted-foreground">{plan.annualPrice} / ano</p>
                     </div>
                   </CardHeader>
                   <CardContent className="flex flex-1 flex-col justify-between gap-6">
                     <ul className="space-y-3">
+                      <li className="flex gap-2 text-sm leading-5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{plan.users}</span></li>
+                      <li className="flex gap-2 text-sm leading-5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{plan.workspaces}</span></li>
+                      <li className="flex gap-2 text-sm leading-5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{plan.storage} de armazenamento base</span></li>
                       {plan.points.map((point) => (
                         <li key={point} className="flex gap-2 text-sm leading-5 text-muted-foreground">
                           <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -156,9 +175,11 @@ export default function PrecosUtilizacao() {
                 </Card>
               ))}
             </div>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">
-              Os valores, a periodicidade, o IVA e os limites aplicáveis serão apresentados de forma clara antes de qualquer contratação. Não são publicados valores ou limites ainda não aprovados.
-            </p>
+            <div className="mx-auto max-w-3xl space-y-2 text-center text-sm text-muted-foreground">
+              <p>Os preços apresentados são mensais. Na modalidade anual, paga o equivalente a 10 mensalidades (2 meses sem cobrança).</p>
+              <p>Valores sem IVA; acresce IVA à taxa legal em vigor. O plano Enterprise é ajustado às necessidades e ao âmbito contratado.</p>
+              <p>Os módulos especializados são add-ons e têm contratação e preço próprios.</p>
+            </div>
           </div>
         </section>
 
@@ -213,7 +234,7 @@ export default function PrecosUtilizacao() {
                   </p>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm font-medium">Escalões e preços a definir.</p>
+                  <p className="text-sm font-medium">A capacidade base depende do plano: Solo 5 GB; Pro 50 GB; Enterprise por contrato. Capacidade adicional: preço a definir.</p>
                 </CardContent>
               </Card>
               <Card>
@@ -269,6 +290,14 @@ export default function PrecosUtilizacao() {
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O FKT Core é gratuito e pode ser utilizado sem contratar módulos especializados.</p>
               </details>
               <details className="p-5">
+                <summary className="cursor-pointer font-medium">Como funciona o pagamento anual?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">A modalidade anual corresponde ao pagamento de 10 mensalidades, ficando 2 mensalidades sem cobrança.</p>
+              </details>
+              <details className="p-5">
+                <summary className="cursor-pointer font-medium">Os preços incluem IVA?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. Aos valores apresentados acresce IVA à taxa legal em vigor.</p>
+              </details>
+              <details className="p-5">
                 <summary className="cursor-pointer font-medium">O plano inclui módulos especializados?</summary>
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. Solo, Pro e Enterprise são a subscrição base. Cada módulo especializado é contratado separadamente, como add-on, quando estiver disponível.</p>
               </details>
@@ -277,8 +306,8 @@ export default function PrecosUtilizacao() {
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">Sim. O armazenamento adicional é associado ao workspace e partilhado pelos módulos e aplicações autorizados desse espaço de trabalho.</p>
               </details>
               <details className="p-5">
-                <summary className="cursor-pointer font-medium">Quando conheço o preço final?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Antes de contratar, recebe o preço, a periodicidade, o IVA, os limites e as condições aplicáveis ao plano e aos add-ons escolhidos.</p>
+                <summary className="cursor-pointer font-medium">Quanto custa o armazenamento adicional?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">O armazenamento adicional pode ser contratado em qualquer plano e é partilhado pelo workspace. Os escalões e preços deste complemento serão anunciados antes da contratação.</p>
               </details>
             </div>
             <div className="space-y-3 text-center">
