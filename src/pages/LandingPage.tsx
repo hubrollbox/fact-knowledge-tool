@@ -2,7 +2,7 @@ import { useEffect, useState, type ComponentType } from 'react';
 import { setPublicPageMetadata } from '@/lib/seo';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, HardHat, Dog, ClipboardList, Scale, CarFront } from 'lucide-react';
+import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, HardHat, Dog, ClipboardList, Scale, CarFront, UserPlus, FileCheck2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
@@ -79,19 +79,23 @@ export default function LandingPage() {
               <p className="leading-relaxed text-muted-foreground">Uma fotografia pode perder o significado quando fica separada da ocorrência a que pertence. Uma decisão torna-se difícil de justificar quando não está ligada aos documentos e às evidências que a sustentaram. Uma tarefa pode ficar esquecida quando não tem responsável nem acompanhamento.</p>
               <p className="leading-relaxed text-muted-foreground">O FKT mantém a informação relacionada com o assunto, processo ou actividade a que pertence.</p>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <ol className="grid gap-4 sm:grid-cols-2">
               {[
-                ['Informação dispersa', 'Documentos, mensagens, fotografias e registos repartidos por diferentes suportes.'],
-                ['Contexto perdido', 'Dificuldade em relacionar observações, documentos, evidências e decisões.'],
-                ['Acompanhamento fragmentado', 'Responsabilidades, prazos e acções acompanhados em ferramentas separadas.'],
-                ['Histórico difícil de reconstruir', 'Falta de uma sequência clara entre o registo, a análise, a decisão e a execução.'],
-              ].map(([title, description]) => (
-                <article key={title} className="rounded-lg border border-border bg-card p-5">
+                { icon: UserPlus, title: 'Registar', description: 'Crie a conta e organize o espaço de trabalho da sua actividade.' },
+                { icon: FolderKanban, title: 'Organizar', description: 'Reúna entidades, projectos, assuntos, tarefas e processos no mesmo contexto.' },
+                { icon: FileCheck2, title: 'Evidência', description: 'Associe documentos, registos e observações ao trabalho a que dizem respeito.' },
+                { icon: Scale, title: 'Decidir', description: 'Analise a informação disponível e registe decisões, responsáveis e acompanhamento.' },
+              ].map(({ icon: Icon, title, description }, index) => (
+                <li key={title} className="rounded-lg border border-border bg-card p-5">
+                  <div className="mb-3 flex items-center gap-3">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground"><Icon className="h-4 w-4" /></span>
+                    <span className="text-xs font-semibold tracking-wider text-muted-foreground">0{index + 1}</span>
+                  </div>
                   <h3 className="mb-2 font-semibold">{title}</h3>
                   <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
-                </article>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
         </section>
 
