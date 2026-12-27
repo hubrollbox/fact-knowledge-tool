@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare, Building2, FolderKanban,
+  LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare, Building2, FolderKanban,
   Dog, Calendar, HardHat, Headset, ListChecks, ClipboardCheck,
   MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight, Wallet, CarFront, Archive, Plus
 } from 'lucide-react';
@@ -117,11 +117,15 @@ function itemIsActive(pathname: string, item: NavigationItem) {
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const { workspace, activeModules, isModulesError, refetchModules } = useModuloActivo();
   const { isOwner: isWorkspaceOwner, canWrite } = useWorkspaceRole();
   const { isGlobalAdmin } = useFktGlobalAdmin();
   const navigate = useNavigate();
+  const handleSignOut = async () => {
+    const signedOut = await signOut();
+    if (signedOut) navigate('/');
+  };
   const location = useLocation();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [moduleSectionOpen, setModuleSectionOpen] = useState(false);
@@ -349,6 +353,10 @@ export function AppLayout({ children }: AppLayoutProps) {
               {openModules.includes('workspace') && adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
             </section>
           )}
+          <Button type="button" variant="ghost" size="sm" className="w-full justify-start text-destructive hover:text-destructive" onClick={handleSignOut}>
+            <LogOut className="h-4 w-4" />
+            {!sidebarCollapsed && <span className="ml-2">Terminar sessão</span>}
+          </Button>
           <Button type="button" variant="ghost" size="sm" className="w-full justify-start" onClick={() => setSidebarCollapsed(value => !value)} aria-label={sidebarCollapsed ? 'Expandir navegação' : 'Recolher navegação'}>
             <Menu className="h-4 w-4" />
             {!sidebarCollapsed && <span className="ml-2">Recolher</span>}
@@ -466,6 +474,11 @@ export function AppLayout({ children }: AppLayoutProps) {
               {openModules.includes('workspace') && adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
             </section>
           )}
+          <div className="mt-3 border-t border-border pt-3">
+            <Button type="button" variant="ghost" onClick={handleSignOut} className="flex min-h-11 w-full justify-start gap-3 rounded-md px-3 py-2.5 text-sm text-destructive hover:bg-muted">
+              <LogOut className="h-4 w-4" />Terminar sessão
+            </Button>
+          </div>
         </nav>
       </aside>
 
