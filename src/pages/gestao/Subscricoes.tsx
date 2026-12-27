@@ -77,9 +77,10 @@ export default function Subscricoes() {
   }, [workspace?.id]);
 
   useEffect(() => {
-    if (location.search.includes("billing=return") && workspace?.id && confirmationKey.current !== workspace.id) {
-      confirmationKey.current = workspace.id;
-      void confirmSubscription();
+    if (!workspace?.id || confirmationKey.current === workspace.id) return;
+    confirmationKey.current = workspace.id;
+    void confirmSubscription();
+    if (location.search.includes("billing=return")) {
       navigate(location.pathname, { replace: true });
     }
   }, [confirmSubscription, location.pathname, location.search, navigate, workspace?.id]);
