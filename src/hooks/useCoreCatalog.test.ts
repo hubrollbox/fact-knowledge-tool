@@ -23,7 +23,7 @@ const unit = {
 } as CoreCatalogUnit;
 
 describe('createCoreCatalogItemSnapshot', () => {
-  it('copies catalog and unit values into an immutable-by-source snapshot shape', () => {
+  it('copies catalog and unit values into a detached snapshot', () => {
     const snapshot = createCoreCatalogItemSnapshot(item, [unit]);
 
     expect(snapshot).toEqual({
