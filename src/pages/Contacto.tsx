@@ -18,12 +18,7 @@ export default function Contacto() {
   const [subject, setSubject] = useState('Pedido de demonstração');
   const [message, setMessage] = useState('');
 
-  useEffect(() => {
-    setPublicPageMetadata(
-      'Contacto e demonstração — FKT',
-      'Peça informações ou uma demonstração do FKT. A equipa recebe o seu pedido por email.',
-    );
-  }, []);
+  useEffect(() => setPublicPageMetadata('Contacto — FKT', 'Peça informações ou solicite uma demonstração do FKT através do formulário de contacto.'), []);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -36,43 +31,39 @@ export default function Contacto() {
       '',
       message.trim(),
     ].join('\n');
-    const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailto;
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
-  return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <PublicHeader />
-      <main className="flex-1 px-4 py-12 sm:px-6 md:py-16">
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <section className="space-y-5">
-            <Link to="/" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="mr-2 h-4 w-4" /> Voltar ao início</Link>
-            <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Contacto FKT</p>
-              <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Vamos falar sobre o seu trabalho.</h1>
-              <p className="leading-relaxed text-muted-foreground">Envie um pedido de informação ou solicite uma demonstração. Indique a actividade e o que pretende acompanhar com o FKT.</p>
+  return <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <PublicHeader />
+    <main className="flex-1 px-4 py-12 sm:px-6 md:py-16">
+      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+        <section className="space-y-5">
+          <Link to="/" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="mr-2 h-4 w-4" /> Voltar ao início</Link>
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Contacto FKT</p>
+            <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Vamos falar sobre o seu trabalho.</h1>
+            <p className="leading-relaxed text-muted-foreground">Envie um pedido de informação ou solicite uma demonstração. Indique a actividade e o que pretende acompanhar com o FKT.</p>
+          </div>
+        </section>
+        <section className="rounded-xl border border-border bg-card p-5 sm:p-8">
+          <div className="mb-6 space-y-2">
+            <h2 className="text-xl font-semibold">Formulário de contacto</h2>
+            <p className="text-sm text-muted-foreground">Ao submeter, o formulário prepara uma mensagem com os dados introduzidos e abre o programa de email configurado no seu dispositivo. O pedido só é enviado depois de confirmar o envio nesse programa.</p>
+          </div>
+          <form onSubmit={submit} className="space-y-5">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2"><Label htmlFor="contact-name">Nome</Label><Input id="contact-name" autoComplete="name" required maxLength={120} value={name} onChange={event => setName(event.target.value)} /></div>
+              <div className="space-y-2"><Label htmlFor="contact-email">Email</Label><Input id="contact-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} /></div>
             </div>
-          </section>
-
-          <section className="rounded-xl border border-border bg-card p-5 sm:p-8">
-            <div className="mb-6 space-y-2">
-              <h2 className="text-xl font-semibold">Formulário de contacto</h2>
-              <p className="text-sm text-muted-foreground">Preencha os campos para pedir informações ou uma demonstração. Ao submeter, será aberta uma mensagem no seu programa de email para confirmação do envio.</p>
-            </div>
-            <form onSubmit={submit} className="space-y-5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2"><Label htmlFor="contact-name">Nome</Label><Input id="contact-name" autoComplete="name" required maxLength={120} value={name} onChange={event => setName(event.target.value)} /></div>
-                <div className="space-y-2"><Label htmlFor="contact-email">Email</Label><Input id="contact-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} /></div>
-              </div>
-              <div className="space-y-2"><Label htmlFor="contact-organisation">Empresa ou actividade (opcional)</Label><Input id="contact-organisation" autoComplete="organization" maxLength={160} value={organisation} onChange={event => setOrganisation(event.target.value)} /></div>
-              <div className="space-y-2"><Label htmlFor="contact-subject">Assunto</Label><select id="contact-subject" value={subject} onChange={event => setSubject(event.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><option>Pedido de demonstração</option><option>Informações sobre o FKT Core</option><option>Informações sobre aplicações FKT</option><option>Parcerias e outros assuntos</option></select></div>
-              <div className="space-y-2"><Label htmlFor="contact-message">Mensagem</Label><Textarea id="contact-message" required minLength={10} maxLength={4000} rows={6} value={message} onChange={event => setMessage(event.target.value)} placeholder="Descreva brevemente o que pretende conhecer ou resolver." /></div>
-              <Button type="submit" className="w-full sm:w-auto"><Send className="mr-2 h-4 w-4" /> Preparar email</Button>
-            </form>
-          </section>
-        </div>
-      </main>
-      <Footer />
-    </div>
-  );
+            <div className="space-y-2"><Label htmlFor="contact-organisation">Empresa ou actividade (opcional)</Label><Input id="contact-organisation" autoComplete="organization" maxLength={160} value={organisation} onChange={event => setOrganisation(event.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="contact-subject">Assunto</Label><select id="contact-subject" value={subject} onChange={event => setSubject(event.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><option>Pedido de demonstração</option><option>Informações sobre o FKT Core</option><option>Informações sobre aplicações FKT</option><option>Parcerias e outros assuntos</option></select></div>
+            <div className="space-y-2"><Label htmlFor="contact-message">Mensagem</Label><Textarea id="contact-message" required minLength={10} maxLength={4000} rows={6} value={message} onChange={event => setMessage(event.target.value)} placeholder="Descreva brevemente o que pretende conhecer ou resolver." /></div>
+            <Button type="submit" className="w-full sm:w-auto"><Send className="mr-2 h-4 w-4" /> Preparar mensagem</Button>
+          </form>
+        </section>
+      </div>
+    </main>
+    <Footer />
+  </div>;
 }
