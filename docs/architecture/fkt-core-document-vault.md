@@ -33,7 +33,7 @@ O quadro é um mapa inicial. Não prova que todos os consumidores, buckets, poli
 
 - **Compliance:** o contrato F1b define a entidade de domínio `compliance_evidence` e ligações tipadas (`compliance_control_evidence`, `compliance_assessment_evidence`, `compliance_action_evidence`). Rejeita uma relação polimórfica genérica `entity_type/entity_id`. O Core tem de suportar adaptadores tipados sem substituir estas relações por uma associação genérica não validada.
 - **Finance:** preservar a regra de exactamente um pai (`finance_item` ou `finance_transaction`) e as permissões independentes `view_documents` / `manage_documents`. Não inferir acesso documental a partir do acesso geral às finanças.
-- **Consumidores directos de Storage:** foram identificadas operações directas em Lex (`useDocumentos.ts`), dossiers legados (`DocumentosTab.tsx`), fotografias Works offline (`useWorksOfflineQueue.ts`), fotografias Works (`useFotosObra.ts`) e dossiers legados (`DocumentosTab.tsx`). Finance (`FinanceDocumentsPanel.tsx`) e Suporte (`AjudaSuporte.tsx`) foram migrados para Edge Functions de quarentena; os restantes consumidores identificados continuam a exigir análise/migração.
+- **Consumidores de Storage ainda não consolidados:** Lex (`FIRACSections.tsx`) e dossiers legados (`DocumentosTab.tsx`) fazem leitura com `openPrivateStorageFile`, usando sessão autenticada e RLS, sem URL assinada reutilizável; a leitura não passa ainda por um contrato comum de Edge Function. Fotografias Works submetidas usam `download-works-photo`; a fila offline apenas sincroniza capturas por `upload-works-photo`. Finance (`FinanceDocumentsPanel.tsx`) e Suporte (`AjudaSuporte.tsx`) usam os seus contratos próprios de Edge Function. Confirmar cada fluxo antes de o migrar para o Cofre comum.
 - **Evidência gerada:** geração e download dos relatórios Inspect usam Edge Functions dedicadas e bucket privado. Preservar o ciclo de vida do artefacto gerado e as verificações server-side de autorização/integridade.
 - **Inspect:** `inspect_organisations.workspace_id` é a relação conhecida com workspace para o gate da organização. Não prova, por si só, a validade de converter todas as ligações de evidência/auditoria.
 
@@ -374,3 +374,13 @@ As decisões seguintes foram confirmadas pelo responsável do produto e compleme
 - [ ] O acesso continua limitado ao Owner. Partilha, pesquisa transversal, recuperação/eliminações, integração integral de todos os consumidores, scanner real e backups/restauro continuam sujeitos aos respectivos critérios e validações.
 
 Commits na `main`: `e0fbf9f` (migration), `9328d7d` (testes), `848633c` (interface).
+
+
+## 2.5 Lex — contrato observado no código (28/12/2026)
+
+- O cliente `useUploadDocumento` invoca `upload-lex-document`; não faz upload directo para Storage nem insere metadados directamente.
+- A Edge Function valida JWT e estado de acesso à conta, exige multipart, limita o ficheiro a 20 MiB, valida categoria/data/metadados e confirma autorização através de `fkt_vault_can_upload_lex_document`.
+- O conteúdo é validado por assinatura PDF/JPEG/PNG e MIME declarado, recebe SHA-256, entra no bucket privado `fkt-vault-quarantine` e é registado por RPC. A promoção para `documentos` só ocorre quando o scanner devolve `clean`; configuração ausente do gateway/Access devolve HTTP 503 antes de aceitar o ficheiro.
+- O cliente só considera o upload concluído quando recebe ID e `security_status === 'clean'`.
+- A leitura em `FIRACSections.tsx` usa `openPrivateStorageFile('documentos', ficheiro_url)`, com sessão actual e políticas Storage; não cria URL assinada reutilizável. Não foi confirmado nesta passagem um download por Edge Function comum para Lex.
+- Não foram executados uploads/downloads autenticados nesta reconciliação. O código descreve o contrato implementado, não prova que o pipeline remoto esteja operacional.
