@@ -30,14 +30,15 @@ export function RelatorioDiario() {
   const desde = params.get('desde') || '';
   const ate = params.get('ate') || '';
   const { data: obra, isLoading: obraLoading } = useObra(id);
-  const { data: visitas = [], isLoading: visitasLoading, isError } = useVisitas(id);
+  const visitasQuery = useVisitas(id);
+  const { data: visitas = [], isLoading: visitasLoading, isError } = visitasQuery;
 
   const registos = useMemo(() => visitas.filter((item) =>
     (!desde || item.data_visita >= desde) && (!ate || item.data_visita <= ate),
   ).sort((a, b) => a.data_visita.localeCompare(b.data_visita) || (a.hora_inicio ?? '').localeCompare(b.hora_inicio ?? '')), [visitas, desde, ate]);
 
   const visitaIds = useMemo(() => registos.map((item) => item.id), [registos]);
-  const { data: anexos = { photos: [], documents: [] }, isLoading: anexosLoading, isError: anexosError } = useQuery({
+  const anexosQuery = useQuery({
     queryKey: ['obras-diario-anexos-relatorio', workspaceId, visitaIds],
     enabled: !!workspaceId && !visitasLoading && visitaIds.length > 0,
     queryFn: async () => {
@@ -101,6 +102,7 @@ export function RelatorioDiario() {
       };
     },
   });
+  const { data: anexos = { photos: [], documents: [] }, isLoading: anexosLoading, isError: anexosError } = anexosQuery;
   useEffect(() => {
     const urls = anexos.photos.map((photo: any) => photo.url).filter((url: unknown): url is string => typeof url === 'string');
     return () => urls.forEach((url) => URL.revokeObjectURL(url));
@@ -116,8 +118,8 @@ export function RelatorioDiario() {
 
   if (obraLoading || visitasLoading || anexosLoading) return <div className="p-8 flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A preparar diário de obra…</div>;
   if (!obra) return <div className="p-8">Obra não encontrada.</div>;
-  if (isError) return <div className="p-8">Não foi possível carregar os registos do diário. Não emita o relatório até confirmar os dados.</div>;
-  if (anexosError) return <div className="p-8">Não foi possível carregar fotografias ou documentos associados. Não emita o relatório até confirmar os anexos.</div>;
+  if (isError) return <div role="alert" className="p-8 space-y-3"><p>Não foi possível carregar os registos do diário. Não emita o relatório até confirmar os dados.</p><Button type="button" variant="outline" onClick={() => void visitasQuery.refetch()} disabled={visitasQuery.isFetching}>Tentar novamente</Button></div>;
+  if (anexosError) return <div role="alert" className="p-8 space-y-3"><p>Não foi possível carregar fotografias ou documentos associados. Não emita o relatório até confirmar os anexos.</p><Button type="button" variant="outline" onClick={() => void anexosQuery.refetch()} disabled={anexosQuery.isFetching}>Tentar novamente</Button></div>;
 
   const periodo = desde || ate
     ? `${desde ? dataPt(desde) : 'Início não definido'} — ${ate ? dataPt(ate) : 'Sem data final'}`
