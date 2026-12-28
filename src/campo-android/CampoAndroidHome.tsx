@@ -10,9 +10,13 @@ import { HardHat, Loader2, ScanSearch, ShieldCheck } from 'lucide-react';
 export default function CampoAndroidHome() {
   const { user } = useAuth();
   const { activeModules, isLoading, isError, error } = useModuloActivo();
+  const obrasActive = activeModules.includes('obras');
   const obrasAssignments = useQuery({
     queryKey: ['campo-android-obras-assignment', user?.id],
-    enabled: !!user?.id,
+    enabled: !!user?.id && obrasActive,
+    refetchInterval: 30 * 1000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
     queryFn: async () => {
       const { data, error } = await supabase.rpc('obras_campo_minhas_acoes');
       if (error) throw error;
@@ -20,7 +24,7 @@ export default function CampoAndroidHome() {
     },
   });
 
-  if (isLoading || obrasAssignments.isLoading) {
+  if (isLoading || (obrasActive && obrasAssignments.isLoading)) {
     return <main className="flex min-h-[60vh] items-center justify-center px-4 text-sm text-muted-foreground">A carregar o trabalho disponível…</main>;
   }
 
@@ -36,7 +40,7 @@ export default function CampoAndroidHome() {
         <p className="text-sm text-muted-foreground">A aplicação Android disponibiliza os fluxos de campo activos e autorizados. O acesso depende dos módulos activos e das permissões confirmadas pelo servidor.</p>
       </header>
 
-      {obrasAssignments.isError ? (
+      {obrasActive && obrasAssignments.isError ? (
         <Card>
           <CardContent className="flex flex-col items-start gap-3 py-4">
             <p role="alert" className="text-sm text-destructive">Não foi possível confirmar as acções de Obras atribuídas. Esta área não será apresentada como disponível.</p>
@@ -48,7 +52,7 @@ export default function CampoAndroidHome() {
         </Card>
       ) : null}
 
-      {(obrasAssignments.data?.length ?? 0) > 0 ? (
+      {obrasActive && !obrasAssignments.isError && (obrasAssignments.data?.length ?? 0) > 0 ? (
         <Link to="/obras/campo" className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Card className="transition-colors hover:border-primary/50">
             <CardContent className="flex items-center gap-3 p-4">
