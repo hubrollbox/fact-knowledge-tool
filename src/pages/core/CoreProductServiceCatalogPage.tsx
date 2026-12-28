@@ -89,7 +89,8 @@ export default function CoreProductServiceCatalogPage() {
   const reset = () => { setEditing(null); setForm(blankItem); setFormOpen(false); };
   useEffect(() => {
     if (location.hash !== '#novo-artigo' || !canWrite) return;
-    reset();
+    setEditing(null);
+    setForm(blankItem);
     setFormOpen(true);
     navigate(`${location.pathname}${location.search}`, { replace: true });
   }, [canWrite, location.hash, location.key, location.pathname, location.search, navigate]);
