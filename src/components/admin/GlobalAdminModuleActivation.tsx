@@ -40,7 +40,7 @@ export function GlobalAdminModuleActivation({
     <Card id="modules" className="scroll-mt-24">
       <CardHeader><CardTitle>Activação manual de módulos</CardTitle></CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm text-muted-foreground">A activação é individual, manual e fica registada no histórico administrativo. Só o Administrador Global pode disponibilizar módulos para demonstração, piloto ou teste. O FKT Jurídico está excluído deste fluxo: permanece em avaliação por convite e não pode ser activado nesta fase.</p>
+        <p className="text-sm text-muted-foreground">A activação é individual, manual e fica registada no histórico administrativo. Só o Administrador Global pode disponibilizar módulos para demonstração, piloto ou teste. O FKT Jurídico pode ser activado individualmente em workspaces seleccionados para testes controlados; não fica disponível para activação pública.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1">
             <label htmlFor="admin-module" className="text-sm font-medium">Módulo</label>
@@ -59,7 +59,7 @@ export function GlobalAdminModuleActivation({
           </div>
         </div>
         {moduleSlug === 'juridico' ? (
-          <p className="rounded-md border p-3 text-sm text-muted-foreground">O FKT Jurídico está em avaliação por convite. A aprovação de uma avaliação não concede acesso e a activação manual está bloqueada até à validação funcional e de segurança.</p>
+          <p className="rounded-md border p-3 text-sm text-muted-foreground">O FKT Jurídico pode ser activado apenas pelo Administrador Global, em workspaces seleccionados para testes. A activação não representa disponibilidade comercial nem validação funcional completa.</p>
         ) : moduleSlug === 'fleet' ? (
           <p className="rounded-md border p-3 text-sm text-muted-foreground">O FKT Frotas está em desenvolvimento. A activação deve limitar-se a workspaces autorizados para piloto e não representa disponibilidade comercial ou conclusão funcional do módulo.</p>
         ) : null}
@@ -74,7 +74,7 @@ export function GlobalAdminModuleActivation({
                   <p className="text-xs text-muted-foreground">Responsável: {workspace.owner_email || 'Conta indisponível'}</p>
                   <p className="text-xs text-muted-foreground">{moduleSlug === 'juridico' && workspace.module_active ? 'Existe registo de activação anterior · acesso ao FKT Jurídico bloqueado' : workspace.module_active ? `Activo desde ${workspace.activated_at ? new Date(workspace.activated_at).toLocaleString('pt-PT') : 'data indisponível'} · por ${workspace.activated_by_email || 'Administração Global'}` : 'Não activo'}</p>
                 </div>
-                <Button size="sm" disabled={moduleSlug === 'juridico' || workspace.module_active || isActivating} onClick={() => onActivate(workspace)}>{moduleSlug === 'juridico' ? 'Bloqueado' : workspace.module_active ? 'Já activo' : isActivating ? 'A activar…' : 'Activar módulo'}</Button>
+                <Button size="sm" disabled={workspace.module_active || isActivating} onClick={() => onActivate(workspace)}>{workspace.module_active ? 'Já activo' : isActivating ? 'A activar…' : 'Activar módulo'}</Button>
               </div>
             ))}
           </div>
