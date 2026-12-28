@@ -1,8 +1,18 @@
--- FKT Jurídico may be enabled only by Global Admin in selected workspaces.
+-- FKT Jurídico is enabled only by an explicit Global Admin test activation.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(10);
+
+INSERT INTO auth.users (id,aud,role,email,created_at,updated_at)
+VALUES ('a2816000-0000-4000-8000-000000000001','authenticated','authenticated','lex-gate-owner@example.test',now(),now());
+
+INSERT INTO public.workspaces (id,user_id,modulo,name)
+VALUES ('b2816000-0000-4000-8000-000000000001','a2816000-0000-4000-8000-000000000001','juridico','Lex controlled activation test');
+
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
+VALUES ('b2816000-0000-4000-8000-000000000001','juridico',true,'a2816000-0000-4000-8000-000000000001');
+
+SELECT plan(12);
 
 SELECT ok(
   NOT private.workspace_module_is_active(gen_random_uuid(), 'juridico'),
@@ -10,19 +20,46 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('FROM public.workspace_modules wm' IN
-    pg_get_functiondef('private.workspace_module_is_active(uuid,text)'::regprocedure)) > 0
-  AND position('WHEN _module_slug = ''juridico'' THEN false' IN
-    pg_get_functiondef('private.workspace_module_is_active(uuid,text)'::regprocedure)) = 0,
-  'The central entitlement predicate uses workspace activation for Lex'
+  NOT private.workspace_module_is_active('b2816000-0000-4000-8000-000000000001','juridico'),
+  'A historical active workspace_modules row does not grant Lex access'
+);
+
+INSERT INTO public.fkt_global_admin_module_audit
+  (workspace_id,module_slug,action,actor_user_id,note)
+VALUES
+  ('b2816000-0000-4000-8000-000000000001','juridico','activated',
+   'a2816000-0000-4000-8000-000000000001',NULL);
+
+SELECT ok(
+  NOT private.workspace_module_is_active('b2816000-0000-4000-8000-000000000001','juridico'),
+  'A legacy activation audit without the controlled-test marker does not grant Lex access'
+);
+
+INSERT INTO public.fkt_global_admin_module_audit
+  (workspace_id,module_slug,action,actor_user_id,note)
+VALUES
+  ('b2816000-0000-4000-8000-000000000001','juridico','activated',
+   'a2816000-0000-4000-8000-000000000001','FKT Lex controlled test activation v1 — CI fixture');
+
+SELECT ok(
+  private.workspace_module_is_active('b2816000-0000-4000-8000-000000000001','juridico'),
+  'The explicit controlled-test audit marker enables Lex for that workspace'
 );
 
 SELECT ok(
-  position('IF _module_slug = ''juridico''' IN
-    pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)) = 0
+  position('FKT Lex controlled test activation v1' IN
+    pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)) > 0
   AND position('private.is_fkt_global_admin()' IN
-    pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)) > 0,
-  'Only Global Admin can activate Lex; there is no Lex-specific activation block'
+    pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)) > 0
+  AND position('IF _module_slug = ''juridico''' IN
+    pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)) = 0,
+  'Only Global Admin can grant the controlled-test marker; Lex has no separate activation denial'
+);
+
+SELECT ok(
+  position('private.workspace_module_is_active(w.id,_module_slug)' IN
+    pg_get_functiondef('private.fkt_global_admin_module_workspaces(text)'::regprocedure)) > 0,
+  'The Global Admin workspace picker reports effective access, not historical active rows'
 );
 
 SELECT ok(
@@ -51,14 +88,10 @@ SELECT ok(
 
 SELECT ok(
   position('_request.module_slug <> ''juridico''' IN
+    pg_get_functiondef('public.fkt_global_admin_process_module_activation_request(uuid,text,text)'::regprocedure)) > 0
+  AND position('NÃO foi activado' IN
     pg_get_functiondef('public.fkt_global_admin_process_module_activation_request(uuid,text,text)'::regprocedure)) > 0,
-  'Approving a public evaluation request does not automatically activate Lex'
-);
-
-SELECT ok(
-  position('NÃO foi activado' IN
-    pg_get_functiondef('public.fkt_global_admin_process_module_activation_request(uuid,text,text)'::regprocedure)) > 0,
-  'Evaluation approval audit explicitly states that no Lex access was granted'
+  'Public evaluation approval does not automatically activate Lex or grant access'
 );
 
 SELECT ok(
