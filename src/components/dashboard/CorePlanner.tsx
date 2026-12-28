@@ -69,6 +69,7 @@ export function CorePlanner() {
   const [dueDate, setDueDate] = useState('');
   const [priority, setPriority] = useState<'low' | 'normal' | 'high'>('normal');
   const [saving, setSaving] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const loadRequestId = useRef(0);
   const activeWorkspaceId = useRef(workspace?.id);
@@ -80,13 +81,14 @@ export function CorePlanner() {
   }, []);
 
   useEffect(() => {
-    if (location.hash !== '#nova-tarefa') return;
+    if (location.hash !== '#nova-tarefa' || !canWrite) return;
+    setFormOpen(true);
     const frame = window.requestAnimationFrame(() => {
       taskTitleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       taskTitleRef.current?.focus();
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [location.hash, location.key]);
+  }, [canWrite, location.hash, location.key]);
 
   const loadTasks = useCallback(async () => {
     const requestId = ++loadRequestId.current;
@@ -140,7 +142,7 @@ export function CorePlanner() {
       if (error) throw error;
       toast({ title: 'Tarefa criada' });
       if (activeWorkspaceId.current === workspaceId) {
-        setTitle(''); setDescription(''); setDueDate(''); setPriority('normal'); setAssignedTo('unassigned');
+        setTitle(''); setDescription(''); setDueDate(''); setPriority('normal'); setAssignedTo('unassigned'); setFormOpen(false);
         await loadTasks();
       }
     } catch (error) {
@@ -202,7 +204,7 @@ export function CorePlanner() {
         <span className="text-sm text-muted-foreground">{pending.length} por concluir</span>
       </div>
 
-      {canWrite && !roleLoading && (
+      {canWrite && !roleLoading && formOpen && (
         <Card><CardContent className="space-y-3 p-4">
           <div id="nova-tarefa" className="space-y-1">
             <Label htmlFor="core-task-title">Nova tarefa</Label>
