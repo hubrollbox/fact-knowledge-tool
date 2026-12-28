@@ -153,7 +153,7 @@ BEGIN
       USING ERRCODE = '42501';
   END IF;
 
-  IF p_entity_type NOT IN ('person', 'organization') THEN
+  IF p_entity_type IS NULL OR p_entity_type NOT IN ('person', 'organization') THEN
     RAISE EXCEPTION 'Tipo de entidade inválido.' USING ERRCODE = '22023';
   END IF;
 
