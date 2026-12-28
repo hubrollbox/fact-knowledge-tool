@@ -50,9 +50,12 @@ const TabLoading = () => (
 export function ObraDetail() {
   const { id } = useParams();
   const { data: obra, isLoading } = useObra(id);
-  const { data: visitas } = useVisitas(id);
-  const { data: ocorrencias } = useOcorrencias(id);
-  const { data: acoes } = useAcoes(id);
+  const visitasQuery = useVisitas(id);
+  const ocorrenciasQuery = useOcorrencias(id);
+  const acoesQuery = useAcoes(id);
+  const visitas = visitasQuery.data;
+  const ocorrencias = ocorrenciasQuery.data;
+  const acoes = acoesQuery.data;
   const { canWrite } = useWorkspaceRole();
   const upd = useActualizarEstado();
   const [dataDesde, setDataDesde] = useState('');
@@ -161,7 +164,7 @@ export function ObraDetail() {
             <div><label className="text-xs text-muted-foreground">Tipo de registo</label><Select value={tipoRegisto} onValueChange={setTipoRegisto}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">Todos</SelectItem><SelectItem value="diario">Diário de obra</SelectItem><SelectItem value="visita">Visita</SelectItem><SelectItem value="reuniao">Reunião</SelectItem><SelectItem value="fiscalizacao">Fiscalização</SelectItem></SelectContent></Select></div>
             <div><label className="text-xs text-muted-foreground">Pesquisar no diário</label><Input value={pesquisaDiario} onChange={(e) => setPesquisaDiario(e.target.value)} placeholder="Trabalhos, materiais, equipa…" /></div>
           </div>
-          {!visitas?.length ? <p className="text-sm text-muted-foreground">Ainda não existem registos no diário de obra.</p> : !visitasFiltradas.length ? <p className="text-sm text-muted-foreground">Não existem registos para os filtros seleccionados.</p> : visitasFiltradas.map((v) => { const row = v as typeof v & VisitaComDetalhes; const labels: Record<string,string> = { diario: 'Diário de obra', visita: 'Visita', reuniao: 'Reunião', fiscalizacao: 'Fiscalização' }; return (
+          {visitasQuery.isError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível carregar o diário. A lista não pode ser considerada vazia.</span><Button type="button" size="sm" variant="outline" onClick={() => void visitasQuery.refetch()} disabled={visitasQuery.isFetching}>Tentar novamente</Button></div> : !visitas?.length ? <p className="text-sm text-muted-foreground">Ainda não existem registos no diário de obra.</p> : !visitasFiltradas.length ? <p className="text-sm text-muted-foreground">Não existem registos para os filtros seleccionados.</p> : visitasFiltradas.map((v) => { const row = v as typeof v & VisitaComDetalhes; const labels: Record<string,string> = { diario: 'Diário de obra', visita: 'Visita', reuniao: 'Reunião', fiscalizacao: 'Fiscalização' }; return (
             <Link key={v.id} to={`/obras/${obra.id}/visita/${v.id}`} className="block border border-border rounded-md p-3 hover:bg-muted/50">
               <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-sm font-medium">{new Date(v.data_visita).toLocaleDateString('pt-PT')}{v.hora_inicio && ` · ${v.hora_inicio.slice(0, 5)}`}</div><Badge variant="outline">{labels[row.tipo_registo ?? 'visita'] ?? 'Visita'}</Badge></div>
               <div className="text-xs text-muted-foreground">{[v.tecnico, v.condicoes_meteo].filter(Boolean).join(' · ') || 'Sem detalhes'}</div>
@@ -172,7 +175,7 @@ export function ObraDetail() {
 
         <TabsContent value="ocorrencias" className="space-y-3">
           <div className="text-sm font-medium">Ocorrências da obra</div>
-          {!ocorrenciasIndicador.length ? <p className="text-sm text-muted-foreground">Não existem ocorrências para o indicador e filtros seleccionados.</p> : ocorrenciasIndicador.map((o) => <OcorrenciaItem key={o.id} o={o} canWrite={canWrite} />)}
+          {ocorrenciasQuery.isError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível carregar as ocorrências. A lista não pode ser considerada vazia.</span><Button type="button" size="sm" variant="outline" onClick={() => void ocorrenciasQuery.refetch()} disabled={ocorrenciasQuery.isFetching}>Tentar novamente</Button></div> : !ocorrenciasIndicador.length ? <p className="text-sm text-muted-foreground">Não existem ocorrências para o indicador e filtros seleccionados.</p> : ocorrenciasIndicador.map((o) => <OcorrenciaItem key={o.id} o={o} canWrite={canWrite} />)}
         </TabsContent>
 
         <TabsContent value="planeamento" className="space-y-3">
@@ -202,7 +205,7 @@ export function ObraDetail() {
 
         <TabsContent value="acoes" className="space-y-3">
           <div className="text-sm font-medium">Acções da obra</div>
-          {!acoesIndicador.length ? <p className="text-sm text-muted-foreground">Não existem acções para o indicador e filtros seleccionados.</p> : acoesIndicador.map((a) => {
+          {acoesQuery.isError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível carregar as acções. A lista não pode ser considerada vazia.</span><Button type="button" size="sm" variant="outline" onClick={() => void acoesQuery.refetch()} disabled={acoesQuery.isFetching}>Tentar novamente</Button></div> : !acoesIndicador.length ? <p className="text-sm text-muted-foreground">Não existem acções para o indicador e filtros seleccionados.</p> : acoesIndicador.map((a) => {
             const atrasada = a.prazo && !['concluida','cancelada'].includes(a.estado) && new Date(a.prazo) < new Date(new Date().toDateString());
             return (
               <div key={a.id} className="space-y-3 border border-border rounded-md p-3">
