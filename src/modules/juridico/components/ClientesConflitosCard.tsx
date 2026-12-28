@@ -11,7 +11,7 @@ import { Search, UserRoundPlus, Users, Loader2, ExternalLink, Pencil } from 'luc
 import { useClientesLex, useCreateClienteLex, useUpdateClienteLex, usePesquisarConflitosLex } from '../hooks/useClientesLex';
 
 function normalizarIdentidade(value: string) {
-  return value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('pt-PT').replace(/[^a-z0-9]/g, '');
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-PT').replace(/[^a-z0-9]/g, '');
 }
 
 export function ClientesConflitosCard() {
@@ -92,7 +92,7 @@ export function ClientesConflitosCard() {
           <CardTitle className="flex items-center gap-2 text-base"><Users className="h-4 w-4" />Clientes e conflitos</CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">Cadastro reutilizável e pesquisa de correspondências no workspace.</p>
         </div>
-        <Button size="sm" onClick={() => { setNome(''); setEntityType('organization'); setNif(''); setContacto(''); setEmail(''); setNotas(''); setDuplicateAcknowledged(false); setDialogOpen(true); }}><UserRoundPlus className="mr-1.5 h-4 w-4" />Novo cliente</Button>
+        <Button size="sm" onClick={() => { setNome(''); setEntityType(''); setNif(''); setContacto(''); setEmail(''); setNotas(''); setDuplicateAcknowledged(false); setDialogOpen(true); }}><UserRoundPlus className="mr-1.5 h-4 w-4" />Novo cliente</Button>
       </CardHeader>
       <CardContent className="space-y-4">
         <form onSubmit={pesquisar} className="flex flex-col gap-2 sm:flex-row">
@@ -159,12 +159,12 @@ export function ClientesConflitosCard() {
           </form>
         </DialogContent>
       </Dialog>
-      <Dialog open={!!editing} onOpenChange={open => { if (!open) { setEditing(null); setNome(''); setEntityType('organization'); setNif(''); setContacto(''); setEmail(''); setNotas(''); } }}>
+      <Dialog open={!!editing} onOpenChange={open => { if (!open) { setEditing(null); setNome(''); setEntityType(''); setNif(''); setContacto(''); setEmail(''); setNotas(''); } }}>
         <DialogContent>
           <DialogHeader><DialogTitle>Editar cliente</DialogTitle></DialogHeader>
           <form onSubmit={guardarEdicao} className="space-y-3">
             <div className="space-y-1"><Label htmlFor="lex-edit-nome">Nome *</Label><Input id="lex-edit-nome" required value={nome} onChange={e => setNome(e.target.value)} /></div>
-            <div className="space-y-1"><Label htmlFor="lex-edit-tipo">Tipo de entidade *</Label><select id="lex-edit-tipo" value={entityType} onChange={e => setEntityType(e.target.value as 'person' | 'organization')} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"><option value="organization">Organização</option><option value="person">Pessoa</option></select></div>
+            <div className="space-y-1"><Label htmlFor="lex-edit-tipo">Tipo de entidade *</Label><select id="lex-edit-tipo" value={entityType} onChange={e => setEntityType(e.target.value as 'person' | 'organization' | '')} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"><option value="" disabled>Seleccione o tipo</option><option value="organization">Organização</option><option value="person">Pessoa</option></select></div>
             <div className="space-y-1"><Label htmlFor="lex-edit-nif">NIF</Label><Input id="lex-edit-nif" value={nif} onChange={e => setNif(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="lex-edit-contacto">Contacto</Label><Input id="lex-edit-contacto" value={contacto} onChange={e => setContacto(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="lex-edit-email">E-mail</Label><Input id="lex-edit-email" type="email" value={email} onChange={e => setEmail(e.target.value)} /></div>
