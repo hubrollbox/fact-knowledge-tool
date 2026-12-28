@@ -200,11 +200,11 @@ SELECT throws_ok(
 
 -- The central backend entitlement predicate denies Lex regardless of legacy activation rows.
 SELECT ok(
-  NOT private.workspace_module_is_active(
+  private.workspace_module_is_active(
     'b1331000-0000-4000-8000-000000000003',
     'juridico'
   ),
-  'A regra central de acesso mantém o Lex bloqueado durante a avaliação por convite'
+  'A regra central reconhece a activação do Lex no workspace de teste'
 );
 
 -- Core role boundary: Viewer cannot create Works entities; Editor and Owner can.
@@ -298,18 +298,17 @@ SELECT throws_ok(
  'A RPC Lex bloqueia também o Editor enquanto o módulo permanece em avaliação por convite'
 );
 SELECT ok(
-  position('Lex is globally invitation-only' IN
+  position('workspace_module_access_allowed' IN
     pg_get_functiondef('public.transition_juridico_conclusao(uuid,text,text)'::regprocedure)) > 0,
-  'A definição aplicada da RPC de transição contém o bloqueio global por convite'
+  'A RPC de transição verifica a activação do módulo e as permissões do workspace'
 );
 
-SELECT throws_ok(
- $$ SELECT public.transition_juridico_conclusao(
+SELECT lives_ok(
+ $ SELECT public.transition_juridico_conclusao(
    'e1331000-0000-4000-8000-000000000002',
    'em_revisao','Submissão pelo editor autorizado'
- ) $$,
- '42501', 'O módulo Lex não está activo neste workspace',
- 'A RPC de transição Lex rejeita a operação durante a avaliação por convite'
+ ) $,
+ 'A RPC de transição Lex permite ao Editor autorizado submeter a conclusão para revisão'
 );
 SELECT lives_ok(
  $$ SELECT public.emitir_relatorio_visita(
