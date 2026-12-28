@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      core_catalog_categories: {
+        Row: { id: string; workspace_id: string; name: string; applies_to: string; is_active: boolean; created_by: string; created_at: string; updated_at: string }
+        Insert: { id?: string; workspace_id: string; name: string; applies_to?: string; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
+        Update: { id?: string; workspace_id?: string; name?: string; applies_to?: string; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      core_units: {
+        Row: { id: string; workspace_id: string; code: string; name: string; dimension: string | null; is_active: boolean; created_by: string; created_at: string; updated_at: string }
+        Insert: { id?: string; workspace_id: string; code: string; name: string; dimension?: string | null; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
+        Update: { id?: string; workspace_id?: string; code?: string; name?: string; dimension?: string | null; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      core_tax_profiles: {
+        Row: { id: string; workspace_id: string; code: string; name: string; country_code: string; region: string | null; treatment: string; rate: number | null; valid_from: string | null; valid_until: string | null; is_active: boolean; created_by: string; created_at: string; updated_at: string }
+        Insert: { id?: string; workspace_id: string; code: string; name: string; country_code: string; region?: string | null; treatment: string; rate?: number | null; valid_from?: string | null; valid_until?: string | null; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
+        Update: { id?: string; workspace_id?: string; code?: string; name?: string; country_code?: string; region?: string | null; treatment?: string; rate?: number | null; valid_from?: string | null; valid_until?: string | null; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      core_catalog_items: {
+        Row: { id: string; workspace_id: string; item_type: string; reference: string | null; name: string; description: string | null; category_id: string | null; unit_id: string; barcode: string | null; base_price: number | null; currency_code: string | null; default_tax_profile_id: string | null; is_active: boolean; created_by: string; created_at: string; updated_at: string }
+        Insert: { id?: string; workspace_id: string; item_type: string; reference?: string | null; name: string; description?: string | null; category_id?: string | null; unit_id: string; barcode?: string | null; base_price?: number | null; currency_code?: string | null; default_tax_profile_id?: string | null; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
+        Update: { id?: string; workspace_id?: string; item_type?: string; reference?: string | null; name?: string; description?: string | null; category_id?: string | null; unit_id?: string; barcode?: string | null; base_price?: number | null; currency_code?: string | null; default_tax_profile_id?: string | null; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
       finance_assets: {
         Row: { code: string; asset_type: string; decimal_places: number; is_active: boolean }
         Insert: { code: string; asset_type: string; decimal_places: number; is_active?: boolean }
