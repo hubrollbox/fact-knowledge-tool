@@ -172,47 +172,45 @@ export function CoreFinanceSummary() {
   return (
     <section className="col-span-full space-y-3" aria-label="Resumo financeiro">
       <DashboardWidgetHeader title="Resumo financeiro" icon={<Wallet className="h-4 w-4" />} />
-      {workspaceLoading || financeQuery.isLoading ? (
-        <div className="grid gap-3 sm:grid-cols-3">
-          {[0, 1, 2].map(value => <div key={value} className="h-28 animate-pulse rounded-lg bg-muted" />)}
-        </div>
-      ) : workspaceError ? (
-        <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace activo.</CardContent></Card>
-      ) : financeQuery.isError ? (
-        <Card role="alert">
-          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <p className="text-sm text-muted-foreground">Não foi possível consultar os dados financeiros. Confirme o acesso à Tesouraria.</p>
-            <button type="button" className="text-sm font-medium underline" onClick={() => void financeQuery.refetch()} disabled={financeQuery.isFetching}>Tentar novamente</button>
-          </CardContent>
-        </Card>
-      ) : summary.length === 0 ? (
-        <Card><CardContent className="p-4 text-sm text-muted-foreground">Ainda não existem contas ou compromissos financeiros neste workspace.</CardContent></Card>
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-3">
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><ArrowDownToLine className="h-4 w-4" />A receber</CardTitle></CardHeader>
-            <CardContent className="space-y-1">
-              {summary.map(row => <div key={row.assetCode} className="flex justify-between gap-2 text-sm"><span className="text-muted-foreground">{row.assetCode}</span><strong className="tabular-nums">{formatAmount(row.receivable, row.assetCode)}</strong></div>)}
-              <Link to="/finance" className="inline-block pt-2 text-xs font-medium underline underline-offset-4">Abrir Tesouraria</Link>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><ArrowUpFromLine className="h-4 w-4" />A pagar</CardTitle></CardHeader>
-            <CardContent className="space-y-1">
-              {summary.map(row => <div key={row.assetCode} className="flex justify-between gap-2 text-sm"><span className="text-muted-foreground">{row.assetCode}</span><strong className="tabular-nums">{formatAmount(row.payable, row.assetCode)}</strong></div>)}
-              <Link to="/finance" className="inline-block pt-2 text-xs font-medium underline underline-offset-4">Abrir Tesouraria</Link>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><Wallet className="h-4 w-4" />Saldo calculado</CardTitle></CardHeader>
-            <CardContent className="space-y-1">
-              {summary.map(row => <div key={row.assetCode} className="flex justify-between gap-2 text-sm"><span className="text-muted-foreground">{row.assetCode}</span><strong className="tabular-nums">{formatAmount(row.balance, row.assetCode)}</strong></div>)}
-              <Link to="/finance" className="inline-block pt-2 text-xs font-medium underline underline-offset-4">Abrir Tesouraria</Link>
-            </CardContent>
-          </Card>
-        </div>
-      )}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {workspaceLoading || financeQuery.isLoading ? (
+          [0, 1, 2].map(value => <div key={value} className="h-28 animate-pulse rounded-lg bg-muted" />)
+        ) : workspaceError ? (
+          <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace activo.</CardContent></Card>
+        ) : financeQuery.isError ? (
+          <Card role="alert">
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <p className="text-sm text-muted-foreground">Não foi possível consultar os dados financeiros. Confirme o acesso à Tesouraria.</p>
+              <button type="button" className="text-sm font-medium underline" onClick={() => void financeQuery.refetch()} disabled={financeQuery.isFetching}>Tentar novamente</button>
+            </CardContent>
+          </Card>
+        ) : summary.length === 0 ? (
+          <Card><CardContent className="p-4 text-sm text-muted-foreground">Ainda não existem contas ou compromissos financeiros neste workspace.</CardContent></Card>
+        ) : (
+          <>
+            <Card>
+              <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><ArrowDownToLine className="h-4 w-4" />A receber</CardTitle></CardHeader>
+              <CardContent className="space-y-1">
+                {summary.map(row => <div key={row.assetCode} className="flex justify-between gap-2 text-sm"><span className="text-muted-foreground">{row.assetCode}</span><strong className="tabular-nums">{formatAmount(row.receivable, row.assetCode)}</strong></div>)}
+                <Link to="/finance" className="inline-block pt-2 text-xs font-medium underline underline-offset-4">Abrir Tesouraria</Link>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><ArrowUpFromLine className="h-4 w-4" />A pagar</CardTitle></CardHeader>
+              <CardContent className="space-y-1">
+                {summary.map(row => <div key={row.assetCode} className="flex justify-between gap-2 text-sm"><span className="text-muted-foreground">{row.assetCode}</span><strong className="tabular-nums">{formatAmount(row.payable, row.assetCode)}</strong></div>)}
+                <Link to="/finance" className="inline-block pt-2 text-xs font-medium underline underline-offset-4">Abrir Tesouraria</Link>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><Wallet className="h-4 w-4" />Saldo calculado</CardTitle></CardHeader>
+              <CardContent className="space-y-1">
+                {summary.map(row => <div key={row.assetCode} className="flex justify-between gap-2 text-sm"><span className="text-muted-foreground">{row.assetCode}</span><strong className="tabular-nums">{formatAmount(row.balance, row.assetCode)}</strong></div>)}
+                <Link to="/finance" className="inline-block pt-2 text-xs font-medium underline underline-offset-4">Abrir Tesouraria</Link>
+              </CardContent>
+            </Card>
+          </>
+        )}
         <Card>
           <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><ListTodo className="h-4 w-4" />Tarefas Core atrasadas</CardTitle></CardHeader>
           <CardContent className="flex items-center justify-between gap-3">
