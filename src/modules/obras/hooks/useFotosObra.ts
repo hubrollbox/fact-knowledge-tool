@@ -240,35 +240,9 @@ export function useUploadFotoCampo() {
         };
         fileAttempts.set(signature, attempt);
       }
-      const queueCampoPhoto = async () => {
-        await guardarOperacaoOffline(criarOperacaoOffline({
-          id: attempt!.photoId,
-          userId: user.id,
-          workspaceId,
-          entity: 'foto',
-          payload: {
-            photoId: attempt!.photoId,
-            file,
-            fileName: file.name,
-            campoActionId: acaoId,
-            obraId,
-            storagePath: attempt!.storagePath,
-            idempotencyKey: attempt!.idempotencyKey,
-            visitaId: visitaId ?? null,
-            ocorrenciaId: ocorrenciaId ?? null,
-            legenda: legenda?.trim() || null,
-            capturadaEm: attempt!.capturedAt,
-            latitude: attempt!.latitude,
-            longitude: attempt!.longitude,
-          },
-        }));
-        fileAttempts!.delete(signature);
-        if (fileAttempts!.size === 0) attempts.current.delete(file);
-        window.dispatchEvent(new Event('fkt:offline-queue-changed'));
-        return { queued: true as const };
-      };
-
-      if (!navigator.onLine) return queueCampoPhoto();
+      if (!navigator.onLine) {
+        throw new Error('É necessária uma ligação à Internet para submeter fotografias no FKT Campo. A fotografia não foi guardada nem enviada.');
+      }
 
       try {
         const result = await enviarFotografiaWorks({
@@ -280,7 +254,6 @@ export function useUploadFotoCampo() {
         if (fileAttempts.size === 0) attempts.current.delete(file);
         return { queued: false as const, id: result.id, storagePath: attempt.storagePath };
       } catch (error) {
-        if (isFalhaDeLigacao(error)) return queueCampoPhoto();
         throw error;
       }
     },
