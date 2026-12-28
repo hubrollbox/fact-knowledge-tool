@@ -140,7 +140,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   const demoWorkspace = isDemoWorkspace(user, workspace?.id);
   const moduleGroups = useMemo(() => modulos
-    .filter(item => (activeModules.includes(item.slug) && Boolean(moduleNavigation[item.slug])) && (item.slug !== 'juridico' || isGlobalAdmin))
+    .filter(item => activeModules.includes(item.slug) && Boolean(moduleNavigation[item.slug]))
     .map(module => ({
       slug: module.slug,
       themeClass: ({ obras: 'fkt-works-theme', inspect: 'fkt-inspect-theme', juridico: 'fkt-lex-theme', perito: 'fkt-perito-theme', canil: 'fkt-vet-theme', compliance: 'fkt-compliance-theme', fleet: '' } as const)[module.slug as 'obras' | 'inspect' | 'juridico' | 'perito' | 'canil' | 'compliance' | 'fleet'],
@@ -160,7 +160,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     const items: { label: string; href: string; icon: React.ElementType }[] = [];
     if (activeModules.includes('obras')) items.push({ label: 'Nova obra', href: '/obras/nova', icon: HardHat });
     if (activeModules.includes('perito')) items.push({ label: 'Novo processo de vistoria', href: '/perito#novo-processo', icon: ClipboardList });
-    if (activeModules.includes('juridico') && isGlobalAdmin) items.push({ label: 'Novo processo jurídico', href: '/juridico#novo-processo', icon: Scale });
+    if (activeModules.includes('juridico')) items.push({ label: 'Novo processo jurídico', href: '/juridico#novo-processo', icon: Scale });
     if (activeModules.includes('compliance')) items.push({ label: 'Nova actividade de tratamento', href: '/compliance#nova-actividade', icon: ShieldCheck });
     if (activeModules.includes('canil')) {
       items.push({ label: 'Novo animal', href: '/canil/animal/novo', icon: Dog });
