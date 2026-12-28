@@ -188,7 +188,7 @@ function MonitoringWorkspace() {
       const through = new Date(Date.now() + 7 * 86400000);
       const { data, error } = await db.from('inspect_monitoring_tasks').select('*')
         .eq('establishment_id', establishmentId)
-        .gte('scheduled_for', new Date(Date.now() - 86400000).toISOString())
+        .gte('scheduled_for', new Date(Date.now() - 14 * 86400000).toISOString())
         .lte('scheduled_for', through.toISOString()).order('scheduled_for');
       if (error) throw error;
       return data as Row[];
