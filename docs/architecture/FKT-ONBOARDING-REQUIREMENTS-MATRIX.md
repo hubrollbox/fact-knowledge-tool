@@ -443,13 +443,13 @@ A pesquisa no código do branch principal identificou estes consumidores concret
 
 ### 16.1. Achados prioritários
 
-- **Suporte, legado e Works:** os componentes observados usam download directo com sessão autenticada (`openPrivateStorageFile` ou `storage.download`); não criam URL reutilizável. Confirmar autorização de metadados e testar pedidos directos.
-- **Lex:** upload directo com policy de workspace/módulo activo; download pelo helper com sessão actual. O hook não emite URL assinada.
-- **Perito (300 s):** emite URL assinada; a revogação posterior não invalida uma URL já emitida até ao fim do TTL.
-- **Inspect evidências:** download directo sujeito a RLS e atribuição activa.
-- **Inspect relatórios:** geração e download são Edge Functions separadas; a geração devolve metadados e a descarga revalida autorização e integridade, sem URL Storage reutilizável.
+- **Suporte, legado e Works:** os consumidores identificados usam `openPrivateStorageFile` ou descarga directa com sessão autenticada. O helper descarrega com a sessão actual, não cria URL assinada reutilizável e revoga a URL de objecto local ao sair da página. As policies Storage continuam a ser a fronteira de autorização; testar pedidos directos e revogação.
+- **Lex:** carregamento pelo endpoint `upload-lex-document`; leitura em `FIRACSections.tsx` pelo helper com sessão actual e RLS. Não foi identificado endpoint comum de descarga nem URL assinada reutilizável.
+- **Perito:** Campo e Escritório usam `openPrivateStorageFile` para ler evidências registadas. A leitura é feita com sessão actual e RLS; não foi confirmado neste percurso qualquer TTL de URL assinada.
+- **Inspect evidência operacional:** `InspectRecordEvidenceList.tsx` usa `download-inspect-record-evidence`. Os anexos de evidência de auditoria em `InspectAudits.tsx` continuam num percurso separado de Storage directo, condicionado pela policy de atribuição activa.
+- **Inspect relatórios:** geração e descarga são Edge Functions separadas; a geração devolve metadados e a descarga revalida autorização e integridade, sem URL Storage reutilizável.
 
-**Estado actualizado em 13/12/2026:** consumidores e mecanismos de acesso revistos. A matriz não demonstra, por si só, validação runtime de todos os downloads nem revogação imediata de URLs Perito já emitidas. Faltam testes E2E por perfil/workspace e confirmar todos os percursos legados. Nenhum código ou configuração foi alterado.
+**Estado actualizado em 28/12/2026:** consumidores e mecanismos de acesso reconciliados com o código actual consultado. Esta matriz não demonstra validação runtime de todos os downloads, revogação ou isolamento entre workspaces. Faltam testes E2E autenticados por perfil/workspace e confirmação dos percursos remotos ainda não publicados.
 
 
 ## 17. Edge Functions de upload com privilégios de serviço — revisão dos controlos
