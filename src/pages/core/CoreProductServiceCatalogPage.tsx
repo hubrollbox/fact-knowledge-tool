@@ -42,6 +42,8 @@ export default function CoreProductServiceCatalogPage() {
   const [profiles, setProfiles] = useState<TaxProfile[]>([]);
   const [currencies, setCurrencies] = useState<Currency[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const loadRequest = useRef(0);
   const [saving, setSaving] = useState(false);
   const [configSaving, setConfigSaving] = useState(false);
   const [search, setSearch] = useState('');
@@ -67,25 +69,41 @@ export default function CoreProductServiceCatalogPage() {
 
   const load = useCallback(async () => {
     const id = workspace?.id;
-    if (!id) { setItems([]); setUnits([]); setCategories([]); setProfiles([]); setCurrencies([]); setLoading(false); return; }
+    const request = ++loadRequest.current;
+    if (!id) {
+      setItems([]); setUnits([]); setCategories([]); setProfiles([]); setCurrencies([]);
+      setLoadError(null); setLoading(false); return;
+    }
     setLoading(true);
-    const [a, b, c, d, e] = await Promise.all([
-      supabase.from('core_catalog_items').select('*').eq('workspace_id', id).order('name'),
-      supabase.from('core_units').select('*').eq('workspace_id', id).order('name'),
-      supabase.from('core_catalog_categories').select('*').eq('workspace_id', id).order('name'),
-      supabase.from('core_tax_profiles').select('*').eq('workspace_id', id).order('name'),
-      supabase.from('finance_assets').select('code,is_active,asset_type').eq('is_active', true).eq('asset_type', 'fiat').order('code'),
-    ]);
-    if (activeWorkspace.current !== id) return;
-    if (a.error) toast.error('Erro ao carregar artigos: ' + a.error.message); else setItems(a.data ?? []);
-    if (b.error) toast.error('Erro ao carregar unidades.'); else setUnits(b.data ?? []);
-    if (c.error) toast.error('Erro ao carregar categorias.'); else setCategories(c.data ?? []);
-    if (d.error) toast.error('Erro ao carregar perfis fiscais.'); else setProfiles(d.data ?? []);
-    if (e.error) toast.error('Erro ao carregar moedas.'); else setCurrencies(e.data ?? []);
-    setLoading(false);
+    setLoadError(null);
+    try {
+      const [a, b, c, d, e] = await Promise.all([
+        supabase.from('core_catalog_items').select('*').eq('workspace_id', id).order('name'),
+        supabase.from('core_units').select('*').eq('workspace_id', id).order('name'),
+        supabase.from('core_catalog_categories').select('*').eq('workspace_id', id).order('name'),
+        supabase.from('core_tax_profiles').select('*').eq('workspace_id', id).order('name'),
+        supabase.from('finance_assets').select('code,is_active,asset_type').eq('is_active', true).eq('asset_type', 'fiat').order('code'),
+      ]);
+      if (request !== loadRequest.current || activeWorkspace.current !== id) return;
+      const failed = [a, b, c, d, e].find(result => result.error);
+      if (failed?.error) throw failed.error;
+      setItems(a.data ?? []);
+      setUnits(b.data ?? []);
+      setCategories(c.data ?? []);
+      setProfiles(d.data ?? []);
+      setCurrencies(e.data ?? []);
+    } catch (error) {
+      if (request !== loadRequest.current || activeWorkspace.current !== id) return;
+      setLoadError(error instanceof Error ? error.message : 'Ocorreu um erro inesperado.');
+    } finally {
+      if (request === loadRequest.current && activeWorkspace.current === id) setLoading(false);
+    }
   }, [workspace?.id]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    return () => { loadRequest.current += 1; };
+  }, [load]);
   const reset = () => { setEditing(null); setForm(blankItem); setFormOpen(false); };
   useEffect(() => {
     if (location.hash !== '#novo-artigo' || !canWrite) return;
@@ -262,7 +280,7 @@ export default function CoreProductServiceCatalogPage() {
           <Select value={statusFilter} onValueChange={setStatusFilter}><SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Activos</SelectItem><SelectItem value="inactive">Inactivos</SelectItem><SelectItem value="all">Todos os estados</SelectItem></SelectContent></Select>
         </div>
         <div className="flex items-center justify-between"><h2 className="font-semibold">Catálogo</h2><span className="text-sm text-muted-foreground">{filtered.length} de {items.length}</span></div>
-        {loading ? <p className="text-sm text-muted-foreground">A carregar catálogo…</p> : items.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não existem artigos. Crie primeiro uma unidade e depois adicione produtos ou serviços.</p> : filtered.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Não foram encontrados artigos para estes filtros.</p> : paginatedItems.map(item => {
+        {loading ? <p className="text-sm text-muted-foreground">A carregar catálogo…</p> : loadError ? <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 p-4"><p className="text-sm text-destructive">Não foi possível carregar todos os dados do catálogo. {loadError}</p><Button type="button" size="sm" variant="outline" onClick={() => void load()}>Tentar novamente</Button></div> : items.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não existem artigos. Crie primeiro uma unidade e depois adicione produtos ou serviços.</p> : filtered.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Não foram encontrados artigos para estes filtros.</p> : paginatedItems.map(item => {
           const unit = units.find(u => u.id === item.unit_id);
           const category = categories.find(c => c.id === item.category_id);
           return <Card key={item.id}><CardContent className="flex items-center gap-3 p-4">
