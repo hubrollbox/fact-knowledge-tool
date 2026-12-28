@@ -29,7 +29,7 @@ function isIosDevice() {
 export default function CampoEntry() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { activeModules, moduloSlug, workMode, workspace, isLoading } = useModuloActivo();
+  const { activeModules, moduloSlug, workMode, workspace, isLoading, isError, error } = useModuloActivo();
   const assignedPeritoQuery = useQuery({
     queryKey: ['campo-entry-perito-assignment', user?.id],
     enabled: !!user?.id && !isLoading && !moduloSlug,
@@ -87,6 +87,10 @@ export default function CampoEntry() {
 
   if (isLoading || assignedPeritoQuery.isLoading || !!campoDestination) {
     return <main className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">A preparar a experiência Campo…</main>;
+  }
+
+  if (isError) {
+    return <main role="alert" className="mx-auto flex min-h-screen w-full max-w-xl flex-col items-center justify-center gap-3 px-5 text-center"><h1 className="text-lg font-semibold">Não foi possível carregar o FKT Campo</h1><p className="text-sm text-muted-foreground">{error instanceof Error ? error.message : 'Verifique a ligação e tente novamente.'}</p><Button type="button" variant="outline" onClick={() => window.location.reload()}>Tentar novamente</Button></main>;
   }
 
   const hasActiveModule = activeModules.length > 0;
