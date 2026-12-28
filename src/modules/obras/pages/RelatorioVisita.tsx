@@ -143,15 +143,21 @@ export function RelatorioVisita() {
   const { user } = useAuth();
   const emitirRelatorio = useEmitirRelatorioVisita(visitaId);
   const { data: relatoriosEmitidos = [] } = useRelatoriosEmitidos(visitaId);
-  const { data: obra, isLoading: obraLoading } = useObra(id);
-  const { data: visita, isLoading: visitaLoading } = useVisita(visitaId);
-  const { data: ocorrencias, isLoading: ocorrenciasLoading } = useOcorrencias(id);
-  const { data: acoes, isLoading: acoesLoading } = useAcoes(id);
+  const obraQuery = useObra(id);
+  const { data: obra, isLoading: obraLoading } = obraQuery;
+  const visitaQuery = useVisita(visitaId);
+  const { data: visita, isLoading: visitaLoading } = visitaQuery;
+  const ocorrenciasQuery = useOcorrencias(id);
+  const { data: ocorrencias, isLoading: ocorrenciasLoading } = ocorrenciasQuery;
+  const acoesQuery = useAcoes(id);
+  const { data: acoes, isLoading: acoesLoading } = acoesQuery;
   const idsOcorrenciasRelatorio = (ocorrencias ?? []).filter((o) => o.visita_id === visita?.id).map((o) => o.id);
-  const { data: fotosVisita, isLoading: fotosLoading } = useFotos({ visitaId });
-  const { data: fotosOcorrencias, isLoading: fotosOcorrenciasLoading } = useFotos({ ocorrenciaIds: idsOcorrenciasRelatorio });
+  const fotosVisitaQuery = useFotos({ visitaId });
+  const { data: fotosVisita, isLoading: fotosLoading } = fotosVisitaQuery;
+  const fotosOcorrenciasQuery = useFotos({ ocorrenciaIds: idsOcorrenciasRelatorio });
+  const { data: fotosOcorrencias, isLoading: fotosOcorrenciasLoading } = fotosOcorrenciasQuery;
   const db = supabase as any;
-  const { data: formulariosConcluidos = [], isLoading: formulariosLoading, isError: formulariosError } = useQuery({
+  const formulariosQuery = useQuery({
     queryKey: ['obras_relatorio_formularios', visitaId],
     enabled: !!visitaId,
     queryFn: async () => {
@@ -161,12 +167,13 @@ export function RelatorioVisita() {
       return (data ?? []) as FormResponseReport[];
     },
   });
+  const { data: formulariosConcluidos = [], isLoading: formulariosLoading, isError: formulariosError } = formulariosQuery;
   const idsDocumentosFormulario = [...new Set(formulariosConcluidos.flatMap((response) =>
     response.definicao_snapshot.sections.flatMap((section) => section.fields
       .filter((field) => field.type === 'attachment')
       .flatMap((field) => Array.isArray(response.respostas?.[field.id]) ? response.respostas[field.id] as string[] : [])),
   ))];
-  const { data: documentosFormulario = [], isLoading: documentosFormularioLoading } = useQuery({
+  const documentosFormularioQuery = useQuery({
     queryKey: ['obras_relatorio_formularios_documentos', idsDocumentosFormulario],
     enabled: idsDocumentosFormulario.length > 0,
     queryFn: async () => {
@@ -175,7 +182,7 @@ export function RelatorioVisita() {
       return data ?? [];
     },
   });
-  const { data: analisesRelatorio, isLoading: analisesLoading, isError: analisesError } = useQuery({
+  const analisesQuery = useQuery({
     queryKey: ['obras_relatorio_analises', visitaId, idsOcorrenciasRelatorio],
     enabled: !!visita?.id && !ocorrenciasLoading && idsOcorrenciasRelatorio.length > 0,
     queryFn: async () => Promise.all(idsOcorrenciasRelatorio.map(async (ocorrenciaId) => ({
@@ -183,6 +190,8 @@ export function RelatorioVisita() {
       ...(await fetchAnaliseOcorrencia(ocorrenciaId)),
     }))),
   });
+  const { data: documentosFormulario = [], isLoading: documentosFormularioLoading, isError: documentosFormularioError } = documentosFormularioQuery;
+  const { data: analisesRelatorio, isLoading: analisesLoading, isError: analisesError } = analisesQuery;
   const analisePorOcorrencia = new Map(
     (analisesRelatorio ?? [])
       .filter((item): item is typeof item & { analise: NonNullable<typeof item.analise> } => !!item.analise)
@@ -191,6 +200,23 @@ export function RelatorioVisita() {
   const geradoEm = new Date();
 
   if (obraLoading || visitaLoading || ocorrenciasLoading || acoesLoading || fotosLoading || fotosOcorrenciasLoading || analisesLoading || formulariosLoading || documentosFormularioLoading) return <div className="p-8 flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A preparar relatório…</div>;
+  const consultaComErro = obraQuery.isError || visitaQuery.isError || ocorrenciasQuery.isError || acoesQuery.isError || fotosVisitaQuery.isError || fotosOcorrenciasQuery.isError || formulariosError || documentosFormularioError || analisesError;
+  if (consultaComErro) return (
+    <div role="alert" className="p-8 space-y-3">
+      <p>Não foi possível carregar todos os dados do relatório. A emissão está bloqueada para evitar um documento incompleto.</p>
+      <div className="flex flex-wrap gap-2">
+        {obraQuery.isError && <Button type="button" variant="outline" onClick={() => void obraQuery.refetch()} disabled={obraQuery.isFetching}>Repetir obra</Button>}
+        {visitaQuery.isError && <Button type="button" variant="outline" onClick={() => void visitaQuery.refetch()} disabled={visitaQuery.isFetching}>Repetir visita</Button>}
+        {ocorrenciasQuery.isError && <Button type="button" variant="outline" onClick={() => void ocorrenciasQuery.refetch()} disabled={ocorrenciasQuery.isFetching}>Repetir ocorrências</Button>}
+        {acoesQuery.isError && <Button type="button" variant="outline" onClick={() => void acoesQuery.refetch()} disabled={acoesQuery.isFetching}>Repetir acções</Button>}
+        {fotosVisitaQuery.isError && <Button type="button" variant="outline" onClick={() => void fotosVisitaQuery.refetch()} disabled={fotosVisitaQuery.isFetching}>Repetir fotografias da visita</Button>}
+        {fotosOcorrenciasQuery.isError && <Button type="button" variant="outline" onClick={() => void fotosOcorrenciasQuery.refetch()} disabled={fotosOcorrenciasQuery.isFetching}>Repetir fotografias das ocorrências</Button>}
+        {formulariosError && <Button type="button" variant="outline" onClick={() => void formulariosQuery.refetch()} disabled={formulariosQuery.isFetching}>Repetir formulários</Button>}
+        {documentosFormularioError && <Button type="button" variant="outline" onClick={() => void documentosFormularioQuery.refetch()} disabled={documentosFormularioQuery.isFetching}>Repetir documentos</Button>}
+        {analisesError && <Button type="button" variant="outline" onClick={() => void analisesQuery.refetch()} disabled={analisesQuery.isFetching}>Repetir análise técnica</Button>}
+      </div>
+    </div>
+  );
   if (!obra || !visita || visita.obra_id !== obra.id) {
     return <div className="p-8 space-y-3"><p className="text-sm text-muted-foreground">Não foi possível localizar esta visita e a respectiva obra.</p><Button asChild variant="outline"><Link to={id ? `/obras/${id}` : '/obras'}>Voltar</Link></Button></div>;
   }
@@ -200,7 +226,7 @@ export function RelatorioVisita() {
   const acoesVisita = (acoes ?? []).filter((a) => a.ocorrencia_id && idsOcorrencias.has(a.ocorrencia_id));
   const acoesPendentes = acoesVisita.filter((a) => a.estado !== 'concluida');
   const gravidades = ['critica', 'alta', 'media', 'baixa'] as const;
-  const podeEmitir = !!user && !analisesError && !analisesLoading && !fotosLoading && !fotosOcorrenciasLoading && !formulariosError && !formulariosLoading && !documentosFormularioLoading;
+  const podeEmitir = !!user && !consultaComErro && !analisesLoading && !fotosLoading && !fotosOcorrenciasLoading && !formulariosLoading && !documentosFormularioLoading;
   const emitir = () => {
     if (!obra || !visita || !podeEmitir) return;
     emitirRelatorio.mutate();
