@@ -18,7 +18,7 @@ import { useDocumentos, useUploadDocumento } from '../hooks/useDocumentos';
 import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 import { useClientesLex, useCoreEntitiesLex } from '../hooks/useClientesLex';
 import {
-  usePartes, useCreateParte, useDeleteParte,
+  usePartes, useCreateParte, useUpdateParte, useDeleteParte,
   useFactos, useCreateFacto, useUpdateFacto, useFactosDocumentos, useLinkFactoDocumento, useUnlinkFactoDocumento,
   useFactosPartes, useLinkFactoParte, useUnlinkFactoParte,
   useQuestoes, useCreateQuestao, useUpdateQuestao, useQuestaoFactos, useQuestaoFontes,
@@ -77,10 +77,12 @@ function snapshotItemKey(item: SnapshotItem): string {
 export function PartesTab({ processoId }: { processoId: string }) {
   const { data: partes = [], isLoading } = usePartes(processoId);
   const create = useCreateParte(processoId);
+  const update = useUpdateParte(processoId);
   const remove = useDeleteParte(processoId);
   const { data: clientes = [] } = useClientesLex();
   const { data: coreEntities = [] } = useCoreEntitiesLex();
   const [open, setOpen] = useState(false);
+  const [editingParte, setEditingParte] = useState<(typeof partes)[number] | null>(null);
   const [clienteId, setClienteId] = useState('none');
   const [coreEntityId, setCoreEntityId] = useState('none');
   const [nome, setNome] = useState('');
@@ -92,32 +94,58 @@ export function PartesTab({ processoId }: { processoId: string }) {
 
   const clienteSeleccionado = clientes.find(cliente => cliente.id === clienteId);
 
+  function resetForm() {
+    setEditingParte(null);
+    setClienteId('none');
+    setCoreEntityId('none');
+    setNome('');
+    setTipo('cliente');
+    setNif('');
+    setContacto('');
+    setMandatario('');
+    setNotas('');
+  }
+
+  function editParte(parte: (typeof partes)[number]) {
+    setEditingParte(parte);
+    setClienteId(parte.cliente_id ?? 'none');
+    setCoreEntityId(parte.cliente_id ? 'none' : parte.core_entity_id ?? 'none');
+    setNome(parte.nome);
+    setTipo(parte.tipo);
+    setNif(parte.nif ?? '');
+    setContacto(parte.contacto ?? '');
+    setMandatario(parte.mandatario ?? '');
+    setNotas(parte.notas ?? '');
+    setOpen(true);
+  }
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    const changes = {
+      nome: nome.trim(),
+      tipo,
+      nif: nif.trim() || null,
+      contacto: contacto.trim() || null,
+      mandatario: mandatario.trim() || null,
+      notas: notas.trim() || null,
+      cliente_id: clienteId !== 'none' ? clienteId : null,
+      core_entity_id: clienteId !== 'none'
+        ? clienteSeleccionado?.core_entity_id ?? null
+        : coreEntityId !== 'none' ? coreEntityId : null,
+    };
+
     try {
-      await create.mutateAsync({
-        nome,
-        tipo,
-        nif: nif || null,
-        contacto: contacto || null,
-        mandatario: mandatario || null,
-        notas: notas || null,
-        cliente_id: clienteId !== 'none' ? clienteId : null,
-        core_entity_id: clienteId !== 'none'
-          ? clienteSeleccionado?.core_entity_id ?? null
-          : coreEntityId !== 'none' ? coreEntityId : null,
-      });
-      toast.success('Parte adicionada ao processo');
+      if (editingParte) {
+        await update.mutateAsync({ id: editingParte.id, changes });
+        toast.success('Parte actualizada');
+      } else {
+        await create.mutateAsync(changes);
+        toast.success('Parte adicionada ao processo');
+      }
       setOpen(false);
-      setNome('');
-      setNif('');
-      setContacto('');
-      setMandatario('');
-      setNotas('');
-      setClienteId('none');
-      setCoreEntityId('none');
+      resetForm();
     } catch (error) {
-      ErrorToast(error, 'Não foi possível adicionar a parte');
+      ErrorToast(error, editingParte ? 'Não foi possível actualizar a parte' : 'Não foi possível adicionar a parte');
     }
   }
 
@@ -125,7 +153,7 @@ export function PartesTab({ processoId }: { processoId: string }) {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="text-base">Partes e intervenientes</CardTitle>
-        <Button size="sm" onClick={() => setOpen(true)}><Plus className="mr-1.5 h-4 w-4" />Adicionar parte</Button>
+        <Button size="sm" onClick={() => { resetForm(); setOpen(true); }}><Plus className="mr-1.5 h-4 w-4" />Adicionar parte</Button>
       </CardHeader>
       <CardContent>
         {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : partes.length === 0 ? <EmptyState>Não existem partes registadas neste processo.</EmptyState> : (
@@ -148,16 +176,19 @@ export function PartesTab({ processoId }: { processoId: string }) {
                     </p>
                     {parte.notas && <p className="mt-1 whitespace-pre-wrap text-sm">{parte.notas}</p>}
                   </div>
-                  <Button size="icon" variant="ghost" aria-label="Eliminar parte" disabled={remove.isPending} onClick={async () => { try { await remove.mutateAsync(parte.id); toast.success('Parte removida'); } catch (error) { ErrorToast(error, 'Não foi possível remover a parte'); } }}><Trash2 className="h-4 w-4" /></Button>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <Button size="icon" variant="ghost" aria-label="Editar parte" onClick={() => editParte(parte)}><Pencil className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="ghost" aria-label="Eliminar parte" disabled={remove.isPending} onClick={async () => { try { await remove.mutateAsync(parte.id); toast.success('Parte removida'); } catch (error) { ErrorToast(error, 'Não foi possível remover a parte'); } }}><Trash2 className="h-4 w-4" /></Button>
+                  </div>
                 </div>
               );
             })}
           </div>
         )}
       </CardContent>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={value => { setOpen(value); if (!value) resetForm(); }}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Adicionar parte ou interveniente</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editingParte ? 'Editar parte ou interveniente' : 'Adicionar parte ou interveniente'}</DialogTitle></DialogHeader>
           <form onSubmit={save} className="space-y-3">
             <div className="space-y-1"><Label>Nome</Label><Input required value={nome} onChange={e => setNome(e.target.value)} /></div>
             <div className="space-y-1"><Label>Tipo</Label><Select value={tipo} onValueChange={setTipo}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['cliente','contraparte','testemunha','perito','outro'].map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select></div>
@@ -186,7 +217,7 @@ export function PartesTab({ processoId }: { processoId: string }) {
             <div className="grid grid-cols-2 gap-3"><div className="space-y-1"><Label>NIF</Label><Input value={nif} onChange={e => setNif(e.target.value)} /></div><div className="space-y-1"><Label>Contacto</Label><Input value={contacto} onChange={e => setContacto(e.target.value)} /></div></div>
             <div className="space-y-1"><Label>Mandatário</Label><Input value={mandatario} onChange={e => setMandatario(e.target.value)} /></div>
             <div className="space-y-1"><Label>Notas</Label><Textarea value={notas} onChange={e => setNotas(e.target.value)} rows={3} /></div>
-            <DialogFooter><Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancelar</Button><Button type="submit" disabled={create.isPending}>{create.isPending ? 'A guardar…' : 'Guardar parte'}</Button></DialogFooter>
+            <DialogFooter><Button type="button" variant="outline" onClick={() => { setOpen(false); resetForm(); }}>Cancelar</Button><Button type="submit" disabled={create.isPending || update.isPending}>{create.isPending || update.isPending ? 'A guardar…' : editingParte ? 'Guardar alterações' : 'Guardar parte'}</Button></DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
