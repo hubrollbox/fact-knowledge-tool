@@ -5,7 +5,11 @@ ALTER TABLE public.juridico_conflito_pesquisas
 
 ALTER TABLE public.juridico_conflito_pesquisas
   ADD CONSTRAINT juridico_conflito_pesquisas_decisao_check
-  CHECK (decisao IS NULL OR decisao IN ('sem_correspondencia', 'revisto_sem_impedimento', 'impedimento'));
+  CHECK (
+    decisao IS NULL
+    OR (decisao = 'sem_correspondencia' AND jsonb_array_length(resultados) = 0)
+    OR (decisao IN ('revisto_sem_impedimento', 'impedimento') AND jsonb_array_length(resultados) > 0)
+  );
 
 ALTER TABLE public.juridico_conflito_pesquisas
   ADD CONSTRAINT juridico_conflito_pesquisas_id_workspace_unique
