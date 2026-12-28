@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { setPublicPageMetadata } from '@/lib/seo';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
-import { getContactoMailto } from '@/constants/contactos';
 
 export default function Licenca() {
   useEffect(() => {
@@ -13,7 +13,7 @@ export default function Licenca() {
       <PublicHeader />
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Licença de Utilização</h1>
-        <p className="text-sm text-muted-foreground">Última revisão: 22 de dezembro de 2026</p>
+        <p className="text-sm text-muted-foreground">Última revisão: 28 de dezembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <p>A presente Licença de Utilização regula o acesso e a utilização do software FKT — Fact Knowledge Tool. Aplica-se à plataforma enquanto produto único, incluindo os módulos e funcionalidades que sejam disponibilizados ao utilizador.</p>
@@ -68,8 +68,8 @@ export default function Licenca() {
 
           <h2 className="text-lg font-semibold">9. Lei aplicável e contacto</h2>
           <p>A presente licença rege-se pela lei portuguesa, sem prejuízo das normas imperativas aplicáveis.</p>
-          <p>Para questões relacionadas com esta licença, pode ser utilizado o seguinte contacto:</p>
-          <p><strong>Obtainssuccess, Lda.</strong><br />NIF: 515811165<br />Rua Brito Capelo, Edifício Diplomata, n.º 663<br />4450-075 Matosinhos, Portugal<br />Email: <a href={getContactoMailto()}>brandadministration@gmail.com</a></p>
+          <p>Para questões relacionadas com esta licença, contacte a entidade exploradora através do <Link to="/contacto">formulário de contacto</Link>.</p>
+          <p><strong>Obtainssuccess, Lda.</strong><br />NIF: 515811165<br />Rua Brito Capelo, Edifício Diplomata, n.º 663<br />4450-075 Matosinhos, Portugal</p>
         </div>
       </main>
       <Footer />
