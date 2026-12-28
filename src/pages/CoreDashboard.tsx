@@ -13,7 +13,7 @@ export default function CoreDashboard() {
 
   return (
     <AppLayout>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
         {isError && !isModulesError ? (
           <section role="alert" className="col-span-full rounded-lg border border-destructive/40 bg-destructive/5 p-4">
             <h2 className="font-medium">Não foi possível carregar o espaço de trabalho</h2>
@@ -28,7 +28,12 @@ export default function CoreDashboard() {
           </div>
         ) : (
           <>
-            <div className="lg:col-span-2"><CoreAttentionBoard /></div>
+            <section className="min-w-0" aria-label="Próximos marcos">
+              <CountdownWidgetsBoard />
+            </section>
+            <section className="min-w-0" aria-label="O que exige a minha atenção">
+              <CoreAttentionBoard />
+            </section>
             <Card>
               <CardContent className="space-y-2 p-4">
                 <DashboardWidgetHeader
@@ -44,7 +49,6 @@ export default function CoreDashboard() {
               </CardContent>
             </Card>
             <GlobalAdminSupportToday />
-            <div className="lg:col-span-2"><CountdownWidgetsBoard /></div>
           </>
         )}
       </div>
