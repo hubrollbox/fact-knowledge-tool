@@ -58,15 +58,15 @@ A consulta de políticas é uma fotografia do estado actual da BD; não substitu
 
 ## 4. Lacunas confirmadas
 
-- A leitura de evidência Inspect (`InspectRecordEvidenceList.tsx`) ainda usa `storage.from('inspect-evidencias').download(...)` directamente no cliente, apesar de o upload já passar por `upload-inspect-record-evidence`.
-- A leitura de fotografias Works (`useFotosObra.ts`) usa `storage.from('obras-fotos').download(...)` directamente no cliente; não usa URL assinada, mas continua a depender de Storage/RLS no cliente e não do endpoint comum do Cofre.
+- A leitura de evidência operacional Inspect usa `download-inspect-record-evidence`; a leitura de fotografias Works usa `download-works-photo`. Ambos os clientes invocam Edge Functions, não descarregam directamente do Storage nem recebem URLs assinadas reutilizáveis.
+- As duas Edge Functions de download foram confirmadas ACTIVE na Supabase oficial em 27/12/2026; o estado ACTIVE não substitui testes autenticados de revogação e isolamento.
 - O upload Lex actual (`useDocumentos.ts`) já invoca `upload-lex-document`; a consulta do hook devolve metadados sem implementar leitura/download do binário. Não classificar este upload como directo.
 - O upload de dossiers (`DocumentosTab.tsx`) já invoca `upload-dossier-document`, mas a remoção do objecto ainda chama `storage.from('documentos').remove(...)` no cliente.
-- A fila Works offline (`useWorksOfflineQueue.ts`) sincroniza fotografias através de `upload-works-photo`; a captura pendente local é um fluxo separado e não equivale a leitura de fotografias já submetidas.
-- A documentação de fotografias Works regista que URLs assinadas antigas podem continuar válidas até aos 300 segundos de expiração; a remoção lógica impede novas leituras/emissões, mas não revoga instantaneamente uma URL já emitida.
+- A fila Works offline (`useWorksOfflineQueue.ts`) sincroniza fotografias através de `upload-works-photo`; a captura pendente local é um fluxo separado e não equivale a leitura de fotografias já submetidas. O ecrã Campo Android exige ligação à Internet para submeter fotografias.
+- O desenho histórico de fotografias Works documenta URLs assinadas com validade de 300 segundos. Os consumidores actualmente identificados usam `download-works-photo`, que não emite URLs assinadas; a limitação histórica aplica-se apenas a URLs já emitidas por percursos antigos, não ao novo endpoint.
 - Não existe política de retenção/purga física aprovada para todos os buckets.
 - O scanner/gateway não está comprovado em operação ponta a ponta. A configuração ausente/inválida deve manter os uploads bloqueados; não se pode declarar o Cofre operacional.
-- Não foi executado teste autenticado de upload, preview, download, revogação ou continuidade Campo/Escritório nesta actividade.
+- Não foi executado teste autenticado de upload, preview, download, revogação ou continuidade Campo/Escritório nesta actividade. O download por Edge Function está publicado, mas ainda carece de prova E2E com sessões e workspaces distintos.
 
 ## 5. Decisão para FKT Campo
 
@@ -94,3 +94,21 @@ O Campo não deve criar um cliente genérico de Storage nem reutilizar paths/URL
 
 - Corrigida a lacuna documental identificada na secção 4: a leitura de evidência operacional Inspect já usa `download-inspect-record-evidence` no cliente; a função aplica RLS na consulta de metadados antes do download administrativo. Código consultado em `main` e estado ACTIVE registado na issue #1108.
 - Esta actualização não valida downloads autenticados, revogação, isolamento entre workspaces nem o pipeline de upload antimalware. O upload continua fail-closed quando o gateway/scanner não está configurado.
+
+
+## 8. Actualização — reconciliação de consumidores em 28/12/2026
+
+Leitura dos consumidores e funções na `main`:
+
+| Origem | Upload | Leitura/download | Remoção |
+|---|---|---|---|
+| Works — fotografias | `upload-works-photo` | `download-works-photo` | RPC de remoção lógica Owner-only; o binário não é apagado |
+| Inspect — evidência operacional | `upload-inspect-record-evidence` | `download-inspect-record-evidence` | Não foi confirmado contrato de remoção nesta passagem |
+| Inspect — relatório de auditoria | Gerado por `generate-inspect-audit-report` | `download-inspect-audit-report` | Ciclo de vida de artefacto gerado; não tratar como upload |
+| Cofre — leitura documental comum | Não é endpoint de upload | `fkt-vault-read` | Conforme RPC/contrato de origem |
+| Dossiers legado | `upload-dossier-document` | Não confirmado nesta passagem | `delete-dossier-document` no cliente, mas implantação remota e teste real continuam por confirmar |
+
+- Corrigida a afirmação antiga de que Inspect e Works ainda descarregavam directamente do Storage: os hooks/componentes actuais invocam as respectivas Edge Functions.
+- `download-inspect-record-evidence`, `download-works-photo` e `fkt-vault-read` foram registadas como ACTIVE na Supabase oficial nas verificações da issue #1108. Não foi inferida a existência/configuração das secrets antimalware.
+- O upload continua bloqueado por fail-closed quando o gateway/scanner não está configurado. Não activar uploads Campo nem declarar o Cofre operacional com base apenas na publicação das funções.
+- Não foram executados nesta reconciliação uploads, downloads autenticados, testes de revogação, isolamento cross-workspace ou continuidade Campo/Escritório.
