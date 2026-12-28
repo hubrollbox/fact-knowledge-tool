@@ -1,18 +1,35 @@
 # FKT Lex — definição de produto e âmbito do MVP
 
 **Finalidade:** consolidar o âmbito funcional do FKT Lex e estabelecer limites claros para produto, documentação e suporte.  
-**Público:** advogados, juristas e profissionais que organizam processos e análise jurídica.  
+**Público:** empresas e departamentos jurídicos, consultores e profissionais que trabalham com informação/evidência jurídica, advogados e sociedades de advogados.  
 **Estado editorial:** âmbito do MVP definido; elegível para activação de piloto por workspace, com aprovação do Administrador Global. A disponibilidade de cada percurso depende de validação funcional autenticada.
 
 ## 1. Posicionamento
 
-O FKT Lex organiza dossiers jurídicos e mantém relacionadas as partes, os factos, os documentos, as fontes, as questões, as diligências e as conclusões.
+O FKT Lex é uma plataforma de gestão de conhecimento e evidência jurídica. Organiza dossiers jurídicos e relaciona entidades, intervenientes, factos, documentos/evidências, fontes, questões, diligências, análises e decisões.
+
+O produto não é um ERP jurídico tradicional nem se limita à gestão administrativa de escritórios. Serve contextos de advocacia, departamentos jurídicos empresariais, consultoria e outras actividades que exijam organização e fundamentação de informação jurídica.
 
 A cadeia de trabalho é:
 
 **dossier → intervenientes/clientes → factos e evidências → questão jurídica → fontes/normas → aplicação → conclusão → diligências e relatório.**
 
 O Lex é um instrumento de organização e apoio à análise. Não substitui o profissional habilitado nem toma decisões jurídicas autónomas.
+
+## 1.1 Direcção de produto aprovada — 28/12/2026
+
+O âmbito estratégico futuro abrange, além de processos judiciais, outros assuntos jurídicos que necessitem de organização e rastreabilidade, por exemplo contratos, pareceres, consultas, investigações internas, due diligence e matérias de conformidade.
+
+Esta ampliação é uma direcção de produto, não uma declaração de que esses fluxos já estão implementados. O MVP funcional continua sujeito aos pontos enumerados na secção 2 e aos respectivos critérios de validação.
+
+A unidade conceptual passa a ser o **dossier jurídico**. A tabela actual `juridico_processos` mantém-se como estrutura existente e compatível; não será renomeada nem alterada apenas por razões terminológicas. A generalização do tipo de dossier e dos respectivos metadados exige desenho e migração próprios, após reconciliação do modelo.
+
+Princípios de integração:
+- Reutilizar `core_entities` como cadastro transversal de pessoas e organizações, avaliando a ligação à extensão jurídica `juridico_clientes`; não manter dois registos mestres independentes.
+- `juridico_partes` continua a representar o papel concreto de uma entidade num dossier.
+- `core_subjects` pode apoiar coordenação transversal, mas não substitui o dossier jurídico nem a sua evidência.
+- Reutilizar tarefas, permissões, auditoria, Cofre e Tesouraria Core quando a integração estiver tecnicamente demonstrada; não duplicar serviços.
+- A actual implementação documental Lex usa metadados jurídicos e armazenamento privado próprio. A eventual migração/integração com o Cofre exige desenho de compatibilidade e não pode presumir que já existe.
 
 ## 2. Âmbito do MVP
 
@@ -65,7 +82,7 @@ As conclusões seguem o modelo de versões e histórico definido pelo módulo: a
 - Decisão automática de existência de conflito ou aceitação/recusa de mandato.
 - Cálculo ou validação automática de prazos legais.
 - Assinatura electrónica qualificada, certificação de documentos ou submissão a tribunais.
-- CRM comercial completo, facturação ou gestão financeira de clientes.
+- ERP jurídico, contabilidade oficial ou emissão de facturação certificada. Gestão de honorários, avenças, registo de tempo e despesas é expansão futura, a integrar com a Tesouraria Core, e não faz parte do MVP actual.
 - Garantia de actualidade, validade ou aplicabilidade das fontes jurídicas.
 
 ## 8. Critérios de validação antes de disponibilizar
