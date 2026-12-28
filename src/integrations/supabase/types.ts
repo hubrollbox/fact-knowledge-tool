@@ -7516,10 +7516,11 @@ export type Database = {
         ]
       }
       juridico_clientes: {
-        Row: { contacto: string | null; created_at: string; created_by: string | null; email: string | null; id: string; nif: string | null; nome: string; notas: string | null; updated_at: string; workspace_id: string }
-        Insert: { contacto?: string | null; created_at?: string; created_by?: string | null; email?: string | null; id?: string; nif?: string | null; nome: string; notas?: string | null; updated_at?: string; workspace_id: string }
-        Update: { contacto?: string | null; created_at?: string; created_by?: string | null; email?: string | null; id?: string; nif?: string | null; nome?: string; notas?: string | null; updated_at?: string; workspace_id?: string }
+        Row: { contacto: string | null; core_entity_id: string | null; created_at: string; created_by: string | null; email: string | null; id: string; nif: string | null; nome: string; notas: string | null; updated_at: string; workspace_id: string }
+        Insert: { contacto?: string | null; core_entity_id?: string | null; created_at?: string; created_by?: string | null; email?: string | null; id?: string; nif?: string | null; nome: string; notas?: string | null; updated_at?: string; workspace_id: string }
+        Update: { contacto?: string | null; core_entity_id?: string | null; created_at?: string; created_by?: string | null; email?: string | null; id?: string; nif?: string | null; nome?: string; notas?: string | null; updated_at?: string; workspace_id?: string }
         Relationships: [
+          { foreignKeyName: "juridico_clientes_core_entity_workspace_fk"; columns: ["core_entity_id", "workspace_id"]; isOneToOne: false; referencedRelation: "core_entities"; referencedColumns: ["id", "workspace_id"] },
           { foreignKeyName: "juridico_clientes_workspace_id_fkey"; columns: ["workspace_id"]; isOneToOne: false; referencedRelation: "workspaces"; referencedColumns: ["id"] }
         ]
       }
@@ -7535,6 +7536,7 @@ export type Database = {
         Row: {
           cliente_id: string | null
           contacto: string | null
+          core_entity_id: string | null
           created_at: string
           id: string
           mandatario: string | null
@@ -7550,6 +7552,7 @@ export type Database = {
         Insert: {
           cliente_id?: string | null
           contacto?: string | null
+          core_entity_id?: string | null
           created_at?: string
           id?: string
           mandatario?: string | null
@@ -7564,6 +7567,7 @@ export type Database = {
         Update: {
           cliente_id?: string | null
           contacto?: string | null
+          core_entity_id?: string | null
           created_at?: string
           id?: string
           mandatario?: string | null
@@ -7588,6 +7592,13 @@ export type Database = {
             columns: ["cliente_id", "workspace_id"]
             isOneToOne: false
             referencedRelation: "juridico_clientes"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "juridico_partes_core_entity_workspace_fk"
+            columns: ["core_entity_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_entities"
             referencedColumns: ["id", "workspace_id"]
           },
           {
@@ -12210,6 +12221,19 @@ export type Database = {
           display_name: string
           workspace_role: string
         }[]
+      }
+      save_fkt_lex_client_entity: {
+        Args: {
+          p_workspace_id: string
+          p_cliente_id: string | null
+          p_entity_type: string
+          p_nome: string
+          p_nif: string | null
+          p_email: string | null
+          p_contacto: string | null
+          p_notas: string | null
+        }
+        Returns: { cliente_id: string; core_entity_id: string }[]
       }
       save_core_project_with_entities: {
         Args: {
