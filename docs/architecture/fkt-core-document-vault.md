@@ -16,8 +16,8 @@ Os módulos mantêm os seus registos de domínio (obra, processo, observação, 
 |---|---|---|
 | Works | `obras_documentos`, `obras_documento_versoes`, `obras_documentos_ligacoes`; bucket `obras-documentos` | Documento associado a obra; ligações a visita/ocorrência. Versões têm path, nome, MIME, tamanho, uploader e número. |
 | Works — anexos de acções | `obras_acoes_anexos` e referência a `obras_documento_versoes`; bucket `obras-acoes-anexos` | Anexo específico de acção; preservar a semântica da acção. |
-| Lex | `juridico_documentos`; bucket `documentos` | Metadados ligados a processo e workspace; o hook faz upload directo e insere metadados. |
-| Dossiers legado | `documentos`; bucket `documentos` | Percurso legado distinto, com path de duas pastas; não confundir com o percurso Lex de três pastas. |
+| Jurídico (Lex) | `juridico_documentos`; bucket `documentos` | Carregamento através de `upload-lex-document`, com quarentena e análise antimalware; leitura com sessão autenticada e RLS. A análise remota ainda não está validada ponta a ponta. |
+| Dossiers antigos | `documentos`; bucket `documentos` | Carregamento por `upload-dossier-document`, leitura com sessão autenticada e RLS, remoção através de `delete-dossier-document`. A função de remoção ainda carece de publicação e teste autenticado na Supabase oficial. |
 | Perito | `perito_evidence`; bucket `fkt-perito-evidence` | Evidência ligada a observação e workspace; registo via RPC. |
 | Inspect — registos | `inspect_record_evidence`; bucket `inspect-evidencias` | Evidência ligada a registo operacional e a organização/estabelecimento Inspect. |
 | Inspect — auditorias | `inspect_audit_evidence`; bucket `inspect-evidencias` | Evidência ligada a auditoria, organização e estabelecimento; partilha bucket com evidência operacional. |
@@ -153,7 +153,8 @@ A inspecção do código e das migrations confirmou os seguintes percursos:
 
 - **Evidência operacional:** `inspect_record_evidence` agrega evidências de registos operacionais (monitorização, higienização e, após migrations posteriores, recepção/itens recebidos). As FKs compostas preservam organização e estabelecimento; o caminho Storage inclui actor, organização, estabelecimento, tipo e ID do registo. O upload é feito por `upload-inspect-record-evidence`, com JWT, verificação de conta aprovada, preflight RPC de autorização, leitura limitada a 10 MiB, detecção da assinatura do ficheiro e registo final por RPC. Em falha de registo, a função tenta remover o objecto recém-carregado.
 - **Evidência de auditoria:** `inspect_audit_evidence` é uma entidade separada, com FK composta para auditoria/organização/estabelecimento. Reutiliza o mesmo bucket e a mesma Edge Function de upload, com autorização própria: atribuição activa de auditor para anexar; leitura de bytes condicionada a atribuição activa, embora gestores possam consultar metadados. Não colapsar esta autorização com a evidência operacional.
-- **Leitura de evidência operacional:** o componente `InspectRecordEvidenceList` consulta metadados tipados e descarrega os bytes por `storage.download`; a policy Storage revalida a autorização no pedido. O percurso de auditoria também consulta metadados em `InspectAudits.tsx` e descarrega através do Storage privado, sujeito à policy de atribuição.
+- **Leitura de evidência operacional:** `InspectRecordEvidenceList.tsx` consulta metadados tipados e obtém os bytes através da função de servidor `download-inspect-record-evidence`. Esta valida a sessão, consulta o registo com o JWT do utilizador para aplicar RLS e só depois descarrega o objecto; não emite URL reutilizável. A função está ACTIVE na Supabase oficial, mas a utilização autenticada e a revogação ainda não foram testadas nesta passagem.
+- **Leitura de evidência de auditoria:** mantém-se um percurso separado em `InspectAudits.tsx`; a leitura usa Storage privado e a política de acesso condicionada à atribuição. Não foi demonstrada nesta passagem uma migração deste percurso para a função de servidor dedicada.
 - **Relatórios de auditoria:** `inspect_reports` regista artefactos PDF gerados no servidor. `generate-inspect-audit-report` cria/reutiliza o PDF e guarda hash SHA-256 e dimensão; a descarga passa por `download-inspect-audit-report`, que revalida a autorização actual da submissão, descarrega com service role, confirma dimensão e SHA-256 e transmite os bytes sem URL Storage reutilizável. Não tratar estes relatórios como uploads normais nem contornar as Edge Functions.
 - **Separação de ciclos de vida:** evidências anexadas e relatórios PDF imutáveis são classes distintas. O relatório representa um snapshot/submissão; evidência pode ser adicionada no período permitido e tem atribuições próprias. Retenção, arquivo e purga dos dois percursos não estão comprovados como política implementada.
 
@@ -384,3 +385,12 @@ Commits na `main`: `e0fbf9f` (migration), `9328d7d` (testes), `848633c` (interfa
 - O cliente só considera o upload concluído quando recebe ID e `security_status === 'clean'`.
 - A leitura em `FIRACSections.tsx` usa `openPrivateStorageFile('documentos', ficheiro_url)`, com sessão actual e políticas Storage; não cria URL assinada reutilizável. Não foi confirmado nesta passagem um download por Edge Function comum para Lex.
 - Não foram executados uploads/downloads autenticados nesta reconciliação. O código descreve o contrato implementado, não prova que o pipeline remoto esteja operacional.
+
+
+## 2.6 Dossiers antigos — carregamento, leitura e remoção (28/12/2026)
+
+- O carregamento com ficheiro é feito por `upload-dossier-document`; a criação de registos sem ficheiro continua a inserir apenas metadados através do cliente.
+- A leitura de ficheiros usa `openPrivateStorageFile`, que descarrega com a sessão autenticada actual. A autorização é reavaliada pelas políticas RLS; não é criada nem guardada uma ligação assinada reutilizável.
+- A remoção no cliente invoca `delete-dossier-document`; deixou de executar remoção do objecto ou eliminação do registo directamente. A função valida a sessão, o acesso à conta e a titularidade do dossier através do cliente autenticado/RLS, e só depois utiliza o cliente administrativo para remover o objecto e o registo.
+- A função de remoção está no repositório, mas não foi confirmada como publicada na Supabase oficial nem testada com sessão real. O código do cliente já depende dela; a remoção não deve ser considerada operacional até essa publicação e validação.
+- Não existe política global de retenção/purga física aprovada para este percurso. A remoção explícita do documento não permite inferir uma regra geral de retenção.
