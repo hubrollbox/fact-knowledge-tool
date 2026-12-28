@@ -109,6 +109,7 @@ export function useModuloActivo() {
       return data?.active_module_slug as ModuloSlug | null ?? null;
     },
     enabled: !!workspace && !!user,
+    refetchOnReconnect: true,
   });
 
   const { data: workMode = 'office', isLoading: workModeLoading, error: workModeError, isError: workModeIsError } = useQuery({
@@ -128,6 +129,7 @@ export function useModuloActivo() {
       return preferenceData?.work_mode === 'field' ? 'field' as const : 'office' as const;
     },
     enabled: !!workspace && !!user,
+    refetchOnReconnect: true,
   });
 
   const preferredSlug = preference ?? (workspace?.modulo as ModuloSlug | undefined) ?? null;
