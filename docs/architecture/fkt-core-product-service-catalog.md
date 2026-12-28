@@ -130,7 +130,7 @@ A FK para o item deve usar `ON DELETE RESTRICT` e os snapshots devem continuar l
 - Item desactivado continua consultável em operações históricas.
 - Alterar nome, unidade, preço ou perfil fiscal não altera snapshots.
 - Verificar políticas com o gate Core de actividade activo.
-- Teste estrutural pgTAP criado em `supabase/tests/core_product_service_catalog.test.sql` com 35 asserções, ainda não executado.\n- Testes comportamentais negativos de duplicados, cross-workspace, Viewer/Editor/Owner, transferência de workspace e snapshots continuam pendentes.\n- Build, lint e testes focados ainda sem resultado: workflows CI/database-tests em fila; Vercel assinalou `build-rate-limit` e o deployment público não contém ainda a interface do catálogo.
+- Teste estrutural pgTAP criado em `supabase/tests/core_product_service_catalog.test.sql` com 35 asserções, ainda não executado.\n- Teste de integração Works criado em `supabase/tests/works_core_catalog_integration.test.sql` com 6 asserções, ainda não executado.\n- Consultas SQL directas após a migration Works confirmaram a coluna opcional, FK composta `RESTRICT`, índice e integração das duas RPCs e da função de materialidade.\n- Testes comportamentais negativos de duplicados, cross-workspace, Viewer/Editor/Owner, transferência de workspace e snapshots continuam pendentes.\n- Workflows CI/database-tests para os commits recentes estão em fila, sem resultado confirmado.\n- Build, lint e testes focados ainda sem resultado: workflows CI/database-tests em fila; Vercel assinalou `build-rate-limit` e o deployment público não contém ainda a interface do catálogo.
 
 ## 9. Limites de execução
 
