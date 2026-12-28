@@ -1,0 +1,117 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { BookOpen, FolderKanban } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { DashboardWidgetHeader } from '@/components/dashboard/DashboardWidgetHeader';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { supabase } from '@/integrations/supabase/client';
+
+type Project = { id: string; name: string; status: string; due_date: string | null };
+type Subject = { id: string; title: string; status: string; due_date: string | null };
+
+const projectStatus: Record<string, string> = {
+  planned: 'Planeado', active: 'Activo', on_hold: 'Em pausa',
+  completed: 'Concluído', archived: 'Arquivado',
+};
+const subjectStatus: Record<string, string> = {
+  open: 'Aberto', in_progress: 'Em curso', on_hold: 'Em espera',
+  closed: 'Concluído', archived: 'Arquivado',
+};
+const formatDate = (value: string) =>
+  new Date(value + 'T12:00:00').toLocaleDateString('pt-PT');
+
+export function CoreProjectsSubjectsSummary() {
+  const { workspace, isLoading: workspaceLoading, isError: workspaceError } = useModuloActivo();
+  const workspaceId = workspace?.id ?? null;
+
+  const query = useQuery({
+    queryKey: ['core-dashboard-projects-subjects', workspaceId],
+    enabled: !!workspaceId && !workspaceError,
+    queryFn: async () => {
+      const [projectsResult, subjectsResult] = await Promise.all([
+        supabase.from('core_projects')
+          .select('id,name,status,due_date')
+          .eq('workspace_id', workspaceId!)
+          .not('status', 'in', '(completed,archived)')
+          .order('due_date', { ascending: true, nullsFirst: false })
+          .limit(4),
+        supabase.from('core_subjects')
+          .select('id,title,status,due_date')
+          .eq('workspace_id', workspaceId!)
+          .not('status', 'in', '(closed,archived)')
+          .order('updated_at', { ascending: false })
+          .limit(4),
+      ]);
+      if (projectsResult.error) throw projectsResult.error;
+      if (subjectsResult.error) throw subjectsResult.error;
+      return {
+        projects: (projectsResult.data ?? []) as Project[],
+        subjects: (subjectsResult.data ?? []) as Subject[],
+      };
+    },
+    staleTime: 30_000,
+  });
+
+  return (
+    <section className="col-span-full space-y-3" aria-label="Projectos e assuntos">
+      <DashboardWidgetHeader title="Projectos e assuntos" icon={<FolderKanban className="h-4 w-4" />} />
+      {workspaceLoading || query.isLoading ? (
+        <div className="grid gap-3 md:grid-cols-2">
+          <div className="h-40 animate-pulse rounded-lg bg-muted" />
+          <div className="h-40 animate-pulse rounded-lg bg-muted" />
+        </div>
+      ) : workspaceError ? (
+        <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace activo.</CardContent></Card>
+      ) : !workspaceId ? (
+        <Card><CardContent className="p-4 text-sm text-muted-foreground">Sem workspace seleccionado.</CardContent></Card>
+      ) : query.isError ? (
+        <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível carregar projectos e assuntos. Confirme as permissões de acesso.</CardContent></Card>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-sm font-medium">
+                <FolderKanban className="h-4 w-4 text-muted-foreground" />Projectos activos
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {query.data.projects.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Não existem projectos activos.</p>
+              ) : query.data.projects.map(project => (
+                <div key={project.id} className="min-w-0">
+                  <p className="truncate text-sm font-medium">{project.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {projectStatus[project.status] ?? project.status}
+                    {project.due_date ? ' · Previsto: ' + formatDate(project.due_date) : ''}
+                  </p>
+                </div>
+              ))}
+              <Link to="/projetos" className="inline-block pt-1 text-xs font-medium underline underline-offset-4">Ver todos os projectos</Link>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-sm font-medium">
+                <BookOpen className="h-4 w-4 text-muted-foreground" />Assuntos em aberto
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {query.data.subjects.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Não existem assuntos em aberto.</p>
+              ) : query.data.subjects.map(subject => (
+                <div key={subject.id} className="min-w-0">
+                  <p className="truncate text-sm font-medium">{subject.title}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {subjectStatus[subject.status] ?? subject.status}
+                    {subject.due_date ? ' · Limite: ' + formatDate(subject.due_date) : ''}
+                  </p>
+                </div>
+              ))}
+              <Link to="/assuntos" className="inline-block pt-1 text-xs font-medium underline underline-offset-4">Ver todos os assuntos</Link>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </section>
+  );
+}
