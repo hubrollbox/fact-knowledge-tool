@@ -120,3 +120,13 @@ Leitura dos consumidores e funções na `main`:
 - A descarga do relatório PDF de auditoria Inspect é feita por `download-inspect-audit-report`, que revalida sessão e autorização da submissão, confirma dimensão e SHA-256 e devolve os bytes sem URL reutilizável.
 - Esta função de descarga de relatórios não deve ser confundida com os anexos de evidência de auditoria, cuja leitura continua sujeita à política Storage da atribuição activa.
 - Não foram executados nesta actualização testes autenticados, de revogação ou de isolamento entre workspaces.
+
+
+## 10. Reconciliação de leitura Works e Perito (28/12/2026)
+
+- Documentos Works: os componentes de consulta identificados usam `openPrivateStorageFile` com sessão autenticada e RLS; não foi observado URL assinado reutilizável.
+- Fotografias Works: o carregamento passa por `upload-works-photo`; a leitura usa `download-works-photo`, que revalida sessão e autorização antes de descarregar o objecto. A remoção lógica exclui a fotografia da leitura através de `removed_at IS NULL`.
+- Evidência Perito: o carregamento passa por `upload-perito-evidence`, com autorização da observação, quarentena, SHA-256 e promoção apenas após análise limpa. Os ecrãs Campo e Escritório abrem os ficheiros através de `openPrivateStorageFile`, usando sessão autenticada e RLS.
+- O helper de leitura usa `storage.download` e URL de objecto local revogado ao sair da página; não emite URL Storage assinada reutilizável.
+- Não foi identificado nos componentes Perito consultados um percurso dedicado de remoção. A retenção/purga da evidência Perito não fica definida por esta reconciliação.
+- Não foram executados testes autenticados de revogação, isolamento entre workspaces ou eliminação nesta actualização.
