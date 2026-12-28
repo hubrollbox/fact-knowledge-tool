@@ -106,13 +106,22 @@ jobs:
           path: release-assets
           merge-multiple: false
 
-      - name: Package stable public filenames
+      - name: Generate installer checksums and package stable public filenames
         run: |
+          set -euo pipefail
           cd release-assets
+          : > ../FKT-ESCRITORIO-SHA256SUMS.txt
           for platform in windows macos linux; do
-            test -d "fkt-escritorio-$platform"
-            zip -r "../fkt-escritorio-$platform.zip" "fkt-escritorio-$platform"
+            directory="fkt-escritorio-$platform"
+            test -d "$directory"
+            find "$directory" -type f -print0 | sort -z | xargs -0 sha256sum > "$directory/SHA256SUMS.txt"
+            while IFS= read -r line; do
+              printf '%s  %s\\n' "${line%% *}" "${line#*  }" >> ../FKT-ESCRITORIO-SHA256SUMS.txt
+            done < "$directory/SHA256SUMS.txt"
+            zip -r "../fkt-escritorio-$platform.zip" "$directory"
           done
+          cd ..
+          sha256sum fkt-escritorio-*.zip >> FKT-ESCRITORIO-SHA256SUMS.txt
 
       - name: Publish or update public evaluation release
         uses: softprops/action-gh-release@v2
@@ -126,3 +135,4 @@ jobs:
             fkt-escritorio-windows.zip
             fkt-escritorio-macos.zip
             fkt-escritorio-linux.zip
+            FKT-ESCRITORIO-SHA256SUMS.txt
