@@ -61,6 +61,12 @@ INSERT INTO public.obras_acoes (
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000006',true);
 SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000006","role":"authenticated"}',true);
 
+INSERT INTO public.fkt_global_admin_module_audit
+  (workspace_id,module_slug,action,actor_user_id,note)
+VALUES
+  ('b1331000-0000-4000-8000-000000000003','juridico','activated',
+   'a1331000-0000-4000-8000-000000000006','FKT Lex controlled test activation v1 — RPC authorization fixture');
+
 INSERT INTO public.juridico_conflito_pesquisas (
   id, workspace_id, termo_pesquisa, resultados, decisao, created_by
 ) VALUES (
@@ -152,12 +158,6 @@ UPDATE public.workspace_modules
    SET is_active = true
  WHERE workspace_id = 'b1331000-0000-4000-8000-000000000003'
    AND module_slug = 'juridico';
-
-INSERT INTO public.fkt_global_admin_module_audit
-  (workspace_id,module_slug,action,actor_user_id,note)
-VALUES
-  ('b1331000-0000-4000-8000-000000000003','juridico','activated',
-   'a1331000-0000-4000-8000-000000000006','FKT Lex controlled test activation v1 — RPC authorization fixture');
 
 -- The dossier owner can create an application with facts from that dossier.
 SET LOCAL ROLE authenticated;
