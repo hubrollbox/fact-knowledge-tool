@@ -114,8 +114,8 @@ A FK para o item deve usar `ON DELETE RESTRICT` e os snapshots devem continuar l
 ## 7. Integrações faseadas
 
 1. Disponibilizar API/hooks e selector partilhado, sem ligar automaticamente todos os módulos.
-2. Integrar primeiro na Tesouraria apenas quando o fluxo de linhas/compromissos tiver campos de snapshot adequados.
-3. Integrar depois nos contratos, compromissos e recebimentos do FKT Frotas, preservando a fonte de verdade dos contratos e o modelo de idempotência já existente.
+2. **Primeiro consumidor: FKT Obras.** As linhas de orçamento já têm referência, descrição, quantidade, unidade, preço unitário e campos fiscais/snapshots. A integração deve acrescentar uma referência opcional ao catálogo e preservar os valores copiados para a linha/versão; a taxa de IVA continua a ser escolhida pelo modelo fiscal Works, sem conversão automática de perfis fiscais Core.
+3. **Tesouraria e FKT Frotas ficam para fase posterior.** Os registos actuais `finance_items` e `fleet_contract_revenue_commitments` são compromissos agregados com descrição e montante, não linhas comerciais com quantidade/unidade/preço unitário. Não os tratar como linhas de catálogo nem criar ligação artificial. Reavaliar quando existir um modelo de linhas financeiras/comerciais ou uma necessidade explícita de classificação de compromisso por um único item.
 4. Outros módulos por issue própria e após validação do modelo de dados do respectivo domínio.
 
 ## 8. Testes mínimos de aceitação
