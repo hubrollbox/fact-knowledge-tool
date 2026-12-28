@@ -2,7 +2,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
 
-SELECT plan(33);
+SELECT plan(34);
 
 SELECT ok(to_regclass('public.core_catalog_categories') IS NOT NULL, 'Tabela de categorias criada');
 SELECT ok(to_regclass('public.core_units') IS NOT NULL, 'Tabela de unidades criada');
