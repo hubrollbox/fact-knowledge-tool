@@ -76,7 +76,7 @@ export function CoreProjectsSubjectsSummary() {
             </CardHeader>
             <CardContent className="space-y-3">
               {query.data.projects.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Não existem projectos activos.</p>
+                <p className="text-sm text-muted-foreground">Não existem projectos por concluir.</p>
               ) : query.data.projects.map(project => (
                 <div key={project.id} className="min-w-0">
                   <p className="truncate text-sm font-medium">{project.name}</p>
