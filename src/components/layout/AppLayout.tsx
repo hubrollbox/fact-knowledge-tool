@@ -156,6 +156,18 @@ export function AppLayout({ children }: AppLayoutProps) {
   const globalAdminItems: NavigationItem[] = isGlobalAdmin
     ? [{ label: 'Administração FKT', href: '/admin', icon: ShieldCheck, exact: true }]
     : [];
+  const moduleCreateItems = useMemo(() => {
+    const items: { label: string; href: string; icon: React.ElementType }[] = [];
+    if (activeModules.includes('obras')) items.push({ label: 'Nova obra', href: '/obras/nova', icon: HardHat });
+    if (activeModules.includes('perito')) items.push({ label: 'Novo processo de vistoria', href: '/perito#novo-processo', icon: ClipboardList });
+    if (activeModules.includes('juridico') && isGlobalAdmin) items.push({ label: 'Novo processo jurídico', href: '/juridico#novo-processo', icon: Scale });
+    if (activeModules.includes('compliance')) items.push({ label: 'Nova actividade de tratamento', href: '/compliance#nova-actividade', icon: ShieldCheck });
+    if (activeModules.includes('canil')) {
+      items.push({ label: 'Novo animal', href: '/canil/animal/novo', icon: Dog });
+      items.push({ label: 'Nova reserva', href: '/canil/reserva/nova', icon: Calendar });
+    }
+    return items;
+  }, [activeModules, isGlobalAdmin]);
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
   const allSecondaryItems = [...workItems, tasksItem, ...informationItems, ...organizationItems, ...archiveItems, ...financeItems, ...allModuleItems, ...globalAdminItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
@@ -300,6 +312,12 @@ export function AppLayout({ children }: AppLayoutProps) {
         <DropdownMenuItem onSelect={() => navigate('/projetos#novo-projecto')}><FolderKanban className="mr-2 h-4 w-4" />Projecto</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => navigate('/assuntos#novo-assunto')}><BookOpen className="mr-2 h-4 w-4" />Assunto</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => navigate('/dashboard#nova-contagem')}><CalendarDays className="mr-2 h-4 w-4" />Contagem decrescente</DropdownMenuItem>
+        {moduleCreateItems.length > 0 && <div className="my-1 border-t" />}
+        {moduleCreateItems.map(item => (
+          <DropdownMenuItem key={item.href} onSelect={() => navigate(item.href)}>
+            <item.icon className="mr-2 h-4 w-4" />{item.label}
+          </DropdownMenuItem>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>}
     <GlobalSearch />
