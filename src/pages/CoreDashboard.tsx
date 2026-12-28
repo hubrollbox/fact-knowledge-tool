@@ -1,10 +1,7 @@
 import { useModuloActivo } from '@/hooks/useModuloActivo';
-import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { Link } from 'react-router-dom';
-import { Archive, ArrowUpRight, Plus, ListTodo, Building2, BookOpen } from 'lucide-react';
+import { Archive, ArrowUpRight } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { CoreAttentionBoard } from '@/components/dashboard/CoreAttentionBoard';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { CountdownWidgetsBoard } from '@/components/dashboard/CountdownWidgetsBoard';
@@ -13,7 +10,6 @@ import { DashboardWidgetHeader } from '@/components/dashboard/DashboardWidgetHea
 
 export default function CoreDashboard() {
   const { isLoading, isError, isModulesError } = useModuloActivo();
-  const { canWrite } = useWorkspaceRole();
 
   return (
     <AppLayout>
@@ -32,26 +28,6 @@ export default function CoreDashboard() {
           </div>
         ) : (
           <>
-            {canWrite && (
-              <section aria-label="Criar rapidamente" className="col-span-full flex justify-end">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button type="button"><Plus className="mr-2 h-4 w-4" />Criar</Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem asChild>
-                      <Link to="/tarefas#nova-tarefa"><ListTodo className="mr-2 h-4 w-4" />Nova tarefa</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link to="/entidades#nova-entidade"><Building2 className="mr-2 h-4 w-4" />Nova entidade</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link to="/assuntos#novo-assunto"><BookOpen className="mr-2 h-4 w-4" />Novo assunto</Link>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </section>
-            )}
             <div className="lg:col-span-2"><CoreAttentionBoard /></div>
             <Card>
               <CardContent className="space-y-2 p-4">
