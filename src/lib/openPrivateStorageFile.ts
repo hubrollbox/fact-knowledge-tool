@@ -12,6 +12,7 @@ export async function openPrivateStorageFile(bucket: string, path: string): Prom
     toast({ title: 'Não foi possível abrir o ficheiro', description: 'Permita a abertura de janelas para este site e tente novamente.', variant: 'destructive' });
     return;
   }
+  popup.opener = null;
 
   try {
     const { data, error } = await supabase.storage.from(bucket).download(path);
@@ -19,9 +20,8 @@ export async function openPrivateStorageFile(bucket: string, path: string): Prom
     if (!data) throw new Error('O Storage não devolveu o ficheiro.');
 
     const objectUrl = URL.createObjectURL(data);
+    popup.addEventListener('pagehide', () => URL.revokeObjectURL(objectUrl), { once: true });
     popup.location.replace(objectUrl);
-    popup.opener = null;
-    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
   } catch (error) {
     popup.close();
     toast({
