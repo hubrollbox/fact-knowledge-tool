@@ -130,9 +130,9 @@ A FK para o item deve usar `ON DELETE RESTRICT` e os snapshots devem continuar l
 - Item desactivado continua consultável em operações históricas.
 - Alterar nome, unidade, preço ou perfil fiscal não altera snapshots.
 - Verificar políticas com o gate Core de actividade activo.
-- Teste estrutural pgTAP criado em `supabase/tests/core_product_service_catalog.test.sql` com 35 asserções, ainda não executado.
-- Teste de integração Works criado em `supabase/tests/works_core_catalog_integration.test.sql` com 6 asserções, ainda não executado.
-- Consultas SQL directas após a migration Works confirmaram a coluna opcional, FK composta `RESTRICT`, índice e integração das duas RPCs e da função de materialidade.
+- Teste estrutural pgTAP criado em `supabase/tests/core_product_service_catalog.test.sql` com 35 asserções, ainda não executado pelo runner pgTAP. Em 28-12-2026, as mesmas 35 condições estruturais foram verificadas por consulta SQL somente de leitura na base oficial: 35/35 passaram.
+- Teste de integração Works criado em `supabase/tests/works_core_catalog_integration.test.sql` com 6 asserções, ainda não executado pelo runner pgTAP. Em 28-12-2026, as 6 condições estruturais equivalentes foram verificadas por consulta SQL somente de leitura na base oficial: 6/6 passaram.
+- Consultas SQL directas após a migration Works confirmaram a coluna opcional, FK composta `RESTRICT`, índice e integração das duas RPCs e da função de materialidade; verificação estruturada repetida: 6/6 condições passaram.
 - Testes comportamentais negativos de duplicados, cross-workspace, Viewer/Editor/Owner, transferência de workspace e snapshots continuam pendentes.
 - Workflows CI/database-tests para os commits recentes estão em fila, sem resultado confirmado.
 - Build, lint e testes focados ainda sem resultado: workflows CI/database-tests em fila; Vercel assinalou `build-rate-limit` e o deployment público não contém ainda a interface do catálogo.
