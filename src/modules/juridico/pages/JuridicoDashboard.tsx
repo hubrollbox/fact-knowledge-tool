@@ -1,4 +1,5 @@
 import { QueryState } from '@/components/common/QueryState';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useProcessos } from '../hooks/useProcessos';
 import { usePrazosUrgentes } from '../hooks/usePrazos';
@@ -6,13 +7,15 @@ import { ProcessoCard } from '../components/ProcessoCard';
 import { PrazosBadge } from '../components/PrazosBadge';
 import { Button } from '@/components/ui/button';
 import { Plus, Briefcase } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { ProcessoNovoDialog } from '../components/ProcessoNovoDialog';
 import { ClientesConflitosCard } from '../components/ClientesConflitosCard';
 
 export function JuridicoDashboard() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const {
     data: processos,
     isLoading,
@@ -25,6 +28,12 @@ export function JuridicoDashboard() {
     refetch: refetchPrazos,
   } = usePrazosUrgentes();
   const [novoOpen, setNovoOpen] = useState(false);
+  useEffect(() => {
+    if (location.hash === '#novo-processo') {
+      setNovoOpen(true);
+      navigate(location.pathname, { replace: true });
+    }
+  }, [location.hash, location.pathname, navigate]);
   const [search, setSearch] = useState('');
   const processosFiltrados = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-PT');
