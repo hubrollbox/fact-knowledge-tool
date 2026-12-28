@@ -33,6 +33,7 @@ O quadro é um mapa inicial. Não prova que todos os consumidores, buckets, poli
 
 - **Compliance:** o contrato F1b define a entidade de domínio `compliance_evidence` e ligações tipadas (`compliance_control_evidence`, `compliance_assessment_evidence`, `compliance_action_evidence`). Rejeita uma relação polimórfica genérica `entity_type/entity_id`. O Core tem de suportar adaptadores tipados sem substituir estas relações por uma associação genérica não validada.
 - **Finance:** preservar a regra de exactamente um pai (`finance_item` ou `finance_transaction`) e as permissões independentes `view_documents` / `manage_documents`. Não inferir acesso documental a partir do acesso geral às finanças.
+- **Cofre — consulta e descarga comuns:** `CoreVaultPage.tsx` invoca `fkt-vault-read` para listar e descarregar documentos do espaço de trabalho. A listagem está limitada ao Owner no cliente e usa `fkt_vault_list_owner_documents`; a descarga volta a resolver a autorização no servidor, confirma dimensão e SHA-256 contra o registo e a análise, regista o evento de descarga e transmite os bytes sem URL reutilizável. Isto não prova ainda integração transversal dos módulos nem acesso de Editor/Viewer; a interface mantém esses perfis bloqueados enquanto os controlos não estiverem concluídos.
 - **Consumidores de Storage ainda não consolidados:** Lex (`FIRACSections.tsx`) e dossiers legados (`DocumentosTab.tsx`) fazem leitura com `openPrivateStorageFile`, usando sessão autenticada e RLS, sem URL assinada reutilizável; a leitura não passa ainda por um contrato comum de Edge Function. Fotografias Works submetidas usam `download-works-photo`; a fila offline apenas sincroniza capturas por `upload-works-photo`. Finance (`FinanceDocumentsPanel.tsx`) e Suporte (`AjudaSuporte.tsx`) usam os seus contratos próprios de Edge Function. Confirmar cada fluxo antes de o migrar para o Cofre comum.
 - **Evidência gerada:** geração e download dos relatórios Inspect usam Edge Functions dedicadas e bucket privado. Preservar o ciclo de vida do artefacto gerado e as verificações server-side de autorização/integridade.
 - **Inspect:** `inspect_organisations.workspace_id` é a relação conhecida com workspace para o gate da organização. Não prova, por si só, a validade de converter todas as ligações de evidência/auditoria.
@@ -402,3 +403,12 @@ Commits na `main`: `e0fbf9f` (migration), `9328d7d` (testes), `848633c` (interfa
 - Os anexos continuam sujeitos à política Storage da atribuição activa; não foi confirmado um endpoint de servidor dedicado para descarregar estes anexos.
 - O relatório PDF é descarregado através de `download-inspect-audit-report`, invocado por pedido HTTP autenticado em `InspectAudits.tsx`. A função volta a validar a sessão e a autorização da submissão, verifica dimensão e SHA-256 e transmite o ficheiro sem URL reutilizável.
 - A existência da função ACTIVE não demonstra, por si só, a validação do percurso no navegador com utilizadores reais nem a revogação efectiva após alteração de atribuição. Esses testes continuam pendentes.
+
+
+## 2.8 Cofre — consulta e descarga comuns (28/12/2026)
+
+- A página `CoreVaultPage.tsx` só apresenta a consulta a utilizadores com papel Owner; Editors e Viewers recebem uma mensagem de acesso ainda não disponibilizado.
+- A listagem invoca `fkt-vault-read` com a acção `list`; a função autentica a sessão, confirma o estado de acesso à conta e chama `fkt_vault_list_owner_documents`.
+- A descarga invoca a mesma função com a acção `download`. O servidor volta a resolver a autorização para actor, espaço de trabalho, documento e versão; descarrega o objecto, confirma dimensão e SHA-256 contra o registo e o hash da análise, regista a descarga e só então transmite os bytes.
+- O cliente não recebe URL Storage assinada reutilizável. O código aplica `private, no-store` na resposta.
+- Este contrato está implementado para a consulta do Cofre por Owner. Não demonstra ainda integração de leitura de todos os documentos dos módulos nem acesso de Editor/Viewer. Não foram executados nesta passagem testes autenticados ou de revogação.
