@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/select';
 import { useDocumentos, useUploadDocumento } from '../hooks/useDocumentos';
 import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
-import { useClientesLex } from '../hooks/useClientesLex';
+import { useClientesLex, useCoreEntitiesLex } from '../hooks/useClientesLex';
 import {
   usePartes, useCreateParte, useDeleteParte,
   useFactos, useCreateFacto, useUpdateFacto, useFactosDocumentos, useLinkFactoDocumento, useUnlinkFactoDocumento,
@@ -79,8 +79,10 @@ export function PartesTab({ processoId }: { processoId: string }) {
   const create = useCreateParte(processoId);
   const remove = useDeleteParte(processoId);
   const { data: clientes = [] } = useClientesLex();
+  const { data: coreEntities = [] } = useCoreEntitiesLex();
   const [open, setOpen] = useState(false);
   const [clienteId, setClienteId] = useState('none');
+  const [coreEntityId, setCoreEntityId] = useState('none');
   const [nome, setNome] = useState('');
   const [tipo, setTipo] = useState('cliente');
   const [nif, setNif] = useState('');
@@ -88,13 +90,36 @@ export function PartesTab({ processoId }: { processoId: string }) {
   const [mandatario, setMandatario] = useState('');
   const [notas, setNotas] = useState('');
 
+  const clienteSeleccionado = clientes.find(cliente => cliente.id === clienteId);
+  const entidadeSeleccionada = coreEntities.find(entity => entity.id === coreEntityId);
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     try {
-      await create.mutateAsync({ nome, tipo, nif: nif || null, contacto: contacto || null, mandatario: mandatario || null, notas: notas || null, cliente_id: tipo === 'cliente' && clienteId !== 'none' ? clienteId : null });
+      await create.mutateAsync({
+        nome,
+        tipo,
+        nif: nif || null,
+        contacto: contacto || null,
+        mandatario: mandatario || null,
+        notas: notas || null,
+        cliente_id: clienteId !== 'none' ? clienteId : null,
+        core_entity_id: clienteId !== 'none'
+          ? clienteSeleccionado?.core_entity_id ?? null
+          : coreEntityId !== 'none' ? coreEntityId : null,
+      });
       toast.success('Parte adicionada ao processo');
-      setOpen(false); setNome(''); setNif(''); setContacto(''); setMandatario(''); setNotas(''); setClienteId('none');
-    } catch (error) { ErrorToast(error, 'Não foi possível adicionar a parte'); }
+      setOpen(false);
+      setNome('');
+      setNif('');
+      setContacto('');
+      setMandatario('');
+      setNotas('');
+      setClienteId('none');
+      setCoreEntityId('none');
+    } catch (error) {
+      ErrorToast(error, 'Não foi possível adicionar a parte');
+    }
   }
 
   return (
@@ -106,16 +131,28 @@ export function PartesTab({ processoId }: { processoId: string }) {
       <CardContent>
         {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : partes.length === 0 ? <EmptyState>Não existem partes registadas neste processo.</EmptyState> : (
           <div className="space-y-2">
-            {partes.map(parte => (
-              <div id={`parte-${parte.id}`} key={parte.id} className="flex items-start justify-between gap-3 rounded-md border p-3">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{parte.nome}</span><Badge variant="secondary">{parte.tipo}</Badge></div>
-                  <p className="text-xs text-muted-foreground">{[parte.nif && `NIF: ${parte.nif}`, parte.cliente_id && clientes.find(c => c.id === parte.cliente_id)?.nome && `Cliente: ${clientes.find(c => c.id === parte.cliente_id)?.nome}`, parte.contacto, parte.mandatario && `Mandatário: ${parte.mandatario}`].filter(Boolean).join(' · ') || 'Sem contactos adicionais'}</p>
-                  {parte.notas && <p className="mt-1 whitespace-pre-wrap text-sm">{parte.notas}</p>}
+            {partes.map(parte => {
+              const entidade = coreEntities.find(entity => entity.id === parte.core_entity_id);
+              const cliente = clientes.find(item => item.id === parte.cliente_id);
+              return (
+                <div id={`parte-${parte.id}`} key={parte.id} className="flex items-start justify-between gap-3 rounded-md border p-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{parte.nome}</span><Badge variant="secondary">{parte.tipo}</Badge></div>
+                    <p className="text-xs text-muted-foreground">
+                      {[
+                        parte.nif && `NIF: ${parte.nif}`,
+                        cliente?.nome && `Cliente Lex: ${cliente.nome}`,
+                        entidade?.name && `Cadastro Core: ${entidade.name}`,
+                        parte.contacto,
+                        parte.mandatario && `Mandatário: ${parte.mandatario}`,
+                      ].filter(Boolean).join(' · ') || 'Sem contactos adicionais'}
+                    </p>
+                    {parte.notas && <p className="mt-1 whitespace-pre-wrap text-sm">{parte.notas}</p>}
+                  </div>
+                  <Button size="icon" variant="ghost" aria-label="Eliminar parte" disabled={remove.isPending} onClick={async () => { try { await remove.mutateAsync(parte.id); toast.success('Parte removida'); } catch (error) { ErrorToast(error, 'Não foi possível remover a parte'); } }}><Trash2 className="h-4 w-4" /></Button>
                 </div>
-                <Button size="icon" variant="ghost" aria-label="Eliminar parte" disabled={remove.isPending} onClick={async () => { try { await remove.mutateAsync(parte.id); toast.success('Parte removida'); } catch (error) { ErrorToast(error, 'Não foi possível remover a parte'); } }}><Trash2 className="h-4 w-4" /></Button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </CardContent>
@@ -125,7 +162,28 @@ export function PartesTab({ processoId }: { processoId: string }) {
           <form onSubmit={save} className="space-y-3">
             <div className="space-y-1"><Label>Nome</Label><Input required value={nome} onChange={e => setNome(e.target.value)} /></div>
             <div className="space-y-1"><Label>Tipo</Label><Select value={tipo} onValueChange={setTipo}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['cliente','contraparte','testemunha','perito','outro'].map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select></div>
-            {tipo === 'cliente' && <div className="space-y-1"><Label>Associar ao cadastro de cliente</Label><Select value={clienteId} onValueChange={setClienteId}><SelectTrigger><SelectValue placeholder="Seleccionar cliente (opcional)" /></SelectTrigger><SelectContent><SelectItem value="none">Sem associação</SelectItem>{clientes.map(cliente => <SelectItem key={cliente.id} value={cliente.id}>{cliente.nome}{cliente.nif ? ` — ${cliente.nif}` : ''}</SelectItem>)}</SelectContent></Select></div>}
+            <div className="space-y-1">
+              <Label>Associar a ficha de cliente Lex (opcional)</Label>
+              <Select value={clienteId} onValueChange={value => { setClienteId(value); setCoreEntityId('none'); }}>
+                <SelectTrigger><SelectValue placeholder="Seleccionar cliente" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Sem ficha de cliente</SelectItem>
+                  {clientes.map(cliente => <SelectItem key={cliente.id} value={cliente.id}>{cliente.nome}{cliente.nif ? ` — ${cliente.nif}` : ''}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              {clienteSeleccionado && !clienteSeleccionado.core_entity_id && <p className="text-xs text-muted-foreground">Esta ficha legada ainda não está ligada ao cadastro Core. Edite a ficha de cliente para criar essa ligação.</p>}
+            </div>
+            <div className="space-y-1">
+              <Label>Associar a entidade do cadastro Core (opcional)</Label>
+              <Select value={coreEntityId} disabled={clienteId !== 'none'} onValueChange={value => { setCoreEntityId(value); setClienteId('none'); }}>
+                <SelectTrigger><SelectValue placeholder="Seleccionar entidade Core" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Sem associação directa</SelectItem>
+                  {coreEntities.map(entity => <SelectItem key={entity.id} value={entity.id}>{entity.name}{entity.tax_id ? ` — ${entity.tax_id}` : ''} ({entity.entity_type === 'person' ? 'Pessoa' : 'Organização'})</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">Permite associar contrapartes, testemunhas, peritos e outros intervenientes a uma identidade já existente no FKT Core.</p>
+            </div>
             <div className="grid grid-cols-2 gap-3"><div className="space-y-1"><Label>NIF</Label><Input value={nif} onChange={e => setNif(e.target.value)} /></div><div className="space-y-1"><Label>Contacto</Label><Input value={contacto} onChange={e => setContacto(e.target.value)} /></div></div>
             <div className="space-y-1"><Label>Mandatário</Label><Input value={mandatario} onChange={e => setMandatario(e.target.value)} /></div>
             <div className="space-y-1"><Label>Notas</Label><Textarea value={notas} onChange={e => setNotas(e.target.value)} rows={3} /></div>
