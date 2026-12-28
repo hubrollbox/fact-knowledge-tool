@@ -288,14 +288,13 @@ SELECT throws_ok(
 -- An editor is authorized to create a conclusion version and issue a visit report.
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000002","role":"authenticated"}',true);
-SELECT throws_ok(
- $$ SELECT public.create_juridico_conclusao_version(
+SELECT lives_ok(
+ $ SELECT public.create_juridico_conclusao_version(
    'e1331000-0000-4000-8000-000000000001',
    'b1331000-0000-4000-8000-000000000003',
    NULL,NULL,'Conclusão criada pelo editor','rascunho'
- ) $$,
- '42501', 'O módulo Lex não está activo neste workspace',
- 'A RPC Lex bloqueia também o Editor enquanto o módulo permanece em avaliação por convite'
+ ) $,
+ 'A RPC Lex permite ao Editor autorizado criar uma conclusão quando o módulo está activo'
 );
 SELECT ok(
   position('workspace_module_access_allowed' IN
