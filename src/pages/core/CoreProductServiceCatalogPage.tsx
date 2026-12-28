@@ -140,8 +140,13 @@ export default function CoreProductServiceCatalogPage() {
 
   const toggleConfig = async (table: 'core_units' | 'core_catalog_categories' | 'core_tax_profiles', id: string, active: boolean) => {
     if (!workspace?.id || !canWrite) return;
-    const { error } = await supabase.from(table).update({ is_active: !active }).eq('id', id).eq('workspace_id', workspace.id);
-    if (error) toast.error('Não foi possível alterar o estado: ' + error.message);
+    const payload = { is_active: !active };
+    const result = table === 'core_units'
+      ? await supabase.from('core_units').update(payload).eq('id', id).eq('workspace_id', workspace.id)
+      : table === 'core_catalog_categories'
+        ? await supabase.from('core_catalog_categories').update(payload).eq('id', id).eq('workspace_id', workspace.id)
+        : await supabase.from('core_tax_profiles').update(payload).eq('id', id).eq('workspace_id', workspace.id);
+    if (result.error) toast.error('Não foi possível alterar o estado: ' + result.error.message);
     else await load();
   };
 
