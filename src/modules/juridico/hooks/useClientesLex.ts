@@ -31,6 +31,23 @@ function clean(value?: string | null) {
   return value?.trim() || null;
 }
 
+export function useCoreEntitiesLex() {
+  const workspaceId = useLexWorkspaceId();
+  return useQuery({
+    queryKey: ['core_entities_lex', workspaceId],
+    queryFn: async () => {
+      if (!workspaceId) return [];
+      const { data, error } = await supabase.from('core_entities')
+        .select('id,name,entity_type,tax_id')
+        .eq('workspace_id', workspaceId)
+        .order('name');
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: !!workspaceId,
+  });
+}
+
 export function useClientesLex() {
   const workspaceId = useLexWorkspaceId();
   return useQuery({
