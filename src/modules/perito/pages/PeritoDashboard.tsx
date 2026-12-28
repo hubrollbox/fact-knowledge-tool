@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BriefcaseBusiness, Plus, Search, CalendarClock, ArrowUpRight, ClipboardCheck, Clock3 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -63,10 +63,18 @@ const statusLabels: Record<string, string> = {
 };
 
 export function PeritoDashboard() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { workspace } = useModuloActivo();
   const { canWrite } = useWorkspaceRole();
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
+  useEffect(() => {
+    if (location.hash === '#novo-processo') {
+      setDialogOpen(true);
+      navigate(location.pathname, { replace: true });
+    }
+  }, [location.hash, location.pathname, navigate]);
   const [reference, setReference] = useState('');
   const [title, setTitle] = useState('');
   const [scope, setScope] = useState('');
