@@ -158,8 +158,9 @@ export function CoreFinanceSummary() {
             if (tx.transaction_type === 'income' || tx.transaction_type === 'transfer_in') balance += Number(tx.amount);
             else if (tx.transaction_type === 'expense' || tx.transaction_type === 'transfer_out') balance -= Number(tx.amount);
             if (tx.transaction_date.startsWith(month.key)) {
-              if (tx.transaction_type === 'income' || tx.transaction_type === 'transfer_in') inflows += Number(tx.amount);
-              else if (tx.transaction_type === 'expense' || tx.transaction_type === 'transfer_out') outflows += Number(tx.amount);
+              // Internal transfers affect account balances, but are not external cash inflows/outflows.
+              if (tx.transaction_type === 'income') inflows += Number(tx.amount);
+              else if (tx.transaction_type === 'expense') outflows += Number(tx.amount);
             }
           });
         });
@@ -246,7 +247,7 @@ export function CoreFinanceSummary() {
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">Entradas e saídas incluem movimentos entre contas. O saldo final resulta dos saldos iniciais e dos movimentos registados até ao fim de cada mês. Cada activo é apresentado separadamente.</p>
+              <p className="mt-2 text-xs text-muted-foreground">Entradas e saídas representam movimentos externos; transferências entre contas afectam o saldo, mas não são contadas como entradas ou saídas. O saldo final resulta dos saldos iniciais e dos movimentos registados até ao fim de cada mês. Cada activo é apresentado separadamente.</p>
             </CardContent>
           </Card>
         ))}
