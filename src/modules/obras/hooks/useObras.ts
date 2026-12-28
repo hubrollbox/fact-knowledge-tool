@@ -63,11 +63,17 @@ export function useVisitas(obraId?: string) {
         if (user?.id && ws) await guardarSnapshotOffline({ userId: user.id, workspaceId: ws, obraId: obraId!, entity: 'visitas', data: remote }).catch(() => undefined);
       } catch (error) {
         if (!isFalhaDeLigacao(error)) throw error;
-        if (user?.id && ws) remote = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'visitas') ?? [];
+        if (user?.id && ws) {
+          const snapshot = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'visitas');
+          if (snapshot === null) throw new Error('Sem ligação: não existe uma cópia local do diário desta obra.');
+          remote = snapshot;
+        } else throw error;
       }
     } else if (user?.id && ws) {
-      remote = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'visitas') ?? [];
-    }
+      const snapshot = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'visitas');
+      if (snapshot === null) throw new Error('Sem ligação: não existe uma cópia local do diário desta obra.');
+      remote = snapshot;
+    } else throw new Error('Sem sessão válida para consultar o diário offline.');
     if (!user?.id || !ws) return remote;
     const pending = await listarOperacoesOffline(user.id, ws);
     const local = pending.filter((op) => op.entity === 'visita' && op.payload.obra_id === obraId).map((op) => op.payload);
@@ -87,11 +93,17 @@ export function useOcorrencias(obraId?: string) {
         if (user?.id && ws) await guardarSnapshotOffline({ userId: user.id, workspaceId: ws, obraId: obraId!, entity: 'ocorrencias', data: remote }).catch(() => undefined);
       } catch (error) {
         if (!isFalhaDeLigacao(error)) throw error;
-        if (user?.id && ws) remote = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'ocorrencias') ?? [];
+        if (user?.id && ws) {
+          const snapshot = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'ocorrencias');
+          if (snapshot === null) throw new Error('Sem ligação: não existe uma cópia local das ocorrências desta obra.');
+          remote = snapshot;
+        } else throw error;
       }
     } else if (user?.id && ws) {
-      remote = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'ocorrencias') ?? [];
-    }
+      const snapshot = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'ocorrencias');
+      if (snapshot === null) throw new Error('Sem ligação: não existe uma cópia local das ocorrências desta obra.');
+      remote = snapshot;
+    } else throw new Error('Sem sessão válida para consultar ocorrências offline.');
     if (!user?.id || !ws) return remote;
     const pending = await listarOperacoesOffline(user.id, ws);
     const local = pending.filter((op) => op.entity === 'ocorrencia' && op.payload.obra_id === obraId).map((op) => op.payload);
@@ -145,8 +157,11 @@ export function useAcoes(obraId?: string) {
       if (user?.id && ws) await guardarSnapshotOffline({ userId: user.id, workspaceId: ws, obraId: obraId!, entity: 'acoes', data: data ?? [] }).catch(() => undefined);
       return data;
     } catch (error) {
-      if (!isFalhaDeLigacao(error) || !user?.id || !ws) throw error;
-      return await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'acoes') ?? [];
+      if (!isFalhaDeLigacao(error)) throw error;
+      if (!user?.id || !ws) throw error;
+      const snapshot = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'acoes');
+      if (snapshot === null) throw new Error('Sem ligação: não existe uma cópia local das acções desta obra.');
+      return snapshot;
     }
   } });
 }
