@@ -49,6 +49,7 @@ function printSnapshot(version: Version) {
     toast.error('O relatório foi bloqueado pelo browser. Permita janelas para imprimir.');
     return;
   }
+  reportWindow.opener = null;
 
   const snapshot = snapshotRow(version.content_snapshot);
   const report = snapshotRow(snapshot.report);
