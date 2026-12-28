@@ -10,7 +10,7 @@ Uma conta pode participar em vários espaços de trabalho, trabalhando num espa�
 
 ## FKT Core
 
-O FKT Core é gratuito permanentemente e pode ser utilizado sem contratar módulos especializados, nos termos de acesso publicados. A regra de inactividade só se aplica quando não existe qualquer módulo operacional activo: após 12 meses consecutivos sem operação funcional iniciada por utilizador e concluída com sucesso, o workspace é bloqueado. Login, navegação, leitura e automações sem acção funcional humana não contam. Enquanto existir um módulo operacional activo, o Core mantém-se acessível; a reactivação de workspace bloqueado depende exclusivamente do Administrador Global, com motivo e registo de auditoria. Inclui gestão de espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda e acompanhamento da actividade.
+O FKT Core é gratuito permanentemente e pode ser utilizado sem contratar módulos especializados, nos termos de acesso publicados. O acesso ao FKT Core está sujeito a uma regra de elegibilidade por inactividade: pode ser bloqueado após 12 meses consecutivos sem actividade funcional iniciada por um utilizador. Login, navegação, leitura e automações sem acção funcional humana não contam. A reactivação depende exclusivamente do Administrador Global, exige motivo e fica sujeita a registo de auditoria. Inclui gestão de espaços de trabalho, membros, permissões, entidades, catálogo de produtos e serviços, projectos, assuntos, tarefas, agenda, Tesouraria e acompanhamento da actividade.
 
 - Finance (Tesouraria) é uma área funcional integrada no Core, não um módulo adicional.
 - O FKT Cofre é o serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. A listagem de documentos está disponível para utilizadores autorizados; carregamento, análise antimalware, disponibilização/descarga segura e integração transversal continuam sujeitos a validação.
@@ -18,12 +18,12 @@ O FKT Core é gratuito permanentemente e pode ser utilizado sem contratar módul
 ## Módulos e estado público
 
 - **FKT Obras** — fiscalização e acompanhamento de obras, visitas, diário, ocorrências, evidências e acções. Em preparação; sem acesso público aberto.
-- **FKT Inspecção** — organização e acompanhamento de processos HACCP e segurança alimentar. Em preparação; sem acesso público aberto.
+- **FKT Inspeção** — organização e acompanhamento de processos HACCP e segurança alimentar. Em preparação; sem acesso público aberto.
 - **FKT Conformidade** — organização de obrigações, controlos, evidências e avaliações humanas. Em preparação; sem acesso público aberto.
 - **FKT Vistoria** — organização de vistorias técnicas imobiliárias. Em preparação; sem acesso público aberto.
 - **FKT Jurídico** — dossiers, factos, documentos, prazos e estruturação de análise FIRAC. Avaliação exclusivamente por convite; sem acesso operacional.
 - **FKT Veterinária** — informação de animais, ninhadas e alojamento. Em preparação; sem acesso público aberto.
-- **FKT Frotas** — âmbito previsto para activos, pessoas, afectações, contratos, eventos e manutenção. Em preparação; não disponível para utilização, contratação ou pedido de activação.
+- **FKT Frotas** — base operacional disponível em regime de activação controlada por workspace; activos, pessoas, afectações, contratos, eventos, manutenção e importação/exportação CSV. Eventos com custo positivo criam um compromisso a pagar na Tesouraria do mesmo workspace, sem criar movimento de caixa ou liquidação. A criação automática de receitas e o pipeline persistente de importações continuam por implementar.
 
 A descrição de um módulo representa o seu âmbito e não prova disponibilidade operacional. Não inferir certificação, conformidade automática, aconselhamento profissional ou integração externa.
 
@@ -49,6 +49,6 @@ A base URL abaixo é o endereço actual do alojamento Vercel e deverá ser subst
 - Privacidade: https://v0-fact-knowledge-tool.vercel.app/privacidade
 - Licença: https://v0-fact-knowledge-tool.vercel.app/licenca
 - Entrar ou criar conta: https://v0-fact-knowledge-tool.vercel.app/login
-- Contacto: mailto:brandadministration@gmail.com
+- Contacto: https://v0-fact-knowledge-tool.vercel.app/contacto
 
 A documentação de utilização está na área Ajuda e Suporte da aplicação, após iniciar sessão. Não existe actualmente uma página pública autónoma em /docs.
