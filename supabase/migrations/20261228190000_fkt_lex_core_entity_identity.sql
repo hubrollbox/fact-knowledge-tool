@@ -8,7 +8,7 @@ ALTER TABLE public.juridico_clientes
   ADD CONSTRAINT juridico_clientes_core_entity_workspace_fk
   FOREIGN KEY (core_entity_id, workspace_id)
   REFERENCES public.core_entities(id, workspace_id)
-  ON DELETE RESTRICT;
+  ON DELETE NO ACTION;
 
 CREATE UNIQUE INDEX juridico_clientes_workspace_core_entity_unique
   ON public.juridico_clientes(workspace_id, core_entity_id)
@@ -22,7 +22,7 @@ ALTER TABLE public.juridico_partes
   ADD CONSTRAINT juridico_partes_core_entity_workspace_fk
   FOREIGN KEY (core_entity_id, workspace_id)
   REFERENCES public.core_entities(id, workspace_id)
-  ON DELETE RESTRICT;
+  ON DELETE NO ACTION;
 
 CREATE INDEX juridico_partes_workspace_core_entity_idx
   ON public.juridico_partes(workspace_id, core_entity_id)
