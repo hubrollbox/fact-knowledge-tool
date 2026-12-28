@@ -171,7 +171,7 @@ export function WorksCampo() {
       <main className="mx-auto min-h-screen w-full max-w-3xl space-y-5 px-4 py-6 sm:px-6">
         <CampoHeader moduleName="FKT Obras" title="Acções atribuídas" description="Trabalho autorizado para executar no terreno." />
         {acoes.isLoading ? <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A carregar acções…</div> : null}
-        {acoes.isError ? <p role="alert" className="text-sm text-destructive">Não foi possível consultar as acções atribuídas.</p> : null}
+        {acoes.isError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível consultar as acções atribuídas.</span><Button type="button" size="sm" variant="outline" onClick={() => void acoes.refetch()} disabled={acoes.isFetching}>Tentar novamente</Button></div> : null}
         {!acoes.isLoading && !acoes.isError && !acoes.data?.length ? (
           <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Não existem acções atribuídas e activas.</CardContent></Card>
         ) : null}
@@ -210,7 +210,7 @@ export function WorksCampo() {
     <main className="mx-auto min-h-screen w-full max-w-3xl space-y-5 px-4 py-6 sm:px-6">
       <Button variant="ghost" asChild className="-ml-3"><Link to="/obras/campo"><ArrowLeft className="mr-2 h-4 w-4" />Voltar às minhas acções</Link></Button>
       {contexto.isLoading ? <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A carregar contexto…</div> : null}
-      {contexto.isError || !contexto.data ? <Card><CardContent className="py-6 text-sm text-destructive">A acção não está atribuída ou o acesso Campo foi revogado.</CardContent></Card> : (
+      {contexto.isError ? <Card role="alert"><CardContent className="flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-destructive"><span>Não foi possível carregar o contexto da acção.</span><Button type="button" size="sm" variant="outline" onClick={() => void contexto.refetch()} disabled={contexto.isFetching}>Tentar novamente</Button></CardContent></Card> : !contexto.data ? <Card><CardContent className="py-6 text-sm text-muted-foreground">A acção não está atribuída ou o acesso Campo foi revogado.</CardContent></Card> : (
         <>
           <CampoHeader moduleName="FKT Obras" title={contexto.data.obra_nome} description={contexto.data.descricao} />
           <Card>
