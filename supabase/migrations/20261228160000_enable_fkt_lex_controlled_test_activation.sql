@@ -90,11 +90,14 @@ BEGIN
     RAISE EXCEPTION 'Workspace inexistente' USING ERRCODE = 'P0002';
   END IF;
 
-  SELECT wm.is_active INTO _was_active
+  PERFORM 1
   FROM public.workspace_modules wm
   WHERE wm.workspace_id = _workspace_id
     AND wm.module_slug = _module_slug
   FOR UPDATE;
+
+  SELECT private.workspace_module_is_active(_workspace_id, _module_slug)
+    INTO _was_active;
 
   IF COALESCE(_was_active, false) THEN
     RAISE EXCEPTION 'O módulo já está activo neste workspace'
@@ -256,6 +259,8 @@ COMMENT ON FUNCTION public.fkt_workspace_active_modules(uuid) IS
   'Lista módulos efectivamente activos no workspace do actor, combinando membership/leitura e o gate central de entitlement.';
 COMMENT ON FUNCTION private.workspace_module_is_active(uuid, text) IS
   'A activação é específica por workspace e registada em workspace_modules. Lex exige também um evento explícito de activação controlada, pelo que os registos históricos não concedem acesso. O acesso continua sujeito a membership, permissões e RLS.';
+COMMENT ON FUNCTION private.workspace_module_access_allowed(uuid, text) IS
+  'Restrictive module gate. Non-admin access requires the central workspace entitlement predicate; Lex requires a specific controlled-test activation audit marker. Global Admin retains the privileged access exception.';
 COMMENT ON FUNCTION private.fkt_global_admin_activate_module(uuid, text, text) IS
   'Activação manual por workspace, exclusiva do Administrador Global e registada em auditoria. Lex pode ser activado apenas para workspaces seleccionados; não implica disponibilidade pública.';
 COMMIT;
