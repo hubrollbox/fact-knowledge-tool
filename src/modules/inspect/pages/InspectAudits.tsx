@@ -404,7 +404,10 @@ function AuditWorkspace() {
   },'Evidência anexada'); };
   const openEvidence = async (item:Row) => {
     try {
-      const {data,error}=await supabase.storage.from('inspect-evidencias').download(item.storage_path);
+      const {data,error}=await db.functions.invoke('download-inspect-audit-evidence',{
+        body:{evidence_id:item.id},
+        responseType:'blob',
+      });
       if(error) throw error;
       const objectUrl=URL.createObjectURL(data);
       const link=document.createElement('a');
