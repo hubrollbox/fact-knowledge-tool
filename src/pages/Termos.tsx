@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { setPublicPageMetadata } from '@/lib/seo';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
-import { getContactoMailto } from '@/constants/contactos';
 
 export default function Termos() {
   useEffect(() => {
@@ -13,14 +13,14 @@ export default function Termos() {
       <PublicHeader />
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Termos e Condições de Utilização</h1>
-        <p className="text-sm text-muted-foreground">Versão: 2026-12-25-v4 · Última revisão: 25 de dezembro de 2026</p>
+        <p className="text-sm text-muted-foreground">Versão: 2026-12-28-v5 · Última revisão: 28 de dezembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <p>Os presentes Termos e Condições regulam o acesso e a utilização da plataforma FKT — Gestão técnica com evidência, explorada pela Obtainssuccess, Lda. Ao criar uma conta ou utilizar áreas reservadas, o utilizador declara que teve oportunidade de consultar estes termos. A aceitação é registada quando o fluxo de registo ou utilização o exigir, com identificação da versão e data do registo. Se não concordar, não deve concluir o registo nem utilizar as áreas reservadas.</p>
 
           <h2 className="text-lg font-semibold">1. Identificação e contacto</h2>
           <p>A plataforma FKT é explorada por <strong>Obtainssuccess, Lda.</strong>, pessoa colectiva com o NIF <strong>515811165</strong> e sede na Rua Brito Capelo, Edifício Diplomata, n.º 663, 4450-075 Matosinhos, Portugal.</p>
-          <p>Para questões relacionadas com a plataforma e com estes termos, pode ser utilizado o endereço <a href={getContactoMailto()}>brandadministration@gmail.com</a>. Para assuntos relativos a dados pessoais, deve também ser consultada a <a href="/privacidade">Política de Privacidade</a>.</p>
+          <p>Para questões relacionadas com a plataforma e com estes termos, utilize o <Link to="/contacto">formulário de contacto</Link>. Para assuntos relativos a dados pessoais, consulte também a <Link to="/privacidade">Política de Privacidade</Link>.</p>
 
           <h2 className="text-lg font-semibold">2. Objecto e natureza do serviço</h2>
           <p>O FKT é uma plataforma digital modular destinada a estruturar, registar, organizar e acompanhar informação, documentos, evidências, análises e decisões em diferentes contextos de actividade profissional.</p>
@@ -34,7 +34,7 @@ export default function Termos() {
 
           <h2 className="text-lg font-semibold">4. Planos, contratação e pagamentos</h2>
           <p>Na versão actualmente disponibilizada, o FKT Core é gratuito. A plataforma não disponibiliza actualmente pagamentos, checkout, cobranças ou activação comercial automática. A criação de conta não constitui uma autorização para cobranças futuras.</p>
-          <p>O FKT Core é gratuito permanentemente, sem período experimental nem conversão automática para um plano pago. A gratuitidade não constitui uma garantia de disponibilidade ininterrupta, de acesso ilimitado ou de permanência indefinida. A regra de elegibilidade por inactividade só se aplica quando não exista qualquer módulo operacional activo no workspace: nessa situação, o acesso ao Core é bloqueado após 12 meses consecutivos sem uma operação funcional iniciada por um utilizador e concluída com sucesso. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam como actividade para este efeito. Enquanto existir pelo menos um módulo operacional activo, o Core mantém-se acessível. A reactivação de um workspace bloqueado não é automática: depende exclusivamente do Administrador Global, exige motivo e fica sujeita a registo de auditoria. Esta regra é uma condição de acesso por inactividade, não um prazo de oferta nem o fim da gratuitidade. O bloqueio não determina, por si só, a eliminação dos dados; a conservação e eventual eliminação continuam sujeitas à Política de Privacidade e às condições aplicáveis.</p>
+          <p>O FKT Core é gratuito permanentemente, sem período experimental nem conversão automática para um plano pago. A gratuitidade não constitui uma garantia de disponibilidade ininterrupta, de acesso ilimitado ou de permanência indefinida. O acesso ao FKT Core está sujeito a uma regra de elegibilidade por inactividade. O acesso pode ser bloqueado após 12 meses consecutivos sem actividade funcional iniciada por um utilizador. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam como actividade. A mera activação de um módulo não deve ser apresentada como substituto de actividade funcional. A reactivação de um workspace bloqueado não é automática: depende exclusivamente do Administrador Global, exige motivo e fica sujeita a registo de auditoria. Esta regra é uma condição de acesso por inactividade, não um prazo de oferta nem o fim da gratuitidade. O bloqueio não determina, por si só, a eliminação dos dados; a conservação e eventual eliminação continuam sujeitas à Política de Privacidade e às condições aplicáveis.</p>
           <p>Qualquer serviço pago ou alteração do modelo comercial dependerá de disponibilização expressa e de informação prévia sobre o serviço, funcionalidades incluídas, preço total e impostos, duração, renovação, limites, cancelamento e demais condições aplicáveis. A contratação dependerá de uma aceitação específica dessas condições; não será presumida a partir da aceitação destes termos gerais.</p>
           <p>Quando exista contratação paga, os meios de pagamento, a facturação, a renovação, o cancelamento e os reembolsos serão regulados pelas condições particulares apresentadas antes da contratação e pela legislação aplicável. Nenhuma cláusula destes termos afasta direitos imperativos dos consumidores, incluindo os relativos a informação pré-contratual, livre resolução quando aplicável e conformidade dos conteúdos ou serviços digitais.</p>
           <p>Os documentos de facturação serão emitidos nos termos da legislação fiscal aplicável. O utilizador deve assegurar que os dados de facturação fornecidos estão correctos.</p>
@@ -81,7 +81,7 @@ export default function Termos() {
 
           <h2 className="text-lg font-semibold">13. Lei aplicável e resolução de litígios</h2>
           <p>Estes termos regem-se pela lei portuguesa, sem prejuízo das normas imperativas de protecção dos consumidores e de outras normas que sejam aplicáveis. Quando o utilizador tenha a qualidade de consumidor, mantém o acesso aos meios de reclamação, resolução alternativa de litígios e tutela judicial legalmente reconhecidos.</p>
-          <p>Para qualquer questão relacionada com estes termos, pode contactar a entidade exploradora através de <a href={getContactoMailto()}>brandadministration@gmail.com</a>.</p>
+          <p>Para qualquer questão relacionada com estes termos, utilize o <Link to="/contacto">formulário de contacto</Link>.</p>
         </div>
       </main>
       <Footer />
