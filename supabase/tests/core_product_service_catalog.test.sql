@@ -34,17 +34,17 @@ SELECT ok(NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND ta
 SELECT ok(NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='core_tax_profiles' AND cmd='DELETE'), 'Não existe política DELETE para perfis fiscais');
 SELECT ok(NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='core_catalog_items' AND cmd='DELETE'), 'Não existe política DELETE para artigos');
 
-SELECT ok(EXISTS (SELECT 1 FROM information_schema.triggers WHERE trigger_schema='public' AND event_object_table='core_catalog_categories' AND trigger_name='fkt_core_activity_track'), 'Categorias registam actividade funcional');
-SELECT ok(EXISTS (SELECT 1 FROM information_schema.triggers WHERE trigger_schema='public' AND event_object_table='core_units' AND trigger_name='fkt_core_activity_track'), 'Unidades registam actividade funcional');
-SELECT ok(EXISTS (SELECT 1 FROM information_schema.triggers WHERE trigger_schema='public' AND event_object_table='core_tax_profiles' AND trigger_name='fkt_core_activity_track'), 'Perfis fiscais registam actividade funcional');
-SELECT ok(EXISTS (SELECT 1 FROM information_schema.triggers WHERE trigger_schema='public' AND event_object_table='core_catalog_items' AND trigger_name='fkt_core_activity_track'), 'Artigos registam actividade funcional');
+SELECT ok(EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname='core_catalog_categories' AND t.tgname='fkt_core_activity_track' AND NOT t.tgisinternal), 'Categorias registam actividade funcional');
+SELECT ok(EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname='core_units' AND t.tgname='fkt_core_activity_track' AND NOT t.tgisinternal), 'Unidades registam actividade funcional');
+SELECT ok(EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname='core_tax_profiles' AND t.tgname='fkt_core_activity_track' AND NOT t.tgisinternal), 'Perfis fiscais registam actividade funcional');
+SELECT ok(EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname='core_catalog_items' AND t.tgname='fkt_core_activity_track' AND NOT t.tgisinternal), 'Artigos registam actividade funcional');
 
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.core_catalog_items'::regclass AND conname='core_catalog_items_category_workspace_fk'), 'Categoria vinculada ao mesmo workspace');
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.core_catalog_items'::regclass AND conname='core_catalog_items_unit_workspace_fk'), 'Unidade vinculada ao mesmo workspace');
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.core_catalog_items'::regclass AND conname='core_catalog_items_tax_profile_workspace_fk'), 'Perfil fiscal vinculado ao mesmo workspace');
 
-SELECT ok(EXISTS (SELECT 1 FROM information_schema.triggers WHERE trigger_schema='public' AND event_object_table='core_catalog_items' AND trigger_name='core_catalog_items_validate_relations'), 'Artigos validam relações e estado activo');
-SELECT ok(EXISTS (SELECT 1 FROM information_schema.triggers WHERE trigger_schema='public' AND event_object_table='core_catalog_categories' AND trigger_name='core_catalog_categories_validate_scope'), 'Categorias impedem alterações incompatíveis com artigos existentes');
+SELECT ok(EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname='core_catalog_items' AND t.tgname='core_catalog_items_validate_relations' AND NOT t.tgisinternal), 'Artigos validam relações e estado activo');
+SELECT ok(EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname='core_catalog_categories' AND t.tgname='core_catalog_categories_validate_scope' AND NOT t.tgisinternal), 'Categorias impedem alterações incompatíveis com artigos existentes');
 
 SELECT ok(NOT has_function_privilege('authenticated','private.validate_core_catalog_item_relations()','EXECUTE') AND NOT has_function_privilege('anon','private.validate_core_catalog_item_relations()','EXECUTE'), 'Função interna de validação não é executável pelo cliente');
 
