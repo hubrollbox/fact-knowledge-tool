@@ -115,3 +115,38 @@ export function usePesquisarConflitosLex() {
     },
   });
 }
+
+
+export function useUpdateClienteLex() {
+  const workspaceId = useLexWorkspaceId();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, changes }: {
+      id: string;
+      changes: Partial<Pick<ClienteLexInput, 'nome' | 'nif' | 'contacto' | 'email' | 'notas'>>;
+    }) => {
+      if (!workspaceId) throw new Error('Sem workspace activo');
+      const normalized = {
+        ...changes,
+        ...(changes.nome !== undefined ? { nome: changes.nome.trim() } : {}),
+        ...(changes.nif !== undefined ? { nif: changes.nif?.trim() || null } : {}),
+        ...(changes.contacto !== undefined ? { contacto: changes.contacto?.trim() || null } : {}),
+        ...(changes.email !== undefined ? { email: changes.email?.trim() || null } : {}),
+        ...(changes.notas !== undefined ? { notas: changes.notas?.trim() || null } : {}),
+      };
+      if (normalized.nome !== undefined && !normalized.nome) {
+        throw new Error('O nome do cliente é obrigatório');
+      }
+      const { data, error } = await supabase.from('juridico_clientes')
+        .update(normalized)
+        .eq('id', id)
+        .eq('workspace_id', workspaceId)
+        .select('id,nome,nif,contacto,email,notas')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Não tem permissões para actualizar este cliente');
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_clientes', workspaceId] }),
+  });
+}
