@@ -2,7 +2,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
 
-SELECT plan(34);
+SELECT plan(35);
 
 SELECT ok(to_regclass('public.core_catalog_categories') IS NOT NULL, 'Tabela de categorias criada');
 SELECT ok(to_regclass('public.core_units') IS NOT NULL, 'Tabela de unidades criada');
@@ -47,6 +47,16 @@ SELECT ok(EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid 
 SELECT ok(EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname='core_catalog_categories' AND t.tgname='core_catalog_categories_validate_scope' AND NOT t.tgisinternal), 'Categorias impedem alterações incompatíveis com artigos existentes');
 
 SELECT ok(NOT has_function_privilege('authenticated','private.validate_core_catalog_item_relations()','EXECUTE') AND NOT has_function_privilege('anon','private.validate_core_catalog_item_relations()','EXECUTE'), 'Função interna de validação não é executável pelo cliente');
+SELECT ok(EXISTS (
+  SELECT 1 FROM pg_trigger t
+  JOIN pg_class c ON c.oid=t.tgrelid
+  JOIN pg_namespace n ON n.oid=c.relnamespace
+  WHERE n.nspname='public' AND c.relname='core_catalog_items'
+    AND t.tgname='core_catalog_items_validate_relations'
+    AND pg_get_triggerdef(t.oid) ILIKE '%unit_id%'
+    AND pg_get_triggerdef(t.oid) ILIKE '%default_tax_profile_id%'
+), 'Alterações de unidade e perfil fiscal também activam validação');
+
 
 SELECT * FROM finish();
 ROLLBACK;
