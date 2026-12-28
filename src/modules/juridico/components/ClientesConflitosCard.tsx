@@ -7,15 +7,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Search, UserRoundPlus, Users, Loader2, ExternalLink } from 'lucide-react';
-import { useClientesLex, useCreateClienteLex, usePesquisarConflitosLex } from '../hooks/useClientesLex';
+import { Search, UserRoundPlus, Users, Loader2, ExternalLink, Pencil } from 'lucide-react';
+import { useClientesLex, useCreateClienteLex, useUpdateClienteLex, usePesquisarConflitosLex } from '../hooks/useClientesLex';
 
 export function ClientesConflitosCard() {
   const navigate = useNavigate();
   const { data: clientes = [], isLoading } = useClientesLex();
   const create = useCreateClienteLex();
+  const update = useUpdateClienteLex();
   const search = usePesquisarConflitosLex();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState<(typeof clientes)[number] | null>(null);
+  const [notas, setNotas] = useState('');
   const [nome, setNome] = useState('');
   const [nif, setNif] = useState('');
   const [contacto, setContacto] = useState('');
@@ -25,13 +28,27 @@ export function ClientesConflitosCard() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     try {
-      await create.mutateAsync({ nome, nif, contacto, email });
+      await create.mutateAsync({ nome, nif, contacto, email, notas });
       toast.success('Cliente registado');
-      setNome(''); setNif(''); setContacto(''); setEmail('');
+      setNome(''); setNif(''); setContacto(''); setEmail(''); setNotas('');
       setDialogOpen(false);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível registar o cliente');
     }
+  }
+
+  function abrirEdicao(cliente: (typeof clientes)[number]) {
+    setEditing(cliente); setNome(cliente.nome); setNif(cliente.nif ?? '');
+    setContacto(cliente.contacto ?? ''); setEmail(cliente.email ?? ''); setNotas(cliente.notas ?? '');
+  }
+
+  async function guardarEdicao(e: React.FormEvent) {
+    e.preventDefault(); if (!editing) return;
+    try {
+      await update.mutateAsync({ id: editing.id, changes: { nome, nif, contacto, email, notas } });
+      toast.success('Ficha de cliente actualizada'); setEditing(null);
+      setNome(''); setNif(''); setContacto(''); setEmail(''); setNotas('');
+    } catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível actualizar o cliente'); }
   }
 
   async function pesquisar(e: React.FormEvent) {
@@ -91,8 +108,9 @@ export function ClientesConflitosCard() {
             <div className="grid gap-2 sm:grid-cols-2">
               {clientes.map(cliente => (
                 <div key={cliente.id} className="rounded-md border p-3">
-                  <p className="font-medium">{cliente.nome}</p>
-                  <p className="text-xs text-muted-foreground">{[cliente.nif && `NIF ${cliente.nif}`, cliente.email, cliente.contacto].filter(Boolean).join(' · ') || 'Sem dados adicionais'}</p>
+                  <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="font-medium">{cliente.nome}</p>
+                  <p className="text-xs text-muted-foreground">{[cliente.nif && `NIF ${cliente.nif}`, cliente.email, cliente.contacto].filter(Boolean).join(' · ') || 'Sem dados adicionais'}</p></div>
+                  <Button size="icon" variant="ghost" aria-label={`Editar ${cliente.nome}`} onClick={() => abrirEdicao(cliente)}><Pencil className="h-4 w-4" /></Button></div>
                 </div>
               ))}
             </div>
@@ -107,10 +125,25 @@ export function ClientesConflitosCard() {
             <div className="space-y-1"><Label htmlFor="lex-cliente-nif">NIF</Label><Input id="lex-cliente-nif" value={nif} onChange={e => setNif(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="lex-cliente-contacto">Contacto</Label><Input id="lex-cliente-contacto" value={contacto} onChange={e => setContacto(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="lex-cliente-email">E-mail</Label><Input id="lex-cliente-email" type="email" value={email} onChange={e => setEmail(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="lex-cliente-notas">Notas</Label><Input id="lex-cliente-notas" value={notas} onChange={e => setNotas(e.target.value)} /></div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>
               <Button type="submit" disabled={create.isPending || !nome.trim()}>{create.isPending ? 'A guardar…' : 'Guardar cliente'}</Button>
             </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={!!editing} onOpenChange={open => { if (!open) { setEditing(null); setNome(''); setNif(''); setContacto(''); setEmail(''); setNotas(''); } }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Editar cliente</DialogTitle></DialogHeader>
+          <form onSubmit={guardarEdicao} className="space-y-3">
+            <div className="space-y-1"><Label htmlFor="lex-edit-nome">Nome *</Label><Input id="lex-edit-nome" required value={nome} onChange={e => setNome(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="lex-edit-nif">NIF</Label><Input id="lex-edit-nif" value={nif} onChange={e => setNif(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="lex-edit-contacto">Contacto</Label><Input id="lex-edit-contacto" value={contacto} onChange={e => setContacto(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="lex-edit-email">E-mail</Label><Input id="lex-edit-email" type="email" value={email} onChange={e => setEmail(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="lex-edit-notas">Notas</Label><Input id="lex-edit-notas" value={notas} onChange={e => setNotas(e.target.value)} /></div>
+            <DialogFooter><Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancelar</Button>
+              <Button type="submit" disabled={update.isPending || !nome.trim()}>{update.isPending ? 'A guardar…' : 'Guardar alterações'}</Button></DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
