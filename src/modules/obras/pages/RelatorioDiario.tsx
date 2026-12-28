@@ -65,13 +65,16 @@ export function RelatorioDiario() {
       }
       const photos = [...new Map([...(visitPhotos.data ?? []), ...(occurrencePhotos.data ?? [])].map((photo) => [photo.id, photo])).values()];
       const links = [...new Map([...(visitLinks.data ?? []), ...(occurrenceLinks.data ?? [])].map((link) => [`${link.documento_id}:${link.visita_id ?? ''}:${link.ocorrencia_id ?? ''}`, link])).values()];
-      // Fetch each private object with the current authenticated session.
-      // Unlike signed URLs, these requests are checked against Storage RLS on
-      // every download, so removing workspace access blocks subsequent reads.
+      // Download through the dedicated server contract so workspace access
+      // and logical removal are revalidated for every request.
       const photoDownloads = await Promise.all(photos.map(async (photo) => {
-        const { data, error } = await supabase.storage.from('obras-fotos').download(photo.storage_path);
+        const { data, error } = await supabase.functions.invoke('download-works-photo', {
+          body: { photo_id: photo.id },
+        });
         if (error) return { photo, url: null as string | null, error };
-        if (!data) return { photo, url: null as string | null, error: new Error('O Storage não devolveu o ficheiro.') };
+        if (!(data instanceof Blob)) {
+          return { photo, url: null as string | null, error: new Error('O serviço não devolveu a fotografia.') };
+        }
         return { photo, url: URL.createObjectURL(data), error: null };
       }));
       const failedPhotoDownload = photoDownloads.find((result) => result.error);
