@@ -58,3 +58,6 @@ verify_jwt = true
 
 [functions.fkt-fleet-import]
 verify_jwt = true
+
+[functions.fkt-public-contact]
+verify_jwt = false
