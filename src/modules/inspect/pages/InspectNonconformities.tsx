@@ -231,6 +231,7 @@ function NonconformityWorkspace() {
       toast({ title: 'Relatório bloqueado', description: 'Permite a abertura de janelas para imprimir o relatório.', variant: 'destructive' });
       return;
     }
+    reportWindow.opener = null;
     const sourceRows = selectedSources.map((source: Row) => `<tr><td>${escapeHtml(kindLabels[source.source_kind] ?? source.source_kind)}</td><td>${escapeHtml(source.source_audit_result_id ?? source.source_monitoring_record_id ?? source.source_cleaning_record_id ?? source.source_receipt_item_id ?? source.source_lot_event_id)}</td><td>${escapeHtml(source.link_note)}</td><td>${escapeHtml(date(source.created_at))}</td></tr>`).join('');
     const actionRows = selectedActions.map((action: Row) => {
       const verifications = selectedVerifications.filter((item: Row) => item.action_id === action.id);
