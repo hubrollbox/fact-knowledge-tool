@@ -7699,6 +7699,7 @@ export type Database = {
           tipo: string | null
           titulo: string
           tribunal: string | null
+          verificacao_conflito_id: string | null
           updated_at: string
           workspace_id: string
         }
@@ -7717,6 +7718,7 @@ export type Database = {
           tipo?: string | null
           titulo: string
           tribunal?: string | null
+          verificacao_conflito_id?: string | null
           updated_at?: string
           workspace_id: string
         }
