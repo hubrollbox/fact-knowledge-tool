@@ -25,9 +25,16 @@ type Transaction = {
   asset_code: string;
 };
 
+function localDateKey(date: Date) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-');
+}
+
 function todayKey() {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  return localDateKey(new Date());
 }
 
 function formatAmount(value: number, asset: string) {
@@ -141,8 +148,9 @@ export function CoreFinanceSummary() {
     return assetCodes.map(assetCode => {
       const assetAccounts = accounts.filter(account => account.asset_code === assetCode);
       const rows = monthKeys.map(month => {
-        const monthEnd = month.key === today.slice(0, 7) ? today : month.key + '-31';
-        const validEnd = monthEnd.endsWith('-31') ? new Date(Number(month.key.slice(0, 4)), Number(month.key.slice(5, 7)), 0).toISOString().slice(0, 10) : monthEnd;
+        const monthEnd = month.key === today.slice(0, 7)
+          ? today
+          : localDateKey(new Date(Number(month.key.slice(0, 4)), Number(month.key.slice(5, 7)), 0));
         let inflows = 0;
         let outflows = 0;
         let balance = 0;
