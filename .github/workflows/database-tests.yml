@@ -384,4 +384,4 @@ jobs:
           echo "| step_12_verify_finance_partial_settlements_ | $STEP_13 |"
           echo "| step_13_verify_works_budget_submissions_and | $STEP_14 |"
           echo "| step_14_stop_local_supabase_services | $STEP_15 |"
-          }
+          } >> "$GITHUB_STEP_SUMMARY"
