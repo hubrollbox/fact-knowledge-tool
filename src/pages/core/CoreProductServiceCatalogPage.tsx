@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Package, Wrench, Plus, Pencil, Power, Search, Box, Layers, ClipboardList } from 'lucide-react';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -30,6 +31,8 @@ const blankCategory = { name: '', applies_to: 'both' as 'product' | 'service' | 
 const blankTax = { code: '', name: '', country_code: 'PT', region: '', treatment: 'standard' as Treatment, rate: '' };
 
 export default function CoreProductServiceCatalogPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { workspace } = useModuloActivo();
   const { canWrite } = useWorkspaceRole();
@@ -84,6 +87,12 @@ export default function CoreProductServiceCatalogPage() {
 
   useEffect(() => { void load(); }, [load]);
   const reset = () => { setEditing(null); setForm(blankItem); setFormOpen(false); };
+  useEffect(() => {
+    if (location.hash !== '#novo-artigo' || !canWrite) return;
+    reset();
+    setFormOpen(true);
+    navigate(`${location.pathname}${location.search}`, { replace: true });
+  }, [canWrite, location.hash, location.key, location.pathname, location.search, navigate]);
 
   const saveItem = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -192,7 +201,6 @@ export default function CoreProductServiceCatalogPage() {
         <Button type="button" variant="outline" disabled={!canWrite} onClick={() => setUnitOpen(true)}><Box className="mr-2 h-4 w-4" />Unidades</Button>
         <Button type="button" variant="outline" disabled={!canWrite} onClick={() => setCategoryOpen(true)}><Layers className="mr-2 h-4 w-4" />Categorias</Button>
         <Button type="button" variant="outline" disabled={!canWrite} onClick={() => setTaxOpen(true)}><ClipboardList className="mr-2 h-4 w-4" />Perfis fiscais</Button>
-        <Button type="button" disabled={!canWrite || !units.some(unit => unit.is_active)} onClick={() => { reset(); setFormOpen(true); }}><Plus className="mr-2 h-4 w-4" />Novo artigo</Button>
       </div>
 
       <Dialog open={formOpen} onOpenChange={open => { if (!open) reset(); else setFormOpen(true); }}>
