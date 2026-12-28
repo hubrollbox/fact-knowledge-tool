@@ -72,7 +72,9 @@ export default function CoreProjectsPage() {
   const reset = () => { setEditing(null); setForm(emptyForm); setSelectedEntityIds([]); setFormOpen(false); };
   useEffect(() => {
     if (location.hash !== '#novo-projecto' || !canWrite) return;
-    reset();
+    setEditing(null);
+    setForm(emptyForm);
+    setSelectedEntityIds([]);
     setFormOpen(true);
     navigate(`${location.pathname}${location.search}`, { replace: true });
   }, [canWrite, location.hash, location.key, location.pathname, location.search, navigate]);
