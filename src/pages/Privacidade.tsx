@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { setPublicPageMetadata } from '@/lib/seo';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
@@ -12,13 +13,13 @@ export default function Privacidade() {
       <PublicHeader />
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Política de Privacidade</h1>
-        <p className="text-sm text-muted-foreground">Última revisão: 25 de dezembro de 2026</p>
+        <p className="text-sm text-muted-foreground">Última revisão: 28 de dezembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <h2 className="text-lg font-semibold">1. Responsável pelo tratamento</h2>
           <p><strong>Responsável:</strong> Obtainssuccess, Lda., pessoa colectiva com o NIF 515811165.</p>
           <p><strong>Morada:</strong> Rua Brito Capelo, Edifício Diplomata, n.º 663, 4450-075 Matosinhos, Portugal.</p>
-          <p><strong>Contacto para privacidade e exercício de direitos:</strong> brandadministration@gmail.com.</p>
+          <p><strong>Contacto para privacidade e exercício de direitos:</strong> utilize o <Link to="/contacto">formulário de contacto</Link>, identificando o pedido como assunto de privacidade.</p>
           <p>A Obtainssuccess, Lda. é responsável pelos tratamentos em que determina as finalidades e os meios. Nos dados operacionais que os clientes introduzem nos seus espaços de trabalho, o cliente será, em regra, responsável pelo tratamento e a Obtainssuccess, Lda. actuará como subcontratante, nos termos do acordo aplicável. A qualificação depende sempre das finalidades e da operação concreta.</p>
 
           <h2 className="text-lg font-semibold">2. Dados pessoais tratados</h2>
