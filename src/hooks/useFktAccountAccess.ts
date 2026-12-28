@@ -16,6 +16,9 @@ export function useFktAccountAccess() {
     queryKey: ['fkt-account-access', user?.id],
     enabled: !!user,
     retry: 1,
+    refetchInterval: 30 * 1000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
     queryFn: async () => {
       const { data, error } = await supabase.rpc('fkt_account_access_status');
       if (error) throw error;
