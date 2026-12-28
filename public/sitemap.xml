@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://v0-fact-knowledge-tool.vercel.app/</loc></url>
+  <url><loc>https://v0-fact-knowledge-tool.vercel.app/sobre</loc></url>
+  <url><loc>https://v0-fact-knowledge-tool.vercel.app/como-funciona</loc></url>
   <url><loc>https://v0-fact-knowledge-tool.vercel.app/aplicacoes</loc></url>
   <url><loc>https://v0-fact-knowledge-tool.vercel.app/aplicacoes/addons</loc></url>
   <url><loc>https://v0-fact-knowledge-tool.vercel.app/modulos/obras</loc></url>
@@ -12,7 +14,8 @@
   <url><loc>https://v0-fact-knowledge-tool.vercel.app/modulos/fleet</loc></url>
   <url><loc>https://v0-fact-knowledge-tool.vercel.app/precos</loc></url>
   <url><loc>https://v0-fact-knowledge-tool.vercel.app/precos/programa-fundador</loc></url>
-  <url><loc>https://v0-fact-knowledge-tool.vercel.app/como-funciona</loc></url>
+  <url><loc>https://v0-fact-knowledge-tool.vercel.app/contacto</loc></url>
+  <url><loc>https://v0-fact-knowledge-tool.vercel.app/downloads</loc></url>
   <url><loc>https://v0-fact-knowledge-tool.vercel.app/novidades</loc></url>
   <url><loc>https://v0-fact-knowledge-tool.vercel.app/ajuda-suporte</loc></url>
   <url><loc>https://v0-fact-knowledge-tool.vercel.app/seguranca</loc></url>
