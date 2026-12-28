@@ -106,6 +106,32 @@ Consulta read-only à Supabase oficial:
 
 A consulta de contagens devolveu zero registos nas cinco tabelas acima. Esta evidência não substitui testes com sessões reais nem autoriza considerar os fluxos funcionais validados.
 
+## 4.2 Reconciliação das issues técnicas anteriores — 28/12/2026
+
+A revisão das issues, dos ficheiros actuais e dos testes existentes permite distinguir fundação implementada de validação funcional ainda pendente:
+
+| Issue | Estado reconciliado | Limite que permanece |
+|---|---|---|
+| #53 — FIRAC rastreável | Issue fechada. O modelo relacional e operações de edição de factos, questões, fontes e aplicações estão presentes. Existem testes pgTAP de permissões de edição e auditoria de conclusões. | Não existe histórico transversal append-only equivalente para alterações de factos, questões, fontes e aplicações. A validação autenticada pós-merge não está demonstrada. |
+| #66 — entidades relacionais | Issue fechada; o modelo relacional FIRAC está materializado nas tabelas e relações do módulo. | A existência do esquema não substitui ensaio funcional completo de navegação e permissões. |
+| #67 — dossier unificado | Issue fechada; `ProcessoDetail.tsx` compõe separadores de partes, documentos, factos, questões, fontes, aplicações e conclusões, além de cronologia e actos processuais. | Não foi executado nesta reconciliação um percurso autenticado de ponta a ponta. |
+| #69 — cronologia e lacunas | Issue fechada; `CronologiaTab.tsx` contém filtros, ligações e verificações estruturais. Existe teste pgTAP para a relação facto/interveniente. | A própria issue mantém validação autenticada de filtros, navegação e tarefas como não demonstrada. A ausência de ligações não pode ser interpretada como insuficiência jurídica. |
+| #70 — actos e prazos | Issue fechada; hooks e interface para actos/prazos existem, com origem de data, proposta e confirmação humana, e alertas Core. | Não existe motor de cálculo legal de prazos. Calendários especiais, push/email, validação multiutilizador e cobertura integral de relações das tarefas continuam pendentes ou fora da implementação actual. |
+| #231 — clientes e conflitos | Issue aberta; existem CRUD de clientes, pesquisa por nome/NIF e revisão humana obrigatória antes de criar novo processo, protegida por trigger na BD. | A detecção de duplicados de clientes é apenas aviso no cliente; não há prevenção transaccional. Não foi encontrado teste pgTAP dedicado à revisão de conflitos nem validação autenticada end-to-end. |
+
+### Cobertura de testes observada
+
+- `fkt_lex_conclusion_audit.test.sql`: invariantes de RLS e histórico de conclusões.
+- `fkt_lex_firac_edit_permissions.test.sql`: RLS/privilégios das entidades FIRAC editáveis.
+- `fkt_lex_fact_person_links.test.sql`: integridade da ligação facto/interveniente e isolamento por workspace.
+- Não foi encontrado ficheiro de teste dedicado a `juridico_clientes`, `juridico_conflito_pesquisas` ou ao trigger `fkt_lex_require_conflict_review`.
+
+### Estado de validação nesta passagem
+
+A revisão foi feita contra a `main`, as issues e os ficheiros/testes identificados. Não foi possível confirmar os fluxos no browser com uma sessão autenticada. Os workflows CI e Supabase Database Tests do commit `a68162a` terminaram com falha; os endpoints de logs devolveram 404 (`BlobNotFound`), pelo que a causa não está confirmada. O Vercel reportou `build-rate-limit`.
+
+Por isso, as issues fechadas não são reabertas por rotina, mas as lacunas concretas ficam transferidas para os critérios F0/F4/#231 desta issue principal. Não se considera a validação funcional concluída.
+
 ## 5. Auditoria e proveniência
 
 O histórico de actividade funcional do Core, usado para inactividade da conta, não é um trilho de auditoria de alterações de negócio.
