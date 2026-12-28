@@ -52,7 +52,7 @@ await new Promise((resolve) => server.listen(4180, "127.0.0.1", resolve));
 try {
   const publicPages = [
     { path: "/", title: "FKT — Gestão técnica com evidência", expectedTypes: ["Organization", "WebSite", "SoftwareApplication"] },
-    { path: "/modulos", title: "Módulos FKT — Especializações por actividade", expectedTypes: ["Organization", "SoftwareApplication", "BreadcrumbList"] },
+    { path: "/modulos", title: "Aplicações FKT — Soluções por actividade", expectedTypes: ["Organization", "SoftwareApplication", "BreadcrumbList"] },
     { path: "/modulos/obras", title: "FKT Obras — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/inspect", title: "FKT Inspeção — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/perito", title: "FKT Vistoria — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
@@ -60,7 +60,7 @@ try {
     { path: "/modulos/vet", title: "FKT Veterinária — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/compliance", title: "FKT Conformidade — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/fleet", title: "FKT Frotas — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
-    { path: "/precos", title: "Planos e utilização FKT — Core gratuito e módulos", expectedTypes: ["Organization", "BreadcrumbList"] },
+    { path: "/precos", title: "Planos e preços FKT — Core gratuito, Solo, Pro e Enterprise", expectedTypes: ["Organization", "BreadcrumbList"] },
     { path: "/precos/programa-fundador", title: "Programa Fundador FKT — Junte-se aos primeiros 20", expectedTypes: ["Organization", "BreadcrumbList"] },
     { path: "/como-funciona", title: "Ver como funciona — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
     { path: "/novidades", title: "Estado dos módulos e novidades — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
