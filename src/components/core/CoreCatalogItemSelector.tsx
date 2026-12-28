@@ -32,6 +32,8 @@ export function CoreCatalogItemSelector({
     }
     const item = items.find(candidate => candidate.id === nextValue);
     if (!item || !item.is_active || !catalog.data) return;
+    const unit = catalog.data.units.find(candidate => candidate.id === item.unit_id);
+    if (!unit?.is_active) return;
     const snapshot = createCoreCatalogItemSnapshot(item, catalog.data.units);
     if (!snapshot) return;
     onSelect(snapshot);
@@ -49,9 +51,15 @@ export function CoreCatalogItemSelector({
           {items.map(item => {
             const unit = catalog.data?.units.find(candidate => candidate.id === item.unit_id);
             const typeLabel = item.item_type === 'product' ? 'Produto' : 'Serviço';
+            const selectable = item.is_active && Boolean(unit?.is_active);
+            const historicalReason = !item.is_active
+              ? 'inactivo (histórico)'
+              : !unit?.is_active
+                ? 'unidade inactiva (histórico)'
+                : '';
             return (
-              <SelectItem key={item.id} value={item.id} disabled={!item.is_active}>
-                {item.name} · {typeLabel}{unit ? ' · ' + unit.name : ''}{!item.is_active ? ' · inactivo (histórico)' : ''}
+              <SelectItem key={item.id} value={item.id} disabled={!selectable}>
+                {item.name} · {typeLabel}{unit ? ' · ' + unit.name : ''}{historicalReason ? ' · ' + historicalReason : ''}
               </SelectItem>
             );
           })}
