@@ -10177,7 +10177,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           catalog_item_id?: string | null
-          catalog_item_id?: string | null
           base_tributavel?: number
           created_at?: string
           created_by?: string
@@ -10205,6 +10204,7 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          catalog_item_id?: string | null
           base_tributavel?: number
           created_at?: string
           created_by?: string
