@@ -1,12 +1,8 @@
 import { useModuloActivo } from '@/hooks/useModuloActivo';
-import { Link } from 'react-router-dom';
-import { Archive, ArrowUpRight } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
 import { CoreAttentionBoard } from '@/components/dashboard/CoreAttentionBoard';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { CountdownWidgetsBoard } from '@/components/dashboard/CountdownWidgetsBoard';
 import { GlobalAdminSupportToday } from '@/components/dashboard/GlobalAdminSupportToday';
-import { DashboardWidgetHeader } from '@/components/dashboard/DashboardWidgetHeader';
 import { CoreFinanceSummary } from '@/components/dashboard/CoreFinanceSummary';
 import { CoreProjectsSubjectsSummary } from '@/components/dashboard/CoreProjectsSubjectsSummary';
 
@@ -37,20 +33,6 @@ export default function CoreDashboard() {
             <section className="min-w-0" aria-label="O que exige a minha atenção">
               <CoreAttentionBoard />
             </section>
-            <Card>
-              <CardContent className="space-y-2 p-4">
-                <DashboardWidgetHeader
-                  title="FKT Cofre"
-                  icon={<Archive className="h-4 w-4" />}
-                  trailing={
-                    <Link to="/cofre" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                      Abrir Cofre <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  }
-                />
-                <p className="pl-10 text-sm text-muted-foreground">Arquivo documental transversal do espaço de trabalho.</p>
-              </CardContent>
-            </Card>
             <GlobalAdminSupportToday />
           </>
         )}
