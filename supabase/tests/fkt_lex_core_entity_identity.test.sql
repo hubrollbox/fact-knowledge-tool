@@ -88,6 +88,9 @@ DECLARE
   _client_id uuid;
   _entity_id uuid;
   _updated_entity_id uuid;
+  _review_id uuid;
+  _process_id uuid;
+  _parte_id uuid;
 BEGIN
   SELECT cliente_id, core_entity_id INTO _client_id, _entity_id
     FROM public.save_fkt_lex_client_entity(
@@ -129,6 +132,50 @@ BEGIN
       AND nome='Cliente actualizado' AND contacto='920000000'
       AND notas='Nota actualizada'
   ) THEN RAISE EXCEPTION 'Client update did not synchronize canonical and legal fields'; END IF;
+
+  -- Create a process through the same human conflict-review gate used by the app.
+  INSERT INTO public.juridico_conflito_pesquisas
+    (workspace_id,termo_pesquisa,resultados,decisao,nota_revisao)
+  VALUES
+    ('b2900000-0000-4000-8000-000000000001','Interveniente de teste','[]'::jsonb,
+     'sem_correspondencia','Revisão humana da fixture')
+  RETURNING id INTO _review_id;
+
+  INSERT INTO public.juridico_processos
+    (workspace_id,titulo,verificacao_conflito_id)
+  VALUES
+    ('b2900000-0000-4000-8000-000000000001','Processo de teste da identidade Core',_review_id)
+  RETURNING id INTO _process_id;
+
+  INSERT INTO public.juridico_partes
+    (processo_id,workspace_id,tipo,nome,core_entity_id)
+  VALUES
+    (_process_id,'b2900000-0000-4000-8000-000000000001','testemunha',
+     'Interveniente associado directamente',_entity_id)
+  RETURNING id INTO _parte_id;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.juridico_partes
+    WHERE id=_parte_id AND cliente_id IS NULL AND core_entity_id=_entity_id
+  ) THEN RAISE EXCEPTION 'Direct Core association for a participant was not persisted'; END IF;
+
+  UPDATE public.juridico_partes
+     SET cliente_id=_client_id
+   WHERE id=_parte_id;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.juridico_partes
+    WHERE id=_parte_id AND cliente_id=_client_id AND core_entity_id=_entity_id
+  ) THEN RAISE EXCEPTION 'Selecting a Lex client did not preserve its canonical Core identity'; END IF;
+
+  UPDATE public.juridico_partes
+     SET cliente_id=NULL, core_entity_id=_entity_id
+   WHERE id=_parte_id;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.juridico_partes
+    WHERE id=_parte_id AND cliente_id IS NULL AND core_entity_id=_entity_id
+  ) THEN RAISE EXCEPTION 'A participant could not retain a direct Core association without a Lex client'; END IF;
 END;
 $$ $test$, 'Authenticated Lex owner creates and updates one canonical Core identity atomically');
 
