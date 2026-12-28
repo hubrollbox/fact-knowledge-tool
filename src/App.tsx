@@ -29,6 +29,7 @@ const CoreDashboard = lazy(() => import("./pages/CoreDashboard"));
 const CoreTasksPage = lazy(() => import("./pages/core/CoreTasksPage"));
 const CoreAgendaPage = lazy(() => import("./pages/core/CoreAgendaPage"));
 const CoreEntitiesPage = lazy(() => import("./pages/core/CoreEntitiesPage"));
+const CoreProductServiceCatalogPage = lazy(() => import("./pages/core/CoreProductServiceCatalogPage"));
 const CoreProjectsPage = lazy(() => import("./pages/core/CoreProjectsPage"));
 const CoreSubjectsPage = lazy(() => import("./pages/core/CoreSubjectsPage"));
 const CoreVaultPage = lazy(() => import("./pages/core/CoreVaultPage"));
@@ -155,6 +156,7 @@ const App = () => (
             <Route path="/tarefas" element={<ProtectedRoute><AppLayout><CoreTasksPage /></AppLayout></ProtectedRoute>} />
             <Route path="/agenda" element={<ProtectedRoute><AppLayout><CoreAgendaPage /></AppLayout></ProtectedRoute>} />
             <Route path="/entidades" element={<ProtectedRoute><AppLayout><CoreEntitiesPage /></AppLayout></ProtectedRoute>} />
+            <Route path="/produtos-servicos" element={<ProtectedRoute><AppLayout><CoreProductServiceCatalogPage /></AppLayout></ProtectedRoute>} />
             <Route path="/projetos" element={<ProtectedRoute><AppLayout><CoreProjectsPage /></AppLayout></ProtectedRoute>} />
             <Route path="/assuntos" element={<ProtectedRoute><AppLayout><CoreSubjectsPage /></AppLayout></ProtectedRoute>} />
             <Route path="/cofre" element={<ProtectedRoute><AppLayout><CoreVaultPage /></AppLayout></ProtectedRoute>} />
