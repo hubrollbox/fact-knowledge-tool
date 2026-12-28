@@ -1,6 +1,6 @@
 # FKT Core — Catálogo de produtos e serviços
 
-**Estado:** desenho técnico aprovado para implementação; issue #1119.  
+**Estado:** implementação parcial em `main`; esquema aplicado na Supabase oficial; validação CI/pgTAP e integração Works pendentes; issue #1119.  
 **Âmbito:** FKT Core, transversal ao workspace.  
 **Fora do âmbito:** stock, armazéns, compras, encomendas a fornecedores, fabrico e faturação certificada.
 
@@ -15,11 +15,11 @@ O repositório e a Supabase oficial já têm:
 - `obras_taxas_iva`, um registo fiscal específico do FKT Obras, administrado globalmente. Não é uma configuração fiscal universal do Core.
 - Nas linhas de orçamento Works, a unidade é actualmente texto livre; não foi encontrado catálogo transversal de unidades.
 
-A migration Core de entidades e projectos existe na Supabase oficial. A migration de fundação Finance também está aplicada. Esta confirmação foi feita por consulta read-only em 28-12-2026. Não foi feita qualquer alteração à base de dados remota.
+As migrações do catálogo foram aplicadas na Supabase oficial em 28-12-2026 e versionadas em `supabase/migrations`: `20261228004609_create_core_product_service_catalog.sql`, `20261228004637_secure_core_product_service_catalog_gates.sql`, `20261228005215_fix_core_catalog_category_scope_to_both.sql` e `20261228005500_fix_core_catalog_relation_trigger_columns.sql`. A existência das quatro tabelas, RLS, gates, FKs, ausência de DELETE e triggers foi confirmada por consultas SQL directas. Os testes pgTAP ainda não foram executados.
 
-## 2. Modelo relacional proposto
+## 2. Modelo relacional implementado
 
-Todas as tabelas funcionais abaixo pertencem a `public`, incluem `workspace_id`, têm RLS activa e usam FKs compostas para impedir relações entre workspaces.
+As quatro tabelas abaixo pertencem a `public`, incluem `workspace_id` e têm RLS activa. O isolamento usa políticas de workspace e gates restritivos de aprovação da conta + elegibilidade Core. As relações do artigo a categoria, unidade e perfil fiscal usam FKs compostas para impedir relações entre workspaces.
 
 ### 2.1 `core_catalog_categories`
 
@@ -130,11 +130,11 @@ A FK para o item deve usar `ON DELETE RESTRICT` e os snapshots devem continuar l
 - Item desactivado continua consultável em operações históricas.
 - Alterar nome, unidade, preço ou perfil fiscal não altera snapshots.
 - Verificar políticas com o gate Core de actividade activo.
-- Build, lint e testes focados do catálogo passam.
+- Teste estrutural pgTAP criado em `supabase/tests/core_product_service_catalog.test.sql` com 35 asserções, ainda não executado.\n- Testes comportamentais negativos de duplicados, cross-workspace, Viewer/Editor/Owner, transferência de workspace e snapshots continuam pendentes.\n- Build, lint e testes focados ainda sem resultado: workflows CI/database-tests em fila; Vercel assinalou `build-rate-limit` e o deployment público não contém ainda a interface do catálogo.
 
 ## 9. Limites de execução
 
 - Trabalhar em `main`; não criar branches.
-- Não aplicar migrations à Supabase oficial nem fazer deploy sem autorização específica.
+- A aplicação das migrações iniciais do catálogo na Supabase oficial foi autorizada pelo utilizador em 28-12-2026. Qualquer migração ou deploy adicional continua sujeito a autorização específica.
 - Não inventar taxas fiscais nem pré-carregar taxas oficiais.
 - Não marcar checklists como concluídas sem evidência.
