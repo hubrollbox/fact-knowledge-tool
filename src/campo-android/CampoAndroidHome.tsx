@@ -5,7 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { HardHat, ScanSearch, ShieldCheck } from 'lucide-react';
+import { HardHat, Loader2, ScanSearch, ShieldCheck } from 'lucide-react';
 
 export default function CampoAndroidHome() {
   const { user } = useAuth();
