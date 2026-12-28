@@ -18,7 +18,7 @@ const destinations = [
 
 export default function CampoHoje() {
   const { user } = useAuth();
-  const { activeModules, isLoading } = useModuloActivo();
+  const { activeModules, isLoading, isError, error } = useModuloActivo();
   const peritoAssignments = useQuery({
     queryKey: ['campo-hoje-perito-assignment', user?.id],
     enabled: !!user?.id && !isLoading,
@@ -40,6 +40,10 @@ export default function CampoHoje() {
 
   if (isLoading || peritoAssignments.isLoading) {
     return <main className="mx-auto flex min-h-[60vh] max-w-2xl items-center justify-center px-4 text-sm text-muted-foreground">A carregar o trabalho disponível…</main>;
+  }
+
+  if (isError) {
+    return <main role="alert" className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center gap-3 px-4 text-center"><p className="font-medium">Não foi possível carregar o contexto do FKT Campo.</p><p className="text-sm text-muted-foreground">{error instanceof Error ? error.message : 'Verifique a ligação e tente novamente.'}</p><button type="button" className="text-sm font-medium underline" onClick={() => window.location.reload()}>Tentar novamente</button></main>;
   }
 
   return (
