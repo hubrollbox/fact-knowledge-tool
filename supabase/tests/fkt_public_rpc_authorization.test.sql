@@ -58,8 +58,25 @@ INSERT INTO public.obras_acoes (
  'pendente'
 );
 
-INSERT INTO public.juridico_processos (id,workspace_id,titulo)
-VALUES ('e1331000-0000-4000-8000-000000000001','b1331000-0000-4000-8000-000000000003','Processo RPC teste');
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000006',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000006","role":"authenticated"}',true);
+
+INSERT INTO public.juridico_conflito_pesquisas (
+  id, workspace_id, termo_pesquisa, resultados, decisao, created_by
+) VALUES (
+  'e1331000-0000-4000-8000-000000000003',
+  'b1331000-0000-4000-8000-000000000003',
+  'Cliente de teste', '[]'::jsonb, 'sem_correspondencia',
+  'a1331000-0000-4000-8000-000000000006'
+);
+
+INSERT INTO public.juridico_processos (id,workspace_id,titulo,verificacao_conflito_id)
+VALUES (
+  'e1331000-0000-4000-8000-000000000001',
+  'b1331000-0000-4000-8000-000000000003',
+  'Processo RPC teste',
+  'e1331000-0000-4000-8000-000000000003'
+);
 
 INSERT INTO public.dossiers (id,user_id,titulo)
 VALUES
@@ -86,7 +103,16 @@ INSERT INTO public.juridico_conclusoes (
   'a1331000-0000-4000-8000-000000000006'
 );
 
-SELECT plan(31);
+SELECT plan(32);
+
+SELECT throws_ok(
+  $ INSERT INTO public.juridico_processos (id, workspace_id, titulo)
+     VALUES ('e1331000-0000-4000-8000-000000000004',
+             'b1331000-0000-4000-8000-000000000003',
+             'Processo sem revisão') $,
+  '23514',
+  'A criação directa de um processo sem revisão de conflitos é rejeitada'
+);
 
 -- The Lex subscription is a server-side prerequisite for both owner and editor.
 UPDATE public.workspace_modules
