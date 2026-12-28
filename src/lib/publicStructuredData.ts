@@ -10,7 +10,6 @@ const organization = {
   legalName: "Obtainssuccess, Lda.",
   url: PUBLIC_SITE_URL,
   description: "Plataforma modular de gestão técnica com evidência, para PMEs técnicas, escritórios técnicos e profissionais independentes.",
-  email: "brandadministration@gmail.com",
 };
 
 const coreApplication = {
@@ -30,7 +29,7 @@ const coreApplication = {
 };
 
 const breadcrumbLabels: Record<string, string> = {
-  modulos: "Módulos",
+  modulos: "Aplicações",
   precos: "Preços",
   "programa-fundador": "Programa Fundador",
   "como-funciona": "Ver como funciona",
