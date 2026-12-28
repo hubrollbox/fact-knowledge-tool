@@ -67,6 +67,7 @@ export function ClientesConflitosCard() {
 
   async function guardarEdicao(e: React.FormEvent) {
     e.preventDefault(); if (!editing) return;
+    if (!entityType) { toast.error('Seleccione o tipo de entidade'); return; }
     try {
       await update.mutateAsync({ id: editing.id, changes: { nome, entity_type: entityType, nif, contacto, email, notas } });
       toast.success('Ficha de cliente actualizada'); setEditing(null);
