@@ -242,6 +242,18 @@ A comparação directa da função remota `private.works_confirm_budget_import` 
 
 Esta constatação é baseada na definição SQL remota obtida por `pg_get_functiondef` e na função completa do ficheiro versionado. Não foi feita qualquer escrita na base de dados.
 
+#### Revalidação read-only — 28/12/2026
+
+A consulta foi repetida à Supabase oficial em 28/12/2026:
+
+- O histórico remoto de migrações devolveu 300+ registos e não contém a versão `20261202240000` nem o nome lógico `allow_pdf_budget_import_confirmation`.
+- A definição remota continua a rejeitar `formato_origem <> 'xlsx'`.
+- A definição remota não contém as verificações adicionais da versão local para detectar linhas sem recálculo e reconciliar o total acumulado da importação.
+- A versão local remove a restrição XLSX-only e acrescenta essas verificações, mas **não é equivalente à função remota**. Aplicá-la isoladamente substituiria a função completa e não constitui uma reconciliação segura.
+- A interface `src/modules/obras/components/ImportarOrcamento.tsx` mantém um bloqueio explícito à confirmação PDF. A preparação PDF só permite corrigir a descrição; quantidade, unidade, preço unitário, subtotal e taxa de IVA de origem não são integralmente editáveis/preservados.
+
+**Decisão mantida:** não executar a migração, não alterar a RPC remota e não anunciar confirmação PDF operacional. Próxima implementação segura: completar a revisão manual dos campos financeiros por linha e os respectivos testes; depois consolidar uma única definição SQL que preserve todas as verificações server-side e só então planear a reconciliação do ledger.
+
 
 ### Terceira passagem — FAQ e contrato de relatórios Inspect (03/12/2026)
 
