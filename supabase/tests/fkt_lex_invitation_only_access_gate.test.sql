@@ -15,7 +15,7 @@ INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES ('b2816000-0000-4000-8000-000000000001','a2816000-0000-4000-8000-000000000001','owner')
 ON CONFLICT (workspace_id,user_id) DO NOTHING;
 
-SELECT plan(14);
+SELECT plan(15);
 
 SELECT ok(
   NOT private.workspace_module_is_active(gen_random_uuid(), 'juridico'),
