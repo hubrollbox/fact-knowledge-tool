@@ -51,6 +51,7 @@ export function useWorkspaceRole() {
     enabled: !!user && !!workspaceId && !isGlobalAdminLoading && !isGlobalAdminError && !isGlobalAdmin,
     refetchInterval: 30 * 1000,
     refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
 
   // Fail closed: the Global Admin and sessions whose global identity cannot
