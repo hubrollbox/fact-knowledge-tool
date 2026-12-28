@@ -289,11 +289,11 @@ SELECT throws_ok(
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 SELECT lives_ok(
- $ SELECT public.create_juridico_conclusao_version(
+ $test$ SELECT public.create_juridico_conclusao_version(
    'e1331000-0000-4000-8000-000000000001',
    'b1331000-0000-4000-8000-000000000003',
    NULL,NULL,'Conclusão criada pelo editor','rascunho'
- ) $,
+ ) $test$,
  'A RPC Lex permite ao Editor autorizado criar uma conclusão quando o módulo está activo'
 );
 SELECT ok(
@@ -303,10 +303,10 @@ SELECT ok(
 );
 
 SELECT lives_ok(
- $ SELECT public.transition_juridico_conclusao(
+ $test$ SELECT public.transition_juridico_conclusao(
    'e1331000-0000-4000-8000-000000000002',
    'em_revisao','Submissão pelo editor autorizado'
- ) $,
+ ) $test$,
  'A RPC de transição Lex permite ao Editor autorizado submeter a conclusão para revisão'
 );
 SELECT lives_ok(
