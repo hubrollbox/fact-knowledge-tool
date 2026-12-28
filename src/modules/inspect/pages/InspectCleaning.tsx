@@ -26,6 +26,8 @@ const db = inspectDb as any;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
 
+const taskIsOverdue = (task: Row) => task.status === 'missed' || new Date(task.due_until ?? task.scheduled_for).getTime() < Date.now();
+
 function CleaningWorkspace() {
   const { establishmentId = '' } = useParams();
   const [searchParams] = useSearchParams();
@@ -272,7 +274,7 @@ function CleaningWorkspace() {
 
   const submitRecord = (event: FormEvent) => {
     event.preventDefault();
-    if (!activeTask || !performedAt || (activeTask.status === 'missed' && (!retroactive || retroactiveReason.trim().length < 3))) return;
+    if (!activeTask || !performedAt || (taskIsOverdue(activeTask) && (!retroactive || retroactiveReason.trim().length < 3))) return;
     void run(async () => {
       const { error } = await db.rpc('inspect_submit_cleaning_record', {
         _task_id: activeTask.id, _result_status: resultStatus, _products_used: productsUsed || null,
@@ -354,16 +356,16 @@ function CleaningWorkspace() {
           return <div key={task.id} className="space-y-2 rounded-lg border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-medium">{snapshot.name ?? plan?.name ?? 'Higienização'}</p><p className="text-xs text-muted-foreground">{locationName(plan ?? {})} · {new Date(task.scheduled_for).toLocaleString('pt-PT')}</p></div><Badge variant={task.status === 'pending' ? 'secondary' : task.status === 'completed' ? 'default' : 'destructive'}>{task.status === 'pending' ? 'Pendente' : task.status === 'completed' ? 'Executada' : task.status === 'missed' ? 'Atrasada' : task.status}</Badge></div>
             <p className="text-sm text-muted-foreground">{snapshot.method ?? plan?.method}</p>
-            {['pending','missed'].includes(task.status) && canRecord && <Button size="sm" className="min-h-11 w-full sm:w-auto" onClick={() => { setActiveTask(task); setPerformedAt(task.status === 'missed' ? '' : new Date().toISOString().slice(0,16)); setRetroactive(task.status === 'missed'); setRetroactiveReason(''); }}>Registar execução</Button>}
+            {['pending','missed'].includes(task.status) && canRecord && <Button size="sm" className="min-h-11 w-full sm:w-auto" onClick={() => { const overdue = taskIsOverdue(task); setActiveTask(task); setPerformedAt(overdue ? '' : new Date().toISOString().slice(0,16)); setRetroactive(overdue); setRetroactiveReason(''); }}>Registar execução</Button>}
             {open && canRecord && <form onSubmit={submitRecord} className="grid gap-2 rounded-md bg-muted/40 p-3">
               <Label>Resultado</Label><Select value={resultStatus} onValueChange={setResultStatus}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="completed">Concluída</SelectItem><SelectItem value="incomplete">Incompleta</SelectItem><SelectItem value="failed">Falhada</SelectItem></SelectContent></Select>
               <div className="space-y-1"><Label>Produto utilizado (opcional)</Label><Input value={productsUsed} onChange={e => setProductsUsed(e.target.value)} /></div>
               <div className="space-y-1"><Label>Método / diluição efectivamente usados</Label><Textarea value={methodUsed} onChange={e => setMethodUsed(e.target.value)} /></div>
               <div className="space-y-1"><Label>Data/hora da execução</Label><Input type="datetime-local" value={performedAt} onChange={e => setPerformedAt(e.target.value)} required /></div>
               <div className="space-y-1"><Label>Observações {resultStatus !== 'completed' ? '(obrigatórias)' : '(opcional)'}</Label><Textarea value={comment} onChange={e => setComment(e.target.value)} required={resultStatus !== 'completed'} /></div>
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={retroactive} disabled={activeTask.status === 'missed'} onChange={e => setRetroactive(e.target.checked)} />Registo retroactivo {activeTask.status === 'missed' ? '(obrigatório por atraso)' : ''}</label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={retroactive} disabled={taskIsOverdue(activeTask)} onChange={e => setRetroactive(e.target.checked)} />Registo retroactivo {taskIsOverdue(activeTask) ? '(obrigatório por atraso)' : ''}</label>
               {retroactive && <div className="space-y-1"><Label>Motivo do registo retroactivo</Label><Input value={retroactiveReason} onChange={e => setRetroactiveReason(e.target.value)} minLength={3} required /></div>}
-              <div className="flex flex-col-reverse gap-2 sm:flex-row"><Button className="min-h-11 w-full sm:w-auto" type="submit" disabled={busy || !performedAt || (resultStatus !== 'completed' && comment.trim().length < 3) || (retroactive && retroactiveReason.trim().length < 3)}>Submeter</Button><Button className="min-h-11 w-full sm:w-auto" type="button" variant="outline" onClick={() => setActiveTask(null)}>Cancelar</Button></div>
+              <div className="flex flex-col-reverse gap-2 sm:flex-row"><Button className="min-h-11 w-full sm:w-auto" type="submit" disabled={busy || !performedAt || (resultStatus !== 'completed' && comment.trim().length < 3) || (retroactive && retroactiveReason.trim().length < 3) || (taskIsOverdue(activeTask) && !retroactive)}>Submeter</Button><Button className="min-h-11 w-full sm:w-auto" type="button" variant="outline" onClick={() => setActiveTask(null)}>Cancelar</Button></div>
             </form>}
           </div>;
         })}
