@@ -119,7 +119,7 @@ Leitura dos consumidores e funções na `main`:
 
 - O cliente de dossiers antigos já não remove objectos directamente do Storage. Invoca `delete-dossier-document`; a função está no repositório, mas a publicação remota e o teste autenticado continuam por confirmar.
 - A descarga do relatório PDF de auditoria Inspect é feita por `download-inspect-audit-report`, que revalida sessão e autorização da submissão, confirma dimensão e SHA-256 e devolve os bytes sem URL reutilizável.
-- Esta função de descarga de relatórios não deve ser confundida com os anexos de evidência de auditoria, cuja leitura continua sujeita à política Storage da atribuição activa.
+- Os anexos de evidência de auditoria também usam uma função de servidor dedicada: `InspectAudits.tsx` invoca `download-inspect-audit-evidence`. A função valida o token e o estado da conta, consulta metadados sob RLS (gestor ou atribuição activa `auditor`/`reviewer`/`observer`), descarrega depois com service role e confirma a dimensão antes de devolver os bytes com `private, no-store`. Não devolve URL reutilizável; não confirma SHA-256.
 - Não foram executados nesta actualização testes autenticados, de revogação ou de isolamento entre workspaces.
 
 
