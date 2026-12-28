@@ -177,7 +177,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       items.push({ label: 'Nova relação cliente / estabelecimento', href: '/inspect?criar=relacao', icon: Layers });
     }
     return items;
-  }, [activeModules, isGlobalAdmin]);
+  }, [activeModules]);
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
   const allSecondaryItems = [...workItems, tasksItem, ...informationItems, ...organizationItems, ...archiveItems, ...financeItems, ...allModuleItems, ...globalAdminItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
