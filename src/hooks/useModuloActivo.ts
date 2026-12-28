@@ -70,6 +70,7 @@ export function useModuloActivo() {
     enabled: !!user && accountAccess.hasAccess && !globalAdminLoading && !globalAdminError,
     refetchInterval: 30 * 1000,
     refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
   const workspace = workspaceContext?.workspace ?? null;
   const workspaceChoices = workspaceContext?.choices ?? [];
