@@ -969,3 +969,20 @@ Fontes oficiais:
 - https://resend.com/security/gdpr/
 - https://resend.com/security
 - https://resend.com/legal/subprocessors
+
+
+## 10.16 Reconciliação de remoção e retenção — Finanças, Suporte e Jurídico (28/12/2026)
+
+Esta actualização complementa a matriz read-only de 13/12/2026 com leitura das migrations e funções presentes na `main`. Não representa nova consulta à base remota nem confirma que todas as migrations estejam aplicadas.
+
+| Área | Remoção identificada no código | Consequência e limite |
+|---|---|---|
+| Finanças — `fkt-finance-documents` | Policy `fkt_finance_documents_cleanup`: membro com capacidade `manage_documents` pode apagar objectos sem linha em `public.finance_documents`. As referências aos movimentos/itens usam `ON DELETE CASCADE`. | A cascata pode remover metadados e deixar o objecto Storage órfão; a policy permite limpeza posterior, mas não executa purga automática. Documentos ainda referenciados não são apagáveis por esta policy. |
+| Suporte — `fkt-support-attachments` | A tabela de anexos referencia tickets com `ON DELETE CASCADE`. A migration consultada define SELECT e INSERT em Storage, mas não policy DELETE nem função dedicada de remoção. | Apagar o ticket pode remover metadados sem apagar os bytes. Não foi identificado mecanismo de purga, prazo de retenção ou remoção coordenada. |
+| Jurídico (Lex) — `documentos` | Policies `juridico_documentos_delete` e `fkt_lex_documents_workspace_delete` permitem apagar metadados e objectos, respectivamente, com escrita no workspace, módulo Jurídico activo e processo existente. | As policies não provam que a interface execute uma sequência coordenada entre metadados Lex, versões no Cofre e objectos Storage. Não definem prazo de retenção nem purga automática. Os dossiers pessoais legados são um percurso distinto. |
+
+Os fluxos de carregamento Finanças, Suporte e Lex tentam limpar a quarentena após promoção ou bloqueio. Essa limpeza faz parte do pedido de carregamento e não substitui reconciliação periódica de objectos abandonados; uma falha pode deixar objectos órfãos.
+
+**Não confirmado:** aplicação remota das migrations mais recentes, testes autenticados de remoção/cascata, isolamento entre workspaces, rotina de purga, prazos aprovados e comportamento de backups. Não foi criado DDL nem executada qualquer eliminação.
+
+**Decisão necessária antes de implementar purga:** aprovar finalidade, prazos por categoria, excepções de preservação legal/contratual, tratamento de backups e responsável autorizado. Não converter esta análise técnica numa regra universal de retenção.
