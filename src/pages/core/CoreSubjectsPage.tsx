@@ -214,7 +214,6 @@ export default function CoreSubjectsPage() {
       <PageHeader title="Assuntos" description="Acompanhe temas e dossiers transversais do espaço de trabalho."
         breadcrumbs={[{ label: 'FKT Core', href: '/dashboard' }, { label: 'Assuntos' }]} />
       {!workspace ? <p className="text-sm text-muted-foreground">Seleccione ou configure um espaço de trabalho para gerir assuntos.</p> : <>
-        <div className="flex justify-end"><Button type="button" disabled={!canWrite} onClick={() => { reset(); setFormOpen(true); }}><Plus className="mr-2 h-4 w-4" />Novo assunto</Button></div>
         <Dialog open={formOpen} onOpenChange={open => { if (!open) reset(); else setFormOpen(true); }}>
           <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl"><DialogHeader><DialogTitle>{editing ? 'Editar assunto' : 'Novo assunto'}</DialogTitle></DialogHeader>
             <form onSubmit={save} className="space-y-5">
