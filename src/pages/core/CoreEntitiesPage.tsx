@@ -104,7 +104,6 @@ export default function CoreEntitiesPage() {
     <div className="space-y-6">
       <PageHeader title="Entidades" description="Clientes, pessoas e organizações do espaço de trabalho." breadcrumbs={[{ label: 'FKT Core', href: '/dashboard' }, { label: 'Entidades' }]} />
       {!workspace ? <p className="text-sm text-muted-foreground">Seleccione ou configure um espaço de trabalho para gerir entidades.</p> : <>
-        <div className="flex justify-end"><Button type="button" disabled={!canWrite} onClick={() => { reset(); setFormOpen(true); }}><Plus className="mr-2 h-4 w-4" />Nova entidade</Button></div>
         <Dialog open={formOpen} onOpenChange={open => { if (!open) reset(); else setFormOpen(true); }}>
           <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
             <DialogHeader><DialogTitle>{editing ? 'Editar entidade' : 'Nova entidade'}</DialogTitle></DialogHeader>
