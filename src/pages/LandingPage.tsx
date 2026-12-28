@@ -151,46 +151,26 @@ export default function LandingPage() {
             <div className="mx-auto max-w-3xl space-y-3 text-center">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">Aplicações instaláveis</p>
               <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Escritório e FKT Campo.</h2>
-              <p className="leading-relaxed text-muted-foreground">Duas experiências ligadas à mesma conta, workspace, permissões e dados. As versões abaixo são builds de avaliação, não versões finais de produção.</p>
+              <p className="leading-relaxed text-muted-foreground">Duas experiências ligadas à mesma conta, workspace, permissões e dados. Consulte as versões de avaliação e os sistemas operativos disponíveis na página de Downloads.</p>
             </div>
             <div className="grid gap-5 md:grid-cols-2">
               <article className="rounded-lg border border-border bg-card p-6">
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">Desktop · Windows e Linux</p>
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">Desktop</p>
                 <h3 className="mt-2 text-xl font-semibold">FKT Escritório</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Instaladores de avaliação para Windows e Linux já foram compilados. O macOS ainda não tem artefacto disponível nesta execução.</p>
-                <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-                  <li>Builds temporárias da execução CI de 27/12/2026.</li>
-                  <li>Ainda não validadas em computadores reais.</li>
-                  <li>Os artefactos expiram em 26/01/2027.</li>
-                </ul>
-                <Button asChild className="mt-5 w-full">
-                  <a href="https://github.com/hubrollbox/fact-knowledge-tool/actions/runs/52167003209" target="_blank" rel="noreferrer">
-                    Obter instaladores de avaliação <ArrowRight className="ml-2 h-4 w-4" />
-                  </a>
-                </Button>
-                <p className="mt-2 text-xs text-muted-foreground">Na execução, descarregue fkt-escritorio-windows ou fkt-escritorio-linux, conforme o sistema operativo.</p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Aplicação para organizar, consultar, analisar e acompanhar o trabalho num ecrã de maior dimensão.</p>
               </article>
-              <article id="fkt-campo-android" className="rounded-lg border border-border bg-card p-6">
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">Android · versão experimental</p>
+              <article className="rounded-lg border border-border bg-card p-6">
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">Android</p>
                 <h3 className="mt-2 text-xl font-semibold">FKT Campo</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Está disponível uma APK debug/POC para avaliação técnica. Não é uma versão de produção nem deve ser utilizada com dados reais.</p>
-                <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-                  <li>A instalação fora da Google Play pode apresentar um aviso do Play Protect.</li>
-                  <li>A validação funcional e de segurança continua pendente.</li>
-                  <li>O artefacto expira em 03/01/2027.</li>
-                </ul>
-                <Button asChild variant="outline" className="mt-5 w-full">
-                  <a href="https://github.com/hubrollbox/fact-knowledge-tool/actions/runs/52126628930" target="_blank" rel="noreferrer">
-                    Obter APK experimental <ArrowRight className="ml-2 h-4 w-4" />
-                  </a>
-                </Button>
-                <p className="mt-2 text-xs text-muted-foreground">Descarregue o artefacto fkt-campo-android-debug-poc-not-for-production.</p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Aplicação móvel para apoiar o registo e a recolha de informação no terreno. Nesta fase, a utilização é online; não está prometido funcionamento offline geral.</p>
               </article>
             </div>
-            <p className="text-center text-xs text-muted-foreground">Estas ligações dão acesso a artefactos temporários do processo de compilação. Não representam ainda a distribuição permanente através do site FKT. Campo e Escritório partilham a plataforma; o Campo funciona online nesta fase e não promete utilização offline.</p>
+            <div className="text-center">
+              <Button asChild><Link to="/downloads">Consultar downloads e instruções <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <p className="mt-3 text-xs text-muted-foreground">As versões disponíveis destinam-se a avaliação e não devem ser utilizadas com dados reais ou confidenciais.</p>
+            </div>
           </div>
         </section>
-
         <section className="px-6 py-16 md:py-20">
           <div className="mx-auto max-w-6xl space-y-8">
             <div className="mx-auto max-w-3xl space-y-3 text-center">
