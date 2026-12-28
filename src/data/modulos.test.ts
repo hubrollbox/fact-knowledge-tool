@@ -9,7 +9,7 @@ describe('public module catalogue', () => {
     expect(works?.publicStatus).toBe('preparing');
   });
 
-  it('keeps FKT Jurídico in invitation-only evaluation, without operational access', () => {
+  it('keeps FKT Jurídico non-public while allowing controlled workspace testing', () => {
     const lex = getModulo('juridico');
 
     expect(lex).toBeDefined();
