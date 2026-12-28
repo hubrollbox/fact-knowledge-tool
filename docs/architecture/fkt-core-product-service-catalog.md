@@ -113,8 +113,8 @@ A FK para o item deve usar `ON DELETE RESTRICT` e os snapshots devem continuar l
 
 ## 7. Integrações faseadas
 
-1. Disponibilizar API/hooks e selector partilhado, sem ligar automaticamente todos os módulos.
-2. **Primeiro consumidor: FKT Obras.** As linhas de orçamento já têm referência, descrição, quantidade, unidade, preço unitário e campos fiscais/snapshots. A integração deve acrescentar uma referência opcional ao catálogo e preservar os valores copiados para a linha/versão; a taxa de IVA continua a ser escolhida pelo modelo fiscal Works, sem conversão automática de perfis fiscais Core.
+1. Hook tipado `src/hooks/useCoreCatalog.ts` e selector `src/components/core/CoreCatalogItemSelector.tsx` adicionados em `main`. O selector devolve snapshot explícito do artigo e unidade.
+2. **FKT Obras — integração inicial implementada em 28-12-2026.** A tabela `obras_orcamento_linhas` tem `catalog_item_id` opcional com FK composta por workspace e `ON DELETE RESTRICT`. As RPCs `works_create_budget` e `works_save_budget_version` validam o artigo activo para novas associações, preservam associações históricas desactivadas e gravam a referência. A função de materialidade ignora a mera alteração do identificador de catálogo. O selector foi integrado no formulário de linhas; designação, referência, unidade e preço em EUR são copiados para a linha, mas o IVA permanece escolhido no modelo Works. Os snapshots ficam nos campos da própria linha e não são recalculados a partir do catálogo.
 3. **Tesouraria e FKT Frotas ficam para fase posterior.** Os registos actuais `finance_items` e `fleet_contract_revenue_commitments` são compromissos agregados com descrição e montante, não linhas comerciais com quantidade/unidade/preço unitário. Não os tratar como linhas de catálogo nem criar ligação artificial. Reavaliar quando existir um modelo de linhas financeiras/comerciais ou uma necessidade explícita de classificação de compromisso por um único item.
 4. Outros módulos por issue própria e após validação do modelo de dados do respectivo domínio.
 
@@ -130,7 +130,12 @@ A FK para o item deve usar `ON DELETE RESTRICT` e os snapshots devem continuar l
 - Item desactivado continua consultável em operações históricas.
 - Alterar nome, unidade, preço ou perfil fiscal não altera snapshots.
 - Verificar políticas com o gate Core de actividade activo.
-- Teste estrutural pgTAP criado em `supabase/tests/core_product_service_catalog.test.sql` com 35 asserções, ainda não executado.\n- Teste de integração Works criado em `supabase/tests/works_core_catalog_integration.test.sql` com 6 asserções, ainda não executado.\n- Consultas SQL directas após a migration Works confirmaram a coluna opcional, FK composta `RESTRICT`, índice e integração das duas RPCs e da função de materialidade.\n- Testes comportamentais negativos de duplicados, cross-workspace, Viewer/Editor/Owner, transferência de workspace e snapshots continuam pendentes.\n- Workflows CI/database-tests para os commits recentes estão em fila, sem resultado confirmado.\n- Build, lint e testes focados ainda sem resultado: workflows CI/database-tests em fila; Vercel assinalou `build-rate-limit` e o deployment público não contém ainda a interface do catálogo.
+- Teste estrutural pgTAP criado em `supabase/tests/core_product_service_catalog.test.sql` com 35 asserções, ainda não executado.
+- Teste de integração Works criado em `supabase/tests/works_core_catalog_integration.test.sql` com 6 asserções, ainda não executado.
+- Consultas SQL directas após a migration Works confirmaram a coluna opcional, FK composta `RESTRICT`, índice e integração das duas RPCs e da função de materialidade.
+- Testes comportamentais negativos de duplicados, cross-workspace, Viewer/Editor/Owner, transferência de workspace e snapshots continuam pendentes.
+- Workflows CI/database-tests para os commits recentes estão em fila, sem resultado confirmado.
+- Build, lint e testes focados ainda sem resultado: workflows CI/database-tests em fila; Vercel assinalou `build-rate-limit` e o deployment público não contém ainda a interface do catálogo.
 
 ## 9. Limites de execução
 
