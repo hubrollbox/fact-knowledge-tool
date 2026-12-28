@@ -138,7 +138,7 @@ export function CoreFinanceSummary() {
     const firstMonth = new Date(current.getFullYear(), current.getMonth() - periodMonths + 1, 1);
     const monthKeys = Array.from({ length: periodMonths }, (_, index) => {
       const date = new Date(firstMonth.getFullYear(), firstMonth.getMonth() + index, 1);
-      return { key: date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0'), label: new Intl.DateTimeFormat('pt-PT', { month: 'short' }).format(date) };
+      return { key: date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0'), label: new Intl.DateTimeFormat('pt-PT', { month: 'short', year: '2-digit' }).format(date) };
     });
     const assetCodes = [...new Set(accounts.map(account => account.asset_code))].sort();
 
