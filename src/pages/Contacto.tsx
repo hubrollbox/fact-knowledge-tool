@@ -8,8 +8,7 @@ import { Label } from '@/components/ui/label';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 import { setPublicPageMetadata } from '@/lib/seo';
-
-const CONTACT_EMAIL = 'brandadministration@gmail.com';
+import { supabase } from '@/integrations/supabase/client';
 
 export default function Contacto() {
   const [name, setName] = useState('');
@@ -17,21 +16,41 @@ export default function Contacto() {
   const [organisation, setOrganisation] = useState('');
   const [subject, setSubject] = useState('Pedido de demonstração');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => setPublicPageMetadata('Contacto — FKT', 'Peça informações ou solicite uma demonstração do FKT através do formulário de contacto.'), []);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const body = [
-      'Pedido enviado através do formulário público FKT.',
-      '',
-      `Nome: ${name.trim()}`,
-      `Email: ${email.trim()}`,
-      `Organização: ${organisation.trim() || 'Não indicada'}`,
-      '',
-      message.trim(),
-    ].join('\n');
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if (submitting) return;
+    setSubmitting(true);
+    setFeedback(null);
+    try {
+      const { data, error } = await supabase.functions.invoke('fkt-public-contact', {
+        body: {
+          name: name.trim(),
+          email: email.trim(),
+          organisation: organisation.trim(),
+          subject,
+          message: message.trim(),
+          website,
+        },
+      });
+      if (error || data?.accepted !== true) throw error ?? new Error('Pedido não aceite');
+      setFeedback({ ok: true, text: 'Pedido enviado. Obrigado pelo contacto; responderemos assim que possível.' });
+      setName('');
+      setEmail('');
+      setOrganisation('');
+      setSubject('Pedido de demonstração');
+      setMessage('');
+      setWebsite('');
+    } catch {
+      setFeedback({ ok: false, text: 'Não foi possível enviar o pedido. Tente novamente mais tarde.' });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -49,9 +68,9 @@ export default function Contacto() {
         <section className="rounded-xl border border-border bg-card p-5 sm:p-8">
           <div className="mb-6 space-y-2">
             <h2 className="text-xl font-semibold">Formulário de contacto</h2>
-            <p className="text-sm text-muted-foreground">Ao submeter, o formulário prepara uma mensagem com os dados introduzidos e abre o programa de email configurado no seu dispositivo. O pedido só é enviado depois de confirmar o envio nesse programa.</p>
+            <p className="text-sm text-muted-foreground">Ao submeter, os dados são enviados directamente à equipa FKT para resposta ao seu pedido. Não serão utilizados automaticamente para comunicações de marketing.</p>
           </div>
-          <form onSubmit={submit} className="space-y-5">
+          <form onSubmit={submit} className="space-y-5">\n            <div className="hidden" aria-hidden="true"><label htmlFor="contact-website">Website</label><input id="contact-website" tabIndex={-1} autoComplete="off" value={website} onChange={event => setWebsite(event.target.value)} /></div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2"><Label htmlFor="contact-name">Nome</Label><Input id="contact-name" autoComplete="name" required maxLength={120} value={name} onChange={event => setName(event.target.value)} /></div>
               <div className="space-y-2"><Label htmlFor="contact-email">Email</Label><Input id="contact-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} /></div>
@@ -59,7 +78,7 @@ export default function Contacto() {
             <div className="space-y-2"><Label htmlFor="contact-organisation">Empresa ou actividade (opcional)</Label><Input id="contact-organisation" autoComplete="organization" maxLength={160} value={organisation} onChange={event => setOrganisation(event.target.value)} /></div>
             <div className="space-y-2"><Label htmlFor="contact-subject">Assunto</Label><select id="contact-subject" value={subject} onChange={event => setSubject(event.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><option>Pedido de demonstração</option><option>Informações sobre o FKT Core</option><option>Informações sobre aplicações FKT</option><option>Parcerias e outros assuntos</option></select></div>
             <div className="space-y-2"><Label htmlFor="contact-message">Mensagem</Label><Textarea id="contact-message" required minLength={10} maxLength={4000} rows={6} value={message} onChange={event => setMessage(event.target.value)} placeholder="Descreva brevemente o que pretende conhecer ou resolver." /></div>
-            <Button type="submit" className="w-full sm:w-auto"><Send className="mr-2 h-4 w-4" /> Preparar mensagem</Button>
+            {feedback && <p role="status" aria-live="polite" className={feedback.ok ? "text-sm text-foreground" : "text-sm text-destructive"}>{feedback.text}</p>}\n            <Button type="submit" disabled={submitting} className="w-full sm:w-auto"><Send className="mr-2 h-4 w-4" /> {submitting ? "A enviar…" : "Enviar pedido"}</Button>\n            <p className="text-xs text-muted-foreground">Ao enviar, confirma que leu a <Link to="/privacidade" className="underline">Política de Privacidade</Link>.</p>
           </form>
         </section>
       </div>
