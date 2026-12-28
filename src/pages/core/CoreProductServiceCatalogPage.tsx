@@ -117,7 +117,7 @@ export default function CoreProductServiceCatalogPage() {
     if (!workspace?.id || !user || !canWrite || !unitForm.code.trim() || !unitForm.name.trim()) return;
     const { error } = await supabase.from('core_units').insert({ workspace_id: workspace.id, created_by: user.id, code: unitForm.code.trim().toLowerCase(), name: unitForm.name.trim(), dimension: unitForm.dimension.trim() || null });
     if (error) toast.error('Não foi possível criar a unidade: ' + error.message);
-    else { setUnitForm(blankUnit); toast.success('Unidade criada.'); await load(); }
+    else { setUnitForm(blankUnit); setUnitOpen(false); toast.success('Unidade criada.'); await load(); }
   };
 
   const saveCategory = async (event: FormEvent<HTMLFormElement>) => {
@@ -125,7 +125,7 @@ export default function CoreProductServiceCatalogPage() {
     if (!workspace?.id || !user || !canWrite || !categoryForm.name.trim()) return;
     const { error } = await supabase.from('core_catalog_categories').insert({ workspace_id: workspace.id, created_by: user.id, name: categoryForm.name.trim(), applies_to: categoryForm.applies_to });
     if (error) toast.error('Não foi possível criar a categoria: ' + error.message);
-    else { setCategoryForm(blankCategory); toast.success('Categoria criada.'); await load(); }
+    else { setCategoryForm(blankCategory); setCategoryOpen(false); toast.success('Categoria criada.'); await load(); }
   };
 
   const saveTax = async (event: FormEvent<HTMLFormElement>) => {
@@ -135,7 +135,7 @@ export default function CoreProductServiceCatalogPage() {
     if (rate !== null && (!Number.isFinite(rate) || rate < 0 || rate > 100)) { toast.error('A taxa deve estar entre 0 e 100.'); return; }
     const { error } = await supabase.from('core_tax_profiles').insert({ workspace_id: workspace.id, created_by: user.id, code: taxForm.code.trim().toUpperCase(), name: taxForm.name.trim(), country_code: taxForm.country_code.trim().toUpperCase(), region: taxForm.region.trim() || null, treatment: taxForm.treatment, rate });
     if (error) toast.error('Não foi possível criar o perfil fiscal: ' + error.message);
-    else { setTaxForm(blankTax); toast.success('Perfil fiscal criado.'); await load(); }
+    else { setTaxForm(blankTax); setTaxOpen(false); toast.success('Perfil fiscal criado.'); await load(); }
   };
 
   const toggleConfig = async (table: 'core_units' | 'core_catalog_categories' | 'core_tax_profiles', id: string, active: boolean) => {
