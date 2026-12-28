@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CarFront, Plus, Search, UserRound, Link2, CheckCircle2, Download, Pencil, Power, Ban } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -159,6 +159,7 @@ const statusLabels: Record<FleetAsset['status'], string> = {
 
 export default function FleetDashboard() {
   const { workspace, activeModules } = useModuloActivo();
+  const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const viewCapabilityQuery = useQuery({
     queryKey: ['fleet-capability', workspace?.id, 'view_fleet'],
@@ -276,6 +277,22 @@ export default function FleetDashboard() {
   const [initialRevenueAssetCode, setInitialRevenueAssetCode] = useState('EUR');
   const [initialRevenueDueDate, setInitialRevenueDueDate] = useState('');
   const [versionDialogOpen, setVersionDialogOpen] = useState(false);
+  useEffect(() => {
+    const createAction = searchParams.get('criar');
+    if (!createAction) return;
+    if (createAction === 'activo') {
+      setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference('');
+      setMake(''); setModel(''); setManufactureYear(''); setVin(''); setSerialNumber('');
+      setEnergySource(''); setNotes(''); setAssetDialogOpen(true);
+    } else if (createAction === 'pessoa') {
+      setPersonName(''); setPersonEmail(''); setPersonPhone(''); setPersonDialogOpen(true);
+    } else if (createAction === 'contrato') {
+      setEditingContract(null); setCounterpartyId(''); setContractType(''); setContractReference('');
+      setContractDialogOpen(true);
+    }
+    setSearchParams(current => { const next = new URLSearchParams(current); next.delete('criar'); return next; }, { replace: true });
+  }, [searchParams, setSearchParams]);
+
   const [versionContractId, setVersionContractId] = useState('');
   const [versionValidFrom, setVersionValidFrom] = useState(() => fleetLocalDate(new Date()));
   const [versionValidUntil, setVersionValidUntil] = useState('');
