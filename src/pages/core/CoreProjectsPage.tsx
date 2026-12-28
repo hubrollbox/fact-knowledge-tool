@@ -1,5 +1,6 @@
 import { CoreRecordReader } from '@/components/core/CoreRecordReader';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import type { FormEvent } from 'react';
 import { FolderKanban, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -24,6 +25,8 @@ const emptyForm = { name: '', description: '', status: 'active' as ProjectStatus
 const statusLabels: Record<ProjectStatus, string> = { planned: 'Planeado', active: 'Activo', on_hold: 'Em pausa', completed: 'Concluído', archived: 'Arquivado' };
 
 export default function CoreProjectsPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { workspace } = useModuloActivo();
   const { canWrite } = useWorkspaceRole();
   const [items, setItems] = useState<Project[]>([]);
@@ -67,6 +70,12 @@ export default function CoreProjectsPage() {
   useEffect(() => { void load(); }, [load]);
 
   const reset = () => { setEditing(null); setForm(emptyForm); setSelectedEntityIds([]); setFormOpen(false); };
+  useEffect(() => {
+    if (location.hash !== '#novo-projecto' || !canWrite) return;
+    reset();
+    setFormOpen(true);
+    navigate(`${location.pathname}${location.search}`, { replace: true });
+  }, [canWrite, location.hash, location.key, location.pathname, location.search, navigate]);
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!workspace?.id || !form.name.trim()) return;
@@ -109,7 +118,6 @@ export default function CoreProjectsPage() {
     <div className="space-y-6">
       <PageHeader title="Projectos" description="Organize o trabalho transversal do espaço de trabalho." breadcrumbs={[{ label: 'FKT Core', href: '/dashboard' }, { label: 'Projectos' }]} />
       {!workspace ? <p className="text-sm text-muted-foreground">Seleccione ou configure um espaço de trabalho para gerir projectos.</p> : <>
-        <div className="flex justify-end"><Button type="button" disabled={!canWrite} onClick={() => { reset(); setFormOpen(true); }}><Plus className="mr-2 h-4 w-4" />Novo projecto</Button></div>
         <Dialog open={formOpen} onOpenChange={open => { if (!open) reset(); else setFormOpen(true); }}>
           <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl"><DialogHeader><DialogTitle>{editing ? 'Editar projecto' : 'Novo projecto'}</DialogTitle></DialogHeader>
             <form onSubmit={save} className="grid gap-4 md:grid-cols-2">
