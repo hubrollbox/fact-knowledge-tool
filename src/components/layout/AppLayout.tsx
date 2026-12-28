@@ -292,13 +292,14 @@ export function AppLayout({ children }: AppLayoutProps) {
   </div>
   <div className="flex shrink-0 items-center gap-1">
     {canWrite && <DropdownMenu>
-      <DropdownMenuTrigger asChild><Button type="button" variant="outline" size="sm" className="h-9 gap-2" aria-label="Criar"><Plus className="h-4 w-4" /><span className="hidden sm:inline">Criar</span></Button></DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuTrigger asChild><Button type="button" size="default" className="h-10 gap-2 px-4 font-semibold shadow-sm ring-1 ring-primary/20 hover:shadow-md" aria-label="Criar novo registo"><Plus className="h-5 w-5" /><span>Criar</span></Button></DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuItem onSelect={() => navigate('/tarefas#nova-tarefa')}><ListTodo className="mr-2 h-4 w-4" />Tarefa</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => navigate('/entidades#nova-entidade')}><Building2 className="mr-2 h-4 w-4" />Entidade</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => navigate('/produtos-servicos#novo-artigo')}><Package className="mr-2 h-4 w-4" />Produto ou serviço</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => navigate('/projetos#novo-projecto')}><FolderKanban className="mr-2 h-4 w-4" />Projecto</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => navigate('/assuntos#novo-assunto')}><BookOpen className="mr-2 h-4 w-4" />Assunto</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => navigate('/dashboard#nova-contagem')}><CalendarDays className="mr-2 h-4 w-4" />Contagem decrescente</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>}
     <GlobalSearch />
