@@ -134,3 +134,12 @@ Leitura dos consumidores e funções na `main`:
 - **Documentos Works:** a policy `DELETE` de `obras-documentos` abrange apenas objectos órfãos sem versão referenciada. Não é uma rotina automática de purga. Para anexos de acção não foi identificada eliminação directa autenticada.
 - Não foi comprovada política de retenção ou purga automática para evidência Perito registada, fotografias removidas, documentos referenciados ou anexos de acção.
 - Não foram executados testes autenticados de revogação, isolamento entre workspaces ou eliminação nesta actualização.
+
+
+## 11. Correcção — anexos de evidência das auditorias Inspect (28/12/2026)
+
+- O cliente `src/modules/inspect/pages/InspectAudits.tsx` invoca `download-inspect-audit-evidence` para descarregar anexos de auditoria. Não faz leitura directa do bucket no browser.
+- A função valida explicitamente o Bearer token com `auth.getUser`, confirma o estado de acesso à conta e consulta `inspect_audit_evidence` com o JWT do utilizador. A policy SELECT permite ao gestor da auditoria ou a utilizador com atribuição activa `auditor`, `reviewer` ou `observer`; o gate restritivo do módulo Inspect também se aplica.
+- Só após a consulta autorizada a função usa a service role para descarregar do bucket privado. Confirma que a dimensão do ficheiro corresponde aos metadados e responde com `private, no-store`, sem URL Storage reutilizável.
+- A função está ACTIVE na Supabase oficial, versão 1. A listagem remota indica `verify_jwt=false`; a função, contudo, executa a sua própria validação obrigatória do token com `auth.getUser`. Não confundir o estado ACTIVE com prova de teste autenticado.
+- Não foram executados nesta passagem testes com sessões reais, revogação de atribuição, isolamento entre workspaces ou integridade por checksum (a função verifica dimensão, não SHA-256). O fluxo não está validado ponta a ponta.
