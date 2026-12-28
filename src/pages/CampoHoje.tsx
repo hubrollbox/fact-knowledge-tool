@@ -11,8 +11,8 @@ import { supabase } from '@/integrations/supabase/client';
 const peritoDb = supabase as any;
 
 const destinations = [
-  { slug: 'obras', title: 'Works', description: 'Acções de obra atribuídas', href: '/obras/campo', icon: HardHat },
-  { slug: 'inspect', title: 'Inspect', description: 'Monitorizações e tarefas de higiene atribuídas', href: '/inspect/campo', icon: ScanSearch },
+  { slug: 'obras', title: 'Obras', description: 'Acções de obra atribuídas', href: '/obras/campo', icon: HardHat },
+  { slug: 'inspect', title: 'Inspecção', description: 'Monitorizações e tarefas de higiene atribuídas', href: '/inspect/campo', icon: ScanSearch },
   { slug: 'perito', title: 'Perito', description: 'Vistorias técnicas atribuídas', href: '/campo/perito', icon: ShieldCheck },
 ] as const;
 
