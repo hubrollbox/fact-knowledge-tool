@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { HardHat, ScanSearch, ShieldCheck } from 'lucide-react';
 
 export default function CampoAndroidHome() {
@@ -36,7 +37,15 @@ export default function CampoAndroidHome() {
       </header>
 
       {obrasAssignments.isError ? (
-        <Card><CardContent className="py-4 text-sm text-destructive">Não foi possível confirmar as acções de Obras atribuídas. Esta área não será apresentada como disponível.</CardContent></Card>
+        <Card>
+          <CardContent className="flex flex-col items-start gap-3 py-4">
+            <p role="alert" className="text-sm text-destructive">Não foi possível confirmar as acções de Obras atribuídas. Esta área não será apresentada como disponível.</p>
+            <Button type="button" size="sm" variant="outline" disabled={obrasAssignments.isFetching} onClick={() => void obrasAssignments.refetch()}>
+              {obrasAssignments.isFetching ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              {obrasAssignments.isFetching ? 'A tentar novamente…' : 'Tentar novamente'}
+            </Button>
+          </CardContent>
+        </Card>
       ) : null}
 
       {(obrasAssignments.data?.length ?? 0) > 0 ? (
