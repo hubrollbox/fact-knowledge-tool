@@ -174,7 +174,7 @@ export function CoreFinanceSummary() {
       <DashboardWidgetHeader title="Resumo financeiro" icon={<Wallet className="h-4 w-4" />} />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {workspaceLoading || financeQuery.isLoading ? (
-          [0, 1, 2].map(value => <div key={value} className="h-28 animate-pulse rounded-lg bg-muted" />)
+          [0, 1, 2, 3].map(value => <div key={value} className="h-28 animate-pulse rounded-lg bg-muted" />)
         ) : workspaceError ? (
           <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace activo.</CardContent></Card>
         ) : financeQuery.isError ? (
