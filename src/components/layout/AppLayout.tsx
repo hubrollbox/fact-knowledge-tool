@@ -38,6 +38,9 @@ const workItems: NavigationItem[] = [
 const informationItems: NavigationItem[] = [
   { label: 'Entidades', href: '/entidades', icon: Building2, exact: true },
   { label: 'Produtos e serviços', href: '/produtos-servicos', icon: Package, exact: true },
+];
+
+const organizationItems: NavigationItem[] = [
   { label: 'Projectos', href: '/projetos', icon: FolderKanban, exact: true },
   { label: 'Assuntos', href: '/assuntos', icon: ClipboardList, exact: true },
 ];
@@ -153,7 +156,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     ? [{ label: 'Administração FKT', href: '/admin', icon: ShieldCheck, exact: true }]
     : [];
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
-  const allSecondaryItems = [...workItems, ...informationItems, ...archiveItems, ...financeItems, ...allModuleItems, ...globalAdminItems];
+  const allSecondaryItems = [...workItems, ...informationItems, ...organizationItems, ...archiveItems, ...financeItems, ...allModuleItems, ...globalAdminItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
   const [openModules, setOpenModules] = useState<string[]>([]);
   const toggleModule = (slug: string) => setOpenModules(current =>
@@ -166,6 +169,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
     if (workItems.some(item => itemIsActive(path, item))) groups.push('work');
     if (informationItems.some(item => itemIsActive(path, item))) groups.push('information');
+    if (organizationItems.some(item => itemIsActive(path, item))) groups.push('organization');
     if (archiveItems.some(item => itemIsActive(path, item))) groups.push('archive');
     if (financeItems.some(item => itemIsActive(path, item))) groups.push('finance');
 
@@ -318,6 +322,8 @@ export function AppLayout({ children }: AppLayoutProps) {
             {workItems.map(item => <DesktopLink key={item.href} item={item} />)}
             {!sidebarCollapsed && <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Dados de base</p>}
             {informationItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            {!sidebarCollapsed && <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Organização</p>}
+            {organizationItems.map(item => <DesktopLink key={item.href} item={item} />)}
             {[...archiveItems, ...financeItems].map(item => <DesktopLink key={item.href} item={item} />)}
           </section>
           {moduleGroups.length > 0 && (
@@ -410,6 +416,13 @@ export function AppLayout({ children }: AppLayoutProps) {
             ))}
             <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Dados de base</p>
             {informationItems.map(item => (
+              <NavLink key={item.href} to={item.href} end={item.exact}
+                className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                <item.icon className="h-4 w-4" />{item.label}
+              </NavLink>
+            ))}
+            <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Organização</p>
+            {organizationItems.map(item => (
               <NavLink key={item.href} to={item.href} end={item.exact}
                 className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
                 <item.icon className="h-4 w-4" />{item.label}
