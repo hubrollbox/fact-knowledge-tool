@@ -252,7 +252,17 @@ export function WorksCampo() {
                   {criarOcorrencia.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
                   {ocorrenciaId ? 'Ocorrência registada' : 'Submeter ocorrência'}
                 </Button>
-                {ocorrenciaId ? <p className="flex items-center gap-2 text-xs text-green-700"><CheckCircle2 className="h-4 w-4" />Registo confirmado.</p> : null}
+                {ocorrenciaId ? (
+                  <div className="space-y-2">
+                    <p className="flex items-center gap-2 text-xs text-green-700"><CheckCircle2 className="h-4 w-4" />Ocorrência registada. Pode associar uma fotografia abaixo ou iniciar outro registo.</p>
+                    <Button type="button" variant="outline" className="w-full min-h-11" onClick={() => {
+                      setOcorrenciaId(null);
+                      setTituloOcorrencia('');
+                      setDescricaoOcorrencia('');
+                      setGravidade('media');
+                    }}>Registar outra ocorrência</Button>
+                  </div>
+                ) : null}
               </form>
             </CardContent>
           </Card>
