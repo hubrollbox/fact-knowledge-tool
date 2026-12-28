@@ -1,7 +1,7 @@
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
-import { FormEvent, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { FormEvent, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
@@ -18,6 +18,7 @@ import { toast } from '@/hooks/use-toast';
 import { Loader2, Plus, Building2, Users, Link2, XCircle } from 'lucide-react';
 
 function InspectPortfolio() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const { workspace, activeModules, isLoading: workspaceLoading } = useModuloActivo();
   const { canWrite, hasOwnerAccess, isLoading: roleLoading } = useWorkspaceRole();
   const queryClient = useQueryClient();
@@ -37,6 +38,14 @@ function InspectPortfolio() {
   const [editingEstablishmentName, setEditingEstablishmentName] = useState('');
   const [busy, setBusy] = useState(false);
   const [activeForm, setActiveForm] = useState<'client' | 'establishment' | 'relation' | null>(null);
+  useEffect(() => {
+    const action = searchParams.get('criar');
+    if (action === 'cliente' || action === 'estabelecimento' || action === 'relacao') {
+      setActiveForm(action === 'cliente' ? 'client' : action === 'estabelecimento' ? 'establishment' : 'relation');
+      setSearchParams(current => { const next = new URLSearchParams(current); next.delete('criar'); return next; }, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
 
   const organisationQuery = useQuery({
     queryKey: ['inspect-organisation', workspace?.id],
