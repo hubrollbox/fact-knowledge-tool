@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowDownToLine, ArrowUpFromLine, ListTodo, Wallet } from 'lucide-react';
+import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DashboardWidgetHeader } from '@/components/dashboard/DashboardWidgetHeader';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -46,6 +47,7 @@ function formatAmount(value: number, asset: string) {
 }
 
 export function CoreFinanceSummary() {
+  const [periodMonths, setPeriodMonths] = useState<3 | 6 | 12>(6);
   const { workspace, isLoading: workspaceLoading, isError: workspaceError } = useModuloActivo();
   const workspaceId = workspace?.id ?? null;
 
@@ -128,6 +130,45 @@ export function CoreFinanceSummary() {
     });
   }, [financeQuery.data]);
 
+  const cashflow = useMemo(() => {
+    if (!financeQuery.data) return [];
+    const { accounts, transactions } = financeQuery.data;
+    const today = todayKey();
+    const current = new Date();
+    const firstMonth = new Date(current.getFullYear(), current.getMonth() - periodMonths + 1, 1);
+    const monthKeys = Array.from({ length: periodMonths }, (_, index) => {
+      const date = new Date(firstMonth.getFullYear(), firstMonth.getMonth() + index, 1);
+      return { key: date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0'), label: new Intl.DateTimeFormat('pt-PT', { month: 'short' }).format(date) };
+    });
+    const assetCodes = [...new Set(accounts.map(account => account.asset_code))].sort();
+
+    return assetCodes.map(assetCode => {
+      const assetAccounts = accounts.filter(account => account.asset_code === assetCode);
+      const rows = monthKeys.map(month => {
+        const monthEnd = month.key === today.slice(0, 7) ? today : month.key + '-31';
+        const validEnd = monthEnd.endsWith('-31') ? new Date(Number(month.key.slice(0, 4)), Number(month.key.slice(5, 7)), 0).toISOString().slice(0, 10) : monthEnd;
+        let inflows = 0;
+        let outflows = 0;
+        let balance = 0;
+        assetAccounts.forEach(account => {
+          if (account.opening_balance_date > validEnd) return;
+          balance += Number(account.opening_balance);
+          transactions.forEach(tx => {
+            if (tx.account_id !== account.id || tx.transaction_date < account.opening_balance_date || tx.transaction_date > validEnd) return;
+            if (tx.transaction_type === 'income' || tx.transaction_type === 'transfer_in') balance += Number(tx.amount);
+            else if (tx.transaction_type === 'expense' || tx.transaction_type === 'transfer_out') balance -= Number(tx.amount);
+            if (tx.transaction_date.startsWith(month.key)) {
+              if (tx.transaction_type === 'income' || tx.transaction_type === 'transfer_in') inflows += Number(tx.amount);
+              else if (tx.transaction_type === 'expense' || tx.transaction_type === 'transfer_out') outflows += Number(tx.amount);
+            }
+          });
+        });
+        return { ...month, inflows, outflows, balance };
+      });
+      return { assetCode, rows };
+    });
+  }, [financeQuery.data, periodMonths]);
+
   return (
     <section className="col-span-full space-y-3" aria-label="Resumo financeiro">
       <DashboardWidgetHeader title="Resumo financeiro" icon={<Wallet className="h-4 w-4" />} />
@@ -171,25 +212,48 @@ export function CoreFinanceSummary() {
           </Card>
         </div>
       )}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-            <ListTodo className="h-4 w-4" />Tarefas Core atrasadas
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap items-center justify-between gap-3">
-          {workspaceLoading || overdueTasksQuery.isLoading ? (
-            <span className="text-sm text-muted-foreground">A carregar…</span>
-          ) : !workspaceId ? (
-            <span className="text-sm text-muted-foreground">Configure um workspace para consultar as tarefas.</span>
-          ) : workspaceError || overdueTasksQuery.isError ? (
-            <span className="text-sm text-muted-foreground">Não foi possível confirmar a contagem.</span>
-          ) : (
-            <strong className="text-2xl tabular-nums">{overdueTasksQuery.data}</strong>
-          )}
-          <Link to="/tarefas" className="text-xs font-medium underline underline-offset-4">Abrir tarefas</Link>
-        </CardContent>
-      </Card>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><ListTodo className="h-4 w-4" />Tarefas Core atrasadas</CardTitle></CardHeader>
+          <CardContent className="flex items-center justify-between gap-3">
+            {workspaceLoading || overdueTasksQuery.isLoading ? <span className="text-sm text-muted-foreground">A carregar…</span> : !workspaceId ? <span className="text-sm text-muted-foreground">Sem workspace.</span> : workspaceError || overdueTasksQuery.isError ? <span className="text-sm text-muted-foreground">Não foi possível confirmar a contagem.</span> : <strong className="text-2xl tabular-nums">{overdueTasksQuery.data}</strong>}
+            <Link to="/tarefas" className="text-xs font-medium underline underline-offset-4">Abrir tarefas</Link>
+          </CardContent>
+        </Card>
+      </div>
+      <section className="space-y-3" aria-label="Fluxo de caixa efectivo">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <DashboardWidgetHeader title="Fluxo de caixa efectivo" icon={<Wallet className="h-4 w-4" />} />
+          <label className="flex items-center gap-2 text-sm text-muted-foreground">Período
+            <select aria-label="Período do fluxo de caixa" className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground" value={periodMonths} onChange={event => setPeriodMonths(Number(event.target.value) as 3 | 6 | 12)}>
+              <option value={3}>3 meses</option><option value={6}>6 meses</option><option value={12}>12 meses</option>
+            </select>
+          </label>
+        </div>
+        {workspaceLoading || financeQuery.isLoading ? <div className="h-64 animate-pulse rounded-lg bg-muted" /> : financeQuery.isError ? <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível carregar os movimentos financeiros.</CardContent></Card> : cashflow.length === 0 ? <Card><CardContent className="p-4 text-sm text-muted-foreground">Ainda não existem contas para apresentar o fluxo de caixa.</CardContent></Card> : cashflow.map(series => (
+          <Card key={series.assetCode}>
+            <CardHeader className="pb-1"><CardTitle className="text-sm">{series.assetCode}</CardTitle></CardHeader>
+            <CardContent>
+              <div className="h-64 w-full" role="img" aria-label={`Entradas, saídas e evolução do saldo em ${series.assetCode}`}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart data={series.rows} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+                    <YAxis tick={{ fontSize: 11 }} tickFormatter={value => new Intl.NumberFormat('pt-PT', { notation: 'compact', maximumFractionDigits: 1 }).format(Number(value))} />
+                    <Tooltip formatter={(value, name) => [formatAmount(Number(value), series.assetCode), name === 'inflows' ? 'Entradas' : name === 'outflows' ? 'Saídas' : 'Saldo final']} />
+                    <Legend formatter={value => value === 'inflows' ? 'Entradas' : value === 'outflows' ? 'Saídas' : 'Saldo final'} />
+                    <Bar dataKey="inflows" name="inflows" fill="hsl(var(--chart-2))" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="outflows" name="outflows" fill="hsl(var(--chart-4))" radius={[3, 3, 0, 0]} />
+                    <Line dataKey="balance" name="balance" type="monotone" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">Entradas e saídas incluem movimentos entre contas. O saldo final resulta dos saldos iniciais e dos movimentos registados até ao fim de cada mês. Cada activo é apresentado separadamente.</p>
+            </CardContent>
+          </Card>
+        ))}
+      </section>
+
     </section>
   );
 }
