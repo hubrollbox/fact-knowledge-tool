@@ -49,9 +49,12 @@ describe('GlobalAdminModuleActivation', () => {
     expect(onActivate).toHaveBeenCalledWith(workspace);
   });
 
-  it('keeps Lex activation blocked', () => {
-    renderActivation('juridico');
-    expect(screen.getByRole('button', { name: 'Bloqueado' })).toBeDisabled();
-    expect(screen.getByText(/activação manual está bloqueada/i)).toBeInTheDocument();
+  it('allows Global Admin to activate Lex for a controlled workspace test', () => {
+    const { onActivate } = renderActivation('juridico');
+    expect(screen.getByText(/workspaces seleccionados para testes/i)).toBeInTheDocument();
+    const activateButton = screen.getByRole('button', { name: 'Activar módulo' });
+    expect(activateButton).toBeEnabled();
+    fireEvent.click(activateButton);
+    expect(onActivate).toHaveBeenCalledWith(workspace);
   });
 });
