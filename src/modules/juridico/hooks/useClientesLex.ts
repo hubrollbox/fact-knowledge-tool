@@ -2,8 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 
+export type CoreEntityType = 'person' | 'organization';
+
 export interface ClienteLexInput {
   nome: string;
+  entity_type: CoreEntityType;
   nif?: string | null;
   contacto?: string | null;
   email?: string | null;
@@ -11,7 +14,7 @@ export interface ClienteLexInput {
 }
 
 export interface PotencialConflito {
-  tipo: 'cliente' | 'parte';
+  tipo: 'cliente' | 'parte' | 'entidade';
   id: string;
   nome: string;
   nif: string | null;
@@ -24,6 +27,10 @@ function useLexWorkspaceId() {
   return workspace?.id ?? null;
 }
 
+function clean(value?: string | null) {
+  return value?.trim() || null;
+}
+
 export function useClientesLex() {
   const workspaceId = useLexWorkspaceId();
   return useQuery({
@@ -31,11 +38,16 @@ export function useClientesLex() {
     queryFn: async () => {
       if (!workspaceId) return [];
       const { data, error } = await supabase.from('juridico_clientes')
-        .select('id,nome,nif,contacto,email,notas')
+        .select('id,nome,nif,contacto,email,notas,core_entity_id,core_entities(entity_type)')
         .eq('workspace_id', workspaceId)
         .order('nome');
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []).map(cliente => {
+        const linkedEntity = Array.isArray(cliente.core_entities)
+          ? cliente.core_entities[0]
+          : cliente.core_entities;
+        return { ...cliente, entity_type: linkedEntity?.entity_type === 'person' ? 'person' as const : 'organization' as const };
+      });
     },
     enabled: !!workspaceId,
   });
@@ -49,27 +61,28 @@ export function useCreateClienteLex() {
       if (!workspaceId) throw new Error('Sem workspace activo');
       const nome = input.nome.trim();
       if (!nome) throw new Error('O nome do cliente é obrigatório');
-      const { data, error } = await supabase.from('juridico_clientes')
-        .insert({
-          workspace_id: workspaceId,
-          nome,
-          nif: input.nif?.trim() || null,
-          contacto: input.contacto?.trim() || null,
-          email: input.email?.trim() || null,
-          notas: input.notas?.trim() || null,
-        })
-        .select()
-        .single();
+      const { data, error } = await supabase.rpc('save_fkt_lex_client_entity', {
+        p_workspace_id: workspaceId,
+        p_cliente_id: null,
+        p_entity_type: input.entity_type,
+        p_nome: nome,
+        p_nif: clean(input.nif),
+        p_email: clean(input.email),
+        p_contacto: clean(input.contacto),
+        p_notas: clean(input.notas),
+      });
       if (error) throw error;
-      return data;
+      const saved = data?.[0];
+      if (!saved) throw new Error('A operação não devolveu a ficha criada');
+      return saved;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_clientes', workspaceId] }),
   });
 }
 
 /**
- * Searches only the active workspace. A match is a review alert, never an
- * automatic legal conflict decision. The reviewed result is stored append-only.
+ * Searches the active workspace across canonical Core identities and Lex records.
+ * A match is a review alert, never an automatic legal conflict decision.
  */
 export function usePesquisarConflitosLex() {
   const workspaceId = useLexWorkspaceId();
@@ -79,21 +92,29 @@ export function usePesquisarConflitosLex() {
       const termo = termoInput.trim();
       if (termo.length < 2) throw new Error('Indique pelo menos dois caracteres');
 
-      const [clientesNome, partesNome, clientesNif, partesNif] = await Promise.all([
-        supabase.from('juridico_clientes').select('id,nome,nif').eq('workspace_id', workspaceId).ilike('nome', `%${termo}%`).limit(50),
+      const [entitiesName, entitiesNif, clientsName, partsName, clientsNif, partsNif] = await Promise.all([
+        supabase.from('core_entities').select('id,name,tax_id').eq('workspace_id', workspaceId).ilike('name', `%${termo}%`).limit(50),
+        supabase.from('core_entities').select('id,name,tax_id').eq('workspace_id', workspaceId).eq('tax_id', termo).limit(50),
+        supabase.from('juridico_clientes').select('id,nome,nif,core_entity_id').eq('workspace_id', workspaceId).ilike('nome', `%${termo}%`).limit(50),
         supabase.from('juridico_partes').select('id,nome,nif,processo_id,juridico_processos(titulo)').eq('workspace_id', workspaceId).ilike('nome', `%${termo}%`).limit(50),
-        supabase.from('juridico_clientes').select('id,nome,nif').eq('workspace_id', workspaceId).eq('nif', termo).limit(50),
+        supabase.from('juridico_clientes').select('id,nome,nif,core_entity_id').eq('workspace_id', workspaceId).eq('nif', termo).limit(50),
         supabase.from('juridico_partes').select('id,nome,nif,processo_id,juridico_processos(titulo)').eq('workspace_id', workspaceId).eq('nif', termo).limit(50),
       ]);
-      for (const result of [clientesNome, partesNome, clientesNif, partesNif]) {
+      for (const result of [entitiesName, entitiesNif, clientsName, partsName, clientsNif, partsNif]) {
         if (result.error) throw result.error;
       }
 
       const byId = new Map<string, PotencialConflito>();
-      for (const item of [...(clientesNome.data ?? []), ...(clientesNif.data ?? [])]) {
-        byId.set(`cliente:${item.id}`, { tipo: 'cliente', id: item.id, nome: item.nome, nif: item.nif });
+      for (const entity of [...(entitiesName.data ?? []), ...(entitiesNif.data ?? [])]) {
+        byId.set(`entity:${entity.id}`, {
+          tipo: 'entidade', id: entity.id, nome: entity.name, nif: entity.tax_id,
+        });
       }
-      for (const item of [...(partesNome.data ?? []), ...(partesNif.data ?? [])]) {
+      for (const client of [...(clientsName.data ?? []), ...(clientsNif.data ?? [])]) {
+        const key = client.core_entity_id ? `entity:${client.core_entity_id}` : `cliente:${client.id}`;
+        byId.set(key, { tipo: 'cliente', id: client.id, nome: client.nome, nif: client.nif });
+      }
+      for (const item of [...(partsName.data ?? []), ...(partsNif.data ?? [])]) {
         const process = Array.isArray(item.juridico_processos) ? item.juridico_processos[0] : item.juridico_processos;
         byId.set(`parte:${item.id}`, {
           tipo: 'parte',
@@ -104,47 +125,37 @@ export function usePesquisarConflitosLex() {
           processo_titulo: process?.titulo ?? null,
         });
       }
-      const resultados = [...byId.values()];
-      return resultados;
+      return [...byId.values()];
     },
   });
 }
-
 
 export function useUpdateClienteLex() {
   const workspaceId = useLexWorkspaceId();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, changes }: {
-      id: string;
-      changes: Partial<Pick<ClienteLexInput, 'nome' | 'nif' | 'contacto' | 'email' | 'notas'>>;
-    }) => {
+    mutationFn: async ({ id, changes }: { id: string; changes: ClienteLexInput }) => {
       if (!workspaceId) throw new Error('Sem workspace activo');
-      const normalized = {
-        ...changes,
-        ...(changes.nome !== undefined ? { nome: changes.nome.trim() } : {}),
-        ...(changes.nif !== undefined ? { nif: changes.nif?.trim() || null } : {}),
-        ...(changes.contacto !== undefined ? { contacto: changes.contacto?.trim() || null } : {}),
-        ...(changes.email !== undefined ? { email: changes.email?.trim() || null } : {}),
-        ...(changes.notas !== undefined ? { notas: changes.notas?.trim() || null } : {}),
-      };
-      if (normalized.nome !== undefined && !normalized.nome) {
-        throw new Error('O nome do cliente é obrigatório');
-      }
-      const { data, error } = await supabase.from('juridico_clientes')
-        .update(normalized)
-        .eq('id', id)
-        .eq('workspace_id', workspaceId)
-        .select('id,nome,nif,contacto,email,notas')
-        .maybeSingle();
+      const nome = changes.nome.trim();
+      if (!nome) throw new Error('O nome do cliente é obrigatório');
+      const { data, error } = await supabase.rpc('save_fkt_lex_client_entity', {
+        p_workspace_id: workspaceId,
+        p_cliente_id: id,
+        p_entity_type: changes.entity_type,
+        p_nome: nome,
+        p_nif: clean(changes.nif),
+        p_email: clean(changes.email),
+        p_contacto: clean(changes.contacto),
+        p_notas: clean(changes.notas),
+      });
       if (error) throw error;
-      if (!data) throw new Error('Não tem permissões para actualizar este cliente');
-      return data;
+      const saved = data?.[0];
+      if (!saved) throw new Error('A operação não devolveu a ficha actualizada');
+      return saved;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_clientes', workspaceId] }),
   });
 }
-
 
 export function useCreateConflitoReviewLex() {
   const workspaceId = useLexWorkspaceId();
