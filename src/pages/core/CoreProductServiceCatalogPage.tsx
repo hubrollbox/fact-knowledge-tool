@@ -53,8 +53,11 @@ export default function CoreProductServiceCatalogPage() {
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [taxOpen, setTaxOpen] = useState(false);
   const [unitForm, setUnitForm] = useState(blankUnit);
+  const [editingUnit, setEditingUnit] = useState<string | null>(null);
   const [categoryForm, setCategoryForm] = useState(blankCategory);
+  const [editingCategory, setEditingCategory] = useState<string | null>(null);
   const [taxForm, setTaxForm] = useState(blankTax);
+  const [editingTax, setEditingTax] = useState<string | null>(null);
   const activeWorkspace = useRef(workspace?.id);
   activeWorkspace.current = workspace?.id;
 
@@ -118,17 +121,23 @@ export default function CoreProductServiceCatalogPage() {
   const saveUnit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!workspace?.id || !user || !canWrite || !unitForm.code.trim() || !unitForm.name.trim()) return;
-    const { error } = await supabase.from('core_units').insert({ workspace_id: workspace.id, created_by: user.id, code: unitForm.code.trim().toLowerCase(), name: unitForm.name.trim(), dimension: unitForm.dimension.trim() || null });
-    if (error) toast.error('Não foi possível criar a unidade: ' + error.message);
-    else { setUnitForm(blankUnit); setUnitOpen(false); toast.success('Unidade criada.'); await load(); }
+    const payload = { code: unitForm.code.trim().toLowerCase(), name: unitForm.name.trim(), dimension: unitForm.dimension.trim() || null };
+    const result = editingUnit
+      ? await supabase.from('core_units').update(payload).eq('id', editingUnit).eq('workspace_id', workspace.id)
+      : await supabase.from('core_units').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
+    if (result.error) toast.error('Não foi possível guardar a unidade: ' + result.error.message);
+    else { setUnitForm(blankUnit); setEditingUnit(null); toast.success(editingUnit ? 'Unidade actualizada.' : 'Unidade criada.'); await load(); }
   };
 
   const saveCategory = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!workspace?.id || !user || !canWrite || !categoryForm.name.trim()) return;
-    const { error } = await supabase.from('core_catalog_categories').insert({ workspace_id: workspace.id, created_by: user.id, name: categoryForm.name.trim(), applies_to: categoryForm.applies_to });
-    if (error) toast.error('Não foi possível criar a categoria: ' + error.message);
-    else { setCategoryForm(blankCategory); setCategoryOpen(false); toast.success('Categoria criada.'); await load(); }
+    const payload = { name: categoryForm.name.trim(), applies_to: categoryForm.applies_to };
+    const result = editingCategory
+      ? await supabase.from('core_catalog_categories').update(payload).eq('id', editingCategory).eq('workspace_id', workspace.id)
+      : await supabase.from('core_catalog_categories').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
+    if (result.error) toast.error('Não foi possível guardar a categoria: ' + result.error.message);
+    else { setCategoryForm(blankCategory); setEditingCategory(null); toast.success(editingCategory ? 'Categoria actualizada.' : 'Categoria criada.'); await load(); }
   };
 
   const saveTax = async (event: FormEvent<HTMLFormElement>) => {
@@ -136,9 +145,12 @@ export default function CoreProductServiceCatalogPage() {
     if (!workspace?.id || !user || !canWrite || !taxForm.code.trim() || !taxForm.name.trim()) return;
     const rate = taxForm.rate.trim() === '' ? null : Number(taxForm.rate);
     if (rate !== null && (!Number.isFinite(rate) || rate < 0 || rate > 100)) { toast.error('A taxa deve estar entre 0 e 100.'); return; }
-    const { error } = await supabase.from('core_tax_profiles').insert({ workspace_id: workspace.id, created_by: user.id, code: taxForm.code.trim().toUpperCase(), name: taxForm.name.trim(), country_code: taxForm.country_code.trim().toUpperCase(), region: taxForm.region.trim() || null, treatment: taxForm.treatment, rate });
-    if (error) toast.error('Não foi possível criar o perfil fiscal: ' + error.message);
-    else { setTaxForm(blankTax); setTaxOpen(false); toast.success('Perfil fiscal criado.'); await load(); }
+    const payload = { code: taxForm.code.trim().toUpperCase(), name: taxForm.name.trim(), country_code: taxForm.country_code.trim().toUpperCase(), region: taxForm.region.trim() || null, treatment: taxForm.treatment, rate };
+    const result = editingTax
+      ? await supabase.from('core_tax_profiles').update(payload).eq('id', editingTax).eq('workspace_id', workspace.id)
+      : await supabase.from('core_tax_profiles').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
+    if (result.error) toast.error('Não foi possível guardar o perfil fiscal: ' + result.error.message);
+    else { setTaxForm(blankTax); setEditingTax(null); toast.success(editingTax ? 'Perfil fiscal actualizado.' : 'Perfil fiscal criado.'); await load(); }
   };
 
   const toggleConfig = async (table: 'core_units' | 'core_catalog_categories' | 'core_tax_profiles', id: string, active: boolean) => {
@@ -199,17 +211,17 @@ export default function CoreProductServiceCatalogPage() {
           <div className="space-y-2"><Label htmlFor="unit-code">Código *</Label><Input id="unit-code" required maxLength={24} value={unitForm.code} onChange={e => setUnitForm(f => ({ ...f, code: e.target.value }))} placeholder="h, un, kg…" /></div>
           <div className="space-y-2"><Label htmlFor="unit-name">Designação *</Label><Input id="unit-name" required maxLength={80} value={unitForm.name} onChange={e => setUnitForm(f => ({ ...f, name: e.target.value }))} /></div>
           <div className="space-y-2 sm:col-span-2"><Label htmlFor="unit-dimension">Dimensão</Label><Input id="unit-dimension" maxLength={80} value={unitForm.dimension} onChange={e => setUnitForm(f => ({ ...f, dimension: e.target.value }))} /></div>
-          <Button type="submit" disabled={!canWrite || !unitForm.code.trim() || !unitForm.name.trim()}>Criar unidade</Button>
+          <div className="flex gap-2"><Button type="submit" disabled={!canWrite || !unitForm.code.trim() || !unitForm.name.trim()}>{editingUnit ? "Guardar alterações" : "Criar unidade"}</Button>{editingUnit && <Button type="button" variant="outline" onClick={() => { setEditingUnit(null); setUnitForm(blankUnit); }}>Cancelar edição</Button>}</div>
         </form>
-        <div className="max-h-52 space-y-2 overflow-y-auto border-t pt-3">{units.map(u => <div key={u.id} className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1">{u.name} ({u.code})</span><span className="text-xs text-muted-foreground">{u.is_active ? 'Activa' : 'Inactiva'}</span><Button type="button" size="icon" variant="ghost" onClick={() => void toggleConfig('core_units', u.id, u.is_active)} aria-label="Alterar estado da unidade"><Power className="h-4 w-4" /></Button></div>)}</div>
+        <div className="max-h-52 space-y-2 overflow-y-auto border-t pt-3">{units.map(u => <div key={u.id} className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1">{u.name} ({u.code})</span><Button type="button" size="icon" variant="ghost" aria-label="Editar unidade" onClick={() => { setEditingUnit(u.id); setUnitForm({ code: u.code, name: u.name, dimension: u.dimension ?? '' }); }}><Pencil className="h-4 w-4" /></Button><span className="text-xs text-muted-foreground">{u.is_active ? 'Activa' : 'Inactiva'}</span><Button type="button" size="icon" variant="ghost" onClick={() => void toggleConfig('core_units', u.id, u.is_active)} aria-label="Alterar estado da unidade"><Power className="h-4 w-4" /></Button></div>)}</div>
       </DialogContent></Dialog>
 
       <Dialog open={categoryOpen} onOpenChange={setCategoryOpen}><DialogContent className="sm:max-w-lg"><DialogHeader><DialogTitle>Categorias</DialogTitle></DialogHeader>
         <form onSubmit={saveCategory} className="space-y-3"><div className="space-y-2"><Label htmlFor="category-name">Designação *</Label><Input id="category-name" required maxLength={120} value={categoryForm.name} onChange={e => setCategoryForm(f => ({ ...f, name: e.target.value }))} /></div>
           <div className="space-y-2"><Label>Aplica-se a</Label><Select value={categoryForm.applies_to} onValueChange={v => setCategoryForm(f => ({ ...f, applies_to: v as typeof f.applies_to }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="both">Produtos e serviços</SelectItem><SelectItem value="product">Produtos</SelectItem><SelectItem value="service">Serviços</SelectItem></SelectContent></Select></div>
-          <Button type="submit" disabled={!canWrite || !categoryForm.name.trim()}>Criar categoria</Button>
+          <div className="flex gap-2"><Button type="submit" disabled={!canWrite || !categoryForm.name.trim()}>{editingCategory ? "Guardar alterações" : "Criar categoria"}</Button>{editingCategory && <Button type="button" variant="outline" onClick={() => { setEditingCategory(null); setCategoryForm(blankCategory); }}>Cancelar edição</Button>}</div>
         </form>
-        <div className="max-h-52 space-y-2 overflow-y-auto border-t pt-3">{categories.map(c => <div key={c.id} className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1">{c.name}</span><span className="text-xs text-muted-foreground">{c.is_active ? 'Activa' : 'Inactiva'}</span><Button type="button" size="icon" variant="ghost" onClick={() => void toggleConfig('core_catalog_categories', c.id, c.is_active)} aria-label="Alterar estado da categoria"><Power className="h-4 w-4" /></Button></div>)}</div>
+        <div className="max-h-52 space-y-2 overflow-y-auto border-t pt-3">{categories.map(c => <div key={c.id} className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1">{c.name} · {c.applies_to === 'both' ? 'Ambos' : c.applies_to === 'product' ? 'Produtos' : 'Serviços'}</span><Button type="button" size="icon" variant="ghost" aria-label="Editar categoria" onClick={() => { setEditingCategory(c.id); setCategoryForm({ name: c.name, applies_to: c.applies_to as typeof categoryForm.applies_to }); }}><Pencil className="h-4 w-4" /></Button><span className="text-xs text-muted-foreground">{c.is_active ? 'Activa' : 'Inactiva'}</span><Button type="button" size="icon" variant="ghost" onClick={() => void toggleConfig('core_catalog_categories', c.id, c.is_active)} aria-label="Alterar estado da categoria"><Power className="h-4 w-4" /></Button></div>)}</div>
       </DialogContent></Dialog>
 
       <Dialog open={taxOpen} onOpenChange={setTaxOpen}><DialogContent className="sm:max-w-lg"><DialogHeader><DialogTitle>Perfis fiscais</DialogTitle></DialogHeader>
@@ -221,9 +233,9 @@ export default function CoreProductServiceCatalogPage() {
           <div className="space-y-2"><Label>Tratamento</Label><Select value={taxForm.treatment} onValueChange={v => setTaxForm(f => ({ ...f, treatment: v as Treatment }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="standard">Normal</SelectItem><SelectItem value="reduced">Reduzido</SelectItem><SelectItem value="zero">Taxa zero</SelectItem><SelectItem value="exempt">Isento</SelectItem><SelectItem value="out_of_scope">Fora do âmbito</SelectItem><SelectItem value="reverse_charge">Autoliquidação</SelectItem><SelectItem value="custom">Personalizado</SelectItem></SelectContent></Select></div>
           <div className="space-y-2"><Label htmlFor="tax-rate">Taxa (%)</Label><Input id="tax-rate" type="number" min="0" max="100" step="0.0001" value={taxForm.rate} onChange={e => setTaxForm(f => ({ ...f, rate: e.target.value }))} /></div>
           <p className="text-xs text-muted-foreground sm:col-span-2">Predefinição configurável; não determina a taxa legal nem calcula impostos.</p>
-          <Button type="submit" disabled={!canWrite || !taxForm.code.trim() || !taxForm.name.trim() || taxForm.country_code.length !== 2}>Criar perfil fiscal</Button>
+          <div className="flex gap-2 sm:col-span-2"><Button type="submit" disabled={!canWrite || !taxForm.code.trim() || !taxForm.name.trim() || taxForm.country_code.length !== 2}>{editingTax ? "Guardar alterações" : "Criar perfil fiscal"}</Button>{editingTax && <Button type="button" variant="outline" onClick={() => { setEditingTax(null); setTaxForm(blankTax); }}>Cancelar edição</Button>}</div>
         </form>
-        <div className="max-h-52 space-y-2 overflow-y-auto border-t pt-3">{profiles.map(p => <div key={p.id} className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1">{p.name} ({p.code})</span><span className="text-xs text-muted-foreground">{p.is_active ? 'Activo' : 'Inactivo'}</span><Button type="button" size="icon" variant="ghost" onClick={() => void toggleConfig('core_tax_profiles', p.id, p.is_active)} aria-label="Alterar estado do perfil fiscal"><Power className="h-4 w-4" /></Button></div>)}</div>
+        <div className="max-h-52 space-y-2 overflow-y-auto border-t pt-3">{profiles.map(p => <div key={p.id} className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1">{p.name} ({p.code}) · {p.country_code}{p.rate === null ? '' : ` · ${p.rate}%`}</span><Button type="button" size="icon" variant="ghost" aria-label="Editar perfil fiscal" onClick={() => { setEditingTax(p.id); setTaxForm({ code: p.code, name: p.name, country_code: p.country_code, region: p.region ?? '', treatment: p.treatment as Treatment, rate: p.rate === null ? '' : String(p.rate) }); }}><Pencil className="h-4 w-4" /></Button><span className="text-xs text-muted-foreground">{p.is_active ? 'Activo' : 'Inactivo'}</span><Button type="button" size="icon" variant="ghost" onClick={() => void toggleConfig('core_tax_profiles', p.id, p.is_active)} aria-label="Alterar estado do perfil fiscal"><Power className="h-4 w-4" /></Button></div>)}</div>
       </DialogContent></Dialog>
 
       <section className="space-y-3">
