@@ -2,7 +2,7 @@ import { useEffect, useState, type ComponentType } from 'react';
 import { setPublicPageMetadata } from '@/lib/seo';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, HardHat, Dog, ClipboardList, Scale, CarFront, UserPlus, FileCheck2 } from 'lucide-react';
+import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, HardHat, Dog, ClipboardList, Scale, CarFront, UserPlus, FileCheck2, Users, Package, CalendarDays, Archive } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
@@ -19,11 +19,13 @@ const moduleThemeClasses: Record<string, string> = {
 };
 
 const corePillars = [
-  { icon: FolderKanban, title: 'Trabalho organizado', description: 'Um contexto comum para acompanhar clientes, assuntos e actividade da organização.' },
-  { icon: ShieldCheck, title: 'Responsabilidades claras', description: 'Papéis e permissões ajudam a definir quem consulta, regista, acompanha ou valida informação.' },
-  { icon: Network, title: 'Informação ligada', description: 'Registos, documentos e evidências mantêm a relação com o trabalho a que pertencem.' },
-  { icon: Boxes, title: 'Especialização por actividade', description: 'Os módulos acrescentam processos próprios sem separar a organização do trabalho.' },
-  { icon: FileText, title: 'Tesouraria integrada', description: 'Tesouraria faz parte do Core para registar e acompanhar receitas, despesas, compromissos, contas e movimentos.' },
+  { icon: Users, title: 'Entidades e clientes', description: 'Mantenha os dados das entidades e os contactos de trabalho num registo comum.' },
+  { icon: Package, title: 'Produtos e serviços', description: 'Organize o catálogo do que a organização fornece, com referências e informação comercial.' },
+  { icon: FolderKanban, title: 'Projectos e assuntos', description: 'Agrupe actividade, informação e documentação por projecto ou assunto.' },
+  { icon: CalendarDays, title: 'Tarefas e agenda', description: 'Registe responsabilidades, datas e actividade a acompanhar.' },
+  { icon: FileText, title: 'Tesouraria', description: 'Registe e acompanhe receitas, despesas, compromissos, contas e movimentos.' },
+  { icon: Archive, title: 'Cofre', description: 'Reúna documentos no serviço de arquivo transversal do Core, com acesso sujeito a permissões.' },
+  { icon: ShieldCheck, title: 'Membros e permissões', description: 'Organize o acesso ao espaço de trabalho de acordo com os papéis atribuídos.' },
 ];
 
 export default function LandingPage() {
@@ -105,9 +107,9 @@ export default function LandingPage() {
             <div className="mx-auto max-w-3xl space-y-4 text-center">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">O ponto de partida</p>
               <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Core. A base gratuita da plataforma.</h2>
-              <p className="leading-relaxed text-muted-foreground">O FKT Core é um produto de gestão operacional com utilidade própria. Permite organizar entidades, projectos, assuntos, tarefas e actividade, mantendo registos e evidências relacionados. Os módulos acrescentam processos especializados à mesma plataforma, de acordo com a respectiva disponibilidade.</p>
+              <p className="leading-relaxed text-muted-foreground">O FKT Core é um produto de gestão operacional com utilidade própria. Reúne entidades, catálogo de produtos e serviços, projectos, assuntos, tarefas, agenda, Tesouraria e Cofre no mesmo espaço de trabalho. Os módulos acrescentam processos especializados à mesma plataforma, de acordo com a respectiva disponibilidade.</p>
             </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {corePillars.map(({ icon: Icon, title, description }) => (
                 <article key={title} className="rounded-lg border border-border bg-card p-6">
                   <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground"><Icon className="h-5 w-5" /></div>
