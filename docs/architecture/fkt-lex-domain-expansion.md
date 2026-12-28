@@ -43,6 +43,36 @@ Os campos específicos de processo judicial (por exemplo, tribunal e número de 
 
 A pesquisa de potenciais conflitos continua limitada ao workspace e é um sinal para revisão humana. Não há pesquisa entre workspaces nem decisão automática de conflito.
 
+### 3.1.1 Contrato técnico proposto para a integração
+
+A revisão do esquema e dos formulários confirma que a integração não deve ser feita apenas acrescentando uma FK e alterando os nomes apresentados. A criação do cliente e a criação da entidade têm de ser uma única operação transaccional.
+
+**Modelo de dados**
+1. Acrescentar `juridico_clientes.core_entity_id uuid`, inicialmente anulável para compatibilidade, com FK composta para `core_entities(id, workspace_id)` e índice único parcial `(workspace_id, core_entity_id)` quando não nulo. Um registo jurídico de cliente corresponde a uma entidade Core no máximo uma vez por workspace.
+2. Acrescentar `juridico_partes.core_entity_id uuid`, anulável, com FK composta para `core_entities(id, workspace_id)`. A parte mantém o seu nome/papel no dossier como fotografia contextual e pode referenciar uma pessoa/organização que nunca foi cliente.
+3. Manter `juridico_partes.cliente_id` durante a transição. Quando ambos os identificadores existirem, um trigger deve confirmar que o cliente pertence à mesma entidade Core e ao mesmo workspace; rejeitar combinações divergentes. Quando a ficha de cliente já estiver ligada, a criação de uma parte por `cliente_id` deve preencher também `core_entity_id`.
+4. Usar `ON DELETE RESTRICT` nas referências à entidade: apagar uma entidade com histórico jurídico ligado não pode apagar ou desligar silenciosamente clientes e intervenientes.
+5. Não fundir automaticamente entidades com NIF/nome semelhantes. A correspondência é uma sugestão para revisão humana; a associação exige confirmação explícita.
+
+**Operações e interface**
+- Criar uma função RPC transaccional, executada como invocador (`SECURITY INVOKER`), para criar a entidade Core e a extensão `juridico_clientes` na mesma transacção. Validar utilizador autenticado, `workspace_can_write`, workspace recebido e tipo de entidade. Se qualquer inserção falhar, nenhuma das duas fichas fica criada.
+- A interface «Novo cliente» passa a recolher o tipo de entidade (pessoa/organização) e chama apenas essa operação. A edição separa os campos de identidade Core dos dados próprios da relação jurídica.
+- A interface de partes permite seleccionar uma entidade existente do workspace ou criar uma nova; a pesquisa/selector só devolve entidades do workspace activo. A associação de uma parte a um cliente existente reutiliza a entidade ligada, sem criar outra.
+- A pesquisa de conflitos passa a consultar as entidades Core e as partes/dossiers jurídicos, eliminando a dependência de duas listas independentes de nomes/NIF. O resultado continua a ser apenas um alerta, nunca uma decisão automática.
+- Os campos actuais `contacto` e `notas` de `juridico_clientes` não têm semântica suficientemente clara para serem copiados para `phone` ou `notes` de `core_entities`. Mantê-los como dados jurídicos próprios até a interface e o significado serem explicitamente definidos. NIF e email podem ser apresentados a partir da entidade canónica; os campos legados não devem continuar a divergir após a migração da interface.
+
+**Compatibilidade e rollout**
+- A primeira migração adiciona referências e constraints sem apagar colunas, sem backfill por correspondência automática e sem tornar imediatamente `core_entity_id` obrigatório.
+- Como as cinco tabelas estavam vazias na consulta de 28/12/2026, não foi identificado backfill actual. Ainda assim, a migração deve suportar fichas criadas entre a consulta e a sua aplicação.
+- O código de criação/edição e os tipos Supabase gerados têm de ser actualizados no mesmo conjunto de alterações da migração. Depois de todos os registos antigos estarem associados e a compatibilidade verificada, uma migração posterior pode avaliar tornar a referência obrigatória e retirar os campos redundantes.
+- As policies RLS de ambas as tabelas mantêm `workspace_can_read/write`; a FK composta garante que não se associa uma entidade de outro workspace. Testes devem cobrir acesso cruzado, criação parcial/rollback, associação duplicada, eliminação de entidade ligada e inconsistência entre `cliente_id` e `core_entity_id`.
+
+**Fora da primeira entrega**
+- Não criar automaticamente `core_subjects` por dossier.
+- Não migrar notas/contactos ambíguos.
+- Não introduzir deduplicação automática, fusão de entidades ou pesquisa inter-workspace.
+- Não alterar nem aplicar migrações à Supabase remota nesta fase.
+
 ### 3.2 Dossier e coordenação Core
 
 - O dossier jurídico mantém as suas próprias relações de domínio e evidência.
