@@ -272,13 +272,13 @@ function CleaningWorkspace() {
 
   const submitRecord = (event: FormEvent) => {
     event.preventDefault();
-    if (!activeTask) return;
+    if (!activeTask || !performedAt || (activeTask.status === 'missed' && (!retroactive || retroactiveReason.trim().length < 3))) return;
     void run(async () => {
       const { error } = await db.rpc('inspect_submit_cleaning_record', {
         _task_id: activeTask.id, _result_status: resultStatus, _products_used: productsUsed || null,
         _dilution_or_method: methodUsed || null, _comment: comment || null,
-        _performed_at: performedAt ? new Date(performedAt).toISOString() : new Date().toISOString(),
-        _is_retroactive: retroactive, _retroactive_reason: retroactive ? retroactiveReason : null,
+        _performed_at: new Date(performedAt).toISOString(),
+        _is_retroactive: retroactive, _retroactive_reason: retroactive ? retroactiveReason.trim() : null,
       });
       if (error) throw error;
       setActiveTask(null); setProductsUsed(''); setMethodUsed(''); setComment(''); setRetroactive(false); setRetroactiveReason('');
