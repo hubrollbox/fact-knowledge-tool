@@ -11,7 +11,7 @@ function DownloadLink({ href, children }: { href: string; children: React.ReactN
 }
 
 export default function Downloads() {
-  useEffect(() => setPublicPageMetadata('Downloads — FKT', 'Descarregue as aplicações FKT Campo e FKT Escritório e consulte as instruções de instalação.'), []);
+  useEffect(() => setPublicPageMetadata('Transferências — FKT', 'Obtenha as aplicações FKT Campo e FKT Escritório e consulte as instruções de instalação.'), []);
 
   return <div className="min-h-screen flex flex-col bg-background text-foreground">
     <PublicHeader />
@@ -19,7 +19,7 @@ export default function Downloads() {
       <section className="px-6 py-16 md:py-20">
         <div className="mx-auto max-w-5xl space-y-5">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Aplicações FKT</p>
-          <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Downloads</h1>
+          <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Transferências</h1>
           <p className="max-w-3xl text-lg leading-relaxed text-muted-foreground">Descarregue a aplicação adequada ao seu dispositivo. O FKT Campo e o FKT Escritório utilizam a mesma conta, workspace, permissões e dados.</p>
           <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
             <p className="font-semibold">Versões de avaliação</p>
@@ -37,6 +37,11 @@ export default function Downloads() {
               <div className="space-y-2"><h3 className="font-semibold">Windows</h3><p className="text-sm text-muted-foreground">Instalador para Windows.</p><DownloadLink href="https://github.com/hubrollbox/fact-knowledge-tool/releases/download/desktop-evaluation/fkt-escritorio-windows.zip">Descarregar para Windows</DownloadLink></div>
               <div className="space-y-2"><h3 className="font-semibold">macOS</h3><p className="text-sm text-muted-foreground">Aplicação para macOS.</p><DownloadLink href="https://github.com/hubrollbox/fact-knowledge-tool/releases/download/desktop-evaluation/fkt-escritorio-macos.zip">Descarregar para macOS</DownloadLink></div>
               <div className="space-y-2"><h3 className="font-semibold">Linux</h3><p className="text-sm text-muted-foreground">Pacote para Linux.</p><DownloadLink href="https://github.com/hubrollbox/fact-knowledge-tool/releases/download/desktop-evaluation/fkt-escritorio-linux.zip">Descarregar para Linux</DownloadLink></div>
+              <div className="md:col-span-3 space-y-2 border-t border-border pt-4">
+                <p className="text-sm font-medium">Verificação de integridade dos instaladores</p>
+                <p className="text-sm text-muted-foreground">A publicação de avaliação inclui um manifesto SHA-256 com os hashes dos instaladores individuais e dos arquivos ZIP. Compare o hash do ficheiro descarregado com o valor correspondente no manifesto antes de executar o instalador.</p>
+                <a className="text-sm font-medium text-primary underline underline-offset-4" href="https://github.com/hubrollbox/fact-knowledge-tool/releases/download/desktop-evaluation/FKT-ESCRITORIO-SHA256SUMS.txt" target="_blank" rel="noreferrer">Consultar manifesto SHA-256 do FKT Escritório</a>
+              </div>
             </CardContent>
           </Card>
         </div>
