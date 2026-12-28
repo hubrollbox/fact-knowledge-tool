@@ -66,11 +66,11 @@ export default function CampoHoje() {
       </header>
 
       {obrasAssignments.isError ? (
-        <Card><CardContent className="py-4 text-sm text-destructive">Não foi possível confirmar as acções de Obras atribuídas. Esta área não será apresentada como disponível.</CardContent></Card>
+        <Card><CardContent className="space-y-2 py-4 text-sm"><p className="text-destructive">Não foi possível confirmar as acções de Obras atribuídas. Esta área não será apresentada como disponível.</p><button type="button" className="font-medium underline" disabled={obrasAssignments.isFetching} onClick={() => void obrasAssignments.refetch()}>{obrasAssignments.isFetching ? 'A tentar novamente…' : 'Tentar novamente'}</button></CardContent></Card>
       ) : null}
 
       {peritoAssignments.isError ? (
-        <Card><CardContent className="py-4 text-sm text-destructive">Não foi possível confirmar as atribuições de Perito. Essa área não será apresentada como disponível.</CardContent></Card>
+        <Card><CardContent className="space-y-2 py-4 text-sm"><p className="text-destructive">Não foi possível confirmar as atribuições de Perito. Essa área não será apresentada como disponível.</p><button type="button" className="font-medium underline" disabled={peritoAssignments.isFetching} onClick={() => void peritoAssignments.refetch()}>{peritoAssignments.isFetching ? 'A tentar novamente…' : 'Tentar novamente'}</button></CardContent></Card>
       ) : null}
 
       {available.length === 0 ? (
