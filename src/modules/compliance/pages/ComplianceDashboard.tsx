@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ShieldCheck, Plus, History, Building2, FileText, Loader2, Download } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -103,6 +104,8 @@ const getComplianceLoadError = (errors: unknown[]) => {
 };
 
 export default function ComplianceDashboard() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { workspace } = useModuloActivo();
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const queryClient = useQueryClient();
@@ -113,6 +116,15 @@ export default function ComplianceDashboard() {
   const [changeReason, setChangeReason] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<'treatments' | 'organisation'>('treatments');
+  useEffect(() => {
+    if (location.hash === '#nova-actividade') {
+      setEditingId(null);
+      setForm(emptyTreatment);
+      setChangeReason('');
+      setFormOpen(true);
+      navigate(location.pathname, { replace: true });
+    }
+  }, [location.hash, location.pathname, navigate]);
 
   const profileQuery = useQuery({
     queryKey: ['compliance-profile', workspace?.id],
