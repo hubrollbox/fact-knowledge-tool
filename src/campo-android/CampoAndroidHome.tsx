@@ -76,13 +76,7 @@ export default function CampoAndroidHome() {
             </CardContent>
           </Card>
         </Link>
-      ) : (
-        <Card><CardContent className="space-y-2 py-8 text-center">
-          <ScanSearch className="mx-auto h-8 w-8 text-muted-foreground" />
-          <p className="font-medium">Inspecção não está activa neste workspace</p>
-          <p className="text-sm text-muted-foreground">O acesso depende dos módulos activos e das atribuições confirmadas pelo servidor.</p>
-        </CardContent></Card>
-      )}
+      ) : null}
     </main>
   );
 }
