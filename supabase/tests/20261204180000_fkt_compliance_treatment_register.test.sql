@@ -158,13 +158,13 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('if _module_slug = ''juridico''' in lower(
+  position('private.is_fkt_global_admin()' in
     pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)
-  )) > 0
-  AND position('o fkt lex permanece em avaliação por convite' in lower(
+  ) > 0
+  AND position('if _module_slug = ''juridico''' in lower(
     pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)
-  )) > 0,
-  'Global Admin direct activation keeps Lex invitation-only after final module guards'
+  )) = 0,
+  'Global Admin can activate Lex for selected test workspaces while remaining the only activation authority'
 );
 
 SELECT * FROM finish();
