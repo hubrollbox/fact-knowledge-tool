@@ -1,11 +1,11 @@
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { createCoreCatalogItemSnapshot, useCoreCatalog } from '@/hooks/useCoreCatalog';
-import type { CoreCatalogItemSnapshot } from '@/hooks/useCoreCatalog';
+import type { CoreCatalogItem, CoreCatalogItemSnapshot } from '@/hooks/useCoreCatalog';
 
 interface CoreCatalogItemSelectorProps {
   value?: string | null;
-  itemType?: 'product' | 'service';
+  itemType?: CoreCatalogItem['item_type'];
   label?: string;
   placeholder?: string;
   disabled?: boolean;
@@ -20,8 +20,9 @@ export function CoreCatalogItemSelector({
   disabled = false,
   onSelect,
 }: CoreCatalogItemSelectorProps) {
-  const catalog = useCoreCatalog();
-  const items = (catalog.data?.items ?? []).filter(item => !itemType || item.item_type === itemType);
+  const catalog = useCoreCatalog({ activeOnly: false });
+  const allItems = (catalog.data?.items ?? []).filter(item => !itemType || item.item_type === itemType);
+  const items = allItems.filter(item => item.is_active || item.id === value);
   const selectedValue = value && items.some(item => item.id === value) ? value : 'none';
 
   const handleChange = (nextValue: string) => {
@@ -30,7 +31,7 @@ export function CoreCatalogItemSelector({
       return;
     }
     const item = items.find(candidate => candidate.id === nextValue);
-    if (!item || !catalog.data) return;
+    if (!item || !item.is_active || !catalog.data) return;
     const snapshot = createCoreCatalogItemSnapshot(item, catalog.data.units);
     if (!snapshot) return;
     onSelect(snapshot);
@@ -49,8 +50,8 @@ export function CoreCatalogItemSelector({
             const unit = catalog.data?.units.find(candidate => candidate.id === item.unit_id);
             const typeLabel = item.item_type === 'product' ? 'Produto' : 'Serviço';
             return (
-              <SelectItem key={item.id} value={item.id}>
-                {item.name} · {typeLabel}{unit ? ' · ' + unit.name : ''}
+              <SelectItem key={item.id} value={item.id} disabled={!item.is_active}>
+                {item.name} · {typeLabel}{unit ? ' · ' + unit.name : ''}{!item.is_active ? ' · inactivo (histórico)' : ''}
               </SelectItem>
             );
           })}
