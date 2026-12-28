@@ -116,15 +116,6 @@ export default function ComplianceDashboard() {
   const [changeReason, setChangeReason] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<'treatments' | 'organisation'>('treatments');
-  useEffect(() => {
-    if (location.hash === '#nova-actividade') {
-      setEditingId(null);
-      setForm(emptyTreatment);
-      setChangeReason('');
-      setFormOpen(true);
-      navigate(location.pathname, { replace: true });
-    }
-  }, [location.hash, location.pathname, navigate]);
 
   const profileQuery = useQuery({
     queryKey: ['compliance-profile', workspace?.id],
@@ -146,6 +137,16 @@ export default function ComplianceDashboard() {
     setChangeReason('');
     setSelectedId(null);
   }, [workspace?.id]);
+  useEffect(() => {
+    if (location.hash === '#nova-actividade') {
+      setEditingId(null);
+      setForm(emptyTreatment);
+      setChangeReason('');
+      setFormOpen(true);
+      navigate(location.pathname, { replace: true });
+    }
+  }, [location.hash, location.pathname, navigate]);
+
 
   useEffect(() => {
     if (profileQuery.data !== undefined) {
