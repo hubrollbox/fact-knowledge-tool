@@ -219,3 +219,13 @@ Evitar criar tabelas de eventos independentes por entidade se um mecanismo comum
 ## 9. Estado
 
 Esta nota formaliza a direcção de domínio para a issue #1123. As propostas de relação e expansão são decisões de desenho a validar antes de qualquer migração. Não representam funcionalidades já implementadas.
+
+
+### Associação directa dos intervenientes ao cadastro Core — 28/12/2026
+
+- `useCoreEntitiesLex` disponibiliza as entidades do workspace activo para associação no separador «Partes e intervenientes».
+- `PartesTab` permite associar um interveniente directamente a `core_entities`, mesmo quando não existe ficha de cliente Lex; quando é seleccionada uma ficha de cliente já ligada, a identidade Core é propagada pela trigger da base de dados.
+- Fichas Lex legadas sem identidade Core continuam seleccionáveis como cliente, sem ser inventada uma associação. A interface indica que a ficha tem de ser actualizada para criar a identidade canónica.
+- A listagem apresenta a entidade Core associada quando esta está disponível no resultado do workspace.
+- Implementação nos commits `a908866`, `99c96d9` e `9a1a9d1` da `main`.
+- A validação estática confirma os campos e a consulta usados pela interface. Não há ainda build/teste autenticado confirmado; o estado combinado do commit mais recente mostra falha Vercel com destino `build-rate-limit`. Não foi possível confirmar execução dos workflows GitHub para estes commits.
