@@ -25,9 +25,9 @@ const sectorFilters = [
   { label: 'Alimentar', slugs: ['inspect'] },
   { label: 'Imobiliário', slugs: ['perito'] },
   { label: 'Jurídico', slugs: ['juridico'] },
-  { label: 'Frota', slugs: ['fleet'] },
-  { label: 'Veterinário', slugs: ['canil'] },
-  { label: 'Transversal', slugs: ['compliance'] },
+  { label: 'Frotas', slugs: ['fleet'] },
+  { label: 'Veterinária', slugs: ['canil'] },
+  { label: 'Conformidade', slugs: ['compliance'] },
 ] as const;
 
 export default function ModulosHub() {
@@ -37,7 +37,7 @@ export default function ModulosHub() {
 
   useEffect(() => {
     setPublicPageMetadata(
-      'Módulos FKT — Especializações por actividade',
+      'Aplicações FKT — Soluções por actividade',
       'Conheça os módulos especializados do FKT e consulte o estado real de acesso de cada um.',
     );
   }, []);
@@ -49,7 +49,7 @@ export default function ModulosHub() {
       <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-10">
         <section className="text-center max-w-3xl mx-auto space-y-5 mb-16">
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
-            Uma base comum para diferentes áreas de trabalho.
+            Aplicações FKT para diferentes actividades profissionais.
           </h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
             O FKT Core é a base gratuita e autónoma da plataforma. Os módulos especializados acrescentam processos próprios e são contratados separadamente, quando disponíveis. Partilham a base comum do FKT, mantendo os respectivos processos e permissões. Cada módulo tem um estado de acesso próprio.
@@ -92,13 +92,13 @@ export default function ModulosHub() {
 
         <section>
           <div className="text-center mb-8 space-y-3">
-            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Módulos especializados</h2>
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Aplicações especializadas</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               Consulte a finalidade de cada módulo e confirme o respetivo estado de acesso. As funcionalidades previstas não devem ser confundidas com funcionalidades já disponíveis.
             </p>
           </div>
 
-          <div className="mb-6 flex flex-wrap justify-center gap-2" role="group" aria-label="Filtrar módulos por sector">
+          <div className="mb-6 flex flex-wrap justify-center gap-2" role="group" aria-label="Filtrar aplicações por sector">
             {sectorFilters.map((sector) => (
               <button
                 key={sector.label}
@@ -112,7 +112,7 @@ export default function ModulosHub() {
             ))}
           </div>
           <p className="mb-4 text-center text-xs text-muted-foreground" aria-live="polite">
-            {visibleModules.length} {visibleModules.length === 1 ? 'módulo' : 'módulos'}
+            {visibleModules.length} {visibleModules.length === 1 ? 'aplicação' : 'aplicações'}
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {visibleModules.map((mod) => (
