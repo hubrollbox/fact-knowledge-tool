@@ -361,10 +361,10 @@ export function AppLayout({ children }: AppLayoutProps) {
             <DesktopLink item={homeItem} />
             {workItems.map(item => <DesktopLink key={item.href} item={item} />)}
             <div className={cn('ml-4 border-l border-sidebar-border pl-3', sidebarCollapsed && 'hidden')}><DesktopLink item={tasksItem} /></div>
-            <div className="flex min-w-0 items-center gap-1"><NavLink to={informationItems[0].href} className="min-w-0 flex-1 truncate rounded-md px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground">Dados de base</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("information")} aria-expanded={openModules.includes("information")} aria-label="Expandir ou recolher Dados de base" className="h-8 w-8 shrink-0">{openModules.includes("information") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
-            {(sidebarCollapsed || openModules.includes("information")) && informationItems.map(item => <DesktopLink key={item.href} item={item} />)}
-            <div className="flex min-w-0 items-center gap-1"><NavLink to={organizationItems[0].href} className="min-w-0 flex-1 truncate rounded-md px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground">Organização</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("organization")} aria-expanded={openModules.includes("organization")} aria-label="Expandir ou recolher Organização" className="h-8 w-8 shrink-0">{openModules.includes("organization") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
-            {(sidebarCollapsed || openModules.includes("organization")) && organizationItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            <div className="flex min-w-0 items-center gap-1"><NavLink to={informationItems[0].href} title="Dados de base" className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"><informationItems[0].icon className="h-4 w-4 shrink-0" />{!sidebarCollapsed && <span className="truncate">Dados de base</span>}</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("information")} aria-expanded={openModules.includes("information")} aria-label="Expandir ou recolher Dados de base" className="h-8 w-8 shrink-0">{openModules.includes("information") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
+            {openModules.includes("information") && informationItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            <div className="flex min-w-0 items-center gap-1"><NavLink to={organizationItems[0].href} title="Organização" className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"><organizationItems[0].icon className="h-4 w-4 shrink-0" />{!sidebarCollapsed && <span className="truncate">Organização</span>}</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("organization")} aria-expanded={openModules.includes("organization")} aria-label="Expandir ou recolher Organização" className="h-8 w-8 shrink-0">{openModules.includes("organization") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
+            {openModules.includes("organization") && organizationItems.map(item => <DesktopLink key={item.href} item={item} />)}
             {[...archiveItems, ...financeItems].map(item => <DesktopLink key={item.href} item={item} />)}
           </section>
           {moduleGroups.length > 0 && (
@@ -378,9 +378,9 @@ export function AppLayout({ children }: AppLayoutProps) {
                     <div className="flex items-center">
                       {group.links.length === 0 ? <DesktopLink item={group.primary} /> : (
                         <div className="flex min-w-0 items-center gap-1">
-                          <NavLink to={group.primary.href} title={group.label} className={cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md border border-primary/15 bg-primary/[0.045] px-3 py-2.5 text-sm font-medium hover:bg-primary/10', active && 'border-primary/40 bg-primary/10')}>
+                          <NavLink to={group.primary.href} title={group.label} className={cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md border border-primary/15 bg-primary/[0.045] px-3 py-2.5 text-sm font-medium hover:bg-primary/10', sidebarCollapsed && 'justify-center px-2', active && 'border-primary/40 bg-primary/10')}>
                             <group.primary.icon className="h-4 w-4 shrink-0 text-primary" />
-                            <span className="min-w-0 flex-1 truncate">{group.label}</span>
+                            {!sidebarCollapsed && <span className="min-w-0 flex-1 truncate">{group.label}</span>}
                           </NavLink>
                           <Button type="button" variant="ghost" size="icon" onClick={() => toggleModule(group.slug)} aria-expanded={expanded} aria-label={expanded ? 'Recolher ' + group.label : 'Expandir ' + group.label} className="h-9 w-9 shrink-0">
                             {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
@@ -388,9 +388,8 @@ export function AppLayout({ children }: AppLayoutProps) {
                         </div>
                       )}
                     </div>
-                    {group.links.length > 0 && !sidebarCollapsed && expanded && (
+                    {group.links.length > 0 && expanded && (
                       <div className="ml-4 space-y-1 border-l border-sidebar-border pl-3">
-                        <DesktopLink item={group.primary} />
                         {group.links.map(item => <DesktopLink key={item.href} item={item} />)}
                       </div>
                     )}
@@ -454,14 +453,14 @@ export function AppLayout({ children }: AppLayoutProps) {
             <NavLink to={tasksItem.href} end={tasksItem.exact} className={({ isActive }) => cn('ml-4 flex min-h-10 items-center gap-3 rounded-md border-l border-border px-3 py-2 text-sm', isActive || itemIsActive(location.pathname, tasksItem) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
               <tasksItem.icon className="h-4 w-4" />{tasksItem.label}
             </NavLink>
-            <div className="flex items-center gap-1"><NavLink to={informationItems[0].href} className="min-h-10 flex-1 rounded-md px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:bg-muted">Dados de base</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("information")} aria-expanded={openModules.includes("information")} aria-label="Expandir ou recolher Dados de base" className="h-8 w-8 shrink-0">{openModules.includes("information") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
+            <div className="flex items-center gap-1"><NavLink to={informationItems[0].href} className="flex min-h-10 flex-1 items-center gap-2 rounded-md px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:bg-muted"><informationItems[0].icon className="h-4 w-4" />Dados de base</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("information")} aria-expanded={openModules.includes("information")} aria-label="Expandir ou recolher Dados de base" className="h-8 w-8 shrink-0">{openModules.includes("information") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
             {openModules.includes("information") && informationItems.map(item => (
               <NavLink key={item.href} to={item.href} end={item.exact}
                 className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
                 <item.icon className="h-4 w-4" />{item.label}
               </NavLink>
             ))}
-            <div className="flex items-center gap-1"><NavLink to={organizationItems[0].href} className="min-h-10 flex-1 rounded-md px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:bg-muted">Organização</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("organization")} aria-expanded={openModules.includes("organization")} aria-label="Expandir ou recolher Organização" className="h-8 w-8 shrink-0">{openModules.includes("organization") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
+            <div className="flex items-center gap-1"><NavLink to={organizationItems[0].href} className="flex min-h-10 flex-1 items-center gap-2 rounded-md px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:bg-muted"><organizationItems[0].icon className="h-4 w-4" />Organização</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("organization")} aria-expanded={openModules.includes("organization")} aria-label="Expandir ou recolher Organização" className="h-8 w-8 shrink-0">{openModules.includes("organization") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
             {openModules.includes("organization") && organizationItems.map(item => (
               <NavLink key={item.href} to={item.href} end={item.exact}
                 className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
@@ -493,7 +492,6 @@ export function AppLayout({ children }: AppLayoutProps) {
                           </Button>
                         </div>}
                         {group.links.length > 0 && expanded && <div className="ml-4 space-y-1 border-l pl-3">
-                          <NavLink to={group.primary.href} end={group.primary.exact} className={({ isActive }) => cn('flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm', isActive || itemIsActive(location.pathname, group.primary) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><group.primary.icon className="h-4 w-4" />{group.label}</NavLink>
                           {group.links.map(item => (
                             <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
                               <item.icon className="h-4 w-4" />{item.label}
