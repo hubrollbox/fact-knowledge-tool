@@ -19,7 +19,8 @@ BEGIN
     AND mc.inspect_organisation_id=task.inspect_organisation_id AND mc.establishment_id=task.establishment_id
   WHERE task.id=_task_id AND task.status IN ('pending','missed') FOR UPDATE OF task;
   IF NOT FOUND THEN RAISE EXCEPTION 'Tarefa inexistente ou já encerrada' USING ERRCODE='P0002'; END IF;
-  IF t.status='missed' AND (NOT _is_retroactive OR length(btrim(coalesce(_retroactive_reason,'')))<3) THEN
+  IF (t.status='missed' OR COALESCE(t.due_until,t.scheduled_for)<clock_timestamp())
+    AND (NOT _is_retroactive OR length(btrim(coalesce(_retroactive_reason,'')))<3) THEN
     RAISE EXCEPTION 'A execução de uma tarefa atrasada exige registo retroactivo e justificação' USING ERRCODE='22023';
   END IF;
   IF NOT private.inspect_has_active_establishment_role(t.inspect_organisation_id,t.establishment_id,ARRAY['manager','haccp_responsible']::text[])
@@ -105,7 +106,8 @@ BEGIN
   AND cp.inspect_organisation_id=task.inspect_organisation_id AND cp.establishment_id=task.establishment_id
  WHERE task.id=_task_id AND task.status IN ('pending','missed') FOR UPDATE OF task;
  IF NOT FOUND THEN RAISE EXCEPTION 'Tarefa inexistente ou já encerrada' USING ERRCODE='P0002'; END IF;
- IF t.status='missed' AND (NOT _is_retroactive OR length(btrim(coalesce(_retroactive_reason,'')))<3) THEN
+ IF (t.status='missed' OR COALESCE(t.due_until,t.scheduled_for)<clock_timestamp())
+    AND (NOT _is_retroactive OR length(btrim(coalesce(_retroactive_reason,'')))<3) THEN
   RAISE EXCEPTION 'A execução de uma tarefa atrasada exige registo retroactivo e justificação' USING ERRCODE='22023';
  END IF;
  IF NOT private.inspect_has_active_establishment_role(t.inspect_organisation_id,t.establishment_id,ARRAY['manager','haccp_responsible']::text[])
