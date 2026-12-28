@@ -295,14 +295,16 @@ function MonitoringWorkspace() {
     }, 'Atribuição criada');
   };
 
+  const taskIsOverdue = (task: Row) => task.status === 'missed' || new Date(task.due_until ?? task.scheduled_for).getTime() < Date.now();
   const openRecord = (task: Row) => {
+    const overdue = taskIsOverdue(task);
     setRecordTask(task); setObservedValue(''); setObservedText(''); setRecordComment('');
-    setObservedAt(task.status === 'missed' ? '' : new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,16));
-    setRetroactive(task.status === 'missed'); setRetroactiveReason('');
+    setObservedAt(overdue ? '' : new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,16));
+    setRetroactive(overdue); setRetroactiveReason('');
   };
   const submitRecord = (event: FormEvent) => {
     event.preventDefault();
-    if (!recordTask || !observedAt || (recordTask.status === 'missed' && (!retroactive || retroactiveReason.trim().length < 3))) return;
+    if (!recordTask || !observedAt || (taskIsOverdue(recordTask) && (!retroactive || retroactiveReason.trim().length < 3))) return;
     const comparison = recordTask.instruction_snapshot?.comparison_operator;
     void run(async () => {
       const { error } = await db.rpc('inspect_submit_monitoring_record', {
@@ -398,9 +400,9 @@ function MonitoringWorkspace() {
               {numeric(snapshot.comparison_operator) ? <div className="space-y-1"><Label>Valor observado ({snapshot.unit_code ?? 'unidade não definida'})</Label><Input type="number" step="any" value={observedValue} onChange={e => setObservedValue(e.target.value)} required /></div> : <div className="space-y-1"><Label>Resultado observado</Label><Input value={observedText} onChange={e => setObservedText(e.target.value)} required /></div>}
               <div className="space-y-1"><Label>Data/hora da observação</Label><Input type="datetime-local" value={observedAt} onChange={e => setObservedAt(e.target.value)} required /></div>
               <div className="space-y-1"><Label>Observações</Label><Textarea value={recordComment} onChange={e => setRecordComment(e.target.value)} /></div>
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={retroactive} disabled={recordTask.status === 'missed'} onChange={e => setRetroactive(e.target.checked)} />Registo retroactivo {recordTask.status === 'missed' ? '(obrigatório por atraso)' : ''}</label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={retroactive} disabled={taskIsOverdue(recordTask)} onChange={e => setRetroactive(e.target.checked)} />Registo retroactivo {taskIsOverdue(recordTask) ? '(obrigatório por atraso)' : ''}</label>
               {retroactive && <div className="space-y-1"><Label>Motivo do registo retroactivo</Label><Input value={retroactiveReason} onChange={e => setRetroactiveReason(e.target.value)} minLength={3} required /></div>}
-              <div className="flex flex-col-reverse gap-2 sm:flex-row"><Button className="min-h-11 w-full sm:w-auto" type="submit" disabled={busy || !observedAt || (numeric(snapshot.comparison_operator) ? !observedValue : !observedText.trim()) || (retroactive && retroactiveReason.trim().length<3)}>Submeter</Button><Button className="min-h-11 w-full sm:w-auto" type="button" variant="outline" onClick={() => setRecordTask(null)}>Cancelar</Button></div>
+              <div className="flex flex-col-reverse gap-2 sm:flex-row"><Button className="min-h-11 w-full sm:w-auto" type="submit" disabled={busy || !observedAt || (numeric(snapshot.comparison_operator) ? !observedValue : !observedText.trim()) || (retroactive && retroactiveReason.trim().length<3) || (taskIsOverdue(recordTask) && !retroactive)}>Submeter</Button><Button className="min-h-11 w-full sm:w-auto" type="button" variant="outline" onClick={() => setRecordTask(null)}>Cancelar</Button></div>
             </form>}
           </div>;
         })}
