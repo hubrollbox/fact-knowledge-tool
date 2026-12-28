@@ -91,7 +91,6 @@ export function PartesTab({ processoId }: { processoId: string }) {
   const [notas, setNotas] = useState('');
 
   const clienteSeleccionado = clientes.find(cliente => cliente.id === clienteId);
-  const entidadeSeleccionada = coreEntities.find(entity => entity.id === coreEntityId);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
