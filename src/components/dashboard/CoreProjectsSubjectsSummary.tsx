@@ -71,7 +71,7 @@ export function CoreProjectsSubjectsSummary() {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-sm font-medium">
-                <FolderKanban className="h-4 w-4 text-muted-foreground" />Projectos activos
+                <FolderKanban className="h-4 w-4 text-muted-foreground" />Projectos não concluídos
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
