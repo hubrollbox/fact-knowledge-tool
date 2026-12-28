@@ -69,7 +69,7 @@ export function useCreateClienteLex() {
 
 /**
  * Searches only the active workspace. A match is a review alert, never an
- * automatic legal conflict decision. Every search is recorded append-only.
+ * automatic legal conflict decision. The reviewed result is stored append-only.
  */
 export function usePesquisarConflitosLex() {
   const workspaceId = useLexWorkspaceId();
