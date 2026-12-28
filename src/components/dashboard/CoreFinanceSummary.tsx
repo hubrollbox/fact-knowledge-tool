@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDownToLine, ArrowUpFromLine, Wallet } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpFromLine, ListTodo, Wallet } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DashboardWidgetHeader } from '@/components/dashboard/DashboardWidgetHeader';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -25,6 +25,10 @@ type Transaction = {
 };
 
 function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function localTodayKey() {
   const now = new Date();
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
@@ -44,6 +48,21 @@ function formatAmount(value: number, asset: string) {
 export function CoreFinanceSummary() {
   const { workspace, isLoading: workspaceLoading, isError: workspaceError } = useModuloActivo();
   const workspaceId = workspace?.id ?? null;
+
+  const overdueTasksQuery = useQuery({
+    queryKey: ['core-dashboard-overdue-tasks', workspaceId],
+    enabled: !!workspaceId && !workspaceError,
+    queryFn: async () => {
+      const { count, error } = await supabase.from('core_tasks')
+        .select('id', { count: 'exact', head: true })
+        .eq('workspace_id', workspaceId!)
+        .neq('status', 'done')
+        .lt('due_date', localTodayKey());
+      if (error) throw error;
+      return count ?? 0;
+    },
+    staleTime: 30_000,
+  });
 
   const financeQuery = useQuery({
     queryKey: ['core-dashboard-finance-summary', workspaceId],
@@ -152,6 +171,23 @@ export function CoreFinanceSummary() {
           </Card>
         </div>
       )}
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+            <ListTodo className="h-4 w-4" />Tarefas Core atrasadas
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center justify-between gap-3">
+          {workspaceLoading || overdueTasksQuery.isLoading ? (
+            <span className="text-sm text-muted-foreground">A carregar…</span>
+          ) : workspaceError || overdueTasksQuery.isError ? (
+            <span className="text-sm text-muted-foreground">Não foi possível confirmar a contagem.</span>
+          ) : (
+            <strong className="text-2xl tabular-nums">{overdueTasksQuery.data}</strong>
+          )}
+          <Link to="/tarefas" className="text-xs font-medium underline underline-offset-4">Abrir tarefas</Link>
+        </CardContent>
+      </Card>
     </section>
   );
 }
