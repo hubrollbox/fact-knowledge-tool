@@ -26,10 +26,6 @@ type Transaction = {
 };
 
 function todayKey() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function localTodayKey() {
   const now = new Date();
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
@@ -59,7 +55,7 @@ export function CoreFinanceSummary() {
         .select('id', { count: 'exact', head: true })
         .eq('workspace_id', workspaceId!)
         .neq('status', 'done')
-        .lt('due_date', localTodayKey());
+        .lt('due_date', todayKey());
       if (error) throw error;
       return count ?? 0;
     },
