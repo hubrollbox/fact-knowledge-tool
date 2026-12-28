@@ -85,4 +85,4 @@ jobs:
           echo "| step_06_typecheck_application_and_tooling | $STEP_06 |"
           echo "| step_07_lint_changed_typescript_files | $STEP_07 |"
           echo "| step_08_tests | $STEP_08 |"
-          }
+          } >> "$GITHUB_STEP_SUMMARY"
