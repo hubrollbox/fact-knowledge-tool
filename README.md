@@ -34,17 +34,18 @@ O FKT Core é gratuito. A regra de elegibilidade por inactividade só se aplica 
 
 O procedimento de cópia de segurança actualmente documentado é manual e ainda não foi executado, automatizado ou validado por restauro de teste. Não existe anúncio de backup automático diário.
 
-## Aplicação Android — FKT Campo
+## Aplicações instaláveis — FKT Campo e FKT Escritório
 
-O **FKT Campo** é a única aplicação Android do FKT. O **FKT Escritório** mantém-se como aplicação web, optimizada para desktop, e não terá APK.
+O FKT disponibiliza duas aplicações instaláveis com funções distintas, mantendo uma única plataforma, identidade e backend:
 
-- **Estado:** APK de teste (debug/POC) gerada e instalação inicial confirmada num dispositivo Android.
-- **Disponibilidade temporária:** [abrir a execução no GitHub Actions](https://github.com/hubrollbox/fact-knowledge-tool/actions/runs/52126628930) e descarregar o artefacto `fkt-campo-android-debug-poc-not-for-production`. O artefacto actual expira em **03-01-2027**.
-- **Limites:** não é uma versão de produção nem uma publicação na Google Play. A validação funcional completa (autenticação, workspace, permissões, rede e evidências) continua pendente.
-- **Instalação:** por ser instalada fora da Google Play, o Android pode apresentar um aviso do Google Play Protect. Confirmar sempre que a origem é o repositório oficial FKT; não instalar cópias de origem desconhecida.
-- **Offline:** não incluído na primeira versão.
+- **FKT Campo:** aplicação Android dedicada aos fluxos de trabalho no terreno. A release assinada [FKT Campo v1.0.0](https://github.com/hubrollbox/fact-knowledge-tool/releases/tag/campo-v1.0.0) está publicada para avaliação. APK: `fkt-campo-android-release.apk`. SHA-256: `0341b779a9c7976ed94fe199c97b38b793d4cf927d0445d92ea394bc9a525b3d`.
+- **FKT Escritório:** aplicação desktop baseada em Tauri 2 para Windows, macOS e Linux. Os três pacotes de avaliação estão publicados na [release Desktop](https://github.com/hubrollbox/fact-knowledge-tool/releases/tag/desktop-evaluation). A versão web continua disponível e utiliza a mesma plataforma.
+- **Distribuição:** a página oficial [Transferências](https://v0-fact-knowledge-tool.vercel.app/downloads) é o ponto de descoberta dos pacotes. As releases do GitHub alojam os ficheiros nesta fase; não afirmar que os instaladores estão alojados directamente no domínio FKT.
+- **Estado:** os artefactos foram gerados e publicados, mas a instalação, actualização, arranque e utilização funcional em equipamentos reais ainda não estão validados. São versões de avaliação, não versões finais aprovadas para produção.
+- **Segurança:** a APK Android está assinada e a assinatura foi verificada no workflow de release. A assinatura/notarização dos pacotes Desktop não está confirmada.
+- **Offline:** não incluído nesta primeira fase.
 
-O Campo e o Escritório utilizam a mesma conta, workspace, permissões, dados e backend FKT. O APK actual destina-se exclusivamente a testes e não deve ser utilizado para trabalho operacional ou dados reais.
+As aplicações partilham a mesma conta, workspace, permissões, dados e backend FKT. Não existe uma APK do FKT Escritório nem uma aplicação Android separada por módulo. Não utilizar estas versões de avaliação com dados reais ou confidenciais.
 
 ## Páginas públicas
 
