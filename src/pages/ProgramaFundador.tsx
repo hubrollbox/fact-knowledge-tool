@@ -5,7 +5,6 @@ import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { getContactoMailto } from '@/constants/contactos';
 import { setPublicPageMetadata } from '@/lib/seo';
 
 const benefits = [
@@ -30,7 +29,7 @@ export default function ProgramaFundador() {
             <Card><CardHeader><CardTitle className="text-2xl">3 meses</CardTitle></CardHeader><CardContent className="text-sm text-muted-foreground">Gratuitos na subscrição base.</CardContent></Card>
             <Card><CardHeader><CardTitle className="text-2xl">50% permanente*</CardTitle></CardHeader><CardContent className="text-sm text-muted-foreground">Desconto na subscrição base após o período gratuito.</CardContent></Card>
           </div>
-          <Button asChild size="lg"><a href={getContactoMailto('Manifestação de interesse — Programa Fundador FKT')}>Manifestar interesse <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
+          <Button asChild size="lg"><Link to="/contacto">Manifestar interesse <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
           <p className="text-xs text-muted-foreground">*Enquanto a subscrição base se mantiver activa, sem interrupção.</p>
         </div>
       </section>
@@ -45,7 +44,7 @@ export default function ProgramaFundador() {
           <h2 className="text-2xl font-bold">Condições e transparência</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">O programa está limitado aos primeiros 20 clientes elegíveis. A ordem de entrada, os critérios de elegibilidade, o início do período gratuito e o tratamento de cancelamentos e reativações carecem de formalização contratual antes de qualquer adesão vinculativa ou cobrança.</p>
           <p className="text-sm leading-relaxed text-muted-foreground">Os preços gerais de Solo, Pro e Enterprise ainda não estão publicados. Qualquer preço, periodicidade, IVA e condição aplicável será comunicado e aceite antes da contratação. A manifestação de interesse não reserva automaticamente uma vaga nem activa descontos.</p>
-          <div className="flex flex-wrap gap-3"><Button asChild><a href={getContactoMailto('Pedido de esclarecimento — Programa Fundador FKT')}>Pedir esclarecimentos</a></Button><Button asChild variant="outline"><Link to="/precos">Voltar a Preços</Link></Button></div>
+          <div className="flex flex-wrap gap-3"><Button asChild><Link to="/contacto">Pedir esclarecimentos</Link></Button><Button asChild variant="outline"><Link to="/precos">Voltar a Preços</Link></Button></div>
         </div>
       </section>
     </main>
