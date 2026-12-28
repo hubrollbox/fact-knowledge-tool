@@ -7524,9 +7524,9 @@ export type Database = {
         ]
       }
       juridico_conflito_pesquisas: {
-        Row: { created_at: string; created_by: string; id: string; resultados: Json; termo_pesquisa: string; workspace_id: string }
-        Insert: { created_at?: string; created_by?: string; id?: string; resultados?: Json; termo_pesquisa: string; workspace_id: string }
-        Update: { created_at?: string; created_by?: string; id?: string; resultados?: Json; termo_pesquisa?: string; workspace_id?: string }
+        Row: { created_at: string; created_by: string; decisao: string | null; id: string; nota_revisao: string | null; resultados: Json; termo_pesquisa: string; workspace_id: string }
+        Insert: { created_at?: string; created_by?: string; decisao?: string | null; id?: string; nota_revisao?: string | null; resultados?: Json; termo_pesquisa: string; workspace_id: string }
+        Update: { created_at?: string; created_by?: string; decisao?: string | null; id?: string; nota_revisao?: string | null; resultados?: Json; termo_pesquisa?: string; workspace_id?: string }
         Relationships: [
           { foreignKeyName: "juridico_conflito_pesquisas_workspace_id_fkey"; columns: ["workspace_id"]; isOneToOne: false; referencedRelation: "workspaces"; referencedColumns: ["id"] }
         ]
