@@ -302,7 +302,7 @@ function MonitoringWorkspace() {
   };
   const submitRecord = (event: FormEvent) => {
     event.preventDefault();
-    if (!recordTask) return;
+    if (!recordTask || !observedAt || (recordTask.status === 'missed' && (!retroactive || retroactiveReason.trim().length < 3))) return;
     const comparison = recordTask.instruction_snapshot?.comparison_operator;
     void run(async () => {
       const { error } = await db.rpc('inspect_submit_monitoring_record', {
