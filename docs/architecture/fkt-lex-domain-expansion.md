@@ -223,6 +223,7 @@ Esta nota formaliza a direcção de domínio para a issue #1123. As propostas de
 
 ### Associação directa dos intervenientes ao cadastro Core — 28/12/2026
 - Evolução posterior: foi acrescentado `useUpdateParte` e a edição de intervenientes no separador «Partes e intervenientes», permitindo ligar ou alterar a ligação Core de registos já existentes, sem criar duplicados. Commit `c29eb69` (hook) e `e10e1d5` (interface). Validação estática dos campos e dos fluxos de criação/edição confirmada; build e testes continuam sem resultado executável disponível.
+- Teste adicional em `supabase/tests/fkt_lex_core_entity_identity.test.sql` cobre agora a criação de um processo através da revisão humana obrigatória e a associação directa de uma testemunha a uma entidade Core, incluindo a transição para ficha de cliente Lex e o regresso a associação directa sem ficha. Commit `8f16ccf`. O teste foi acrescentado, mas ainda não foi executado com sucesso; a validação permanece pendente.
 
 - `useCoreEntitiesLex` disponibiliza as entidades do workspace activo para associação no separador «Partes e intervenientes».
 - `PartesTab` permite associar um interveniente directamente a `core_entities`, mesmo quando não existe ficha de cliente Lex; quando é seleccionada uma ficha de cliente já ligada, a identidade Core é propagada pela trigger da base de dados.
