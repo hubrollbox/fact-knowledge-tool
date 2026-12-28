@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { CountdownEvent, CountdownMode, CountdownWidget } from './CountdownWidget';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const defaultForm = {
   title: '',
@@ -35,6 +36,8 @@ function toDatetimeLocal(value: string) {
 
 export function CountdownWidgetsBoard() {
   const { workspace, isLoading: workspaceLoading } = useModuloActivo();
+  const location = useLocation();
+  const navigate = useNavigate();
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const [events, setEvents] = useState<CountdownEvent[]>([]);
   const [eventsWorkspaceId, setEventsWorkspaceId] = useState<string | null>(null);
@@ -79,6 +82,12 @@ export function CountdownWidgetsBoard() {
       if (requestId === loadRequestId.current) setLoading(false);
     }
   }, [workspace?.id, workspaceLoading]);
+
+  useEffect(() => {
+    if (location.hash !== '#nova-contagem' || !canWrite) return;
+    openCreate();
+    navigate(`${location.pathname}${location.search}`, { replace: true });
+  }, [canWrite, location.hash, location.pathname, location.search, navigate]);
 
   useEffect(() => {
     void loadEvents();
@@ -175,12 +184,6 @@ export function CountdownWidgetsBoard() {
       <DashboardWidgetHeader
         title="Contagens decrescentes"
         icon={<TimerReset className="h-4 w-4" />}
-        trailing={canWrite ? (
-          <Button onClick={openCreate}>
-            <Plus className="mr-2 h-4 w-4" />
-            Nova contagem
-          </Button>
-        ) : null}
       />
 
       {!canWrite && !roleLoading && (
