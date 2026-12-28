@@ -55,7 +55,7 @@ BEGIN
       USING ERRCODE = '42501';
   END IF;
 
-  IF review_decision NOT IN ('sem_correspondencia', 'revisto_sem_impedimento') THEN
+  IF review_decision IS NULL OR review_decision NOT IN ('sem_correspondencia', 'revisto_sem_impedimento') THEN
     RAISE EXCEPTION 'A revisão de conflitos não autoriza a criação deste processo.'
       USING ERRCODE = '23514';
   END IF;
