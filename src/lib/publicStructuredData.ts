@@ -30,6 +30,7 @@ const coreApplication = {
 
 const breadcrumbLabels: Record<string, string> = {
   modulos: "Aplicações",
+  aplicacoes: "Aplicações",
   precos: "Preços",
   "programa-fundador": "Programa Fundador",
   "como-funciona": "Ver como funciona",
