@@ -116,7 +116,7 @@ jobs:
             test -d "$directory"
             find "$directory" -type f -print0 | sort -z | xargs -0 sha256sum > "$directory/SHA256SUMS.txt"
             while IFS= read -r line; do
-              printf '%s  %s\\n' "${line%% *}" "${line#*  }" >> ../FKT-ESCRITORIO-SHA256SUMS.txt
+              printf '%s  %s\n' "${line%% *}" "${line#*  }" >> ../FKT-ESCRITORIO-SHA256SUMS.txt
             done < "$directory/SHA256SUMS.txt"
             zip -r "../fkt-escritorio-$platform.zip" "$directory"
           done
