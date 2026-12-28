@@ -186,7 +186,7 @@ export const modulos: Modulo[] = [
   },
   {
     slug: 'inspect',
-    nome: 'FKT Inspecção',
+    nome: 'FKT Inspeção',
     descricao: 'Organização e acompanhamento dos processos HACCP em restauração',
     icone: 'ClipboardCheck',
     publicStatus: 'preparing',
