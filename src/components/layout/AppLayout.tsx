@@ -160,7 +160,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     const items: { label: string; href: string; icon: React.ElementType }[] = [];
     if (activeModules.includes('obras')) items.push({ label: 'Nova obra', href: '/obras/nova', icon: HardHat });
     if (activeModules.includes('perito')) items.push({ label: 'Novo processo de vistoria', href: '/perito#novo-processo', icon: ClipboardList });
-    if (activeModules.includes('juridico') && isGlobalAdmin) items.push({ label: 'Novo processo jurídico', href: '/juridico#novo-processo', icon: Scale });
+    if (activeModules.includes('juridico')) items.push({ label: 'Novo processo jurídico', href: '/juridico#novo-processo', icon: Scale });
     if (activeModules.includes('compliance')) items.push({ label: 'Nova actividade de tratamento', href: '/compliance#nova-actividade', icon: ShieldCheck });
     if (activeModules.includes('canil')) {
       items.push({ label: 'Novo animal', href: '/canil/animal/novo', icon: Dog });
@@ -172,8 +172,8 @@ export function AppLayout({ children }: AppLayoutProps) {
       items.push({ label: 'Novo contrato de frota', href: '/fleet/contracts?criar=contrato', icon: ClipboardCheck });
     }
     if (activeModules.includes('inspect')) {
-      items.push({ label: 'Novo cliente Inspect', href: '/inspect?criar=cliente', icon: Building2 });
-      items.push({ label: 'Novo estabelecimento Inspect', href: '/inspect?criar=estabelecimento', icon: ClipboardCheck });
+      items.push({ label: 'Novo cliente (Inspecção)', href: '/inspect?criar=cliente', icon: Building2 });
+      items.push({ label: 'Novo estabelecimento (Inspecção)', href: '/inspect?criar=estabelecimento', icon: ClipboardCheck });
       items.push({ label: 'Nova relação cliente / estabelecimento', href: '/inspect?criar=relacao', icon: Layers });
     }
     return items;
