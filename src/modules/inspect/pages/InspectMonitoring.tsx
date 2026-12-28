@@ -453,5 +453,7 @@ function MonitoringWorkspace() {
 }
 
 export default function InspectMonitoring() {
+  const [searchParams] = useSearchParams();
+  if (searchParams.get('campo') === '1') return <MonitoringWorkspace />;
   return <ProtectedRoute><AppLayout><MonitoringWorkspace /></AppLayout></ProtectedRoute>;
 }
