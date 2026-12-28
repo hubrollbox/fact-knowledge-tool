@@ -4,101 +4,107 @@
 **Repositório:** `hubrollbox/fact-knowledge-tool`  
 **Branch de referência:** `main`  
 **Commit de referência:** `85714ce1cb2e66a8409ee026b53dcf1ca09eaad2`  
-**Âmbito:** leitura do código e documentação do repositório, leitura de estado da Supabase de produção, consulta de estado das Edge Functions e comparação das páginas públicas do domínio Vercel.
+**Método:** leitura do código/documentação, consulta de leitura à Supabase e Vercel, e verificação do HTML servido pelo alias público.
 
 ## 1. Resumo executivo
 
-O problema público mais urgente não é apenas a qualidade do texto: **o domínio público está a servir informação materialmente desactualizada em relação ao código e à documentação existentes na branch `main`.**
+O site público não está tão desactualizado como uma primeira extracção textual sugeriu. A comparação directa do HTML servido por Vercel confirmou que:
+- a página Preços já apresenta os valores base aprovados;
+- Termos, Privacidade e Licença já apresentam as datas de revisão de 28-12-2026;
+- o catálogo público apresenta os estados actuais dos módulos.
 
-Foram confirmadas divergências entre a página inicial, a página Aplicações, a página Preços e os estados canónicos dos módulos. Os documentos públicos de Termos, Privacidade e Licença também não correspondem às versões mais recentes presentes no repositório.
+A extracção textual externa devolveu conteúdo antigo para algumas páginas; essa leitura foi contrariada pela resposta HTML directa do domínio e não deve ser usada como prova de desactualização.
 
-A base técnica é extensa, mas a existência de código, migrações e Edge Functions não prova, por si só, que todos os percursos estejam disponíveis e validados em produção. O FKT Cofre é o exemplo mais claro: listagem de metadados confirmada; cobertura de carregamento, análise antimalware, descarga segura e integração transversal ainda incompleta.
+Foram, no entanto, confirmadas duas tarefas concretas:
+1. os metadados SEO iniciais de `/modulos` e `/precos` em `src/entry-server.tsx` estavam desactualizados face aos títulos e conteúdo actuais;
+2. o README dizia que os preços gerais ainda estavam por definir, embora o documento comercial normativo e a página pública já apresentassem os preços base aprovados.
 
-**Não foi feita qualquer alteração em produção.** Este documento e a correcção do README foram preparados numa branch de auditoria.
+A branch desta auditoria corrige o README e os metadados SEO, actualiza o teste de prerender e regista os resultados. Não houve alterações em produção.
 
-## 2. Site público — divergências confirmadas
+## 2. Site público — validação directa
 
-URL analisado: https://v0-fact-knowledge-tool.vercel.app/
+Domínio: https://v0-fact-knowledge-tool.vercel.app/
 
-### 2.1 Página inicial
+### 2.1 Catálogo e estados dos módulos
 
-A página inicial apresenta estados coerentes com os estados canónicos do código:
-- Obras — Em preparação;
-- Inspecção — Em preparação;
-- Vistoria — Em preparação;
-- Jurídico — Informação;
-- Veterinária — Em preparação;
-- Conformidade — Em preparação;
-- Frotas — Piloto controlado.
+O HTML servido em `/modulos` foi comparado com `src/data/modulos.ts` e com a apresentação em `ModuloEstadoPublico`.
 
-### 2.2 Página Aplicações
+| Módulo | Estado no HTML público | Estado no código |
+|---|---|---|
+| FKT Obras | Em preparação | preparing |
+| FKT Inspeção | Em preparação | preparing |
+| FKT Vistoria | Em preparação | preparing |
+| FKT Jurídico | Informação | information |
+| FKT Veterinária | Em preparação | preparing |
+| FKT Conformidade | Em preparação | preparing |
+| FKT Frotas | Piloto controlado | controlled-pilot |
 
-A página pública `/aplicacoes` diverge da página inicial e da fonte canónica:
-- Obras surge como Piloto controlado, mas o código define Em preparação;
-- Jurídico surge como Piloto controlado, mas o código define Informação;
-- Frotas surge como Em preparação, mas o código define Piloto controlado.
+Os estados coincidem. Não se deve alterar o estado de nenhum módulo apenas com base em documentação histórica ou em extracções de texto não confirmadas pelo HTML servido.
 
-Esta página deve deixar de manter estados escritos manualmente e consumir a mesma fonte canónica usada pela página inicial e pelo catálogo.
+### 2.2 Preços
 
-### 2.3 Página Preços
+A página pública `/precos` foi consultada directamente no HTML entregue pelo Vercel. O conteúdo apresenta:
+- FKT Core gratuito;
+- Solo: 19 €/mês e 190 €/ano;
+- Pro: 59 €/mês e 590 €/ano;
+- Enterprise: desde 199 €/mês e desde 1 990 €/ano;
+- preços sem IVA; anual equivalente a 10 mensalidades;
+- módulos especializados contratados separadamente;
+- preço de armazenamento adicional ainda por definir;
+- Google e iCloud como integrações previstas, em desenvolvimento e ainda indisponíveis.
 
-A página pública `/precos` apresenta:
-- Solo, Pro e Enterprise como «A comunicar»;
-- limites de utilizadores e armazenamento por definir;
-- afirmação de que os preços gerais ainda estão por definir.
+Estes elementos correspondem ao documento normativo `docs/product/FKT-MODELO-COMERCIAL.md` e ao código de `src/pages/PrecosUtilizacao.tsx`.
 
-Isto contradiz o documento normativo `docs/product/FKT-MODELO-COMERCIAL.md` e o código de `src/pages/PrecosUtilizacao.tsx`, que apresentam os preços base aprovados:
+O documento comercial também esclarece que o Programa Fundador está definido quanto ao benefício, mas as regras operacionais e contratuais de elegibilidade ainda carecem de formalização. Não existe actualmente checkout ou cobrança automática na plataforma.
+
+### 2.3 Termos, Privacidade e Licença
+
+O HTML servido pelo domínio público confirma:
+- Termos: versão `2026-12-28-v5`, última revisão de 28-12-2026;
+- Privacidade: última revisão de 28-12-2026;
+- Licença: última revisão de 28-12-2026.
+
+As datas públicas coincidem com os ficheiros presentes no repositório. A Política de Privacidade continua a exigir manutenção do inventário real de prestadores, subprocessadores, transferências, retenção e contratos. A revisão editorial não substitui validação jurídica nem prova que os contratos dos fornecedores estejam concluídos.
+
+### 2.4 Metadados SEO
+
+A resposta HTML pública usa o mapa inicial de metadados de `src/entry-server.tsx`. Foram encontrados títulos/descrições genéricos ou desactualizados:
+- `/modulos`: o título inicial não correspondia ao título definido pela página React;
+- `/precos`: o título e a descrição iniciais não reflectiam os preços aprovados.
+
+A branch desta auditoria actualiza os metadados iniciais e o teste `scripts/verify-public-prerender.mjs` para detectar regressões.
+
+## 3. Modelo comercial e README
+
+O documento normativo é `docs/product/FKT-MODELO-COMERCIAL.md`. Os preços base estão aprovados:
 - Solo: 19 €/mês ou 190 €/ano;
 - Pro: 59 €/mês ou 590 €/ano;
 - Enterprise: desde 199 €/mês ou 1 990 €/ano.
 
-Os preços não incluem IVA e o anual corresponde a 10 mensalidades. O Core é gratuito. Os preços dos módulos, armazenamento adicional e outros complementos continuam por definir. O Programa Fundador está definido quanto ao benefício, mas as regras operacionais e contratuais de elegibilidade ainda carecem de formalização. Não existe checkout ou cobrança automática actualmente disponibilizada.
+Os preços não incluem IVA e o anual corresponde ao pagamento de 10 mensalidades. O Core é gratuito. Os preços dos módulos, armazenamento adicional e outros complementos continuam por definir.
 
-A versão pública da página Preços tem de ser actualizada a partir da decisão comercial aprovada, sem inventar preços de add-ons nem sugerir que já existe checkout.
+O README continha a afirmação incorrecta de que os preços gerais, limites e condições comerciais ainda não estavam definidos. Essa frase foi corrigida nesta branch para distinguir os preços base aprovados dos preços de add-ons ainda pendentes.
 
-### 2.4 Documentos legais públicos
+## 4. Produto e disponibilidade
 
-Comparação directa entre o domínio público e os ficheiros da branch `main`:
+Os estados públicos são definidos em `src/data/modulos.ts` e apresentados através de `src/data/estadoPublicoModulo.ts`.
 
-| Documento | Publicado no domínio | Código em main |
-|---|---|---|
-| Termos | 2026-12-25-v4 | 2026-12-28-v5 |
-| Privacidade | Última revisão 25-12-2026 | Última revisão 28-12-2026 |
-| Licença | Última revisão 22-12-2026 | Última revisão 28-12-2026 |
+A descrição de funcionalidades ou a existência de páginas de módulo não equivale a disponibilidade operacional. O FKT Jurídico está em estado informativo e qualquer avaliação interna por convite não representa acesso operacional público. O FKT Frotas está em piloto controlado, sujeito a activação e validação por workspace; não deve ser descrito como disponibilidade pública irrestrita.
 
-A divergência é material. A publicação deve acompanhar as versões mais recentes, mas a Política de Privacidade deve ainda ser validada contra os prestadores, subprocessadores, fluxos reais, retenção e transferências internacionais efectivamente contratados. A revisão editorial não substitui validação jurídica.
+O FKT Campo tem uma build Android de teste, não uma versão de produção. A validação ponta a ponta de autenticação, workspace, permissões, rede e evidências continua pendente. O FKT Escritório é a aplicação web.
 
-### 2.5 Página Segurança
+## 5. FKT Core e Cofre
 
-A página publicada evita prometer segurança absoluta e distingue medidas implementadas de capacidades ainda não comprovadas. Deve ser revista em conjunto com a configuração efectiva do scanner, Cloudflare e os percursos documentais, mas não foi identificada nesta consulta uma divergência textual tão directa como nas páginas Preços, Aplicações e documentos legais.
-
-## 3. Produto e disponibilidade
-
-Os estados públicos são definidos em `src/data/modulos.ts` e apresentados através de `src/data/estadoPublicoModulo.ts`. A página Aplicações tem de consumir esses estados em vez de manter um catálogo paralelo.
-
-Estados canónicos identificados:
-- Obras — em preparação;
-- Inspecção — em preparação;
-- Vistoria — em preparação;
-- Jurídico — informação; não anunciado como acesso operacional nem candidatura a piloto;
-- Veterinária — em preparação;
-- Conformidade — em preparação;
-- Frotas — piloto controlado.
-
-A existência de páginas detalhadas ou funcionalidades descritas não equivale a disponibilidade operacional. O FKT Campo tem uma build Android de teste, não uma versão de produção; a validação ponta a ponta de autenticação, workspace, permissões, rede e evidências continua pendente. O FKT Escritório é a aplicação web.
-
-## 4. FKT Core e Cofre
-
-O FKT Core inclui Tesouraria e o serviço documental transversal. O README e a documentação de arquitectura identificam expressamente que:
+O FKT Core inclui Tesouraria e o serviço documental transversal. A documentação de arquitectura identifica que:
 - a listagem de documentos está funcional;
 - os fluxos de carregamento, análise antimalware, leitura/descarga e integração transversal não estão todos concluídos;
 - não existe verificação antimalware universal de todos os ficheiros;
-- os percursos com scanner dependem de gateway e credenciais externas;
+- alguns percursos dependem de gateway e credenciais externas;
 - os testes E2E com ficheiros limpos, infectados e falhas continuam pendentes.
 
 Não anunciar o Cofre como armazenamento com análise antimalware universal ou como serviço documental totalmente integrado.
 
-## 5. Infraestrutura e segurança — leitura de produção
+## 6. Infraestrutura e segurança — leitura de produção
 
 Consulta de leitura ao projecto Supabase associado ao FKT:
 - 240 tabelas públicas;
@@ -112,37 +118,29 @@ A presença de RLS em todas as tabelas é positiva, mas não comprova que as pol
 - protecção contra palavras-passe comprometidas desactivada;
 - permissões de execução de funções `SECURITY DEFINER`, incluindo revisão de exposição a `anon`;
 - políticas RLS com avisos de desempenho;
-- verificação do backup e, sobretudo, execução de um restauro de teste;
+- verificação do backup e execução de um restauro de teste;
 - revisão individual dos endpoints de Edge Functions com `verify_jwt=false`, confirmando autenticação dentro da função, autorização por recurso e controlo de abuso.
 
 A configuração de scanner/Cloudflare não foi comprovada como operacional ponta a ponta. Existem funções que chamam `scanWithAntimalware`; sem configuração do gateway, alguns percursos respondem 503. A existência de ClamAV e código de gateway no repositório não comprova deployment e ligação operacional.
 
-## 6. Repositório e histórico de deployment
+## 7. Repositório e Vercel
 
-O repositório principal é `hubrollbox/fact-knowledge-tool`. O README continha uma afirmação desactualizada de que os preços gerais, limites e condições comerciais ainda não estavam definidos. Essa afirmação contradizia o documento comercial normativo e o código da página Preços.
+O repositório principal é `hubrollbox/fact-knowledge-tool`. O projecto Vercel `fkt-fact-knowledge-tool` está ligado a este repositório e o alias público `v0-fact-knowledge-tool.vercel.app` aponta para a deployment de produção identificada.
 
-Nesta branch, o README foi corrigido para distinguir:
-- preços base aprovados;
-- Core gratuito;
-- preços de módulos e add-ons ainda por definir;
-- Programa Fundador com regras operacionais ainda por formalizar;
-- ausência de checkout/cobrança automática.
-
-A consulta Vercel identificou o projecto `fkt-fact-knowledge-tool`, ligado ao repositório. A deployment de produção devolvida estava no commit `128e1fcf3c0b9cf870ca920fa95ea9ce1b97bdf7`, enquanto a branch `main` estava no commit `85714ce1cb2e66a8409ee026b53dcf1ca09eaad2`. A página pública consultada continua a apresentar conteúdo antigo. É necessário reconciliar o alias público e a deployment que o serve antes de qualquer promoção ou nova publicação.
+A deployment consultada foi criada a partir do commit `128e1fcf3c0b9cf870ca920fa95ea9ce1b97bdf7`. Os ficheiros centrais de preços, termos, privacidade, licença e estados dos módulos nessa referência têm os mesmos blobs que os ficheiros actuais consultados em `main`; o HTML público confirmou o conteúdo actual. Não há fundamento para promover outra deployment apenas com base na extracção textual antiga.
 
 O repositório `future-keepsake-delivery` é um produto distinto (Keepla), não deve ser confundido com o FKT.
 
-## 7. Plano de correcção prioritário
+## 8. Plano de correcção prioritário
 
-### P0 — Conteúdo público errado
-1. Corrigir a página `/aplicacoes` para usar os estados canónicos dos módulos.
-2. Actualizar a deployment/alias público para servir o código revisto, confirmando antes o destino exacto.
-3. Publicar a página Preços com os preços base aprovados e limites aprovados.
-4. Publicar Termos v5, Privacidade 28-12 e Licença 28-12 depois de reconciliação de deployment.
-5. Revalidar todas as páginas públicas após publicação, não apenas a página inicial.
+### P0 — Conteúdo e comunicação
+1. Manter a fonte única dos estados públicos em `src/data/modulos.ts`.
+2. Manter preços base sincronizados entre site, README e documento comercial.
+3. Corrigir e testar metadados SEO de todas as páginas públicas.
+4. Revalidar o HTML servido após cada publicação, não apenas a extracção de texto.
 
 ### P1 — Segurança e confiança
-1. Rever funções `SECURITY DEFINER` e privilégios `anon`/ `authenticated`.
+1. Rever funções `SECURITY DEFINER` e privilégios `anon`/`authenticated`.
 2. Rever todas as Edge Functions com `verify_jwt=false`.
 3. Activar e validar protecção contra palavras-passe comprometidas, se suportada pelo plano/configuração.
 4. Concluir integração Cloudflare Access + scanner e testes fail-closed.
@@ -154,19 +152,11 @@ O repositório `future-keepsake-delivery` é um produto distinto (Keepla), não 
 3. Validar os módulos antes de alterar os seus estados públicos.
 4. Validar o APK Android e os percursos móveis antes de anunciar disponibilidade.
 
-## 8. Critérios de fecho
-
-A auditoria só pode ser considerada fechada quando:
-- as páginas públicas reflectirem a mesma fonte de verdade;
-- preços, limites e estados forem iguais no site, README e documentação comercial;
-- Termos, Privacidade e Licença publicados corresponderem às versões aprovadas no repositório;
-- a deployment pública for identificada e validada por URL;
-- os testes de segurança e produto tiverem evidência reproduzível;
-- as promessas públicas forem limitadas ao que está efectivamente implementado e validado.
-
-## 9. Alterações realizadas nesta branch
+## 9. Alterações nesta branch
 
 - README alinhado com os preços base aprovados e com o estado real do modelo comercial.
+- Metadados SEO iniciais de `/modulos` e `/precos` corrigidos.
+- Teste de prerender actualizado para validar os novos títulos.
 - Nenhuma alteração na branch `main`.
 - Nenhuma alteração na Supabase, Cloudflare ou Vercel produção.
 - Nenhum ficheiro legal foi alterado nesta etapa.
