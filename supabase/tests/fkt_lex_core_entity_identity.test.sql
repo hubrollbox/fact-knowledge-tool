@@ -20,6 +20,13 @@ INSERT INTO public.workspace_members (workspace_id,user_id,role) VALUES
  ('b2900000-0000-4000-8000-000000000002','a2900000-0000-4000-8000-000000000001','owner')
 ON CONFLICT (workspace_id,user_id) DO NOTHING;
 
+-- The controlled Lex activation predicate requires both an active module row
+-- and its explicit audit marker. The second workspace intentionally remains inactive.
+INSERT INTO public.workspace_modules
+  (workspace_id,module_slug,is_active,activated_by)
+VALUES
+ ('b2900000-0000-4000-8000-000000000001','juridico',true,'a2900000-0000-4000-8000-000000000001');
+
 INSERT INTO public.fkt_global_admin_module_audit
   (workspace_id,module_slug,action,actor_user_id,note)
 VALUES
