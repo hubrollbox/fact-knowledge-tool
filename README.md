@@ -19,7 +19,7 @@ As condições de acesso e a regra de elegibilidade por inactividade constam dos
 ## Módulos especializados
 
 - [FKT Obras](https://v0-fact-knowledge-tool.vercel.app/modulos/obras) — fiscalização e acompanhamento de obras, visitas, diário, ocorrências, evidências e acções. Estado público: em preparação; sem acesso público aberto.
-- [FKT Inspecção](https://v0-fact-knowledge-tool.vercel.app/modulos/inspect) — organização e acompanhamento de processos HACCP e segurança alimentar. Estado público: em preparação; sem acesso público aberto.
+- [FKT Inspeção](https://v0-fact-knowledge-tool.vercel.app/modulos/inspect) — organização e acompanhamento de processos HACCP e segurança alimentar. Estado público: em preparação; sem acesso público aberto.
 - [FKT Conformidade](https://v0-fact-knowledge-tool.vercel.app/modulos/compliance) — organização de obrigações, controlos, evidências e avaliações humanas de conformidade. Estado público: em preparação; sem acesso público aberto.
 - [FKT Vistoria](https://v0-fact-knowledge-tool.vercel.app/modulos/perito) — organização de vistorias técnicas imobiliárias. Estado público: em preparação; sem acesso público aberto.
 - [FKT Jurídico](https://v0-fact-knowledge-tool.vercel.app/modulos/juridico) — dossiers, factos, documentos, prazos e estruturação de análise FIRAC. Está em avaliação exclusivamente por convite e não está disponível para utilização operacional.
@@ -30,7 +30,7 @@ A apresentação de um módulo no catálogo descreve o seu âmbito e não signif
 
 ## Modelo comercial
 
-O FKT Core é gratuito. A regra de inactividade só se aplica quando o workspace não tem qualquer módulo operacional activo: após 12 meses consecutivos sem uma operação funcional iniciada por um utilizador e concluída com sucesso, o workspace é bloqueado. Login, navegação, leitura e automações sem acção funcional humana não contam. Enquanto existir pelo menos um módulo operacional activo, o Core mantém-se acessível. A reactivação de um workspace bloqueado depende exclusivamente do Administrador Global, exige motivo e fica registada em auditoria. Os níveis comerciais Solo, Pro e Enterprise são transversais à plataforma. Os módulos especializados são contratados separadamente, quando estiverem disponíveis. Os preços gerais, limites e condições comerciais ainda não estão definidos e serão comunicados antes de qualquer contratação.
+O FKT Core é gratuito. O acesso ao FKT Core está sujeito a uma regra de elegibilidade por inactividade: pode ser bloqueado após 12 meses consecutivos sem actividade funcional iniciada por um utilizador. Login, navegação, leitura e automações sem acção funcional humana não contam. A reactivação de um workspace bloqueado depende exclusivamente do Administrador Global, exige motivo e fica registada em auditoria. Os níveis comerciais Solo, Pro e Enterprise são transversais à plataforma. Os módulos especializados são contratados separadamente, quando estiverem disponíveis. Os preços gerais, limites e condições comerciais ainda não estão definidos e serão comunicados antes de qualquer contratação.
 
 O procedimento de cópia de segurança actualmente documentado é manual e ainda não foi executado, automatizado ou validado por restauro de teste. Não existe anúncio de backup automático diário.
 
@@ -62,7 +62,7 @@ O Campo e o Escritório utilizam a mesma conta, workspace, permissões, dados e 
 
 ## Contacto e acesso
 
-- Email: [brandadministration@gmail.com](mailto:brandadministration@gmail.com)
+- Formulário de contacto: https://v0-fact-knowledge-tool.vercel.app/contacto
 - [Entrar ou criar conta](https://v0-fact-knowledge-tool.vercel.app/login)
 
 A documentação de utilização está disponível na área Ajuda e Suporte da aplicação, após iniciar sessão. Não existe actualmente uma página pública autónoma em `/docs`.
