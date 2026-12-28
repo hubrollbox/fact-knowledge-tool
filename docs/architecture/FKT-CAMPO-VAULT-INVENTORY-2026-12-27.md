@@ -61,7 +61,7 @@ A consulta de políticas é uma fotografia do estado actual da BD; não substitu
 - A leitura de evidência operacional Inspect usa `download-inspect-record-evidence`; a leitura de fotografias Works usa `download-works-photo`. Ambos os clientes invocam Edge Functions, não descarregam directamente do Storage nem recebem URLs assinadas reutilizáveis.
 - As duas Edge Functions de download foram confirmadas ACTIVE na Supabase oficial em 27/12/2026; o estado ACTIVE não substitui testes autenticados de revogação e isolamento.
 - O upload Lex actual (`useDocumentos.ts`) já invoca `upload-lex-document`; a consulta do hook devolve metadados sem implementar leitura/download do binário. Não classificar este upload como directo.
-- O upload de dossiers (`DocumentosTab.tsx`) já invoca `upload-dossier-document`, mas a remoção do objecto ainda chama `storage.from('documentos').remove(...)` no cliente.
+- O carregamento de dossiers (`DocumentosTab.tsx`) invoca `upload-dossier-document`; a remoção invoca `delete-dossier-document`, sem remoção directa do objecto pelo cliente. A função de remoção ainda não foi confirmada como publicada na Supabase oficial nem testada com sessão real.
 - A fila Works offline (`useWorksOfflineQueue.ts`) sincroniza fotografias através de `upload-works-photo`; a captura pendente local é um fluxo separado e não equivale a leitura de fotografias já submetidas. O ecrã Campo Android exige ligação à Internet para submeter fotografias.
 - O desenho histórico de fotografias Works documenta URLs assinadas com validade de 300 segundos. Os consumidores actualmente identificados usam `download-works-photo`, que não emite URLs assinadas; a limitação histórica aplica-se apenas a URLs já emitidas por percursos antigos, não ao novo endpoint.
 - Não existe política de retenção/purga física aprovada para todos os buckets.
@@ -106,9 +106,17 @@ Leitura dos consumidores e funções na `main`:
 | Inspect — evidência operacional | `upload-inspect-record-evidence` | `download-inspect-record-evidence` | Não foi confirmado contrato de remoção nesta passagem |
 | Inspect — relatório de auditoria | Gerado por `generate-inspect-audit-report` | `download-inspect-audit-report` | Ciclo de vida de artefacto gerado; não tratar como upload |
 | Cofre — leitura documental comum | Não é endpoint de upload | `fkt-vault-read` | Conforme RPC/contrato de origem |
-| Dossiers legado | `upload-dossier-document` | Não confirmado nesta passagem | `delete-dossier-document` no cliente, mas implantação remota e teste real continuam por confirmar |
+| Dossiers antigos | `upload-dossier-document` | Leitura com sessão autenticada e RLS (`openPrivateStorageFile`) | `delete-dossier-document`; publicação remota e teste autenticado continuam por confirmar |
 
 - Corrigida a afirmação antiga de que Inspect e Works ainda descarregavam directamente do Storage: os hooks/componentes actuais invocam as respectivas Edge Functions.
 - `download-inspect-record-evidence`, `download-works-photo` e `fkt-vault-read` foram registadas como ACTIVE na Supabase oficial nas verificações da issue #1108. Não foi inferida a existência/configuração das secrets antimalware.
 - O upload continua bloqueado por fail-closed quando o gateway/scanner não está configurado. Não activar uploads Campo nem declarar o Cofre operacional com base apenas na publicação das funções.
 - Não foram executados nesta reconciliação uploads, downloads autenticados, testes de revogação, isolamento cross-workspace ou continuidade Campo/Escritório.
+
+
+## 9. Correcção — dossiers antigos e relatórios Inspect (28/12/2026)
+
+- O cliente de dossiers antigos já não remove objectos directamente do Storage. Invoca `delete-dossier-document`; a função está no repositório, mas a publicação remota e o teste autenticado continuam por confirmar.
+- A descarga do relatório PDF de auditoria Inspect é feita por `download-inspect-audit-report`, que revalida sessão e autorização da submissão, confirma dimensão e SHA-256 e devolve os bytes sem URL reutilizável.
+- Esta função de descarga de relatórios não deve ser confundida com os anexos de evidência de auditoria, cuja leitura continua sujeita à política Storage da atribuição activa.
+- Não foram executados nesta actualização testes autenticados, de revogação ou de isolamento entre workspaces.
