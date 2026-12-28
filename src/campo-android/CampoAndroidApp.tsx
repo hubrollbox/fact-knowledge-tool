@@ -12,6 +12,7 @@ const Login = lazy(() => import('@/pages/Login'));
 const AceitarTermos = lazy(() => import('@/pages/AceitarTermos'));
 const RedefinirPalavraPasse = lazy(() => import('@/pages/RedefinirPalavraPasse'));
 const AjudaSuporte = lazy(() => import('@/pages/AjudaSuporte'));
+const WorksCampo = lazy(() => import('@/modules/obras/pages/WorksCampo').then((module) => ({ default: module.WorksCampo })));
 const InspectCampo = lazy(() => import('@/modules/inspect/pages/InspectCampo'));
 const InspectMonitoring = lazy(() => import('@/modules/inspect/pages/InspectMonitoring'));
 const InspectCleaning = lazy(() => import('@/modules/inspect/pages/InspectCleaning'));
@@ -29,6 +30,8 @@ function CampoRoutes() {
         <Route path="/" element={<Navigate to="/campo" replace />} />
         <Route path="/campo" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Campo"><CampoAndroidHome /></CampoAppLayout></ProtectedRoute>} />
         <Route path="/campo/hoje" element={<Navigate to="/campo" replace />} />
+        <Route path="/obras/campo" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Obras"><WorksCampo /></CampoAppLayout></ProtectedRoute>} />
+        <Route path="/obras/campo/:acaoId" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Obras"><WorksCampo /></CampoAppLayout></ProtectedRoute>} />
         <Route path="/inspect/campo" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspect"><InspectCampo /></CampoAppLayout></ProtectedRoute>} />
         <Route path="/inspect/estabelecimento/:establishmentId/controlos" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspect"><InspectMonitoring /></CampoAppLayout></ProtectedRoute>} />
         <Route path="/inspect/estabelecimento/:establishmentId/higienizacao" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspect"><InspectCleaning /></CampoAppLayout></ProtectedRoute>} />
