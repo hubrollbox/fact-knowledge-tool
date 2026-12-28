@@ -106,10 +106,10 @@ INSERT INTO public.juridico_conclusoes (
 SELECT plan(32);
 
 SELECT throws_ok(
-  $ INSERT INTO public.juridico_processos (id, workspace_id, titulo)
+  $$ INSERT INTO public.juridico_processos (id, workspace_id, titulo)
      VALUES ('e1331000-0000-4000-8000-000000000004',
              'b1331000-0000-4000-8000-000000000003',
-             'Processo sem revisão') $,
+             'Processo sem revisão') $$,
   '23514',
   'A criação directa de um processo sem revisão de conflitos é rejeitada'
 );
