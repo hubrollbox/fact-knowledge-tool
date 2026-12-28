@@ -86,4 +86,11 @@ O Campo não deve criar um cliente genérico de Storage nem reutilizar paths/URL
 - `supabase/functions/upload-finance-document/index.ts`
 - `supabase/functions/upload-dossier-document/index.ts`
 - `supabase/functions/upload-support-attachment/index.ts`
+- `supabase/functions/download-inspect-record-evidence/index.ts`
 - `supabase/functions/download-inspect-audit-report/index.ts`
+
+
+## 7. Actualização — 28/12/2026
+
+- Corrigida a lacuna documental identificada na secção 4: a leitura de evidência operacional Inspect já usa `download-inspect-record-evidence` no cliente; a função aplica RLS na consulta de metadados antes do download administrativo. Código consultado em `main` e estado ACTIVE registado na issue #1108.
+- Esta actualização não valida downloads autenticados, revogação, isolamento entre workspaces nem o pipeline de upload antimalware. O upload continua fail-closed quando o gateway/scanner não está configurado.
