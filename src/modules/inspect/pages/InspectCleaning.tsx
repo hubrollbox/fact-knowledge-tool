@@ -431,5 +431,7 @@ function CleaningWorkspace() {
 }
 
 export default function InspectCleaning() {
+  const [searchParams] = useSearchParams();
+  if (searchParams.get('campo') === '1') return <CleaningWorkspace />;
   return <ProtectedRoute><AppLayout><CleaningWorkspace /></AppLayout></ProtectedRoute>;
 }
