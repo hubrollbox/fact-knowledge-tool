@@ -3,7 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare, Building2, FolderKanban,
   Dog, Calendar, HardHat, CircleHelp, ListChecks, ClipboardCheck,
-  MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight, Wallet, CarFront, Archive, Plus
+  MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight, Wallet, CarFront, Archive, Plus, Package
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -37,6 +37,7 @@ const workItems: NavigationItem[] = [
 
 const informationItems: NavigationItem[] = [
   { label: 'Entidades', href: '/entidades', icon: Building2, exact: true },
+  { label: 'Produtos e serviços', href: '/produtos-servicos', icon: Package, exact: true },
   { label: 'Projectos', href: '/projetos', icon: FolderKanban, exact: true },
   { label: 'Assuntos', href: '/assuntos', icon: ClipboardList, exact: true },
 ];
@@ -314,9 +315,10 @@ export function AppLayout({ children }: AppLayoutProps) {
         <nav aria-label="Navegação principal" className="flex-1 space-y-1 overflow-y-auto p-3">
           <section aria-label="Core" className="space-y-1">
             <DesktopLink item={homeItem} />
-            {[...workItems, ...informationItems, ...archiveItems, ...financeItems].map(item => (
-              <DesktopLink key={item.href} item={item} />
-            ))}
+            {workItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            {!sidebarCollapsed && <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Dados de base</p>}
+            {informationItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            {[...archiveItems, ...financeItems].map(item => <DesktopLink key={item.href} item={item} />)}
           </section>
           {moduleGroups.length > 0 && (
             <>
