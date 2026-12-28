@@ -11,8 +11,10 @@ VALUES ('b2816000-0000-4000-8000-000000000001','a2816000-0000-4000-8000-00000000
 
 INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
 VALUES ('b2816000-0000-4000-8000-000000000001','juridico',true,'a2816000-0000-4000-8000-000000000001');
+INSERT INTO public.workspace_members (workspace_id,user_id,role)
+VALUES ('b2816000-0000-4000-8000-000000000001','a2816000-0000-4000-8000-000000000001','owner');
 
-SELECT plan(12);
+SELECT plan(14);
 
 SELECT ok(
   NOT private.workspace_module_is_active(gen_random_uuid(), 'juridico'),
@@ -46,6 +48,15 @@ SELECT ok(
   'The explicit controlled-test audit marker enables Lex for that workspace'
 );
 
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a2816000-0000-4000-8000-000000000001',true);
+SELECT results_eq(
+  $ SELECT module_slug FROM public.fkt_workspace_active_modules('b2816000-0000-4000-8000-000000000001') $,
+  ARRAY['juridico'],
+  'The client module list exposes Lex after an explicit controlled activation'
+);
+RESET ROLE;
+
 SELECT ok(
   position('FKT Lex controlled test activation v1' IN
     pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)) > 0
@@ -61,6 +72,23 @@ SELECT ok(
     pg_get_functiondef('private.fkt_global_admin_module_workspaces(text)'::regprocedure)) > 0,
   'The Global Admin workspace picker reports effective access, not historical active rows'
 );
+
+SELECT ok(
+  to_regprocedure('public.fkt_workspace_active_modules(uuid)') IS NOT NULL
+  AND position('workspace_can_read' IN
+    pg_get_functiondef('public.fkt_workspace_active_modules(uuid)'::regprocedure)) > 0
+  AND position('workspace_module_access_allowed' IN
+    pg_get_functiondef('public.fkt_workspace_active_modules(uuid)'::regprocedure)) > 0,
+  'The client module list checks workspace membership and effective module entitlement'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a2816000-0000-4000-8000-000000000001',true);
+SELECT is_empty(
+  $ SELECT module_slug FROM public.fkt_workspace_active_modules('b2816000-0000-4000-8000-000000000001') $,
+  'The client module list excludes historical Lex activation without a controlled marker'
+);
+RESET ROLE;
 
 SELECT ok(
   position('workspace_module_is_active' IN
