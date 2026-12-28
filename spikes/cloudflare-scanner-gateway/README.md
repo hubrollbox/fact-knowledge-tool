@@ -37,6 +37,24 @@ O endpoint aceita exclusivamente `POST /v1/scan`, sem query string. Encaminha ap
 
 Os testes correm no Vitest do repositório. Não substituem um teste no runtime Cloudflare nem uma invocação real do Cloud Run.
 
+## Requisitos exactos da federação Google Cloud — documentação oficial consultada em 28/12/2026
+
+A integração Cloudflare `federated_credentials` para Google Cloud está documentada como beta. Para invocar um Cloud Run privado, o binding tem obrigatoriamente de declarar:
+- `provider: "gcp"`;
+- o nome completo do Workload Identity Provider, usando o número do projecto Google;
+- `service_account`: conta de serviço dedicada;
+- `target_url`: URL de origem exacto do serviço Cloud Run, sem caminho, porta, parâmetros ou fragmento.
+
+O Worker tem de estar implantado para se obter o seu identificador. O fornecedor WIF deve validar o emissor `https://oidc.cloudflare.com/accounts/<ACCOUNT_ID>/federated`, mapear `google.subject=assertion.sub` e restringir a condição ao sujeito exacto `worker:<WORKER_ID>` e a `assertion.execution == 'deployed'`. Na conta Google, a identidade federada recebe `roles/iam.workloadIdentityUser` apenas na conta de serviço dedicada; essa conta recebe `roles/run.invoker` apenas no serviço ClamAV. O binding com `target_url` envia o ID token em `X-Serverless-Authorization`, não em `Authorization`.
+
+**Estado remoto observado nesta revisão:** a conta Cloudflare lista apenas o Worker `fact-knowledge-tool`. A leitura das definições desse Worker devolveu `bindings: []`. Não existe evidência de um Worker scanner dedicado, nem de binding federado configurado. Por isso, não reutilizar nem alterar o Worker principal do FKT para servir de scanner; o Worker dedicado terá de ser criado e identificado numa fase de implantação autorizada. A configuração WIF previamente referida para `worker:fkt-scanner-test-bridge` não demonstra que exista um Worker com essa identidade.
+
+A documentação oficial consultada:
+- https://developers.cloudflare.com/workers/configuration/federated-credentials/google-cloud/
+- https://developers.cloudflare.com/workers/configuration/federated-credentials/
+
+Esta documentação confirma o contrato de configuração, não o estado efectivo das políticas Google Cloud nem a disponibilidade da funcionalidade na conta FKT. A beta, a identidade exacta do Worker, o URL real do serviço e as permissões têm de ser confirmados antes de qualquer implantação.
+
 ## Configuração futura — sem execução nesta fase
 
 Quando o código estiver concluído e houver autorização expressa:
