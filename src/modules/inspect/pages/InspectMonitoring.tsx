@@ -297,7 +297,7 @@ function MonitoringWorkspace() {
 
   const openRecord = (task: Row) => {
     setRecordTask(task); setObservedValue(''); setObservedText(''); setRecordComment('');
-    setObservedAt(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,16));
+    setObservedAt(task.status === 'missed' ? '' : new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,16));
     setRetroactive(task.status === 'missed'); setRetroactiveReason('');
   };
   const submitRecord = (event: FormEvent) => {
@@ -400,7 +400,7 @@ function MonitoringWorkspace() {
               <div className="space-y-1"><Label>Observações</Label><Textarea value={recordComment} onChange={e => setRecordComment(e.target.value)} /></div>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={retroactive} disabled={recordTask.status === 'missed'} onChange={e => setRetroactive(e.target.checked)} />Registo retroactivo {recordTask.status === 'missed' ? '(obrigatório por atraso)' : ''}</label>
               {retroactive && <div className="space-y-1"><Label>Motivo do registo retroactivo</Label><Input value={retroactiveReason} onChange={e => setRetroactiveReason(e.target.value)} minLength={3} required /></div>}
-              <div className="flex flex-col-reverse gap-2 sm:flex-row"><Button className="min-h-11 w-full sm:w-auto" type="submit" disabled={busy || (numeric(snapshot.comparison_operator) ? !observedValue : !observedText.trim()) || (retroactive && retroactiveReason.trim().length<3)}>Submeter</Button><Button className="min-h-11 w-full sm:w-auto" type="button" variant="outline" onClick={() => setRecordTask(null)}>Cancelar</Button></div>
+              <div className="flex flex-col-reverse gap-2 sm:flex-row"><Button className="min-h-11 w-full sm:w-auto" type="submit" disabled={busy || !observedAt || (numeric(snapshot.comparison_operator) ? !observedValue : !observedText.trim()) || (retroactive && retroactiveReason.trim().length<3)}>Submeter</Button><Button className="min-h-11 w-full sm:w-auto" type="button" variant="outline" onClick={() => setRecordTask(null)}>Cancelar</Button></div>
             </form>}
           </div>;
         })}
