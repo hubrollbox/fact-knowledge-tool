@@ -88,6 +88,9 @@ export function useModuloActivo() {
       return (data ?? []).map((item) => item.module_slug as ModuloSlug);
     },
     enabled: !!workspace,
+    refetchInterval: 30 * 1000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
 
   const { data: preference, isLoading: preferenceLoading, error: preferenceError, isError: preferenceIsError } = useQuery({
