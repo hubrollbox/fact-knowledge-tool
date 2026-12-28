@@ -27,9 +27,9 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   const moduleIsActive = activeModules.includes(modulo.slug);
   const moduleHome = modulo.rotaPrincipal ?? (modulo.slug === 'inspect' ? '/inspect' : '/dashboard');
 
-  // Lex is evaluation-only while its public maturity is controlled-pilot.
-  // An old technical activation must never expose the module.
-  if (modulo.publicStatus === 'controlled-pilot' && modulo.slug === 'juridico') {
+  // Controlled-pilot remains unavailable for public self-service,
+  // but an explicitly activated workspace must be able to open the module.
+  if (modulo.publicStatus === 'controlled-pilot' && modulo.slug === 'juridico' && (!user || !moduleIsActive)) {
     if (!user) {
       return (
         <Button size={size} onClick={() => navigate('/login?mode=register&next=%2Fonboarding%2Fmodulos')}>
