@@ -16,7 +16,7 @@ const json = (body: unknown, status = 200, origin = "") =>
 function validEmail(value: unknown): value is string {
   return typeof value === "string"
     && value.length <= 254
-    && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value.trim());
+    && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
 
 export async function handleRequest(req: Request): Promise<Response> {
@@ -86,7 +86,7 @@ export async function handleRequest(req: Request): Promise<Response> {
       "",
       "Mensagem:",
       message,
-    ].join("\\n");
+    ].join("\n");
 
     const delivery = await fetch("https://api.resend.com/emails", {
       method: "POST",
