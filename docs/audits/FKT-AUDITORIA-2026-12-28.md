@@ -160,3 +160,12 @@ O repositório `future-keepsake-delivery` é um produto distinto (Keepla), não 
 - Nenhuma alteração na branch `main`.
 - Nenhuma alteração na Supabase, Cloudflare ou Vercel produção.
 - Nenhum ficheiro legal foi alterado nesta etapa.
+
+
+## 12. Dependências — alerta da build Vercel
+
+A instalação de dependências na tentativa de pré-visualização terminou com o resumo do npm audit: **26 vulnerabilidades (1 low, 8 moderate, 13 high, 4 critical)**. Este resumo não identifica por si só se as vulnerabilidades são exploráveis na aplicação, directas ou transitivas, nem quais são alcançáveis em produção. É necessário obter o relatório completo `npm audit --json`, associar cada finding ao pacote/caminho/versão e avaliar correcções compatíveis. Não executar `npm audit fix --force` sem análise de breaking changes e testes.
+
+## 13. Estado da pré-visualização
+
+A deployment preview foi criada e chegou a iniciar a instalação de dependências. A integração automática da Vercel também publicou no PR uma falha por limite diário de deployments (mais de 100 no plano actual). A instalação chegou a concluir na tentativa criada manualmente, mas não há confirmação de build final READY nem de testes executados. O estado deve permanecer **não validado** até haver uma preview pronta e os testes passarem.
