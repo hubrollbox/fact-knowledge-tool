@@ -21,7 +21,7 @@ type Item = Database['public']['Tables']['core_catalog_items']['Row'];
 type Unit = Database['public']['Tables']['core_units']['Row'];
 type Category = Database['public']['Tables']['core_catalog_categories']['Row'];
 type TaxProfile = Database['public']['Tables']['core_tax_profiles']['Row'];
-type Currency = Pick<Database['public']['Tables']['finance_assets']['Row'], 'code' | 'is_active'>;
+type Currency = Pick<Database['public']['Tables']['finance_assets']['Row'], 'code' | 'is_active' | 'asset_type'>;
 type ItemType = 'product' | 'service';
 type Treatment = 'standard' | 'reduced' | 'zero' | 'exempt' | 'out_of_scope' | 'reverse_charge' | 'custom';
 
@@ -74,7 +74,7 @@ export default function CoreProductServiceCatalogPage() {
       supabase.from('core_units').select('*').eq('workspace_id', id).order('name'),
       supabase.from('core_catalog_categories').select('*').eq('workspace_id', id).order('name'),
       supabase.from('core_tax_profiles').select('*').eq('workspace_id', id).order('name'),
-      supabase.from('finance_assets').select('code,is_active').eq('is_active', true).order('code'),
+      supabase.from('finance_assets').select('code,is_active,asset_type').eq('is_active', true).eq('asset_type', 'fiat').order('code'),
     ]);
     if (activeWorkspace.current !== id) return;
     if (a.error) toast.error('Erro ao carregar artigos: ' + a.error.message); else setItems(a.data ?? []);
