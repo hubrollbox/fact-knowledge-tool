@@ -46,7 +46,7 @@ export function useClientesLex() {
         const linkedEntity = Array.isArray(cliente.core_entities)
           ? cliente.core_entities[0]
           : cliente.core_entities;
-        return { ...cliente, entity_type: linkedEntity?.entity_type === 'person' ? 'person' as const : 'organization' as const };
+        return { ...cliente, entity_type: linkedEntity?.entity_type === 'person' ? 'person' as const : linkedEntity?.entity_type === 'organization' ? 'organization' as const : '' as const };
       });
     },
     enabled: !!workspaceId,
