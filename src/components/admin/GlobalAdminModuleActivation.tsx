@@ -72,7 +72,7 @@ export function GlobalAdminModuleActivation({
                 <div>
                   <p className="font-medium">{workspace.workspace_name || 'Workspace sem nome'}</p>
                   <p className="text-xs text-muted-foreground">Responsável: {workspace.owner_email || 'Conta indisponível'}</p>
-                  <p className="text-xs text-muted-foreground">{moduleSlug === 'juridico' && workspace.module_active ? 'Existe registo de activação anterior · acesso ao FKT Jurídico bloqueado' : workspace.module_active ? `Activo desde ${workspace.activated_at ? new Date(workspace.activated_at).toLocaleString('pt-PT') : 'data indisponível'} · por ${workspace.activated_by_email || 'Administração Global'}` : 'Não activo'}</p>
+                  <p className="text-xs text-muted-foreground">{workspace.module_active ? `Activo desde ${workspace.activated_at ? new Date(workspace.activated_at).toLocaleString('pt-PT') : 'data indisponível'} · por ${workspace.activated_by_email || 'Administração Global'}` : 'Não activo'}</p>
                 </div>
                 <Button size="sm" disabled={workspace.module_active || isActivating} onClick={() => onActivate(workspace)}>{workspace.module_active ? 'Já activo' : isActivating ? 'A activar…' : 'Activar módulo'}</Button>
               </div>
