@@ -166,6 +166,11 @@ export function AppLayout({ children }: AppLayoutProps) {
       items.push({ label: 'Novo animal', href: '/canil/animal/novo', icon: Dog });
       items.push({ label: 'Nova reserva', href: '/canil/reserva/nova', icon: Calendar });
     }
+    if (activeModules.includes('fleet')) {
+      items.push({ label: 'Novo activo de frota', href: '/fleet/assets?criar=activo', icon: CarFront });
+      items.push({ label: 'Nova pessoa de frota', href: '/fleet/people?criar=pessoa', icon: UserCircle });
+      items.push({ label: 'Novo contrato de frota', href: '/fleet/contracts?criar=contrato', icon: ClipboardCheck });
+    }
     return items;
   }, [activeModules, isGlobalAdmin]);
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
