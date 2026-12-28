@@ -5,15 +5,15 @@ import { ArrowRight, Check } from 'lucide-react';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
-import { getContactoMailto } from '@/constants/contactos';
 import { getModuloPublicoPath, modulosPublicos } from '@/data/catalogoPublico';
 import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const coreBenefits = [
   'Gestão de espaços de trabalho, membros e permissões',
-  'Entidades, projectos e assuntos relacionados',
+  'Entidades, catálogo de produtos e serviços, projectos e assuntos relacionados',
   'Tarefas, agenda e acompanhamento da actividade',
+  'Cofre documental transversal ao workspace',
   'Tesouraria integrada na plataforma',
   'Base comum para utilizar módulos especializados',
 ];
@@ -165,12 +165,12 @@ export default function PrecosUtilizacao() {
                         </li>
                       ))}
                     </ul>
-                    <a
-                      href={getContactoMailto(`Informação sobre o plano ${plan.name} — FKT`)}
+                    <Link
+                      to="/contacto"
                       className="inline-flex items-center text-sm font-semibold text-primary hover:underline"
                     >
                       Pedir informação <ArrowRight className="ml-2 h-4 w-4" />
-                    </a>
+                    </Link>
                   </CardContent>
                 </Card>
               ))}
@@ -314,7 +314,7 @@ export default function PrecosUtilizacao() {
               <h3 className="text-xl font-semibold">Precisa de esclarecer a solução adequada?</h3>
               <p className="text-sm text-muted-foreground">Descreva a sua actividade e peça informação comercial à equipa FKT.</p>
               <Button asChild>
-                <a href={getContactoMailto('Pedido de informação comercial FKT')}>Falar com a equipa FKT <ArrowRight className="ml-2 h-4 w-4" /></a>
+                <Link to="/contacto">Falar com a equipa FKT <ArrowRight className="ml-2 h-4 w-4" /></Link>
               </Button>
             </div>
           </div>
