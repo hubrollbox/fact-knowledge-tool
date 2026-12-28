@@ -236,7 +236,21 @@ export function WorksCampo() {
                   {criarVisita.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
                   {visitaId ? 'Visita registada' : 'Submeter visita'}
                 </Button>
-                {visitaId ? <p className="flex items-center gap-2 text-xs text-green-700"><CheckCircle2 className="h-4 w-4" />Registo confirmado.</p> : null}
+                {visitaId ? (
+                  <div className="space-y-2">
+                    <p className="flex items-center gap-2 text-xs text-green-700"><CheckCircle2 className="h-4 w-4" />Visita registada. Pode associar fotografias e ocorrências a esta visita antes de iniciar outra.</p>
+                    <Button type="button" variant="outline" className="w-full min-h-11" onClick={() => {
+                      setVisitaId(null);
+                      setDataVisita(hoje());
+                      setNotasVisita('');
+                      setAlvoFoto('visita');
+                      setFicheiro(null);
+                      setLegenda('');
+                      const input = document.getElementById('campo-foto') as HTMLInputElement | null;
+                      if (input) input.value = '';
+                    }}>Registar nova visita</Button>
+                  </div>
+                ) : null}
               </form>
             </CardContent>
           </Card>
