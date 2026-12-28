@@ -19,6 +19,15 @@ const destinations = [
 export default function CampoHoje() {
   const { user } = useAuth();
   const { activeModules, isLoading, isError, error } = useModuloActivo();
+  const obrasAssignments = useQuery({
+    queryKey: ['campo-hoje-obras-assignment', user?.id],
+    enabled: !!user?.id,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('obras_campo_minhas_acoes');
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const peritoAssignments = useQuery({
     queryKey: ['campo-hoje-perito-assignment', user?.id],
     enabled: !!user?.id && !isLoading,
@@ -35,10 +44,12 @@ export default function CampoHoje() {
   const available = destinations.filter((item) =>
     item.slug === 'perito'
       ? (peritoAssignments.data?.length ?? 0) > 0
-      : activeModules.includes(item.slug),
+      : item.slug === 'obras'
+        ? (obrasAssignments.data?.length ?? 0) > 0
+        : activeModules.includes(item.slug),
   );
 
-  if (isLoading || peritoAssignments.isLoading) {
+  if (isLoading || peritoAssignments.isLoading || obrasAssignments.isLoading) {
     return <main className="mx-auto flex min-h-[60vh] max-w-2xl items-center justify-center px-4 text-sm text-muted-foreground">A carregar o trabalho disponível…</main>;
   }
 
@@ -53,6 +64,10 @@ export default function CampoHoje() {
         <h1 className="text-2xl font-bold tracking-tight">Hoje</h1>
         <p className="text-sm text-muted-foreground">Aceda ao trabalho dos módulos activos. Cada módulo apresenta apenas os registos que o servidor autoriza para a sua conta.</p>
       </header>
+
+      {obrasAssignments.isError ? (
+        <Card><CardContent className="py-4 text-sm text-destructive">Não foi possível confirmar as acções de Obras atribuídas. Esta área não será apresentada como disponível.</CardContent></Card>
+      ) : null}
 
       {peritoAssignments.isError ? (
         <Card><CardContent className="py-4 text-sm text-destructive">Não foi possível confirmar as atribuições de Perito. Essa área não será apresentada como disponível.</CardContent></Card>
