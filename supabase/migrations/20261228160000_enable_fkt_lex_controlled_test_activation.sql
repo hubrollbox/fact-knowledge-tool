@@ -41,6 +41,25 @@ $function$;
 REVOKE ALL ON FUNCTION private.workspace_module_is_active(uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION private.workspace_module_is_active(uuid, text) TO authenticated;
 
+CREATE OR REPLACE FUNCTION public.fkt_workspace_active_modules(_workspace_id uuid)
+RETURNS TABLE(module_slug text)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT wm.module_slug
+  FROM public.workspace_modules wm
+  WHERE wm.workspace_id = _workspace_id
+    AND wm.is_active IS TRUE
+    AND public.workspace_can_read(_workspace_id, auth.uid())
+    AND private.workspace_module_access_allowed(_workspace_id, wm.module_slug)
+  ORDER BY wm.module_slug;
+$function$;
+
+REVOKE ALL ON FUNCTION public.fkt_workspace_active_modules(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.fkt_workspace_active_modules(uuid) TO authenticated;
+
 CREATE OR REPLACE FUNCTION private.fkt_global_admin_activate_module(
   _workspace_id uuid,
   _module_slug text,
@@ -233,6 +252,8 @@ $function$;
 REVOKE ALL ON FUNCTION public.transition_juridico_conclusao(uuid, text, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.transition_juridico_conclusao(uuid, text, text) TO authenticated;
 
+COMMENT ON FUNCTION public.fkt_workspace_active_modules(uuid) IS
+  'Lista módulos efectivamente activos no workspace do actor, combinando membership/leitura e o gate central de entitlement.';
 COMMENT ON FUNCTION private.workspace_module_is_active(uuid, text) IS
   'A activação é específica por workspace e registada em workspace_modules. Lex exige também um evento explícito de activação controlada, pelo que os registos históricos não concedem acesso. O acesso continua sujeito a membership, permissões e RLS.';
 COMMENT ON FUNCTION private.fkt_global_admin_activate_module(uuid, text, text) IS
