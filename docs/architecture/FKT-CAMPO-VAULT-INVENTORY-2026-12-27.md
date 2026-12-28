@@ -58,7 +58,7 @@ A consulta de políticas é uma fotografia do estado actual da BD; não substitu
 
 ## 4. Lacunas confirmadas
 
-- A leitura de evidência operacional Inspect usa `download-inspect-record-evidence`; a leitura de fotografias Works usa `download-works-photo`. Ambos os clientes invocam Edge Functions, não descarregam directamente do Storage nem recebem URLs assinadas reutilizáveis.
+- A leitura de evidência operacional Inspect usa `download-inspect-record-evidence`. A leitura de fotografias Works em `useFotosObra.ts` e `RelatorioDiario.tsx` usa `download-works-photo`; o segundo consumidor foi corrigido no commit `dbb8a8d`. Estes percursos invocam Edge Functions, não descarregam directamente do Storage nem recebem URLs assinadas reutilizáveis.
 - As duas Edge Functions de download foram confirmadas ACTIVE na Supabase oficial em 27/12/2026; o estado ACTIVE não substitui testes autenticados de revogação e isolamento.
 - O upload Lex actual (`useDocumentos.ts`) já invoca `upload-lex-document`; a consulta do hook devolve metadados sem implementar leitura/download do binário. Não classificar este upload como directo.
 - O carregamento de dossiers (`DocumentosTab.tsx`) invoca `upload-dossier-document`; a remoção invoca `delete-dossier-document`, sem remoção directa do objecto pelo cliente. A função de remoção ainda não foi confirmada como publicada na Supabase oficial nem testada com sessão real.
