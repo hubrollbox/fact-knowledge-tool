@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
+        id: step_01_checkout
         uses: actions/checkout@v4
 
       - name: Setup Supabase CLI
@@ -29,21 +30,30 @@ jobs:
       # No login, link, project token or database password is used.
       # db start and --local keep all database operations on the CI runner.
       - name: Start local Supabase database
+        id: step_02_start_local_supabase_database
         run: supabase db start
 
       - name: Rebuild local database from repository migrations
+
+        id: step_03_rebuild_local_database_from_reposit
         run: supabase db reset --local
 
       - name: Verify FKT Vet migration #75 is repeatable
+
+        id: step_04_verify_fkt_vet_migration_75_is_repe
         run: |
           sudo apt-get update
           sudo apt-get install --yes postgresql-client
           psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' --set ON_ERROR_STOP=1 --file supabase/migrations/20261120183029_fkt_vet_workspace_integrity_and_history.sql
 
       - name: Verify FKT Works daily diary migration is repeatable
+
+        id: step_05_verify_fkt_works_daily_diary_migrat
         run: psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' --set ON_ERROR_STOP=1 --file supabase/migrations/20261125213948_fkt_works_daily_site_diary.sql
 
       - name: Verify FKT Works diary author migration is repeatable with legacy rows
+
+        id: step_06_verify_fkt_works_diary_author_migra
         run: |
           DB_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres'
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261127231613_fkt_works_diary_author_snapshot.sql
@@ -71,6 +81,8 @@ jobs:
           SQL
 
       - name: Verify Inspect temporal exclusion under concurrent inserts
+
+        id: step_07_verify_inspect_temporal_exclusion_u
         env:
           DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
         run: |
@@ -134,6 +146,8 @@ jobs:
           SQL
 
       - name: Verify Works reconciliation reservation under concurrent submissions
+
+        id: step_08_verify_works_reconciliation_reserva
         env:
           DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
         run: |
@@ -243,6 +257,7 @@ jobs:
       # cannot leave legacy workspace-admin RLS privileges in the tested schema.
       # Reapply the final account/module entitlement boundary after those historical migrations.
       - name: Reapply final Core, account and module access boundaries after repeatability checks
+        id: step_09_reapply_final_core_account_and_modu
         run: |
           DB_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres'
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261206180000_enforce_global_admin_and_workspace_roles.sql
@@ -301,22 +316,72 @@ jobs:
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261223203000_rename_core_activity_access_policies.sql
 
       - name: Diagnose final public Core FAQ state
+
+        id: step_10_diagnose_final_public_core_faq_stat
         run: |
           psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' --set ON_ERROR_STOP=1 --command "SELECT module, question, is_published, answer, reviewed_at, (answer ILIKE '%FKT Core é gratuito%' AND answer ILIKE '%não tem um prazo de utilização anunciado%' AND answer NOT ILIKE '%12 meses%' AND answer NOT ILIKE '%Administrador Global%' AND answer NOT ILIKE '%reativação%' AND answer NOT ILIKE '%reactivação%') AS matches_pgtap_assertions FROM public.fkt_support_faq WHERE module='core' AND (question ILIKE '%gratuito%' OR question ILIKE '%12 meses%') ORDER BY question;"
 
       - name: Run pgTAP database tests
+
+        id: step_11_run_pgtap_database_tests
         run: supabase test db --local
 
       - name: Verify Finance partial settlements under concurrent sessions
+
+        id: step_12_verify_finance_partial_settlements_
         env:
           DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
         run: bash .github/scripts/test-finance-settlement-concurrency.sh
 
       - name: Verify Works budget submissions and decisions under concurrent sessions
+
+        id: step_13_verify_works_budget_submissions_and
         env:
           DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
         run: bash .github/scripts/test-works-budget-concurrency.sh
 
       - name: Stop local Supabase services
+
+        id: step_14_stop_local_supabase_services
         if: always() && steps.setup_supabase.outcome == 'success'
         run: supabase stop --no-backup
+
+      - name: Publish step-by-step diagnostic summary
+        if: always()
+        env:
+          STEP_01: ${{ steps.step_01_checkout.outcome || 'not_run' }}
+          STEP_02: ${{ steps.setup_supabase.outcome || 'not_run' }}
+          STEP_03: ${{ steps.step_02_start_local_supabase_database.outcome || 'not_run' }}
+          STEP_04: ${{ steps.step_03_rebuild_local_database_from_reposit.outcome || 'not_run' }}
+          STEP_05: ${{ steps.step_04_verify_fkt_vet_migration_75_is_repe.outcome || 'not_run' }}
+          STEP_06: ${{ steps.step_05_verify_fkt_works_daily_diary_migrat.outcome || 'not_run' }}
+          STEP_07: ${{ steps.step_06_verify_fkt_works_diary_author_migra.outcome || 'not_run' }}
+          STEP_08: ${{ steps.step_07_verify_inspect_temporal_exclusion_u.outcome || 'not_run' }}
+          STEP_09: ${{ steps.step_08_verify_works_reconciliation_reserva.outcome || 'not_run' }}
+          STEP_10: ${{ steps.step_09_reapply_final_core_account_and_modu.outcome || 'not_run' }}
+          STEP_11: ${{ steps.step_10_diagnose_final_public_core_faq_stat.outcome || 'not_run' }}
+          STEP_12: ${{ steps.step_11_run_pgtap_database_tests.outcome || 'not_run' }}
+          STEP_13: ${{ steps.step_12_verify_finance_partial_settlements_.outcome || 'not_run' }}
+          STEP_14: ${{ steps.step_13_verify_works_budget_submissions_and.outcome || 'not_run' }}
+          STEP_15: ${{ steps.step_14_stop_local_supabase_services.outcome || 'not_run' }}
+        run: |
+          {
+            echo "## Supabase database tests — step outcomes"
+            echo "| Step | Outcome |"
+            echo "|---|---|"
+          echo "| step_01_checkout | $STEP_01 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| setup_supabase | $STEP_02 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_02_start_local_supabase_database | $STEP_03 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_03_rebuild_local_database_from_reposit | $STEP_04 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_04_verify_fkt_vet_migration_75_is_repe | $STEP_05 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_05_verify_fkt_works_daily_diary_migrat | $STEP_06 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_06_verify_fkt_works_diary_author_migra | $STEP_07 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_07_verify_inspect_temporal_exclusion_u | $STEP_08 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_08_verify_works_reconciliation_reserva | $STEP_09 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_09_reapply_final_core_account_and_modu | $STEP_10 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_10_diagnose_final_public_core_faq_stat | $STEP_11 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_11_run_pgtap_database_tests | $STEP_12 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_12_verify_finance_partial_settlements_ | $STEP_13 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_13_verify_works_budget_submissions_and | $STEP_14 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_14_stop_local_supabase_services | $STEP_15 |" >> "$GITHUB_STEP_SUMMARY"
+          } >> "$GITHUB_STEP_SUMMARY"
