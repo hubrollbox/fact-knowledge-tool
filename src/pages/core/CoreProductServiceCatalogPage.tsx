@@ -43,6 +43,9 @@ export default function CoreProductServiceCatalogPage() {
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('active');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [page, setPage] = useState(1);
+  const pageSize = 20;
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [form, setForm] = useState(blankItem);
@@ -153,10 +156,15 @@ export default function CoreProductServiceCatalogPage() {
   const filtered = items.filter(item => {
     if (typeFilter !== 'all' && item.item_type !== typeFilter) return false;
     if (statusFilter !== 'all' && item.is_active !== (statusFilter === 'active')) return false;
+    if (categoryFilter !== 'all' && item.category_id !== categoryFilter) return false;
     const unit = units.find(value => value.id === item.unit_id)?.name ?? '';
     const category = categories.find(value => value.id === item.category_id)?.name ?? '';
     return [item.name, item.reference, item.barcode, item.description, unit, category].some(value => value?.toLocaleLowerCase('pt-PT').includes(search.trim().toLocaleLowerCase('pt-PT')));
   });
+
+  useEffect(() => { setPage(1); }, [search, typeFilter, statusFilter, categoryFilter]);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const paginatedItems = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   return <div className="space-y-6">
     <PageHeader title="Produtos e serviços" description="Catálogo transversal do FKT Core, partilhado pelo Escritório, Campo e módulos activos." breadcrumbs={[{ label: 'FKT Core', href: '/dashboard' }, { label: 'Dados de base', href: '/entidades' }, { label: 'Produtos e serviços' }]} />
@@ -222,10 +230,11 @@ export default function CoreProductServiceCatalogPage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input className="pl-9" type="search" aria-label="Pesquisar catálogo" placeholder="Pesquisar designação, referência ou código de barras…" value={search} onChange={e => setSearch(e.target.value)} /></div>
           <Select value={typeFilter} onValueChange={setTypeFilter}><SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os tipos</SelectItem><SelectItem value="product">Produtos</SelectItem><SelectItem value="service">Serviços</SelectItem></SelectContent></Select>
+          <Select value={categoryFilter} onValueChange={setCategoryFilter}><SelectTrigger className="w-full sm:w-44"><SelectValue placeholder="Todas as categorias" /></SelectTrigger><SelectContent><SelectItem value="all">Todas as categorias</SelectItem>{categories.map(category => <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>)}</SelectContent></Select>
           <Select value={statusFilter} onValueChange={setStatusFilter}><SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Activos</SelectItem><SelectItem value="inactive">Inactivos</SelectItem><SelectItem value="all">Todos os estados</SelectItem></SelectContent></Select>
         </div>
         <div className="flex items-center justify-between"><h2 className="font-semibold">Catálogo</h2><span className="text-sm text-muted-foreground">{filtered.length} de {items.length}</span></div>
-        {loading ? <p className="text-sm text-muted-foreground">A carregar catálogo…</p> : items.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não existem artigos. Crie primeiro uma unidade e depois adicione produtos ou serviços.</p> : filtered.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Não foram encontrados artigos para estes filtros.</p> : filtered.map(item => {
+        {loading ? <p className="text-sm text-muted-foreground">A carregar catálogo…</p> : items.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não existem artigos. Crie primeiro uma unidade e depois adicione produtos ou serviços.</p> : filtered.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Não foram encontrados artigos para estes filtros.</p> : paginatedItems.map(item => {
           const unit = units.find(u => u.id === item.unit_id);
           const category = categories.find(c => c.id === item.category_id);
           return <Card key={item.id}><CardContent className="flex items-center gap-3 p-4">
@@ -235,6 +244,7 @@ export default function CoreProductServiceCatalogPage() {
             {canWrite && <><Button type="button" size="icon" variant="ghost" aria-label={'Editar ' + item.name} onClick={() => editItem(item)}><Pencil className="h-4 w-4" /></Button><Button type="button" size="icon" variant="ghost" aria-label="Alterar estado do artigo" onClick={() => void toggleItem(item)}><Power className="h-4 w-4" /></Button></>}
           </CardContent></Card>;
         })}
+        {filtered.length > pageSize && <div className="flex items-center justify-between gap-3 pt-2"><span className="text-sm text-muted-foreground">Página {page} de {pageCount}</span><div className="flex gap-2"><Button type="button" size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(current => Math.max(1, current - 1))}>Anterior</Button><Button type="button" size="sm" variant="outline" disabled={page >= pageCount} onClick={() => setPage(current => Math.min(pageCount, current + 1))}>Seguinte</Button></div></div>}
       </section>
     </>}
   </div>;
