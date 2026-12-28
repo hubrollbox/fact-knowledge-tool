@@ -12,13 +12,30 @@ STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
-  SELECT EXISTS (
-    SELECT 1
-    FROM public.workspace_modules wm
-    WHERE wm.workspace_id = _workspace_id
-      AND wm.module_slug = _module_slug
-      AND wm.is_active IS TRUE
-  );
+  SELECT CASE
+    WHEN _module_slug = 'juridico' THEN EXISTS (
+      SELECT 1
+      FROM public.workspace_modules wm
+      WHERE wm.workspace_id = _workspace_id
+        AND wm.module_slug = _module_slug
+        AND wm.is_active IS TRUE
+        AND EXISTS (
+          SELECT 1
+          FROM public.fkt_global_admin_module_audit a
+          WHERE a.workspace_id = wm.workspace_id
+            AND a.module_slug = 'juridico'
+            AND a.action = 'activated'
+            AND a.note LIKE 'FKT Lex controlled test activation v1%'
+        )
+    )
+    ELSE EXISTS (
+      SELECT 1
+      FROM public.workspace_modules wm
+      WHERE wm.workspace_id = _workspace_id
+        AND wm.module_slug = _module_slug
+        AND wm.is_active IS TRUE
+    )
+  END;
 $function$;
 
 REVOKE ALL ON FUNCTION private.workspace_module_is_active(uuid, text) FROM PUBLIC, anon;
@@ -82,13 +99,59 @@ BEGIN
 
   INSERT INTO public.fkt_global_admin_module_audit
     (workspace_id, module_slug, action, actor_user_id, note)
-  VALUES (_workspace_id, _module_slug, 'activated', _actor,
-          NULLIF(btrim(_note), ''));
+  VALUES (
+    _workspace_id,
+    _module_slug,
+    'activated',
+    _actor,
+    CASE
+      WHEN _module_slug = 'juridico' THEN
+        concat_ws(' — ', 'FKT Lex controlled test activation v1', NULLIF(btrim(_note), ''))
+      ELSE NULLIF(btrim(_note), '')
+    END
+  );
 END;
 $function$;
 
 REVOKE ALL ON FUNCTION private.fkt_global_admin_activate_module(uuid, text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION private.fkt_global_admin_activate_module(uuid, text, text) TO authenticated;
+
+CREATE OR REPLACE FUNCTION private.fkt_global_admin_module_workspaces(_module_slug text)
+RETURNS TABLE(
+  workspace_id uuid,
+  workspace_name text,
+  owner_email text,
+  module_active boolean,
+  activated_at timestamptz,
+  activated_by_email text
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL OR NOT private.is_fkt_global_admin() THEN
+    RAISE EXCEPTION 'Acesso reservado ao Administrador Global'
+      USING ERRCODE = '42501';
+  END IF;
+  IF _module_slug IS NULL OR _module_slug NOT IN
+    ('obras','inspect','perito','juridico','canil','fleet') THEN
+    RAISE EXCEPTION 'Módulo não disponível para activação de piloto'
+      USING ERRCODE = '22023';
+  END IF;
+  RETURN QUERY
+  SELECT w.id,w.name::text,owner.email::text,
+    private.workspace_module_is_active(w.id,_module_slug),
+    wm.activated_at,activator.email::text
+  FROM public.workspaces w
+  LEFT JOIN public.workspace_modules wm
+    ON wm.workspace_id=w.id AND wm.module_slug=_module_slug
+  LEFT JOIN auth.users owner ON owner.id=w.user_id
+  LEFT JOIN auth.users activator ON activator.id=wm.activated_by
+  ORDER BY w.created_at DESC;
+END;
+$function$;
 
 -- Restore the normal, audited conclusion lifecycle. Module activation and
 -- workspace write permission remain mandatory; no global bypass is introduced.
@@ -171,7 +234,7 @@ REVOKE ALL ON FUNCTION public.transition_juridico_conclusao(uuid, text, text) FR
 GRANT EXECUTE ON FUNCTION public.transition_juridico_conclusao(uuid, text, text) TO authenticated;
 
 COMMENT ON FUNCTION private.workspace_module_is_active(uuid, text) IS
-  'A activação é específica por workspace e registada em workspace_modules. O acesso continua sujeito a membership, permissões e RLS.';
+  'A activação é específica por workspace e registada em workspace_modules. Lex exige também um evento explícito de activação controlada, pelo que os registos históricos não concedem acesso. O acesso continua sujeito a membership, permissões e RLS.';
 COMMENT ON FUNCTION private.fkt_global_admin_activate_module(uuid, text, text) IS
   'Activação manual por workspace, exclusiva do Administrador Global e registada em auditoria. Lex pode ser activado apenas para workspaces seleccionados; não implica disponibilidade pública.';
 COMMIT;
