@@ -163,6 +163,8 @@ export function WorksCampo() {
       legenda,
     });
     setFicheiro(null);
+    const input = document.getElementById('campo-foto') as HTMLInputElement | null;
+    if (input) input.value = '';
     setLegenda('');
   };
 
