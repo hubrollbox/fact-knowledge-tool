@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { CoreCatalogItemSelector } from '@/components/core/CoreCatalogItemSelector';
 import type { Database } from '@/integrations/supabase/types';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { toast } from '@/hooks/use-toast';
@@ -29,6 +30,7 @@ type BudgetWithVersions = BudgetSummary & {
 type BudgetCostRecord = Pick<Tables['obras_orcamento_custos']['Row'], 'linha_id' | 'categoria' | 'descricao' | 'quantidade' | 'unidade' | 'custo_unitario' | 'ordem'>;
 type SavedBudgetLine = {
   id: string;
+  catalog_item_id?: string | null;
   ordem: number;
   referencia?: string | null;
   rubrica?: string | null;
@@ -63,6 +65,7 @@ type InternalCost = { key: string; categoria: 'materiais' | 'mao_de_obra' | 'equ
 
 type BudgetLine = {
   key: string;
+  catalog_item_id: string | null;
   descricao: string;
   referencia?: string;
   rubrica?: string;
@@ -89,6 +92,7 @@ const normalizeCostCategory = (value: string): InternalCost['categoria'] =>
 
 const novaLinha = (): BudgetLine => ({
   key: crypto.randomUUID(),
+  catalog_item_id: null,
   descricao: '',
   tipo: 'quantidade',
   quantidade: '1',
@@ -112,7 +116,7 @@ function buildBudgetLinesPayload(linhas: BudgetLine[]) {
       if (!line.quantidade || Number(line.quantidade) <= 0 || !line.unidade.trim() || line.precoUnitario === '' || Number(line.precoUnitario) < 0) throw new Error('Complete quantidade, unidade e preço unitário da linha ' + (index + 1) + '.');
     } else if (line.valorGlobal === '' || Number(line.valorGlobal) < 0) throw new Error('Indique o valor da verba global na linha ' + (index + 1) + '.');
     if (line.descontoTipo !== 'nenhum' && (line.descontoValor === '' || Number(line.descontoValor) < 0)) throw new Error('Indique um desconto válido na linha ' + (index + 1) + '.');
-    return { ordem: index, referencia: line.referencia ?? null, descricao: line.descricao.trim(), rubrica: line.rubrica ?? null, tipo_linha: line.tipo,
+    return { ordem: index, catalog_item_id: line.catalog_item_id, referencia: line.referencia ?? null, descricao: line.descricao.trim(), rubrica: line.rubrica ?? null, tipo_linha: line.tipo,
       quantidade: line.tipo === 'quantidade' ? line.quantidade : null,
       unidade: line.tipo === 'quantidade' ? line.unidade.trim() : null,
       preco_unitario: line.tipo === 'quantidade' ? line.precoUnitario : null,
@@ -525,7 +529,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       if (!versionId) throw new Error('O orçamento não tem uma versão actual.');
       const [{ data: version, error: versionError }, { data: savedLines, error: linesError }] = await Promise.all([
         db.from('obras_orcamento_versoes').select('id,estado,titulo,entidade_proponente,modo_preco,taxa_iva_predefinida_id').eq('id', versionId).eq('workspace_id', workspaceId).eq('obra_id', obraId).single(),
-        db.from('obras_orcamento_linhas').select('id,ordem,referencia,descricao,rubrica,tipo_linha,quantidade,unidade,preco_unitario,valor_global,desconto_tipo,desconto_valor,taxa_iva_id,modo_preco').eq('orcamento_versao_id', versionId).eq('workspace_id', workspaceId).eq('obra_id', obraId).order('ordem'),
+        db.from('obras_orcamento_linhas').select('id,catalog_item_id,ordem,referencia,descricao,rubrica,tipo_linha,quantidade,unidade,preco_unitario,valor_global,desconto_tipo,desconto_valor,taxa_iva_id,modo_preco').eq('orcamento_versao_id', versionId).eq('workspace_id', workspaceId).eq('obra_id', obraId).order('ordem'),
       ]);
       if (versionError) throw versionError;
       if (linesError) throw linesError;
@@ -539,7 +543,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       setTitulo(version.titulo ?? budget.titulo ?? ''); setEntidade(version.entidade_proponente ?? '');
       setModo(normalizePriceMode(version.modo_preco)); setTaxaId(version.taxa_iva_predefinida_id ?? '');
       setLinhas((savedLines ?? []).map((line: SavedBudgetLine) => ({
-        key: line.id, referencia: line.referencia ?? '', descricao: line.descricao, rubrica: line.rubrica ?? '', tipo: normalizeLineType(line.tipo_linha),
+        key: line.id, catalog_item_id: line.catalog_item_id ?? null, referencia: line.referencia ?? '', descricao: line.descricao, rubrica: line.rubrica ?? '', tipo: normalizeLineType(line.tipo_linha),
         quantidade: line.quantidade == null ? '1' : String(line.quantidade), unidade: line.unidade ?? 'un',
         precoUnitario: line.preco_unitario == null ? '' : String(line.preco_unitario),
         valorGlobal: line.valor_global == null ? '' : String(line.valor_global),
@@ -578,7 +582,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       setEntidade(budget.entidade_proponente ?? '');
       setModo(normalizePriceMode(version.modo_preco)); setTaxaId(version.taxa_iva_predefinida_id ?? '');
       setLinhas((savedLines ?? []).map((line: SavedBudgetLine) => ({
-        key: crypto.randomUUID(), referencia: line.referencia ?? '', descricao: line.descricao, rubrica: line.rubrica ?? '', tipo: normalizeLineType(line.tipo_linha),
+        key: crypto.randomUUID(), catalog_item_id: line.catalog_item_id ?? null, referencia: line.referencia ?? '', descricao: line.descricao, rubrica: line.rubrica ?? '', tipo: normalizeLineType(line.tipo_linha),
         quantidade: line.quantidade == null ? '1' : String(line.quantidade), unidade: line.unidade ?? 'un',
         precoUnitario: line.preco_unitario == null ? '' : String(line.preco_unitario),
         valorGlobal: line.valor_global == null ? '' : String(line.valor_global),
@@ -834,6 +838,28 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-sm font-medium">Linha {index + 1}</span>
                         {linhas.length > 1 && <Button type="button" size="icon" variant="ghost" aria-label={`Remover linha ${index + 1}`} onClick={() => setLinhas((current) => current.filter((item) => item.key !== line.key))}><Trash2 className="h-4 w-4" /></Button>}
+                      </div>
+                      <div className="space-y-2">
+                        <CoreCatalogItemSelector
+                          value={line.catalog_item_id}
+                          label="Artigo do catálogo Core (opcional)"
+                          onSelect={snapshot => {
+                            if (!snapshot) {
+                              updateLine(line.key, { catalog_item_id: null });
+                              return;
+                            }
+                            updateLine(line.key, {
+                              catalog_item_id: snapshot.catalog_item_id,
+                              descricao: snapshot.name,
+                              referencia: snapshot.reference ?? '',
+                              unidade: snapshot.unit_code,
+                              ...(snapshot.currency_code === 'EUR' && snapshot.base_price !== null
+                                ? { precoUnitario: String(snapshot.base_price) }
+                                : {}),
+                            });
+                          }}
+                        />
+                        <p className="text-xs text-muted-foreground">A designação, referência, unidade e preço são copiados para esta linha. O IVA continua a ser definido pelo FKT Obras.</p>
                       </div>
                       <div className="grid gap-3 sm:grid-cols-2">
                         <div className="space-y-1.5 sm:col-span-2"><Label>Descrição</Label><Input value={line.descricao} onChange={(event) => updateLine(line.key, { descricao: event.target.value })} maxLength={500} required placeholder="Descrição do trabalho ou fornecimento" /></div>
