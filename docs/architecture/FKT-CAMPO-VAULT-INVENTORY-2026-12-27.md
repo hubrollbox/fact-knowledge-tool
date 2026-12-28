@@ -107,7 +107,7 @@ Leitura dos consumidores e funções na `main`:
 | Inspect — evidência operacional | `upload-inspect-record-evidence` | `download-inspect-record-evidence` | Não foi confirmado contrato de remoção nesta passagem |
 | Inspect — relatório de auditoria | Gerado por `generate-inspect-audit-report` | `download-inspect-audit-report` | Ciclo de vida de artefacto gerado; não tratar como upload |
 | Cofre — leitura documental comum | Não é endpoint de upload | `fkt-vault-read` | Conforme RPC/contrato de origem |
-| Dossiers antigos | `upload-dossier-document` | Leitura com sessão autenticada e RLS (`openPrivateStorageFile`) | `delete-dossier-document`; publicação remota e teste autenticado continuam por confirmar |
+| Dossiers antigos | `upload-dossier-document` | Leitura com sessão autenticada e RLS (`openPrivateStorageFile`) | `delete-dossier-document`; ACTIVE v1 confirmado na Supabase oficial em 28/12/2026, ainda sem teste autenticado |
 
 - Corrigida a afirmação antiga de que Inspect e Works ainda descarregavam directamente do Storage: os hooks/componentes actuais invocam as respectivas Edge Functions.
 - `download-inspect-record-evidence`, `download-works-photo` e `fkt-vault-read` foram registadas como ACTIVE na Supabase oficial nas verificações da issue #1108. Não foi inferida a existência/configuração das secrets antimalware.
@@ -143,3 +143,12 @@ Leitura dos consumidores e funções na `main`:
 - Só após a consulta autorizada a função usa a service role para descarregar do bucket privado. Confirma que a dimensão do ficheiro corresponde aos metadados e responde com `private, no-store`, sem URL Storage reutilizável.
 - A função está ACTIVE na Supabase oficial, versão 1. A listagem remota indica `verify_jwt=false`; a função, contudo, executa a sua própria validação obrigatória do token com `auth.getUser`. Não confundir o estado ACTIVE com prova de teste autenticado.
 - Não foram executados nesta passagem testes com sessões reais, revogação de atribuição, isolamento entre workspaces ou integridade por checksum (a função verifica dimensão, não SHA-256). O fluxo não está validado ponta a ponta.
+
+
+## 9. Actualização — estado remoto das funções em 28/12/2026
+
+- A consulta à Supabase oficial confirmou ACTIVE: `upload-dossier-document` (v25), `delete-dossier-document` (v1), `upload-works-photo` (v36), `download-works-photo` (v14), `upload-works-document` (v27), `upload-works-action-attachment` (v74), `upload-lex-document` (v25), `upload-support-attachment` (v22), `upload-finance-document` (v22), `upload-perito-evidence` (v26), `upload-inspect-record-evidence` (v67), `download-inspect-record-evidence` (v14) e `download-inspect-audit-evidence` (v1).
+- `delete-dossier-document` está publicada com `verify_jwt=false`, mas o próprio código valida explicitamente o Bearer token com `auth.getUser` antes de consultar o dossier e executar a remoção administrativa. Isto não substitui teste autenticado nem prova de revogação.
+- `upload-works-photo`, `download-works-photo`, `upload-lex-document` e `download-inspect-audit-evidence` também têm `verify_jwt=false`; os códigos consultados validam explicitamente a sessão. Não classificar a opção da plataforma, isoladamente, como falha de autenticação.
+- O estado ACTIVE confirma publicação, não disponibilidade funcional do carregamento: o percurso antimalware continua sem ligação ponta a ponta comprovada e os carregamentos mantêm comportamento fail-closed quando o gateway/scanner não está configurado.
+- Não foram executados testes autenticados nesta verificação. A checklist da issue #1108 mantém-se inalterada.
