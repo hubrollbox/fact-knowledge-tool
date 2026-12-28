@@ -1,0 +1,140 @@
+# FKT Core — Catálogo de produtos e serviços
+
+**Estado:** desenho técnico aprovado para implementação; issue #1119.  
+**Âmbito:** FKT Core, transversal ao workspace.  
+**Fora do âmbito:** stock, armazéns, compras, encomendas a fornecedores, fabrico e faturação certificada.
+
+## 1. Contexto confirmado
+
+O repositório e a Supabase oficial já têm:
+
+- `core_entities`, `core_projects` e restantes registos Core, com propriedade por workspace.
+- Helpers de autorização `private.workspace_can_read(uuid)` e `private.workspace_can_write(uuid)`.
+- Tesouraria Core em `finance_items` e `finance_transactions`. `finance_items.description` é texto livre e não é um catálogo.
+- `finance_assets`, com códigos de moeda/activo, incluindo EUR.
+- `obras_taxas_iva`, um registo fiscal específico do FKT Obras, administrado globalmente. Não é uma configuração fiscal universal do Core.
+- Nas linhas de orçamento Works, a unidade é actualmente texto livre; não foi encontrado catálogo transversal de unidades.
+
+A migration Core de entidades e projectos existe na Supabase oficial. A migration de fundação Finance também está aplicada. Esta confirmação foi feita por consulta read-only em 28-12-2026. Não foi feita qualquer alteração à base de dados remota.
+
+## 2. Modelo relacional proposto
+
+Todas as tabelas funcionais abaixo pertencem a `public`, incluem `workspace_id`, têm RLS activa e usam FKs compostas para impedir relações entre workspaces.
+
+### 2.1 `core_catalog_categories`
+
+- `id`, `workspace_id`
+- `name` (obrigatório)
+- `applies_to`: `product`, `service` ou `both`
+- `is_active`, `created_by`, `created_at`, `updated_at`
+- Unicidade do nome normalizado por workspace e âmbito.
+- Categoria pode ser desactivada; não pode ser eliminada se tiver itens associados.
+
+### 2.2 `core_units`
+
+- `id`, `workspace_id`
+- `code` (obrigatório, código curto definido pelo workspace)
+- `name` (obrigatório)
+- `dimension` opcional e descritiva, sem conversões automáticas na V1
+- `is_active`, campos de auditoria
+- Unicidade de código por workspace.
+- Sem lista fiscal/legal universal pré-carregada. A organização cria e reutiliza unidades como unidade, hora, intervenção, avença, kg, m ou litro.
+- Unidade usada por um item não pode ser eliminada; pode ser desactivada.
+
+### 2.3 `core_tax_profiles`
+
+- `id`, `workspace_id`
+- `code`, `name`
+- `country_code` (ISO 3166-1 alpha-2), `region` opcional
+- `treatment`: `standard`, `reduced`, `zero`, `exempt`, `out_of_scope`, `reverse_charge` ou `custom`
+- `rate` opcional (numeric 7,4; entre 0 e 100)
+- `valid_from`, `valid_until`, `is_active`, campos de auditoria
+- Unicidade de código por workspace e período de vigência.
+- Não são inseridas taxas oficiais por defeito. O workspace configura os seus perfis e é responsável por os validar.
+- O perfil no catálogo é apenas uma predefinição; não decide a taxa legal de uma operação nem substitui validação fiscal contextual.
+- Não reutilizar `obras_taxas_iva` como se fosse uma tabela Core. A integração com Works exige adaptação explícita posterior.
+
+### 2.4 `core_catalog_items`
+
+- `id`, `workspace_id`
+- `item_type`: `product` ou `service`
+- `reference` opcional, única por workspace quando preenchida
+- `name` obrigatório; `description` opcional
+- `category_id` opcional, FK composta para a categoria do mesmo workspace e compatível com o tipo
+- `unit_id` obrigatório, FK composta para unidade activa do mesmo workspace
+- `barcode` opcional, único por workspace quando preenchido
+- `base_price` opcional; se preenchido, maior ou igual a zero
+- `currency_code` obrigatório quando `base_price` existe e FK para `finance_assets(code)`; nulo quando não existe preço
+- `default_tax_profile_id` opcional, FK composta para perfil fiscal do mesmo workspace
+- `is_active`, `created_by`, `created_at`, `updated_at`
+- A alteração de preço, unidade, nome ou perfil não altera operações/documentos já registados.
+
+## 3. Autorização e integridade
+
+- SELECT: `private.workspace_can_read(workspace_id)`.
+- INSERT/UPDATE: `private.workspace_can_write(workspace_id)`, com validação também em `WITH CHECK`.
+- Não conceder DELETE directo nas tabelas do catálogo.
+- O utilizador sem papel válido é recusado; Viewer consulta, Owner/Editor gerem, segundo os helpers Core existentes.
+- FKs compostas em categorias, unidades e perfis fiscais garantem que um item não referencia dados de outro workspace.
+- Constraints e índices parciais asseguram referências e códigos de barras únicos por workspace quando não nulos.
+- Verificar compatibilidade de `workspace_can_read/write` com o comportamento de Administrador Global, sem criar bypass novo.
+- O gate de actividade Core continua a aplicar-se através das policies restritivas já existentes.
+
+## 4. Preços e fiscalidade
+
+- O preço-base é opcional e informativo; não é preço obrigatório nem preço final de uma operação.
+- Preço específico por cliente, contrato ou operação é resolvido no módulo/fluxo que cria a operação.
+- A moeda é explícita sempre que existe preço-base. Não assumir EUR silenciosamente.
+- Perfil fiscal é uma predefinição configurada pelo workspace. Não inserir taxas oficiais nem calcular impostos automaticamente no catálogo.
+- O módulo que regista a operação valida a aplicabilidade fiscal e grava os dados efectivamente usados.
+
+## 5. Histórico e snapshots
+
+O catálogo não é a fonte de verdade de operações históricas. Quando um módulo passar a usar o catálogo, a respectiva linha de operação deve guardar:
+
+- `catalog_item_id` opcional, apenas como referência de origem;
+- tipo, referência e designação no momento da operação;
+- unidade e quantidade;
+- preço unitário e moeda;
+- perfil fiscal/código, tratamento e taxa efectivamente aplicados;
+- desconto e valores calculados, quando existam.
+
+A FK para o item deve usar `ON DELETE RESTRICT` e os snapshots devem continuar legíveis mesmo que o item seja posteriormente desactivado. Não fazer backfill automático de linhas históricas existentes.
+
+## 6. Interface e navegação
+
+- Área Core «Dados de base», contendo Entidades e Produtos e Serviços.
+- Página de listagem com pesquisa, filtros por tipo/categoria/estado e paginação.
+- Formulário único com campos comuns e campos condicionais por tipo.
+- Gestão simples de categorias, unidades e perfis fiscais, com criação inline quando fizer sentido.
+- Estados vazios e erros de carregamento explícitos.
+- Acções de criar/editar/desactivar apenas para utilizadores com escrita.
+- Sem gestão de stock, compras ou movimentos contabilísticos nesta área.
+
+## 7. Integrações faseadas
+
+1. Disponibilizar API/hooks e selector partilhado, sem ligar automaticamente todos os módulos.
+2. Integrar primeiro na Tesouraria apenas quando o fluxo de linhas/compromissos tiver campos de snapshot adequados.
+3. Integrar depois nos contratos, compromissos e recebimentos do FKT Frotas, preservando a fonte de verdade dos contratos e o modelo de idempotência já existente.
+4. Outros módulos por issue própria e após validação do modelo de dados do respectivo domínio.
+
+## 8. Testes mínimos de aceitação
+
+- Criar e editar produto e serviço no workspace correcto.
+- Referência, código de barras e preço opcionais; moeda obrigatória apenas com preço.
+- Rejeitar referência/código de barras duplicados no mesmo workspace.
+- Rejeitar categoria, unidade ou perfil fiscal de outro workspace.
+- Viewer lê e não escreve; Editor/Owner escrevem; utilizador sem membership não lê nem escreve.
+- Rejeitar UPDATE que transfira o registo para outro workspace.
+- Não permitir DELETE directo; permitir desactivação.
+- Item desactivado continua consultável em operações históricas.
+- Alterar nome, unidade, preço ou perfil fiscal não altera snapshots.
+- Verificar políticas com o gate Core de actividade activo.
+- Build, lint e testes focados do catálogo passam.
+
+## 9. Limites de execução
+
+- Trabalhar em `main`; não criar branches.
+- Não aplicar migrations à Supabase oficial nem fazer deploy sem autorização específica.
+- Não inventar taxas fiscais nem pré-carregar taxas oficiais.
+- Não marcar checklists como concluídas sem evidência.
