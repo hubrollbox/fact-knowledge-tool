@@ -171,6 +171,11 @@ export function AppLayout({ children }: AppLayoutProps) {
       items.push({ label: 'Nova pessoa de frota', href: '/fleet/people?criar=pessoa', icon: UserCircle });
       items.push({ label: 'Novo contrato de frota', href: '/fleet/contracts?criar=contrato', icon: ClipboardCheck });
     }
+    if (activeModules.includes('inspect')) {
+      items.push({ label: 'Novo cliente Inspect', href: '/inspect?criar=cliente', icon: Building2 });
+      items.push({ label: 'Novo estabelecimento Inspect', href: '/inspect?criar=estabelecimento', icon: ClipboardCheck });
+      items.push({ label: 'Nova relação cliente / estabelecimento', href: '/inspect?criar=relacao', icon: Layers });
+    }
     return items;
   }, [activeModules, isGlobalAdmin]);
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
