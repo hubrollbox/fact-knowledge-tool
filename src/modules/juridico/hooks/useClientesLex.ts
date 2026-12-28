@@ -105,12 +105,6 @@ export function usePesquisarConflitosLex() {
         });
       }
       const resultados = [...byId.values()];
-      const { error: auditError } = await supabase.from('juridico_conflito_pesquisas').insert({
-        workspace_id: workspaceId,
-        termo_pesquisa: termo,
-        resultados: resultados.map(({ tipo, id, processo_id }) => ({ tipo, id, processo_id: processo_id ?? null })),
-      });
-      if (auditError) throw auditError;
       return resultados;
     },
   });
@@ -148,5 +142,38 @@ export function useUpdateClienteLex() {
       return data;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_clientes', workspaceId] }),
+  });
+}
+
+
+export function useCreateConflitoReviewLex() {
+  const workspaceId = useLexWorkspaceId();
+  return useMutation({
+    mutationFn: async (input: {
+      termo: string;
+      resultados: PotencialConflito[];
+      decisao: 'sem_correspondencia' | 'revisto_sem_impedimento' | 'impedimento';
+      nota?: string;
+    }) => {
+      if (!workspaceId) throw new Error('Sem workspace activo');
+      if (input.decisao === 'sem_correspondencia' && input.resultados.length > 0) {
+        throw new Error('Existem correspondências; registe a revisão humana.');
+      }
+      if (input.decisao === 'revisto_sem_impedimento' && input.resultados.length === 0) {
+        throw new Error('Sem correspondências, use a decisão correspondente.');
+      }
+      const { data, error } = await supabase.from('juridico_conflito_pesquisas')
+        .insert({
+          workspace_id: workspaceId,
+          termo_pesquisa: input.termo.trim(),
+          resultados: input.resultados.map(({ tipo, id, processo_id }) => ({ tipo, id, processo_id: processo_id ?? null })),
+          decisao: input.decisao,
+          nota_revisao: input.nota?.trim() || null,
+        })
+        .select('id')
+        .single();
+      if (error) throw error;
+      return data.id;
+    },
   });
 }
