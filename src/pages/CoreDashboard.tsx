@@ -8,6 +8,7 @@ import { CountdownWidgetsBoard } from '@/components/dashboard/CountdownWidgetsBo
 import { GlobalAdminSupportToday } from '@/components/dashboard/GlobalAdminSupportToday';
 import { DashboardWidgetHeader } from '@/components/dashboard/DashboardWidgetHeader';
 import { CoreFinanceSummary } from '@/components/dashboard/CoreFinanceSummary';
+import { CoreProjectsSubjectsSummary } from '@/components/dashboard/CoreProjectsSubjectsSummary';
 
 export default function CoreDashboard() {
   const { isLoading, isError, isModulesError } = useModuloActivo();
@@ -15,6 +16,7 @@ export default function CoreDashboard() {
   return (
     <AppLayout>
       <CoreFinanceSummary />
+      <CoreProjectsSubjectsSummary />
       <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
         {isError && !isModulesError ? (
           <section role="alert" className="col-span-full rounded-lg border border-destructive/40 bg-destructive/5 p-4">
