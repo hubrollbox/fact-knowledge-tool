@@ -1,0 +1,236 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
+import { Package, Wrench, Plus, Pencil, Power, Search, Box, Layers, ClipboardList } from 'lucide-react';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { toast } from 'sonner';
+import type { Database } from '@/integrations/supabase/types';
+
+type Item = Database['public']['Tables']['core_catalog_items']['Row'];
+type Unit = Database['public']['Tables']['core_units']['Row'];
+type Category = Database['public']['Tables']['core_catalog_categories']['Row'];
+type TaxProfile = Database['public']['Tables']['core_tax_profiles']['Row'];
+type Currency = Pick<Database['public']['Tables']['finance_assets']['Row'], 'code' | 'is_active'>;
+type ItemType = 'product' | 'service';
+type Treatment = 'standard' | 'reduced' | 'zero' | 'exempt' | 'out_of_scope' | 'reverse_charge' | 'custom';
+
+const blankItem = { item_type: 'product' as ItemType, reference: '', name: '', description: '', category_id: '', unit_id: '', barcode: '', base_price: '', currency_code: '', default_tax_profile_id: '' };
+const blankUnit = { code: '', name: '', dimension: '' };
+const blankCategory = { name: '', applies_to: 'both' as 'product' | 'service' | 'both' };
+const blankTax = { code: '', name: '', country_code: 'PT', region: '', treatment: 'standard' as Treatment, rate: '' };
+
+export default function CoreProductServiceCatalogPage() {
+  const { user } = useAuth();
+  const { workspace } = useModuloActivo();
+  const { canWrite } = useWorkspaceRole();
+  const [items, setItems] = useState<Item[]>([]);
+  const [units, setUnits] = useState<Unit[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [profiles, setProfiles] = useState<TaxProfile[]>([]);
+  const [currencies, setCurrencies] = useState<Currency[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('active');
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [form, setForm] = useState(blankItem);
+  const [unitOpen, setUnitOpen] = useState(false);
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const [taxOpen, setTaxOpen] = useState(false);
+  const [unitForm, setUnitForm] = useState(blankUnit);
+  const [categoryForm, setCategoryForm] = useState(blankCategory);
+  const [taxForm, setTaxForm] = useState(blankTax);
+  const activeWorkspace = useRef(workspace?.id);
+  activeWorkspace.current = workspace?.id;
+
+  const load = useCallback(async () => {
+    const id = workspace?.id;
+    if (!id) { setItems([]); setUnits([]); setCategories([]); setProfiles([]); setCurrencies([]); setLoading(false); return; }
+    setLoading(true);
+    const [a, b, c, d, e] = await Promise.all([
+      supabase.from('core_catalog_items').select('*').eq('workspace_id', id).order('name'),
+      supabase.from('core_units').select('*').eq('workspace_id', id).order('name'),
+      supabase.from('core_catalog_categories').select('*').eq('workspace_id', id).order('name'),
+      supabase.from('core_tax_profiles').select('*').eq('workspace_id', id).order('name'),
+      supabase.from('finance_assets').select('code,is_active').eq('is_active', true).order('code'),
+    ]);
+    if (activeWorkspace.current !== id) return;
+    if (a.error) toast.error('Erro ao carregar artigos: ' + a.error.message); else setItems(a.data ?? []);
+    if (b.error) toast.error('Erro ao carregar unidades.'); else setUnits(b.data ?? []);
+    if (c.error) toast.error('Erro ao carregar categorias.'); else setCategories(c.data ?? []);
+    if (d.error) toast.error('Erro ao carregar perfis fiscais.'); else setProfiles(d.data ?? []);
+    if (e.error) toast.error('Erro ao carregar moedas.'); else setCurrencies(e.data ?? []);
+    setLoading(false);
+  }, [workspace?.id]);
+
+  useEffect(() => { void load(); }, [load]);
+  const reset = () => { setEditing(null); setForm(blankItem); setFormOpen(false); };
+
+  const saveItem = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!workspace?.id || !user || !canWrite || !form.name.trim() || !form.unit_id) return;
+    const price = form.base_price.trim() === '' ? null : Number(form.base_price);
+    if (price !== null && (!Number.isFinite(price) || price < 0 || !form.currency_code)) { toast.error('Indique um preço válido e a respectiva moeda.'); return; }
+    setSaving(true);
+    const payload = {
+      item_type: form.item_type, reference: form.reference.trim() || null, name: form.name.trim(),
+      description: form.description.trim() || null, category_id: form.category_id || null,
+      unit_id: form.unit_id, barcode: form.barcode.trim() || null, base_price: price,
+      currency_code: price === null ? null : form.currency_code,
+      default_tax_profile_id: form.default_tax_profile_id || null,
+    };
+    const result = editing
+      ? await supabase.from('core_catalog_items').update(payload).eq('id', editing).eq('workspace_id', workspace.id)
+      : await supabase.from('core_catalog_items').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
+    if (result.error) toast.error('Não foi possível guardar: ' + result.error.message);
+    else { toast.success(editing ? 'Artigo actualizado.' : 'Artigo criado.'); if (activeWorkspace.current === workspace.id) { reset(); await load(); } }
+    setSaving(false);
+  };
+
+  const editItem = (item: Item) => {
+    setEditing(item.id);
+    setForm({ item_type: item.item_type as ItemType, reference: item.reference ?? '', name: item.name, description: item.description ?? '', category_id: item.category_id ?? '', unit_id: item.unit_id, barcode: item.barcode ?? '', base_price: item.base_price === null ? '' : String(item.base_price), currency_code: item.currency_code ?? '', default_tax_profile_id: item.default_tax_profile_id ?? '' });
+    setFormOpen(true);
+  };
+
+  const toggleItem = async (item: Item) => {
+    if (!workspace?.id || !canWrite) return;
+    const { error } = await supabase.from('core_catalog_items').update({ is_active: !item.is_active }).eq('id', item.id).eq('workspace_id', workspace.id);
+    if (error) toast.error('Não foi possível alterar o estado: ' + error.message);
+    else { toast.success(item.is_active ? 'Artigo desactivado.' : 'Artigo activado.'); await load(); }
+  };
+
+  const saveUnit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!workspace?.id || !user || !canWrite || !unitForm.code.trim() || !unitForm.name.trim()) return;
+    const { error } = await supabase.from('core_units').insert({ workspace_id: workspace.id, created_by: user.id, code: unitForm.code.trim().toLowerCase(), name: unitForm.name.trim(), dimension: unitForm.dimension.trim() || null });
+    if (error) toast.error('Não foi possível criar a unidade: ' + error.message);
+    else { setUnitForm(blankUnit); toast.success('Unidade criada.'); await load(); }
+  };
+
+  const saveCategory = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!workspace?.id || !user || !canWrite || !categoryForm.name.trim()) return;
+    const { error } = await supabase.from('core_catalog_categories').insert({ workspace_id: workspace.id, created_by: user.id, name: categoryForm.name.trim(), applies_to: categoryForm.applies_to });
+    if (error) toast.error('Não foi possível criar a categoria: ' + error.message);
+    else { setCategoryForm(blankCategory); toast.success('Categoria criada.'); await load(); }
+  };
+
+  const saveTax = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!workspace?.id || !user || !canWrite || !taxForm.code.trim() || !taxForm.name.trim()) return;
+    const rate = taxForm.rate.trim() === '' ? null : Number(taxForm.rate);
+    if (rate !== null && (!Number.isFinite(rate) || rate < 0 || rate > 100)) { toast.error('A taxa deve estar entre 0 e 100.'); return; }
+    const { error } = await supabase.from('core_tax_profiles').insert({ workspace_id: workspace.id, created_by: user.id, code: taxForm.code.trim().toUpperCase(), name: taxForm.name.trim(), country_code: taxForm.country_code.trim().toUpperCase(), region: taxForm.region.trim() || null, treatment: taxForm.treatment, rate });
+    if (error) toast.error('Não foi possível criar o perfil fiscal: ' + error.message);
+    else { setTaxForm(blankTax); toast.success('Perfil fiscal criado.'); await load(); }
+  };
+
+  const toggleConfig = async (table: 'core_units' | 'core_catalog_categories' | 'core_tax_profiles', id: string, active: boolean) => {
+    if (!workspace?.id || !canWrite) return;
+    const { error } = await supabase.from(table).update({ is_active: !active }).eq('id', id).eq('workspace_id', workspace.id);
+    if (error) toast.error('Não foi possível alterar o estado: ' + error.message);
+    else await load();
+  };
+
+  const filtered = items.filter(item => {
+    if (typeFilter !== 'all' && item.item_type !== typeFilter) return false;
+    if (statusFilter !== 'all' && item.is_active !== (statusFilter === 'active')) return false;
+    const unit = units.find(value => value.id === item.unit_id)?.name ?? '';
+    const category = categories.find(value => value.id === item.category_id)?.name ?? '';
+    return [item.name, item.reference, item.barcode, item.description, unit, category].some(value => value?.toLocaleLowerCase('pt-PT').includes(search.trim().toLocaleLowerCase('pt-PT')));
+  });
+
+  return <div className="space-y-6">
+    <PageHeader title="Produtos e serviços" description="Catálogo transversal do FKT Core, partilhado pelo Escritório, Campo e módulos activos." breadcrumbs={[{ label: 'FKT Core', href: '/dashboard' }, { label: 'Dados de base', href: '/entidades' }, { label: 'Produtos e serviços' }]} />
+    {!workspace ? <p className="text-sm text-muted-foreground">Seleccione ou configure um espaço de trabalho para gerir o catálogo.</p> : <>
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button type="button" variant="outline" disabled={!canWrite} onClick={() => setUnitOpen(true)}><Box className="mr-2 h-4 w-4" />Unidades</Button>
+        <Button type="button" variant="outline" disabled={!canWrite} onClick={() => setCategoryOpen(true)}><Layers className="mr-2 h-4 w-4" />Categorias</Button>
+        <Button type="button" variant="outline" disabled={!canWrite} onClick={() => setTaxOpen(true)}><ClipboardList className="mr-2 h-4 w-4" />Perfis fiscais</Button>
+        <Button type="button" disabled={!canWrite || !units.some(unit => unit.is_active)} onClick={() => { reset(); setFormOpen(true); }}><Plus className="mr-2 h-4 w-4" />Novo artigo</Button>
+      </div>
+
+      <Dialog open={formOpen} onOpenChange={open => { if (!open) reset(); else setFormOpen(true); }}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl"><DialogHeader><DialogTitle>{editing ? 'Editar artigo' : 'Novo artigo'}</DialogTitle></DialogHeader>
+          <form onSubmit={saveItem} className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2"><Label>Tipo *</Label><Select value={form.item_type} onValueChange={v => setForm(f => ({ ...f, item_type: v as ItemType, category_id: '' }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="product">Produto</SelectItem><SelectItem value="service">Serviço</SelectItem></SelectContent></Select></div>
+            <div className="space-y-2"><Label htmlFor="catalog-name">Designação *</Label><Input id="catalog-name" required maxLength={180} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="catalog-ref">Referência interna</Label><Input id="catalog-ref" maxLength={80} value={form.reference} onChange={e => setForm(f => ({ ...f, reference: e.target.value }))} /></div>
+            <div className="space-y-2"><Label>Unidade *</Label><Select value={form.unit_id} onValueChange={v => setForm(f => ({ ...f, unit_id: v }))}><SelectTrigger><SelectValue placeholder="Seleccione a unidade" /></SelectTrigger><SelectContent>{units.filter(u => u.is_active).map(u => <SelectItem key={u.id} value={u.id}>{u.name} ({u.code})</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-2"><Label>Categoria</Label><Select value={form.category_id || 'none'} onValueChange={v => setForm(f => ({ ...f, category_id: v === 'none' ? '' : v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Sem categoria</SelectItem>{categories.filter(c => c.is_active && (c.applies_to === 'both' || c.applies_to === form.item_type)).map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-2"><Label htmlFor="catalog-barcode">Código de barras</Label><Input id="catalog-barcode" maxLength={100} value={form.barcode} onChange={e => setForm(f => ({ ...f, barcode: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="catalog-price">Preço-base (opcional)</Label><Input id="catalog-price" type="number" min="0" step="0.0001" value={form.base_price} onChange={e => setForm(f => ({ ...f, base_price: e.target.value }))} /></div>
+            <div className="space-y-2"><Label>Moeda</Label><Select value={form.currency_code || 'none'} onValueChange={v => setForm(f => ({ ...f, currency_code: v === 'none' ? '' : v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Sem preço-base</SelectItem>{currencies.map(c => <SelectItem key={c.code} value={c.code}>{c.code}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-2 md:col-span-2"><Label>Perfil fiscal predefinido</Label><Select value={form.default_tax_profile_id || 'none'} onValueChange={v => setForm(f => ({ ...f, default_tax_profile_id: v === 'none' ? '' : v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Sem perfil fiscal</SelectItem>{profiles.filter(p => p.is_active).map(p => <SelectItem key={p.id} value={p.id}>{p.name} ({p.country_code})</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-2 md:col-span-2"><Label htmlFor="catalog-description">Descrição</Label><Textarea id="catalog-description" rows={3} maxLength={4000} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} /></div>
+            <div className="flex gap-2 md:col-span-2"><Button type="submit" disabled={!canWrite || saving || !form.name.trim() || !form.unit_id || (form.base_price.trim() !== '' && !form.currency_code)}>{saving ? 'A guardar…' : editing ? 'Guardar alterações' : 'Criar artigo'}</Button><Button type="button" variant="outline" onClick={reset}>Cancelar</Button></div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={unitOpen} onOpenChange={setUnitOpen}><DialogContent className="sm:max-w-lg"><DialogHeader><DialogTitle>Unidades</DialogTitle></DialogHeader>
+        <form onSubmit={saveUnit} className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-2"><Label htmlFor="unit-code">Código *</Label><Input id="unit-code" required maxLength={24} value={unitForm.code} onChange={e => setUnitForm(f => ({ ...f, code: e.target.value }))} placeholder="h, un, kg…" /></div>
+          <div className="space-y-2"><Label htmlFor="unit-name">Designação *</Label><Input id="unit-name" required maxLength={80} value={unitForm.name} onChange={e => setUnitForm(f => ({ ...f, name: e.target.value }))} /></div>
+          <div className="space-y-2 sm:col-span-2"><Label htmlFor="unit-dimension">Dimensão</Label><Input id="unit-dimension" maxLength={80} value={unitForm.dimension} onChange={e => setUnitForm(f => ({ ...f, dimension: e.target.value }))} /></div>
+          <Button type="submit" disabled={!canWrite || !unitForm.code.trim() || !unitForm.name.trim()}>Criar unidade</Button>
+        </form>
+        <div className="max-h-52 space-y-2 overflow-y-auto border-t pt-3">{units.map(u => <div key={u.id} className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1">{u.name} ({u.code})</span><span className="text-xs text-muted-foreground">{u.is_active ? 'Activa' : 'Inactiva'}</span><Button type="button" size="icon" variant="ghost" onClick={() => void toggleConfig('core_units', u.id, u.is_active)} aria-label="Alterar estado da unidade"><Power className="h-4 w-4" /></Button></div>)}</div>
+      </DialogContent></Dialog>
+
+      <Dialog open={categoryOpen} onOpenChange={setCategoryOpen}><DialogContent className="sm:max-w-lg"><DialogHeader><DialogTitle>Categorias</DialogTitle></DialogHeader>
+        <form onSubmit={saveCategory} className="space-y-3"><div className="space-y-2"><Label htmlFor="category-name">Designação *</Label><Input id="category-name" required maxLength={120} value={categoryForm.name} onChange={e => setCategoryForm(f => ({ ...f, name: e.target.value }))} /></div>
+          <div className="space-y-2"><Label>Aplica-se a</Label><Select value={categoryForm.applies_to} onValueChange={v => setCategoryForm(f => ({ ...f, applies_to: v as typeof f.applies_to }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="both">Produtos e serviços</SelectItem><SelectItem value="product">Produtos</SelectItem><SelectItem value="service">Serviços</SelectItem></SelectContent></Select></div>
+          <Button type="submit" disabled={!canWrite || !categoryForm.name.trim()}>Criar categoria</Button>
+        </form>
+        <div className="max-h-52 space-y-2 overflow-y-auto border-t pt-3">{categories.map(c => <div key={c.id} className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1">{c.name}</span><span className="text-xs text-muted-foreground">{c.is_active ? 'Activa' : 'Inactiva'}</span><Button type="button" size="icon" variant="ghost" onClick={() => void toggleConfig('core_catalog_categories', c.id, c.is_active)} aria-label="Alterar estado da categoria"><Power className="h-4 w-4" /></Button></div>)}</div>
+      </DialogContent></Dialog>
+
+      <Dialog open={taxOpen} onOpenChange={setTaxOpen}><DialogContent className="sm:max-w-lg"><DialogHeader><DialogTitle>Perfis fiscais</DialogTitle></DialogHeader>
+        <form onSubmit={saveTax} className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-2"><Label htmlFor="tax-code">Código *</Label><Input id="tax-code" required maxLength={32} value={taxForm.code} onChange={e => setTaxForm(f => ({ ...f, code: e.target.value }))} /></div>
+          <div className="space-y-2"><Label htmlFor="tax-name">Designação *</Label><Input id="tax-name" required maxLength={120} value={taxForm.name} onChange={e => setTaxForm(f => ({ ...f, name: e.target.value }))} /></div>
+          <div className="space-y-2"><Label htmlFor="tax-country">País ISO *</Label><Input id="tax-country" required minLength={2} maxLength={2} value={taxForm.country_code} onChange={e => setTaxForm(f => ({ ...f, country_code: e.target.value.toUpperCase() }))} /></div>
+          <div className="space-y-2"><Label htmlFor="tax-region">Região</Label><Input id="tax-region" maxLength={120} value={taxForm.region} onChange={e => setTaxForm(f => ({ ...f, region: e.target.value }))} /></div>
+          <div className="space-y-2"><Label>Tratamento</Label><Select value={taxForm.treatment} onValueChange={v => setTaxForm(f => ({ ...f, treatment: v as Treatment }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="standard">Normal</SelectItem><SelectItem value="reduced">Reduzido</SelectItem><SelectItem value="zero">Taxa zero</SelectItem><SelectItem value="exempt">Isento</SelectItem><SelectItem value="out_of_scope">Fora do âmbito</SelectItem><SelectItem value="reverse_charge">Autoliquidação</SelectItem><SelectItem value="custom">Personalizado</SelectItem></SelectContent></Select></div>
+          <div className="space-y-2"><Label htmlFor="tax-rate">Taxa (%)</Label><Input id="tax-rate" type="number" min="0" max="100" step="0.0001" value={taxForm.rate} onChange={e => setTaxForm(f => ({ ...f, rate: e.target.value }))} /></div>
+          <p className="text-xs text-muted-foreground sm:col-span-2">Predefinição configurável; não determina a taxa legal nem calcula impostos.</p>
+          <Button type="submit" disabled={!canWrite || !taxForm.code.trim() || !taxForm.name.trim() || taxForm.country_code.length !== 2}>Criar perfil fiscal</Button>
+        </form>
+        <div className="max-h-52 space-y-2 overflow-y-auto border-t pt-3">{profiles.map(p => <div key={p.id} className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1">{p.name} ({p.code})</span><span className="text-xs text-muted-foreground">{p.is_active ? 'Activo' : 'Inactivo'}</span><Button type="button" size="icon" variant="ghost" onClick={() => void toggleConfig('core_tax_profiles', p.id, p.is_active)} aria-label="Alterar estado do perfil fiscal"><Power className="h-4 w-4" /></Button></div>)}</div>
+      </DialogContent></Dialog>
+
+      <section className="space-y-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative min-w-0 flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input className="pl-9" type="search" aria-label="Pesquisar catálogo" placeholder="Pesquisar designação, referência ou código de barras…" value={search} onChange={e => setSearch(e.target.value)} /></div>
+          <Select value={typeFilter} onValueChange={setTypeFilter}><SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os tipos</SelectItem><SelectItem value="product">Produtos</SelectItem><SelectItem value="service">Serviços</SelectItem></SelectContent></Select>
+          <Select value={statusFilter} onValueChange={setStatusFilter}><SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Activos</SelectItem><SelectItem value="inactive">Inactivos</SelectItem><SelectItem value="all">Todos os estados</SelectItem></SelectContent></Select>
+        </div>
+        <div className="flex items-center justify-between"><h2 className="font-semibold">Catálogo</h2><span className="text-sm text-muted-foreground">{filtered.length} de {items.length}</span></div>
+        {loading ? <p className="text-sm text-muted-foreground">A carregar catálogo…</p> : items.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não existem artigos. Crie primeiro uma unidade e depois adicione produtos ou serviços.</p> : filtered.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Não foram encontrados artigos para estes filtros.</p> : filtered.map(item => {
+          const unit = units.find(u => u.id === item.unit_id);
+          const category = categories.find(c => c.id === item.category_id);
+          return <Card key={item.id}><CardContent className="flex items-center gap-3 p-4">
+            {item.item_type === 'product' ? <Package className="h-5 w-5 shrink-0 text-muted-foreground" /> : <Wrench className="h-5 w-5 shrink-0 text-muted-foreground" />}
+            <div className="min-w-0 flex-1"><p className="font-medium">{item.name}</p><p className="text-sm text-muted-foreground">{item.item_type === 'product' ? 'Produto' : 'Serviço'} · {unit?.name ?? 'Unidade indisponível'}{item.reference ? ' · ' + item.reference : ''}{category ? ' · ' + category.name : ''}</p></div>
+            <div className="hidden text-right sm:block"><p className="text-sm font-medium">{item.base_price === null ? 'Sem preço-base' : item.base_price.toLocaleString('pt-PT') + ' ' + (item.currency_code ?? '')}</p><p className="text-xs text-muted-foreground">{item.is_active ? 'Activo' : 'Inactivo'}</p></div>
+            {canWrite && <><Button type="button" size="icon" variant="ghost" aria-label={'Editar ' + item.name} onClick={() => editItem(item)}><Pencil className="h-4 w-4" /></Button><Button type="button" size="icon" variant="ghost" aria-label="Alterar estado do artigo" onClick={() => void toggleItem(item)}><Power className="h-4 w-4" /></Button></>}
+          </CardContent></Card>;
+        })}
+      </section>
+    </>}
+  </div>;
+}
