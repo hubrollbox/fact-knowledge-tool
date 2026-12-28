@@ -182,3 +182,10 @@ Na branch foram iniciadas execuções de `CI` e `Supabase Database Tests` para o
 A Vercel tem previews em estado `READY` para commits anteriores da mesma branch: `cd9619b` (build concluído) e `26e7aee` (inclui a constante de Termos v5). O commit actual da branch, que já inclui a migração e os testes SQL v5, é posterior e não tem preview própria validada; a integração automática reportou limite diário de deployments. O preview READY de commit anterior não valida as alterações posteriores.
 
 A build manual de `cd9619b` concluiu Vite com 3 703 módulos transformados. O resumo de npm audit durante a instalação reportou 26 vulnerabilidades (1 low, 8 moderate, 13 high, 4 critical). O script `verify:public-prerender`, o typecheck, lint e a suite Vitest não têm execução bem-sucedida comprovada nesta branch.
+
+
+## 16. Ordem de publicação da correcção dos Termos
+
+A alteração de `CURRENT_TERMS_VERSION` para v5 e a migração de produção têm de ser publicadas de forma coordenada. A preview READY identificada para o commit `26e7aee` já usa a constante v5, mas a base Supabase de produção continua com as funções de aceitação em v3. **Não usar essa preview para registos ou testes autenticados contra a base de produção**: até a migração ser aplicada, a combinação pode rejeitar novos registos/aceitações v5 e manter o gate de acesso inconsistente.
+
+A sequência segura é: executar a migração e os testes numa base de desenvolvimento/staging; aprovar o resultado; coordenar a aplicação da migração e a publicação do frontend v5; validar registo, aceitação explícita, reentrada e utilizadores existentes; só então fechar a alteração. A migração não foi aplicada à produção.
