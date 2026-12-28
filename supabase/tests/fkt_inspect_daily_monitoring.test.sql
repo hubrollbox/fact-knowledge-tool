@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(127);
+SELECT plan(131);
 
 SELECT ok(to_regclass('public.inspect_monitoring_controls') IS NOT NULL,'Tabela de controlos existe');
 SELECT ok(to_regclass('public.inspect_monitoring_assignments') IS NOT NULL,'Tabela de atribuições existe');
@@ -240,6 +240,46 @@ SELECT lives_ok(
 SELECT is(
  (SELECT result_status FROM public.inspect_monitoring_records WHERE establishment_id='d7100000-0000-4000-8000-000000000001' LIMIT 1),
  'within_limit', 'A avaliação é calculada no servidor segundo o parâmetro publicado'
+);
+
+-- A pending task whose effective deadline has passed must be treated as
+-- overdue by the server, even if its status has not yet changed to "missed".
+SELECT set_config(
+ 'test.monitoring_overdue_task_id',
+ (SELECT id::text FROM public.inspect_monitoring_tasks
+  WHERE establishment_id='d7100000-0000-4000-8000-000000000001'
+    AND status='pending'
+  ORDER BY scheduled_for DESC LIMIT 1),
+ true
+);
+UPDATE public.inspect_monitoring_tasks
+SET due_until=clock_timestamp()-interval '1 minute'
+WHERE id=current_setting('test.monitoring_overdue_task_id')::uuid;
+SELECT throws_ok(
+ $q$ SELECT public.inspect_submit_monitoring_record(
+   current_setting('test.monitoring_overdue_task_id')::uuid,
+   5,NULL,NULL,'Tentativa sem registo retroactivo',clock_timestamp(),false,NULL
+ ) $q$,
+ '22023',NULL,'Tarefa pendente vencida rejeita submissão sem marcação retroactiva'
+);
+SELECT lives_ok(
+ $q$ SELECT public.inspect_submit_monitoring_record(
+   current_setting('test.monitoring_overdue_task_id')::uuid,
+   5,NULL,NULL,'Execução retroactiva justificada',
+   clock_timestamp()-interval '10 minutes',true,'Execução efectuada no momento indicado pelo operador'
+ ) $q$,
+ 'Tarefa pendente vencida aceita submissão retroactiva justificada'
+);
+SELECT is(
+ (SELECT is_retroactive FROM public.inspect_monitoring_records
+  WHERE task_id=current_setting('test.monitoring_overdue_task_id')::uuid),
+ true,'O registo da tarefa vencida conserva a marcação retroactiva'
+);
+SELECT is(
+ (SELECT retroactive_reason FROM public.inspect_monitoring_records
+  WHERE task_id=current_setting('test.monitoring_overdue_task_id')::uuid),
+ 'Execução efectuada no momento indicado pelo operador',
+ 'O registo conserva a justificação retroactiva'
 );
 
 -- Evidence upload authorization follows the record's Inspect role, not Core ownership.
