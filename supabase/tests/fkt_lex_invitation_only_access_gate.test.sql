@@ -1,4 +1,4 @@
--- Lex evaluation approval must never grant workspace entitlement.
+-- FKT Jurídico may be enabled only by Global Admin in selected workspaces.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
@@ -6,25 +6,29 @@ SELECT plan(10);
 
 SELECT ok(
   NOT private.workspace_module_is_active(gen_random_uuid(), 'juridico'),
-  'Lex entitlement remains false even when an arbitrary workspace id is supplied'
+  'Lex is inactive when no workspace activation row exists'
 );
 
 SELECT ok(
-  position('WHEN _module_slug = ''juridico'' THEN false' IN
-    pg_get_functiondef('private.workspace_module_is_active(uuid,text)'::regprocedure)) > 0,
-  'The central module entitlement predicate explicitly denies Lex'
+  position('FROM public.workspace_modules wm' IN
+    pg_get_functiondef('private.workspace_module_is_active(uuid,text)'::regprocedure)) > 0
+  AND position('WHEN _module_slug = ''juridico'' THEN false' IN
+    pg_get_functiondef('private.workspace_module_is_active(uuid,text)'::regprocedure)) = 0,
+  'The central entitlement predicate uses workspace activation for Lex'
 );
 
 SELECT ok(
   position('IF _module_slug = ''juridico''' IN
+    pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)) = 0
+  AND position('private.is_fkt_global_admin()' IN
     pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)) > 0,
-  'Global Admin direct activation is blocked for Lex'
+  'Only Global Admin can activate Lex; there is no Lex-specific activation block'
 );
 
 SELECT ok(
   position('workspace_module_is_active' IN
     pg_get_functiondef('private.workspace_module_access_allowed(uuid,text)'::regprocedure)) > 0,
-  'The RLS module gate delegates to the central entitlement predicate so legacy Lex rows do not grant customer access'
+  'The RLS module gate delegates to the central workspace entitlement predicate'
 );
 
 SELECT ok(
@@ -48,13 +52,13 @@ SELECT ok(
 SELECT ok(
   position('_request.module_slug <> ''juridico''' IN
     pg_get_functiondef('public.fkt_global_admin_process_module_activation_request(uuid,text,text)'::regprocedure)) > 0,
-  'Approving a Lex evaluation request does not call the module activation function'
+  'Approving a public evaluation request does not automatically activate Lex'
 );
 
 SELECT ok(
   position('NÃO foi activado' IN
     pg_get_functiondef('public.fkt_global_admin_process_module_activation_request(uuid,text,text)'::regprocedure)) > 0,
-  'The approval audit note explicitly states that no Lex access was granted'
+  'Evaluation approval audit explicitly states that no Lex access was granted'
 );
 
 SELECT ok(
@@ -64,7 +68,7 @@ SELECT ok(
     WHERE module = 'lex'
       AND answer ILIKE '%elegível para activação de piloto%'
   ),
-  'The published Lex FAQ no longer claims that evaluation approval grants pilot activation'
+  'The published Lex FAQ does not claim that public evaluation approval grants access'
 );
 
 SELECT * FROM finish();
