@@ -16,11 +16,15 @@ import { AcaoDialog } from '../components/AcaoDialog';
 
 export function VisitaDetail() {
   const { id, visitaId } = useParams();
-  const { data: obra } = useObra(id);
-  const { data: visita, isLoading } = useVisita(visitaId);
-  const { data: ocorrencias } = useOcorrencias(id);
+  const obraQuery = useObra(id);
+  const { data: obra } = obraQuery;
+  const visitaQuery = useVisita(visitaId);
+  const { data: visita, isLoading } = visitaQuery;
+  const ocorrenciasQuery = useOcorrencias(id);
+  const { data: ocorrencias } = ocorrenciasQuery;
   const { canWrite } = useWorkspaceRole();
   if (isLoading) return <QueryState loading skeletonRows={3}>{null}</QueryState>;
+  if (obraQuery.isError || visitaQuery.isError) return <div role="alert" className="space-y-3"><p className="text-sm text-destructive">Não foi possível carregar a obra ou a visita. Não é possível confirmar que o registo não existe.</p><div className="flex gap-2">{obraQuery.isError && <Button type="button" variant="outline" onClick={() => void obraQuery.refetch()} disabled={obraQuery.isFetching}>Repetir obra</Button>}{visitaQuery.isError && <Button type="button" variant="outline" onClick={() => void visitaQuery.refetch()} disabled={visitaQuery.isFetching}>Repetir visita</Button>}</div></div>;
   if (!visita) return <p className="text-sm text-muted-foreground">Visita não encontrada.</p>;
   const daVisita = (ocorrencias ?? []).filter((o) => o.visita_id === visita.id);
 
@@ -38,14 +42,14 @@ export function VisitaDetail() {
       <FormResponses obraId={visita.obra_id} visitaId={visita.id} canWrite={canWrite} />
       <Card>
         <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0">
-          <CardTitle className="text-base">Ocorrências ({daVisita.length})</CardTitle>
+          <CardTitle className="text-base">Ocorrências ({ocorrenciasQuery.isError ? "—" : daVisita.length})</CardTitle>
           {canWrite && <div className="flex flex-wrap gap-2">
             <OcorrenciaDialog obraId={visita.obra_id} visitaId={visita.id} />
             <AcaoDialog obraId={visita.obra_id} ocorrencias={daVisita} visitas={[visita]} visitaId={visita.id} triggerLabel="Nova acção desta visita" />
           </div>}
         </CardHeader>
         <CardContent className="space-y-2">
-          {!daVisita.length ? <p className="text-sm text-muted-foreground">Nenhuma ocorrência registada nesta visita.</p> : daVisita.map((o) => <OcorrenciaItem key={o.id} o={o} canWrite={canWrite} />)}
+          {ocorrenciasQuery.isError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível carregar as ocorrências. A lista não pode ser considerada vazia.</span><Button type="button" size="sm" variant="outline" onClick={() => void ocorrenciasQuery.refetch()} disabled={ocorrenciasQuery.isFetching}>Tentar novamente</Button></div> : !daVisita.length ? <p className="text-sm text-muted-foreground">Nenhuma ocorrência registada nesta visita.</p> : daVisita.map((o) => <OcorrenciaItem key={o.id} o={o} canWrite={canWrite} />)}
         </CardContent>
       </Card>
       <Card>
