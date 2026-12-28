@@ -24,7 +24,7 @@ export function ClientesConflitosCard() {
   const [editing, setEditing] = useState<(typeof clientes)[number] | null>(null);
   const [notas, setNotas] = useState('');
   const [nome, setNome] = useState('');
-  const [entityType, setEntityType] = useState<'person' | 'organization'>('organization');
+  const [entityType, setEntityType] = useState<'person' | 'organization' | ''>('');
   const [nif, setNif] = useState('');
   const [contacto, setContacto] = useState('');
   const [email, setEmail] = useState('');
@@ -43,6 +43,7 @@ export function ClientesConflitosCard() {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    if (!entityType) { toast.error('Seleccione o tipo de entidade'); return; }
     if (possibleDuplicates.length > 0 && !duplicateAcknowledged) {
       setDuplicateAcknowledged(true);
       toast.warning('Foram encontradas fichas semelhantes. Reveja-as antes de confirmar novo registo.');
@@ -51,7 +52,7 @@ export function ClientesConflitosCard() {
     try {
       await create.mutateAsync({ nome, entity_type: entityType, nif, contacto, email, notas });
       toast.success('Cliente registado');
-      setNome(''); setEntityType('organization'); setNif(''); setContacto(''); setEmail(''); setNotas('');
+      setNome(''); setEntityType(''); setNif(''); setContacto(''); setEmail(''); setNotas('');
       setDuplicateAcknowledged(false);
       setDialogOpen(false);
     } catch (error) {
@@ -144,7 +145,7 @@ export function ClientesConflitosCard() {
           <DialogHeader><DialogTitle>Novo cliente</DialogTitle></DialogHeader>
           <form onSubmit={save} className="space-y-3">
             <div className="space-y-1"><Label htmlFor="lex-cliente-nome">Nome *</Label><Input id="lex-cliente-nome" required value={nome} onChange={e => setNome(e.target.value)} /></div>
-            <div className="space-y-1"><Label htmlFor="lex-cliente-tipo">Tipo de entidade *</Label><select id="lex-cliente-tipo" value={entityType} onChange={e => setEntityType(e.target.value as 'person' | 'organization')} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"><option value="organization">Organização</option><option value="person">Pessoa</option></select></div>
+            <div className="space-y-1"><Label htmlFor="lex-cliente-tipo">Tipo de entidade *</Label><select id="lex-cliente-tipo" value={entityType} onChange={e => setEntityType(e.target.value as 'person' | 'organization' | '')} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"><option value="" disabled>Seleccione o tipo</option><option value="organization">Organização</option><option value="person">Pessoa</option></select></div>
             <div className="space-y-1"><Label htmlFor="lex-cliente-nif">NIF</Label><Input id="lex-cliente-nif" value={nif} onChange={e => setNif(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="lex-cliente-contacto">Contacto</Label><Input id="lex-cliente-contacto" value={contacto} onChange={e => setContacto(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="lex-cliente-email">E-mail</Label><Input id="lex-cliente-email" type="email" value={email} onChange={e => setEmail(e.target.value)} /></div>
@@ -152,7 +153,7 @@ export function ClientesConflitosCard() {
             {possibleDuplicates.length > 0 && <div className="rounded-md border border-amber-500/50 bg-amber-500/5 p-3 text-sm"><p className="font-medium">Possíveis registos duplicados</p><p className="mt-1 text-muted-foreground">Correspondência por NIF ou semelhança inicial do nome. Não é uma decisão automática; confirme se é a mesma entidade.</p><ul className="mt-2 list-disc pl-5">{possibleDuplicates.slice(0, 5).map(cliente => <li key={cliente.id}>{cliente.nome}{cliente.nif ? ` — NIF ${cliente.nif}` : ''}</li>)}</ul>{duplicateAcknowledged && <p className="mt-2 font-medium">Se confirmou que é uma entidade diferente, volte a guardar para prosseguir.</p>}</div>}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>
-              <Button type="submit" disabled={create.isPending || !nome.trim()}>{create.isPending ? 'A guardar…' : possibleDuplicates.length > 0 && duplicateAcknowledged ? 'Confirmar novo registo' : 'Guardar cliente'}</Button>
+              <Button type="submit" disabled={create.isPending || !nome.trim() || !entityType}>{create.isPending ? 'A guardar…' : possibleDuplicates.length > 0 && duplicateAcknowledged ? 'Confirmar novo registo' : 'Guardar cliente'}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -168,7 +169,7 @@ export function ClientesConflitosCard() {
             <div className="space-y-1"><Label htmlFor="lex-edit-email">E-mail</Label><Input id="lex-edit-email" type="email" value={email} onChange={e => setEmail(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="lex-edit-notas">Notas</Label><Input id="lex-edit-notas" value={notas} onChange={e => setNotas(e.target.value)} /></div>
             <DialogFooter><Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancelar</Button>
-              <Button type="submit" disabled={update.isPending || !nome.trim()}>{update.isPending ? 'A guardar…' : 'Guardar alterações'}</Button></DialogFooter>
+              <Button type="submit" disabled={update.isPending || !nome.trim() || !entityType}>{update.isPending ? 'A guardar…' : 'Guardar alterações'}</Button></DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
