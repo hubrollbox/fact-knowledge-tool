@@ -13,21 +13,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
+        id: step_01_checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Setup Node.js
+        id: step_02_setup_node_js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - name: Verify clean npm install
+        id: step_03_verify_clean_npm_install
         run: npm ci
       - name: Ensure generated Supabase client has no hardcoded fallback
+        id: step_04_ensure_generated_supabase_client_ha
         run: |
           grep -Fqx 'export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;' src/integrations/supabase/client.ts
           grep -Fqx 'export const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;' src/integrations/supabase/client.ts
       - name: Build and prerender public pages
+        id: step_05_build_and_prerender_public_pages
         env:
           VITE_SUPABASE_URL: https://gllrqrqonwuacjxbtgnp.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_njxS0avsG4AzjYWbLvZW-A_iiB7cuHS
@@ -36,8 +41,10 @@ jobs:
           npm run verify:public-prerender
           npm run build:campo
       - name: Typecheck application and tooling
+        id: step_06_typecheck_application_and_tooling
         run: npm run typecheck
       - name: Lint changed TypeScript files
+        id: step_07_lint_changed_typescript_files
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
@@ -51,4 +58,31 @@ jobs:
             npx eslint "${changed_files[@]}"
           fi
       - name: Tests
+        id: step_08_tests
         run: npm test
+
+      - name: Publish step-by-step diagnostic summary
+        if: always()
+        env:
+          STEP_01: ${{ steps.step_01_checkout.outcome || 'not_run' }}
+          STEP_02: ${{ steps.step_02_setup_node_js.outcome || 'not_run' }}
+          STEP_03: ${{ steps.step_03_verify_clean_npm_install.outcome || 'not_run' }}
+          STEP_04: ${{ steps.step_04_ensure_generated_supabase_client_ha.outcome || 'not_run' }}
+          STEP_05: ${{ steps.step_05_build_and_prerender_public_pages.outcome || 'not_run' }}
+          STEP_06: ${{ steps.step_06_typecheck_application_and_tooling.outcome || 'not_run' }}
+          STEP_07: ${{ steps.step_07_lint_changed_typescript_files.outcome || 'not_run' }}
+          STEP_08: ${{ steps.step_08_tests.outcome || 'not_run' }}
+        run: |
+          {
+            echo "## CI — step outcomes"
+            echo "| Step | Outcome |"
+            echo "|---|---|"
+          echo "| step_01_checkout | $STEP_01 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_02_setup_node_js | $STEP_02 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_03_verify_clean_npm_install | $STEP_03 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_04_ensure_generated_supabase_client_ha | $STEP_04 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_05_build_and_prerender_public_pages | $STEP_05 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_06_typecheck_application_and_tooling | $STEP_06 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_07_lint_changed_typescript_files | $STEP_07 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| step_08_tests | $STEP_08 |" >> "$GITHUB_STEP_SUMMARY"
+          } >> "$GITHUB_STEP_SUMMARY"
