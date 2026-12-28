@@ -152,13 +152,21 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
         const table = operation.entity === 'visita' ? 'obras_visitas' : 'obras_ocorrencias';
         // Dynamic table selection is constrained to the two Works record tables above.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { data } = await (supabase as any)
-          .from(table)
-          .select('*')
-          .eq('workspace_id', operation.workspaceId)
-          .eq('id', operation.id)
-          .maybeSingle();
-        conflictRemote = data ?? null;
+        try {
+          const { data, error: readError } = await (supabase as any)
+            .from(table)
+            .select('*')
+            .eq('workspace_id', operation.workspaceId)
+            .eq('id', operation.id)
+            .maybeSingle();
+          if (readError) throw readError;
+          conflictRemote = data ?? null;
+        } catch {
+          // A failed diagnostic read must never prevent the original failure
+          // from being persisted. The operation stays queued and can be retried;
+          // conflict details can be fetched on the next successful attempt.
+          conflictRemote = null;
+        }
       }
       await actualizarOperacaoOffline(operation.id, {
         attempts: operation.attempts + 1,
