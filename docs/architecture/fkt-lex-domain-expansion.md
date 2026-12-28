@@ -67,6 +67,14 @@ A revisão do esquema e dos formulários confirma que a integração não deve s
 - O código de criação/edição e os tipos Supabase gerados têm de ser actualizados no mesmo conjunto de alterações da migração. Depois de todos os registos antigos estarem associados e a compatibilidade verificada, uma migração posterior pode avaliar tornar a referência obrigatória e retirar os campos redundantes.
 - As policies RLS de ambas as tabelas mantêm `workspace_can_read/write`; a FK composta garante que não se associa uma entidade de outro workspace. Testes devem cobrir acesso cruzado, criação parcial/rollback, associação duplicada, eliminação de entidade ligada e inconsistência entre `cliente_id` e `core_entity_id`.
 
+**Implementação inicial registada em 28/12/2026**
+- Migration versionada: `20261228190000_fkt_lex_core_entity_identity.sql`. Acrescenta as referências Core em clientes e partes, FKs compostas por workspace, unicidade de associação, sincronização de partes e RPC invoker transaccional para criar/actualizar clientes.
+- Hook `useClientesLex` passou a usar a RPC; a pesquisa de conflitos inclui também `core_entities`.
+- Formulário de cliente exige escolha explícita entre pessoa e organização; clientes legados sem identidade ligada não recebem um tipo presumido.
+- Tipos Supabase actualizados.
+- Teste pgTAP criado em `supabase/tests/fkt_lex_core_entity_identity.test.sql`, cobrindo constraints, RPC, sincronização, rollback sem activação Lex e acesso anónimo.
+- **Validação pendente:** os workflows CI e Supabase Database Tests terminaram em falha, mas os logs continuam indisponíveis (resposta `BlobNotFound` 404). Não foi possível confirmar execução dos testes nem aplicar a migration. A Supabase remota não foi alterada.
+
 **Fora da primeira entrega**
 - Não criar automaticamente `core_subjects` por dossier.
 - Não migrar notas/contactos ambíguos.
