@@ -498,7 +498,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                             </NavLink>
                           ))}
                         </div>}
-                        </>}
+                        </>
                       </section>
                     );
               })}
