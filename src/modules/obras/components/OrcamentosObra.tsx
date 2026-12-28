@@ -567,7 +567,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       if (!versionId) throw new Error('O orçamento não tem uma versão actual.');
       const [{ data: version, error: versionError }, { data: savedLines, error: linesError }] = await Promise.all([
         db.from('obras_orcamento_versoes').select('id,modo_preco,taxa_iva_predefinida_id').eq('id', versionId).eq('workspace_id', workspaceId).eq('obra_id', obraId).single(),
-        db.from('obras_orcamento_linhas').select('id,ordem,referencia,rubrica,descricao,tipo_linha,quantidade,unidade,preco_unitario,valor_global,desconto_tipo,desconto_valor,taxa_iva_id,modo_preco').eq('orcamento_versao_id', versionId).eq('workspace_id', workspaceId).eq('obra_id', obraId).order('ordem'),
+        db.from('obras_orcamento_linhas').select('id,catalog_item_id,ordem,referencia,rubrica,descricao,tipo_linha,quantidade,unidade,preco_unitario,valor_global,desconto_tipo,desconto_valor,taxa_iva_id,modo_preco').eq('orcamento_versao_id', versionId).eq('workspace_id', workspaceId).eq('obra_id', obraId).order('ordem'),
       ]);
       if (versionError) throw versionError;
       if (linesError) throw linesError;
