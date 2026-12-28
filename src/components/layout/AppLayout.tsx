@@ -361,10 +361,10 @@ export function AppLayout({ children }: AppLayoutProps) {
             <DesktopLink item={homeItem} />
             {workItems.map(item => <DesktopLink key={item.href} item={item} />)}
             <div className={cn('ml-4 border-l border-sidebar-border pl-3', sidebarCollapsed && 'hidden')}><DesktopLink item={tasksItem} /></div>
-            {!sidebarCollapsed && <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Dados de base</p>}
-            {informationItems.map(item => <DesktopLink key={item.href} item={item} />)}
-            {!sidebarCollapsed && <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Organização</p>}
-            {organizationItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            {!sidebarCollapsed && <Button type="button" variant="ghost" onClick={() => toggleModule("information")} aria-expanded={openModules.includes("information")} className="flex h-10 w-full items-center gap-2 px-3 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><span className="flex-1">Dados de base</span>{openModules.includes("information") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button>}
+            {openModules.includes("information") && informationItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            {!sidebarCollapsed && <Button type="button" variant="ghost" onClick={() => toggleModule("organization")} aria-expanded={openModules.includes("organization")} className="flex h-10 w-full items-center gap-2 px-3 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><span className="flex-1">Organização</span>{openModules.includes("organization") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button>}
+            {openModules.includes("organization") && organizationItems.map(item => <DesktopLink key={item.href} item={item} />)}
             {[...archiveItems, ...financeItems].map(item => <DesktopLink key={item.href} item={item} />)}
           </section>
           {moduleGroups.length > 0 && (
@@ -458,15 +458,15 @@ export function AppLayout({ children }: AppLayoutProps) {
             <NavLink to={tasksItem.href} end={tasksItem.exact} className={({ isActive }) => cn('ml-4 flex min-h-10 items-center gap-3 rounded-md border-l border-border px-3 py-2 text-sm', isActive || itemIsActive(location.pathname, tasksItem) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
               <tasksItem.icon className="h-4 w-4" />{tasksItem.label}
             </NavLink>
-            <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Dados de base</p>
-            {informationItems.map(item => (
+            <Button type="button" variant="ghost" onClick={() => toggleModule("information")} aria-expanded={openModules.includes("information")} className="flex h-10 w-full items-center gap-2 px-3 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><span className="flex-1">Dados de base</span>{openModules.includes("information") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button>
+            {openModules.includes("information") && informationItems.map(item => (
               <NavLink key={item.href} to={item.href} end={item.exact}
                 className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
                 <item.icon className="h-4 w-4" />{item.label}
               </NavLink>
             ))}
-            <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Organização</p>
-            {organizationItems.map(item => (
+            <Button type="button" variant="ghost" onClick={() => toggleModule("organization")} aria-expanded={openModules.includes("organization")} className="flex h-10 w-full items-center gap-2 px-3 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><span className="flex-1">Organização</span>{openModules.includes("organization") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button>
+            {openModules.includes("organization") && organizationItems.map(item => (
               <NavLink key={item.href} to={item.href} end={item.exact}
                 className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
                 <item.icon className="h-4 w-4" />{item.label}
