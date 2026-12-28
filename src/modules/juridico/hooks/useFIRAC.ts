@@ -39,6 +39,27 @@ export function useCreateParte(processoId: string) {
   });
 }
 
+export function useUpdateParte(processoId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, changes }: {
+      id: string;
+      changes: Partial<Pick<ParteInsert, 'nome' | 'tipo' | 'nif' | 'contacto' | 'mandatario' | 'notas' | 'cliente_id' | 'core_entity_id'>>;
+    }) => {
+      const { data, error } = await supabase.from('juridico_partes')
+        .update(changes)
+        .eq('id', id)
+        .eq('processo_id', processoId)
+        .select()
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Não tem permissões para actualizar esta parte');
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_partes', processoId] }),
+  });
+}
+
 export function useDeleteParte(processoId: string) {
   const qc = useQueryClient();
   return useMutation({
