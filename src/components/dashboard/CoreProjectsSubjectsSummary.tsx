@@ -92,12 +92,12 @@ export function CoreProjectsSubjectsSummary() {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-sm font-medium">
-                <BookOpen className="h-4 w-4 text-muted-foreground" />Assuntos em aberto
+                <BookOpen className="h-4 w-4 text-muted-foreground" />Assuntos não concluídos
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {query.data.subjects.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Não existem assuntos em aberto.</p>
+                <p className="text-sm text-muted-foreground">Não existem assuntos por concluir.</p>
               ) : query.data.subjects.map(subject => (
                 <div key={subject.id} className="min-w-0">
                   <p className="truncate text-sm font-medium">{subject.title}</p>
