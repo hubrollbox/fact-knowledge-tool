@@ -402,18 +402,23 @@ export function AppLayout({ children }: AppLayoutProps) {
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
           <section aria-label="Core" className="space-y-1">
-            {[...workItems, ...informationItems, ...archiveItems, ...financeItems].map(item => (
-              <NavLink
-                key={item.href}
-                to={item.href}
-                end={item.exact}
-                className={({ isActive }) => cn(
-                  'flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm',
-                  isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'
-                )}
-              >
-                <item.icon className="h-4 w-4" />
-                {item.label}
+            {workItems.map(item => (
+              <NavLink key={item.href} to={item.href} end={item.exact}
+                className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                <item.icon className="h-4 w-4" />{item.label}
+              </NavLink>
+            ))}
+            <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Dados de base</p>
+            {informationItems.map(item => (
+              <NavLink key={item.href} to={item.href} end={item.exact}
+                className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                <item.icon className="h-4 w-4" />{item.label}
+              </NavLink>
+            ))}
+            {[...archiveItems, ...financeItems].map(item => (
+              <NavLink key={item.href} to={item.href} end={item.exact}
+                className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                <item.icon className="h-4 w-4" />{item.label}
               </NavLink>
             ))}
           </section>
