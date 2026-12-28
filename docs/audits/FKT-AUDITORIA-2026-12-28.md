@@ -169,3 +169,16 @@ A instalação de dependências na tentativa de pré-visualização terminou com
 ## 13. Estado da pré-visualização
 
 A deployment preview foi criada e chegou a iniciar a instalação de dependências. A integração automática da Vercel também publicou no PR uma falha por limite diário de deployments (mais de 100 no plano actual). A instalação chegou a concluir na tentativa criada manualmente, mas não há confirmação de build final READY nem de testes executados. O estado deve permanecer **não validado** até haver uma preview pronta e os testes passarem.
+
+
+## 14. Endpoint público de contacto — controlo de abuso por validar
+
+A Edge Function `fkt-public-contact` está publicada com `verify_jwt=false`, o que é coerente com um formulário público. O código valida a origem CORS, usa honeypot e valida os campos, mas não contém um mecanismo explícito de rate limiting, CAPTCHA/Turnstile ou limite robusto de corpo quando `Content-Length` não é enviado. A validação CORS não impede chamadas directas feitas fora de um browser. Isto não prova abuso nem exposição de dados; cria, porém, um risco de spam e consumo indevido do serviço de email. Confirmar se existe rate limiting/WAF a montante e, se não existir, implementar protecção adequada antes de divulgar amplamente o formulário.
+
+## 15. CI, testes e preview — estado actualizado
+
+Na branch foram iniciadas execuções de `CI` e `Supabase Database Tests` para os commits mais recentes; ambas terminaram com conclusão `failure`. O GitHub devolveu os jobs sem passos e sem logs acessíveis nesta consulta (runner_id 0), pelo que não é possível atribuir a falha ao código nem afirmar que os testes chegaram a executar. A verificação fica pendente.
+
+A Vercel tem previews em estado `READY` para commits anteriores da mesma branch: `cd9619b` (build concluído) e `26e7aee` (inclui a constante de Termos v5). O commit actual da branch, que já inclui a migração e os testes SQL v5, é posterior e não tem preview própria validada; a integração automática reportou limite diário de deployments. O preview READY de commit anterior não valida as alterações posteriores.
+
+A build manual de `cd9619b` concluiu Vite com 3 703 módulos transformados. O resumo de npm audit durante a instalação reportou 26 vulnerabilidades (1 low, 8 moderate, 13 high, 4 critical). O script `verify:public-prerender`, o typecheck, lint e a suite Vitest não têm execução bem-sucedida comprovada nesta branch.
