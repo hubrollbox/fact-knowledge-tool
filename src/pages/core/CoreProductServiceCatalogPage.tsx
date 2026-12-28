@@ -119,19 +119,28 @@ export default function CoreProductServiceCatalogPage() {
     const price = form.base_price.trim() === '' ? null : Number(form.base_price);
     if (price !== null && (!Number.isFinite(price) || price < 0 || !form.currency_code)) { toast.error('Indique um preço válido e a respectiva moeda.'); return; }
     setSaving(true);
-    const payload = {
-      item_type: form.item_type, reference: form.reference.trim() || null, name: form.name.trim(),
-      description: form.description.trim() || null, category_id: form.category_id || null,
-      unit_id: form.unit_id, barcode: form.barcode.trim() || null, base_price: price,
-      currency_code: price === null ? null : form.currency_code,
-      default_tax_profile_id: form.default_tax_profile_id || null,
-    };
-    const result = editing
-      ? await supabase.from('core_catalog_items').update(payload).eq('id', editing).eq('workspace_id', workspace.id)
-      : await supabase.from('core_catalog_items').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
-    if (result.error) toast.error('Não foi possível guardar: ' + result.error.message);
-    else { toast.success(editing ? 'Artigo actualizado.' : 'Artigo criado.'); if (activeWorkspace.current === workspace.id) { reset(); await load(); } }
-    setSaving(false);
+    try {
+      const payload = {
+        item_type: form.item_type, reference: form.reference.trim() || null, name: form.name.trim(),
+        description: form.description.trim() || null, category_id: form.category_id || null,
+        unit_id: form.unit_id, barcode: form.barcode.trim() || null, base_price: price,
+        currency_code: price === null ? null : form.currency_code,
+        default_tax_profile_id: form.default_tax_profile_id || null,
+      };
+      const result = editing
+        ? await supabase.from('core_catalog_items').update(payload).eq('id', editing).eq('workspace_id', workspace.id)
+        : await supabase.from('core_catalog_items').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
+      if (result.error) {
+        toast.error('Não foi possível guardar: ' + result.error.message);
+      } else {
+        toast.success(editing ? 'Artigo actualizado.' : 'Artigo criado.');
+        if (activeWorkspace.current === workspace.id) { reset(); await load(); }
+      }
+    } catch (error) {
+      toast.error('Não foi possível guardar o artigo. Verifique a ligação e tente novamente.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const editItem = (item: Item) => {
