@@ -93,15 +93,9 @@ export function DocumentosTab({ processoId }: Props) {
 
   const handleDelete = async (doc: Documento) => {
     if (!confirm('Eliminar este documento?')) return;
-    if (doc.storage_path) {
-      const { error } = await supabase.storage.from('documentos').remove([doc.storage_path]);
-      if (error) {
-        setError(formatDatabaseError(error));
-        return;
-      }
-    }
-
-    const { error } = await supabase.from('documentos').delete().eq('id', doc.id);
+    const { error } = await supabase.functions.invoke('delete-dossier-document', {
+      body: { document_id: doc.id },
+    });
     if (error) {
       setError(formatDatabaseError(error));
       return;
