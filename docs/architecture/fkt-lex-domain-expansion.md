@@ -34,20 +34,20 @@ Os campos específicos de processo judicial (por exemplo, tribunal e número de 
 
 ### 3.1 Identidade transversal
 
-- `core_entities` é o cadastro transversal existente para pessoas e organizações no workspace.
-- `juridico_clientes` é uma extensão jurídica existente, também por workspace, com dados de relacionamento jurídico.
-- Avaliar a ligação de `juridico_clientes` a `core_entities` por FK composta (`id`, `workspace_id`) e definir quais campos são identidade canónica e quais são atributos específicos da relação jurídica.
-- Não criar um segundo cadastro independente de pessoas/organizações.
-- `juridico_partes` continua a representar a participação concreta e o papel de uma entidade em cada dossier.
-- Uma entidade pode estar associada a vários dossiers e assumir papéis diferentes em cada um.
+- `core_entities` é o cadastro transversal existente para pessoas e organizações no workspace, com tipo, nome, email, telefone, NIF, morada e notas. Tem interface própria e já é consumido por Core, Tesouraria, Frotas, projectos e assuntos.
+- `juridico_clientes` é actualmente uma tabela independente por workspace com nome, NIF, contacto, email e notas. Não tem ligação a `core_entities`; existe duplicação de identidade e atributos.
+- **Decisão de desenho proposta:** `core_entities` passa a ser a identidade canónica. Acrescentar a `juridico_clientes` uma referência opcional `core_entity_id` com FK composta (`core_entity_id`, `workspace_id`) para `core_entities(id, workspace_id)` e unicidade por workspace, mantendo em `juridico_clientes` apenas atributos específicos do relacionamento jurídico. Não copiar automaticamente nem fundir fichas.
+- `juridico_partes` representa o papel concreto num dossier e tem hoje `cliente_id` opcional para ligar a uma ficha de cliente. Como uma parte pode ser contraparte, testemunha, perito ou outro interveniente que não é cliente, a evolução deve permitir ligar directamente qualquer parte a `core_entities`, mantendo compatibilidade com `cliente_id` durante a transição.
+- Uma pessoa/organização pode participar em vários dossiers e assumir papéis diferentes em cada um. As ligações têm de respeitar o workspace através de FKs compostas.
+- A Supabase oficial foi consultada em modo de leitura: `core_entities`, `juridico_clientes`, `juridico_partes`, `core_subjects` e `juridico_processos` estavam sem registos na consulta de 28/12/2026. A migração pode ser planeada sem backfill de dados actuais, mas deve continuar a prever dados futuros e compatibilidade.
 
 A pesquisa de potenciais conflitos continua limitada ao workspace e é um sinal para revisão humana. Não há pesquisa entre workspaces nem decisão automática de conflito.
 
 ### 3.2 Dossier e coordenação Core
 
 - O dossier jurídico mantém as suas próprias relações de domínio e evidência.
-- `core_subjects` pode representar a coordenação transversal de um assunto e ligar-se a entidades, projectos e tarefas.
-- `core_subjects` não substitui `juridico_processos`; a eventual relação dossier ↔ assunto Core deve ser explícita, opcional e com integridade de workspace.
+- `core_subjects` representa coordenação transversal e liga-se actualmente a entidades, projectos e tarefas; não tem relação directa com dossiers jurídicos.
+- **Decisão de desenho proposta:** se existir benefício funcional demonstrável, acrescentar uma referência opcional e única de `juridico_processos` para `core_subjects`, com FK composta de workspace. O assunto Core agrega coordenação/tarefas; o dossier Lex mantém factos, evidências, questões, fontes e conclusões. Não criar automaticamente um assunto Core para cada dossier no MVP.
 - `core_projects` só deve ser usado quando existir um projecto de trabalho real; não transformar todos os dossiers em projectos.
 
 ### 3.3 Conhecimento e evidência
@@ -89,11 +89,22 @@ O contrato não é apenas um ficheiro no Cofre. O ficheiro é evidência; o cont
 |---|---|
 | Identidade e workspaces | Reutilizar; nunca criar identidade paralela |
 | `core_entities` | Cadastro mestre de pessoas/organizações |
-| Cofre | Destino transversal pretendido para documentos; integração Lex ainda por desenhar |
+| Cofre | O upload Lex já cria identidade/versão no modelo privado do Cofre e mantém metadados compatíveis em `juridico_documentos`; listagem/leitura continuam no fluxo Lex e a leitura comum do Cofre não cobre ainda o módulo. Integração transversal, associações tipadas e percurso antimalware E2E continuam incompletos. |
 | Tarefas e alertas | Reutilizar; relacionar com o dossier sem duplicar tarefas |
 | Auditoria | Reutilizar o mecanismo Core quando cobre a necessidade; complementar apenas com eventos jurídicos de domínio |
 | Tesouraria | Reutilizar para movimentos e liquidações; não confundir com gestão de honorários |
 | `core_subjects` | Coordenação transversal opcional, sem substituir dossier |
+
+## 4.1 Estado do modelo confirmado — 28/12/2026
+
+Consulta read-only à Supabase oficial:
+- As tabelas `core_entities`, `core_subjects`, `juridico_clientes`, `juridico_partes` e `juridico_processos` existem e estavam sem registos na consulta.
+- `juridico_clientes` não tem coluna de ligação a `core_entities`; `juridico_partes` tem `cliente_id` com integridade de workspace.
+- A migration de revisão obrigatória de conflitos está registada no ledger remoto como `20261228175935` (`fkt_lex_require_conflict_review`). A estrutura activa contém `decisao`, `nota_revisao` e `verificacao_conflito_id`.
+- A criação de processo exige uma revisão humana válida, do mesmo utilizador e workspace, através de trigger na base de dados. O formulário `ProcessoNovoDialog` cria a revisão e passa a referência ao hook `useCreateProcesso`.
+- A issue #231 continua aberta: a associação e edição têm implementação na interface, mas falta validação autenticada/CI; o aviso de duplicados é apenas preventivo no cliente e não impede duplicados de forma transaccional.
+
+A consulta de contagens devolveu zero registos nas cinco tabelas acima. Esta evidência não substitui testes com sessões reais nem autoriza considerar os fluxos funcionais validados.
 
 ## 5. Auditoria e proveniência
 
