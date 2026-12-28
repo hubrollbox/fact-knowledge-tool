@@ -180,6 +180,8 @@ export function CoreFinanceSummary() {
         <CardContent className="flex flex-wrap items-center justify-between gap-3">
           {workspaceLoading || overdueTasksQuery.isLoading ? (
             <span className="text-sm text-muted-foreground">A carregar…</span>
+          ) : !workspaceId ? (
+            <span className="text-sm text-muted-foreground">Configure um workspace para consultar as tarefas.</span>
           ) : workspaceError || overdueTasksQuery.isError ? (
             <span className="text-sm text-muted-foreground">Não foi possível confirmar a contagem.</span>
           ) : (
