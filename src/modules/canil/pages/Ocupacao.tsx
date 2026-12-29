@@ -41,7 +41,7 @@ export function Ocupacao() {
     return [...map.entries()].map(([box, items]) => ({
       box,
       items,
-      conflitos: items.filter((item, index) => items.slice(0, index).some((other) =>
+      conflitos: box === 'Sem espaço atribuído' ? [] : items.filter((item, index) => items.slice(0, index).some((other) =>
         item.data_entrada < other.data_saida && item.data_saida > other.data_entrada
       )).map((item) => item.id),
     }));
