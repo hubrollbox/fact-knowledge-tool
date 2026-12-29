@@ -3,6 +3,32 @@ import { supabase } from '@/integrations/supabase/client';
 import { useWorkspaceId } from './useWorkspaceId';
 import type { NinhadaInsert, NinhadaUpdate, CachorroInsert, CachorroUpdate } from '../types/canil';
 
+function validarDatasNinhada(input: { data_cobertura?: string | null; data_parto?: string | null }) {
+  if (input.data_cobertura && input.data_parto && input.data_parto < input.data_cobertura) {
+    throw new Error('A data de parto não pode ser anterior à data de cobertura.');
+  }
+}
+
+function validarTotaisNinhada(input: { numero_cachorros?: number | null; numero_sobreviventes?: number | null }) {
+  const total = input.numero_cachorros;
+  const sobreviventes = input.numero_sobreviventes;
+  if (total != null && (!Number.isInteger(total) || total < 0)) {
+    throw new Error('O número total de cachorros tem de ser um inteiro igual ou superior a zero.');
+  }
+  if (sobreviventes != null && (!Number.isInteger(sobreviventes) || sobreviventes < 0)) {
+    throw new Error('O número de sobreviventes tem de ser um inteiro igual ou superior a zero.');
+  }
+  if (total != null && sobreviventes != null && sobreviventes > total) {
+    throw new Error('O número de sobreviventes não pode exceder o total de cachorros.');
+  }
+}
+
+function validarDadosCachorro(input: { preco_venda?: number | null; data_saida?: string | null }) {
+  if (input.preco_venda != null && (!Number.isFinite(Number(input.preco_venda)) || input.preco_venda < 0)) {
+    throw new Error('O preço de venda tem de ser um valor numérico igual ou superior a zero.');
+  }
+}
+
 export function useNinhadas() {
   const workspaceId = useWorkspaceId();
   return useQuery({
@@ -62,6 +88,8 @@ export function useCreateNinhada() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: Omit<NinhadaInsert, 'workspace_id'>) => {
+      validarDatasNinhada(input);
+      validarTotaisNinhada(input);
       if (!workspaceId) throw new Error('Sem workspace activo');
       const { data, error } = await supabase.from('canil_ninhadas')
         .insert({ ...input, workspace_id: workspaceId }).select('id').single();
@@ -77,6 +105,8 @@ export function useUpdateNinhada() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, ...updates }: NinhadaUpdate & { id: string }) => {
+      validarDatasNinhada(updates);
+      validarTotaisNinhada(updates);
       if (!workspaceId) throw new Error('Sem workspace activo');
       const { data, error } = await supabase.from('canil_ninhadas')
         .update(updates).eq('workspace_id', workspaceId).eq('id', id).select('id').single();
@@ -96,6 +126,7 @@ export function useCreateCachorro() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: Omit<CachorroInsert, 'workspace_id'>) => {
+      validarDadosCachorro(input);
       if (!workspaceId) throw new Error('Sem workspace activo');
       const { data, error } = await supabase.from('canil_cachorros')
         .insert({ ...input, workspace_id: workspaceId }).select('id').single();
@@ -114,6 +145,7 @@ export function useUpdateCachorro() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, ninhada_id, ...updates }: CachorroUpdate & { id: string; ninhada_id: string }) => {
+      validarDadosCachorro(updates);
       if (!workspaceId) throw new Error('Sem workspace activo');
       const { data, error } = await supabase.from('canil_cachorros')
         .update(updates).eq('workspace_id', workspaceId).eq('ninhada_id', ninhada_id).eq('id', id).select('id').single();
