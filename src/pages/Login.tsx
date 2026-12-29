@@ -25,6 +25,10 @@ function formatAuthError(message: string) {
     return 'A conta ainda não foi confirmada. Verifique o seu email.';
   }
 
+  if (/failed to fetch|networkerror|load failed|fetch failed|network request failed|timeout/i.test(normalized)) {
+    return 'Não foi possível contactar o serviço de autenticação. Verifique a ligação à Internet e tente novamente.';
+  }
+
   return message;
 }
 
