@@ -32,6 +32,35 @@ import { toast } from '@/hooks/use-toast';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import type { NinhadaComProgenitores, RegistoClinico } from '../types/canil';
 
+const CAMPOS_HISTORICO: Record<string, string> = {
+  nome: 'Nome', raca: 'Raça', sexo: 'Sexo', data_nascimento: 'Nascimento',
+  numero_chip: 'Microchip', numero_lop: 'LOP', proprietario_nome: 'Proprietário',
+  observacoes: 'Observações', activo: 'Estado', tipo: 'Tipo', descricao: 'Descrição',
+  data_registo: 'Data do registo', data_proxima: 'Próxima data', produto: 'Produto',
+  veterinario: 'Veterinário', custo: 'Custo', estado_acompanhamento: 'Acompanhamento',
+  data_conclusao: 'Conclusão',
+};
+
+function valorHistorico(valor: unknown): string {
+  if (valor === null || valor === undefined || valor === '') return 'vazio';
+  if (typeof valor === 'boolean') return valor ? 'activo' : 'arquivado';
+  return String(valor).slice(0, 90);
+}
+
+function resumirHistorico(anterior: unknown, novo: unknown, eliminado: boolean): string {
+  const antes = anterior && typeof anterior === 'object' ? anterior as Record<string, unknown> : {};
+  const depois = novo && typeof novo === 'object' ? novo as Record<string, unknown> : {};
+  const chaves = Object.keys(eliminado ? antes : depois)
+    .filter((chave) => CAMPOS_HISTORICO[chave] && JSON.stringify(antes[chave]) !== JSON.stringify(depois[chave]));
+  if (!chaves.length) return eliminado ? 'Registo eliminado; os dados anteriores permanecem preservados.' : 'Alteração registada no histórico longitudinal.';
+  return chaves.slice(0, 4).map((chave) => {
+    const nome = CAMPOS_HISTORICO[chave];
+    return eliminado
+      ? nome + ': ' + valorHistorico(antes[chave])
+      : nome + ': ' + valorHistorico(antes[chave]) + ' → ' + valorHistorico(depois[chave]);
+  }).join(' · ');
+}
+
 export function AnimalDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -79,7 +108,7 @@ export function AnimalDetail() {
       items.push({ id: 'saida-' + r.id, tipo: 'estadia', titulo: 'Saída prevista da estadia', dataAcontecimento: null, dataRegisto: r.created_at ?? null, dataIndicada: r.data_saida ?? null, detalhe, origem: 'Alojamento', destino: 'agenda', estado: r.estado ?? null });
     });
     (registos ?? []).forEach((r) => items.push({ id: 'clinico-' + r.id, tipo: 'sanitario', titulo: r.tipo ? 'Registo sanitário: ' + r.tipo : 'Registo sanitário', dataAcontecimento: r.data_registo ?? null, dataRegisto: r.created_at ?? null, dataIndicada: r.data_proxima ?? null, detalhe: [r.descricao, r.produto, r.veterinario].filter(Boolean).join(' · ') || 'Sem descrição adicional', origem: 'Historial clínico', destino: 'clinico', estado: r.estado_acompanhamento ?? null }));
-    (historico ?? []).forEach((h) => {
+    (historico ?? []).filter((h) => h.evento !== 'created').forEach((h) => {
       const tipoEntidade = h.entidade === 'animal' ? 'Ficha do animal' : 'Registo clínico';
       const acao = h.evento === 'created' ? 'criado' : h.evento === 'updated' ? 'alterado' : h.evento === 'archived' ? 'arquivado' : h.evento === 'restored' ? 'restaurado' : 'eliminado';
       const apagado = h.evento === 'deleted';
@@ -90,7 +119,7 @@ export function AnimalDetail() {
         dataAcontecimento: h.occurred_at.slice(0, 10),
         dataRegisto: h.occurred_at,
         dataIndicada: null,
-        detalhe: apagado ? 'O registo de origem foi eliminado; o evento histórico permanece preservado.' : 'Alteração registada no histórico longitudinal.',
+        detalhe: resumirHistorico(h.valores_anteriores, h.valores_novos, apagado),
         origem: 'Histórico de alterações',
         destino: apagado && h.entidade === 'registo_clinico' ? 'sem-registo' : h.entidade === 'animal' ? 'ficha' : 'clinico',
         referenciaId: h.entidade === 'animal' ? 'nascimento-' + animal?.id : 'clinico-' + h.entidade_id,
