@@ -18,6 +18,8 @@ const WorksCampo = lazy(() => import('@/modules/obras/pages/WorksCampo').then((m
 const InspectCampo = lazy(() => import('@/modules/inspect/pages/InspectCampo'));
 const InspectMonitoring = lazy(() => import('@/modules/inspect/pages/InspectMonitoring'));
 const InspectCleaning = lazy(() => import('@/modules/inspect/pages/InspectCleaning'));
+const PeritoCampo = lazy(() => import('@/modules/perito/pages/PeritoCampo').then((module) => ({ default: module.PeritoCampo })));
+const PeritoCampoVistoria = lazy(() => import('@/modules/perito/pages/PeritoCampo').then((module) => ({ default: module.PeritoCampoVistoria })));
 
 const queryClient = new QueryClient();
 
@@ -85,6 +87,8 @@ function CampoRoutes() {
         <Route path="/inspect/campo" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><InspectCampo /></CampoAppLayout></ProtectedRoute>} />
         <Route path="/inspect/estabelecimento/:establishmentId/controlos" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><InspectMonitoring /></CampoAppLayout></ProtectedRoute>} />
         <Route path="/inspect/estabelecimento/:establishmentId/higienizacao" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><InspectCleaning /></CampoAppLayout></ProtectedRoute>} />
+        <Route path="/campo/perito" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Vistoria"><PeritoCampo /></CampoAppLayout></ProtectedRoute>} />
+        <Route path="/campo/perito/:inspectionId" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Vistoria"><PeritoCampoVistoria /></CampoAppLayout></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/campo" replace />} />
       </Routes>
     </Suspense>
