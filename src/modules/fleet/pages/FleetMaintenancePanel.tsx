@@ -306,10 +306,15 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
           <option value="cancelled">Canceladas ({plans.filter(plan => plan.status === 'cancelled').length})</option>
         </select>
       </div>}
-      {plansQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
-        plansQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar o planeamento de manutenção.</p> :
-        plans.length === 0 ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground"><CalendarClock className="mx-auto mb-2 h-7 w-7 opacity-50" />Ainda não existem manutenções planeadas.</CardContent></Card> :
-        visiblePlans.length === 0 ? <p className="rounded-lg border border-dashed p-5 text-center text-sm text-muted-foreground">Não existem manutenções que correspondam à pesquisa e ao filtro seleccionados.</p> :
+      <QueryState
+        loading={plansQuery.isLoading}
+        error={plansQuery.isError ? 'Não foi possível carregar o planeamento de manutenção.' : null}
+        empty={plans.length === 0}
+        emptyMessage="Ainda não existem manutenções planeadas."
+        onRetry={() => { void plansQuery.refetch(); }}
+        skeletonRows={2}
+      >
+        {visiblePlans.length === 0 ? <p className="rounded-lg border border-dashed p-5 text-center text-sm text-muted-foreground">Não existem manutenções que correspondam à pesquisa e ao filtro seleccionados.</p> :
         <div className="space-y-2">{visiblePlans.map(plan => {
           const latestReading = latestOdometerByAsset.get(plan.asset_id);
           const dateOverdue = plan.due_date !== null && plan.due_date < today;
@@ -336,6 +341,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
             </div>
           </CardContent></Card>;
         })}</div>}
+      </QueryState>
       <Dialog open={dialogOpen} onOpenChange={open => { setDialogOpen(open); if (!open) { setEditingPlan(null); setAssetId(''); setTitle(''); setDueDate(''); setDueOdometer(''); setNotes(''); } }}>
         <DialogContent>
           <DialogHeader><DialogTitle>{editingPlan ? 'Editar manutenção planeada' : 'Agendar manutenção'}</DialogTitle><DialogDescription>{editingPlan ? 'Actualize a intervenção ou reprograme os critérios de vencimento.' : 'Associe a intervenção a um activo e defina pelo menos um critério de vencimento.'}</DialogDescription></DialogHeader>
