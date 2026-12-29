@@ -84,7 +84,7 @@ export default function InspectCampo() {
     return <main className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Inspect Campo indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">O módulo Inspect não está activo nesta sessão.</p></CardContent></Card></main>;
   }
   if (tasksQuery.isError || cleaningQuery.isError || establishmentsQuery.isError) {
-    return <main className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Não foi possível carregar as tarefas</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">A consulta foi recusada ou ocorreu um erro. Confirme a ligação e as atribuições activas no estabelecimento.</p><Button variant="outline" className="mt-3" onClick={() => { void Promise.all([tasksQuery.refetch(), cleaningQuery.refetch(), establishmentsQuery.refetch()]); }}>Tentar novamente</Button></CardContent></Card></main>;
+    return <main className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Não foi possível carregar as tarefas</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">A consulta foi recusada ou ocorreu um erro. Confirme a ligação e as atribuições activas no estabelecimento.</p><Button variant="outline" className="mt-3" disabled={tasksQuery.isFetching || cleaningQuery.isFetching || establishmentsQuery.isFetching} onClick={() => { void Promise.all([tasksQuery.refetch(), cleaningQuery.refetch(), establishmentsQuery.refetch()]); }}>{tasksQuery.isFetching || cleaningQuery.isFetching || establishmentsQuery.isFetching ? "A tentar novamente…" : "Tentar novamente"}</Button></CardContent></Card></main>;
   }
 
   return (
