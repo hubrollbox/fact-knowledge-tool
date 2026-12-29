@@ -24,6 +24,11 @@ AS $function$
 DECLARE
   _inspection_id uuid;
 BEGIN
+  IF _property_id IS NULL THEN
+    RAISE EXCEPTION 'Seleccione o imóvel abrangido pela vistoria.'
+      USING ERRCODE = '23502';
+  END IF;
+
   IF length(btrim(coalesce(_inspection_type, ''))) NOT BETWEEN 1 AND 120 THEN
     RAISE EXCEPTION 'Indique o tipo de vistoria (máximo 120 caracteres).'
       USING ERRCODE = '22023';
