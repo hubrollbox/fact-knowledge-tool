@@ -8,6 +8,7 @@ import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
+import { DashboardMetricGrid } from '@/modules/experience/components/DashboardMetricGrid';
 import { QueryState } from '@/components/common/QueryState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -142,11 +143,12 @@ export function PeritoDashboard() {
         description="Processos de peritagem, imóveis e vistorias."
       />
 
-      <section aria-label="Indicadores Perito" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <DashboardMetricGrid ariaLabel="Indicadores Perito" columns={3}>
+
         <DashboardMetricCard title="Processos" value={casesQuery.isError ? '—' : allCases.length} description={casesQuery.isError ? 'Não foi possível carregar' : 'Processos no workspace'} icon={<BriefcaseBusiness className="h-5 w-5" />} loading={casesQuery.isLoading} />
         <DashboardMetricCard title="Em curso" value={casesQuery.isError ? '—' : activeCases.length} description={casesQuery.isError ? 'Não foi possível carregar' : 'Processos abertos ou em execução'} icon={<Clock3 className="h-5 w-5" />} loading={casesQuery.isLoading} />
         <DashboardMetricCard title="Em revisão" value={casesQuery.isError ? '—' : reviewCases.length} description={casesQuery.isError ? 'Não foi possível carregar' : 'Processos à espera de revisão'} icon={<ClipboardCheck className="h-5 w-5" />} loading={casesQuery.isLoading} />
-      </section>
+      </DashboardMetricGrid>
 
       <section aria-label="Consulta de processos" className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
