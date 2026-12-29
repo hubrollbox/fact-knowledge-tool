@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { QueryState } from '@/components/common/QueryState';
 import { toast } from '@/hooks/use-toast';
-import { useAnimais } from '../hooks/useAnimais';
+import { useTodosAnimais } from '../hooks/useAnimais';
 import { useCreateEventoReprodutivo, useEventosReprodutivos, useHistoricoEventoReprodutivo, useUpdateEventoReprodutivo } from '../hooks/useEventosReprodutivos';
 import type { EventoReprodutivo } from '../types/canil';
 
@@ -43,7 +43,7 @@ const emptyForm = (): EventForm => ({
 
 export function Reproducao() {
   const { canWrite } = useWorkspaceRole();
-  const { data: animais, isLoading: animaisLoading, isError: animaisError, refetch: refetchAnimais } = useAnimais();
+  const { data: animais, isLoading: animaisLoading, isError: animaisError, refetch: refetchAnimais } = useTodosAnimais();
   const { data: eventos, isLoading, isError, refetch } = useEventosReprodutivos();
   const create = useCreateEventoReprodutivo();
   const update = useUpdateEventoReprodutivo();
@@ -51,8 +51,9 @@ export function Reproducao() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [historyId, setHistoryId] = useState<string | undefined>();
   const { data: history, isLoading: historyLoading, isError: historyError, refetch: refetchHistory } = useHistoricoEventoReprodutivo(historyId);
-  const females = (animais ?? []).filter((animal) => animal.activo && animal.sexo === 'femea');
-  const males = (animais ?? []).filter((animal) => animal.activo && animal.sexo === 'macho');
+  const eventoEmEdicao = eventos?.find((evento) => evento.id === editingId);
+  const females = (animais ?? []).filter((animal) => animal.sexo === 'femea' && (animal.activo || animal.id === eventoEmEdicao?.animal_id));
+  const males = (animais ?? []).filter((animal) => animal.sexo === 'macho' && (animal.activo || animal.id === eventoEmEdicao?.parceiro_animal_id));
 
   const set = (key: keyof EventForm, value: string) => setForm((current) => ({ ...current, [key]: value }));
   const reset = () => { setForm(emptyForm()); setEditingId(null); };
@@ -72,12 +73,16 @@ export function Reproducao() {
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!animais?.some((animal) => animal.id === form.animal_id && animal.activo && animal.sexo === 'femea')) {
+    const animalSeleccionado = animais?.find((animal) => animal.id === form.animal_id);
+    const parceiroSeleccionado = animais?.find((animal) => animal.id === form.parceiro_animal_id);
+    const podeManterAnimalArquivado = !!editingId && eventoEmEdicao?.animal_id === form.animal_id;
+    const podeManterParceiroArquivado = !!editingId && eventoEmEdicao?.parceiro_animal_id === form.parceiro_animal_id;
+    if (!animalSeleccionado || animalSeleccionado.sexo !== 'femea' || (!animalSeleccionado.activo && !podeManterAnimalArquivado)) {
       toast({ title: 'Animal principal inválido', description: 'Seleccione uma fêmea activa do workspace.', variant: 'destructive' });
       return;
     }
-    if (form.tipo === 'acasalamento' && !males.some((animal) => animal.id === form.parceiro_animal_id)) {
-      toast({ title: 'Parceiro inválido', description: 'O acasalamento exige um macho activo do workspace.', variant: 'destructive' });
+    if (form.tipo === 'acasalamento' && (!parceiroSeleccionado || parceiroSeleccionado.sexo !== 'macho' || (!parceiroSeleccionado.activo && !podeManterParceiroArquivado))) {
+      toast({ title: 'Parceiro inválido', description: 'O acasalamento exige um macho activo do workspace; numa correcção, pode manter-se o parceiro arquivado já associado.', variant: 'destructive' });
       return;
     }
     if (form.tipo !== 'acasalamento' && form.parceiro_animal_id) {
@@ -120,7 +125,7 @@ export function Reproducao() {
           <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
             <div><Label>Fêmea</Label><Select value={form.animal_id || 'none'} disabled={animaisLoading || animaisError} onValueChange={(v) => set('animal_id', v === 'none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Seleccionar fêmea" /></SelectTrigger><SelectContent><SelectItem value="none">Seleccionar</SelectItem>{females.map((animal) => <SelectItem key={animal.id} value={animal.id}>{animal.nome}</SelectItem>)}</SelectContent></Select></div>
             <div><Label>Tipo de acontecimento</Label><Select value={form.tipo} onValueChange={(v) => { set('tipo', v); if (v !== 'acasalamento') set('parceiro_animal_id', ''); }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{EVENT_TYPES.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent></Select></div>
-            {form.tipo === 'acasalamento' && <div><Label>Macho</Label><Select value={form.parceiro_animal_id || 'none'} disabled={animaisLoading || animaisError} onValueChange={(v) => set('parceiro_animal_id', v === 'none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Seleccionar macho" /></SelectTrigger><SelectContent><SelectItem value="none">Seleccionar</SelectItem>{males.map((animal) => <SelectItem key={animal.id} value={animal.id}>{animal.nome}</SelectItem>)}</SelectContent></Select></div>}
+            {form.tipo === 'acasalamento' && <div><Label>Macho</Label><Select value={form.parceiro_animal_id || 'none'} disabled={animaisLoading || animaisError} onValueChange={(v) => set('parceiro_animal_id', v === 'none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Seleccionar macho" /></SelectTrigger><SelectContent><SelectItem value="none">Seleccionar</SelectItem>{males.map((animal) => <SelectItem key={animal.id} value={animal.id}>{animal.nome}{!animal.activo ? ' (arquivado)' : ''}</SelectItem>)}</SelectContent></Select></div>}
             <div><Label htmlFor="repro-data">Data do acontecimento</Label><Input id="repro-data" type="date" required value={form.data_evento} onChange={(e) => set('data_evento', e.target.value)} /></div>
             <div><Label htmlFor="repro-prevista">Data prevista (estimativa)</Label><Input id="repro-prevista" type="date" value={form.data_prevista} onChange={(e) => set('data_prevista', e.target.value)} /></div>
             <div className="sm:col-span-2"><Label htmlFor="repro-obs">Observações</Label><Textarea id="repro-obs" rows={3} value={form.observacoes} onChange={(e) => set('observacoes', e.target.value)} /></div>
