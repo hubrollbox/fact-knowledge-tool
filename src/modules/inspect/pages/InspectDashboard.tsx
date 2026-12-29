@@ -1,4 +1,5 @@
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -213,7 +214,7 @@ function InspectPortfolio() {
   const loading = clientsQuery.isLoading || establishmentsQuery.isLoading || relationsQuery.isLoading;
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6">
+    <DashboardPageContainer>
       <PageHeader title="Carteira de clientes e estabelecimentos" description={`${organisation.display_name} · gestão de relações e histórico`} />
       <section aria-label="Indicadores Inspect" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <DashboardMetricCard title="Clientes" value={clients.length} description="Clientes registados" icon={<Users className="h-5 w-5" />} loading={loading} />
@@ -270,7 +271,7 @@ function InspectPortfolio() {
           
         </>
       )}
-    </div>
+    </DashboardPageContainer>
   );
 }
 
