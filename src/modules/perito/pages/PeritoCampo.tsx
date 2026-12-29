@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Camera, ClipboardList, Loader2, MapPin, Plus, Ruler } from 'lucide-react';
+import { ArrowLeft, Camera, ClipboardList, Loader2, MapPin, Plus, Ruler, Play, CheckCircle2, XCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
@@ -330,6 +330,27 @@ export function PeritoCampoVistoria() {
     },
   });
 
+  const transitionInspection = useMutation({
+    mutationFn: async (nextStatus: 'in_progress' | 'completed' | 'cancelled') => {
+      if (!inspection) throw new Error('Vistoria não disponível.');
+      const { error } = await db.rpc('perito_transition_inspection_status', {
+        _workspace_id: inspection.workspace_id,
+        _inspection_id: inspection.id,
+        _expected_status: inspection.status,
+        _next_status: nextStatus,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['perito-field-inspection', user?.id, inspectionId] }),
+        queryClient.invalidateQueries({ queryKey: ['perito-field-assigned-inspections', user?.id] }),
+      ]);
+      toast.success('Estado da vistoria actualizado.');
+    },
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível actualizar o estado da vistoria.'),
+  });
+
   const loading = inspectionQuery.isLoading || caseQuery.isLoading || propertyQuery.isLoading || observationsQuery.isLoading
     || measurementsQuery.isLoading || analysisQuery.isLoading || evidenceQuery.isLoading;
   const failed = inspectionQuery.isError || caseQuery.isError || propertyQuery.isError || observationsQuery.isError
@@ -353,7 +374,14 @@ export function PeritoCampoVistoria() {
       />
       {inspection.methodology && <Card><CardHeader><CardTitle className="text-base">Metodologia</CardTitle></CardHeader><CardContent><p className="whitespace-pre-wrap text-sm">{inspection.methodology}</p></CardContent></Card>}
       {inspection.limitations && <Card><CardHeader><CardTitle className="text-base">Limitações</CardTitle></CardHeader><CardContent><p className="whitespace-pre-wrap text-sm">{inspection.limitations}</p></CardContent></Card>}
-      {inspection.inspection_type && <Badge variant="secondary">{inspection.inspection_type}</Badge>}
+      <div className="flex flex-wrap items-center gap-2">
+        {inspection.inspection_type && <Badge variant="secondary">{inspection.inspection_type}</Badge>}
+        {inspection.status !== 'completed' && inspection.status !== 'cancelled' && <div className="flex flex-wrap gap-2">
+          {inspection.status === 'planned' && <Button size="sm" onClick={() => transitionInspection.mutate('in_progress')} disabled={transitionInspection.isPending}><Play className="mr-2 h-4 w-4" />Iniciar vistoria</Button>}
+          {inspection.status === 'in_progress' && <Button size="sm" onClick={() => transitionInspection.mutate('completed')} disabled={transitionInspection.isPending}><CheckCircle2 className="mr-2 h-4 w-4" />Concluir vistoria</Button>}
+          <Button size="sm" variant="outline" onClick={() => transitionInspection.mutate('cancelled')} disabled={transitionInspection.isPending}><XCircle className="mr-2 h-4 w-4" />Cancelar vistoria</Button>
+        </div>}
+      </div>
       {inspection.property_id && <Card><CardContent className="flex items-start gap-3 py-4"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" /><div><p className="text-xs text-muted-foreground">Imóvel da vistoria</p><p className="font-medium">{propertyQuery.data?.address ?? 'Imóvel associado'}</p><p className="text-xs text-muted-foreground">{[propertyQuery.data?.postal_code, propertyQuery.data?.locality].filter(Boolean).join(' · ')}</p></div></CardContent></Card>}
       <FieldObservationForm
         workspaceId={inspection.workspace_id}
