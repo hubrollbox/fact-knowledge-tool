@@ -203,6 +203,8 @@ export function CoreFinanceSummary() {
           [0, 1, 2, 3].map(value => <div key={value} className="h-28 animate-pulse rounded-lg bg-muted" />)
         ) : workspaceError ? (
           <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace activo.</CardContent></Card>
+        ) : !workspaceId ? (
+          <Card><CardContent className="p-4 text-sm text-muted-foreground">Seleccione um workspace para consultar os indicadores financeiros.</CardContent></Card>
         ) : financeCapabilityQuery.isError ? (
           <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar as permissões da Tesouraria.</CardContent></Card>
         ) : !canViewFinance ? (
@@ -214,8 +216,6 @@ export function CoreFinanceSummary() {
               <button type="button" className="text-sm font-medium underline" onClick={() => void financeQuery.refetch()} disabled={financeQuery.isFetching}>Tentar novamente</button>
             </CardContent>
           </Card>
-        ) : !workspaceId ? (
-          <Card><CardContent className="p-4 text-sm text-muted-foreground">Seleccione um workspace para consultar os indicadores financeiros.</CardContent></Card>
         ) : summary.length === 0 ? (
           <Card><CardContent className="p-4 text-sm text-muted-foreground">Ainda não existem contas ou compromissos financeiros neste workspace.</CardContent></Card>
         ) : (
@@ -253,18 +253,20 @@ export function CoreFinanceSummary() {
       </div>
       <section className="space-y-3" aria-label="Resumo do período seleccionado">
         <DashboardWidgetHeader title="Movimento líquido do período" icon={<Wallet className="h-4 w-4" />} />
-        {workspaceLoading || financeQuery.isLoading ? (
+        {workspaceLoading || financeCapabilityQuery.isLoading || (canViewFinance && financeQuery.isLoading) ? (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {[0, 1, 2].map(value => <div key={value} className="h-24 animate-pulse rounded-lg bg-muted" />)}
           </div>
-        ) : workspaceError || financeCapabilityQuery.isError ? (
-          <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace ou as permissões financeiras.</CardContent></Card>
+        ) : workspaceError ? (
+          <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace activo.</CardContent></Card>
+        ) : !workspaceId ? (
+          <Card><CardContent className="p-4 text-sm text-muted-foreground">Seleccione um workspace para consultar os movimentos.</CardContent></Card>
+        ) : financeCapabilityQuery.isError ? (
+          <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar as permissões financeiras.</CardContent></Card>
         ) : !canViewFinance ? (
           <Card><CardContent className="p-4 text-sm text-muted-foreground">Sem permissão para consultar os movimentos financeiros.</CardContent></Card>
         ) : financeQuery.isError ? (
           <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível calcular os movimentos do período.</CardContent></Card>
-        ) : !workspaceId ? (
-          <Card><CardContent className="p-4 text-sm text-muted-foreground">Seleccione um workspace para consultar os movimentos.</CardContent></Card>
         ) : cashflow.length === 0 ? (
           <Card><CardContent className="p-4 text-sm text-muted-foreground">Sem contas para calcular movimentos.</CardContent></Card>
         ) : (
@@ -299,7 +301,7 @@ export function CoreFinanceSummary() {
             </select>
           </label>
         </div>
-        {workspaceLoading || financeCapabilityQuery.isLoading || (canViewFinance && financeQuery.isLoading) ? <div className="h-64 animate-pulse rounded-lg bg-muted" /> : workspaceError || financeCapabilityQuery.isError ? <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace activo; o fluxo de caixa não pode ser apresentado.</CardContent></Card> : !workspaceId ? <Card><CardContent className="p-4 text-sm text-muted-foreground">Seleccione um workspace para consultar o fluxo de caixa.</CardContent></Card> : !canViewFinance ? <Card><CardContent className="p-4 text-sm text-muted-foreground">Sem permissão para consultar o fluxo de caixa.</CardContent></Card> : financeQuery.isError ? <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível carregar os movimentos financeiros.</CardContent></Card> : cashflow.length === 0 ? <Card><CardContent className="p-4 text-sm text-muted-foreground">Ainda não existem contas para apresentar o fluxo de caixa.</CardContent></Card> : cashflow.map(series => (
+        {workspaceLoading || financeCapabilityQuery.isLoading || (canViewFinance && financeQuery.isLoading) ? <div className="h-64 animate-pulse rounded-lg bg-muted" /> : workspaceError ? <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace activo; o fluxo de caixa não pode ser apresentado.</CardContent></Card> : !workspaceId ? <Card><CardContent className="p-4 text-sm text-muted-foreground">Seleccione um workspace para consultar o fluxo de caixa.</CardContent></Card> : financeCapabilityQuery.isError ? <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar as permissões financeiras.</CardContent></Card> : !canViewFinance ? <Card><CardContent className="p-4 text-sm text-muted-foreground">Sem permissão para consultar o fluxo de caixa.</CardContent></Card> : financeQuery.isError ? <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível carregar os movimentos financeiros.</CardContent></Card> : cashflow.length === 0 ? <Card><CardContent className="p-4 text-sm text-muted-foreground">Ainda não existem contas para apresentar o fluxo de caixa.</CardContent></Card> : cashflow.map(series => (
           <Card key={series.assetCode}>
             <CardHeader className="pb-1"><CardTitle className="text-sm">{series.assetCode}</CardTitle></CardHeader>
             <CardContent>
