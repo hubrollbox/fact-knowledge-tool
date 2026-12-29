@@ -3,6 +3,7 @@ import { DashboardPageContainer } from '@/modules/experience/components/Dashboar
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { DashboardMetricGrid } from '@/modules/experience/components/DashboardMetricGrid';
 import { DashboardSectionTitle } from '@/modules/experience/components/DashboardSectionTitle';
+import { QueryState } from '@/components/common/QueryState';
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -169,25 +170,23 @@ function InspectPortfolio() {
     if (error) throw error;
   });
 
-  if (workspaceLoading || roleLoading || organisationQuery.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
+  if (workspaceLoading || roleLoading || organisationQuery.isLoading) return <div className="mx-auto w-full max-w-3xl p-8"><QueryState loading skeletonRows={2}>{null}</QueryState></div>;
   if (!workspace) return <p className="p-8">Não existe um workspace associado a esta conta.</p>;
   if (!activeModules.includes('inspect')) return <div className="mx-auto max-w-3xl p-8"><h1 className="text-2xl font-semibold">FKT Inspecção</h1><p className="mt-2 text-muted-foreground">A gestão de carteira só está disponível quando o workspace tiver o módulo Inspect activo. Não alterámos o módulo activo desta conta.</p></div>;
   if (organisationQuery.isError) return (
-    <div role="alert" className="mx-auto max-w-3xl space-y-3 p-8">
-      <p className="text-destructive">Não foi possível carregar a organização Inspect. Verifica as permissões e a migração da base de dados.</p>
-      <Button type="button" variant="outline" onClick={() => void organisationQuery.refetch()}>Tentar novamente</Button>
+    <div className="mx-auto max-w-3xl p-8">
+      <QueryState error="Não foi possível carregar a organização Inspect. Verifica as permissões e a migração da base de dados." onRetry={() => void organisationQuery.refetch()}>{null}</QueryState>
     </div>
   );
 
   if (clientsQuery.isError || establishmentsQuery.isError || relationsQuery.isError) {
     return (
-      <div role="alert" className="mx-auto max-w-3xl space-y-3 p-8">
-        <p className="text-destructive">Não foi possível carregar a carteira Inspect. Verifica as permissões e a migração da base de dados.</p>
-        <Button type="button" variant="outline" onClick={() => void Promise.all([
+      <div className="mx-auto max-w-3xl p-8">
+        <QueryState error="Não foi possível carregar a carteira Inspect. Verifica as permissões e a migração da base de dados." onRetry={() => void Promise.all([
           clientsQuery.refetch(),
           establishmentsQuery.refetch(),
           relationsQuery.refetch(),
-        ])}>Tentar novamente</Button>
+        ])}>{null}</QueryState>
       </div>
     );
   }
@@ -241,7 +240,7 @@ function InspectPortfolio() {
                 <Button type="submit" disabled={busy || clientName.trim().length < 2}><Plus className="mr-1 h-4 w-4" />Guardar</Button>
                 <Button type="button" variant="outline" onClick={() => setActiveForm(null)} disabled={busy}>Cancelar</Button>
               </form>}
-              <div className="divide-y">{clients.map(client => <div key={client.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0 flex-1">{editingClient === client.id && canWrite ? <div className="flex gap-2"><Input value={editingClientName} onChange={e => setEditingClientName(e.target.value)} aria-label="Novo nome do cliente" maxLength={180} /><Button size="sm" onClick={() => saveClient(client.id)} disabled={busy || editingClientName.trim().length < 2}>Guardar</Button><Button size="sm" variant="ghost" onClick={() => setEditingClient(null)}>Cancelar</Button></div> : <><p className="truncate font-medium">{client.display_name}</p><p className="text-xs text-muted-foreground">{client.external_reference || 'Sem referência externa'}</p></>}</div>{editingClient !== client.id && canWrite && <Button size="sm" variant="outline" onClick={() => { setEditingClient(client.id); setEditingClientName(client.display_name); }}>Editar</Button>}</div>)}{clients.length === 0 && <p className="py-4 text-sm text-muted-foreground">Ainda não existem clientes.</p>}</div>
+              <div className="divide-y">{clients.map(client => <div key={client.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0 flex-1">{editingClient === client.id && canWrite ? <div className="flex gap-2"><Input value={editingClientName} onChange={e => setEditingClientName(e.target.value)} aria-label="Novo nome do cliente" maxLength={180} /><Button size="sm" onClick={() => saveClient(client.id)} disabled={busy || editingClientName.trim().length < 2}>Guardar</Button><Button size="sm" variant="ghost" onClick={() => setEditingClient(null)}>Cancelar</Button></div> : <><p className="truncate font-medium">{client.display_name}</p><p className="text-xs text-muted-foreground">{client.external_reference || 'Sem referência externa'}</p></>}</div>{editingClient !== client.id && canWrite && <Button size="sm" variant="outline" onClick={() => { setEditingClient(client.id); setEditingClientName(client.display_name); }}>Editar</Button>}</div>)}{clients.length === 0 && <QueryState empty emptyMessage="Ainda não existem clientes." /> }</div>
             </CardContent></Card>
             </TabsContent>
             <TabsContent value="establishments" className="mt-4">
@@ -252,7 +251,7 @@ function InspectPortfolio() {
                 <Input aria-label="Morada" placeholder="Morada (opcional)" value={establishmentAddress} onChange={e => setEstablishmentAddress(e.target.value)} />
                 <div className="flex flex-wrap gap-2"><Button type="submit" disabled={busy || establishmentName.trim().length < 2}>Guardar</Button><Button type="button" variant="outline" onClick={() => setActiveForm(null)} disabled={busy}>Cancelar</Button></div>
               </form>}
-              <div className="divide-y">{establishments.map(item => <div key={item.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0 flex-1">{editingEstablishment === item.id && canWrite ? <div className="flex gap-2"><Input value={editingEstablishmentName} onChange={e => setEditingEstablishmentName(e.target.value)} aria-label="Novo nome do estabelecimento" maxLength={180} /><Button size="sm" onClick={() => saveEstablishment(item.id)} disabled={busy || editingEstablishmentName.trim().length < 2}>Guardar</Button><Button size="sm" variant="ghost" onClick={() => setEditingEstablishment(null)}>Cancelar</Button></div> : <><p className="font-medium">{item.display_name}</p><p className="text-xs text-muted-foreground">{[item.activity_description,item.locality].filter(Boolean).join(' · ') || 'Sem detalhes adicionais'}</p></>}</div><div className="flex items-center gap-2"><Button size="sm" variant="outline" asChild><Link to={`/inspect/estabelecimento/${item.id}`}>{canWrite ? 'Configurar' : 'Consultar'}</Link></Button>{editingEstablishment !== item.id && canWrite && <Button size="sm" variant="outline" onClick={() => { setEditingEstablishment(item.id); setEditingEstablishmentName(item.display_name); }}>Editar</Button>}</div></div>)}{establishments.length === 0 && <p className="py-4 text-sm text-muted-foreground">Ainda não existem estabelecimentos.</p>}</div>
+              <div className="divide-y">{establishments.map(item => <div key={item.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0 flex-1">{editingEstablishment === item.id && canWrite ? <div className="flex gap-2"><Input value={editingEstablishmentName} onChange={e => setEditingEstablishmentName(e.target.value)} aria-label="Novo nome do estabelecimento" maxLength={180} /><Button size="sm" onClick={() => saveEstablishment(item.id)} disabled={busy || editingEstablishmentName.trim().length < 2}>Guardar</Button><Button size="sm" variant="ghost" onClick={() => setEditingEstablishment(null)}>Cancelar</Button></div> : <><p className="font-medium">{item.display_name}</p><p className="text-xs text-muted-foreground">{[item.activity_description,item.locality].filter(Boolean).join(' · ') || 'Sem detalhes adicionais'}</p></>}</div><div className="flex items-center gap-2"><Button size="sm" variant="outline" asChild><Link to={`/inspect/estabelecimento/${item.id}`}>{canWrite ? 'Configurar' : 'Consultar'}</Link></Button>{editingEstablishment !== item.id && canWrite && <Button size="sm" variant="outline" onClick={() => { setEditingEstablishment(item.id); setEditingEstablishmentName(item.display_name); }}>Editar</Button>}</div></div>)}{establishments.length === 0 && <QueryState empty emptyMessage="Ainda não existem estabelecimentos." /> }</div>
             </CardContent></Card>
             </TabsContent>
             <TabsContent value="relations" className="mt-4">
@@ -267,7 +266,7 @@ function InspectPortfolio() {
                   const client = clients.find(x => x.id === relation.client_id);
                   const establishment = establishments.find(x => x.id === relation.establishment_id);
                   return <div key={relation.id} className="flex items-center justify-between gap-3 py-3"><div><p className="font-medium">{client?.display_name ?? 'Cliente indisponível'} → {establishment?.display_name ?? 'Estabelecimento indisponível'}</p><p className="text-xs text-muted-foreground">Desde {new Date(relation.valid_from).toLocaleDateString('pt-PT')}{relation.valid_until ? ` · Terminada em ${new Date(relation.valid_until).toLocaleDateString('pt-PT')}` : ' · Activa'}</p></div>{!relation.valid_until && canWrite && <Button type="button" variant="ghost" size="sm" onClick={() => endRelation(relation.id)} disabled={busy} aria-label="Terminar associação"><XCircle className="mr-1 h-4 w-4" />Terminar</Button>}</div>;
-                })}{relations.length === 0 && <p className="py-4 text-sm text-muted-foreground">Ainda não existem associações activas.</p>}</div>
+                })}{relations.length === 0 && <QueryState empty emptyMessage="Ainda não existem associações activas." /> }</div>
               </CardContent></Card>
             </TabsContent>
           </Tabs>
