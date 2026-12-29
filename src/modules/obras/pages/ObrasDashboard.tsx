@@ -4,6 +4,7 @@ import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { DashboardMetricGrid } from '@/modules/experience/components/DashboardMetricGrid';
+import { DashboardSectionTitle } from '@/modules/experience/components/DashboardSectionTitle';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -39,7 +40,7 @@ export function ObrasDashboard() {
       </DashboardMetricGrid>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Ocorrências por resolver</h2>
+        <DashboardSectionTitle>Ocorrências por resolver</DashboardSectionTitle>
         {ocorrenciasLoading ? (
           <p role="status" className="text-sm text-muted-foreground">A carregar ocorrências…</p>
         ) : ocorrenciasError ? (
@@ -62,7 +63,7 @@ export function ObrasDashboard() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Obras</h2>
+        <DashboardSectionTitle>Obras</DashboardSectionTitle>
         {isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> : isError ? (
           <p className="text-sm text-destructive">Não foi possível carregar as obras. Tente recarregar a página.</p>
         ) : !obras?.length ? (
