@@ -226,6 +226,41 @@ export function CoreFinanceSummary() {
           </CardContent>
         </Card>
       </div>
+      <section className="space-y-3" aria-label="Resumo do período seleccionado">
+        <DashboardWidgetHeader title="Movimento líquido do período" icon={<Wallet className="h-4 w-4" />} />
+        {workspaceLoading || financeQuery.isLoading ? (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {[0, 1, 2].map(value => <div key={value} className="h-24 animate-pulse rounded-lg bg-muted" />)}
+          </div>
+        ) : workspaceError || financeQuery.isError ? (
+          <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível calcular os movimentos do período.</CardContent></Card>
+        ) : !workspaceId ? (
+          <Card><CardContent className="p-4 text-sm text-muted-foreground">Seleccione um workspace para consultar os movimentos.</CardContent></Card>
+        ) : cashflow.length === 0 ? (
+          <Card><CardContent className="p-4 text-sm text-muted-foreground">Sem contas para calcular movimentos.</CardContent></Card>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {cashflow.map(series => {
+              const inflows = series.rows.reduce((total, row) => total + row.inflows, 0);
+              const outflows = series.rows.reduce((total, row) => total + row.outflows, 0);
+              const net = inflows - outflows;
+              return (
+                <Card key={series.assetCode}>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium">{series.assetCode} · {periodMonths} meses</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    <div className="flex justify-between gap-2 text-sm"><span className="text-muted-foreground">Entradas</span><strong className="tabular-nums">{formatAmount(inflows, series.assetCode)}</strong></div>
+                    <div className="flex justify-between gap-2 text-sm"><span className="text-muted-foreground">Saídas</span><strong className="tabular-nums">{formatAmount(outflows, series.assetCode)}</strong></div>
+                    <div className="flex justify-between gap-2 border-t pt-2 text-sm"><span className="text-muted-foreground">Variação líquida</span><strong className="tabular-nums">{formatAmount(net, series.assetCode)}</strong></div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+        <p className="text-xs text-muted-foreground">Valores calculados a partir de movimentos externos registados no período seleccionado. Não representam receitas/despesas contabilísticas; transferências internas são excluídas. Cada activo é apresentado separadamente.</p>
+      </section>
       <section className="space-y-3" aria-label="Fluxo de caixa efectivo">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <DashboardWidgetHeader title="Fluxo de caixa efectivo" icon={<Wallet className="h-4 w-4" />} />
