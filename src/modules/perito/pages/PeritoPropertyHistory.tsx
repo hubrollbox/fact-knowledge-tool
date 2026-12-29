@@ -90,6 +90,8 @@ export function PeritoPropertyHistory() {
   const { propertyId } = useParams<{ propertyId: string }>();
   const { workspace } = useModuloActivo();
   const [timelineFilter, setTimelineFilter] = useState<'all' | 'inspection' | 'report'>('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
 
   const propertyQuery = useQuery({
     queryKey: ['perito-property-history-property', workspace?.id, propertyId],
@@ -176,7 +178,14 @@ export function PeritoPropertyHistory() {
     ...(reportsQuery.data ?? []).map((item) => ({ id: item.id, kind: 'report' as const, date: item.created_at, caseId: item.case_id, title: item.title, status: reportStatus[item.status] ?? item.status, detail: 'Relatório' })),
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()), [inspectionsQuery.data, reportsQuery.data]);
 
-  const visibleTimeline = timeline.filter((item) => timelineFilter === 'all' || item.kind === timelineFilter);
+  const visibleTimeline = timeline.filter((item) => {
+    if (timelineFilter !== 'all' && item.kind !== timelineFilter) return false;
+    const date = new Date(item.date);
+    const localDate = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+    if (dateFrom && localDate < dateFrom) return false;
+    if (dateTo && localDate > dateTo) return false;
+    return true;
+  });
 
   const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casePropertyLinksQuery.isLoading || casesQuery.isLoading)) || (propertyAttributableCaseIds.length > 0 && (inspectionsQuery.isLoading || reportsQuery.isLoading));
   const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (propertyAttributableCaseIds.length > 0 && (inspectionsQuery.isError || reportsQuery.isError));
@@ -199,14 +208,19 @@ export function PeritoPropertyHistory() {
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2"><History className="h-5 w-5" /><h2 className="text-lg font-semibold">Linha temporal</h2><Badge variant="secondary">{timeline.length}</Badge></div>
-              <div className="flex flex-wrap gap-1" role="group" aria-label="Filtrar linha temporal">
-                <Button size="sm" variant={timelineFilter === 'all' ? 'default' : 'outline'} onClick={() => setTimelineFilter('all')}>Tudo</Button>
-                <Button size="sm" variant={timelineFilter === 'inspection' ? 'default' : 'outline'} onClick={() => setTimelineFilter('inspection')}>Vistorias</Button>
-                <Button size="sm" variant={timelineFilter === 'report' ? 'default' : 'outline'} onClick={() => setTimelineFilter('report')}>Relatórios</Button>
+              <div className="flex flex-wrap items-end gap-2">
+                <div className="flex flex-wrap gap-1" role="group" aria-label="Filtrar tipo de registo">
+                  <Button size="sm" variant={timelineFilter === 'all' ? 'default' : 'outline'} onClick={() => setTimelineFilter('all')}>Tudo</Button>
+                  <Button size="sm" variant={timelineFilter === 'inspection' ? 'default' : 'outline'} onClick={() => setTimelineFilter('inspection')}>Vistorias</Button>
+                  <Button size="sm" variant={timelineFilter === 'report' ? 'default' : 'outline'} onClick={() => setTimelineFilter('report')}>Relatórios</Button>
+                </div>
+                <label className="grid gap-1 text-xs text-muted-foreground">Desde<Input aria-label="Data inicial do histórico" type="date" value={dateFrom} max={dateTo || undefined} onChange={(event) => setDateFrom(event.target.value)} className="h-9 w-[145px]" /></label>
+                <label className="grid gap-1 text-xs text-muted-foreground">Até<Input aria-label="Data final do histórico" type="date" value={dateTo} min={dateFrom || undefined} onChange={(event) => setDateTo(event.target.value)} className="h-9 w-[145px]" /></label>
+                {(dateFrom || dateTo) && <Button size="sm" variant="ghost" onClick={() => { setDateFrom(''); setDateTo(''); }}>Limpar datas</Button>}
               </div>
             </div>
             {timeline.length === 0 ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Ainda não existem vistorias ou relatórios associados a este imóvel.</CardContent></Card> :
-              visibleTimeline.length === 0 ? <Card><CardContent className="py-6 text-center text-sm text-muted-foreground">Não existem registos deste tipo no histórico do imóvel.</CardContent></Card> :
+              visibleTimeline.length === 0 ? <Card><CardContent className="py-6 text-center text-sm text-muted-foreground">Não existem registos que correspondam aos filtros seleccionados.</CardContent></Card> :
               <div className="space-y-3">{visibleTimeline.map((item) => {
                 const linkedCase = casesById.get(item.caseId);
                 return <Card key={item.kind + item.id}><CardContent className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
