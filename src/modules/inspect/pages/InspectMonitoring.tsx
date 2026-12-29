@@ -1,5 +1,5 @@
 import { PageHeader } from '@/modules/experience/components/PageHeader';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
@@ -30,6 +30,7 @@ function MonitoringWorkspace() {
   const { establishmentId = '' } = useParams();
   const [searchParams] = useSearchParams();
   const fieldMode = searchParams.get('campo') === '1';
+  const requestedTaskId = searchParams.get('taskId');
   const { activeModules, isLoading: contextLoading, isError: contextError, isModulesError, error: contextErrorDetails, refetchModules } = useModuloActivo();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -312,6 +313,20 @@ function MonitoringWorkspace() {
     setObservedAt(overdue ? '' : new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,16));
     setRetroactive(overdue); setRetroactiveReason('');
   };
+  useEffect(() => {
+    if (!fieldMode || !requestedTaskId || !canRecord || recordTask?.id === requestedTaskId) return;
+    const requestedTask = tasks.find(task => task.id === requestedTaskId && ['pending', 'missed'].includes(task.status));
+    if (!requestedTask) return;
+    const overdue = taskIsOverdue(requestedTask);
+    setRecordTask(requestedTask);
+    setObservedValue('');
+    setObservedText('');
+    setRecordComment('');
+    setObservedAt(overdue ? '' : new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16));
+    setRetroactive(overdue);
+    setRetroactiveReason('');
+  }, [fieldMode, requestedTaskId, canRecord, tasks, recordTask?.id]);
+
   const submitRecord = (event: FormEvent) => {
     event.preventDefault();
     if (!recordTask || !observedAt || (taskIsOverdue(recordTask) && (!retroactive || retroactiveReason.trim().length < 3))) return;
