@@ -86,6 +86,34 @@ BEGIN
 END;
 $function$;
 
+
+CREATE OR REPLACE FUNCTION private.perito_create_inspection(
+  _workspace_id uuid,
+  _case_id uuid,
+  _scheduled_at timestamptz DEFAULT NULL,
+  _methodology text DEFAULT NULL,
+  _limitations text DEFAULT NULL
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  _property_id uuid;
+BEGIN
+  SELECT CASE WHEN count(*) = 1 THEN min(cp.property_id::text)::uuid ELSE NULL END
+  INTO _property_id
+  FROM public.perito_case_properties cp
+  WHERE cp.workspace_id = _workspace_id
+    AND cp.case_id = _case_id;
+
+  RETURN private.perito_create_inspection(
+    _workspace_id, _case_id, _scheduled_at, _methodology, _limitations, _property_id
+  );
+END;
+$function$;
+
 REVOKE ALL ON FUNCTION private.perito_create_inspection(uuid,uuid,timestamptz,text,text,uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION private.perito_create_inspection(uuid,uuid,timestamptz,text,text,uuid) TO authenticated;
 
