@@ -110,6 +110,38 @@ export function PeritoPropertyHistory() {
     },
   });
   const caseIds = useMemo(() => (linksQuery.data ?? []).map((link) => link.case_id), [linksQuery.data]);
+  // A vistoria pertence ao processo, não directamente ao imóvel. Só é seguro
+  // atribuir o histórico ao imóvel quando o processo tem exactamente um imóvel.
+  const casePropertyLinksQuery = useQuery({
+    queryKey: ['perito-property-history-case-properties', workspace?.id, caseIds],
+    enabled: !!workspace?.id && caseIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('perito_case_properties')
+        .select('case_id,property_id').eq('workspace_id', workspace!.id).in('case_id', caseIds);
+      if (error) throw error;
+      return (data ?? []) as Array<{ case_id: string; property_id: string }>;
+    },
+  });
+  const propertyAttributableCaseIds = useMemo(() => {
+    const byCase = new Map<string, string[]>();
+    for (const link of casePropertyLinksQuery.data ?? []) {
+      const properties = byCase.get(link.case_id) ?? [];
+      properties.push(link.property_id);
+      byCase.set(link.case_id, properties);
+    }
+    return [...byCase.entries()]
+      .filter(([, propertyIds]) => propertyIds.length === 1 && propertyIds[0] === propertyId)
+      .map(([caseId]) => caseId);
+  }, [casePropertyLinksQuery.data, propertyId]);
+  const ambiguousCaseCount = useMemo(() => {
+    const byCase = new Map<string, Set<string>>();
+    for (const link of casePropertyLinksQuery.data ?? []) {
+      const properties = byCase.get(link.case_id) ?? new Set<string>();
+      properties.add(link.property_id);
+      byCase.set(link.case_id, properties);
+    }
+    return [...byCase.values()].filter((properties) => properties.size > 1).length;
+  }, [casePropertyLinksQuery.data]);
   const casesQuery = useQuery({
     queryKey: ['perito-property-history-cases', workspace?.id, caseIds],
     enabled: !!workspace?.id && caseIds.length > 0,
@@ -123,7 +155,7 @@ export function PeritoPropertyHistory() {
     queryKey: ['perito-property-history-inspections', workspace?.id, caseIds],
     enabled: !!workspace?.id && caseIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_inspections').select('id,case_id,status,scheduled_at,performed_at,created_at').eq('workspace_id', workspace!.id).in('case_id', caseIds).order('performed_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
+      const { data, error } = await (supabase as any).from('perito_inspections').select('id,case_id,status,scheduled_at,performed_at,created_at').eq('workspace_id', workspace!.id).in('case_id', propertyAttributableCaseIds).order('performed_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as InspectionRecord[];
     },
@@ -132,7 +164,7 @@ export function PeritoPropertyHistory() {
     queryKey: ['perito-property-history-reports', workspace?.id, caseIds],
     enabled: !!workspace?.id && caseIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_reports').select('id,case_id,title,status,created_at').eq('workspace_id', workspace!.id).in('case_id', caseIds).order('created_at', { ascending: false });
+      const { data, error } = await (supabase as any).from('perito_reports').select('id,case_id,title,status,created_at').eq('workspace_id', workspace!.id).in('case_id', propertyAttributableCaseIds).order('created_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as ReportRecord[];
     },
@@ -146,8 +178,8 @@ export function PeritoPropertyHistory() {
 
   const visibleTimeline = timeline.filter((item) => timelineFilter === 'all' || item.kind === timelineFilter);
 
-  const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casesQuery.isLoading || inspectionsQuery.isLoading || reportsQuery.isLoading));
-  const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casesQuery.isError || inspectionsQuery.isError || reportsQuery.isError));
+  const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casePropertyLinksQuery.isLoading || casesQuery.isLoading)) || (propertyAttributableCaseIds.length > 0 && (inspectionsQuery.isLoading || reportsQuery.isLoading));
+  const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (propertyAttributableCaseIds.length > 0 && (inspectionsQuery.isError || reportsQuery.isError));
   const property = propertyQuery.data;
 
   return (
@@ -162,6 +194,7 @@ export function PeritoPropertyHistory() {
             <CardHeader><div className="flex items-start gap-3"><Building2 className="mt-1 h-5 w-5 text-muted-foreground" /><div className="min-w-0"><CardTitle className="text-lg">{property.address}</CardTitle><p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="h-3.5 w-3.5" />{[property.postal_code, property.locality].filter(Boolean).join(' ') || 'Localização complementar não registada'}</p></div></div></CardHeader>
             <CardContent className="flex flex-wrap items-center gap-2 text-sm"><Badge variant="outline">{propertyType[property.property_type] ?? property.property_type}</Badge><Badge variant="secondary">{caseIds.length} {caseIds.length === 1 ? 'processo associado' : 'processos associados'}</Badge>{property.description && <p className="w-full whitespace-pre-wrap text-muted-foreground">{property.description}</p>}</CardContent>
           </Card>
+          {ambiguousCaseCount > 0 && <Card><CardContent className="py-3 text-sm text-muted-foreground">Existem {ambiguousCaseCount} {ambiguousCaseCount === 1 ? 'processo associado a vários imóveis' : 'processos associados a vários imóveis'}. As respectivas vistorias e relatórios não são incluídos neste histórico porque ainda não existe uma associação explícita por vistoria. Assim evita-se atribuir ao imóvel registos que podem pertencer a outro.</CardContent></Card>}
           {inspectionsQuery.data && inspectionsQuery.data.length >= 2 && <PeritoInspectionComparison inspections={inspectionsQuery.data} workspaceId={workspace!.id} />}
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
