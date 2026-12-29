@@ -10,7 +10,7 @@ import { useReservasHoje } from '../hooks/useReservas';
 import { useAlterarEstadoReserva } from '../hooks/useAlterarEstadoReserva';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { toast } from '@/hooks/use-toast';
-import { useAlertasCuidados } from '../hooks/useClinico';
+import { useAlertasCuidados, useUpdateRegistoClinico } from '../hooks/useClinico';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspaceId } from '../hooks/useWorkspaceId';
@@ -60,11 +60,32 @@ export function AgendaDiaria() {
   const { data: reservas, isLoading: reservasLoading, isError: reservasError, refetch: refetchReservas } = useReservasHoje();
   const { data: alertas, isLoading: alertasLoading, isError: alertasError, refetch: refetchAlertas } = useAlertasCuidados();
   const { data: consultas, isLoading: consultasLoading, isError: consultasError, refetch: refetchConsultas } = useConsultasHoje();
+  const { canWrite } = useWorkspaceRole();
+  const updateClinico = useUpdateRegistoClinico();
   const hoje = new Date();
   const hojeStr = format(hoje, 'yyyy-MM-dd');
   const limiteSeteDias = format(addDays(hoje, 7), 'yyyy-MM-dd');
   const vencidos = (alertas ?? []).filter((a) => !!a.data_proxima && a.data_proxima < hojeStr);
   const proximos = (alertas ?? []).filter((a) => !!a.data_proxima && a.data_proxima >= hojeStr);
+  const alterarAcompanhamento = async (registo: RegistoClinicoComAnimal, estado: 'completed' | 'cancelled') => {
+    try {
+      await updateClinico.mutateAsync({
+        id: registo.id,
+        tipo: registo.tipo,
+        descricao: registo.descricao,
+        data_registo: registo.data_registo,
+        data_proxima: registo.data_proxima,
+        produto: registo.produto,
+        veterinario: registo.veterinario,
+        custo: registo.custo,
+        estado_acompanhamento: estado,
+        data_conclusao: estado === 'completed' ? hojeStr : null,
+      });
+      toast({ title: estado === 'completed' ? 'Acompanhamento concluído' : 'Acompanhamento cancelado' });
+    } catch (error) {
+      toast({ title: 'Não foi possível actualizar o acompanhamento', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -206,9 +227,11 @@ export function AgendaDiaria() {
                     {a.tipo}{a.produto && ` · ${a.produto}`}
                   </div>
                 </div>
-                <Badge variant="destructive">
-                  Vencido · {format(parseISO(a.data_proxima), 'd MMM yyyy', { locale: pt })}
-                </Badge>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="destructive">Vencido · {format(parseISO(a.data_proxima), 'd MMM yyyy', { locale: pt })}</Badge>
+                  {canWrite && <Button size="sm" variant="outline" disabled={updateClinico.isPending} onClick={(event) => { event.stopPropagation(); void alterarAcompanhamento(a as RegistoClinicoComAnimal, 'completed'); }}>Concluir</Button>}
+                  {canWrite && <Button size="sm" variant="ghost" disabled={updateClinico.isPending} onClick={(event) => { event.stopPropagation(); void alterarAcompanhamento(a as RegistoClinicoComAnimal, 'cancelled'); }}>Cancelar</Button>}
+                </div>
               </div>
             ))
           )}
@@ -240,10 +263,14 @@ export function AgendaDiaria() {
                     {a.tipo}{a.produto && ` · ${a.produto}`}
                   </div>
                 </div>
-                <Badge variant={a.data_proxima && a.data_proxima <= limiteSeteDias ? 'destructive' : 'outline'}>
-                  {a.data_proxima && a.data_proxima <= limiteSeteDias ? 'Até 7 dias · ' : ''}
-                  {a.data_proxima && format(parseISO(a.data_proxima), 'd MMM yyyy', { locale: pt })}
-                </Badge>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant={a.data_proxima && a.data_proxima <= limiteSeteDias ? 'destructive' : 'outline'}>
+                    {a.data_proxima && a.data_proxima <= limiteSeteDias ? 'Até 7 dias · ' : ''}
+                    {a.data_proxima && format(parseISO(a.data_proxima), 'd MMM yyyy', { locale: pt })}
+                  </Badge>
+                  {canWrite && <Button size="sm" variant="outline" disabled={updateClinico.isPending} onClick={(event) => { event.stopPropagation(); void alterarAcompanhamento(a as RegistoClinicoComAnimal, 'completed'); }}>Concluir</Button>}
+                  {canWrite && <Button size="sm" variant="ghost" disabled={updateClinico.isPending} onClick={(event) => { event.stopPropagation(); void alterarAcompanhamento(a as RegistoClinicoComAnimal, 'cancelled'); }}>Cancelar</Button>}
+                </div>
               </div>
             ))
           )}
