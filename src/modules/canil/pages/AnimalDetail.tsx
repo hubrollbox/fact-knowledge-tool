@@ -37,8 +37,8 @@ export function AnimalDetail() {
   const { data: animal, isLoading } = useAnimal(id);
   const updateAnimal = useUpdateAnimal();
   const { canWrite } = useWorkspaceRole();
-  const { data: registos } = useRegistosClinicos(id);
-  const { data: ninhadas } = useNinhadasDoAnimal(id);
+  const { data: registos, isLoading: registosLoading, isError: registosError } = useRegistosClinicos(id);
+  const { data: ninhadas, isLoading: ninhadasLoading, isError: ninhadasError } = useNinhadasDoAnimal(id);
   const { data: reservas, isLoading: reservasLoading, isError: reservasError } = useReservasDoAnimal(id);
   const [activeTab, setActiveTab] = useState('cronologia');
   const [tipoCronologia, setTipoCronologia] = useState<EventoCronologia['tipo'] | 'todos'>('todos');
@@ -184,9 +184,11 @@ export function AnimalDetail() {
             <div className="space-y-1"><Label htmlFor="cronologia-ate">Até</Label><Input id="cronologia-ate" type="date" value={dataAte} onChange={(e) => setDataAte(e.target.value)} /></div>
             {(tipoCronologia !== "todos" || dataDesde || dataAte) && <Button variant="ghost" size="sm" onClick={() => { setTipoCronologia("todos"); setDataDesde(""); setDataAte(""); }}>Limpar filtros</Button>}
           </CardContent></Card>
-          {reservasLoading && <p className="text-sm text-muted-foreground">A carregar estadias…</p>}
-          {reservasError && <p className="text-sm text-destructive">Não foi possível carregar as estadias. Os restantes registos continuam disponíveis.</p>}
-          {!eventosFiltrados.length ? <p className="text-sm text-muted-foreground">Não existem acontecimentos para os filtros seleccionados.</p> : (
+          {(reservasLoading || ninhadasLoading || registosLoading) && <p className="text-sm text-muted-foreground">A carregar acontecimentos…</p>}
+          {reservasError && <p className="text-sm text-destructive">Não foi possível carregar as estadias.</p>}
+          {ninhadasError && <p className="text-sm text-destructive">Não foi possível carregar as ninhadas.</p>}
+          {registosError && <p className="text-sm text-destructive">Não foi possível carregar o historial clínico.</p>}
+          {!reservasLoading && !ninhadasLoading && !registosLoading && !eventosFiltrados.length ? <p className="text-sm text-muted-foreground">Não existem acontecimentos para os filtros seleccionados.</p> : (
             <div className="space-y-3">{eventosFiltrados.map((evento) => <Card key={evento.id}><CardContent className="flex flex-wrap items-start justify-between gap-3 p-4">
               <div className="min-w-0 flex-1 space-y-1"><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{evento.origem}</Badge><span className="font-medium">{evento.titulo}</span>{evento.estado && <Badge variant="secondary">{evento.estado}</Badge>}</div>
                 <p className="text-sm text-muted-foreground">{evento.detalhe}</p><div className="space-y-0.5 text-xs text-muted-foreground">
