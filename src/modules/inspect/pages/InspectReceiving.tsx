@@ -175,7 +175,7 @@ function InspectReceivingWorkspace() {
       queryClient.invalidateQueries({ queryKey: ['inspect-receiving-products', workspace?.id, establishmentId] }),
       queryClient.invalidateQueries({ queryKey: ['inspect-receiving-receipts', workspace?.id, establishmentId] }),
       queryClient.invalidateQueries({ queryKey: ['inspect-receiving-items', workspace?.id, selectedReceipt] }),
-      queryClient.invalidateQueries({ queryKey: ['inspect-receiving-lot-links', selectedReceipt] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-receiving-lot-links', workspace?.id, selectedReceipt] }),
     ]);
   };
   const run = async (action: () => Promise<void>, success: string) => {
