@@ -6,6 +6,7 @@ import { DashboardMetricGrid } from '@/modules/experience/components/DashboardMe
 import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { useProcessos } from '../hooks/useProcessos';
 import { usePrazosUrgentes } from '../hooks/usePrazos';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { ProcessoCard } from '../components/ProcessoCard';
 import { PrazosBadge } from '../components/PrazosBadge';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import { ClientesConflitosCard } from '../components/ClientesConflitosCard';
 export function JuridicoDashboard() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { canWrite } = useWorkspaceRole();
   const {
     data: processos,
     isLoading,
@@ -33,11 +35,11 @@ export function JuridicoDashboard() {
   } = usePrazosUrgentes();
   const [novoOpen, setNovoOpen] = useState(false);
   useEffect(() => {
-    if (location.hash === '#novo-processo') {
+    if (location.hash === '#novo-processo' && canWrite) {
       setNovoOpen(true);
       navigate(location.pathname, { replace: true });
     }
-  }, [location.hash, location.pathname, navigate]);
+  }, [location.hash, location.pathname, navigate, canWrite]);
   const [search, setSearch] = useState('');
   const processosFiltrados = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-PT');
@@ -89,10 +91,10 @@ export function JuridicoDashboard() {
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <Briefcase className="mb-4 h-12 w-12 text-muted-foreground/40" />
             <p className="text-muted-foreground">Nenhum processo criado</p>
-            <Button variant="outline" className="mt-4" onClick={() => setNovoOpen(true)}>
+            {canWrite && <Button variant="outline" className="mt-4" onClick={() => setNovoOpen(true)}>
               <Plus className="mr-1.5 h-4 w-4" />
               Criar primeiro processo
-            </Button>
+            </Button>}
           </div>
         ) : (
           <>
