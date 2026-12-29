@@ -21,6 +21,7 @@ type AssignedInspection = {
   workspace_id: string;
   case_id: string;
   property_id: string | null;
+  inspection_type: string | null;
   status: string;
   scheduled_at: string | null;
   performed_at: string | null;
@@ -171,7 +172,7 @@ export function PeritoCampo() {
     enabled: !!user?.id,
     queryFn: async () => {
       const { data, error } = await db.from('perito_inspections')
-        .select('id,workspace_id,case_id,property_id,status,scheduled_at,performed_at')
+        .select('id,workspace_id,case_id,property_id,inspection_type,status,scheduled_at,performed_at')
         .eq('lead_technician_id', user!.id)
         .order('scheduled_at', { ascending: true, nullsFirst: false });
       if (error) throw error;
@@ -249,7 +250,7 @@ export function PeritoCampoVistoria() {
     enabled: !!user?.id && !!inspectionId,
     queryFn: async () => {
       const { data, error } = await db.from('perito_inspections')
-        .select('id,workspace_id,case_id,property_id,status,scheduled_at,performed_at,methodology,limitations')
+        .select('id,workspace_id,case_id,property_id,inspection_type,status,scheduled_at,performed_at,methodology,limitations')
         .eq('id', inspectionId!)
         .maybeSingle();
       if (error) throw error;
