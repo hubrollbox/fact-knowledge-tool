@@ -1743,10 +1743,15 @@ export default function FleetDashboard() {
                 <div className="flex items-center gap-2"><Badge variant={batch.status === 'ready_for_review' ? 'secondary' : batch.status === 'partially_rejected' ? 'outline' : batch.status === 'rejected' ? 'destructive' : 'outline'}>{batch.status === 'ready_for_review' ? 'Aguarda revisão' : batch.status === 'partially_rejected' ? 'Revisão parcial' : batch.status === 'rejected' ? 'Rejeitado' : batch.status}</Badge><Button size="sm" variant="outline" onClick={() => setExpandedImportBatchId(expanded ? null : batch.id)}>{expanded ? 'Fechar linhas' : 'Ver linhas'}</Button></div>
               </div>
               {expanded && <div className="space-y-2 border-t pt-3">
-                {importRowsQuery.isLoading ? <p className="text-xs text-muted-foreground">A carregar linhas…</p>
-                  : importRowsQuery.isError ? <p className="text-xs text-destructive">Não foi possível consultar as linhas deste relatório.</p>
-                  : (importRowsQuery.data ?? []).length === 0 ? <p className="text-xs text-muted-foreground">Este lote não tem linhas disponíveis para consulta.</p>
-                  : <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-xs"><thead><tr className="border-b text-muted-foreground"><th className="py-2 pr-3">Linha</th><th className="py-2 pr-3">Referência</th><th className="py-2 pr-3">Estado</th><th className="py-2 pr-3">Mapeamento</th><th className="py-2">Campos mapeados e observações</th><th className="py-2">Decisão</th></tr></thead><tbody>{(importRowsQuery.data ?? []).map(row => <tr key={row.id} className="border-b align-top"><td className="py-2 pr-3 tabular-nums">{row.source_row_number}</td><td className="py-2 pr-3">{row.source_record_key ?? '—'}</td><td className="py-2 pr-3">{row.row_status === 'pending' ? 'Pendente' : row.row_status === 'accepted' ? 'Aceite' : row.row_status === 'rejected' ? 'Rejeitada' : row.row_status === 'duplicate' ? 'Duplicada' : row.row_status}</td><td className="py-2 pr-3">{row.mapping_status}</td><td className="py-2">{Object.entries(row.source_payload?.mapped_fields ?? {}).filter(([field]) => field !== 'person_or_item').map(([field, value]) => <div key={field}><span className="text-muted-foreground">{field}:</span> {value || '—'}</div>)}{(row.warnings ?? []).map((warning, index) => <p key={index} className="text-amber-700">{warning}</p>)}</td><td className="py-2"><div className="flex flex-col items-start gap-2">
+                <QueryState
+                  loading={importRowsQuery.isLoading}
+                  error={importRowsQuery.isError ? 'Não foi possível consultar as linhas deste relatório.' : null}
+                  empty={(importRowsQuery.data ?? []).length === 0}
+                  emptyMessage="Este lote não tem linhas disponíveis para consulta."
+                  onRetry={() => { void importRowsQuery.refetch(); }}
+                  skeletonRows={2}
+                >
+                  <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-xs"><thead><tr className="border-b text-muted-foreground"><th className="py-2 pr-3">Linha</th><th className="py-2 pr-3">Referência</th><th className="py-2 pr-3">Estado</th><th className="py-2 pr-3">Mapeamento</th><th className="py-2">Campos mapeados e observações</th><th className="py-2">Decisão</th></tr></thead><tbody>{(importRowsQuery.data ?? []).map(row => <tr key={row.id} className="border-b align-top"><td className="py-2 pr-3 tabular-nums">{row.source_row_number}</td><td className="py-2 pr-3">{row.source_record_key ?? '—'}</td><td className="py-2 pr-3">{row.row_status === 'pending' ? 'Pendente' : row.row_status === 'accepted' ? 'Aceite' : row.row_status === 'rejected' ? 'Rejeitada' : row.row_status === 'duplicate' ? 'Duplicada' : row.row_status}</td><td className="py-2 pr-3">{row.mapping_status}</td><td className="py-2">{Object.entries(row.source_payload?.mapped_fields ?? {}).filter(([field]) => field !== 'person_or_item').map(([field, value]) => <div key={field}><span className="text-muted-foreground">{field}:</span> {value || '—'}</div>)}{(row.warnings ?? []).map((warning, index) => <p key={index} className="text-amber-700">{warning}</p>)}</td><td className="py-2"><div className="flex flex-col items-start gap-2">
                     {row.row_status === 'pending' && canManageFleet && <div className="flex flex-wrap gap-1"><Button size="sm" onClick={() => void decideImportRow(row, 'accept')} disabled={reviewSaving}>Aceitar</Button><Button size="sm" variant="outline" onClick={() => { setReviewTarget(row); setReviewReason(''); }} disabled={reviewSaving}>Rejeitar</Button></div>}
                     {row.row_status === 'accepted' && canManageFleet && canViewEconomics && <div className="flex flex-wrap items-center gap-1">
                       <Select value={calculationComponentByRow[row.id] ?? ''} onValueChange={value => setCalculationComponentByRow(current => ({ ...current, [row.id]: value }))}>
@@ -1762,7 +1767,8 @@ export default function FleetDashboard() {
                         <Button size="sm" variant="outline" onClick={() => void reviewImportCalculation(item, 'reject')} disabled={calculationSavingRowId === row.id}>Rejeitar</Button>
                       </div>}
                     </div>)}
-                  </div></td></tr>)}</tbody></table></div>}
+                  </div></td></tr>)}</tbody></table></div>
+                </QueryState>
               </div>}
             </div>;
           })}</div>
