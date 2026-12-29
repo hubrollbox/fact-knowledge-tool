@@ -1,4 +1,4 @@
-export type TipoEventoCronologia = 'identificacao' | 'ninhada' | 'estadia' | 'sanitario' | 'alteracao';
+export type TipoEventoCronologia = 'identificacao' | 'ninhada' | 'estadia' | 'sanitario' | 'reproducao' | 'alteracao';
 
 export interface EventoCronologia {
   id: string;
@@ -9,7 +9,7 @@ export interface EventoCronologia {
   dataIndicada: string | null;
   detalhe: string;
   origem: string;
-  destino: 'ficha' | 'clinico' | 'ninhadas' | 'agenda' | 'sem-registo';
+  destino: 'ficha' | 'clinico' | 'ninhadas' | 'agenda' | 'reproducao' | 'sem-registo';
   referenciaId?: string;
   estado?: string | null;
 }
