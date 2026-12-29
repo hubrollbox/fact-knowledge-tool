@@ -80,26 +80,16 @@ export function JuridicoDashboard() {
 
       <section aria-label="Consulta de processos" className="space-y-3">
         <DashboardSectionTitle>Consulta de processos</DashboardSectionTitle>
-        {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <QueryState loading skeletonRows={3}>{null}</QueryState>
-          </div>
-        ) : processosError ? (
-          <section role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
-            <p className="text-sm text-destructive">Não foi possível carregar os processos. Não é possível confirmar se existem processos neste workspace.</p>
-            <Button variant="outline" size="sm" onClick={() => void refetchProcessos()}>Tentar novamente</Button>
-          </section>
-        ) : !processos?.length ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <Briefcase className="mb-4 h-12 w-12 text-muted-foreground/40" />
-            <p className="text-muted-foreground">Nenhum processo criado</p>
-            {canWrite && <Button variant="outline" className="mt-4" onClick={() => setNovoOpen(true)}>
-              <Plus className="mr-1.5 h-4 w-4" />
-              Criar primeiro processo
-            </Button>}
-          </div>
-        ) : (
-          <>
+        <QueryState
+          loading={isLoading}
+          error={processosError ? 'Não foi possível carregar os processos. Não é possível confirmar se existem processos neste workspace.' : null}
+          empty={!isLoading && !processosError && !processos?.length}
+          emptyMessage="Nenhum processo criado."
+          emptyAction={canWrite ? <Button variant="outline" onClick={() => setNovoOpen(true)}><Plus className="mr-1.5 h-4 w-4" />Criar primeiro processo</Button> : null}
+          onRetry={() => { void refetchProcessos(); }}
+          skeletonRows={3}
+        >
+          {!!processos?.length && <>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar título, tipo ou tribunal" aria-label="Pesquisar processos" className="pl-9" />
@@ -120,8 +110,8 @@ export function JuridicoDashboard() {
                 })}
               </div>
             )}
-          </>
-        )}
+          </>}
+        </QueryState>
       </section>
 
       <ClientesConflitosCard />
