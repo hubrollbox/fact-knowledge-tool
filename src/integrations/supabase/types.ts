@@ -723,6 +723,28 @@ export type Database = {
           },
         ]
       }
+      canil_instalacoes: {
+        Row: { id: string; workspace_id: string; nome: string; descricao: string | null; activo: boolean; created_by: string | null; created_at: string; updated_at: string }
+        Insert: { id?: string; workspace_id: string; nome: string; descricao?: string | null; activo?: boolean; created_by?: string | null; created_at?: string; updated_at?: string }
+        Update: { id?: string; workspace_id?: string; nome?: string; descricao?: string | null; activo?: boolean; created_by?: string | null; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      canil_espacos: {
+        Row: { id: string; workspace_id: string; instalacao_id: string; nome: string; capacidade: number; estado: string; descricao: string | null; created_by: string | null; created_at: string; updated_at: string }
+        Insert: { id?: string; workspace_id: string; instalacao_id: string; nome: string; capacidade?: number; estado?: string; descricao?: string | null; created_by?: string | null; created_at?: string; updated_at?: string }
+        Update: { id?: string; workspace_id?: string; instalacao_id?: string; nome?: string; capacidade?: number; estado?: string; descricao?: string | null; created_by?: string | null; created_at?: string; updated_at?: string }
+        Relationships: [
+          { foreignKeyName: "canil_espacos_instalacao_fkey"; columns: ["workspace_id", "instalacao_id"]; isOneToOne: false; referencedRelation: "canil_instalacoes"; referencedColumns: ["workspace_id", "id"] }
+        ]
+      }
+      canil_reservas_historico: {
+        Row: { id: string; workspace_id: string; reserva_id: string; evento: string; valores_anteriores: Json | null; valores_novos: Json; actor_id: string | null; occurred_at: string }
+        Insert: { id?: string; workspace_id: string; reserva_id: string; evento: string; valores_anteriores?: Json | null; valores_novos: Json; actor_id?: string | null; occurred_at?: string }
+        Update: { id?: string; workspace_id?: string; reserva_id?: string; evento?: string; valores_anteriores?: Json | null; valores_novos?: Json; actor_id?: string | null; occurred_at?: string }
+        Relationships: [
+          { foreignKeyName: "canil_reservas_historico_reserva_id_fkey"; columns: ["reserva_id"]; isOneToOne: false; referencedRelation: "canil_reservas"; referencedColumns: ["id"] }
+        ]
+      }
       canil_reservas: {
         Row: {
           animal_id: string
@@ -771,6 +793,13 @@ export type Database = {
           workspace_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "canil_reservas_espaco_fkey"
+            columns: ["workspace_id", "espaco_id"]
+            isOneToOne: false
+            referencedRelation: "canil_espacos"
+            referencedColumns: ["workspace_id", "id"]
+          },
           {
             foreignKeyName: "canil_reservas_workspace_animal_fkey"
             columns: ["workspace_id", "animal_id"]
