@@ -17,7 +17,7 @@ type CaseLink = { case_id: string; property_id: string; is_primary: boolean };
 type CaseRecord = { id: string; reference: string; title: string; status: string };
 type InspectionRecord = { id: string; case_id: string; property_id: string | null; inspection_type: string | null; status: string; scheduled_at: string | null; performed_at: string | null; created_at: string };
 type ReportRecord = { id: string; case_id: string; title: string; status: string; created_at: string };
-type ReportVersionRecord = { id: string; report_id: string; version_number: number; status: 'draft' | 'issued'; issued_at: string | null; created_at: string };
+type ReportVersionRecord = { id: string; report_id: string; version_number: number; status: 'draft' | 'issued'; issued_at: string | null; created_at: string; content_snapshot: Record<string, unknown> };
 type PropertyObservationRecord = { id: string; inspection_id: string; title: string; anomaly_type: string | null; severity: string; observed_at: string };
 
 const caseStatus: Record<string, string> = { draft: 'Rascunho', open: 'Aberto', in_progress: 'Em curso', under_review: 'Em revisão', closed: 'Concluído', archived: 'Arquivado' };
@@ -165,10 +165,10 @@ export function PeritoPropertyHistory() {
     },
   });
   const reportsQuery = useQuery({
-    queryKey: ['perito-property-history-reports', workspace?.id, propertyAttributableCaseIds],
-    enabled: !!workspace?.id && propertyAttributableCaseIds.length > 0,
+    queryKey: ['perito-property-history-reports', workspace?.id, caseIds],
+    enabled: !!workspace?.id && caseIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_reports').select('id,case_id,title,status,created_at').eq('workspace_id', workspace!.id).in('case_id', propertyAttributableCaseIds).order('created_at', { ascending: false });
+      const { data, error } = await (supabase as any).from('perito_reports').select('id,case_id,title,status,created_at').eq('workspace_id', workspace!.id).in('case_id', caseIds).order('created_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as ReportRecord[];
     },
@@ -196,7 +196,7 @@ export function PeritoPropertyHistory() {
       const reportIds = (reportsQuery.data ?? []).map((item) => item.id);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito tables are not yet represented in generated Supabase types.
       const { data, error } = await (supabase as any).from('perito_report_versions')
-        .select('id,report_id,version_number,status,issued_at,created_at')
+        .select('id,report_id,version_number,status,issued_at,created_at,content_snapshot')
         .eq('workspace_id', workspace!.id).in('report_id', reportIds)
         .order('version_number', { ascending: false });
       if (error) throw error;
@@ -225,10 +225,16 @@ export function PeritoPropertyHistory() {
     ...(inspectionsQuery.data ?? []).map((item) => ({ id: item.id, kind: 'inspection' as const, date: item.performed_at ?? item.scheduled_at ?? item.created_at, caseId: item.case_id, title: 'Vistoria', inspectionType: item.inspection_type ?? '', statusKey: item.status, status: inspectionStatus[item.status] ?? item.status, detail: item.performed_at ? 'Realizada' : item.scheduled_at ? 'Agendada' : 'Sem data definida' })),
     ...(reportsQuery.data ?? []).flatMap((report) => {
       const versions = (reportVersionsQuery.data ?? []).filter((version) => version.report_id === report.id);
-      const issuedVersions = versions.filter((version) => version.status === 'issued' && !!version.issued_at);
+      const belongsToProperty = (version: ReportVersionRecord) => {
+        const snapshot = version.content_snapshot && typeof version.content_snapshot === 'object' ? version.content_snapshot : {};
+        const properties = Array.isArray(snapshot.properties) ? snapshot.properties : [];
+        return properties.some((entry) => !!entry && typeof entry === 'object' && (entry as Record<string, unknown>).id === propertyId);
+      };
+      const issuedVersions = versions.filter((version) => version.status === 'issued' && !!version.issued_at && belongsToProperty(version));
+      const isUnambiguousLegacyCase = propertyAttributableCaseIds.includes(report.case_id);
       return issuedVersions.length
         ? issuedVersions.map((version) => ({ id: version.id, reportId: report.id, kind: 'report' as const, date: version.issued_at!, caseId: report.case_id, title: report.title, inspectionType: '', statusKey: 'issued', status: 'Emitido', detail: 'Versão ' + version.version_number }))
-        : !versions.length && report.status === 'issued'
+        : !versions.length && report.status === 'issued' && isUnambiguousLegacyCase
           ? [{ id: report.id, reportId: report.id, kind: 'report' as const, date: report.created_at, caseId: report.case_id, title: report.title, inspectionType: '', statusKey: 'issued', status: 'Emitido', detail: 'Relatório emitido · versão histórica' }]
           : [];
     }),
@@ -247,15 +253,15 @@ export function PeritoPropertyHistory() {
   const availableStatuses = [...new Map(timeline.map((item) => [item.statusKey, item.status] as const)).entries()];
   const availableInspectionTypes = [...new Set((inspectionsQuery.data ?? []).map((item) => item.inspection_type?.trim()).filter((value): value is string => !!value))].sort((a, b) => a.localeCompare(b, 'pt-PT'));
 
-  const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casePropertyLinksQuery.isLoading || casesQuery.isLoading)) || (!!propertyId && inspectionsQuery.isLoading) || (!!inspectionsQuery.data?.length && propertyObservationQuery.isLoading) || (propertyAttributableCaseIds.length > 0 && (reportsQuery.isLoading || (!!reportsQuery.data?.length && reportVersionsQuery.isLoading)));
-  const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (!!propertyId && inspectionsQuery.isError) || (!!inspectionsQuery.data?.length && propertyObservationQuery.isError) || (propertyAttributableCaseIds.length > 0 && (reportsQuery.isError || reportVersionsQuery.isError));
+  const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casePropertyLinksQuery.isLoading || casesQuery.isLoading)) || (!!propertyId && inspectionsQuery.isLoading) || (!!inspectionsQuery.data?.length && propertyObservationQuery.isLoading) || (caseIds.length > 0 && (reportsQuery.isLoading || (!!reportsQuery.data?.length && reportVersionsQuery.isLoading)));
+  const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (!!propertyId && inspectionsQuery.isError) || (!!inspectionsQuery.data?.length && propertyObservationQuery.isError) || (caseIds.length > 0 && (reportsQuery.isError || (!!reportsQuery.data?.length && reportVersionsQuery.isError)));
   const property = propertyQuery.data;
   const retryHistory = () => Promise.all([
     propertyQuery.refetch(), linksQuery.refetch(),
     ...(caseIds.length > 0 ? [casePropertyLinksQuery.refetch(), casesQuery.refetch()] : []),
     ...(propertyId ? [inspectionsQuery.refetch()] : []),
     ...(inspectionsQuery.data?.length ? [propertyObservationQuery.refetch()] : []),
-    ...(propertyAttributableCaseIds.length > 0 ? [reportsQuery.refetch()] : []),
+    ...(caseIds.length > 0 ? [reportsQuery.refetch()] : []),
     ...(reportsQuery.data?.length ? [reportVersionsQuery.refetch()] : []),
   ]);
 
