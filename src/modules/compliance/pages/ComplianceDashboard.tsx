@@ -312,7 +312,7 @@ export default function ComplianceDashboard() {
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3"><DashboardSectionTitle level={3} className="flex items-center gap-2 text-lg font-semibold normal-case tracking-normal text-foreground"><FileText className="h-5 w-5" /> Actividades de tratamento</DashboardSectionTitle><Button type="button" size="sm" variant="outline" onClick={() => exportTreatments(treatments)} disabled={treatments.length === 0}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></CardHeader>
           <CardContent className="space-y-4">
-            {treatments.length === 0 ? <QueryState empty emptyMessage="Ainda não existem actividades registadas." /> : (
+            {treatments.length === 0 ? <QueryState empty emptyMessage="Ainda não existem actividades registadas.">{null}</QueryState> : (
               <div className="divide-y">
                 {treatments.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setSelectedId(item.id)}>
