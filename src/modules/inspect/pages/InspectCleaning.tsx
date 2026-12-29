@@ -32,7 +32,7 @@ function CleaningWorkspace() {
   const { establishmentId = '' } = useParams();
   const [searchParams] = useSearchParams();
   const fieldMode = searchParams.get('campo') === '1';
-  const { activeModules } = useModuloActivo();
+  const { activeModules, isLoading: contextLoading, isError: contextError, isModulesError, error: contextErrorDetails, refetchModules } = useModuloActivo();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -311,6 +311,9 @@ function CleaningWorkspace() {
     }, 'Correcção guardada no histórico');
   };
 
+  if (contextLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
+  if (contextError) return <div className="mx-auto max-w-2xl p-6"><Card role="alert"><CardHeader><CardTitle>Não foi possível confirmar o acesso ao Inspect</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">{contextErrorDetails instanceof Error ? contextErrorDetails.message : 'Confirme a ligação e tente novamente.'}</p><Button type="button" variant="outline" onClick={() => { if (isModulesError) void refetchModules(); else window.location.reload(); }}>Tentar novamente</Button></CardContent></Card></div>;
+  if (!activeModules.includes('inspect')) return <div className="mx-auto max-w-2xl p-6"><Card><CardHeader><CardTitle>Inspect indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">O módulo Inspect não está activo nesta sessão.</p></CardContent></Card></div>;
   if (failedQueries.length > 0) return <div className="mx-auto max-w-2xl p-6"><Card role="alert"><CardHeader><CardTitle>Não foi possível carregar a higienização</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">Uma ou mais consultas falharam. Os dados em falta não serão apresentados como listas vazias e o relatório fica indisponível até recuperar.</p><Button type="button" onClick={() => void retryFailedQueries()} disabled={pageQueriesLoading}><RefreshCw className="mr-2 h-4 w-4" />Tentar novamente</Button></CardContent></Card></div>;
   if (showPrintReport && pageQueriesLoading) return <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
