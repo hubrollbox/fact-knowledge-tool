@@ -35,8 +35,8 @@ import type { NinhadaComProgenitores, RegistoClinico } from '../types/canil';
 
 const CAMPOS_HISTORICO: Record<string, string> = {
   nome: 'Nome', raca: 'Raça', sexo: 'Sexo', data_nascimento: 'Nascimento',
-  numero_chip: 'Microchip', numero_lop: 'LOP', proprietario_nome: 'Proprietário',
-  observacoes: 'Observações', activo: 'Estado', tipo: 'Tipo', descricao: 'Descrição',
+  numero_chip: 'Microchip', numero_lop: 'LOP', proprietario_nome: 'Responsável',
+  proprietario_contacto: 'Contacto do responsável', observacoes: 'Observações', activo: 'Estado', tipo: 'Tipo', descricao: 'Descrição',
   data_registo: 'Data do registo', data_proxima: 'Próxima data', produto: 'Produto',
   veterinario: 'Veterinário', custo: 'Custo', estado_acompanhamento: 'Acompanhamento',
   data_conclusao: 'Conclusão',
