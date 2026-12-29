@@ -6,12 +6,14 @@ import { GlobalAdminSupportToday } from '@/components/dashboard/GlobalAdminSuppo
 import { CoreFinanceSummary } from '@/components/dashboard/CoreFinanceSummary';
 import { CoreProjectsSubjectsSummary } from '@/components/dashboard/CoreProjectsSubjectsSummary';
 import { ActiveModuleDashboardCards } from '@/components/dashboard/ActiveModuleDashboardCards';
+import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 
 export default function CoreDashboard() {
   const { isLoading, isError, isModulesError } = useModuloActivo();
 
   return (
     <AppLayout>
+      <DashboardPageContainer>
       <CoreFinanceSummary />
       <ActiveModuleDashboardCards />
       <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
@@ -40,6 +42,7 @@ export default function CoreDashboard() {
         )}
       </div>
       <CoreProjectsSubjectsSummary />
+      </DashboardPageContainer>
     </AppLayout>
   );
 }
