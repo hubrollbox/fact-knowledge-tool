@@ -147,6 +147,75 @@ CREATE TRIGGER canil_reservas_history
 AFTER INSERT OR UPDATE ON public.canil_reservas
 FOR EACH ROW EXECUTE FUNCTION public.canil_log_reserva_history();
 
+CREATE OR REPLACE FUNCTION public.canil_set_accommodation_updated_at()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public
+AS $
+BEGIN
+  NEW.updated_at := now();
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER canil_instalacoes_updated_at
+BEFORE UPDATE ON public.canil_instalacoes
+FOR EACH ROW EXECUTE FUNCTION public.canil_set_accommodation_updated_at();
+CREATE TRIGGER canil_espacos_updated_at
+BEFORE UPDATE ON public.canil_espacos
+FOR EACH ROW EXECUTE FUNCTION public.canil_set_accommodation_updated_at();
+
+CREATE OR REPLACE FUNCTION public.canil_validate_espaco_capacity_change()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $
+DECLARE
+  _ocupacao_maxima integer;
+BEGIN
+  IF NEW.capacidade IS NOT DISTINCT FROM OLD.capacidade THEN
+    RETURN NEW;
+  END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtextextended(NEW.workspace_id::text || ':' || NEW.id::text, 0));
+
+  WITH eventos AS (
+    SELECT data_entrada AS data, 1 AS delta
+    FROM public.canil_reservas
+    WHERE workspace_id = NEW.workspace_id
+      AND espaco_id = NEW.id
+      AND estado NOT IN ('cancelada', 'checkout')
+    UNION ALL
+    SELECT data_saida AS data, -1 AS delta
+    FROM public.canil_reservas
+    WHERE workspace_id = NEW.workspace_id
+      AND espaco_id = NEW.id
+      AND estado NOT IN ('cancelada', 'checkout')
+  ), por_data AS (
+    SELECT data, sum(delta) AS delta
+    FROM eventos
+    GROUP BY data
+  ), ocupacao AS (
+    SELECT sum(delta) OVER (ORDER BY data ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS total
+    FROM por_data
+  )
+  SELECT COALESCE(max(total), 0)::integer INTO _ocupacao_maxima FROM ocupacao;
+
+  IF _ocupacao_maxima > NEW.capacidade THEN
+    RAISE EXCEPTION 'A capacidade não pode ser reduzida abaixo da ocupação já reservada (ocupação máxima: %, nova capacidade: %)',
+      _ocupacao_maxima, NEW.capacidade
+      USING ERRCODE = '23514';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER canil_espacos_capacity_guard
+BEFORE UPDATE OF capacidade ON public.canil_espacos
+FOR EACH ROW EXECUTE FUNCTION public.canil_validate_espaco_capacity_change();
+
 CREATE OR REPLACE FUNCTION public.canil_prevent_accommodation_workspace_change()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -193,6 +262,8 @@ CREATE POLICY canil_reservas_historico_select ON public.canil_reservas_historico
 REVOKE ALL ON FUNCTION public.canil_validate_reserva_espaco() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.canil_log_reserva_history() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.canil_prevent_accommodation_workspace_change() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.canil_set_accommodation_updated_at() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.canil_validate_espaco_capacity_change() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON public.canil_instalacoes, public.canil_espacos, public.canil_reservas_historico FROM anon, PUBLIC;
 GRANT SELECT, INSERT, UPDATE ON public.canil_instalacoes, public.canil_espacos TO authenticated;
 GRANT SELECT ON public.canil_reservas_historico TO authenticated;
