@@ -1,6 +1,6 @@
 # FKT — Arquitectura transversal Campo / Escritório
 
-**Estado:** especificação inicial para validação antes da implementação  
+**Estado:** especificação conceptual anterior; a decisão de distribuição foi actualizada em 29-12-2026. Consultar `docs/product/FKT-CAMPO-ESCRITORIO-CAPABILITY-MATRIX.md` e o README para o modelo actual de aplicações.  
 **Referência:** auditoria read-only de 03/12/2026 · commit 6483b2c7f8d8e3d1d0cb400fe0fa9695f59434e6  
 **Issue:** #468
 
@@ -31,7 +31,7 @@ Um telemóvel pode abrir Escritório; um tablet ou computador pode abrir Campo. 
 2. **Superfície Campo:** interface operacional, captura e execução simplificadas.
 3. **Superfície Escritório:** interface completa para análise, decisão, gestão e configuração.
 
-Uma única aplicação, identidade, workspace, fonte de verdade e modelo de autorização. Os módulos mantêm a propriedade das suas entidades, regras profissionais, validações e históricos.
+Uma única plataforma, identidade, workspace, fonte de verdade e modelo de autorização, distribuída pelos destinos FKT Campo e FKT Escritório. A separação de aplicações não cria contas, workspaces ou backends independentes. Os módulos mantêm a propriedade das suas entidades, regras profissionais, validações e históricos.
 
 ## 4. Princípios obrigatórios
 
@@ -305,3 +305,8 @@ A implementação deve seguir esta especificação transversal. A actual rota pr
 **Sequência técnica:** (1) inventariar dependências e testes da fila Works; (2) definir interfaces e serviço Core sem mudar o schema IndexedDB existente; (3) introduzir adaptador Works e provar paridade; (4) migrar o encaminhamento/shell para o contexto Campo transversal; (5) só depois implementar adaptadores adicionais, um módulo de cada vez.
 
 Esta direcção substitui qualquer trabalho isolado de extensão da fila de fotografias Campo em Works. Não autoriza migrations remotas nem alterações à Supabase oficial.
+
+
+## 10. Nota de actualização — distribuição Campo / Escritório (29-12-2026)
+
+A formulação histórica «uma única aplicação» refere-se à plataforma e à fonte de verdade partilhadas, não a um único pacote instalável. A decisão de produto passou a contemplar FKT Campo como aplicação móvel dedicada e FKT Escritório como aplicação desktop e experiência web, com versão móvel gratuita prevista. Os artefactos publicados são de avaliação e a validação em equipamentos reais permanece separada. A primeira fase mantém-se online; não anunciar offline transversal.
