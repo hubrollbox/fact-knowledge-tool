@@ -149,15 +149,14 @@ A capacidade de avaliador é sempre uma atribuição funcional explícita, indep
 ## 6. Evidências, tarefas e histórico
 
 - `core_tasks` já é uma tabela transversal com workspace, prazo, prioridade, estado e referência opcional a registo de módulo. Pode ser reutilizada para tarefas simples, mas não substitui `compliance_actions` nem o histórico imutável das decisões.
-- A auditoria não demonstrou um serviço documental transversal com políticas adequadas a entidades Compliance. Decisão F0: o MVP usa armazenamento privado dedicado ao Compliance; não reutilizar buckets legados de outros módulos nem criar uma camada comum sem contrato transversal aprovado.
-- A decisão sobre armazenamento privado está aprovada, mas não existe ainda bucket Compliance. O nome, caminhos, limites, MIME types, verificação de ficheiros, ciclo de vida e policies devem ser fechados em F1 após auditoria do pipeline de ficheiros.
-- O caminho de Storage nunca funciona como autorização; cada operação valida membership, capacidade funcional, módulo activo e associação ao registo.
-- Não guardar URLs públicas ou URLs assinadas permanentes na BD.
-- A leitura do objecto deve revalidar autorização em cada pedido; conhecer o caminho não confere acesso.
-- No MVP, o upload deve ser não destrutivo: não usar `upsert` nem permitir UPDATE/DELETE de objectos pelos utilizadores. Uma substituição é um novo objecto/evidência, com nova referência e histórico; qualquer limpeza excepcional é uma operação controlada e auditada.
-- As policies de Storage devem validar bucket, formato do caminho, workspace, membership, módulo activo e existência da relação de metadados; a validação MIME do bucket não substitui verificação do conteúdo do ficheiro.
-- A exportação deve ser reconstruível a partir de snapshots/versionamentos e guardar checksum, data e âmbito.
-- A remoção de uma evidência não deve apagar a existência histórica da referência; deve produzir um evento e respeitar a política de retenção aprovada.
+- O FKT Cofre é o proprietário da identidade documental, versões, eventos, bytes e ciclo de vida. Compliance não cria bucket, Storage path, scanner, versionamento, serviço de leitura/descarga ou política documental paralela.
+- Cada `compliance_evidence` referencia o documento canónico e a versão exacta em `private.fkt_documents` e `private.fkt_document_versions`, com integridade composta por `workspace_id`. O domínio Compliance mantém apenas classificação/contexto e relações tipadas com controlos, avaliações e acções.
+- A autorização é conjunta: Compliance valida membership, workspace, módulo activo, papel/capacidade e alvo; o Cofre valida acesso documental e estado de segurança. Acesso de Editor/Viewer não se presume e depende da matriz efectiva do Cofre.
+- A leitura, listagem, associação e exportação revalidam autorização em cada operação. Conhecer um identificador documental não confere acesso.
+- Substituir um documento no Cofre não altera a versão histórica referenciada por uma evidência já usada numa avaliação.
+- Exportações de Compliance são documentos do Cofre, associados ao registo `compliance_exports` e à versão exacta emitida. O manifesto preserva o âmbito e os itens incluídos.
+- Retirada/arquivo de uma evidência no domínio Compliance não apaga o documento nem o histórico do Cofre; deve manter a referência histórica e respeitar a política de retenção aplicável.
+- Formatos, limites, inspecção antimalware, retenção e permissões são gates do Cofre/F1b; não os reimplementar em Compliance nem declarar capacidades sem prova.
 
 ## 7. Activação e publicação
 
@@ -201,11 +200,11 @@ O texto oficial do artigo 30.º do RGPD identifica os elementos do registo de ac
 
 - **Aprovado:** perfil organizacional principal 1:1 por workspace no MVP.
 - **Aprovado:** capacidade de avaliador atribuída explicitamente; nunca inferida do papel Core.
-- **Aprovado:** evidências em armazenamento privado dedicado, sem URL pública ou URL assinada persistida.
+- **Aprovado:** evidências referenciam documentos e versões do FKT Cofre; Compliance não possui armazenamento documental próprio.
 - **Aprovado:** histórico append-only e snapshots/versionamento das decisões.
 - **Aprovado:** sem prazos universais nem eliminação automática no MVP inicial; política por categoria obrigatória antes de dados reais/piloto.
 - **Aprovado:** catálogo normativo global separado da revisão jurídica profissional.
-- **F1 por fechar:** campos físicos mínimos do perfil e dos tratamentos, contrato concreto de ficheiros, exportação inicial e implementação/revogação da capacidade de avaliador.
+- **F1 por fechar:** campos físicos mínimos do perfil e dos tratamentos, exportação inicial e implementação/revogação da capacidade de avaliador. O contrato de ficheiros é do Cofre e está acompanhado em #524; faltam validar adaptador e permissões efectivas.
 
 **Estado actualizado em 05/12/2026:** a arquitectura F0 está aprovada. A `main` contém uma migração candidata F1 para perfil organizacional e registo de actividades de tratamento, testes pgTAP correspondentes e uma interface React para esses dois fluxos, incluindo histórico de revisões e exportação CSV. A migração está identificada como local/CI e não foi confirmada como aplicada à Supabase remota. A interface depende dessa migração. Não estão demonstrados catálogo normativo validado, requisitos/controlos/avaliações/acções operacionais, evidências/Storage F1b, nem validação integrada de segurança. Não existe autorização de activação ou de piloto com dados reais. A migração de suporte FAQ/tickets, por si só, não constitui implementação do módulo.
 
