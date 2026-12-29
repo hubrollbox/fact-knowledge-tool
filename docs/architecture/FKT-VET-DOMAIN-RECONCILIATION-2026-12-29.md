@@ -229,3 +229,12 @@ Foi acrescentada a migração `20261229160000_fkt_vet_clinical_data_integrity.sq
 As mutações de ninhadas validam datas de cobertura/parto e totais (inteiros não negativos; sobreviventes não superiores ao total), tanto na criação como na edição. As mutações de cachorros validam preços de venda finitos e não negativos, incluindo alterações directas. A edição de cachorros invalida também as consultas de histórico longitudinal. O formulário de pesagens usa agora a data local também no campo de observações, eliminando a última conversão UTC identificada nesta página.
 
 Commit: `099f2ac7f73e330c7371203349c91e8b5ac58830` (invariantes nas mutações); `1e399da35374f77d309f28266bd65f702a96ba3d` (data local). Sem alterações ao esquema ou à Supabase remota; sem testes executados.
+
+
+## Integridade de ninhadas na base de dados
+
+A migração `20261229173000_fkt_vet_litter_integrity.sql` acrescenta validação na fronteira da base de dados: parto não anterior à cobertura; totais e sobreviventes não negativos; sobreviventes não superiores ao total; preço de venda não negativo. As constraints são `NOT VALID`, preservando registos históricos existentes enquanto aplicam as regras a novas escritas e actualizações.
+
+Um trigger valida ainda que a mãe e o pai são animais distintos, existem no mesmo workspace da ninhada e têm o sexo correspondente ao papel parental. A validação não depende apenas da interface ou dos hooks.
+
+Migração criada no repositório, commit `5595ef446419c6e9a05ba19feb528704197d2ac8`. Não aplicada à Supabase remota nem testada.
