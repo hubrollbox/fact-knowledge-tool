@@ -156,7 +156,7 @@ export function AnimalDetail() {
       });
     });
     return ordenarEventosCronologia(items);
-  }, [animal, ninhadas, reservas, registos, historico, id]);
+  }, [animal, ninhadas, reservas, registos, historico, eventosReprodutivos, id]);
   const eventosFiltrados = filtrarEventosCronologia(eventos, tipoCronologia, dataDesde, dataAte);
   const registosClinicosFiltrados = useMemo(() => (registos ?? []).filter((registo) => {
     if (tipoClinico !== 'todos' && registo.tipo !== tipoClinico) return false;
