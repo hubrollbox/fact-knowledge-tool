@@ -18,6 +18,19 @@ describe('cronologia longitudinal do animal', () => {
     expect(ordenarEventosCronologia(input).map((item) => item.id)).toEqual(['registo-recente', 'registo-antigo']);
   });
 
+  it('remove referências duplicadas sem alterar a lista original', () => {
+    const original = evento('clinico-1', '2025-03-10');
+    const repetido = { ...original, titulo: 'Cópia duplicada' };
+    const input = [original, repetido, evento('clinico-2', '2025-03-11')];
+
+    const resultado = ordenarEventosCronologia(input);
+
+    expect(resultado.map((item) => item.id)).toEqual(['clinico-2', 'clinico-1']);
+    expect(resultado.filter((item) => item.id === 'clinico-1')).toHaveLength(1);
+    expect(resultado.find((item) => item.id === 'clinico-1')?.titulo).toBe('clinico-1');
+    expect(input).toHaveLength(3);
+  });
+
   it('filtra por tipo e intervalo da data do acontecimento', () => {
     const input = [evento('dentro', '2025-05-10'), evento('fora', '2024-05-10'), evento('sem-data', null), evento('ninhada', '2025-05-11', null, 'ninhada')];
     expect(filtrarEventosCronologia(input, 'sanitario', '2025-01-01', '2025-12-31').map((item) => item.id)).toEqual(['dentro']);
