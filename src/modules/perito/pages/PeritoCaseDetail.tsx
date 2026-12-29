@@ -23,7 +23,7 @@ type Inspection = { id: string; property_id: string | null; inspection_type: str
 type PropertyRecord = { id: string; address: string; locality: string | null; postal_code: string | null; property_type: string };
 type CaseProperty = { id: string; property_id: string; is_primary: boolean };
 type Participant = { id: string; display_name: string; participant_role: string; organisation: string | null; email: string | null; phone: string | null; notes: string | null; created_at: string };
-type WorkspaceTechnician = { user_id: string; role: string };
+type WorkspaceTechnician = { user_id: string; display_name: string; workspace_role: string };
 
 const inspectionLabels: Record<string, string> = { planned: 'Planeada', in_progress: 'Em curso', completed: 'Concluída', cancelled: 'Cancelada' };
 
@@ -128,15 +128,11 @@ export function PeritoCaseDetail() {
     queryKey: ['perito-inspection-technicians', workspace?.id],
     enabled: !!workspace?.id && canWrite,
     queryFn: async () => {
-      const [{ data: members, error: membersError }, { data: owner, error: ownerError }] = await Promise.all([
-        supabase.from('workspace_members').select('user_id, role').eq('workspace_id', workspace!.id),
-        supabase.from('workspaces').select('user_id').eq('id', workspace!.id).maybeSingle(),
-      ]);
-      if (membersError) throw membersError;
-      if (ownerError) throw ownerError;
-      const rows: WorkspaceTechnician[] = (members ?? []).map((member) => ({ user_id: member.user_id, role: member.role }));
-      if (owner?.user_id && !rows.some((member) => member.user_id === owner.user_id)) rows.unshift({ user_id: owner.user_id, role: 'owner' });
-      return rows.filter((member) => ['owner', 'editor', 'viewer'].includes(member.role));
+      const { data, error } = await (supabase as any).rpc('perito_inspection_technician_options', {
+        _workspace_id: workspace!.id,
+      });
+      if (error) throw error;
+      return (data ?? []) as WorkspaceTechnician[];
     },
   });
 
@@ -275,7 +271,7 @@ export function PeritoCaseDetail() {
         {showNewInspection && <Card><CardHeader><CardTitle className="text-base">Preparar vistoria</CardTitle></CardHeader><CardContent className="space-y-3">
           <div className="space-y-1"><label className="text-sm font-medium">Imóvel abrangido</label><Select value={selectedInspectionPropertyId} onValueChange={setSelectedInspectionPropertyId}><SelectTrigger><SelectValue placeholder="Seleccionar imóvel do processo" /></SelectTrigger><SelectContent>{(casePropertiesQuery.data ?? []).map((link) => { const property = (propertiesQuery.data ?? []).find((item) => item.id === link.property_id); return <SelectItem key={link.property_id} value={link.property_id}>{property?.address ?? 'Imóvel sem morada disponível'}{link.is_primary ? ' · Principal' : ''}</SelectItem>; })}</SelectContent></Select>{!casePropertiesQuery.isLoading && !casePropertiesQuery.isError && !casePropertiesQuery.data?.length && <p className="text-xs text-destructive">Associe primeiro um imóvel a este processo para poder criar a vistoria.</p>}{casePropertiesQuery.isError && <p className="text-xs text-destructive">Não foi possível carregar os imóveis do processo.</p>}</div>
           <div className="space-y-1"><label htmlFor="perito-inspection-type" className="text-sm font-medium">Tipo de vistoria</label><Input id="perito-inspection-type" value={inspectionType} onChange={(event) => setInspectionType(event.target.value)} maxLength={120} placeholder="Ex.: Vistoria de entrada, pré-compra, periódica…" /></div>
-          <div className="space-y-1"><label className="text-sm font-medium">Técnico responsável (opcional)</label><Select value={selectedInspectionTechnicianId} onValueChange={setSelectedInspectionTechnicianId}><SelectTrigger><SelectValue placeholder={inspectionTechniciansQuery.isLoading ? 'A carregar membros…' : 'Seleccionar técnico responsável'} /></SelectTrigger><SelectContent>{(inspectionTechniciansQuery.data ?? []).map((member) => <SelectItem key={member.user_id} value={member.user_id}>{member.role === 'owner' ? 'Proprietário' : member.role === 'editor' ? 'Editor' : 'Viewer'} · {member.user_id.slice(0, 8)}</SelectItem>)}</SelectContent></Select>{inspectionTechniciansQuery.isError && <div className="flex items-center gap-2"><p className="text-xs text-destructive">Não foi possível carregar os membros.</p><Button size="sm" variant="outline" onClick={() => inspectionTechniciansQuery.refetch()} disabled={inspectionTechniciansQuery.isFetching}>Tentar novamente</Button></div>}<p className="text-xs text-muted-foreground">Pode atribuir um técnico agora ou fazê-lo depois. A atribuição não altera as permissões do workspace.</p></div>
+          <div className="space-y-1"><label className="text-sm font-medium">Técnico responsável (opcional)</label><Select value={selectedInspectionTechnicianId} onValueChange={setSelectedInspectionTechnicianId}><SelectTrigger><SelectValue placeholder={inspectionTechniciansQuery.isLoading ? 'A carregar membros…' : 'Seleccionar técnico responsável'} /></SelectTrigger><SelectContent>{(inspectionTechniciansQuery.data ?? []).map((member) => <SelectItem key={member.user_id} value={member.user_id}>{member.display_name} · {member.workspace_role === 'owner' ? 'Proprietário' : member.workspace_role === 'editor' ? 'Editor' : 'Viewer'}</SelectItem>)}</SelectContent></Select>{inspectionTechniciansQuery.isError && <div className="flex items-center gap-2"><p className="text-xs text-destructive">Não foi possível carregar os membros.</p><Button size="sm" variant="outline" onClick={() => inspectionTechniciansQuery.refetch()} disabled={inspectionTechniciansQuery.isFetching}>Tentar novamente</Button></div>}<p className="text-xs text-muted-foreground">Pode atribuir um técnico agora ou fazê-lo depois. A atribuição não altera as permissões do workspace.</p></div>
           <div className="space-y-1"><label htmlFor="perito-scheduled-at" className="text-sm font-medium">Data e hora previstas (opcional)</label><Input id="perito-scheduled-at" type="datetime-local" value={scheduledAt} onChange={(event) => setScheduledAt(event.target.value)} /></div>
           <div className="space-y-1"><label htmlFor="perito-methodology" className="text-sm font-medium">Metodologia (opcional)</label><Textarea id="perito-methodology" value={methodology} onChange={(event) => setMethodology(event.target.value)} placeholder="Ex.: inspecção visual e medições não destrutivas." /></div>
           <div className="space-y-1"><label htmlFor="perito-limitations" className="text-sm font-medium">Limitações previstas (opcional)</label><Textarea id="perito-limitations" value={limitations} onChange={(event) => setLimitations(event.target.value)} placeholder="Ex.: zonas inacessíveis ou elementos ocultos." /></div>
