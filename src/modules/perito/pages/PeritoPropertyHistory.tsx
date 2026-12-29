@@ -1,14 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- Perito schema is not yet included in the generated Supabase client. */
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Building2, CalendarClock, ClipboardCheck, FileText, History, MapPin } from 'lucide-react';
+import { ArrowLeft, Building2, CalendarClock, ClipboardCheck, FileText, History, MapPin, Search } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { QueryState } from '@/components/common/QueryState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 type PropertyRecord = { id: string; address: string; postal_code: string | null; locality: string | null; property_type: string; description: string | null; created_at: string };
@@ -116,6 +117,56 @@ export function PeritoPropertyHistory() {
             {caseIds.length === 0 && <p className="text-sm text-muted-foreground">Este imóvel ainda não está associado a processos.</p>}
           </section>
         </>}
+    </div>
+  );
+}
+
+
+export function PeritoPropertiesDirectory() {
+  const { workspace } = useModuloActivo();
+  const [search, setSearch] = useState('');
+  const propertiesQuery = useQuery({
+    queryKey: ['perito-properties-directory', workspace?.id],
+    enabled: !!workspace?.id,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('perito_properties')
+        .select('id,address,postal_code,locality,property_type,created_at')
+        .eq('workspace_id', workspace!.id).order('address');
+      if (error) throw error;
+      return (data ?? []) as Array<Pick<PropertyRecord, 'id' | 'address' | 'postal_code' | 'locality' | 'property_type' | 'created_at'>>;
+    },
+  });
+  const linksQuery = useQuery({
+    queryKey: ['perito-properties-directory-links', workspace?.id],
+    enabled: !!workspace?.id,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('perito_case_properties')
+        .select('property_id').eq('workspace_id', workspace!.id);
+      if (error) throw error;
+      return (data ?? []) as Array<{ property_id: string }>;
+    },
+  });
+  const counts = useMemo(() => {
+    const result = new Map<string, number>();
+    for (const link of linksQuery.data ?? []) result.set(link.property_id, (result.get(link.property_id) ?? 0) + 1);
+    return result;
+  }, [linksQuery.data]);
+  const filtered = useMemo(() => {
+    const term = search.trim().toLocaleLowerCase('pt-PT');
+    return (propertiesQuery.data ?? []).filter((item) =>
+      !term || [item.address, item.locality ?? '', item.postal_code ?? ''].some((value) => value.toLocaleLowerCase('pt-PT').includes(term))
+    );
+  }, [propertiesQuery.data, search]);
+
+  return (
+    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-6">
+      <div><Button asChild variant="ghost" size="sm"><Link to="/perito"><ArrowLeft className="mr-2 h-4 w-4" />Voltar a FKT Vistoria</Link></Button></div>
+      <PageHeader title="Imóveis" description="Consulte os imóveis registados e abra o respectivo histórico técnico." />
+      <div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input className="pl-9" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar morada, localidade ou código postal…" /></div>
+      {propertiesQuery.isLoading || linksQuery.isLoading ? <QueryState loading skeletonRows={4}>{null}</QueryState> :
+        propertiesQuery.isError || linksQuery.isError ? <p role="alert" className="text-sm text-destructive">Não foi possível carregar os imóveis deste workspace.</p> :
+        filtered.length === 0 ? <Card><CardContent className="py-10 text-center"><Building2 className="mx-auto mb-2 h-8 w-8 text-muted-foreground" /><p className="font-medium">{search ? 'Não foram encontrados imóveis' : 'Ainda não existem imóveis registados'}</p><p className="mt-1 text-sm text-muted-foreground">{search ? 'Altere os termos da pesquisa.' : 'Os imóveis ficam disponíveis aqui depois de serem registados num processo de vistoria.'}</p></CardContent></Card> :
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{filtered.map((item) => <Link key={item.id} to={'/perito/imoveis/' + item.id}><Card className="h-full transition-colors hover:border-primary/50"><CardHeader className="pb-2"><CardTitle className="text-base">{item.address}</CardTitle></CardHeader><CardContent className="space-y-2 text-sm text-muted-foreground"><p>{[item.postal_code, item.locality].filter(Boolean).join(' ') || 'Localização complementar não registada'}</p><div className="flex flex-wrap gap-2"><Badge variant="outline">{propertyType[item.property_type] ?? item.property_type}</Badge><Badge variant="secondary">{counts.get(item.id) ?? 0} processos</Badge></div></CardContent></Card></Link>)}</div>}
     </div>
   );
 }
