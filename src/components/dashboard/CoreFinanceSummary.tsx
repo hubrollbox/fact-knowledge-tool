@@ -155,10 +155,10 @@ export function CoreFinanceSummary() {
         let outflows = 0;
         let balance = 0;
         assetAccounts.forEach(account => {
-          if (account.opening_balance_date > validEnd) return;
+          if (account.opening_balance_date > monthEnd) return;
           balance += Number(account.opening_balance);
           transactions.forEach(tx => {
-            if (tx.account_id !== account.id || tx.transaction_date < account.opening_balance_date || tx.transaction_date > validEnd) return;
+            if (tx.account_id !== account.id || tx.transaction_date < account.opening_balance_date || tx.transaction_date > monthEnd) return;
             if (tx.transaction_type === 'income' || tx.transaction_type === 'transfer_in') balance += Number(tx.amount);
             else if (tx.transaction_type === 'expense' || tx.transaction_type === 'transfer_out') balance -= Number(tx.amount);
             if (tx.transaction_date.startsWith(month.key)) {
