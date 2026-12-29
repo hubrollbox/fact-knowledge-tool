@@ -27,6 +27,7 @@ const propertyType: Record<string, string> = { residential: 'Residencial', comme
 
 type ComparisonObservation = { id: string; inspection_id: string; area_id: string | null; title: string; description: string; anomaly_type: string | null; severity: string; observed_at: string };
 type ComparisonArea = { id: string; inspection_id: string; name: string };
+type ComparisonMeasurement = { id: string; observation_id: string; metric: string; measured_value: number; unit: string; method: string | null; instrument: string | null; measured_at: string };
 
 function PeritoInspectionComparison({ inspections, workspaceId }: { inspections: InspectionRecord[]; workspaceId: string }) {
   const [leftId, setLeftId] = useState(inspections[0]?.id ?? '');
@@ -47,9 +48,18 @@ function PeritoInspectionComparison({ inspections, workspaceId }: { inspections:
       ]);
       if (observationsResult.error) throw observationsResult.error;
       if (areasResult.error) throw areasResult.error;
+      const observationIds = (observationsResult.data ?? []).map((item: ComparisonObservation) => item.id);
+      const measurementsResult = observationIds.length
+        ? await (supabase as any).from('perito_measurements')
+            .select('id,observation_id,metric,measured_value,unit,method,instrument,measured_at')
+            .eq('workspace_id', workspaceId).in('observation_id', observationIds)
+            .order('measured_at', { ascending: false })
+        : { data: [], error: null };
+      if (measurementsResult.error) throw measurementsResult.error;
       return {
         observations: (observationsResult.data ?? []) as ComparisonObservation[],
         areas: (areasResult.data ?? []) as ComparisonArea[],
+        measurements: (measurementsResult.data ?? []) as ComparisonMeasurement[],
       };
     },
   });
@@ -86,6 +96,7 @@ function PeritoInspectionComparison({ inspections, workspaceId }: { inspections:
           </div>
           <p className="mt-1 text-xs text-muted-foreground">{item.area_id ? areaNames.get(item.area_id) ?? 'Zona não identificada' : 'Sem zona associada'}{item.anomaly_type ? ' · ' + item.anomaly_type : ''}</p>
           <p className="mt-2 whitespace-pre-wrap text-sm">{item.description}</p>
+          {(() => { const measurements = (comparisonQuery.data?.measurements ?? []).filter((measurement) => measurement.observation_id === item.id); return measurements.length ? <div className="mt-3 space-y-1 rounded-md bg-muted/40 p-2"><p className="text-xs font-semibold">Medições registadas</p>{measurements.map((measurement) => <div key={measurement.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm"><span>{measurement.metric}</span><span className="font-medium tabular-nums">{measurement.measured_value} {measurement.unit}</span></div>)}</div> : null; })()}
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted-foreground">{new Date(item.observed_at).toLocaleString('pt-PT')}</p><Button asChild size="sm" variant="outline"><Link to={(() => { const source = inspections.find((entry) => entry.id === inspectionId); return source ? '/perito/processo/' + source.case_id + '/vistoria/' + source.id + '#perito-observation-' + item.id : '/perito'; })()}>Abrir observação</Link></Button></div>
         </div>)}
       <Button asChild size="sm" variant="outline"><Link to={(() => { const item = inspections.find((entry) => entry.id === inspectionId); return item ? '/perito/processo/' + item.case_id + '/vistoria/' + item.id : '/perito'; })()}>Abrir vistoria</Link></Button>
