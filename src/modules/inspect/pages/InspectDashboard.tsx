@@ -170,7 +170,7 @@ function InspectPortfolio() {
 
   if (workspaceLoading || roleLoading || organisationQuery.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
   if (!workspace) return <p className="p-8">Não existe um workspace associado a esta conta.</p>;
-  if (!activeModules.includes('inspect')) return <div className="mx-auto max-w-3xl p-8"><h1 className="text-2xl font-semibold">FKT Inspect</h1><p className="mt-2 text-muted-foreground">A gestão de carteira só está disponível quando o workspace tiver o módulo Inspect activo. Não alterámos o módulo activo desta conta.</p></div>;
+  if (!activeModules.includes('inspect')) return <div className="mx-auto max-w-3xl p-8"><h1 className="text-2xl font-semibold">FKT Inspecção</h1><p className="mt-2 text-muted-foreground">A gestão de carteira só está disponível quando o workspace tiver o módulo Inspect activo. Não alterámos o módulo activo desta conta.</p></div>;
   if (organisationQuery.isError) return (
     <div role="alert" className="mx-auto max-w-3xl space-y-3 p-8">
       <p className="text-destructive">Não foi possível carregar a organização Inspect. Verifica as permissões e a migração da base de dados.</p>
@@ -216,7 +216,7 @@ function InspectPortfolio() {
 
   return (
     <DashboardPageContainer>
-      <PageHeader title="Carteira de clientes e estabelecimentos" description={`${organisation.display_name} · gestão de relações e histórico`} />
+      <PageHeader title="FKT Inspecção" description={`Carteira de clientes e estabelecimentos · ${organisation.display_name}`} />
       <DashboardMetricGrid ariaLabel="Indicadores Inspect" columns={3}>
 
         <DashboardMetricCard title="Clientes" value={clients.length} description="Clientes registados" icon={<Users className="h-5 w-5" />} loading={loading} />
