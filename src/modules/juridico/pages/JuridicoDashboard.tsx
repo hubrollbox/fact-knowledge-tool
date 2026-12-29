@@ -50,12 +50,6 @@ export function JuridicoDashboard() {
       <PageHeader
         title="FKT Jurídico"
         description="Gestão de processos jurídicos."
-        actions={
-          <Button onClick={() => setNovoOpen(true)}>
-            <Plus className="mr-1.5 h-4 w-4" />
-            Novo processo
-          </Button>
-        }
       />
 
       <section aria-label="Indicadores Jurídico" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
