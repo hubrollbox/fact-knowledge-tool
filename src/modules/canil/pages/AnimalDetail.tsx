@@ -75,7 +75,7 @@ export function AnimalDetail() {
       items.push({ id: 'entrada-' + r.id, tipo: 'estadia', titulo: 'Entrada em estadia', dataAcontecimento: r.data_entrada ?? null, dataRegisto: r.created_at ?? null, dataIndicada: null, detalhe, origem: 'Alojamento', destino: 'agenda', estado: r.estado ?? null });
       items.push({ id: 'saida-' + r.id, tipo: 'estadia', titulo: 'Saída prevista da estadia', dataAcontecimento: r.data_saida ?? null, dataRegisto: r.created_at ?? null, dataIndicada: null, detalhe, origem: 'Alojamento', destino: 'agenda', estado: r.estado ?? null });
     });
-    (registos ?? []).forEach((r) => items.push({ id: 'clinico-' + r.id, tipo: 'sanitario', titulo: r.tipo ? 'Registo sanitário: ' + r.tipo : 'Registo sanitário', dataAcontecimento: null, dataRegisto: r.created_at ?? null, dataIndicada: r.data_registo ?? null, detalhe: [r.descricao, r.produto, r.veterinario].filter(Boolean).join(' · ') || 'Sem descrição adicional', origem: 'Historial clínico', destino: 'clinico', estado: r.estado_acompanhamento ?? null }));
+    (registos ?? []).forEach((r) => items.push({ id: 'clinico-' + r.id, tipo: 'sanitario', titulo: r.tipo ? 'Registo sanitário: ' + r.tipo : 'Registo sanitário', dataAcontecimento: r.data_registo ?? null, dataRegisto: r.created_at ?? null, dataIndicada: r.data_proxima ?? null, detalhe: [r.descricao, r.produto, r.veterinario].filter(Boolean).join(' · ') || 'Sem descrição adicional', origem: 'Historial clínico', destino: 'clinico', estado: r.estado_acompanhamento ?? null }));
     return items.sort((a, b) => {
       if (a.dataAcontecimento && b.dataAcontecimento) return b.dataAcontecimento.localeCompare(a.dataAcontecimento);
       if (a.dataAcontecimento) return -1;
@@ -196,7 +196,7 @@ export function AnimalDetail() {
               <div className="min-w-0 flex-1 space-y-1"><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{evento.origem}</Badge><span className="font-medium">{evento.titulo}</span>{evento.estado && <Badge variant="secondary">{evento.estado}</Badge>}</div>
                 <p className="text-sm text-muted-foreground">{evento.detalhe}</p><div className="space-y-0.5 text-xs text-muted-foreground">
                   <div>{evento.dataAcontecimento ? "Acontecimento: " + format(parseISO(evento.dataAcontecimento), "d MMM yyyy", { locale: pt }) : "Data do acontecimento não disponível"}</div>
-                  {evento.dataIndicada && <div>Data indicada no registo: {format(parseISO(evento.dataIndicada), "d MMM yyyy", { locale: pt })}</div>}
+                  {evento.dataIndicada && <div>Próxima data prevista: {format(parseISO(evento.dataIndicada), "d MMM yyyy", { locale: pt })}</div>}
                   {evento.dataRegisto && <div>Registado em: {format(parseISO(evento.dataRegisto), "d MMM yyyy", { locale: pt })}</div>}
                 </div>
               </div><Button size="sm" variant="outline" onClick={() => evento.destino === "agenda" ? navigate("/canil/agenda") : setActiveTab(evento.destino)}>Abrir origem</Button>
