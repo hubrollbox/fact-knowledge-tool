@@ -12962,6 +12962,31 @@ export type Database = {
         }
         Returns: string
       }
+      inspect_create_receipt: {
+        Args: {
+          _inspect_organisation_id: string
+          _establishment_id: string
+          _supplier_id: string
+          _received_at: string
+          _delivery_reference: string | null
+          _notes: string | null
+        }
+        Returns: string
+      }
+      inspect_add_receipt_item: {
+        Args: {
+          _receipt_id: string
+          _food_product_id: string
+          _quantity: number | null
+          _unit_code: string | null
+          _temperature_value: number | null
+          _temperature_unit: string | null
+          _condition_status: string
+          _rejection_reason: string | null
+          _notes: string | null
+        }
+        Returns: string
+      }
       inspect_finalize_receipt: {
         Args: { _receipt_id: string }
         Returns: string
