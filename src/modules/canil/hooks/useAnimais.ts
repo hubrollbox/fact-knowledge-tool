@@ -21,6 +21,24 @@ export function useAnimais() {
   });
 }
 
+export function useTodosAnimais() {
+  const workspaceId = useWorkspaceId();
+  return useQuery({
+    queryKey: ['canil_todos_animais', workspaceId],
+    queryFn: async () => {
+      if (!workspaceId) throw new Error('Sem workspace activo');
+      const { data, error } = await supabase
+        .from('canil_animais')
+        .select('*')
+        .eq('workspace_id', workspaceId)
+        .order('nome');
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!workspaceId,
+  });
+}
+
 export function useAnimaisArquivados() {
   const workspaceId = useWorkspaceId();
   return useQuery({
