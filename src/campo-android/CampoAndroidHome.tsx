@@ -2,6 +2,10 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+
+// Perito schema is not yet included in generated Supabase types.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const peritoDb = supabase as any;
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,6 +15,19 @@ export default function CampoAndroidHome() {
   const { user } = useAuth();
   const { activeModules, isLoading, isError, error } = useModuloActivo();
   const obrasActive = activeModules.includes('obras');
+  const peritoAssignments = useQuery({
+    queryKey: ['campo-android-perito-assignment', user?.id],
+    enabled: !!user?.id,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    queryFn: async () => {
+      const { data, error } = await peritoDb.from('perito_inspections')
+        .select('id').eq('lead_technician_id', user!.id).limit(1);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const obrasAssignments = useQuery({
     queryKey: ['campo-android-obras-assignment', user?.id],
     enabled: !!user?.id && obrasActive,
@@ -24,7 +41,7 @@ export default function CampoAndroidHome() {
     },
   });
 
-  if (isLoading || (obrasActive && obrasAssignments.isLoading)) {
+  if (isLoading || (obrasActive && obrasAssignments.isLoading) || peritoAssignments.isLoading) {
     return <main className="flex min-h-[60vh] items-center justify-center px-4 text-sm text-muted-foreground">A carregar o trabalho disponível…</main>;
   }
 
@@ -61,6 +78,26 @@ export default function CampoAndroidHome() {
                 <span className="block font-semibold">Obras</span>
                 <span className="block text-sm text-muted-foreground">Acções de obra atribuídas</span>
               </span>
+              <ShieldCheck className="h-4 w-4 shrink-0 text-muted-foreground" />
+            </CardContent>
+          </Card>
+        </Link>
+      ) : null}
+
+      {peritoAssignments.isError ? (
+        <Card><CardContent className="flex flex-col items-start gap-3 py-4">
+          <p role="alert" className="text-sm text-destructive">Não foi possível confirmar as vistorias atribuídas. Esta área não será apresentada como disponível.</p>
+          <Button type="button" size="sm" variant="outline" disabled={peritoAssignments.isFetching} onClick={() => void peritoAssignments.refetch()}>
+            {peritoAssignments.isFetching ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            {peritoAssignments.isFetching ? 'A tentar novamente…' : 'Tentar novamente'}
+          </Button>
+        </CardContent></Card>
+      ) : (peritoAssignments.data?.length ?? 0) > 0 ? (
+        <Link to="/campo/perito" className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Card className="transition-colors hover:border-primary/50">
+            <CardContent className="flex items-center gap-3 p-4">
+              <span className="rounded-lg bg-primary/10 p-3"><ShieldCheck className="h-5 w-5 text-primary" /></span>
+              <span className="min-w-0 flex-1"><span className="block font-semibold">Vistorias</span><span className="block text-sm text-muted-foreground">Vistorias técnicas atribuídas</span></span>
               <ShieldCheck className="h-4 w-4 shrink-0 text-muted-foreground" />
             </CardContent>
           </Card>
