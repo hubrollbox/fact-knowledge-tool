@@ -1743,6 +1743,8 @@ export default function FleetDashboard() {
                 <div className="flex items-center gap-2"><Badge variant={batch.status === 'ready_for_review' ? 'secondary' : batch.status === 'partially_rejected' ? 'outline' : batch.status === 'rejected' ? 'destructive' : 'outline'}>{batch.status === 'ready_for_review' ? 'Aguarda revisão' : batch.status === 'partially_rejected' ? 'Revisão parcial' : batch.status === 'rejected' ? 'Rejeitado' : batch.status}</Badge><Button size="sm" variant="outline" onClick={() => setExpandedImportBatchId(expanded ? null : batch.id)}>{expanded ? 'Fechar linhas' : 'Ver linhas'}</Button></div>
               </div>
               {expanded && <div className="space-y-2 border-t pt-3">
+                {importCalculationsQuery.isLoading && <QueryState loading skeletonRows={1}>{null}</QueryState>}
+                {importCalculationsQuery.isError && <QueryState error="Não foi possível carregar os cálculos associados a este relatório." onRetry={() => { void importCalculationsQuery.refetch(); }}>{null}</QueryState>}
                 <QueryState
                   loading={importRowsQuery.isLoading}
                   error={importRowsQuery.isError ? 'Não foi possível consultar as linhas deste relatório.' : null}
