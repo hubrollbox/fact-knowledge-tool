@@ -211,7 +211,7 @@ O texto oficial do artigo 30.º do RGPD identifica os elementos do registo de ac
 
 ## 11. ERD conceptual e contrato de relações — F0 aprovado para detalhamento F1
 
-Este desenho é lógico/conceptual. Não define tipos SQL, nomes finais de constraints, índices ou migrações. A cardinalidade do perfil principal 1:1 e o armazenamento privado dedicado são decisões F0 aprovadas; o contrato físico e os testes continuam por fechar antes do DDL.
+Este desenho é lógico/conceptual. Não define tipos SQL, nomes finais de constraints, índices ou migrações. A cardinalidade do perfil principal 1:1 é decisão F0 aprovada. A decisão antiga de armazenamento privado dedicado foi substituída em 29/12/2026 pela integração com o FKT Cofre; o adaptador e os testes continuam por fechar antes do DDL.
 
 ### 11.1 Diagrama
 
@@ -317,7 +317,7 @@ A decisão F0 é uma entidade de metadados `compliance_evidence` e tabelas de li
 
 Cada tabela de ligação inclui `workspace_id`, FK composta para a evidência e FK composta para o respectivo alvo. Isto permite reutilizar a mesma evidência em mais do que um contexto sem perder integridade relacional. A autorização de leitura do objecto Storage deve confirmar todas as condições de acesso, não apenas a existência da ligação.
 
-A decisão de usar armazenamento privado dedicado ao Compliance está aprovada. O nome do bucket, a convenção de caminhos, limites de tamanho/tipo, verificação de conteúdo, ciclo de vida e policies continuam por definir após auditoria do pipeline de ficheiros existente e revisão de segurança.
+**Nota de supersessão — 29/12/2026:** este parágrafo foi substituído. Compliance usa a identidade documental, versões, eventos, bytes e ciclo de vida do FKT Cofre; não cria bucket nem pipeline próprio. Ver secção 2.4 e `docs/architecture/fkt-compliance-f1b-evidence-storage-contract.md`.
 
 ### 11.6 Exportações reproduzíveis
 
@@ -338,7 +338,7 @@ A exportação não é uma fotografia viva. Uma emissão anterior mantém o cont
 3. Confirmar a unidade de avaliação requisito–controlo e as constraints que impedem estados incompatíveis.
 4. Definir a política de versionamento quando um requisito global é alterado ou retirado.
 5. Fechar retenção, arquivo e eliminação de evidências, snapshots e exportações antes de dados reais.
-6. Auditar o pipeline de ficheiros actual e especificar bucket, caminhos, limites, MIME types, verificação de conteúdo e policies antes de criar Storage Compliance.
+6. Confirmar o contrato de integração com o Cofre, o adaptador, as permissões por perfil, os formatos/limites suportados, a inspecção efectiva e a retenção; não criar Storage Compliance.
 7. Definir as operações transaccionais para criar tratamento, revisão, ligações e eventos sem escrita directa não autorizada.
 8. Mapear todas as relações para testes SEC-01 a SEC-26.
 
@@ -352,7 +352,7 @@ Este registo prevalece sobre formulações anteriores deste documento que identi
 1. **Workspace e identidade:** o workspace é a fronteira de segurança; reutilizar identidade, membership e papéis Core, sempre validados no servidor. Todas as entidades operacionais privadas incluem `workspace_id` e relações privadas usam FKs compostas.
 2. **Perfil organizacional:** um perfil principal por workspace (1:1) no MVP. A hipótese multi-entidade fica fora do MVP e exige revisão antes do DDL se o piloto a demonstrar necessária.
 3. **Avaliador:** não existe herança automática da capacidade de avaliar a partir de owner/editor. A capacidade funcional é atribuída explicitamente a membros e validada no servidor. O papel de Administrador Global não confere acesso por defeito aos dados privados nem poder de decisão pelo cliente.
-4. **Evidências:** metadados e autorização pertencem ao domínio Compliance; armazenamento privado dedicado, sem URL pública ou URL assinada persistida. Bucket, caminhos, limites e pipeline só são fixados após auditoria de segurança do serviço de ficheiros existente.
+4. **Evidências — decisão substituída em 29/12/2026:** Compliance mantém metadados/contexto e relações tipadas; o FKT Cofre é o proprietário do documento, versões, eventos, armazenamento e pipeline. Não criar bucket nem ciclo documental paralelo.
 5. **Histórico:** decisões, avaliações e transições relevantes são append-only, com actor e timestamp obtidos no servidor e snapshots/versionamento do fundamento. UPDATE/DELETE directos pelos papéis aplicacionais ficam proibidos.
 6. **Retenção:** não são definidos prazos universais nem eliminação automática no MVP inicial. Não implementar eliminação definitiva. A política por categoria é condição obrigatória antes de dados reais/piloto; esta decisão não equivale a autorização para conservar dados indefinidamente.
 7. **Catálogo normativo:** gestão técnica global separada da revisão jurídica. Não publicar requisitos interpretativos nem assinalar revisão concluída sem fonte oficial verificada e revisor profissional identificado.
@@ -375,14 +375,14 @@ Auditoria de leitura executada no projecto Supabase `gllrqrqonwuacjxbtgnp`. Não
 - `workspace_modules.module_slug` tem actualmente uma constraint que aceita `juridico`, `canil`, `dev`, `obras`, `inspect` e `perito`; não aceita `compliance`.
 - As RPCs de selecção/criação de workspace e módulo existem, mas a sua lógica e os testes terão de ser revistos em conjunto com a futura extensão da constraint. Não se pode inferir que adicionar o slug à constraint torne o módulo seleccionável ou activável com segurança.
 - `core_tasks` tem RLS activa e políticas de workspace. A reconciliação documentada na issue [#456](https://github.com/hubrollbox/fact-knowledge-tool/issues/456) confirmou privilégios de INSERT/UPDATE por coluna para os campos operacionais previstos, além de SELECT e DELETE ao nível da tabela. Os grants são intencionais e não devem ser alargados. A tabela não tem política de activação do módulo Compliance: as políticas existentes validam workspace e papel, não `workspace_modules.is_active`. Por isso, não deve ser usada directamente como mecanismo de acções Compliance sem uma camada transaccional que imponha o módulo activo e registe a ligação ao domínio.
-- Existe o bucket privado `fkt-perito-evidence` (10 MiB, JPEG/PNG/WebP/PDF). Não existe bucket Compliance. A configuração Perito não é automaticamente adequada ao Compliance; limites, MIME types, ciclo de vida e autorização têm de ser especificados a partir dos casos de uso antes de criar Storage.
+- **Registo histórico de 03/12/2026, decisão substituída em 29/12/2026:** existia o bucket privado `fkt-perito-evidence`; não criar bucket Compliance. A adequação do Cofre deve ser validada pelos contratos e testes próprios, sem copiar automaticamente as regras do módulo Perito.
 
 ### 13.2 Consequências de desenho
 
 1. A primeira migração de domínio tem de incluir a extensão controlada da constraint de slugs. Isso, isoladamente, não autoriza activação: não adicionar `compliance` à lista de `private.can_manage_workspace_module` nem às RPCs normais de selecção/criação. A futura activação deve seguir operação própria do Administrador Global, auditada e testada.
 2. As tabelas privadas devem usar os helpers Core existentes e acrescentar a condição de módulo activo nas operações operacionais; a atribuição de capacidade de avaliador é adicional e explícita.
 3. As acções de Compliance devem manter identidade, estado e histórico próprios. Uma eventual tarefa Core é uma projecção/atalho, não a fonte de verdade nem o mecanismo de autorização.
-4. A decisão F0 de bucket privado dedicado está aprovada, mas não existe ainda bucket Compliance. Não criar Storage nem metadados de ficheiros até estarem definidos tipos, limites, upload, leitura, substituição, eliminação, verificação de objectos e policies. O MVP não usa upsert nem concede UPDATE/DELETE de objectos a utilizadores; a substituição gera nova evidência.
+4. **Decisão substituída em 29/12/2026:** não criar Storage Compliance. Integrar com o FKT Cofre, referenciar documento e versão exacta e validar autorização conjunta. Formatos, limites, upload, leitura, substituição, retirada, inspecção e retenção seguem o contrato do Cofre.
 5. O catálogo normativo global é uma superfície de administração distinta: publicação por Administrador Global, revisão profissional identificada e histórico versionado; não herda automaticamente a permissão de escrita do workspace.
 
 ### 13.3 Portas antes do primeiro DDL Compliance
