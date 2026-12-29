@@ -224,9 +224,12 @@ export function PeritoPropertyHistory() {
     ...(inspectionsQuery.data ?? []).map((item) => ({ id: item.id, kind: 'inspection' as const, date: item.performed_at ?? item.scheduled_at ?? item.created_at, caseId: item.case_id, title: 'Vistoria', statusKey: item.status, status: inspectionStatus[item.status] ?? item.status, detail: item.performed_at ? 'Realizada' : item.scheduled_at ? 'Agendada' : 'Sem data definida' })),
     ...(reportsQuery.data ?? []).flatMap((report) => {
       const versions = (reportVersionsQuery.data ?? []).filter((version) => version.report_id === report.id);
-      return versions.length
-        ? versions.map((version) => ({ id: version.id, reportId: report.id, kind: 'report' as const, date: version.issued_at ?? version.created_at, caseId: report.case_id, title: report.title, statusKey: version.status, status: version.status === 'issued' ? 'Emitido' : 'Rascunho', detail: 'Versão ' + version.version_number }))
-        : [{ id: report.id, reportId: report.id, kind: 'report' as const, date: report.created_at, caseId: report.case_id, title: report.title, statusKey: report.status, status: reportStatus[report.status] ?? report.status, detail: 'Relatório sem versões' }];
+      const issuedVersions = versions.filter((version) => version.status === 'issued' && !!version.issued_at);
+      return issuedVersions.length
+        ? issuedVersions.map((version) => ({ id: version.id, reportId: report.id, kind: 'report' as const, date: version.issued_at!, caseId: report.case_id, title: report.title, statusKey: 'issued', status: 'Emitido', detail: 'Versão ' + version.version_number }))
+        : !versions.length && report.status === 'issued'
+          ? [{ id: report.id, reportId: report.id, kind: 'report' as const, date: report.created_at, caseId: report.case_id, title: report.title, statusKey: 'issued', status: 'Emitido', detail: 'Relatório emitido · versão histórica' }]
+          : [];
     }),
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()), [inspectionsQuery.data, reportsQuery.data, reportVersionsQuery.data]);
 
