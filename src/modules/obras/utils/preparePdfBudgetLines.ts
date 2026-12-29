@@ -1,6 +1,6 @@
 import type { PdfBudgetCandidate } from './parsePdfBudgetRows';
 
-type PdfLineReview = { included: boolean; descricao: string };
+type PdfLineReview = { included: boolean; descricao: string; quantidade?: number; unidade?: string; precoUnitario?: number; subtotal?: number };
 
 export type PreparedPdfBudgetLine = {
   descricao: string;
@@ -48,9 +48,13 @@ export function preparePdfBudgetLines(
       return;
     }
 
-    const isQuantityLine = candidate.quantidade !== undefined || candidate.precoUnitario !== undefined || candidate.unidade !== undefined;
-    const isGlobalLine = !isQuantityLine && candidate.subtotal !== undefined;
-    if (isQuantityLine && (candidate.quantidade === undefined || candidate.precoUnitario === undefined || !candidate.unidade)) {
+    const quantidade = review[candidate.sourceRow]?.quantidade ?? candidate.quantidade;
+    const unidade = review[candidate.sourceRow]?.unidade ?? candidate.unidade;
+    const precoUnitario = review[candidate.sourceRow]?.precoUnitario ?? candidate.precoUnitario;
+    const subtotal = review[candidate.sourceRow]?.subtotal ?? candidate.subtotal;
+    const isQuantityLine = quantidade !== undefined || precoUnitario !== undefined || Boolean(unidade);
+    const isGlobalLine = !isQuantityLine && subtotal !== undefined;
+    if (isQuantityLine && (quantidade === undefined || quantidade <= 0 || precoUnitario === undefined || precoUnitario < 0 || !unidade?.trim())) {
       errors.push(`Linha PDF ${candidate.sourceRow}: quantidade, unidade e preço unitário têm de estar completos.`);
       return;
     }
@@ -58,7 +62,7 @@ export function preparePdfBudgetLines(
       errors.push(`Linha PDF ${candidate.sourceRow}: não foi possível determinar um tipo de linha suportado.`);
       return;
     }
-    if (candidate.subtotal === undefined || candidate.subtotal < 0) {
+    if (subtotal === undefined || !Number.isFinite(subtotal) || subtotal < 0) {
       errors.push(`Linha PDF ${candidate.sourceRow}: subtotal em falta ou inválido.`);
       return;
     }
@@ -77,17 +81,19 @@ export function preparePdfBudgetLines(
       return;
     }
 
-    sourceTotal += candidate.subtotal;
+    const calculatedSubtotal = isQuantityLine ? Math.round((quantidade! * precoUnitario!) * 100) / 100 : subtotal!;
+    if (Math.abs(calculatedSubtotal - subtotal!) > 0.01) warnings.push(`Linha PDF ${candidate.sourceRow}: subtotal revisto (${subtotal!.toFixed(2)}) difere de quantidade × preço unitário (${calculatedSubtotal.toFixed(2)}); será reconciliado no servidor.`);
+    sourceTotal += subtotal!;
     lines.push({
       descricao,
       tipo_linha: isQuantityLine ? 'quantidade' : 'verba_global',
-      quantidade: isQuantityLine ? candidate.quantidade ?? null : null,
-      unidade: isQuantityLine ? candidate.unidade ?? null : null,
-      preco_unitario: isQuantityLine ? candidate.precoUnitario ?? null : null,
-      valor_global: isGlobalLine ? candidate.subtotal : null,
+      quantidade: isQuantityLine ? quantidade ?? null : null,
+      unidade: isQuantityLine ? unidade ?? null : null,
+      preco_unitario: isQuantityLine ? precoUnitario ?? null : null,
+      valor_global: isGlobalLine ? subtotal! : null,
       taxa_iva_id: vatRateId,
       modo_preco: budgetMode,
-      subtotal_origem: candidate.subtotal,
+      subtotal_origem: subtotal!,
       modo_iva_origem: modoIvaOrigem,
       taxa_iva_origem: null,
       source_row: candidate.sourceRow,
