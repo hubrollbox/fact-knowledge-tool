@@ -17,6 +17,7 @@ type CaseLink = { case_id: string; property_id: string; is_primary: boolean };
 type CaseRecord = { id: string; reference: string; title: string; status: string };
 type InspectionRecord = { id: string; case_id: string; property_id: string | null; status: string; scheduled_at: string | null; performed_at: string | null; created_at: string };
 type ReportRecord = { id: string; case_id: string; title: string; status: string; created_at: string };
+type ReportVersionRecord = { id: string; report_id: string; version_number: number; status: 'draft' | 'issued'; issued_at: string | null; created_at: string };
 
 const caseStatus: Record<string, string> = { draft: 'Rascunho', open: 'Aberto', in_progress: 'Em curso', under_review: 'Em revisão', closed: 'Concluído', archived: 'Arquivado' };
 const inspectionStatus: Record<string, string> = { planned: 'Planeada', in_progress: 'Em curso', completed: 'Concluída', cancelled: 'Cancelada' };
@@ -171,11 +172,31 @@ export function PeritoPropertyHistory() {
     },
   });
 
+  const reportVersionsQuery = useQuery({
+    queryKey: ['perito-property-history-report-versions', workspace?.id, reportsQuery.data?.map((item) => item.id).join(',')],
+    enabled: !!workspace?.id && !!reportsQuery.data?.length,
+    queryFn: async () => {
+      const reportIds = (reportsQuery.data ?? []).map((item) => item.id);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito tables are not yet represented in generated Supabase types.
+      const { data, error } = await (supabase as any).from('perito_report_versions')
+        .select('id,report_id,version_number,status,issued_at,created_at')
+        .eq('workspace_id', workspace!.id).in('report_id', reportIds)
+        .order('version_number', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as ReportVersionRecord[];
+    },
+  });
+
   const casesById = useMemo(() => new Map((casesQuery.data ?? []).map((item) => [item.id, item])), [casesQuery.data]);
   const timeline = useMemo(() => [
     ...(inspectionsQuery.data ?? []).map((item) => ({ id: item.id, kind: 'inspection' as const, date: item.performed_at ?? item.scheduled_at ?? item.created_at, caseId: item.case_id, title: 'Vistoria', statusKey: item.status, status: inspectionStatus[item.status] ?? item.status, detail: item.performed_at ? 'Realizada' : item.scheduled_at ? 'Agendada' : 'Sem data definida' })),
-    ...(reportsQuery.data ?? []).map((item) => ({ id: item.id, kind: 'report' as const, date: item.created_at, caseId: item.case_id, title: item.title, statusKey: item.status, status: reportStatus[item.status] ?? item.status, detail: 'Relatório' })),
-  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()), [inspectionsQuery.data, reportsQuery.data]);
+    ...(reportsQuery.data ?? []).flatMap((report) => {
+      const versions = (reportVersionsQuery.data ?? []).filter((version) => version.report_id === report.id);
+      return versions.length
+        ? versions.map((version) => ({ id: version.id, reportId: report.id, kind: 'report' as const, date: version.issued_at ?? version.created_at, caseId: report.case_id, title: report.title, statusKey: version.status, status: version.status === 'issued' ? 'Emitido' : 'Rascunho', detail: 'Versão ' + version.version_number }))
+        : [{ id: report.id, reportId: report.id, kind: 'report' as const, date: report.created_at, caseId: report.case_id, title: report.title, statusKey: report.status, status: reportStatus[report.status] ?? report.status, detail: 'Relatório sem versões' }];
+    }),
+  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()), [inspectionsQuery.data, reportsQuery.data, reportVersionsQuery.data]);
 
   const visibleTimeline = timeline.filter((item) => {
     if (timelineFilter !== 'all' && item.kind !== timelineFilter) return false;
@@ -188,14 +209,15 @@ export function PeritoPropertyHistory() {
   });
   const availableStatuses = [...new Map(timeline.map((item) => [item.statusKey, item.status] as const)).entries()];
 
-  const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casePropertyLinksQuery.isLoading || casesQuery.isLoading)) || (!!propertyId && inspectionsQuery.isLoading) || (propertyAttributableCaseIds.length > 0 && reportsQuery.isLoading);
-  const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (!!propertyId && inspectionsQuery.isError) || (propertyAttributableCaseIds.length > 0 && reportsQuery.isError);
+  const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casePropertyLinksQuery.isLoading || casesQuery.isLoading)) || (!!propertyId && inspectionsQuery.isLoading) || (propertyAttributableCaseIds.length > 0 && (reportsQuery.isLoading || (!!reportsQuery.data?.length && reportVersionsQuery.isLoading)));
+  const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (!!propertyId && inspectionsQuery.isError) || (propertyAttributableCaseIds.length > 0 && (reportsQuery.isError || reportVersionsQuery.isError));
   const property = propertyQuery.data;
   const retryHistory = () => Promise.all([
     propertyQuery.refetch(), linksQuery.refetch(),
     ...(caseIds.length > 0 ? [casePropertyLinksQuery.refetch(), casesQuery.refetch()] : []),
     ...(propertyId ? [inspectionsQuery.refetch()] : []),
     ...(propertyAttributableCaseIds.length > 0 ? [reportsQuery.refetch()] : []),
+    ...(reportsQuery.data?.length ? [reportVersionsQuery.refetch()] : []),
   ]);
 
   return (
@@ -238,7 +260,7 @@ export function PeritoPropertyHistory() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {item.kind === 'inspection' && <Button asChild variant="outline" size="sm"><Link to={'/perito/processo/' + item.caseId + '/vistoria/' + item.id}>Abrir vistoria</Link></Button>}
-                    {item.kind === 'report' && <Button asChild variant="outline" size="sm"><Link to={'/perito/processo/' + item.caseId + '#perito-report-' + item.id}>Abrir relatório</Link></Button>}
+                    {item.kind === 'report' && <Button asChild variant="outline" size="sm"><Link to={'/perito/processo/' + item.caseId + '#perito-report-' + ('reportId' in item ? item.reportId : item.id)}>Abrir relatório</Link></Button>}
                     <Button asChild variant="ghost" size="sm"><Link to={'/perito/processo/' + item.caseId}>Abrir processo</Link></Button>
                   </div>
                 </CardContent></Card>;
