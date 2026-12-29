@@ -189,6 +189,8 @@ export function CoreFinanceSummary() {
               <button type="button" className="text-sm font-medium underline" onClick={() => void financeQuery.refetch()} disabled={financeQuery.isFetching}>Tentar novamente</button>
             </CardContent>
           </Card>
+        ) : !workspaceId ? (
+          <Card><CardContent className="p-4 text-sm text-muted-foreground">Seleccione um workspace para consultar os indicadores financeiros.</CardContent></Card>
         ) : summary.length === 0 ? (
           <Card><CardContent className="p-4 text-sm text-muted-foreground">Ainda não existem contas ou compromissos financeiros neste workspace.</CardContent></Card>
         ) : (
