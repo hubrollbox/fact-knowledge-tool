@@ -28,6 +28,7 @@ const propertyType: Record<string, string> = { residential: 'Residencial', comme
 type ComparisonObservation = { id: string; inspection_id: string; area_id: string | null; title: string; description: string; anomaly_type: string | null; severity: string; observed_at: string };
 type ComparisonArea = { id: string; inspection_id: string; name: string };
 type ComparisonMeasurement = { id: string; observation_id: string; metric: string; measured_value: number; unit: string; method: string | null; instrument: string | null; measured_at: string };
+type ComparisonAnalysisEntry = { id: string; observation_id: string; entry_type: 'hypothesis' | 'analysis' | 'conclusion' | 'recommendation'; content: string; rationale: string | null; limitations: string | null; created_at: string };
 
 function PeritoInspectionComparison({ inspections, workspaceId }: { inspections: InspectionRecord[]; workspaceId: string }) {
   const [leftId, setLeftId] = useState(inspections[0]?.id ?? '');
@@ -56,10 +57,18 @@ function PeritoInspectionComparison({ inspections, workspaceId }: { inspections:
             .order('measured_at', { ascending: false })
         : { data: [], error: null };
       if (measurementsResult.error) throw measurementsResult.error;
+      const analysisResult = observationIds.length
+        ? await (supabase as any).from('perito_analysis_entries')
+            .select('id,observation_id,entry_type,content,rationale,limitations,created_at')
+            .eq('workspace_id', workspaceId).in('observation_id', observationIds)
+            .order('created_at', { ascending: true })
+        : { data: [], error: null };
+      if (analysisResult.error) throw analysisResult.error;
       return {
         observations: (observationsResult.data ?? []) as ComparisonObservation[],
         areas: (areasResult.data ?? []) as ComparisonArea[],
         measurements: (measurementsResult.data ?? []) as ComparisonMeasurement[],
+        analysisEntries: (analysisResult.data ?? []) as ComparisonAnalysisEntry[],
       };
     },
   });
@@ -97,6 +106,7 @@ function PeritoInspectionComparison({ inspections, workspaceId }: { inspections:
           <p className="mt-1 text-xs text-muted-foreground">{item.area_id ? areaNames.get(item.area_id) ?? 'Zona não identificada' : 'Sem zona associada'}{item.anomaly_type ? ' · ' + item.anomaly_type : ''}</p>
           <p className="mt-2 whitespace-pre-wrap text-sm">{item.description}</p>
           {(() => { const measurements = (comparisonQuery.data?.measurements ?? []).filter((measurement) => measurement.observation_id === item.id); return measurements.length ? <div className="mt-3 space-y-1 rounded-md bg-muted/40 p-2"><p className="text-xs font-semibold">Medições registadas</p>{measurements.map((measurement) => <div key={measurement.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm"><span>{measurement.metric}</span><span className="font-medium tabular-nums">{measurement.measured_value} {measurement.unit}</span></div>)}</div> : null; })()}
+          {(() => { const entries = (comparisonQuery.data?.analysisEntries ?? []).filter((entry) => entry.observation_id === item.id); const labels: Record<ComparisonAnalysisEntry['entry_type'], string> = { hypothesis: 'Hipótese', analysis: 'Análise', conclusion: 'Conclusão', recommendation: 'Recomendação' }; return entries.length ? <div className="mt-3 space-y-2 rounded-md bg-muted/40 p-2"><p className="text-xs font-semibold">Análise técnica e recomendações</p>{entries.map((entry) => <div key={entry.id} className="space-y-1 border-t pt-2 first:border-0 first:pt-0"><Badge variant="outline">{labels[entry.entry_type]}</Badge><p className="whitespace-pre-wrap text-sm">{entry.content}</p>{entry.rationale && <p className="whitespace-pre-wrap text-xs text-muted-foreground">Fundamentação: {entry.rationale}</p>}{entry.limitations && <p className="whitespace-pre-wrap text-xs text-muted-foreground">Limitações: {entry.limitations}</p>}</div>)}</div> : null; })()}
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted-foreground">{new Date(item.observed_at).toLocaleString('pt-PT')}</p><Button asChild size="sm" variant="outline"><Link to={(() => { const source = inspections.find((entry) => entry.id === inspectionId); return source ? '/perito/processo/' + source.case_id + '/vistoria/' + source.id + '#perito-observation-' + item.id : '/perito'; })()}>Abrir observação</Link></Button></div>
         </div>)}
       <Button asChild size="sm" variant="outline"><Link to={(() => { const item = inspections.find((entry) => entry.id === inspectionId); return item ? '/perito/processo/' + item.case_id + '/vistoria/' + item.id : '/perito'; })()}>Abrir vistoria</Link></Button>
