@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { toast } from '@/hooks/use-toast';
-import { useCreateEspaco, useCreateInstalacao, useEspacos, useInstalacoes } from '../hooks/useAlojamento';
+import { useCreateEspaco, useCreateInstalacao, useEspacos, useHistoricoReserva, useInstalacoes } from '../hooks/useAlojamento';
 import { useReservasPeriodo } from '../hooks/useReservasPeriodo';
 
 const today = () => format(new Date(), 'yyyy-MM-dd');
@@ -43,6 +43,8 @@ export function Ocupacao() {
   const [instalacaoId, setInstalacaoId] = useState('');
   const [nomeEspaco, setNomeEspaco] = useState('');
   const [capacidadeEspaco, setCapacidadeEspaco] = useState('1');
+  const [historicoReservaId, setHistoricoReservaId] = useState<string | undefined>();
+  const { data: historicoReserva, isLoading: historicoLoading, isError: historicoError, refetch: refetchHistorico } = useHistoricoReserva(historicoReservaId);
   const [desde, setDesde] = useState(today);
   const [ate, setAte] = useState(inThirtyDays);
   const { data, isLoading, isError, refetch } = useReservasPeriodo(desde, ate);
@@ -180,7 +182,7 @@ export function Ocupacao() {
                   <div className="flex flex-wrap items-center gap-2">
                     {conflito && <Badge variant="destructive"><AlertTriangle className="mr-1 h-3 w-3" />Sobreposição a confirmar</Badge>}
                     <Badge variant={reserva.estado === 'checkout' ? 'secondary' : 'outline'}>{reserva.estado}</Badge>
-                    <Button size="sm" variant="outline" onClick={() => navigate('/canil/agenda?reserva=' + reserva.id)}>Abrir</Button>
+                    <Button size="sm" variant="outline" onClick={() => setHistoricoReservaId(reserva.id)}>Histórico</Button><Button size="sm" variant="outline" onClick={() => navigate('/canil/agenda?reserva=' + reserva.id)}>Abrir</Button>
                   </div>
                 </div>;
               })}
@@ -188,6 +190,15 @@ export function Ocupacao() {
           </Card>
         ))}</div>}
 
+      {historicoReservaId && <Card>
+        <CardHeader><CardTitle className="flex items-center justify-between gap-3 text-base"><span>Histórico da reserva</span><Button size="sm" variant="ghost" onClick={() => setHistoricoReservaId(undefined)}>Fechar</Button></CardTitle></CardHeader>
+        <CardContent>
+          {historicoLoading ? <p className="text-sm text-muted-foreground">A carregar histórico…</p>
+            : historicoError ? <div className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível carregar o histórico.</span><Button size="sm" variant="outline" onClick={() => void refetchHistorico()}>Tentar novamente</Button></div>
+            : !historicoReserva?.length ? <p className="text-sm text-muted-foreground">Sem alterações registadas.</p>
+            : <ul className="space-y-2">{historicoReserva.map((item) => <li key={item.id} className="border-l-2 pl-3 text-sm"><div className="font-medium">{item.evento === 'criada' ? 'Reserva criada' : 'Reserva alterada'}</div><div className="text-muted-foreground">{new Date(item.occurred_at).toLocaleString('pt-PT')} · {item.actor_id ? 'Utilizador identificado' : 'Autor não identificado'}</div></li>)}</ul>}
+        </CardContent>
+      </Card>}
       <p className="text-xs text-muted-foreground">A ocupação de espaços formais é validada na base de dados. Reservas antigas sem espaço associado continuam identificadas pelo campo textual legado e não entram no controlo automático de capacidade.</p>
     </div>
   );
