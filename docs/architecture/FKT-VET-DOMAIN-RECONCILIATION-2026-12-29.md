@@ -208,3 +208,12 @@ Na agenda, utilizadores com permissão de escrita podem registar entrada (`confi
 Commits: `2b367f6f8f0bf79f321020d4c2c9de1569208cae` (consulta por período), `38206b8c6227bc8b42b8bb8ed653340909e476f8` (página), `9522c0986c56aa29b565e4d10eb0cd9cdac36784` e `88c73372c99e25edcbdbdf9f24aa8aba14e233f9` (rota e navegação), `b4fb1cec8ee8a7bb024f150b1d455ca33f099db6` e `d47bace0f032202cbcf665ea22f321933c5c088d` (transições), `60a65e6327ff167414615fddde8e93ffc8e333c2` (conflitos sem box).
 
 **Pendente:** modelo aprovado de instalações/áreas/espaços, capacidade, associação por ID, controlo transaccional de lotação e sobreposição real, reconciliação do campo legado `box` e histórico auditável de transições. A implementação actual é uma vista operacional dos dados legados, não substitui esses requisitos. A migração estrutural não foi criada porque a issue exige aprovação do modelo antes da alteração da base de dados.
+
+
+## Implementação posterior — execução de acompanhamentos sanitários
+
+O formulário clínico e as mutações de dados passaram a validar as mesmas invariantes: data prevista não anterior à data do registo; custo numérico finito e não negativo; estado limitado a `pending`, `completed` ou `cancelled`; conclusão obrigatória e não anterior ao registo apenas quando o estado é `completed`; estados não concluídos não podem conservar data de conclusão.
+
+Na Agenda diária, utilizadores com permissão de escrita podem concluir ou cancelar directamente um acompanhamento vencido ou próximo. A conclusão regista a data local actual; a operação actualiza a ficha clínica e invalida as consultas de acompanhamento. Commits: `0b1146f6b5f7894dede7d011597888713a92ae63` (validação do formulário), `9057ee9dfda263f6eea9d6430574dd9eeb2f0536` (acções directas na agenda), `d6f27f14ea7b0ca18c3755d56339a022167c2129` (validação nas mutações).
+
+Não foi alterado o modelo clínico nem aplicada qualquer migração remota. Não foram executados testes.
