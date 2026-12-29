@@ -67,6 +67,10 @@ export function GlobalSearch() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (module && !availableModules.some(item => item.value === module)) setModule('');
+  }, [availableModules, module]);
+
+  useEffect(() => {
     const timer = window.setTimeout(() => setDebounced(query.trim()), 300);
     return () => window.clearTimeout(timer);
   }, [query]);
