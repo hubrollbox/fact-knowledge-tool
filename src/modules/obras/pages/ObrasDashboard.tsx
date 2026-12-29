@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { QueryState } from '@/components/common/QueryState';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -24,7 +25,7 @@ export function ObrasDashboard() {
   ), [obras, termo]);
 
   return (
-    <div className="space-y-6">
+    <DashboardPageContainer>
       <PageHeader
         title="FKT Obras"
         description="Visitas, ocorrências, fotografias e acções no terreno."
@@ -103,6 +104,6 @@ export function ObrasDashboard() {
           </>
         )}
       </section>
-    </div>
+    </DashboardPageContainer>
   );
 }
