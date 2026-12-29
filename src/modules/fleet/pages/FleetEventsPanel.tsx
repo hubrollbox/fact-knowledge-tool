@@ -439,10 +439,15 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
           </div>
         </div>
       )}
-      {eventsQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
-        eventsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar o histórico operacional.</p> :
-        events.length === 0 ? <Card><CardContent className="py-8 text-center"><ClipboardList className="mx-auto mb-2 h-8 w-8 text-muted-foreground/50" /><p className="font-medium">Ainda não existem eventos</p><p className="mt-1 text-sm text-muted-foreground">Registe uma manutenção, avaria, inspecção ou abastecimento para iniciar o histórico.</p></CardContent></Card> :
-        filteredEvents.length === 0 ? <p className="rounded-md border p-4 text-sm text-muted-foreground">Não existem eventos que correspondam à pesquisa e aos filtros seleccionados.</p> :
+      <QueryState
+        loading={eventsQuery.isLoading}
+        error={eventsQuery.isError ? 'Não foi possível carregar o histórico operacional.' : null}
+        empty={events.length === 0}
+        emptyMessage="Ainda não existem eventos. Registe uma manutenção, avaria, inspecção ou abastecimento para iniciar o histórico."
+        onRetry={() => { void eventsQuery.refetch(); }}
+        skeletonRows={2}
+      >
+        {filteredEvents.length === 0 ? <p className="rounded-md border p-4 text-sm text-muted-foreground">Não existem eventos que correspondam à pesquisa e aos filtros seleccionados.</p> :
         <div className="space-y-2">{filteredEvents.map(event => (
           <Card key={event.id}>
             <CardContent className="flex flex-wrap items-start gap-3 p-4">
@@ -460,6 +465,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
             </CardContent>
           </Card>
         ))}</div>}
+      </QueryState>
       <Dialog open={dialogOpen} onOpenChange={open => { setDialogOpen(open); if (!open) { setAssetId(''); setEventType('maintenance'); setTitle(''); setDescription(''); setOccurredAt(localDateTimeValue(new Date())); setOdometer(''); setAmount(''); } }}>
         <DialogContent>
           <DialogHeader><DialogTitle>Registar evento operacional</DialogTitle><DialogDescription>O registo fica associado ao activo e é preservado no histórico. Depois de criado, não pode ser editado nem eliminado nesta versão.</DialogDescription></DialogHeader>
