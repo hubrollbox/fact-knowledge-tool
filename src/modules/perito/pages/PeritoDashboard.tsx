@@ -143,6 +143,7 @@ export function PeritoDashboard() {
         title="FKT Vistoria"
         description="Processos de peritagem, imóveis e vistorias."
       />
+      <div className="flex justify-end"><Button asChild variant="outline"><Link to="/perito/imoveis">Consultar imóveis e histórico</Link></Button></div>
 
       
 
