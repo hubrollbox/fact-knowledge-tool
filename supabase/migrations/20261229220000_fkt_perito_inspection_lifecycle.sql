@@ -13,11 +13,17 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
-  _actor uuid;
+  _actor uuid := (SELECT auth.uid());
   _current_status text;
   _performed_at timestamptz;
 BEGIN
-  _actor := private.perito_assert_workspace_write(_workspace_id);
+  IF _actor IS NULL OR NOT (
+    private.workspace_can_write(_workspace_id)
+    OR private.perito_user_can_read_inspection(_inspection_id, _workspace_id)
+  ) THEN
+    RAISE EXCEPTION 'Apenas um membro autorizado do workspace ou o técnico atribuído pode alterar o estado da vistoria'
+      USING ERRCODE = '42501';
+  END IF;
 
   SELECT i.status, i.performed_at
     INTO _current_status, _performed_at
