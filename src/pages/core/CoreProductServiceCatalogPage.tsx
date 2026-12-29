@@ -151,9 +151,13 @@ export default function CoreProductServiceCatalogPage() {
 
   const toggleItem = async (item: Item) => {
     if (!workspace?.id || !canWrite) return;
-    const { error } = await supabase.from('core_catalog_items').update({ is_active: !item.is_active }).eq('id', item.id).eq('workspace_id', workspace.id);
-    if (error) toast.error('Não foi possível alterar o estado: ' + error.message);
-    else { toast.success(item.is_active ? 'Artigo desactivado.' : 'Artigo activado.'); await load(); }
+    try {
+      const { error } = await supabase.from('core_catalog_items').update({ is_active: !item.is_active }).eq('id', item.id).eq('workspace_id', workspace.id);
+      if (error) toast.error('Não foi possível alterar o estado: ' + error.message);
+      else { toast.success(item.is_active ? 'Artigo desactivado.' : 'Artigo activado.'); await load(); }
+    } catch {
+      toast.error('Não foi possível alterar o estado do artigo. Verifique a ligação e tente novamente.');
+    }
   };
 
   const saveUnit = async (event: FormEvent<HTMLFormElement>) => {
@@ -214,14 +218,18 @@ export default function CoreProductServiceCatalogPage() {
 
   const toggleConfig = async (table: 'core_units' | 'core_catalog_categories' | 'core_tax_profiles', id: string, active: boolean) => {
     if (!workspace?.id || !canWrite) return;
-    const payload = { is_active: !active };
-    const result = table === 'core_units'
-      ? await supabase.from('core_units').update(payload).eq('id', id).eq('workspace_id', workspace.id)
-      : table === 'core_catalog_categories'
-        ? await supabase.from('core_catalog_categories').update(payload).eq('id', id).eq('workspace_id', workspace.id)
-        : await supabase.from('core_tax_profiles').update(payload).eq('id', id).eq('workspace_id', workspace.id);
-    if (result.error) toast.error('Não foi possível alterar o estado: ' + result.error.message);
-    else await load();
+    try {
+      const payload = { is_active: !active };
+      const result = table === 'core_units'
+        ? await supabase.from('core_units').update(payload).eq('id', id).eq('workspace_id', workspace.id)
+        : table === 'core_catalog_categories'
+          ? await supabase.from('core_catalog_categories').update(payload).eq('id', id).eq('workspace_id', workspace.id)
+          : await supabase.from('core_tax_profiles').update(payload).eq('id', id).eq('workspace_id', workspace.id);
+      if (result.error) toast.error('Não foi possível alterar o estado: ' + result.error.message);
+      else await load();
+    } catch {
+      toast.error('Não foi possível alterar o estado da configuração. Verifique a ligação e tente novamente.');
+    }
   };
 
   const filtered = items.filter(item => {
