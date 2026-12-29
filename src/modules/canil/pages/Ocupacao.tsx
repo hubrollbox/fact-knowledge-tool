@@ -9,6 +9,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { toast } from '@/hooks/use-toast';
+import { useCreateEspaco, useCreateInstalacao, useEspacos, useInstalacoes } from '../hooks/useAlojamento';
 import { useReservasPeriodo } from '../hooks/useReservasPeriodo';
 
 const today = () => format(new Date(), 'yyyy-MM-dd');
@@ -29,6 +33,16 @@ type ReservaOcupacao = {
 
 export function Ocupacao() {
   const navigate = useNavigate();
+  const { canWrite } = useWorkspaceRole();
+  const { data: instalacoes, isLoading: instalacoesLoading, isError: instalacoesError, refetch: refetchInstalacoes } = useInstalacoes();
+  const { data: espacos, isLoading: espacosLoading, isError: espacosError, refetch: refetchEspacos } = useEspacos();
+  const createInstalacao = useCreateInstalacao();
+  const createEspaco = useCreateEspaco();
+  const [nomeInstalacao, setNomeInstalacao] = useState('');
+  const [descricaoInstalacao, setDescricaoInstalacao] = useState('');
+  const [instalacaoId, setInstalacaoId] = useState('');
+  const [nomeEspaco, setNomeEspaco] = useState('');
+  const [capacidadeEspaco, setCapacidadeEspaco] = useState('1');
   const [desde, setDesde] = useState(today);
   const [ate, setAte] = useState(inThirtyDays);
   const { data, isLoading, isError, refetch } = useReservasPeriodo(desde, ate);
@@ -68,6 +82,69 @@ export function Ocupacao() {
   return (
     <div className="space-y-6">
       <PageHeader title="Ocupação" description="Consulta a ocupação por instalação e espaço, incluindo reservas legadas sem espaço formal associado." breadcrumbs={[{ label: 'FKT Veterinária', href: '/canil' }, { label: 'Ocupação' }]} />
+      <section className="grid gap-4 lg:grid-cols-2">
+        {canWrite && <Card>
+          <CardHeader><CardTitle className="text-base">Nova instalação</CardTitle></CardHeader>
+          <CardContent>
+            <form className="space-y-3" onSubmit={async (event) => {
+              event.preventDefault();
+              if (!nomeInstalacao.trim()) return;
+              try {
+                const created = await createInstalacao.mutateAsync({ nome: nomeInstalacao.trim(), descricao: descricaoInstalacao.trim() || null });
+                setNomeInstalacao('');
+                setDescricaoInstalacao('');
+                setInstalacaoId(created.id);
+                toast({ title: 'Instalação criada' });
+              } catch (error) {
+                toast({ title: 'Não foi possível criar a instalação', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+              }
+            }}>
+              <div className="space-y-1"><Label htmlFor="instalacao-nome">Nome</Label><Input id="instalacao-nome" value={nomeInstalacao} onChange={(event) => setNomeInstalacao(event.target.value)} required /></div>
+              <div className="space-y-1"><Label htmlFor="instalacao-descricao">Descrição (opcional)</Label><Input id="instalacao-descricao" value={descricaoInstalacao} onChange={(event) => setDescricaoInstalacao(event.target.value)} /></div>
+              <Button type="submit" disabled={createInstalacao.isPending || !nomeInstalacao.trim()}>Criar instalação</Button>
+            </form>
+          </CardContent>
+        </Card>}
+        {canWrite && <Card>
+          <CardHeader><CardTitle className="text-base">Novo espaço de alojamento</CardTitle></CardHeader>
+          <CardContent>
+            <form className="space-y-3" onSubmit={async (event) => {
+              event.preventDefault();
+              const capacidade = Number(capacidadeEspaco);
+              if (!instalacaoId || !nomeEspaco.trim() || !Number.isInteger(capacidade) || capacidade < 1) return;
+              try {
+                await createEspaco.mutateAsync({ instalacao_id: instalacaoId, nome: nomeEspaco.trim(), capacidade });
+                setNomeEspaco('');
+                setCapacidadeEspaco('1');
+                toast({ title: 'Espaço criado' });
+              } catch (error) {
+                toast({ title: 'Não foi possível criar o espaço', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+              }
+            }}>
+              <div className="space-y-1"><Label>Instalação</Label><Select value={instalacaoId} onValueChange={setInstalacaoId} disabled={instalacoesLoading || instalacoesError || !instalacoes?.length}><SelectTrigger><SelectValue placeholder="Seleccionar instalação" /></SelectTrigger><SelectContent>{instalacoes?.filter((item) => item.activo).map((item) => <SelectItem key={item.id} value={item.id}>{item.nome}</SelectItem>)}</SelectContent></Select></div>
+              <div className="space-y-1"><Label htmlFor="espaco-nome">Nome do espaço</Label><Input id="espaco-nome" value={nomeEspaco} onChange={(event) => setNomeEspaco(event.target.value)} required /></div>
+              <div className="space-y-1"><Label htmlFor="espaco-capacidade">Capacidade (animais em simultâneo)</Label><Input id="espaco-capacidade" type="number" min="1" step="1" value={capacidadeEspaco} onChange={(event) => setCapacidadeEspaco(event.target.value)} required /></div>
+              <Button type="submit" disabled={createEspaco.isPending || !instalacaoId || !nomeEspaco.trim() || !Number.isInteger(Number(capacidadeEspaco)) || Number(capacidadeEspaco) < 1}>Criar espaço</Button>
+            </form>
+          </CardContent>
+        </Card>}
+      </section>
+      <Card>
+        <CardHeader><CardTitle className="text-base">Instalações e espaços registados</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          {instalacoesLoading || espacosLoading ? <p className="text-sm text-muted-foreground">A carregar instalações e espaços…</p>
+            : instalacoesError || espacosError ? <div className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível carregar a estrutura de alojamento.</span><Button size="sm" variant="outline" onClick={() => { void refetchInstalacoes(); void refetchEspacos(); }}>Tentar novamente</Button></div>
+            : !instalacoes?.length ? <p className="text-sm text-muted-foreground">Ainda não existem instalações configuradas.</p>
+            : instalacoes.map((instalacao) => <div key={instalacao.id} className="rounded-md border p-3">
+              <div className="font-medium">{instalacao.nome}{!instalacao.activo ? ' · Inactiva' : ''}</div>
+              {instalacao.descricao && <p className="text-sm text-muted-foreground">{instalacao.descricao}</p>}
+              <div className="mt-2 flex flex-wrap gap-2">
+                {(espacos ?? []).filter((espaco) => espaco.instalacao_id === instalacao.id).map((espaco) => <Badge key={espaco.id} variant={espaco.estado === 'operacional' ? 'secondary' : 'outline'}>{espaco.nome} · {espaco.capacidade} lugares · {espaco.estado}</Badge>)}
+                {!(espacos ?? []).some((espaco) => espaco.instalacao_id === instalacao.id) && <span className="text-xs text-muted-foreground">Sem espaços registados.</span>}
+              </div>
+            </div>)}
+        </CardContent>
+      </Card>
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 p-4">
           <div className="space-y-1"><Label htmlFor="ocupacao-desde">Desde</Label><Input id="ocupacao-desde" type="date" value={desde} onChange={(e) => setDesde(e.target.value)} /></div>
