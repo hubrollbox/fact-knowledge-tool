@@ -21,8 +21,10 @@ type ReservaOcupacao = {
   data_entrada: string;
   data_saida: string;
   box: string | null;
+  espaco_id: string | null;
   estado: string;
   animal: { id: string; nome: string; raca: string | null } | null;
+  espaco: { id: string; nome: string; capacidade: number; estado: string; instalacao: { id: string; nome: string } | null } | null;
 };
 
 export function Ocupacao() {
@@ -35,23 +37,37 @@ export function Ocupacao() {
   const grupos = useMemo(() => {
     const map = new Map<string, ReservaOcupacao[]>();
     reservas.forEach((reserva) => {
-      const key = reserva.box?.trim() || '__sem_box__';
+      const key = reserva.espaco_id ? `espaco:${reserva.espaco_id}` : reserva.box?.trim() ? `legado:${reserva.box.trim()}` : '__sem_box__';
       map.set(key, [...(map.get(key) ?? []), reserva]);
     });
-    return [...map.entries()].map(([key, items]) => ({
-      box: key === '__sem_box__' ? 'Sem espaço atribuído' : key,
-      items,
-      conflitos: key === '__sem_box__' ? [] : items.filter((item, index) => items.slice(0, index).some((other) =>
+    return [...map.entries()].map(([key, items]) => {
+      const eventos = items
+        .filter((item) => item.estado !== 'cancelada' && item.estado !== 'checkout')
+        .flatMap((item) => [{ data: item.data_entrada, delta: 1 }, { data: item.data_saida, delta: -1 }])
+        .sort((a, b) => a.data.localeCompare(b.data) || a.delta - b.delta);
+      let ocupacao = 0;
+      let ocupacaoMaxima = 0;
+      eventos.forEach((evento) => {
+        ocupacao += evento.delta;
+        ocupacaoMaxima = Math.max(ocupacaoMaxima, ocupacao);
+      });
+      const conflitos = items.filter((item, index) => item.estado !== 'cancelada' && item.estado !== 'checkout' && items.slice(0, index).some((other) =>
+        other.estado !== 'cancelada' && other.estado !== 'checkout' &&
         item.data_entrada < other.data_saida && item.data_saida > other.data_entrada
-      )).map((item) => item.id),
-    }));
+      )).map((item) => item.id);
+      const espaco = items.find((item) => item.espaco)?.espaco ?? null;
+      const label = espaco
+        ? `${espaco.instalacao?.nome ?? 'Instalação'} · ${espaco.nome}`
+        : key === '__sem_box__' ? 'Sem espaço atribuído' : key.replace('legado:', '');
+      return { key, box: label, items, conflitos, capacidade: espaco?.capacidade ?? null, ocupacaoMaxima };
+    });
   }, [reservas]);
 
   const invalidRange = !desde || !ate || desde > ate;
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Ocupação" description="Consulta de reservas por período e pela identificação de box actualmente registada." breadcrumbs={[{ label: 'FKT Veterinária', href: '/canil' }, { label: 'Ocupação' }]} />
+      <PageHeader title="Ocupação" description="Consulta a ocupação por instalação e espaço, incluindo reservas legadas sem espaço formal associado." breadcrumbs={[{ label: 'FKT Veterinária', href: '/canil' }, { label: 'Ocupação' }]} />
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 p-4">
           <div className="space-y-1"><Label htmlFor="ocupacao-desde">Desde</Label><Input id="ocupacao-desde" type="date" value={desde} onChange={(e) => setDesde(e.target.value)} /></div>
@@ -65,7 +81,7 @@ export function Ocupacao() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Reservas no período</div><div className="mt-1 text-2xl font-semibold tabular-nums">{reservas.length}</div></CardContent></Card>
-        <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Boxes identificados</div><div className="mt-1 text-2xl font-semibold tabular-nums">{grupos.filter((g) => g.box !== 'Sem espaço atribuído').length}</div></CardContent></Card>
+        <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Boxes identificados</div><div className="mt-1 text-2xl font-semibold tabular-nums">{grupos.filter((g) => g.capacidade !== null).length}</div></CardContent></Card>
         <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Possíveis sobreposições</div><div className="mt-1 text-2xl font-semibold tabular-nums">{grupos.reduce((total, g) => total + g.conflitos.length, 0)}</div></CardContent></Card>
       </div>
 
@@ -74,8 +90,8 @@ export function Ocupacao() {
         : invalidRange ? null
         : !reservas.length ? <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">Não existem reservas neste período.</CardContent></Card>
         : <div className="space-y-4">{grupos.map((grupo) => (
-          <Card key={grupo.box}>
-            <CardHeader className="pb-3"><CardTitle className="flex items-center justify-between gap-3 text-base"><span className="flex items-center gap-2"><Home className="h-4 w-4" />{grupo.box}</span><Badge variant="outline">{grupo.items.length} {grupo.items.length === 1 ? 'reserva' : 'reservas'}</Badge></CardTitle></CardHeader>
+          <Card key={grupo.key}>
+            <CardHeader className="pb-3"><CardTitle className="flex items-center justify-between gap-3 text-base"><span className="flex items-center gap-2"><Home className="h-4 w-4" />{grupo.box}</span><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{grupo.items.length} {grupo.items.length === 1 ? 'reserva' : 'reservas'}</Badge>{grupo.capacidade !== null && <Badge variant={grupo.ocupacaoMaxima > grupo.capacidade ? 'destructive' : 'secondary'}>Pico {grupo.ocupacaoMaxima}/{grupo.capacidade}</Badge>}</div></CardTitle></CardHeader>
             <CardContent className="space-y-2">
               {grupo.items.map((reserva) => {
                 const conflito = grupo.conflitos.includes(reserva.id);
@@ -95,7 +111,7 @@ export function Ocupacao() {
           </Card>
         ))}</div>}
 
-      <p className="text-xs text-muted-foreground">Este mapa usa o campo textual legado «box». Não representa capacidade física validada nem impede reservas concorrentes. A gestão formal de instalações e capacidade depende da aprovação do respectivo modelo de dados.</p>
+      <p className="text-xs text-muted-foreground">A ocupação de espaços formais é validada na base de dados. Reservas antigas sem espaço associado continuam identificadas pelo campo textual legado e não entram no controlo automático de capacidade.</p>
     </div>
   );
 }
