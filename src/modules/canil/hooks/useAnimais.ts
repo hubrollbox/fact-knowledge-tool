@@ -96,6 +96,7 @@ export function useUpdateAnimal() {
       qc.invalidateQueries({ queryKey: ['canil_animais'] });
       qc.invalidateQueries({ queryKey: ['canil_animais_arquivados'] });
       qc.invalidateQueries({ queryKey: ['canil_animal', workspaceId, data.id] });
+      qc.invalidateQueries({ queryKey: ['canil_historico_longitudinal', workspaceId, data.id] });
     },
   });
 }
