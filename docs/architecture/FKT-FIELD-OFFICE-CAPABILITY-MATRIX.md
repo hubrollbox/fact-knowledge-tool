@@ -1,5 +1,7 @@
 # FKT — Matriz de capacidades Campo / Escritório
 
+> **Nota de actualização — 29-12-2026:** esta matriz é um inventário histórico de 03/12/2026 e não representa a decisão actual de distribuição. A decisão de produto define FKT Campo como aplicação móvel Android e FKT Escritório como aplicação desktop e web. Para a matriz de produto actual, consultar `docs/product/FKT-CAMPO-ESCRITORIO-CAPABILITY-MATRIX.md` e `docs/product/FKT-APLICACOES-ANDROID.md`. As linhas abaixo continuam úteis como registo histórico de capacidades candidatas, não como declaração de disponibilidade.
+
 **Estado:** matriz inicial para validação; não declara funcionalidades implementadas  
 **Referência:** auditoria de 03/12/2026 · Issue #468
 
