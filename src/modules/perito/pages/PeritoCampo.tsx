@@ -220,7 +220,7 @@ export function PeritoCampo() {
         description="Só são apresentadas vistorias atribuídas à sua conta. O acesso é validado no servidor."
       />
       {inspectionsQuery.isError || casesQuery.isError || propertiesQuery.isError ? (
-        <Card><CardHeader><CardTitle>Não foi possível carregar as vistorias</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">A ligação falhou ou a conta não tem autorização para consultar estes registos.</p><Button variant="outline" onClick={() => { void inspectionsQuery.refetch(); void casesQuery.refetch(); }}>Tentar novamente</Button></CardContent></Card>
+        <Card><CardHeader><CardTitle>Não foi possível carregar as vistorias</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">A ligação falhou ou a conta não tem autorização para consultar estes registos.</p><Button variant="outline" onClick={() => { void inspectionsQuery.refetch(); void casesQuery.refetch(); if (propertyIds.length > 0) void propertiesQuery.refetch(); }}>Tentar novamente</Button></CardContent></Card>
       ) : (inspectionsQuery.data ?? []).length === 0 ? (
         <Card><CardContent className="py-9 text-center"><ClipboardList className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-medium">Ainda não tem vistorias atribuídas</p><p className="mt-1 text-sm text-muted-foreground">Quando o responsável lhe atribuir uma vistoria, esta aparecerá automaticamente aqui.</p></CardContent></Card>
       ) : (inspectionsQuery.data ?? []).map(inspection => {
