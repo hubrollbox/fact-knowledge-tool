@@ -152,8 +152,8 @@ export function PeritoPropertyHistory() {
     },
   });
   const inspectionsQuery = useQuery({
-    queryKey: ['perito-property-history-inspections', workspace?.id, caseIds],
-    enabled: !!workspace?.id && caseIds.length > 0,
+    queryKey: ['perito-property-history-inspections', workspace?.id, propertyAttributableCaseIds],
+    enabled: !!workspace?.id && propertyAttributableCaseIds.length > 0,
     queryFn: async () => {
       const { data, error } = await (supabase as any).from('perito_inspections').select('id,case_id,status,scheduled_at,performed_at,created_at').eq('workspace_id', workspace!.id).in('case_id', propertyAttributableCaseIds).order('performed_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
       if (error) throw error;
@@ -161,8 +161,8 @@ export function PeritoPropertyHistory() {
     },
   });
   const reportsQuery = useQuery({
-    queryKey: ['perito-property-history-reports', workspace?.id, caseIds],
-    enabled: !!workspace?.id && caseIds.length > 0,
+    queryKey: ['perito-property-history-reports', workspace?.id, propertyAttributableCaseIds],
+    enabled: !!workspace?.id && propertyAttributableCaseIds.length > 0,
     queryFn: async () => {
       const { data, error } = await (supabase as any).from('perito_reports').select('id,case_id,title,status,created_at').eq('workspace_id', workspace!.id).in('case_id', propertyAttributableCaseIds).order('created_at', { ascending: false });
       if (error) throw error;
