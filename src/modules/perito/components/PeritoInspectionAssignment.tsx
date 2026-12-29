@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- Perito schema/RPC types are not yet included in the generated Supabase client. */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,10 @@ type Props = {
 export function PeritoInspectionAssignment({ workspaceId, inspectionId, assignedTechnicianId, canWrite }: Props) {
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState(assignedTechnicianId ?? '');
+
+  useEffect(() => {
+    setSelectedId(assignedTechnicianId ?? '');
+  }, [assignedTechnicianId]);
 
   const membersQuery = useQuery({
     queryKey: ['perito-assignment-members', workspaceId],
