@@ -40,23 +40,6 @@ CREATE OR REPLACE FUNCTION private.perito_create_inspection(
   _case_id uuid,
   _scheduled_at timestamptz,
   _methodology text,
-  _limitations text
-)
-RETURNS uuid
-LANGUAGE sql
-SECURITY DEFINER
-SET search_path = ''
-AS $function$
-  SELECT private.perito_create_inspection(
-    _workspace_id, _case_id, _scheduled_at, _methodology, _limitations, NULL::uuid
-  );
-$function$;
-
-CREATE OR REPLACE FUNCTION private.perito_create_inspection(
-  _workspace_id uuid,
-  _case_id uuid,
-  _scheduled_at timestamptz,
-  _methodology text,
   _limitations text,
   _property_id uuid
 )
