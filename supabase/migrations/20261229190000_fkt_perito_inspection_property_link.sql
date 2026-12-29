@@ -110,6 +110,84 @@ $function$;
 REVOKE ALL ON FUNCTION public.perito_create_inspection(uuid,uuid,timestamptz,text,text,uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.perito_create_inspection(uuid,uuid,timestamptz,text,text,uuid) TO authenticated;
 
+
+CREATE OR REPLACE FUNCTION private.perito_assign_inspection_property(
+  _workspace_id uuid,
+  _inspection_id uuid,
+  _property_id uuid
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  _actor uuid;
+  _case_id uuid;
+BEGIN
+  _actor := private.perito_assert_workspace_write(_workspace_id);
+
+  SELECT i.case_id INTO _case_id
+  FROM public.perito_inspections i
+  WHERE i.id = _inspection_id AND i.workspace_id = _workspace_id
+  FOR UPDATE;
+
+  IF _case_id IS NULL THEN
+    RAISE EXCEPTION 'Vistoria inexistente neste workspace'
+      USING ERRCODE = '23503';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.perito_case_properties cp
+    WHERE cp.workspace_id = _workspace_id
+      AND cp.case_id = _case_id
+      AND cp.property_id = _property_id
+  ) THEN
+    RAISE EXCEPTION 'O imóvel seleccionado não está associado ao processo da vistoria'
+      USING ERRCODE = '23503';
+  END IF;
+
+  UPDATE public.perito_inspections
+  SET property_id = _property_id, updated_at = clock_timestamp()
+  WHERE id = _inspection_id
+    AND workspace_id = _workspace_id
+    AND property_id IS NULL;
+
+  IF FOUND OR EXISTS (
+    SELECT 1 FROM public.perito_inspections i
+    WHERE i.id = _inspection_id
+      AND i.workspace_id = _workspace_id
+      AND i.property_id = _property_id
+  ) THEN
+    RETURN _inspection_id;
+  END IF;
+
+  RAISE EXCEPTION 'Esta vistoria já está associada a outro imóvel; a associação não pode ser substituída.'
+    USING ERRCODE = '23514';
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.perito_assign_inspection_property(uuid,uuid,uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.perito_assign_inspection_property(uuid,uuid,uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.perito_assign_inspection_property(
+  _workspace_id uuid,
+  _inspection_id uuid,
+  _property_id uuid
+)
+RETURNS uuid
+LANGUAGE sql
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+  SELECT private.perito_assign_inspection_property(
+    _workspace_id, _inspection_id, _property_id
+  );
+$function$;
+
+REVOKE ALL ON FUNCTION public.perito_assign_inspection_property(uuid,uuid,uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.perito_assign_inspection_property(uuid,uuid,uuid) TO authenticated;
+
 COMMENT ON COLUMN public.perito_inspections.property_id IS
   'Imóvel explicitamente abrangido pela vistoria; tem de estar associado ao mesmo processo e workspace.';
 
