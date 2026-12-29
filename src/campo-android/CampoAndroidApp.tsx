@@ -1,9 +1,11 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from '@/hooks/use-toast';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { CampoAppLayout } from '@/core/campo/CampoShell';
 import CampoAndroidHome from './CampoAndroidHome';
@@ -18,6 +20,54 @@ const InspectMonitoring = lazy(() => import('@/modules/inspect/pages/InspectMoni
 const InspectCleaning = lazy(() => import('@/modules/inspect/pages/InspectCleaning'));
 
 const queryClient = new QueryClient();
+
+function CampoSessionResume() {
+  useEffect(() => {
+    let checking = false;
+    let mounted = true;
+
+    const revalidateSession = async () => {
+      if (document.visibilityState === 'hidden' || checking) return;
+      checking = true;
+
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
+        if (!mounted || !data.session) return;
+
+        const expiresAt = data.session.expires_at ?? 0;
+        if (expiresAt * 1000 <= Date.now() + 60_000) {
+          const { error: refreshError } = await supabase.auth.refreshSession();
+          if (refreshError) throw refreshError;
+        }
+      } catch {
+        if (mounted) {
+          toast({
+            title: 'Não foi possível renovar a sessão',
+            description: 'Verifique a ligação à Internet. O FKT voltará a tentar validar a sessão quando recuperar a ligação.',
+            variant: 'destructive',
+          });
+        }
+      } finally {
+        checking = false;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') void revalidateSession();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', revalidateSession);
+    return () => {
+      mounted = false;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', revalidateSession);
+    };
+  }, []);
+
+  return null;
+}
 
 function CampoRoutes() {
   return (
@@ -47,6 +97,7 @@ export default function CampoAndroidApp() {
       <TooltipProvider>
         <BrowserRouter>
           <AuthProvider>
+            <CampoSessionResume />
             <Sonner />
             <CampoRoutes />
           </AuthProvider>
