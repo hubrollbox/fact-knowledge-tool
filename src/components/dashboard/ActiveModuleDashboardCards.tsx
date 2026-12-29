@@ -106,7 +106,7 @@ function useModuleMetrics(slug: string, workspaceId?: string) {
 }
 
 function ModuleOperationalCard({ module, workspaceId }: { module: (typeof modulos)[number]; workspaceId?: string }) {
-  const { data, isLoading, isError, refetch, isFetching } = useModuleMetrics(module.slug, workspaceId);
+  const { data, isLoading, isError } = useModuleMetrics(module.slug, workspaceId);
   const Icon = module.slug === 'obras' ? Building2
     : module.slug === 'juridico' ? BriefcaseBusiness
     : module.slug === 'canil' ? Dog
@@ -128,12 +128,7 @@ function ModuleOperationalCard({ module, workspaceId }: { module: (typeof modulo
           {isLoading ? (
             <p className="text-sm text-muted-foreground" role="status">A carregar dados do módulo…</p>
           ) : isError ? (
-            <div className="space-y-2">
-              <p className="text-sm text-destructive" role="alert">Não foi possível consultar os dados deste módulo.</p>
-              <button type="button" className="text-xs font-medium underline underline-offset-4" onClick={event => { event.preventDefault(); event.stopPropagation(); void refetch(); }} disabled={isFetching}>
-                Tentar novamente
-              </button>
-            </div>
+            <p className="text-sm text-destructive" role="alert">Não foi possível consultar os dados deste módulo.</p>
           ) : data?.unavailable ? (
             <p className="text-sm text-muted-foreground">Sem permissões para consultar os dados operacionais.</p>
           ) : data?.notConfigured ? (
