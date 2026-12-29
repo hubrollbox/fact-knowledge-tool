@@ -1,5 +1,5 @@
 import { PageHeader } from '@/modules/experience/components/PageHeader';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Calendar, LogIn, LogOut, Syringe, Stethoscope } from 'lucide-react';
 import { addDays, format, parseISO } from 'date-fns';
 import { pt } from 'date-fns/locale';
@@ -34,6 +34,23 @@ function useConsultasHoje() {
 
 export function AgendaDiaria() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const reservaId = searchParams.get('reserva');
+  const workspaceId = useWorkspaceId();
+  const { data: reservaSelecionada, isLoading: reservaSelecionadaLoading, isError: reservaSelecionadaError } = useQuery({
+    queryKey: ['canil_reserva_detalhe', workspaceId, reservaId],
+    enabled: !!workspaceId && !!reservaId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('canil_reservas')
+        .select('*, animal:canil_animais(id, nome, raca)')
+        .eq('workspace_id', workspaceId!)
+        .eq('id', reservaId!)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
   const { data: reservas } = useReservasHoje();
   const { data: alertas } = useAlertasCuidados();
   const { data: consultas } = useConsultasHoje();
@@ -48,6 +65,35 @@ export function AgendaDiaria() {
       <PageHeader title="Agenda diária" description={<>
           {format(hoje, "EEEE, d 'de' MMMM yyyy", { locale: pt })}
         </>} descriptionClassName="capitalize" />
+
+      {reservaId && (
+        <Card id="reserva-selecionada">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center justify-between gap-3 text-base">
+              <span>Detalhe da estadia</span>
+              <Button variant="ghost" size="sm" onClick={() => navigate('/canil/agenda', { replace: true })}>Fechar detalhe</Button>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {reservaSelecionadaLoading ? <p className="text-sm text-muted-foreground">A carregar reserva…</p>
+              : reservaSelecionadaError ? <p className="text-sm text-destructive">Não foi possível carregar esta reserva.</p>
+              : !reservaSelecionada ? <p className="text-sm text-muted-foreground">Reserva não encontrada ou sem acesso neste workspace.</p>
+              : <div className="grid gap-3 text-sm sm:grid-cols-2">
+                <div><div className="text-xs text-muted-foreground">Animal</div><div className="font-medium">{reservaSelecionada.animal?.nome ?? '—'}</div>{reservaSelecionada.animal?.raca && <div className="text-xs text-muted-foreground">{reservaSelecionada.animal.raca}</div>}</div>
+                <div><div className="text-xs text-muted-foreground">Estado</div><Badge variant={reservaSelecionada.estado === 'cancelada' ? 'secondary' : 'outline'}>{reservaSelecionada.estado}</Badge></div>
+                <div><div className="text-xs text-muted-foreground">Entrada</div><div>{format(parseISO(reservaSelecionada.data_entrada), 'd MMM yyyy', { locale: pt })}</div></div>
+                <div><div className="text-xs text-muted-foreground">Saída</div><div>{format(parseISO(reservaSelecionada.data_saida), 'd MMM yyyy', { locale: pt })}</div></div>
+                <div><div className="text-xs text-muted-foreground">Box</div><div>{reservaSelecionada.box || '—'}</div></div>
+                <div><div className="text-xs text-muted-foreground">Preço por dia</div><div>{reservaSelecionada.preco_dia != null ? new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(reservaSelecionada.preco_dia) : '—'}</div></div>
+                <div><div className="text-xs text-muted-foreground">Total</div><div>{reservaSelecionada.total != null ? new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(reservaSelecionada.total) : '—'}</div></div>
+                <div><div className="text-xs text-muted-foreground">Pagamento</div><div>{reservaSelecionada.pago ? 'Pago' : 'Por pagar'}</div></div>
+                <div className="sm:col-span-2"><div className="text-xs text-muted-foreground">Instruções</div><div className="whitespace-pre-wrap">{reservaSelecionada.instrucoes || '—'}</div></div>
+                <div className="sm:col-span-2"><div className="text-xs text-muted-foreground">Observações da estadia</div><div className="whitespace-pre-wrap">{reservaSelecionada.observacoes_estadia || '—'}</div></div>
+                <div className="sm:col-span-2"><Button variant="outline" size="sm" onClick={() => reservaSelecionada.animal?.id && navigate(canilAnimalPath(reservaSelecionada.animal.id))}>Abrir ficha do animal</Button></div>
+              </div>}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader className="pb-3">
