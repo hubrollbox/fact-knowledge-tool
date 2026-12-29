@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { format } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspaceId } from './useWorkspaceId';
 
@@ -7,7 +8,7 @@ export function useReservasHoje() {
   return useQuery({
     queryKey: ['canil_reservas_hoje', workspaceId],
     queryFn: async () => {
-      const hoje = new Date().toISOString().split('T')[0];
+      const hoje = format(new Date(), 'yyyy-MM-dd');
       const { data, error } = await supabase
         .from('canil_reservas')
         .select('*, animal:canil_animais(id, nome, raca, foto_url)')
