@@ -15,7 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 type PropertyRecord = { id: string; address: string; postal_code: string | null; locality: string | null; property_type: string; description: string | null; created_at: string };
 type CaseLink = { case_id: string; property_id: string; is_primary: boolean };
 type CaseRecord = { id: string; reference: string; title: string; status: string };
-type InspectionRecord = { id: string; case_id: string; property_id: string | null; status: string; scheduled_at: string | null; performed_at: string | null; created_at: string };
+type InspectionRecord = { id: string; case_id: string; property_id: string | null; inspection_type: string | null; status: string; scheduled_at: string | null; performed_at: string | null; created_at: string };
 type ReportRecord = { id: string; case_id: string; title: string; status: string; created_at: string };
 type ReportVersionRecord = { id: string; report_id: string; version_number: number; status: 'draft' | 'issued'; issued_at: string | null; created_at: string };
 type PropertyObservationRecord = { id: string; inspection_id: string; title: string; anomaly_type: string | null; severity: string; observed_at: string };
@@ -93,6 +93,7 @@ export function PeritoPropertyHistory() {
   const { workspace } = useModuloActivo();
   const [timelineFilter, setTimelineFilter] = useState<'all' | 'inspection' | 'report'>('all');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [inspectionTypeFilter, setInspectionTypeFilter] = useState('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
@@ -158,7 +159,7 @@ export function PeritoPropertyHistory() {
     queryKey: ['perito-property-history-inspections', workspace?.id, propertyId],
     enabled: !!workspace?.id && !!propertyId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_inspections').select('id,case_id,property_id,status,scheduled_at,performed_at,created_at').eq('workspace_id', workspace!.id).eq('property_id', propertyId!).order('performed_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
+      const { data, error } = await (supabase as any).from('perito_inspections').select('id,case_id,property_id,inspection_type,status,scheduled_at,performed_at,created_at').eq('workspace_id', workspace!.id).eq('property_id', propertyId!).order('performed_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as InspectionRecord[];
     },
@@ -221,14 +222,14 @@ export function PeritoPropertyHistory() {
 
   const casesById = useMemo(() => new Map((casesQuery.data ?? []).map((item) => [item.id, item])), [casesQuery.data]);
   const timeline = useMemo(() => [
-    ...(inspectionsQuery.data ?? []).map((item) => ({ id: item.id, kind: 'inspection' as const, date: item.performed_at ?? item.scheduled_at ?? item.created_at, caseId: item.case_id, title: 'Vistoria', statusKey: item.status, status: inspectionStatus[item.status] ?? item.status, detail: item.performed_at ? 'Realizada' : item.scheduled_at ? 'Agendada' : 'Sem data definida' })),
+    ...(inspectionsQuery.data ?? []).map((item) => ({ id: item.id, kind: 'inspection' as const, date: item.performed_at ?? item.scheduled_at ?? item.created_at, caseId: item.case_id, title: 'Vistoria', inspectionType: item.inspection_type ?? '', statusKey: item.status, status: inspectionStatus[item.status] ?? item.status, detail: item.performed_at ? 'Realizada' : item.scheduled_at ? 'Agendada' : 'Sem data definida' })),
     ...(reportsQuery.data ?? []).flatMap((report) => {
       const versions = (reportVersionsQuery.data ?? []).filter((version) => version.report_id === report.id);
       const issuedVersions = versions.filter((version) => version.status === 'issued' && !!version.issued_at);
       return issuedVersions.length
-        ? issuedVersions.map((version) => ({ id: version.id, reportId: report.id, kind: 'report' as const, date: version.issued_at!, caseId: report.case_id, title: report.title, statusKey: 'issued', status: 'Emitido', detail: 'Versão ' + version.version_number }))
+        ? issuedVersions.map((version) => ({ id: version.id, reportId: report.id, kind: 'report' as const, date: version.issued_at!, caseId: report.case_id, title: report.title, inspectionType: '', statusKey: 'issued', status: 'Emitido', detail: 'Versão ' + version.version_number }))
         : !versions.length && report.status === 'issued'
-          ? [{ id: report.id, reportId: report.id, kind: 'report' as const, date: report.created_at, caseId: report.case_id, title: report.title, statusKey: 'issued', status: 'Emitido', detail: 'Relatório emitido · versão histórica' }]
+          ? [{ id: report.id, reportId: report.id, kind: 'report' as const, date: report.created_at, caseId: report.case_id, title: report.title, inspectionType: '', statusKey: 'issued', status: 'Emitido', detail: 'Relatório emitido · versão histórica' }]
           : [];
     }),
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()), [inspectionsQuery.data, reportsQuery.data, reportVersionsQuery.data]);
@@ -236,6 +237,7 @@ export function PeritoPropertyHistory() {
   const visibleTimeline = timeline.filter((item) => {
     if (timelineFilter !== 'all' && item.kind !== timelineFilter) return false;
     if (statusFilter !== 'all' && item.statusKey !== statusFilter) return false;
+    if (inspectionTypeFilter !== 'all' && item.inspectionType !== inspectionTypeFilter) return false;
     const date = new Date(item.date);
     const localDate = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
     if (dateFrom && localDate < dateFrom) return false;
@@ -243,6 +245,7 @@ export function PeritoPropertyHistory() {
     return true;
   });
   const availableStatuses = [...new Map(timeline.map((item) => [item.statusKey, item.status] as const)).entries()];
+  const availableInspectionTypes = [...new Set((inspectionsQuery.data ?? []).map((item) => item.inspection_type?.trim()).filter((value): value is string => !!value))].sort((a, b) => a.localeCompare(b, 'pt-PT'));
 
   const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casePropertyLinksQuery.isLoading || casesQuery.isLoading)) || (!!propertyId && inspectionsQuery.isLoading) || (!!inspectionsQuery.data?.length && propertyObservationQuery.isLoading) || (propertyAttributableCaseIds.length > 0 && (reportsQuery.isLoading || (!!reportsQuery.data?.length && reportVersionsQuery.isLoading)));
   const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (!!propertyId && inspectionsQuery.isError) || (!!inspectionsQuery.data?.length && propertyObservationQuery.isError) || (propertyAttributableCaseIds.length > 0 && (reportsQuery.isError || reportVersionsQuery.isError));
@@ -280,10 +283,11 @@ export function PeritoPropertyHistory() {
                   <Button size="sm" variant={timelineFilter === 'inspection' ? 'default' : 'outline'} onClick={() => setTimelineFilter('inspection')}>Vistorias</Button>
                   <Button size="sm" variant={timelineFilter === 'report' ? 'default' : 'outline'} onClick={() => setTimelineFilter('report')}>Relatórios</Button>
                 </div>
+                <label className="grid gap-1 text-xs text-muted-foreground">Tipo de vistoria<select aria-label="Filtrar por tipo de vistoria" className="h-9 min-w-[160px] rounded-md border border-input bg-background px-3 text-sm" value={inspectionTypeFilter} onChange={(event) => setInspectionTypeFilter(event.target.value)}><option value="all">Todos os tipos</option>{availableInspectionTypes.map((type) => <option key={type} value={type}>{type}</option>)}</select></label>
                 <label className="grid gap-1 text-xs text-muted-foreground">Estado<select aria-label="Filtrar por estado" className="h-9 min-w-[145px] rounded-md border border-input bg-background px-3 text-sm" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">Todos os estados</option>{availableStatuses.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
                 <label className="grid gap-1 text-xs text-muted-foreground">Desde<Input aria-label="Data inicial do histórico" type="date" value={dateFrom} max={dateTo || undefined} onChange={(event) => setDateFrom(event.target.value)} className="h-9 w-[145px]" /></label>
                 <label className="grid gap-1 text-xs text-muted-foreground">Até<Input aria-label="Data final do histórico" type="date" value={dateTo} min={dateFrom || undefined} onChange={(event) => setDateTo(event.target.value)} className="h-9 w-[145px]" /></label>
-                {(timelineFilter !== 'all' || dateFrom || dateTo || statusFilter !== 'all') && <Button size="sm" variant="ghost" onClick={() => { setTimelineFilter('all'); setDateFrom(''); setDateTo(''); setStatusFilter('all'); }}>Limpar filtros</Button>}
+                {(timelineFilter !== 'all' || dateFrom || dateTo || statusFilter !== 'all' || inspectionTypeFilter !== 'all') && <Button size="sm" variant="ghost" onClick={() => { setTimelineFilter('all'); setDateFrom(''); setDateTo(''); setStatusFilter('all'); setInspectionTypeFilter('all'); }}>Limpar filtros</Button>}
               </div>
             </div>
             {timeline.length === 0 ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Ainda não existem vistorias ou relatórios associados a este imóvel.</CardContent></Card> :
