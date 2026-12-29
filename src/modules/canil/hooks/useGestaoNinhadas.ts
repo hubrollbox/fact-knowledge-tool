@@ -29,6 +29,23 @@ function validarDadosCachorro(input: { preco_venda?: number | null; data_saida?:
   }
 }
 
+function validarPesagem(input: { data_registo: string; peso_gramas: number }) {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.data_registo)) {
+    throw new Error('Indique uma data válida para a pesagem.');
+  }
+  const [year, month, day] = input.data_registo.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+    throw new Error('Indique uma data válida para a pesagem.');
+  }
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (date > today) throw new Error('A data da pesagem não pode ser futura.');
+  if (!Number.isInteger(input.peso_gramas) || input.peso_gramas <= 0) {
+    throw new Error('O peso tem de ser um número inteiro de gramas superior a zero.');
+  }
+}
+
 export function useNinhadas() {
   const workspaceId = useWorkspaceId();
   return useQuery({
@@ -208,6 +225,7 @@ export function useCreatePesagem() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: { cachorro_id: string; data_registo: string; peso_gramas: number; observacoes?: string | null; ninhada_id: string }) => {
+      validarPesagem(input);
       if (!workspaceId) throw new Error('Sem workspace activo');
       const { ninhada_id, ...values } = input;
       const { data, error } = await supabase
