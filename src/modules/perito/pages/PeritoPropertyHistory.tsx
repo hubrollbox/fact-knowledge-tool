@@ -190,13 +190,17 @@ export function PeritoPropertyHistory() {
   const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casePropertyLinksQuery.isLoading || casesQuery.isLoading)) || (propertyAttributableCaseIds.length > 0 && (inspectionsQuery.isLoading || reportsQuery.isLoading));
   const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (propertyAttributableCaseIds.length > 0 && (inspectionsQuery.isError || reportsQuery.isError));
   const property = propertyQuery.data;
+  const retryHistory = () => Promise.all([
+    propertyQuery.refetch(), linksQuery.refetch(), casePropertyLinksQuery.refetch(),
+    casesQuery.refetch(), inspectionsQuery.refetch(), reportsQuery.refetch(),
+  ]);
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-6">
       <div><Button asChild variant="ghost" size="sm"><Link to="/perito"><ArrowLeft className="mr-2 h-4 w-4" />Voltar a FKT Vistoria</Link></Button></div>
       <PageHeader title="Histórico técnico do imóvel" description="Consulte os processos, vistorias e relatórios associados a este imóvel." />
       {loading ? <QueryState loading skeletonRows={4}>{null}</QueryState> :
-        failed ? <p role="alert" className="text-sm text-destructive">Não foi possível carregar o histórico deste imóvel. Verifique o acesso ao workspace.</p> :
+        failed ? <div className="space-y-3" role="alert"><p className="text-sm text-destructive">Não foi possível carregar o histórico deste imóvel. Verifique o acesso ao workspace ou tente novamente.</p><Button variant="outline" onClick={() => void retryHistory()}>Tentar novamente</Button></div> :
         !property ? <Card><CardContent className="py-8 text-center"><Building2 className="mx-auto mb-2 h-8 w-8 text-muted-foreground" /><p className="font-medium">Imóvel não encontrado</p><p className="mt-1 text-sm text-muted-foreground">O imóvel não existe neste workspace ou não tem acesso disponível.</p></CardContent></Card> :
         <>
           <Card>
