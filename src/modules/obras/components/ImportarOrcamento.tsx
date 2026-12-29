@@ -53,7 +53,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
   const [vatRateId, setVatRateId] = useState('');
   const [manualSubtotalMode, setManualSubtotalMode] = useState<'com_iva' | 'sem_iva' | ''>('');
   const [humanConfirmed, setHumanConfirmed] = useState(false);
-  const [pdfReview, setPdfReview] = useState<Record<number, { included: boolean; descricao: string }>>({});
+  const [pdfReview, setPdfReview] = useState<Record<number, { included: boolean; descricao: string; quantidade?: number; unidade?: string; precoUnitario?: number; subtotal?: number }>>({});
   const isPdfSelected = selectedFile?.name.toLowerCase().endsWith('.pdf') ?? false;
   const today = new Date().toISOString().slice(0, 10);
   const vatRatesQuery = useQuery({
@@ -352,9 +352,15 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
                           value={review?.descricao ?? candidate.descricao}
                           onChange={(event) => setPdfReview((current) => ({
                             ...current,
-                            [candidate.sourceRow]: { included, descricao: event.target.value },
+                            [candidate.sourceRow]: { ...current[candidate.sourceRow], included, descricao: event.target.value },
                           }))}
                         />
+                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                          <div className="space-y-1"><Label htmlFor={`pdf-qty-${candidate.sourceRow}`}>Quantidade</Label><Input id={`pdf-qty-${candidate.sourceRow}`} type="number" min="0.0001" step="any" value={review?.quantidade ?? candidate.quantidade ?? ''} onChange={(event) => setPdfReview((current) => ({ ...current, [candidate.sourceRow]: { ...current[candidate.sourceRow], included, descricao: review?.descricao ?? candidate.descricao, quantidade: event.target.value === '' ? undefined : Number(event.target.value) } }))} /></div>
+                          <div className="space-y-1"><Label htmlFor={`pdf-unit-${candidate.sourceRow}`}>Unidade</Label><Input id={`pdf-unit-${candidate.sourceRow}`} value={review?.unidade ?? candidate.unidade ?? ''} onChange={(event) => setPdfReview((current) => ({ ...current, [candidate.sourceRow]: { ...current[candidate.sourceRow], included, descricao: review?.descricao ?? candidate.descricao, unidade: event.target.value } }))} /></div>
+                          <div className="space-y-1"><Label htmlFor={`pdf-price-${candidate.sourceRow}`}>Preço unitário</Label><Input id={`pdf-price-${candidate.sourceRow}`} type="number" min="0" step="any" value={review?.precoUnitario ?? candidate.precoUnitario ?? ''} onChange={(event) => setPdfReview((current) => ({ ...current, [candidate.sourceRow]: { ...current[candidate.sourceRow], included, descricao: review?.descricao ?? candidate.descricao, precoUnitario: event.target.value === '' ? undefined : Number(event.target.value) } }))} /></div>
+                          <div className="space-y-1"><Label htmlFor={`pdf-subtotal-${candidate.sourceRow}`}>Subtotal</Label><Input id={`pdf-subtotal-${candidate.sourceRow}`} type="number" min="0" step="any" value={review?.subtotal ?? candidate.subtotal ?? ''} onChange={(event) => setPdfReview((current) => ({ ...current, [candidate.sourceRow]: { ...current[candidate.sourceRow], included, descricao: review?.descricao ?? candidate.descricao, subtotal: event.target.value === '' ? undefined : Number(event.target.value) } }))} /></div>
+                        </div>
                         <p className="text-muted-foreground">Origem: {candidate.rawText}</p>
                         <p className={candidate.confidence === 'alta' ? 'text-emerald-600' : 'text-amber-600'}>
                           {candidate.confidence === 'alta' ? 'Estrutura provável' : 'Revisão necessária'}
