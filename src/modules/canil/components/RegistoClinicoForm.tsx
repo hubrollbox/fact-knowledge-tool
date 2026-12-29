@@ -69,8 +69,24 @@ export function RegistoClinicoForm({ animalId, open, onOpenChange, record = null
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!dataRegisto) {
+      toast({ title: 'Indique a data do registo', variant: 'destructive' });
+      return;
+    }
+    if (dataProxima && dataProxima < dataRegisto) {
+      toast({ title: 'Data prevista inválida', description: 'A próxima data não pode anteceder a data do registo.', variant: 'destructive' });
+      return;
+    }
+    if (custo.trim() && (!Number.isFinite(Number(custo)) || Number(custo) < 0)) {
+      toast({ title: 'Custo inválido', description: 'Indique um valor numérico igual ou superior a zero.', variant: 'destructive' });
+      return;
+    }
     if (estadoAcompanhamento === 'completed' && !dataConclusao) {
       toast({ title: 'Indique a data de conclusão do acompanhamento', variant: 'destructive' });
+      return;
+    }
+    if (estadoAcompanhamento === 'completed' && dataConclusao < dataRegisto) {
+      toast({ title: 'Data de conclusão inválida', description: 'A conclusão não pode anteceder a data do registo.', variant: 'destructive' });
       return;
     }
     const payload = {
