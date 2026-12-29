@@ -71,9 +71,9 @@ export default function CampoEntry() {
   });
 
   useEffect(() => {
-    if (isLoading || (!workspace && assignedPeritoQuery.isLoading) || !campoDestination) return;
+    if (isLoading || assignedPeritoQuery.isLoading || assignedPeritoQuery.isError || !campoDestination) return;
     navigate(campoDestination, { replace: true });
-  }, [assignedPeritoQuery.isLoading, campoDestination, isLoading, navigate, workspace]);
+  }, [assignedPeritoQuery.isError, assignedPeritoQuery.isLoading, campoDestination, isLoading, navigate]);
 
   const install = async () => {
     if (!installPrompt) return;
@@ -87,6 +87,18 @@ export default function CampoEntry() {
 
   if (isLoading || assignedPeritoQuery.isLoading || !!campoDestination) {
     return <main className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">A preparar a experiência Campo…</main>;
+  }
+
+  if (assignedPeritoQuery.isError) {
+    return (
+      <main role="alert" className="mx-auto flex min-h-screen w-full max-w-xl flex-col items-center justify-center gap-3 px-5 text-center">
+        <h1 className="text-lg font-semibold">Não foi possível confirmar as atribuições de Campo</h1>
+        <p className="text-sm text-muted-foreground">Não é possível determinar as áreas disponíveis sem confirmar as atribuições da sua conta.</p>
+        <Button type="button" variant="outline" onClick={() => void assignedPeritoQuery.refetch()} disabled={assignedPeritoQuery.isFetching}>
+          {assignedPeritoQuery.isFetching ? 'A tentar novamente…' : 'Tentar novamente'}
+        </Button>
+      </main>
+    );
   }
 
   if (isError) {
