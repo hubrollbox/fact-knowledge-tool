@@ -7,6 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useReservasHoje } from '../hooks/useReservas';
+import { useAlterarEstadoReserva } from '../hooks/useAlterarEstadoReserva';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { toast } from '@/hooks/use-toast';
 import { useAlertasCuidados } from '../hooks/useClinico';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -16,6 +19,8 @@ import type { RegistoClinicoComAnimal, ReservaComAnimal } from '../types/canil';
 
 function useConsultasHoje() {
   const workspaceId = useWorkspaceId();
+  const { canWrite } = useWorkspaceRole();
+  const alterarEstado = useAlterarEstadoReserva();
   return useQuery({
     queryKey: ['canil_consultas_hoje', workspaceId],
     queryFn: async () => {
@@ -91,6 +96,13 @@ export function AgendaDiaria() {
                 <div className="sm:col-span-2"><div className="text-xs text-muted-foreground">Instruções</div><div className="whitespace-pre-wrap">{reservaSelecionada.instrucoes || '—'}</div></div>
                 <div className="sm:col-span-2"><div className="text-xs text-muted-foreground">Observações da estadia</div><div className="whitespace-pre-wrap">{reservaSelecionada.observacoes_estadia || '—'}</div></div>
                 <div className="sm:col-span-2"><Button variant="outline" size="sm" onClick={() => reservaSelecionada.animal?.id && navigate(canilAnimalPath(reservaSelecionada.animal.id))}>Abrir ficha do animal</Button></div>
+                {canWrite && reservaSelecionada.estado === 'confirmada' && <div className="sm:col-span-2 flex flex-wrap gap-2">
+                  <Button size="sm" disabled={alterarEstado.isPending} onClick={async () => { try { await alterarEstado.mutateAsync({ id: reservaSelecionada.id, estadoActual: 'confirmada', novoEstado: 'checkin' }); toast({ title: 'Entrada registada' }); } catch (error) { toast({ title: 'Não foi possível registar a entrada', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' }); } }}>Registar entrada</Button>
+                  <Button size="sm" variant="destructive" disabled={alterarEstado.isPending} onClick={async () => { try { await alterarEstado.mutateAsync({ id: reservaSelecionada.id, estadoActual: 'confirmada', novoEstado: 'cancelada' }); toast({ title: 'Reserva cancelada' }); } catch (error) { toast({ title: 'Não foi possível cancelar a reserva', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' }); } }}>Cancelar reserva</Button>
+                </div>}
+                {canWrite && reservaSelecionada.estado === 'checkin' && <div className="sm:col-span-2">
+                  <Button size="sm" disabled={alterarEstado.isPending} onClick={async () => { try { await alterarEstado.mutateAsync({ id: reservaSelecionada.id, estadoActual: 'checkin', novoEstado: 'checkout' }); toast({ title: 'Saída registada' }); } catch (error) { toast({ title: 'Não foi possível registar a saída', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' }); } }}>Registar saída</Button>
+                </div>}
               </div>}
           </CardContent>
         </Card>
