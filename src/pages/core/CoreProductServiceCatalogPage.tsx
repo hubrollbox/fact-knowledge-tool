@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Package, Wrench, Plus, Pencil, Power, Search, Box, Layers, ClipboardList } from 'lucide-react';
+import { Package, Wrench, Plus, Pencil, Power, Search, Box, Layers, ClipboardList, Download } from 'lucide-react';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -257,6 +257,37 @@ export default function CoreProductServiceCatalogPage() {
   });
 
   useEffect(() => { setPage(1); }, [search, typeFilter, statusFilter, categoryFilter]);
+  const exportFilteredCsv = () => {
+    const headers = ['Tipo', 'Designação', 'Referência', 'Código de barras', 'Descrição', 'Categoria', 'Unidade', 'Preço-base', 'Moeda', 'Activo'];
+    const escapeCsv = (value: string | number | boolean | null | undefined) => {
+      const text = value === null || value === undefined ? '' : String(value);
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+    const rows = filtered.map(item => [
+      item.item_type === 'product' ? 'Produto' : 'Serviço',
+      item.name,
+      item.reference,
+      item.barcode,
+      item.description,
+      categories.find(category => category.id === item.category_id)?.name ?? '',
+      units.find(unit => unit.id === item.unit_id)?.name ?? '',
+      item.base_price,
+      item.currency_code,
+      item.is_active ? 'Sim' : 'Não',
+    ]);
+    const csv = '\\uFEFF' + [headers, ...rows].map(row => row.map(escapeCsv).join(';')).join('\\r\\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'fkt-catalogo-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    toast.success('Exportação do catálogo preparada.');
+  };
+
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const paginatedItems = filtered.slice((page - 1) * pageSize, page * pageSize);
 
@@ -326,7 +357,7 @@ export default function CoreProductServiceCatalogPage() {
           <Select value={categoryFilter} onValueChange={setCategoryFilter}><SelectTrigger className="w-full sm:w-44"><SelectValue placeholder="Todas as categorias" /></SelectTrigger><SelectContent><SelectItem value="all">Todas as categorias</SelectItem>{categories.map(category => <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>)}</SelectContent></Select>
           <Select value={statusFilter} onValueChange={setStatusFilter}><SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Activos</SelectItem><SelectItem value="inactive">Inactivos</SelectItem><SelectItem value="all">Todos os estados</SelectItem></SelectContent></Select>
         </div>
-        <div className="flex items-center justify-between"><h2 className="font-semibold">Catálogo</h2><span className="text-sm text-muted-foreground">{filtered.length} de {items.length}</span></div>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Catálogo</h2><div className="flex items-center gap-2"><span className="text-sm text-muted-foreground">{filtered.length} de {items.length}</span><Button type="button" size="sm" variant="outline" disabled={loading || !!loadError || filtered.length === 0} onClick={exportFilteredCsv}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></div></div>
         {loading ? <p className="text-sm text-muted-foreground">A carregar catálogo…</p> : loadError ? <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 p-4"><p className="text-sm text-destructive">Não foi possível carregar todos os dados do catálogo. {loadError}</p><Button type="button" size="sm" variant="outline" onClick={() => void load()}>Tentar novamente</Button></div> : items.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não existem artigos. Crie primeiro uma unidade e depois adicione produtos ou serviços.</p> : filtered.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Não foram encontrados artigos para estes filtros.</p> : paginatedItems.map(item => {
           const unit = units.find(u => u.id === item.unit_id);
           const category = categories.find(c => c.id === item.category_id);
