@@ -200,7 +200,7 @@ export function Ocupacao() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Reservas no período</div><div className="mt-1 text-2xl font-semibold tabular-nums">{reservas.length}</div></CardContent></Card>
-        <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Boxes identificados</div><div className="mt-1 text-2xl font-semibold tabular-nums">{grupos.filter((g) => g.capacidade !== null).length}</div></CardContent></Card>
+        <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Espaços configurados</div><div className="mt-1 text-2xl font-semibold tabular-nums">{grupos.filter((g) => g.capacidade !== null).length}</div></CardContent></Card>
         <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Possíveis sobreposições</div><div className="mt-1 text-2xl font-semibold tabular-nums">{grupos.reduce((total, g) => total + g.conflitos.length, 0)}</div></CardContent></Card>
       </div>
 
