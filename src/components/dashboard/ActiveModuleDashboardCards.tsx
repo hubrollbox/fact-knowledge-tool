@@ -175,7 +175,7 @@ export function ActiveModuleDashboardCards() {
   if (isModulesError) {
     return (
       <section className="space-y-3" aria-label="Módulos activos">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Actividade dos módulos</h2>
+        <DashboardSectionTitle>Actividade dos módulos</DashboardSectionTitle>
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 p-4">
           <p className="text-sm text-destructive">Não foi possível confirmar os módulos activos. Os indicadores operacionais não estão disponíveis.</p>
           <button type="button" className="text-sm font-medium underline underline-offset-4 disabled:opacity-50" onClick={() => void refetchModules()} disabled={isLoading}>
@@ -189,7 +189,7 @@ export function ActiveModuleDashboardCards() {
 
   return (
     <section className="space-y-3" aria-label="Actividade dos módulos">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Actividade dos módulos</h2>
+      <DashboardSectionTitle>Actividade dos módulos</DashboardSectionTitle>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {active.map(module => <ModuleOperationalCard key={module.slug} module={module} workspaceId={workspace?.id} />)}
       </div>
