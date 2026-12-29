@@ -124,7 +124,7 @@ function itemIsActive(pathname: string, item: NavigationItem) {
 export function AppLayout({ children }: AppLayoutProps) {
   const { user } = useAuth();
   const { workspace, activeModules, isModulesError, refetchModules } = useModuloActivo();
-  const { canWrite } = useWorkspaceRole();
+  const { canWrite, hasOwnerAccess } = useWorkspaceRole();
   const { isGlobalAdmin } = useFktGlobalAdmin();
   const navigate = useNavigate();
   const location = useLocation();
