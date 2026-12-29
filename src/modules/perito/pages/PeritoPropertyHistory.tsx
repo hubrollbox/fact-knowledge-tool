@@ -23,6 +23,69 @@ const inspectionStatus: Record<string, string> = { planned: 'Planeada', in_progr
 const reportStatus: Record<string, string> = { draft: 'Rascunho', in_review: 'Em revisão', issued: 'Emitido', superseded: 'Substituído' };
 const propertyType: Record<string, string> = { residential: 'Residencial', commercial: 'Comercial', industrial: 'Industrial', mixed: 'Misto', land: 'Terreno', other: 'Outro', unknown: 'Por classificar' };
 
+type ComparisonObservation = { id: string; inspection_id: string; area_id: string | null; title: string; description: string; anomaly_type: string | null; severity: string; observed_at: string };
+type ComparisonArea = { id: string; inspection_id: string; name: string };
+
+function PeritoInspectionComparison({ inspections, workspaceId }: { inspections: InspectionRecord[]; workspaceId: string }) {
+  const [leftId, setLeftId] = useState(inspections[0]?.id ?? '');
+  const [rightId, setRightId] = useState(inspections[1]?.id ?? '');
+  const selectedIds = [leftId, rightId].filter(Boolean);
+  const comparisonQuery = useQuery({
+    queryKey: ['perito-property-inspection-comparison', workspaceId, ...selectedIds],
+    enabled: selectedIds.length === 2 && leftId !== rightId,
+    queryFn: async () => {
+      const [observationsResult, areasResult] = await Promise.all([
+        (supabase as any).from('perito_observations')
+          .select('id,inspection_id,area_id,title,description,anomaly_type,severity,observed_at')
+          .eq('workspace_id', workspaceId).in('inspection_id', selectedIds)
+          .order('observed_at', { ascending: false }),
+        (supabase as any).from('perito_inspection_areas')
+          .select('id,inspection_id,name')
+          .eq('workspace_id', workspaceId).in('inspection_id', selectedIds),
+      ]);
+      if (observationsResult.error) throw observationsResult.error;
+      if (areasResult.error) throw areasResult.error;
+      return {
+        observations: (observationsResult.data ?? []) as ComparisonObservation[],
+        areas: (areasResult.data ?? []) as ComparisonArea[],
+      };
+    },
+  });
+  const areaNames = new Map((comparisonQuery.data?.areas ?? []).map((area) => [area.id, area.name]));
+  const renderSide = (inspectionId: string) => {
+    const rows = (comparisonQuery.data?.observations ?? []).filter((item) => item.inspection_id === inspectionId);
+    return <div className="space-y-3">
+      {rows.length === 0 ? <p className="text-sm text-muted-foreground">Não existem observações registadas nesta vistoria.</p> :
+        rows.map((item) => <div key={item.id} className="rounded-md border p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-medium">{item.title}</p>
+            <Badge variant="outline">{({ not_assessed: 'Por avaliar', low: 'Baixa', moderate: 'Moderada', high: 'Elevada', critical: 'Crítica' } as Record<string, string>)[item.severity] ?? item.severity}</Badge>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">{item.area_id ? areaNames.get(item.area_id) ?? 'Zona não identificada' : 'Sem zona associada'}{item.anomaly_type ? ' · ' + item.anomaly_type : ''}</p>
+          <p className="mt-2 whitespace-pre-wrap text-sm">{item.description}</p>
+          <p className="mt-2 text-xs text-muted-foreground">{new Date(item.observed_at).toLocaleString('pt-PT')}</p>
+        </div>)}
+      <Button asChild size="sm" variant="outline"><Link to={(() => { const item = inspections.find((entry) => entry.id === inspectionId); return item ? '/perito/processo/' + item.case_id + '/vistoria/' + item.id : '/perito'; })()}>Abrir vistoria</Link></Button>
+    </div>;
+  };
+  if (inspections.length < 2) return null;
+  return <section className="space-y-3">
+    <div><h2 className="text-lg font-semibold">Comparar vistorias</h2><p className="text-sm text-muted-foreground">Consulta lado a lado das observações registadas. Não são inferidas correspondências entre zonas nem alterações de anomalias.</p></div>
+    <div className="grid gap-3 md:grid-cols-2">
+      <label className="space-y-1 text-sm"><span className="font-medium">Primeira vistoria</span><select className="h-10 w-full rounded-md border border-input bg-background px-3" value={leftId} onChange={(event) => setLeftId(event.target.value)}>{inspections.map((item) => <option key={item.id} value={item.id}>{new Date(item.performed_at ?? item.scheduled_at ?? item.created_at).toLocaleDateString('pt-PT')} · {inspectionStatus[item.status] ?? item.status}</option>)}</select></label>
+      <label className="space-y-1 text-sm"><span className="font-medium">Segunda vistoria</span><select className="h-10 w-full rounded-md border border-input bg-background px-3" value={rightId} onChange={(event) => setRightId(event.target.value)}>{inspections.map((item) => <option key={item.id} value={item.id}>{new Date(item.performed_at ?? item.scheduled_at ?? item.created_at).toLocaleDateString('pt-PT')} · {inspectionStatus[item.status] ?? item.status}</option>)}</select></label>
+    </div>
+    {leftId === rightId ? <p className="text-sm text-muted-foreground">Seleccione duas vistorias diferentes.</p> :
+      comparisonQuery.isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> :
+      comparisonQuery.isError ? <p role="alert" className="text-sm text-destructive">Não foi possível carregar as observações para comparação.</p> :
+      <div className="grid gap-3 md:grid-cols-2">
+        <Card><CardHeader><CardTitle className="text-base">Primeira vistoria</CardTitle></CardHeader><CardContent>{renderSide(leftId)}</CardContent></Card>
+        <Card><CardHeader><CardTitle className="text-base">Segunda vistoria</CardTitle></CardHeader><CardContent>{renderSide(rightId)}</CardContent></Card>
+      </div>}
+  </section>;
+}
+
+
 export function PeritoPropertyHistory() {
   const { propertyId } = useParams<{ propertyId: string }>();
   const { workspace } = useModuloActivo();
@@ -96,6 +159,7 @@ export function PeritoPropertyHistory() {
             <CardHeader><div className="flex items-start gap-3"><Building2 className="mt-1 h-5 w-5 text-muted-foreground" /><div className="min-w-0"><CardTitle className="text-lg">{property.address}</CardTitle><p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="h-3.5 w-3.5" />{[property.postal_code, property.locality].filter(Boolean).join(' ') || 'Localização complementar não registada'}</p></div></div></CardHeader>
             <CardContent className="flex flex-wrap items-center gap-2 text-sm"><Badge variant="outline">{propertyType[property.property_type] ?? property.property_type}</Badge><Badge variant="secondary">{caseIds.length} {caseIds.length === 1 ? 'processo associado' : 'processos associados'}</Badge>{property.description && <p className="w-full whitespace-pre-wrap text-muted-foreground">{property.description}</p>}</CardContent>
           </Card>
+          {inspectionsQuery.data && inspectionsQuery.data.length >= 2 && <PeritoInspectionComparison inspections={inspectionsQuery.data} workspaceId={workspace!.id} />}
           <section className="space-y-3">
             <div className="flex items-center gap-2"><History className="h-5 w-5" /><h2 className="text-lg font-semibold">Linha temporal</h2></div>
             {timeline.length === 0 ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Ainda não existem vistorias ou relatórios associados a este imóvel.</CardContent></Card> :
