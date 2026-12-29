@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { HardHat, Plus, MapPin, Building2, AlertCircle, Search } from 'lucide-react';
+import { HardHat, MapPin, Building2, AlertCircle, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { useObras, useOcorrenciasAbertas } from '../hooks/useObras';
