@@ -217,7 +217,7 @@ export function PeritoInspectionDetail() {
   const transitionInspection = useMutation({
     mutationFn: async (nextStatus: 'in_progress' | 'completed' | 'cancelled') => {
       if (!workspace?.id || !inspectionQuery.data) throw new Error('Vistoria ou workspace não seleccionado.');
-      const { error } = await supabase.rpc('perito_transition_inspection_status' as any, {
+      const { error } = await (supabase as any).rpc('perito_transition_inspection_status', {
         _workspace_id: workspace.id,
         _inspection_id: inspectionQuery.data.id,
         _expected_status: inspectionQuery.data.status,
