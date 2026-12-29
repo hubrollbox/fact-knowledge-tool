@@ -191,8 +191,9 @@ export function PeritoPropertyHistory() {
   const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (propertyAttributableCaseIds.length > 0 && (inspectionsQuery.isError || reportsQuery.isError));
   const property = propertyQuery.data;
   const retryHistory = () => Promise.all([
-    propertyQuery.refetch(), linksQuery.refetch(), casePropertyLinksQuery.refetch(),
-    casesQuery.refetch(), inspectionsQuery.refetch(), reportsQuery.refetch(),
+    propertyQuery.refetch(), linksQuery.refetch(),
+    ...(caseIds.length > 0 ? [casePropertyLinksQuery.refetch(), casesQuery.refetch()] : []),
+    ...(propertyAttributableCaseIds.length > 0 ? [inspectionsQuery.refetch(), reportsQuery.refetch()] : []),
   ]);
 
   return (
