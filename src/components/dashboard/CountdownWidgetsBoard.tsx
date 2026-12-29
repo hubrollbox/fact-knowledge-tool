@@ -135,10 +135,19 @@ export function CountdownWidgetsBoard() {
     };
 
     try {
-      const result = editingId
-        ? await supabase.from('countdown_events').update(payload).eq('id', editingId).eq('workspace_id', workspace.id)
-        : await supabase.from('countdown_events').insert(payload);
-      if (result.error) throw result.error;
+      if (editingId) {
+        const { data, error } = await supabase.from('countdown_events')
+          .update(payload)
+          .eq('id', editingId)
+          .eq('workspace_id', workspace.id)
+          .select('id')
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error('A contagem não foi encontrada ou já não está disponível para edição.');
+      } else {
+        const { error } = await supabase.from('countdown_events').insert(payload);
+        if (error) throw error;
+      }
 
       setOpen(false);
       resetForm();
@@ -156,12 +165,15 @@ export function CountdownWidgetsBoard() {
   const removeEvent = async (event: CountdownEvent) => {
     if (!workspace?.id || !canWrite) return;
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('countdown_events')
         .delete()
         .eq('id', event.id)
-        .eq('workspace_id', workspace.id);
+        .eq('workspace_id', workspace.id)
+        .select('id')
+        .maybeSingle();
       if (error) throw error;
+      if (!data) throw new Error('A contagem não foi encontrada ou já não está disponível para eliminação.');
       setEvents((prev) => prev.filter((item) => item.id !== event.id));
       toast({ title: 'Contagem eliminada' });
     } catch (error) {
