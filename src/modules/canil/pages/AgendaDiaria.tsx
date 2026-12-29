@@ -38,7 +38,7 @@ export function AgendaDiaria() {
   const [searchParams] = useSearchParams();
   const reservaId = searchParams.get('reserva');
   const workspaceId = useWorkspaceId();
-  const { data: reservaSelecionada, isLoading: reservaSelecionadaLoading, isError: reservaSelecionadaError } = useQuery({
+  const { data: reservaSelecionada, isLoading: reservaSelecionadaLoading, isError: reservaSelecionadaError, refetch: refetchReservaSelecionada } = useQuery({
     queryKey: ['canil_reserva_detalhe', workspaceId, reservaId],
     enabled: !!workspaceId && !!reservaId,
     queryFn: async () => {
@@ -52,9 +52,9 @@ export function AgendaDiaria() {
       return data;
     },
   });
-  const { data: reservas } = useReservasHoje();
-  const { data: alertas } = useAlertasCuidados();
-  const { data: consultas } = useConsultasHoje();
+  const { data: reservas, isLoading: reservasLoading, isError: reservasError, refetch: refetchReservas } = useReservasHoje();
+  const { data: alertas, isLoading: alertasLoading, isError: alertasError, refetch: refetchAlertas } = useAlertasCuidados();
+  const { data: consultas, isLoading: consultasLoading, isError: consultasError, refetch: refetchConsultas } = useConsultasHoje();
   const hoje = new Date();
   const hojeStr = format(hoje, 'yyyy-MM-dd');
   const limiteSeteDias = format(addDays(hoje, 7), 'yyyy-MM-dd');
@@ -77,7 +77,7 @@ export function AgendaDiaria() {
           </CardHeader>
           <CardContent>
             {reservaSelecionadaLoading ? <p className="text-sm text-muted-foreground">A carregar reserva…</p>
-              : reservaSelecionadaError ? <p className="text-sm text-destructive">Não foi possível carregar esta reserva.</p>
+              : reservaSelecionadaError ? <div className="flex flex-wrap items-center gap-2"><p className="text-sm text-destructive">Não foi possível carregar esta reserva.</p><Button size="sm" variant="outline" onClick={() => void refetchReservaSelecionada()}>Tentar novamente</Button></div>
               : !reservaSelecionada ? <p className="text-sm text-muted-foreground">Reserva não encontrada ou sem acesso neste workspace.</p>
               : <div className="grid gap-3 text-sm sm:grid-cols-2">
                 <div><div className="text-xs text-muted-foreground">Animal</div><div className="font-medium">{reservaSelecionada.animal?.nome ?? '—'}</div>{reservaSelecionada.animal?.raca && <div className="text-xs text-muted-foreground">{reservaSelecionada.animal.raca}</div>}</div>
@@ -104,7 +104,9 @@ export function AgendaDiaria() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          {!reservas?.length ? (
+          {reservasLoading ? <p className="text-sm text-muted-foreground">A carregar movimentos…</p> : reservasError ? (
+            <div className="flex flex-wrap items-center gap-2"><p className="text-sm text-destructive">Não foi possível carregar os movimentos.</p><Button size="sm" variant="outline" onClick={() => void refetchReservas()}>Tentar novamente</Button></div>
+          ) : !reservas?.length ? (
             <p className="text-sm text-muted-foreground">Sem movimentos</p>
           ) : (
             reservas.map((r: ReservaComAnimal) => {
@@ -141,7 +143,9 @@ export function AgendaDiaria() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          {!consultas?.length ? (
+          {consultasLoading ? <p className="text-sm text-muted-foreground">A carregar consultas…</p> : consultasError ? (
+            <div className="flex flex-wrap items-center gap-2"><p className="text-sm text-destructive">Não foi possível carregar as consultas.</p><Button size="sm" variant="outline" onClick={() => void refetchConsultas()}>Tentar novamente</Button></div>
+          ) : !consultas?.length ? (
             <p className="text-sm text-muted-foreground">Sem consultas</p>
           ) : (
             consultas.map((c: RegistoClinicoComAnimal) => (
@@ -173,7 +177,9 @@ export function AgendaDiaria() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          {!vencidos.length ? (
+          {alertasLoading ? <p className="text-sm text-muted-foreground">A carregar cuidados…</p> : alertasError ? (
+            <div className="flex flex-wrap items-center gap-2"><p className="text-sm text-destructive">Não foi possível carregar os cuidados.</p><Button size="sm" variant="outline" onClick={() => void refetchAlertas()}>Tentar novamente</Button></div>
+          ) : !vencidos.length ? (
             <p className="text-sm text-muted-foreground">Sem cuidados vencidos</p>
           ) : (
             vencidos.map((a) => (
@@ -205,7 +211,9 @@ export function AgendaDiaria() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          {!proximos.length ? (
+          {alertasLoading ? <p className="text-sm text-muted-foreground">A carregar cuidados…</p> : alertasError ? (
+            <div className="flex flex-wrap items-center gap-2"><p className="text-sm text-destructive">Não foi possível carregar os cuidados.</p><Button size="sm" variant="outline" onClick={() => void refetchAlertas()}>Tentar novamente</Button></div>
+          ) : !proximos.length ? (
             <p className="text-sm text-muted-foreground">Sem cuidados previstos nos próximos 30 dias</p>
           ) : (
             proximos.map((a) => (
