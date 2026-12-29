@@ -90,6 +90,7 @@ export function PeritoPropertyHistory() {
   const { propertyId } = useParams<{ propertyId: string }>();
   const { workspace } = useModuloActivo();
   const [timelineFilter, setTimelineFilter] = useState<'all' | 'inspection' | 'report'>('all');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
@@ -174,18 +175,20 @@ export function PeritoPropertyHistory() {
 
   const casesById = useMemo(() => new Map((casesQuery.data ?? []).map((item) => [item.id, item])), [casesQuery.data]);
   const timeline = useMemo(() => [
-    ...(inspectionsQuery.data ?? []).map((item) => ({ id: item.id, kind: 'inspection' as const, date: item.performed_at ?? item.scheduled_at ?? item.created_at, caseId: item.case_id, title: 'Vistoria', status: inspectionStatus[item.status] ?? item.status, detail: item.performed_at ? 'Realizada' : item.scheduled_at ? 'Agendada' : 'Sem data definida' })),
-    ...(reportsQuery.data ?? []).map((item) => ({ id: item.id, kind: 'report' as const, date: item.created_at, caseId: item.case_id, title: item.title, status: reportStatus[item.status] ?? item.status, detail: 'Relatório' })),
+    ...(inspectionsQuery.data ?? []).map((item) => ({ id: item.id, kind: 'inspection' as const, date: item.performed_at ?? item.scheduled_at ?? item.created_at, caseId: item.case_id, title: 'Vistoria', statusKey: item.status, status: inspectionStatus[item.status] ?? item.status, detail: item.performed_at ? 'Realizada' : item.scheduled_at ? 'Agendada' : 'Sem data definida' })),
+    ...(reportsQuery.data ?? []).map((item) => ({ id: item.id, kind: 'report' as const, date: item.created_at, caseId: item.case_id, title: item.title, statusKey: item.status, status: reportStatus[item.status] ?? item.status, detail: 'Relatório' })),
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()), [inspectionsQuery.data, reportsQuery.data]);
 
   const visibleTimeline = timeline.filter((item) => {
     if (timelineFilter !== 'all' && item.kind !== timelineFilter) return false;
+    if (statusFilter !== 'all' && item.statusKey !== statusFilter) return false;
     const date = new Date(item.date);
     const localDate = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
     if (dateFrom && localDate < dateFrom) return false;
     if (dateTo && localDate > dateTo) return false;
     return true;
   });
+  const availableStatuses = [...new Map(timeline.map((item) => [item.statusKey, item.status])).entries()];
 
   const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casePropertyLinksQuery.isLoading || casesQuery.isLoading)) || (propertyAttributableCaseIds.length > 0 && (inspectionsQuery.isLoading || reportsQuery.isLoading));
   const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (propertyAttributableCaseIds.length > 0 && (inspectionsQuery.isError || reportsQuery.isError));
@@ -219,9 +222,10 @@ export function PeritoPropertyHistory() {
                   <Button size="sm" variant={timelineFilter === 'inspection' ? 'default' : 'outline'} onClick={() => setTimelineFilter('inspection')}>Vistorias</Button>
                   <Button size="sm" variant={timelineFilter === 'report' ? 'default' : 'outline'} onClick={() => setTimelineFilter('report')}>Relatórios</Button>
                 </div>
+                <label className="grid gap-1 text-xs text-muted-foreground">Estado<select aria-label="Filtrar por estado" className="h-9 min-w-[145px] rounded-md border border-input bg-background px-3 text-sm" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">Todos os estados</option>{availableStatuses.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
                 <label className="grid gap-1 text-xs text-muted-foreground">Desde<Input aria-label="Data inicial do histórico" type="date" value={dateFrom} max={dateTo || undefined} onChange={(event) => setDateFrom(event.target.value)} className="h-9 w-[145px]" /></label>
                 <label className="grid gap-1 text-xs text-muted-foreground">Até<Input aria-label="Data final do histórico" type="date" value={dateTo} min={dateFrom || undefined} onChange={(event) => setDateTo(event.target.value)} className="h-9 w-[145px]" /></label>
-                {(dateFrom || dateTo) && <Button size="sm" variant="ghost" onClick={() => { setDateFrom(''); setDateTo(''); }}>Limpar datas</Button>}
+                {(dateFrom || dateTo || statusFilter !== 'all') && <Button size="sm" variant="ghost" onClick={() => { setDateFrom(''); setDateTo(''); setStatusFilter('all'); }}>Limpar filtros</Button>}
               </div>
             </div>
             {timeline.length === 0 ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Ainda não existem vistorias ou relatórios associados a este imóvel.</CardContent></Card> :
