@@ -18,7 +18,7 @@ import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 
 type Area = { id: string; name: string; area_type: string; description: string | null; sort_order: number; parent_area_id: string | null };
 type Observation = { id: string; area_id: string | null; title: string; description: string; anomaly_type: string | null; severity: string; observed_at: string; created_at: string };
-type Inspection = { id: string; case_id: string; status: string; scheduled_at: string | null; performed_at: string | null; methodology: string | null; limitations: string | null; created_at: string };
+type Inspection = { id: string; case_id: string; property_id: string | null; status: string; scheduled_at: string | null; performed_at: string | null; methodology: string | null; limitations: string | null; created_at: string };
 type Evidence = { id: string; observation_id: string; storage_path: string; media_type: string; caption: string | null; created_at: string };
 type Measurement = { id: string; observation_id: string; metric: string; measured_value: number; unit: string; method: string | null; instrument: string | null; measured_at: string };
 type AnalysisEntry = { id: string; observation_id: string; entry_type: string; content: string; rationale: string | null; limitations: string | null; created_at: string };
@@ -62,10 +62,24 @@ export function PeritoInspectionDetail() {
     enabled: !!workspace?.id && !!caseId && !!inspectionId,
     queryFn: async () => {
       const { data, error } = await supabase.from('perito_inspections')
-        .select('id, case_id, status, scheduled_at, performed_at, methodology, limitations, created_at')
+        .select('id, case_id, property_id, status, scheduled_at, performed_at, methodology, limitations, created_at')
         .eq('workspace_id', workspace!.id).eq('case_id', caseId!).eq('id', inspectionId!).maybeSingle();
       if (error) throw error;
       return data as Inspection | null;
+    },
+  });
+
+  const propertyQuery = useQuery({
+    queryKey: ['perito-inspection-property', workspace?.id, inspectionQuery.data?.property_id],
+    enabled: !!workspace?.id && !!inspectionQuery.data?.property_id,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('perito_properties')
+        .select('id,address,locality,postal_code')
+        .eq('workspace_id', workspace!.id)
+        .eq('id', inspectionQuery.data!.property_id!)
+        .maybeSingle();
+      if (error) throw error;
+      return data as { id: string; address: string; locality: string | null; postal_code: string | null } | null;
     },
   });
 
@@ -334,6 +348,8 @@ export function PeritoInspectionDetail() {
       <Button asChild variant="ghost" size="sm" className="-ml-2"><Link to={`/perito/processo/${caseId}`}><ArrowLeft className="mr-2 h-4 w-4" />Processo</Link></Button>
       <PageHeader title="Vistoria" description={inspection.scheduled_at ? `Agendada para ${new Date(inspection.scheduled_at).toLocaleString('pt-PT')}` : 'Registo de observação no local'} />
       <div className="flex flex-wrap gap-2"><Badge variant="outline">{inspection.status}</Badge>{inspection.performed_at && <Badge variant="secondary">Realizada: {new Date(inspection.performed_at).toLocaleDateString('pt-PT')}</Badge>}</div>
+      {inspection.property_id && <Card><CardContent className="flex flex-wrap items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="text-xs text-muted-foreground">Imóvel desta vistoria</p>{propertyQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar imóvel…</p> : propertyQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os dados do imóvel.</p> : <><p className="font-medium">{propertyQuery.data?.address ?? 'Imóvel sem morada disponível'}</p><p className="text-xs text-muted-foreground">{[propertyQuery.data?.postal_code, propertyQuery.data?.locality].filter(Boolean).join(' · ')}</p></>}</div><Button asChild size="sm" variant="outline"><Link to={`/perito/imoveis/${inspection.property_id}`}>Histórico do imóvel</Link></Button></CardContent></Card>}
+      {!inspection.property_id && <Card><CardContent className="py-3 text-sm text-amber-700 dark:text-amber-400">Esta vistoria ainda não tem um imóvel associado. A associação pode ser corrigida no detalhe do processo.</CardContent></Card>}
       {(inspection.methodology || inspection.limitations) && <Card><CardContent className="grid gap-3 py-4 sm:grid-cols-2">{inspection.methodology && <div><p className="text-xs text-muted-foreground">Metodologia</p><p className="text-sm">{inspection.methodology}</p></div>}{inspection.limitations && <div><p className="text-xs text-muted-foreground">Limitações</p><p className="text-sm">{inspection.limitations}</p></div>}</CardContent></Card>}
 
       <section className="space-y-3">
