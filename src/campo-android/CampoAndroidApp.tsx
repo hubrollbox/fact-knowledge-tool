@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -21,7 +21,7 @@ const InspectCleaning = lazy(() => import('@/modules/inspect/pages/InspectCleani
 const PeritoCampo = lazy(() => import('@/modules/perito/pages/PeritoCampo').then((module) => ({ default: module.PeritoCampo })));
 const PeritoCampoVistoria = lazy(() => import('@/modules/perito/pages/PeritoCampo').then((module) => ({ default: module.PeritoCampoVistoria })));
 
-function EnsureCampoQuery({ children }: { children: React.ReactNode }) {
+function EnsureCampoQuery({ children }: { children: ReactNode }) {
   const location = useLocation();
   if (new URLSearchParams(location.search).get('campo') !== '1') {
     return <Navigate to={{ pathname: location.pathname, search: '?campo=1' }} replace />;
