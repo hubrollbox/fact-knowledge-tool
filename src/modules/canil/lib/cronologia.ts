@@ -24,7 +24,7 @@ export function ordenarEventosCronologia(eventos: EventoCronologia[]): EventoCro
     const dataA = a.dataAcontecimento ?? a.dataIndicada;
     const dataB = b.dataAcontecimento ?? b.dataIndicada;
     if (dataA && dataB) {
-      return dataB.localeCompare(dataA) || a.id.localeCompare(b.id);
+      return dataB.localeCompare(dataA) || (b.dataRegisto ?? '').localeCompare(a.dataRegisto ?? '') || a.id.localeCompare(b.id);
     }
     if (dataA) return -1;
     if (dataB) return 1;
