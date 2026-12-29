@@ -8,7 +8,6 @@ import { DashboardSectionTitle } from '@/modules/experience/components/Dashboard
 import { useNavigate } from 'react-router-dom';
 import { Dog, Calendar, Search, Archive } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAnimais, useAnimaisArquivados } from '../hooks/useAnimais';
 import { AnimalCard } from '../components/AnimalCard';
@@ -96,18 +95,14 @@ export function CanilDashboard() {
           </div>
         </div>
 
-        {loadingA || loadingArquivados ? (
-          <div className="flex items-center justify-center py-12">
-            <QueryState loading skeletonRows={3}>{null}</QueryState>
-          </div>
-        ) : erroAnimais || erroArquivados ? (
-          <div role="alert" className="space-y-3 rounded-md border border-destructive/30 p-4">
-            <p className="text-sm text-destructive">Não foi possível carregar todos os registos de animais. Os dados em falta não serão apresentados como uma lista vazia.</p>
-            <Button type="button" variant="outline" size="sm" onClick={() => void Promise.all([refetchAnimais(), refetchArquivados()])}>
-              Tentar novamente
-            </Button>
-          </div>
-        ) : (
+        <QueryState
+          loading={loadingA || loadingArquivados}
+          error={erroAnimais || erroArquivados ? 'Não foi possível carregar todos os registos de animais. Os dados em falta não serão apresentados como uma lista vazia.' : null}
+          empty={semResultados}
+          emptyMessage={termo ? 'Não foram encontrados animais para esta pesquisa.' : 'Não existem animais neste estado.'}
+          onRetry={() => { void Promise.all([refetchAnimais(), refetchArquivados()]); }}
+          skeletonRows={3}
+        >
           <div className="space-y-6">
             {mostrarActivos && activosFiltrados.length > 0 && (
               <div>
@@ -131,7 +126,7 @@ export function CanilDashboard() {
               </div>
             )}
           </div>
-        )}
+        </QueryState>
       </section>
     </DashboardPageContainer>
   );
