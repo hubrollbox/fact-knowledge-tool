@@ -235,6 +235,14 @@ BEGIN
   WHERE id = 'c0000000-0000-4000-8000-000000000001';
   GET DIAGNOSTICS _count = ROW_COUNT;
   IF _count <> 1 THEN RAISE EXCEPTION 'Workspace owner must update animals'; END IF;
+
+  SELECT count(*) INTO _count FROM public.canil_eventos_historico
+  WHERE animal_id = 'c0000000-0000-4000-8000-000000000001'
+    AND entidade = 'animal'
+    AND evento = 'updated'
+    AND valores_anteriores ->> 'nome' = 'Animal A'
+    AND valores_novos ->> 'nome' = 'Owner managed';
+  IF _count <> 1 THEN RAISE EXCEPTION 'Animal update snapshot was not preserved'; END IF;
 END;
 $$ $test$, 'workspace A owner can manage workspace A');
 RESET ROLE;
@@ -377,6 +385,29 @@ BEGIN
   SELECT count(*) INTO _count FROM public.canil_reservas
   WHERE animal_id = 'c0000000-0000-4000-8000-000000000001';
   IF _count <> 1 THEN RAISE EXCEPTION 'Reservations were not preserved after archive'; END IF;
+
+  SELECT count(*) INTO _count FROM public.canil_eventos_historico
+  WHERE animal_id = 'c0000000-0000-4000-8000-000000000001'
+    AND entidade = 'animal' AND evento = 'archived';
+  IF _count <> 1 THEN RAISE EXCEPTION 'Animal archive event was not preserved'; END IF;
+
+  UPDATE public.canil_registos_clinicos
+  SET descricao = 'Consulta corrigida'
+  WHERE id = 'e0000000-0000-4000-8000-000000000001';
+  SELECT count(*) INTO _count FROM public.canil_eventos_historico
+  WHERE animal_id = 'c0000000-0000-4000-8000-000000000001'
+    AND entidade = 'registo_clinico' AND evento = 'updated'
+    AND valores_anteriores ->> 'descricao' IS NULL
+    AND valores_novos ->> 'descricao' = 'Consulta corrigida';
+  IF _count <> 1 THEN RAISE EXCEPTION 'Clinical correction snapshot was not preserved'; END IF;
+
+  DELETE FROM public.canil_registos_clinicos
+  WHERE id = 'e0000000-0000-4000-8000-000000000001';
+  SELECT count(*) INTO _count FROM public.canil_eventos_historico
+  WHERE animal_id = 'c0000000-0000-4000-8000-000000000001'
+    AND entidade = 'registo_clinico' AND evento = 'deleted'
+    AND valores_anteriores ->> 'descricao' = 'Consulta corrigida';
+  IF _count <> 1 THEN RAISE EXCEPTION 'Clinical deletion snapshot was not preserved'; END IF;
 END;
 $$ $test$, 'editor cannot cross workspace references and can archive without losing history');
 RESET ROLE;
