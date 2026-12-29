@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { QueryState } from '@/components/common/QueryState';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { useNavigate } from 'react-router-dom';
 import { Dog, Calendar, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -52,7 +53,7 @@ export function CanilDashboard() {
   );
 
   return (
-    <div className="space-y-6">
+    <DashboardPageContainer>
       <PageHeader
         title="FKT Veterinária"
         description="Gestão e consulta de animais."
@@ -132,6 +133,6 @@ export function CanilDashboard() {
           </div>
         )}
       </section>
-    </div>
+    </DashboardPageContainer>
   );
 }
