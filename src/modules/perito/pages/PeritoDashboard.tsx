@@ -175,7 +175,7 @@ export function PeritoDashboard() {
         </div>
 
       {casesQuery.isLoading ? <QueryState loading skeletonRows={4}>{null}</QueryState> :
-        casesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os processos. Verifique o acesso ao workspace.</p> :
+        casesQuery.isError ? <QueryState error="Não foi possível carregar os processos. Verifique o acesso ao workspace." onRetry={() => void casesQuery.refetch()}>{null}</QueryState> :
         cases.length === 0 ? (
           <Card><CardContent className="flex flex-col items-center py-12 text-center">
             <BriefcaseBusiness className="mb-3 h-10 w-10 text-muted-foreground/50" />
