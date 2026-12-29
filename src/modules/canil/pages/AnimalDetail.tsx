@@ -123,7 +123,7 @@ export function AnimalDetail() {
         origem: 'Histórico de alterações',
         destino: apagado && h.entidade === 'registo_clinico' ? 'sem-registo' : h.entidade === 'animal' ? 'ficha' : 'clinico',
         referenciaId: h.entidade === 'animal' ? 'nascimento-' + animal?.id : 'clinico-' + h.entidade_id,
-        estado: h.evento,
+        estado: acao,
       });
     });
     return ordenarEventosCronologia(items);
