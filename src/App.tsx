@@ -83,6 +83,7 @@ const NovoAnimal = lazy(() => import("./modules/canil/pages/NovoAnimal").then((m
 const Ninhadas = lazy(() => import("./modules/canil/pages/Ninhadas").then((module) => ({ default: module.Ninhadas })));
 const NinhadaDetail = lazy(() => import("./modules/canil/pages/NinhadaDetail").then((module) => ({ default: module.NinhadaDetail })));
 const NovaReserva = lazy(() => import("./modules/canil/pages/NovaReserva").then((module) => ({ default: module.NovaReserva })));
+const Reproducao = lazy(() => import("./modules/canil/pages/Reproducao").then((module) => ({ default: module.Reproducao })));
 
 const ObrasDashboard = lazy(() => import("./modules/obras/pages/ObrasDashboard").then((module) => ({ default: module.ObrasDashboard })));
 const NovaObra = lazy(() => import("./modules/obras/pages/NovaObra").then((module) => ({ default: module.NovaObra })));
@@ -192,6 +193,7 @@ const App = () => (
             <Route path="/canil" element={<ProtectedRoute module="canil"><AppLayout><CanilDashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/canil/agenda" element={<ProtectedRoute module="canil"><AppLayout><AgendaDiaria /></AppLayout></ProtectedRoute>} />
             <Route path="/canil/ninhadas" element={<ProtectedRoute module="canil"><AppLayout><Ninhadas /></AppLayout></ProtectedRoute>} />
+            <Route path="/canil/reproducao" element={<ProtectedRoute module="canil"><AppLayout><Reproducao /></AppLayout></ProtectedRoute>} />
             <Route path="/canil/ninhada/:id" element={<ProtectedRoute module="canil"><AppLayout><NinhadaDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/canil/animal/novo" element={<ProtectedRoute module="canil"><AppLayout><NovoAnimal /></AppLayout></ProtectedRoute>} />
             <Route path="/canil/animal/:id" element={<ProtectedRoute module="canil"><AppLayout><AnimalDetail /></AppLayout></ProtectedRoute>} />
