@@ -7,6 +7,7 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
+import { DashboardMetricGrid } from '@/modules/experience/components/DashboardMetricGrid';
 import { QueryState } from '@/components/common/QueryState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -1864,11 +1865,12 @@ export default function FleetDashboard() {
 
 
       {activeArea === 'overview' && <>
-      <section aria-label="Indicadores do FKT Frotas" className="grid gap-3 sm:grid-cols-3">
+      <DashboardMetricGrid ariaLabel="Indicadores do FKT Frotas" columns={3}>
+
         <DashboardMetricCard title="Activos" value={assetsQuery.isError ? '—' : assets.length} description="Registados no workspace" icon={<CarFront className="h-5 w-5" />} loading={assetsQuery.isLoading} />
         <DashboardMetricCard title="Em operação" value={assetsQuery.isError ? '—' : assets.filter(item => item.status === 'active').length} description="Activos com estado activo" icon={<Badge className="h-5 w-5 rounded-full p-0" />} loading={assetsQuery.isLoading} />
         <DashboardMetricCard title="Afectações activas" value={assignmentsQuery.isError ? '—' : activeAssignments.length} description="Pessoa e activo associados" icon={<UserRound className="h-5 w-5" />} loading={assignmentsQuery.isLoading} />
-      </section>
+      </DashboardMetricGrid>
       </>}
 
 
