@@ -17,8 +17,13 @@ const subjectStatus: Record<string, string> = {
   open: 'Aberto', in_progress: 'Em curso', on_hold: 'Em espera',
   closed: 'Concluído', archived: 'Arquivado',
 };
+const dateKeyToday = () => {
+  const today = new Date();
+  return [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+};
 const formatDate = (value: string) =>
   new Date(value + 'T12:00:00').toLocaleDateString('pt-PT');
+const isPastDue = (value: string | null) => !!value && value < dateKeyToday();
 
 export function CoreProjectsSubjectsSummary() {
   const { workspace, isLoading: workspaceLoading, isError: workspaceError } = useModuloActivo();
@@ -108,6 +113,7 @@ export function CoreProjectsSubjectsSummary() {
                   <p className="text-xs text-muted-foreground">
                     {projectStatus[project.status] ?? project.status}
                     {project.due_date ? ' · Previsto: ' + formatDate(project.due_date) : ''}
+                    {isPastDue(project.due_date) ? ' · Prazo ultrapassado' : ''}
                   </p>
                 </div>
               ))}
@@ -130,6 +136,7 @@ export function CoreProjectsSubjectsSummary() {
                     {subjectStatus[subject.status] ?? subject.status}
                     {' · ' + (query.data.taskCountsBySubject[subject.id]?.pending ?? 0) + ' por concluir · ' + (query.data.taskCountsBySubject[subject.id]?.overdue ?? 0) + ' atrasadas · ' + (query.data.taskCountsBySubject[subject.id]?.completed ?? 0) + ' concluídas'}
                     {subject.due_date ? ' · Limite: ' + formatDate(subject.due_date) : ''}
+                    {isPastDue(subject.due_date) ? ' · Prazo ultrapassado' : ''}
                   </p>
                 </div>
               ))}
