@@ -175,3 +175,18 @@ Genealogia avançada, portal do tutor, integrações SIAC/PIMS, notificações e
 - Não foi confirmada a aplicação remota de cada migração.
 - Não foi comprovada integração SIAC, PEMV ou PIMS.
 - As falhas de CI/Database Tests foram registadas como estado observado; causa ainda não identificada.
+
+
+## Implementação posterior — ciclos reprodutivos
+
+Foi acrescentada à `main` uma primeira implementação funcional de eventos reprodutivos:
+- Nova tabela `canil_eventos_reprodutivos` para início/fim de cio, acasalamento, gestação confirmada, não gestante e fim de acompanhamento.
+- Validação server-side: animal principal fêmea; parceiro macho activo e do mesmo workspace nos acasalamentos; não permite associar o mesmo animal aos dois papéis.
+- Datas previstas separadas da data do acontecimento e sem criação automática de ninhadas.
+- Histórico append-only de correcções, com snapshots anterior/novo e actor.
+- Página `/canil/reproducao`, navegação no módulo e integração dos acontecimentos na cronologia da ficha do animal, incluindo quando o animal é o parceiro.
+- A nova tabela foi incluída na cobertura de actividade funcional do Core.
+
+Commits principais: `01b42204900d809e32b8fc185ba1257032127b1b` (migração), `ca9eb14c126b195ebfbf1b5a150a7c0e973c9d16` (página), `2e059d4bfec2966b3b5d4a7f85cc6ef24ea2c850` (cronologia), `05ffc2e476f3c66cd6acf3ea145e96ba933a7ea0` (actividade Core).
+
+**Limite de validação:** a migração permanece apenas no repositório; não foi aplicada à Supabase remota. Não foram executados testes nem validação autenticada. A issue #1130 mantém-se aberta até validação real, incluindo RLS, histórico e fluxo desktop/mobile.
