@@ -165,13 +165,26 @@ function ModuleOperationalCard({ module, workspaceId }: { module: (typeof modulo
 }
 
 export function ActiveModuleDashboardCards() {
-  const { workspace, activeModules, isModulesError, isLoading } = useModuloActivo();
+  const { workspace, activeModules, isModulesError, isLoading, refetchModules } = useModuloActivo();
   const active = modulos.filter(module => activeModules.includes(module.slug));
 
   if (isLoading) {
-    return <section className="space-y-3" aria-label="Módulos activos"><h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Actividade dos módulos</h2><p className="text-sm text-muted-foreground">A carregar módulos activos…</p></section>;
+    return <section className="space-y-3" aria-label="Módulos activos"><h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Actividade dos módulos</h2><p className="text-sm text-muted-foreground" role="status">A carregar módulos activos…</p></section>;
   }
-  if (isModulesError || active.length === 0) return null;
+  if (isModulesError) {
+    return (
+      <section className="space-y-3" aria-label="Módulos activos">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Actividade dos módulos</h2>
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 p-4">
+          <p className="text-sm text-destructive">Não foi possível confirmar os módulos activos. Os indicadores operacionais não estão disponíveis.</p>
+          <button type="button" className="text-sm font-medium underline underline-offset-4 disabled:opacity-50" onClick={() => void refetchModules()} disabled={isLoading}>
+            Tentar novamente
+          </button>
+        </div>
+      </section>
+    );
+  }
+  if (active.length === 0) return null;
 
   return (
     <section className="space-y-3" aria-label="Actividade dos módulos">
