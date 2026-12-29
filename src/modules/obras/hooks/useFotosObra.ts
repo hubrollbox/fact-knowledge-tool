@@ -266,11 +266,16 @@ export function useUploadFotoCampo() {
           : 'A fotografia ficou associada à acção e ao respectivo registo.',
       });
     },
-    onError: (error: Error) => toast({
-      title: 'A fotografia não foi submetida',
-      description: error.message,
-      variant: 'destructive',
-    }),
+    onError: (error: Error) => {
+      const networkFailure = /failed to fetch|networkerror|load failed|fetch failed|network request failed/i.test(error.message);
+      toast({
+        title: networkFailure ? 'Ligação perdida — envio não confirmado' : 'A fotografia não foi submetida',
+        description: networkFailure
+          ? 'O servidor pode ter recebido a fotografia sem conseguir devolver a resposta. Recupera a ligação e repete o envio com o mesmo ficheiro; a chave de segurança desta tentativa é preservada.'
+          : error.message,
+        variant: 'destructive',
+      });
+    },
   });
 }
 
