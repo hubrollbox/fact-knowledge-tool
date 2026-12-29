@@ -238,3 +238,10 @@ A migração `20261229173000_fkt_vet_litter_integrity.sql` acrescenta validaçã
 Um trigger valida ainda que a mãe e o pai são animais distintos, existem no mesmo workspace da ninhada e têm o sexo correspondente ao papel parental. A validação não depende apenas da interface ou dos hooks.
 
 Migração criada no repositório, commit `5595ef446419c6e9a05ba19feb528704197d2ac8`. Não aplicada à Supabase remota nem testada.
+
+
+## Validação do registo de pesagens
+
+O hook `useCreatePesagem` valida agora a data ISO (incluindo a validade real do dia/mês), impede datas futuras na interface e exige peso inteiro positivo antes de iniciar a mutação. A tabela já impõe `peso_gramas > 0` na base de dados, pelo que a regra do peso também é aplicada a chamadas que contornem a interface. A data continua tipada como `date` no PostgreSQL.
+
+Commit: `73aa307eb9bb5a26268d0fe0c8bb5c6873d81654`. Não foram executados testes nem alterada a Supabase remota.
