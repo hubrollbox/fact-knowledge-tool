@@ -244,3 +244,10 @@ A implementação exige um inventário explícito das operações elegíveis por
 ### Limite de validação autenticada — Inspect (23/12/2026)
 
 A migration fundacional `20261128182654_fkt_inspect_foundation.sql` declara explicitamente as tabelas Inspect como deny-by-default até à fase que instalar os GRANTs e policies RLS revistos. Por isso, a presença de triggers de actividade nas tabelas Inspect e um teste de resolução de workspace em contexto privilegiado **não demonstram** que exista hoje um percurso de escrita permitido ao papel `authenticated`. Não conceder INSERT/UPDATE apenas para satisfazer a bateria de elegibilidade. A validação autenticada de Inspect fica pendente até o módulo receber o seu modelo de permissões operacional, com testes próprios de isolamento.
+
+
+## Nota de implementação — painel operacional do Core (29-12-2026)
+
+O dashboard Core já dispõe de cards com indicadores operacionais agregados de módulos, implementados em `src/components/dashboard/ActiveModuleDashboardCards.tsx`. Estes cards fazem consultas de leitura às fontes dos módulos e apresentam estados de carregamento, erro ou falta de acesso sem converter falhas em valores zero.
+
+Esta implementação **não equivale à timeline transversal de eventos** descrita neste documento. Não demonstra ingestão comum, normalização de eventos, cobertura integral dos módulos ou proveniência de cada evento numa cronologia única. A proposta de timeline e os respectivos critérios continuam separados e não devem ser considerados concluídos por causa dos cards operacionais.
