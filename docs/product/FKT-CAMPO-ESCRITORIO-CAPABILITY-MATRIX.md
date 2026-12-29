@@ -19,7 +19,7 @@ O inventário e as matrizes abaixo descrevem capacidades técnicas observadas em
 
 Campo e Escritório continuam a descrever contextos de trabalho transversais: Campo privilegia recolha e execução autorizada; Escritório privilegia análise, gestão e decisão. Esta distinção funcional não implica que exista um único binário nem que o dispositivo determine automaticamente o modo.
 
-## 2. Princípio
+## 1. Princípio
 
 Campo e Escritório são experiências da mesma plataforma, não contas ou workspaces diferentes.
 
