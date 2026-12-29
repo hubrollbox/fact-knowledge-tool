@@ -246,7 +246,7 @@ export function PeritoPropertyHistory() {
                 <label className="grid gap-1 text-xs text-muted-foreground">Estado<select aria-label="Filtrar por estado" className="h-9 min-w-[145px] rounded-md border border-input bg-background px-3 text-sm" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">Todos os estados</option>{availableStatuses.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
                 <label className="grid gap-1 text-xs text-muted-foreground">Desde<Input aria-label="Data inicial do histórico" type="date" value={dateFrom} max={dateTo || undefined} onChange={(event) => setDateFrom(event.target.value)} className="h-9 w-[145px]" /></label>
                 <label className="grid gap-1 text-xs text-muted-foreground">Até<Input aria-label="Data final do histórico" type="date" value={dateTo} min={dateFrom || undefined} onChange={(event) => setDateTo(event.target.value)} className="h-9 w-[145px]" /></label>
-                {(dateFrom || dateTo || statusFilter !== 'all') && <Button size="sm" variant="ghost" onClick={() => { setDateFrom(''); setDateTo(''); setStatusFilter('all'); }}>Limpar filtros</Button>}
+                {(timelineFilter !== 'all' || dateFrom || dateTo || statusFilter !== 'all') && <Button size="sm" variant="ghost" onClick={() => { setTimelineFilter('all'); setDateFrom(''); setDateTo(''); setStatusFilter('all'); }}>Limpar filtros</Button>}
               </div>
             </div>
             {timeline.length === 0 ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Ainda não existem vistorias ou relatórios associados a este imóvel.</CardContent></Card> :
