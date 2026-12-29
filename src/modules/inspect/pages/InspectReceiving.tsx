@@ -390,7 +390,7 @@ function InspectReceivingWorkspace() {
               <div className="space-y-2"><Label htmlFor="inspect-receipt-notes">Observações (opcional)</Label><Input id="inspect-receipt-notes" value={receiptNotes} onChange={e => setReceiptNotes(e.target.value)} maxLength={2000} /></div>
               <div><Button type="submit" disabled={busy || !selectedSupplier}><Plus className="mr-2 h-4 w-4" />Criar recepção</Button></div>
             </form>}
-            {!canReceive && <p className="text-sm text-muted-foreground">É necessário ter o perfil de responsável HACCP ou gestor para registar e finalizar recepções.</p>}
+            {!membershipQuery.isLoading && !membershipQuery.isError && !canReceive && <p className="text-sm text-muted-foreground">É necessário ter o perfil de responsável HACCP ou gestor para registar e finalizar recepções.</p>}
           </CardContent></Card>
 
             <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ClipboardCheck className="h-5 w-5" />Artigos e decisão</CardTitle></CardHeader><CardContent className="space-y-4">
