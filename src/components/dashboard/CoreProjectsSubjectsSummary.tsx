@@ -28,7 +28,7 @@ export function CoreProjectsSubjectsSummary() {
     queryKey: ['core-dashboard-projects-subjects', workspaceId],
     enabled: !!workspaceId && !workspaceError,
     queryFn: async () => {
-      const [projectsResult, subjectsResult] = await Promise.all([
+      const [projectsResult, subjectsResult, subjectTasksResult] = await Promise.all([
         supabase.from('core_projects')
           .select('id,name,status,due_date')
           .eq('workspace_id', workspaceId!)
@@ -41,12 +41,21 @@ export function CoreProjectsSubjectsSummary() {
           .not('status', 'in', '(closed,archived)')
           .order('updated_at', { ascending: false })
           .limit(4),
+        supabase.from('core_subject_tasks')
+          .select('subject_id,task_id')
+          .eq('workspace_id', workspaceId!),
       ]);
       if (projectsResult.error) throw projectsResult.error;
       if (subjectsResult.error) throw subjectsResult.error;
+      if (subjectTasksResult.error) throw subjectTasksResult.error;
+      const taskCountsBySubject = (subjectTasksResult.data ?? []).reduce<Record<string, number>>((counts, link) => {
+        counts[link.subject_id] = (counts[link.subject_id] ?? 0) + 1;
+        return counts;
+      }, {});
       return {
         projects: (projectsResult.data ?? []) as Project[],
         subjects: (subjectsResult.data ?? []) as Subject[],
+        taskCountsBySubject,
       };
     },
     staleTime: 30_000,
@@ -103,6 +112,7 @@ export function CoreProjectsSubjectsSummary() {
                   <p className="truncate text-sm font-medium">{subject.title}</p>
                   <p className="text-xs text-muted-foreground">
                     {subjectStatus[subject.status] ?? subject.status}
+                    {' · ' + (query.data.taskCountsBySubject[subject.id] ?? 0) + ' tarefas associadas'}
                     {subject.due_date ? ' · Limite: ' + formatDate(subject.due_date) : ''}
                   </p>
                 </div>
