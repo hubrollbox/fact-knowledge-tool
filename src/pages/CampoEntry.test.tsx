@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
@@ -7,6 +7,9 @@ const state = vi.hoisted(() => ({
   moduloSlug: null as string | null,
   workMode: 'field' as 'field' | 'office',
   isLoading: false,
+  assignedPeritoIsError: false,
+  assignedPeritoIsFetching: false,
+  assignedPeritoRefetch: vi.fn(),
 }));
 
 vi.mock('@/hooks/useModuloActivo', () => ({
@@ -18,7 +21,7 @@ vi.mock('@/contexts/AuthContext', () => ({
 }));
 
 vi.mock('@tanstack/react-query', () => ({
-  useQuery: () => ({ data: [], isLoading: false, isError: false }),
+  useQuery: () => ({ data: [], isLoading: false, isError: state.assignedPeritoIsError, isFetching: state.assignedPeritoIsFetching, refetch: state.assignedPeritoRefetch }),
 }));
 
 import CampoEntry from '@/pages/CampoEntry';
@@ -48,6 +51,9 @@ describe('Campo PWA entry', () => {
     state.moduloSlug = null;
     state.workMode = 'field';
     state.isLoading = false;
+    state.assignedPeritoIsError = false;
+    state.assignedPeritoIsFetching = false;
+    state.assignedPeritoRefetch.mockReset();
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   });
 
@@ -77,6 +83,16 @@ describe('Campo PWA entry', () => {
     state.workMode = 'office';
     renderPage();
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/dashboard'));
+  });
+
+
+  it('does not redirect when the Perito assignment lookup fails and offers a retry', async () => {
+    state.assignedPeritoIsError = true;
+    renderPage();
+    expect(await screen.findByRole('heading', { name: 'Não foi possível confirmar as atribuições de Campo' })).toBeInTheDocument();
+    expect(screen.queryByTestId('location')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    expect(state.assignedPeritoRefetch).toHaveBeenCalledTimes(1);
   });
 
   it('does not grant module access to a Core-only Field user', () => {
