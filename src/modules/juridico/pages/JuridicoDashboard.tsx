@@ -27,6 +27,7 @@ export function JuridicoDashboard() {
   } = useProcessos();
   const {
     data: prazosUrgentes,
+    isLoading: prazosLoading,
     isError: prazosError,
     refetch: refetchPrazos,
   } = usePrazosUrgentes();
@@ -56,7 +57,7 @@ export function JuridicoDashboard() {
       <DashboardMetricGrid ariaLabel="Indicadores Jurídico" columns={3}>
 
         <DashboardMetricCard title="Processos" value={processosError ? '—' : (processos?.length ?? 0)} description={processosError ? 'Não foi possível carregar' : 'Processos no workspace'} icon={<Briefcase className="h-5 w-5" />} loading={isLoading} />
-        <DashboardMetricCard title="Prazos urgentes" value={prazosError ? '—' : (prazosUrgentes?.length ?? 0)} description={prazosError ? 'Não foi possível carregar' : 'Nos próximos 7 dias'} icon={<CalendarClock className="h-5 w-5" />} />
+        <DashboardMetricCard title="Prazos urgentes" value={prazosError ? '—' : (prazosUrgentes?.length ?? 0)} description={prazosError ? 'Não foi possível carregar' : 'Nos próximos 7 dias'} icon={<CalendarClock className="h-5 w-5" />} loading={prazosLoading} />
         <DashboardMetricCard title="Resultados da pesquisa" value={processosError ? '—' : processosFiltrados.length} description="Processos correspondentes ao filtro" icon={<FileText className="h-5 w-5" />} loading={isLoading} />
       </DashboardMetricGrid>
 
