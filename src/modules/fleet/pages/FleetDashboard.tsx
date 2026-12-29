@@ -5,6 +5,7 @@ import { CarFront, Plus, Search, UserRound, Link2, CheckCircle2, Download, Penci
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { QueryState } from '@/components/common/QueryState';
 import { Button } from '@/components/ui/button';
@@ -1714,7 +1715,7 @@ export default function FleetDashboard() {
   if (!canViewFleet) return <p className="text-sm text-muted-foreground">Não tem permissões de consulta do FKT Frotas neste workspace.</p>;
 
   return (
-    <div className="space-y-6">
+    <DashboardPageContainer>
       <PageHeader
         title="FKT Frotas"
         description="Activos, pessoas e afectações operacionais num único espaço de trabalho."
@@ -2177,6 +2178,6 @@ export default function FleetDashboard() {
       </Dialog>
 
       </div>
-    </div>
+    </DashboardPageContainer>
   );
 }
