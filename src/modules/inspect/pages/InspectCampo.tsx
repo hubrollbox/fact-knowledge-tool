@@ -92,10 +92,10 @@ export default function InspectCampo() {
       <CampoHeader
         moduleName="FKT Inspecção"
         title="Tarefas atribuídas"
-        description="Monitorizações pendentes e atrasadas. A lista depende das permissões e atribuições validadas pelo servidor."
+        description="Monitorizações e tarefas de higienização pendentes ou atrasadas. A lista depende das permissões e atribuições validadas pelo servidor."
       />
       {allTasks.length === 0 ? (
-        <Card><CardContent className="py-8 text-center"><ClipboardCheck className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-medium">Sem tarefas atribuídas neste período</p><p className="mt-1 text-sm text-muted-foreground">As novas tarefas aparecem aqui quando forem atribuídas e geradas no estabelecimento.</p></CardContent></Card>
+        <Card><CardContent className="py-8 text-center"><ClipboardCheck className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-medium">Sem tarefas atribuídas neste período</p><p className="mt-1 text-sm text-muted-foreground">As tarefas de monitorização e higienização aparecem aqui quando forem atribuídas e geradas no estabelecimento.</p></CardContent></Card>
       ) : allTasks.map(task => {
         const snapshot = task.instruction_snapshot ?? {};
         const title = task.taskKind === 'cleaning'
