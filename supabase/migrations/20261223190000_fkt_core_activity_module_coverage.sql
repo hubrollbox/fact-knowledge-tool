@@ -112,7 +112,7 @@ BEGIN
 
     -- Canil: animal records and operational history.
     'canil_animais','canil_cachorros','canil_ninhadas',
-    'canil_registos_clinicos','canil_reservas',
+    'canil_registos_clinicos','canil_reservas','canil_eventos_reprodutivos',
 
     -- Inspect: explicit operational/configuration tables; resolve workspace
     -- through inspect_organisation_id or establishment_id.
