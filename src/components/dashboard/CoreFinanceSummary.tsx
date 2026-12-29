@@ -198,6 +198,7 @@ export function CoreFinanceSummary() {
   return (
     <section className="col-span-full space-y-3" aria-label="Resumo financeiro">
       <DashboardWidgetHeader title="Resumo financeiro" icon={<Wallet className="h-4 w-4" />} />
+      <p className="text-xs text-muted-foreground">A receber e A pagar mostram compromissos abertos e respectivos saldos remanescentes, sem filtro temporal. O período seleccionado abaixo aplica-se apenas aos movimentos de caixa.</p>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {workspaceLoading || financeCapabilityQuery.isLoading || (canViewFinance && financeQuery.isLoading) ? (
           [0, 1, 2, 3].map(value => <div key={value} className="h-28 animate-pulse rounded-lg bg-muted" />)
