@@ -106,6 +106,21 @@ export default function CoreProductServiceCatalogPage() {
   }, [load]);
   const reset = () => { setEditing(null); setForm(blankItem); setFormOpen(false); };
   useEffect(() => {
+    setEditing(null);
+    setForm(blankItem);
+    setFormOpen(false);
+    setEditingUnit(null);
+    setUnitForm(blankUnit);
+    setUnitOpen(false);
+    setEditingCategory(null);
+    setCategoryForm(blankCategory);
+    setCategoryOpen(false);
+    setEditingTax(null);
+    setTaxForm(blankTax);
+    setTaxOpen(false);
+  }, [workspace?.id]);
+
+  useEffect(() => {
     if (location.hash !== '#novo-artigo' || !canWrite) return;
     setEditing(null);
     setForm(blankItem);
