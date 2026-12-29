@@ -62,15 +62,21 @@ AS $$
 DECLARE
   _animal_sexo text;
   _parceiro_sexo text;
+  _same_animal boolean := false;
+  _same_partner boolean := false;
 BEGIN
-  IF TG_OP = 'UPDATE' AND NEW.workspace_id IS DISTINCT FROM OLD.workspace_id THEN
-    RAISE EXCEPTION 'Não é permitido mover eventos reprodutivos entre workspaces';
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW.workspace_id IS DISTINCT FROM OLD.workspace_id THEN
+      RAISE EXCEPTION 'Não é permitido mover eventos reprodutivos entre workspaces';
+    END IF;
+    _same_animal := NEW.animal_id = OLD.animal_id;
+    _same_partner := NEW.parceiro_animal_id IS NOT DISTINCT FROM OLD.parceiro_animal_id;
   END IF;
 
   SELECT sexo INTO _animal_sexo
   FROM public.canil_animais
   WHERE workspace_id = NEW.workspace_id AND id = NEW.animal_id
-    AND ((TG_OP = 'UPDATE' AND NEW.animal_id = OLD.animal_id) OR activo = true);
+    AND (_same_animal OR activo = true);
 
   IF NOT FOUND THEN
     RAISE EXCEPTION 'O animal principal não existe, não tem o sexo exigido ou não pertence ao workspace'
@@ -85,7 +91,7 @@ BEGIN
     SELECT sexo INTO _parceiro_sexo
     FROM public.canil_animais
     WHERE workspace_id = NEW.workspace_id AND id = NEW.parceiro_animal_id
-      AND ((TG_OP = 'UPDATE' AND NEW.parceiro_animal_id IS NOT DISTINCT FROM OLD.parceiro_animal_id) OR activo = true);
+      AND (_same_partner OR activo = true);
     IF NOT FOUND OR _parceiro_sexo IS DISTINCT FROM 'macho' THEN
       RAISE EXCEPTION 'O parceiro de acasalamento tem de ser um macho do mesmo workspace'
         USING ERRCODE = '23514';
