@@ -261,7 +261,7 @@ function MonitoringWorkspace() {
     try { await action(); await refresh(); toast({ title: success }); }
     catch (error) {
       const message = error instanceof Error ? error.message : 'Erro inesperado';
-      const networkFailure = /failed to fetch|networkerror|load failed|fetch failed|network request failed/i.test(message);
+      const networkFailure = /failed to fetch|networkerror|load failed|fetch failed|network request failed|timeout|connection|err_internet_disconnected|econnreset|enotfound/i.test(message);
       toast({
         title: networkFailure ? 'Ligação perdida — gravação não confirmada' : 'Não foi possível concluir',
         description: networkFailure
