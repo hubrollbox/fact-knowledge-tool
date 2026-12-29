@@ -30,6 +30,7 @@ Os nomes são identificadores de desenho; a aprovação final depende da revisã
 | `compliance_controls` | Medidas e práticas definidas pela organização, com responsável e estado operacional. Não confundir com texto legal. |
 | `compliance_treatment_controls` | Relação explícita entre actividades de tratamento e controlos aplicados, sempre dentro do mesmo workspace. |
 | `compliance_requirement_controls` | Relação entre uma versão de requisito do catálogo global e um controlo do workspace. Permite vários controlos por requisito e reutilização de um controlo em vários requisitos, sem copiar o texto normativo. |
+| `compliance_requirement_applicability` (entidade lógica a fechar em F1) | Decisão de aplicabilidade por workspace e versão exacta do requisito, com fundamento, autor, data e histórico; não altera o catálogo global. |
 | `compliance_assessments` | Avaliação humana de uma relação requisito–controlo, com referência à versão exacta do requisito, âmbito, avaliador, data e fundamento. |
 | `compliance_evidence` | Registo de contexto/classificação da evidência no domínio Compliance, com autoria, data e referência à identidade documental canónica do Cofre (`fkt_documents`) e à versão exacta consultada (`fkt_document_versions`), ambas com `workspace_id`. Não duplica nome, MIME, tamanho, checksum, Storage path nem ciclo de vida do ficheiro. As ligações a controlos, avaliações e acções permanecem tipadas nas tabelas próprias. |
 | `compliance_gaps` | Lacuna identificada numa avaliação, com descrição e prioridade fundamentada. |
@@ -59,13 +60,50 @@ Esta decisão alinha o modelo lógico com `docs/architecture/fkt-core-document-v
 
 ### 2.2 Catálogo normativo global
 
+#### Contrato de versionamento e publicação — F1
+
+O catálogo separa o ciclo de vida da fonte, da sua versão, da obrigação e da versão operacional do requisito. A publicação de um requisito não publica automaticamente todas as interpretações ou obrigações relacionadas.
+
+**Estados da versão do requisito:**
+- `draft`: editável; não visível como requisito aplicável aos workspaces nem seleccionável para avaliações.
+- `in_review`: submetida a revisão; alterações ao conteúdo exigem devolução a `draft`.
+- `published`: conteúdo imutável, com revisor identificado, instante de revisão, publicador e instante de publicação. Só esta versão pode ser associada a avaliações novas.
+- `withdrawn`: retirada para novas associações; mantém-se consultável no histórico e continua ligada às avaliações anteriores.
+
+Transições permitidas: `draft → in_review → draft` (devolução fundamentada), `in_review → published`, `published → withdrawn`. Não existe transição de `published` para `draft` nem edição in-place. Uma correcção cria uma nova versão em `draft`, com referência explícita à versão substituída; não reescreve avaliações nem snapshots anteriores. Uma versão retirada não é apagada.
+
+**Dados mínimos por versão do requisito:**
+- identificador estável do requisito e número sequencial da versão;
+- texto operacional, âmbito, jurisdição e população/actividade a que se destina;
+- referência à obrigação e à versão exacta da fonte, incluindo disposição/artigo;
+- classificação do conteúdo: transcrição oficial, orientação oficial, interpretação profissional ou regra interna;
+- estado, autor e data de criação; motivo de cada submissão/devolução/retirada;
+- revisor profissional identificado, entidade/qualificação relevante declarada, data e fundamento da revisão;
+- publicador global e instante de publicação;
+- início/fim de vigência apenas quando sustentados pela fonte; datas de publicação no FKT são campos distintos das datas legais;
+- referência à versão anterior substituída, quando aplicável.
+
+**Portas obrigatórias antes de publicar:**
+1. Fonte e versão verificadas em fonte oficial, com URL, identificador e disposição exacta.
+2. Datas legais de publicação, entrada em vigor e cessação confirmadas ou explicitamente desconhecidas; nunca inferidas.
+3. Texto e âmbito revistos por profissional qualificado e identificado. O sistema não atribui qualificações nem certifica a revisão.
+4. Distinção explícita entre texto oficial e formulação operacional/interpretação.
+5. Revisor e publicador registados separadamente. A publicação é operação do Administrador Global após revisão; o Administrador Global não substitui o revisor profissional.
+6. Registo append-only da submissão, revisão, publicação, devolução e retirada, com actor, timestamp do servidor e motivo.
+7. Testes provam que utilizadores de workspace, incluindo Owner/Admin/Editor, não publicam nem alteram o catálogo global.
+
+A aplicabilidade é uma decisão do workspace, não uma propriedade global do requisito. Deve ficar ligada ao requisito e à versão exacta considerada, com estado `pending`, `applicable` ou `not_applicable`; os dois últimos exigem fundamento, autor e data. Uma nova versão publicada não altera automaticamente decisões de aplicabilidade nem avaliações anteriores: cria uma revisão pendente para decisão humana. A estrutura física dessa decisão deve ser uma entidade própria com `workspace_id` e FKs compostas para a versão global e workspace, ou uma solução equivalente explicitamente aprovada no ERD; não guardar aplicabilidade como campo mutável do catálogo global.
+
+A avaliação e a relação requisito–controlo devem também referenciar a versão exacta publicada. Uma versão retirada pode continuar a ser consultada em avaliações históricas, mas não pode ser escolhida para uma avaliação nova. Se a obrigação/fonte deixar de vigorar, isso não apaga o histórico: a fonte e o requisito são retirados/versionados e o impacto é revisto pelo workspace.
+
+
 | Entidade proposta | Conteúdo e responsabilidade |
 |---|---|
 | `compliance_normative_sources` | Identificação da fonte oficial: instrumento, autoridade, jurisdição e URL oficial. |
 | `compliance_source_versions` | Versão temporal da fonte, datas de publicação/entrada em vigor/cessação quando confirmadas, identificador oficial e estado de revisão. |
 | `compliance_obligations` | Obrigação/dever identificado na fonte e versão exactas, com referência ao artigo/alínea e classificação da natureza da fonte. |
 | `compliance_requirements` | Formulação operacional e verificável que traduz uma obrigação; distingue texto legal, orientação, interpretação profissional e política interna. |
-| `compliance_requirement_versions` | Texto e âmbito temporal de cada versão do requisito, com estado draft/reviewed/retired e registo da revisão competente. |
+| `compliance_requirement_versions` | Texto e âmbito temporal imutáveis de cada versão do requisito, com estado draft/in_review/published/withdrawn, referência à versão da fonte e obrigação exactas, proveniência, revisão profissional e publicação auditadas. |
 
 O catálogo global não recebe conteúdo jurídico inferido automaticamente. A publicação deve ser uma operação controlada pelo Administrador Global, com revisão profissional identificada. Os workspaces apenas consultam versões publicadas; não alteram a biblioteca global.
 
@@ -77,7 +115,7 @@ A cadeia de referência é:
 
 A cadeia operacional de cada workspace é:
 
-`requisito versionado → relação requisito–controlo → evidência → avaliação/gap → decisão → acção → verificação → histórico`
+`versão publicada do requisito → decisão de aplicabilidade do workspace → relação requisito–controlo → evidência → avaliação/gap → decisão → acção → verificação → histórico`
 
 Uma obrigação pode originar vários requisitos; um requisito pode ser suportado por vários controlos; um controlo pode contribuir para vários requisitos e ter várias evidências. As relações entre catálogo global e dados privados devem ser explícitas, versionadas e protegidas por workspace. A cardinalidade física e as chaves exactas serão fechadas no ERD antes do DDL.
 
@@ -124,6 +162,8 @@ Todas as tabelas operacionais privadas devem incluir `workspace_id`, mesmo quand
 - criar `UNIQUE (id, workspace_id)` nas entidades-pai privadas;
 - usar FKs compostas `(parent_id, workspace_id)` nas entidades-filhas privadas;
 - garantir que a relação requisito–controlo associa uma versão global publicada a um controlo do mesmo workspace;
+- garantir que aplicabilidade, relação requisito–controlo e avaliação apontam para a mesma versão exacta do requisito e para o mesmo workspace;
+- impedir avaliações novas contra versões em rascunho, em revisão ou retiradas; permitir leitura histórica de avaliações contra versões entretanto retiradas;
 - impedir que uma evidência, avaliação, lacuna ou acção aponte para registos de outro workspace;
 - impedir alteração de `workspace_id` após criação;
 - activar RLS em todas as tabelas expostas;
