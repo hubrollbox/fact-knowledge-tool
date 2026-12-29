@@ -111,6 +111,7 @@ const FormTemplatesPage = lazy(() => import("./modules/obras/pages/FormTemplates
 const FormTemplatesListPage = lazy(() => import("./modules/obras/pages/FormTemplates").then((module) => ({ default: module.FormTemplatesListPage })));
 const PeritoDashboard = lazy(() => import("./modules/perito/pages/PeritoDashboard").then((module) => ({ default: module.PeritoDashboard })));
 const PeritoCaseDetail = lazy(() => import("./modules/perito/pages/PeritoCaseDetail").then((module) => ({ default: module.PeritoCaseDetail })));
+const PeritoPropertyHistory = lazy(() => import("./modules/perito/pages/PeritoPropertyHistory").then((module) => ({ default: module.PeritoPropertyHistory })));
 const PeritoInspectionDetail = lazy(() => import("./modules/perito/pages/PeritoInspectionDetail").then((module) => ({ default: module.PeritoInspectionDetail })));
 const PeritoCampo = lazy(() => import("./modules/perito/pages/PeritoCampo").then((module) => ({ default: module.PeritoCampo })));
 const PeritoCampoVistoria = lazy(() => import("./modules/perito/pages/PeritoCampo").then((module) => ({ default: module.PeritoCampoVistoria })));
@@ -195,6 +196,7 @@ const App = () => (
             <Route path="/canil/animal/:id" element={<ProtectedRoute module="canil"><AppLayout><AnimalDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/canil/reserva/nova" element={<ProtectedRoute module="canil"><AppLayout><NovaReserva /></AppLayout></ProtectedRoute>} />
             <Route path="/perito" element={<ProtectedRoute module="perito"><AppLayout><PeritoDashboard /></AppLayout></ProtectedRoute>} />
+            <Route path="/perito/imoveis/:propertyId" element={<ProtectedRoute module="perito"><AppLayout><PeritoPropertyHistory /></AppLayout></ProtectedRoute>} />
             <Route path="/compliance" element={<ProtectedRoute module="compliance"><AppLayout><ComplianceDashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/fleet" element={<ProtectedRoute module="fleet"><AppLayout><FleetDashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/fleet/:area" element={<ProtectedRoute module="fleet"><AppLayout><FleetDashboard /></AppLayout></ProtectedRoute>} />
