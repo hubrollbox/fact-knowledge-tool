@@ -88,6 +88,7 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
     links: [
       { label: 'Agenda', href: '/canil/agenda', icon: Calendar, exact: true },
       { label: 'Ninhadas', href: '/canil/ninhadas', icon: Layers, exact: true },
+      { label: 'Reprodução', href: '/canil/reproducao', icon: Calendar, exact: true },
     ],
   },
   compliance: {
