@@ -16,8 +16,8 @@ import { toast } from '@/hooks/use-toast';
 export function Ninhadas() {
   const navigate = useNavigate();
   const { canWrite } = useWorkspaceRole();
-  const { data: ninhadas, isLoading } = useNinhadas();
-  const { data: animais } = useAnimais();
+  const { data: ninhadas, isLoading, isError, refetch } = useNinhadas();
+  const { data: animais, isLoading: animaisLoading, isError: animaisError, refetch: refetchAnimais } = useAnimais();
   const create = useCreateNinhada();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ mae_id: '', pai_id: '', data_cobertura: '', data_parto: '', numero_cachorros: '', numero_sobreviventes: '', observacoes: '' });
@@ -57,18 +57,22 @@ export function Ninhadas() {
       {showForm && canWrite && (
         <Card><CardContent className="p-5">
           <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-            <div><Label>Mãe</Label><Select value={form.mae_id || 'none'} onValueChange={(v) => set('mae_id', v === 'none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Seleccionar mãe" /></SelectTrigger><SelectContent><SelectItem value="none">Não indicada</SelectItem>{(animais ?? []).filter((a) => a.sexo === 'femea').map((a) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}</SelectContent></Select></div>
-            <div><Label>Pai</Label><Select value={form.pai_id || 'none'} onValueChange={(v) => set('pai_id', v === 'none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Seleccionar pai" /></SelectTrigger><SelectContent><SelectItem value="none">Não indicado</SelectItem>{(animais ?? []).filter((a) => a.sexo === 'macho').map((a) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}</SelectContent></Select></div>
+            <div><Label>Mãe</Label><Select disabled={animaisLoading || animaisError} value={form.mae_id || 'none'} onValueChange={(v) => set('mae_id', v === 'none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Seleccionar mãe" /></SelectTrigger><SelectContent><SelectItem value="none">Não indicada</SelectItem>{(animais ?? []).filter((a) => a.sexo === 'femea').map((a) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}</SelectContent></Select></div>
+            <div><Label>Pai</Label><Select disabled={animaisLoading || animaisError} value={form.pai_id || 'none'} onValueChange={(v) => set('pai_id', v === 'none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Seleccionar pai" /></SelectTrigger><SelectContent><SelectItem value="none">Não indicado</SelectItem>{(animais ?? []).filter((a) => a.sexo === 'macho').map((a) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}</SelectContent></Select></div>
             <div><Label htmlFor="cobertura">Data de cobertura</Label><Input id="cobertura" type="date" value={form.data_cobertura} onChange={(e) => set('data_cobertura', e.target.value)} /></div>
             <div><Label htmlFor="parto">Data de parto</Label><Input id="parto" type="date" value={form.data_parto} onChange={(e) => set('data_parto', e.target.value)} /></div>
             <div><Label htmlFor="total">Número total de cachorros</Label><Input id="total" type="number" min="0" step="1" value={form.numero_cachorros} onChange={(e) => set('numero_cachorros', e.target.value)} /></div>
             <div><Label htmlFor="sobreviventes">Número de sobreviventes</Label><Input id="sobreviventes" type="number" min="0" step="1" value={form.numero_sobreviventes} onChange={(e) => set('numero_sobreviventes', e.target.value)} /></div>
             <div className="sm:col-span-2"><Label htmlFor="obs">Observações</Label><Textarea id="obs" rows={3} value={form.observacoes} onChange={(e) => set('observacoes', e.target.value)} /></div>
-            <div className="sm:col-span-2 flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancelar</Button><Button type="submit" disabled={create.isPending}>Criar ninhada</Button></div>
+            {animaisError && <div className="sm:col-span-2 flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível carregar os animais para seleccionar os progenitores.</span><Button type="button" size="sm" variant="outline" onClick={() => void refetchAnimais()}>Tentar novamente</Button></div>}
+            {animaisLoading && <p className="sm:col-span-2 text-sm text-muted-foreground">A carregar animais…</p>}
+            <div className="sm:col-span-2 flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancelar</Button><Button type="submit" disabled={create.isPending || animaisLoading || animaisError}>Criar ninhada</Button></div>
           </form>
         </CardContent></Card>
       )}
-      {isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> : !ninhadas?.length ? (
+      {isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> : isError ? (
+        <Card><CardContent className="flex flex-wrap items-center justify-between gap-3 p-5"><p className="text-sm text-destructive">Não foi possível carregar as ninhadas. A lista não está confirmada como vazia.</p><Button variant="outline" onClick={() => void refetch()}>Tentar novamente</Button></CardContent></Card>
+      ) : !ninhadas?.length ? (
         <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">Ainda não existem ninhadas registadas.</CardContent></Card>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
