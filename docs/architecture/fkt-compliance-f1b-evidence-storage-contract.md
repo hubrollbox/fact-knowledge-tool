@@ -1,8 +1,20 @@
 # FKT Compliance — contrato F1b de evidências e Storage
 
-**Estado:** proposta técnica para revisão; não é migração, configuração de bucket ou autorização de publicação.  
+**Estado:** proposta técnica para revisão; não é migração, configuração de bucket ou autorização de publicação. A decisão inicial deste documento sobre um bucket dedicado foi identificada como incompatível com a arquitectura transversal do Cofre e fica substituída pela reconciliação abaixo.  
 **Dependência:** dicionário físico F1 e auditoria read-only da Supabase de 04/12/2026.  
 **Objectivo:** definir o contrato de ficheiros privados antes de criar `compliance_evidence` ou um bucket.
+
+## 0. Reconciliação obrigatória com o FKT Cofre — 29/12/2026
+
+O documento `docs/architecture/fkt-core-document-vault.md` define o FKT Core como proprietário do modelo documental canónico: `private.fkt_documents`, `private.fkt_document_versions` e `private.fkt_document_events`. Os módulos devem conservar o seu domínio e associar documentos por adaptadores tipados, sem duplicar o ciclo de vida documental.
+
+**Decisão de direcção:** FKT Conformidade integra evidências no Cofre. A proposta antiga deste documento de criar o bucket dedicado `fkt-compliance-evidence` não deve ser implementada. Não criar bucket, identidade documental, versionamento, scanner, eventos ou fluxo de leitura/descarga paralelo para Compliance.
+
+O domínio Compliance pode manter `compliance_evidence` como registo de contexto/classificação da evidência e as relações tipadas `compliance_control_evidence`, `compliance_assessment_evidence` e `compliance_action_evidence`, desde que referenciem a identidade documental canónica do Cofre com FKs compostas e sem duplicar metadados que já pertençam ao Core. O adaptador deve validar no servidor workspace, módulo, membership, papel/capacidade, alvo e operação. A autorização do Cofre não substitui a autorização do domínio.
+
+O contrato físico exacto — incluindo se a ligação guarda apenas `document_id` ou também a versão exacta consultada — permanece por fechar com o modelo de dados do Cofre. Uma avaliação tem de preservar a versão documental efectivamente considerada, sem tornar mutável o histórico. Não avançar para DDL até esta decisão estar documentada e testada.
+
+O estado parcial do Cofre, incluindo scanner, upload, leitura/descarga e integrações, mantém os gates de #568 e #571. A existência das tabelas centrais não prova que todos os fluxos estejam operacionais.
 
 ## 1. Factos observados na Supabase única
 
