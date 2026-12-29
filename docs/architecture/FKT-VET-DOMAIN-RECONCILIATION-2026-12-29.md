@@ -245,3 +245,10 @@ Migração criada no repositório, commit `5595ef446419c6e9a05ba19feb528704197d2
 O hook `useCreatePesagem` valida agora a data ISO (incluindo a validade real do dia/mês), impede datas futuras na interface e exige peso inteiro positivo antes de iniciar a mutação. A tabela já impõe `peso_gramas > 0` na base de dados, pelo que a regra do peso também é aplicada a chamadas que contornem a interface. A data continua tipada como `date` no PostgreSQL.
 
 Commit: `73aa307eb9bb5a26268d0fe0c8bb5c6873d81654`. Não foram executados testes nem alterada a Supabase remota.
+
+
+## Sincronização da cronologia após alterações reprodutivas
+
+As mutações de criação e correcção de eventos reprodutivos invalidam agora as consultas da lista geral, das cronologias por animal e do histórico longitudinal. A correcção invalida também o histórico de correcções do próprio evento. Isto evita que a ficha individual continue a apresentar dados em cache depois de uma alteração na página Reprodução.
+
+Commits: `696b32aa4f0c33748dee986d64f50a9198bce7b5` e `74a118b383ac9324fd0623523e597b2a40bbf930`. Não foram executados testes nem alterada a Supabase remota.
