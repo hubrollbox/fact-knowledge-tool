@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Package, Wrench, Plus, Pencil, Power, Search, Box, Layers, ClipboardList, Download } from 'lucide-react';
+import { Package, Wrench, Plus, Pencil, Power, Search, Box, Layers, ClipboardList, Download, Upload } from 'lucide-react';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -58,6 +58,10 @@ export default function CoreProductServiceCatalogPage() {
   const [unitOpen, setUnitOpen] = useState(false);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [taxOpen, setTaxOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importRows, setImportRows] = useState<Array<{ row: number; values: string[] }>>([]);
+  const [importErrors, setImportErrors] = useState<string[]>([]);
+  const [importing, setImporting] = useState(false);
   const [unitForm, setUnitForm] = useState(blankUnit);
   const [editingUnit, setEditingUnit] = useState<string | null>(null);
   const [categoryForm, setCategoryForm] = useState(blankCategory);
@@ -288,6 +292,77 @@ export default function CoreProductServiceCatalogPage() {
     toast.success('Exportação do catálogo preparada.');
   };
 
+
+  const parseCatalogCsv = (source: string): string[][] => {
+    const input = source.replace(/^\\uFEFF/, '');
+    const rows: string[][] = []; let row: string[] = []; let cell = ''; let quoted = false;
+    for (let i = 0; i < input.length; i += 1) {
+      const char = input[i];
+      if (quoted) {
+        if (char === '"' && input[i + 1] === '"') { cell += '"'; i += 1; }
+        else if (char === '"') quoted = false; else cell += char;
+      } else if (char === '"' && cell.length === 0) quoted = true;
+      else if (char === ';' || char === ',') { row.push(cell); cell = ''; }
+      else if (char === '\\n' || char === '\\r') {
+        if (char === '\\r' && input[i + 1] === '\\n') i += 1;
+        row.push(cell); cell = ''; if (row.some(v => v.trim())) rows.push(row); row = [];
+      } else cell += char;
+    }
+    if (quoted) throw new Error('O CSV contém uma aspa não fechada.');
+    if (cell.length || row.length) { row.push(cell); if (row.some(v => v.trim())) rows.push(row); }
+    return rows;
+  };
+  const readCatalogCsv = async (file: File) => {
+    setImportRows([]); setImportErrors([]);
+    if (file.size > 5 * 1024 * 1024) { setImportErrors(['O ficheiro excede 5 MB.']); return; }
+    try {
+      const parsed = parseCatalogCsv(await file.text());
+      const expected = ['tipo','designação','referência','código de barras','descrição','categoria','unidade','preço-base','moeda','activo'];
+      const headers = (parsed[0] ?? []).map(v => v.trim().toLocaleLowerCase('pt-PT'));
+      if (headers.length !== expected.length || expected.some((v,i) => headers[i] !== v)) {
+        setImportErrors(['Cabeçalho inválido. Utilize um CSV exportado pelo catálogo FKT.']); return;
+      }
+      const rows = parsed.slice(1).map((values,index) => ({row:index+2,values}));
+      if (!rows.length) { setImportErrors(['O ficheiro não contém artigos.']); return; }
+      if (rows.length > 1000) { setImportErrors(['O limite é 1.000 artigos por importação.']); return; }
+      const errors: string[] = []; const refs = new Set<string>(); const bars = new Set<string>();
+      rows.forEach(({row,values}) => {
+        if (values.length !== 10) { errors.push(`Linha ${row}: número de colunas inválido.`); return; }
+        const [type,name,reference,barcode,,categoryName,unitName,priceText,currency,active] = values.map(v=>v.trim());
+        const itemType = type === 'Produto' ? 'product' : 'service';
+        if (!['Produto','Serviço'].includes(type) || !name || !unitName) errors.push(`Linha ${row}: tipo, designação e unidade são obrigatórios.`);
+        if (!units.some(u=>u.is_active && u.name.toLocaleLowerCase('pt-PT')===unitName.toLocaleLowerCase('pt-PT'))) errors.push(`Linha ${row}: unidade activa "${unitName}" não encontrada.`);
+        if (categoryName && !categories.some(v=>v.is_active && v.name.toLocaleLowerCase('pt-PT')===categoryName.toLocaleLowerCase('pt-PT') && (v.applies_to==='both'||v.applies_to===itemType))) errors.push(`Linha ${row}: categoria "${categoryName}" inexistente ou incompatível.`);
+        if (reference) { const key=reference.toLocaleLowerCase('pt-PT'); if(refs.has(key)||items.some(v=>v.reference?.toLocaleLowerCase('pt-PT')===key)) errors.push(`Linha ${row}: referência duplicada "${reference}".`); refs.add(key); }
+        if (barcode) { const key=barcode.toLocaleLowerCase('pt-PT'); if(bars.has(key)||items.some(v=>v.barcode?.toLocaleLowerCase('pt-PT')===key)) errors.push(`Linha ${row}: código de barras duplicado "${barcode}".`); bars.add(key); }
+        const price=priceText ? Number(priceText.replace(/\\s/g,'').replace(',','.')) : null;
+        if(priceText && (!Number.isFinite(price)||price!<0||!currencies.some(v=>v.code===currency))) errors.push(`Linha ${row}: preço ou moeda inválidos.`);
+        if(!priceText && currency) errors.push(`Linha ${row}: moeda sem preço-base.`);
+        if(!['Sim','Não'].includes(active)) errors.push(`Linha ${row}: estado inválido.`);
+      });
+      setImportRows(rows); setImportErrors([...new Set(errors)]);
+    } catch(error) { setImportErrors([error instanceof Error?error.message:'Não foi possível ler o CSV.']); }
+  };
+  const confirmCatalogImport = async () => {
+    if(!workspace?.id||!user||!canWrite||importing||!importRows.length||importErrors.length) return;
+    setImporting(true);
+    try {
+      const payload=importRows.map(({values})=>{
+        const [type,name,reference,barcode,description,categoryName,unitName,priceText,currency,active]=values.map(v=>v.trim());
+        const itemType:ItemType=type==='Produto'?'product':'service';
+        const price=priceText?Number(priceText.replace(/\\s/g,'').replace(',','.')):null;
+        return {workspace_id:workspace.id,created_by:user.id,item_type:itemType,name,reference:reference||null,barcode:barcode||null,description:description||null,
+          category_id:categories.find(v=>v.is_active&&v.name.toLocaleLowerCase('pt-PT')===categoryName.toLocaleLowerCase('pt-PT')&&(v.applies_to==='both'||v.applies_to===itemType))?.id??null,
+          unit_id:units.find(v=>v.is_active&&v.name.toLocaleLowerCase('pt-PT')===unitName.toLocaleLowerCase('pt-PT'))!.id,
+          base_price:price,currency_code:price===null?null:currency,is_active:active==='Sim'};
+      });
+      const {error}=await supabase.from('core_catalog_items').insert(payload);
+      if(error) throw error;
+      toast.success(`${payload.length} artigos importados.`); setImportOpen(false); setImportRows([]); setImportErrors([]); await load();
+    } catch(error) { toast.error('Não foi possível importar: '+(error instanceof Error?error.message:'erro inesperado.')); }
+    finally { setImporting(false); }
+  };
+
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const paginatedItems = filtered.slice((page - 1) * pageSize, page * pageSize);
 
@@ -350,6 +425,15 @@ export default function CoreProductServiceCatalogPage() {
         <div className="max-h-52 space-y-2 overflow-y-auto border-t pt-3">{profiles.map(p => <div key={p.id} className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1">{p.name} ({p.code}) · {p.country_code}{p.rate === null ? '' : ` · ${p.rate}%`}</span>{canWrite && <><Button type="button" size="icon" variant="ghost" aria-label="Editar perfil fiscal" onClick={() => { setEditingTax(p.id); setTaxForm({ code: p.code, name: p.name, country_code: p.country_code, region: p.region ?? '', treatment: p.treatment as Treatment, rate: p.rate === null ? '' : String(p.rate) }); }}><Pencil className="h-4 w-4" /></Button><Button type="button" size="icon" variant="ghost" onClick={() => void toggleConfig('core_tax_profiles', p.id, p.is_active)} aria-label="Alterar estado do perfil fiscal"><Power className="h-4 w-4" /></Button></>}<span className="text-xs text-muted-foreground">{p.is_active ? 'Activo' : 'Inactivo'}</span></div>)}</div>
       </DialogContent></Dialog>
 
+      <Dialog open={importOpen} onOpenChange={open=>{setImportOpen(open);if(!open){setImportRows([]);setImportErrors([]);}}}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl"><DialogHeader><DialogTitle>Importar catálogo CSV</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">Importa CSV exportado pelo FKT, até 1.000 artigos e 5 MB. Só cria artigos novos; unidades e categorias têm de existir e estar activas. Não actualiza artigos existentes.</p>
+          <Input type="file" accept=".csv,text/csv" onChange={event=>{const file=event.target.files?.[0];if(file)void readCatalogCsv(file);event.currentTarget.value='';}} />
+          {importRows.length>0&&<p className="text-sm">{importRows.length} linhas preparadas.</p>}
+          {importErrors.length>0&&<div role="alert" className="space-y-1 rounded-md border border-destructive/40 p-3 text-sm text-destructive">{importErrors.map((v,i)=><p key={i}>{v}</p>)}</div>}
+          <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={()=>setImportOpen(false)}>Cancelar</Button><Button type="button" disabled={!canWrite||importing||!importRows.length||importErrors.length>0} onClick={()=>void confirmCatalogImport()}>{importing?'A importar…':`Importar ${importRows.length} artigos`}</Button></div>
+        </DialogContent>
+      </Dialog>
       <section className="space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input className="pl-9" type="search" aria-label="Pesquisar catálogo" placeholder="Pesquisar designação, referência ou código de barras…" value={search} onChange={e => setSearch(e.target.value)} /></div>
@@ -357,7 +441,7 @@ export default function CoreProductServiceCatalogPage() {
           <Select value={categoryFilter} onValueChange={setCategoryFilter}><SelectTrigger className="w-full sm:w-44"><SelectValue placeholder="Todas as categorias" /></SelectTrigger><SelectContent><SelectItem value="all">Todas as categorias</SelectItem>{categories.map(category => <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>)}</SelectContent></Select>
           <Select value={statusFilter} onValueChange={setStatusFilter}><SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Activos</SelectItem><SelectItem value="inactive">Inactivos</SelectItem><SelectItem value="all">Todos os estados</SelectItem></SelectContent></Select>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Catálogo</h2><div className="flex items-center gap-2"><span className="text-sm text-muted-foreground">{filtered.length} de {items.length}</span><Button type="button" size="sm" variant="outline" disabled={loading || !!loadError || filtered.length === 0} onClick={exportFilteredCsv}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></div></div>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Catálogo</h2><div className="flex items-center gap-2"><span className="text-sm text-muted-foreground">{filtered.length} de {items.length}</span><Button type="button" size="sm" variant="outline" disabled={loading || !!loadError || filtered.length === 0} onClick={exportFilteredCsv}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button><Button type="button" size="sm" variant="outline" disabled={loading || !!loadError || !canWrite} onClick={()=>setImportOpen(true)}><Upload className="mr-2 h-4 w-4" />Importar CSV</Button></div></div>
         {loading ? <p className="text-sm text-muted-foreground">A carregar catálogo…</p> : loadError ? <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 p-4"><p className="text-sm text-destructive">Não foi possível carregar todos os dados do catálogo. {loadError}</p><Button type="button" size="sm" variant="outline" onClick={() => void load()}>Tentar novamente</Button></div> : items.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não existem artigos. Crie primeiro uma unidade e depois adicione produtos ou serviços.</p> : filtered.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Não foram encontrados artigos para estes filtros.</p> : paginatedItems.map(item => {
           const unit = units.find(u => u.id === item.unit_id);
           const category = categories.find(c => c.id === item.category_id);
