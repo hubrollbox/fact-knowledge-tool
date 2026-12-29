@@ -18,6 +18,7 @@ type CaseRecord = { id: string; reference: string; title: string; status: string
 type InspectionRecord = { id: string; case_id: string; property_id: string | null; status: string; scheduled_at: string | null; performed_at: string | null; created_at: string };
 type ReportRecord = { id: string; case_id: string; title: string; status: string; created_at: string };
 type ReportVersionRecord = { id: string; report_id: string; version_number: number; status: 'draft' | 'issued'; issued_at: string | null; created_at: string };
+type PropertyObservationRecord = { id: string; inspection_id: string; title: string; anomaly_type: string | null; severity: string; observed_at: string };
 
 const caseStatus: Record<string, string> = { draft: 'Rascunho', open: 'Aberto', in_progress: 'Em curso', under_review: 'Em revisão', closed: 'Concluído', archived: 'Arquivado' };
 const inspectionStatus: Record<string, string> = { planned: 'Planeada', in_progress: 'Em curso', completed: 'Concluída', cancelled: 'Cancelada' };
@@ -172,6 +173,21 @@ export function PeritoPropertyHistory() {
     },
   });
 
+  const propertyObservationQuery = useQuery({
+    queryKey: ['perito-property-history-observations', workspace?.id, inspectionsQuery.data?.map((item) => item.id).join(',')],
+    enabled: !!workspace?.id && !!inspectionsQuery.data?.length,
+    queryFn: async () => {
+      const inspectionIds = (inspectionsQuery.data ?? []).map((item) => item.id);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito tables are not yet represented in generated Supabase types.
+      const { data, error } = await (supabase as any).from('perito_observations')
+        .select('id,inspection_id,title,anomaly_type,severity,observed_at')
+        .eq('workspace_id', workspace!.id).in('inspection_id', inspectionIds)
+        .order('observed_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as PropertyObservationRecord[];
+    },
+  });
+
   const reportVersionsQuery = useQuery({
     queryKey: ['perito-property-history-report-versions', workspace?.id, reportsQuery.data?.map((item) => item.id).join(',')],
     enabled: !!workspace?.id && !!reportsQuery.data?.length,
@@ -186,6 +202,22 @@ export function PeritoPropertyHistory() {
       return (data ?? []) as ReportVersionRecord[];
     },
   });
+
+  const repeatedAnomalyTypes = useMemo(() => {
+    const groups = new Map<string, { label: string; observations: PropertyObservationRecord[]; inspectionIds: Set<string> }>();
+    for (const observation of propertyObservationQuery.data ?? []) {
+      const label = observation.anomaly_type?.trim();
+      if (!label) continue;
+      const key = label.toLocaleLowerCase('pt-PT');
+      const group = groups.get(key) ?? { label, observations: [], inspectionIds: new Set<string>() };
+      group.observations.push(observation);
+      group.inspectionIds.add(observation.inspection_id);
+      groups.set(key, group);
+    }
+    return [...groups.values()]
+      .filter((group) => group.inspectionIds.size > 1)
+      .sort((a, b) => b.inspectionIds.size - a.inspectionIds.size || a.label.localeCompare(b.label, 'pt-PT'));
+  }, [propertyObservationQuery.data]);
 
   const casesById = useMemo(() => new Map((casesQuery.data ?? []).map((item) => [item.id, item])), [casesQuery.data]);
   const timeline = useMemo(() => [
@@ -209,13 +241,14 @@ export function PeritoPropertyHistory() {
   });
   const availableStatuses = [...new Map(timeline.map((item) => [item.statusKey, item.status] as const)).entries()];
 
-  const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casePropertyLinksQuery.isLoading || casesQuery.isLoading)) || (!!propertyId && inspectionsQuery.isLoading) || (propertyAttributableCaseIds.length > 0 && (reportsQuery.isLoading || (!!reportsQuery.data?.length && reportVersionsQuery.isLoading)));
-  const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (!!propertyId && inspectionsQuery.isError) || (propertyAttributableCaseIds.length > 0 && (reportsQuery.isError || reportVersionsQuery.isError));
+  const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casePropertyLinksQuery.isLoading || casesQuery.isLoading)) || (!!propertyId && inspectionsQuery.isLoading) || (!!inspectionsQuery.data?.length && propertyObservationQuery.isLoading) || (propertyAttributableCaseIds.length > 0 && (reportsQuery.isLoading || (!!reportsQuery.data?.length && reportVersionsQuery.isLoading)));
+  const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (!!propertyId && inspectionsQuery.isError) || (!!inspectionsQuery.data?.length && propertyObservationQuery.isError) || (propertyAttributableCaseIds.length > 0 && (reportsQuery.isError || reportVersionsQuery.isError));
   const property = propertyQuery.data;
   const retryHistory = () => Promise.all([
     propertyQuery.refetch(), linksQuery.refetch(),
     ...(caseIds.length > 0 ? [casePropertyLinksQuery.refetch(), casesQuery.refetch()] : []),
     ...(propertyId ? [inspectionsQuery.refetch()] : []),
+    ...(inspectionsQuery.data?.length ? [propertyObservationQuery.refetch()] : []),
     ...(propertyAttributableCaseIds.length > 0 ? [reportsQuery.refetch()] : []),
     ...(reportsQuery.data?.length ? [reportVersionsQuery.refetch()] : []),
   ]);
@@ -234,6 +267,7 @@ export function PeritoPropertyHistory() {
           </Card>
           {ambiguousCaseCount > 0 && <Card><CardContent className="py-3 text-sm text-muted-foreground">Existem {ambiguousCaseCount} {ambiguousCaseCount === 1 ? 'processo associado a vários imóveis' : 'processos associados a vários imóveis'}. Os relatórios destes processos e as vistorias antigas sem imóvel explicitamente associado não são incluídos neste histórico. As novas vistorias ficam ligadas ao imóvel no momento da criação.</CardContent></Card>}
           {inspectionsQuery.data && inspectionsQuery.data.length >= 2 && <PeritoInspectionComparison inspections={inspectionsQuery.data} workspaceId={workspace!.id} />}
+           {repeatedAnomalyTypes.length > 0 && <section className="space-y-3"><div><h2 className="text-lg font-semibold">Tipos de anomalia repetidos</h2><p className="text-sm text-muted-foreground">Agrupamento pelo tipo textual registado em várias vistorias. Não confirma, por si só, que se trata da mesma anomalia física.</p></div><div className="grid gap-2 md:grid-cols-2">{repeatedAnomalyTypes.map((group) => <Card key={group.label}><CardContent className="space-y-2 py-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{group.label}</p><Badge variant="outline">{group.inspectionIds.size} vistorias</Badge></div><p className="text-xs text-muted-foreground">{group.observations.length} observações registadas</p><div className="flex flex-wrap gap-2">{[...group.inspectionIds].map((inspectionId) => { const inspection = (inspectionsQuery.data ?? []).find((item) => item.id === inspectionId); return inspection ? <Button key={inspectionId} asChild size="sm" variant="outline"><Link to={'/perito/processo/' + inspection.case_id + '/vistoria/' + inspectionId}>Abrir vistoria</Link></Button> : null; })}</div></CardContent></Card>)}</div></section>}
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2"><History className="h-5 w-5" /><h2 className="text-lg font-semibold">Linha temporal</h2><Badge variant="secondary">{timeline.length}</Badge></div>
