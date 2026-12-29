@@ -9,8 +9,8 @@ As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição d
 - **FKT Core:** gratuito permanentemente e transversal. A regra de elegibilidade por inactividade e a reactivação administrativa são explicadas apenas nos Termos e Condições públicos; não divulgar o período interno nas páginas comerciais, FAQ ou conteúdos de descoberta.
 - **FKT Obras, FKT Inspecção, FKT Vistoria e FKT Conformidade:** estão em preparação para os respectivos gates. Só poderão ser apresentados como piloto depois de cumpridos os critérios de prontidão da issue #511; não existe, nesta fase, candidatura pública nem pedido normal de activação.
 - **FKT Jurídico:** avaliação exclusivamente por convite; não existe pedido público de activação nem acesso operacional.
-- **FKT Veterináriaerinária:** em preparação; acesso geral ainda não aberto.
-- **FKT Fleet:** base operacional implementada, com acesso sujeito a activação controlada do workspace e aos gates aplicáveis. Eventos com custo positivo criam um compromisso a pagar na Tesouraria; compromissos de receita são criados a partir de valores expressamente registados numa versão contratual e geram recebíveis ligados à contraparte. Os recebimentos, incluindo parciais, são registados exclusivamente pela liquidação da Tesouraria; criar um compromisso não cria movimento de caixa. O pipeline de importação persistente é executado no servidor e conserva hash, fonte e campos financeiros mapeados, sem guardar o ficheiro original nem nomes de motoristas. Continuam por validar amostras reais Uber/Bolt e formatos específicos; não existe sincronização automática nem API directa. A integração documental pelo FKT Cofre continua em desenvolvimento.
+- **FKT Veterinária:** em preparação; acesso geral ainda não aberto.
+- **FKT Frotas:** base operacional implementada, com acesso sujeito a activação controlada do workspace e aos gates aplicáveis. Eventos com custo positivo criam um compromisso a pagar na Tesouraria; compromissos de receita são criados a partir de valores expressamente registados numa versão contratual e geram recebíveis ligados à contraparte. Os recebimentos, incluindo parciais, são registados exclusivamente pela liquidação da Tesouraria; criar um compromisso não cria movimento de caixa. O pipeline de importação persistente é executado no servidor e conserva hash, fonte e campos financeiros mapeados, sem guardar o ficheiro original nem nomes de motoristas. Continuam por validar amostras reais Uber/Bolt e formatos específicos; não existe sincronização automática nem API directa. A integração documental pelo FKT Cofre continua em desenvolvimento.
 - **FKT Dev:** fora do catálogo comercial e da navegação pública dos módulos. Preservar código e registos históricos; as FAQ Dev devem permanecer despublicadas.
 
 A ordem pública do catálogo deve seguir a nomenclatura aprovada: Obras, Inspecção, Vistoria, Jurídico, Veterinária, Conformidade e Frotas. O catálogo público é uma lista própria; não deve ser inferido da lista interna usada pelos selectors da aplicação.
@@ -584,3 +584,17 @@ A revisão da base publicada identificou nove FAQ Fleet desactualizadas: descrev
 - `reviewed_at` permanece NULL até confirmação visual da FAQ publicada.
 - A migration está preparada na `main`, mas ainda não foi aplicada à Supabase oficial; requer autorização específica.
 
+
+
+## Revisão documental — 29-12-2026
+
+Foram identificadas alterações recentes na navegação autenticada e na criação global que exigem alinhamento do manual e das FAQ:
+
+- Agenda passou a funcionar como família recolhível, com Tarefas subordinada.
+- A acção global «Criar» apresenta as operações gerais do Core e acrescenta as operações dos módulos activos. A visibilidade não substitui a autorização: a execução continua sujeita às permissões.
+- A desactivação de um módulo retira as respectivas opções especializadas da navegação e da criação global, sem apagar os dados existentes.
+- O painel do Core pode apresentar indicadores operacionais agregados; estes não substituem os registos e históricos dos módulos.
+
+O README, o manual de utilizador e a arquitectura de navegação foram alinhados com estes comportamentos observados no código. Esta actualização documental **não comprova a publicação de novas FAQ na base de dados**. A migration de FAQ Finance continua identificada no roadmap como não aplicada; não se deve declarar essa FAQ publicada sem consulta à base de dados.
+
+Antes de publicar novas respostas sobre estes percursos, validar o comportamento na aplicação publicada. Enquanto a implantação de produção não incluir as alterações recentes, não apresentar o novo comportamento como já disponível para todos os utilizadores. Não actualizar `reviewed_at` sem essa validação.
