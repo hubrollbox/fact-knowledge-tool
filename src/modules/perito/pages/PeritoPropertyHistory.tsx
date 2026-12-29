@@ -146,6 +146,8 @@ export function PeritoPropertyHistory() {
   const [inspectionTypeFilter, setInspectionTypeFilter] = useState('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [observationSearch, setObservationSearch] = useState('');
+  const [observationSeverityFilter, setObservationSeverityFilter] = useState('all');
 
   const propertyQuery = useQuery({
     queryKey: ['perito-property-history-property', workspace?.id, propertyId],
@@ -300,6 +302,16 @@ export function PeritoPropertyHistory() {
     },
   });
 
+  const filteredPropertyObservations = useMemo(() => {
+    const term = observationSearch.trim().toLocaleLowerCase('pt-PT');
+    return (propertyObservationQuery.data ?? []).filter((observation) => {
+      const matchesSearch = !term || [observation.title, observation.anomaly_type ?? '']
+        .some((value) => value.toLocaleLowerCase('pt-PT').includes(term));
+      const matchesSeverity = observationSeverityFilter === 'all' || observation.severity === observationSeverityFilter;
+      return matchesSearch && matchesSeverity;
+    });
+  }, [propertyObservationQuery.data, observationSearch, observationSeverityFilter]);
+
   const repeatedAnomalyTypes = useMemo(() => {
     const groups = new Map<string, { label: string; observations: PropertyObservationRecord[]; inspectionIds: Set<string> }>();
     for (const observation of propertyObservationQuery.data ?? []) {
@@ -378,7 +390,20 @@ export function PeritoPropertyHistory() {
           {inspectionsQuery.data && inspectionsQuery.data.length >= 2 && <PeritoInspectionComparison inspections={inspectionsQuery.data} workspaceId={workspace!.id} />}
            {(propertyObservationQuery.data ?? []).length > 0 && <section className="space-y-3">
             <div><h2 className="text-lg font-semibold">Observações do imóvel</h2><p className="text-sm text-muted-foreground">Acesso directo a cada observação e às evidências associadas, sem alterar os registos originais.</p></div>
-            <div className="space-y-2">{(propertyObservationQuery.data ?? []).map((observation) => {
+            <div className="flex flex-wrap gap-2">
+              <Input aria-label="Pesquisar observações do imóvel" placeholder="Pesquisar título ou tipo de anomalia…" value={observationSearch} onChange={(event) => setObservationSearch(event.target.value)} className="min-w-[220px] flex-1" />
+              <select aria-label="Filtrar observações por gravidade" className="h-10 min-w-[170px] rounded-md border border-input bg-background px-3 text-sm" value={observationSeverityFilter} onChange={(event) => setObservationSeverityFilter(event.target.value)}>
+                <option value="all">Todas as gravidades</option>
+                <option value="not_assessed">Por avaliar</option>
+                <option value="low">Baixa</option>
+                <option value="moderate">Moderada</option>
+                <option value="high">Elevada</option>
+                <option value="critical">Crítica</option>
+              </select>
+              {(observationSearch || observationSeverityFilter !== 'all') && <Button variant="ghost" size="sm" onClick={() => { setObservationSearch(''); setObservationSeverityFilter('all'); }}>Limpar filtros</Button>}
+            </div>
+            <p className="text-xs text-muted-foreground">{filteredPropertyObservations.length} de {(propertyObservationQuery.data ?? []).length} observações</p>
+            {filteredPropertyObservations.length === 0 ? <Card><CardContent className="py-5 text-center text-sm text-muted-foreground">Não existem observações que correspondam aos filtros.</CardContent></Card> : <div className="space-y-2">{filteredPropertyObservations.map((observation) => {
               const inspection = (inspectionsQuery.data ?? []).find((item) => item.id === observation.inspection_id);
               if (!inspection) return null;
               return <Card key={observation.id}><CardContent className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -389,7 +414,7 @@ export function PeritoPropertyHistory() {
                 </div>
                 <Button asChild size="sm" variant="outline"><Link to={'/perito/processo/' + inspection.case_id + '/vistoria/' + inspection.id + '#perito-observation-' + observation.id}>Abrir observação</Link></Button>
               </CardContent></Card>;
-            })}</div>
+            })}</div>}
           </section>}
           {(recommendationsQuery.data ?? []).length > 0 && <section className="space-y-3">
             <div><h2 className="text-lg font-semibold">Recomendações técnicas</h2><p className="text-sm text-muted-foreground">Recomendações registadas nas observações deste imóvel. A sua presença não significa que tenham sido atribuídas, executadas ou verificadas.</p></div>
