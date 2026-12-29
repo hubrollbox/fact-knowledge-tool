@@ -169,7 +169,7 @@ function MonitoringWorkspace() {
   });
   const taskGenerationQuery = useQuery({
     queryKey: ['inspect-monitoring-task-generation', establishmentId],
-    enabled: !!organisationId && canManage,
+    enabled: !!organisationId && canManage && !fieldMode,
     queryFn: async () => {
       const from = new Date();
       const through = new Date(from.getTime() + 7 * 86400000);
@@ -183,7 +183,7 @@ function MonitoringWorkspace() {
   });
   const tasksQuery = useQuery({
     queryKey: ['inspect-monitoring-tasks', establishmentId],
-    enabled: !!organisationId && roles.length > 0 && (!canManage || taskGenerationQuery.isSuccess),
+    enabled: !!organisationId && roles.length > 0 && (fieldMode || !canManage || taskGenerationQuery.isSuccess),
     queryFn: async () => {
       const through = new Date(Date.now() + 7 * 86400000);
       const { data, error } = await db.from('inspect_monitoring_tasks').select('*')
