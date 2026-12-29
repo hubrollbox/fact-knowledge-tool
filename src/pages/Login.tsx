@@ -53,19 +53,27 @@ export default function Login() {
     }
     setSubmitting(true);
 
-    if (mode === 'login') {
-      const { error } = await signIn(email, password);
-      if (error) setError(formatAuthError(error.message));
-    } else if (mode === 'register') {
-      const { error } = await signUp(email, password, nextPath, CURRENT_TERMS_VERSION);
-      if (error) setError(formatAuthError(error.message));
-      else setSuccess('Conta criada. Verifique o seu email para confirmar o registo. Depois da confirmação, pode iniciar sessão e configurar o FKT Core.');
-    } else {
-      const { error } = await requestPasswordReset(email);
-      if (error) setError(formatAuthError(error.message));
-      else setSuccess('Se existir uma conta associada a este email, receberá instruções para redefinir a palavra-passe.');
+    try {
+      if (mode === 'login') {
+        const { error } = await signIn(email, password);
+        if (error) setError(formatAuthError(error.message));
+      } else if (mode === 'register') {
+        const { error } = await signUp(email, password, nextPath, CURRENT_TERMS_VERSION);
+        if (error) setError(formatAuthError(error.message));
+        else setSuccess('Conta criada. Verifique o seu email para confirmar o registo. Depois da confirmação, pode iniciar sessão e configurar o FKT Core.');
+      } else {
+        const { error } = await requestPasswordReset(email);
+        if (error) setError(formatAuthError(error.message));
+        else setSuccess('Se existir uma conta associada a este email, receberá instruções para redefinir a palavra-passe.');
+      }
+    } catch (authError) {
+      const message = authError instanceof Error
+        ? authError.message
+        : 'Não foi possível concluir a operação. Verifique a ligação e tente novamente.';
+      setError(formatAuthError(message));
+    } finally {
+      setSubmitting(false);
     }
-    setSubmitting(false);
   };
 
   return (
