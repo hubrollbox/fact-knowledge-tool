@@ -1,0 +1,139 @@
+import { useState } from 'react';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { QueryState } from '@/components/common/QueryState';
+import { toast } from '@/hooks/use-toast';
+import { useAnimais } from '../hooks/useAnimais';
+import { useCreateEventoReprodutivo, useEventosReprodutivos, useHistoricoEventoReprodutivo, useUpdateEventoReprodutivo } from '../hooks/useEventosReprodutivos';
+import type { EventoReprodutivo } from '../types/canil';
+
+const EVENT_TYPES = [
+  { value: 'cio_inicio', label: 'Início de cio' },
+  { value: 'cio_fim', label: 'Fim de cio' },
+  { value: 'acasalamento', label: 'Acasalamento' },
+  { value: 'gestacao_confirmada', label: 'Gestação confirmada' },
+  { value: 'nao_gestante', label: 'Não gestante' },
+  { value: 'acompanhamento_terminado', label: 'Acompanhamento terminado' },
+] as const;
+
+const eventLabel = (value: string) => EVENT_TYPES.find((item) => item.value === value)?.label ?? value;
+const dateLabel = (value: string | null) => value ? new Date(`${value}T12:00:00`).toLocaleDateString('pt-PT') : '—';
+
+type EventForm = {
+  animal_id: string;
+  parceiro_animal_id: string;
+  tipo: string;
+  data_evento: string;
+  data_prevista: string;
+  observacoes: string;
+};
+
+const emptyForm = (): EventForm => ({
+  animal_id: '', parceiro_animal_id: '', tipo: 'cio_inicio',
+  data_evento: new Date().toLocaleDateString('en-CA'),
+  data_prevista: '', observacoes: '',
+});
+
+export function Reproducao() {
+  const { canWrite } = useWorkspaceRole();
+  const { data: animais, isLoading: animaisLoading, isError: animaisError, refetch: refetchAnimais } = useAnimais();
+  const { data: eventos, isLoading, isError, refetch } = useEventosReprodutivos();
+  const create = useCreateEventoReprodutivo();
+  const update = useUpdateEventoReprodutivo();
+  const [form, setForm] = useState<EventForm>(emptyForm);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [historyId, setHistoryId] = useState<string | undefined>();
+  const { data: history, isLoading: historyLoading, isError: historyError, refetch: refetchHistory } = useHistoricoEventoReprodutivo(historyId);
+  const females = (animais ?? []).filter((animal) => animal.activo && animal.sexo === 'femea');
+  const males = (animais ?? []).filter((animal) => animal.activo && animal.sexo === 'macho');
+
+  const set = (key: keyof EventForm, value: string) => setForm((current) => ({ ...current, [key]: value }));
+  const reset = () => { setForm(emptyForm()); setEditingId(null); };
+
+  const startEdit = (event: EventoReprodutivo & { animal?: { id: string; nome: string } | null; parceiro?: { id: string; nome: string } | null }) => {
+    setEditingId(event.id);
+    setForm({
+      animal_id: event.animal_id,
+      parceiro_animal_id: event.parceiro_animal_id ?? '',
+      tipo: event.tipo,
+      data_evento: event.data_evento,
+      data_prevista: event.data_prevista ?? '',
+      observacoes: event.observacoes ?? '',
+    });
+    setHistoryId(event.id);
+  };
+
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!animais?.some((animal) => animal.id === form.animal_id && animal.activo && animal.sexo === 'femea')) {
+      toast({ title: 'Animal principal inválido', description: 'Seleccione uma fêmea activa do workspace.', variant: 'destructive' });
+      return;
+    }
+    if (form.tipo === 'acasalamento' && !males.some((animal) => animal.id === form.parceiro_animal_id)) {
+      toast({ title: 'Parceiro inválido', description: 'O acasalamento exige um macho activo do workspace.', variant: 'destructive' });
+      return;
+    }
+    if (form.tipo !== 'acasalamento' && form.parceiro_animal_id) {
+      toast({ title: 'Parceiro não aplicável', description: 'Só os eventos de acasalamento admitem um segundo animal.', variant: 'destructive' });
+      return;
+    }
+    if (form.data_prevista && form.data_prevista < form.data_evento) {
+      toast({ title: 'Data prevista inválida', description: 'A data prevista não pode anteceder o acontecimento registado.', variant: 'destructive' });
+      return;
+    }
+    const payload = {
+      animal_id: form.animal_id,
+      parceiro_animal_id: form.tipo === 'acasalamento' ? form.parceiro_animal_id : null,
+      tipo: form.tipo,
+      data_evento: form.data_evento,
+      data_prevista: form.data_prevista || null,
+      observacoes: form.observacoes.trim() || null,
+    };
+    try {
+      if (editingId) {
+        await update.mutateAsync({ id: editingId, ...payload });
+        toast({ title: 'Evento reprodutivo actualizado', description: 'A alteração ficou registada no histórico.' });
+      } else {
+        const created = await create.mutateAsync(payload);
+        toast({ title: 'Evento reprodutivo registado' });
+        setHistoryId(created.id);
+      }
+      reset();
+    } catch (error) {
+      toast({ title: 'Não foi possível guardar o evento', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Reprodução" description="Registo factual de cio, acasalamentos e acompanhamento reprodutivo. Um acasalamento não confirma uma gestação nem cria uma ninhada." backTo="/canil" breadcrumbs={[{ label: 'FKT Veterinária', href: '/canil' }, { label: 'Reprodução' }]} />
+      {canWrite && (
+        <Card><CardContent className="p-5">
+          <h2 className="mb-4 font-semibold">{editingId ? 'Corrigir evento reprodutivo' : 'Registar acontecimento'}</h2>
+          <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+            <div><Label>Fêmea</Label><Select value={form.animal_id || 'none'} disabled={animaisLoading || animaisError} onValueChange={(v) => set('animal_id', v === 'none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Seleccionar fêmea" /></SelectTrigger><SelectContent><SelectItem value="none">Seleccionar</SelectItem>{females.map((animal) => <SelectItem key={animal.id} value={animal.id}>{animal.nome}</SelectItem>)}</SelectContent></Select></div>
+            <div><Label>Tipo de acontecimento</Label><Select value={form.tipo} onValueChange={(v) => { set('tipo', v); if (v !== 'acasalamento') set('parceiro_animal_id', ''); }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{EVENT_TYPES.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent></Select></div>
+            {form.tipo === 'acasalamento' && <div><Label>Macho</Label><Select value={form.parceiro_animal_id || 'none'} disabled={animaisLoading || animaisError} onValueChange={(v) => set('parceiro_animal_id', v === 'none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Seleccionar macho" /></SelectTrigger><SelectContent><SelectItem value="none">Seleccionar</SelectItem>{males.map((animal) => <SelectItem key={animal.id} value={animal.id}>{animal.nome}</SelectItem>)}</SelectContent></Select></div>}
+            <div><Label htmlFor="repro-data">Data do acontecimento</Label><Input id="repro-data" type="date" required value={form.data_evento} onChange={(e) => set('data_evento', e.target.value)} /></div>
+            <div><Label htmlFor="repro-prevista">Data prevista (estimativa)</Label><Input id="repro-prevista" type="date" value={form.data_prevista} onChange={(e) => set('data_prevista', e.target.value)} /></div>
+            <div className="sm:col-span-2"><Label htmlFor="repro-obs">Observações</Label><Textarea id="repro-obs" rows={3} value={form.observacoes} onChange={(e) => set('observacoes', e.target.value)} /></div>
+            {animaisError && <div role="alert" className="sm:col-span-2 flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível carregar os animais.</span><Button type="button" size="sm" variant="outline" onClick={() => void refetchAnimais()}>Tentar novamente</Button></div>}
+            {animaisLoading && <p className="sm:col-span-2 text-sm text-muted-foreground">A carregar animais…</p>}
+            <div className="sm:col-span-2 flex justify-end gap-2">{editingId && <Button type="button" variant="outline" onClick={reset}>Cancelar edição</Button>}<Button type="submit" disabled={animaisLoading || animaisError || create.isPending || update.isPending || !form.data_evento || !form.animal_id || (form.tipo === 'acasalamento' && !form.parceiro_animal_id)}>{editingId ? 'Guardar correcção' : 'Registar acontecimento'}</Button></div>
+          </form>
+        </CardContent></Card>
+      )}
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">Histórico reprodutivo</h2>
+        {isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> : isError ? <Card><CardContent className="flex flex-wrap items-center justify-between gap-3 p-5"><p className="text-sm text-destructive">Não foi possível carregar os acontecimentos reprodutivos.</p><Button variant="outline" onClick={() => void refetch()}>Tentar novamente</Button></CardContent></Card> : !eventos?.length ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Ainda não existem acontecimentos reprodutivos registados.</CardContent></Card> : <div className="space-y-3">{eventos.map((event) => <Card key={event.id}><CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0 space-y-1"><div className="font-medium">{eventLabel(event.tipo)} · {dateLabel(event.data_evento)}</div><p className="text-sm text-muted-foreground">{event.animal?.nome ?? 'Animal indisponível'}{event.parceiro?.nome ? ` × ${event.parceiro.nome}` : ''}</p>{event.data_prevista && <p className="text-xs text-muted-foreground">Data prevista (estimativa): {dateLabel(event.data_prevista)}</p>}{event.observacoes && <p className="whitespace-pre-wrap text-sm">{event.observacoes}</p>}</div><div className="flex shrink-0 flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => setHistoryId(event.id)}>Histórico</Button>{canWrite && <Button size="sm" variant="outline" onClick={() => startEdit(event)}>Corrigir</Button>}</div></CardContent></Card>)}</div>}
+      </section>
+      {historyId && <Card><CardContent className="space-y-3 p-4"><div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Histórico de correcções</h3><Button size="sm" variant="ghost" onClick={() => setHistoryId(undefined)}>Fechar</Button></div>{historyLoading ? <p className="text-sm text-muted-foreground">A carregar histórico…</p> : historyError ? <div className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível carregar o histórico.</span><Button size="sm" variant="outline" onClick={() => void refetchHistory()}>Tentar novamente</Button></div> : !history?.length ? <p className="text-sm text-muted-foreground">Sem correcções registadas.</p> : <ul className="space-y-2">{history.map((item) => <li key={item.id} className="border-l-2 pl-3 text-sm"><div>{new Date(item.occurred_at).toLocaleString('pt-PT')} · {item.actor_id ? 'Utilizador identificado' : 'Autor não identificado'}</div><div className="text-muted-foreground">Alteração registada; os valores anteriores e novos foram preservados.</div></li>)}</ul>}</CardContent></Card>}
+    </div>
+  );
+}
