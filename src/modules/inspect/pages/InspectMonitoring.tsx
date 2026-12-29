@@ -317,7 +317,7 @@ function MonitoringWorkspace() {
     if (!fieldMode || !requestedTaskId || !canRecord || recordTask?.id === requestedTaskId) return;
     const requestedTask = tasks.find(task => task.id === requestedTaskId && ['pending', 'missed'].includes(task.status));
     if (!requestedTask) return;
-    const overdue = taskIsOverdue(requestedTask);
+    const overdue = requestedTask.status === 'missed' || new Date(requestedTask.due_until ?? requestedTask.scheduled_for).getTime() < Date.now();
     setRecordTask(requestedTask);
     setObservedValue('');
     setObservedText('');
