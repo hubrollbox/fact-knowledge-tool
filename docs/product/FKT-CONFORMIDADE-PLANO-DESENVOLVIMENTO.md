@@ -63,13 +63,24 @@ Os estados definitivos e transições serão fechados no contrato de domínio an
 
 ### F0 — Reconciliação do estado existente e contratos
 
-- [ ] Inventariar o que está realmente em `main`: perfil, actividades de tratamento, revisões, intervenientes, exportação e UI.
-- [ ] Separar capacidades implementadas, presentes apenas em documentação e ainda ausentes.
-- [ ] Reconciliar a documentação F0/F1/F1b e as issues existentes; evitar duplicar tabelas, tarefas, auditoria ou armazenamento.
-- [ ] Confirmar os contratos actuais do Core e Cofre: autorização, referência a ficheiros, versionamento, retenção, eliminação e histórico.
-- [ ] Registar bloqueios já conhecidos: validação profissional do artigo 30.º, retenção por categoria, matriz de segurança/RPC e testes reais de isolamento.
+**Reconciliação read-only concluída em 29/12/2026, com uma decisão arquitectural ainda pendente.**
 
-**Saída:** inventário curto com evidência e lista fechada de lacunas. Não repetir auditorias já concluídas sem uma alteração concreta.
+- [x] Inventariar o que está realmente em `main`.
+- [x] Separar capacidades implementadas, presentes apenas em documentação e ainda ausentes.
+- [x] Reconciliar a documentação F0/F1/F1b e as issues existentes; #524 já acompanha intervenientes e evidências, pelo que não se cria uma issue duplicada.
+- [ ] Fechar o contrato entre FKT Conformidade e FKT Cofre. Foi identificado um conflito: o desenho F1b propõe bucket e ciclo documental dedicados, enquanto `docs/architecture/fkt-core-document-vault.md` define o Cofre como proprietário do modelo documental canónico (`private.fkt_documents`, `private.fkt_document_versions`, `private.fkt_document_events`) e prevê adaptadores tipados por domínio. A direcção do produto é integrar no Cofre; o desenho F1b tem de ser alinhado com o contrato Core, preservando as relações tipadas próprias do Compliance. Não criar um segundo repositório documental.
+- [x] Registar os bloqueios conhecidos: revisão profissional do artigo 30.º, regras de conservação por categoria, matriz de permissões/capacidades, cobertura de testes autenticados e disponibilidade efectiva do scanner.
+
+**Inventário confirmado:**
+
+- **Implementado parcialmente na UI:** perfil organizacional, registo de actividades de tratamento, consulta de revisões e exportação CSV em `src/modules/compliance/pages/ComplianceDashboard.tsx`.
+- **Teste de UI existente:** `src/modules/compliance/pages/ComplianceDashboard.test.tsx` cobre a limpeza de estado ao mudar de workspace sem perfil. A existência do teste não prova, por si só, a sua execução actual nem a segurança backend.
+- **Fundação F1 candidata:** `20261204180000_fkt_compliance_treatment_register.sql` contém perfil, tratamentos, revisões, RPCs e RLS/grants; o dicionário físico indica que não foi aplicada à Supabase oficial. O estado remoto actual não foi reconsultado nesta reconciliação.
+- **Teste SQL F1 existente:** 22 verificações sobretudo de estrutura, grants, funções e imutabilidade. Não substitui testes funcionais autenticados de RPC/RLS com múltiplos workspaces e perfis.
+- **Ainda não implementado na UI/fundação física identificada:** catálogo normativo versionado, obrigações/requisitos operacionais, controlos, evidências ligadas ao Cofre, avaliações, não conformidades/acções, painel de conformidade por requisito/controlo, alertas e dossier PDF.
+- **Desenho já existente:** modelo lógico F0 em `fkt-compliance-data-model.md`, dicionário físico F1, análise do artigo 30.º, modelo de conservação, contratos F1b e issue #524. Estes artefactos devem ser evoluídos, não reescritos em paralelo.
+
+**Saída:** inventário com evidência e lacunas identificadas. F0 permanece aberto apenas para alinhamento formal do contrato Cofre/Compliance e confirmação dos contratos de autorização/retensão necessários; não repetir auditorias concluídas sem alteração concreta.
 
 ### F1 — Domínio de obrigações, requisitos e controlos
 
@@ -147,7 +158,7 @@ A sequência é F0 → F1 → F2 → F3 → F4 → F5 → F6, admitindo trabalho
 - [ ] Lacunas geram acções acompanháveis e a eficácia é verificada antes do encerramento quando aplicável.
 - [ ] Alterações e avaliações mantêm histórico e autoria.
 - [ ] Painel e dossier reflectem os dados reais e as suas limitações.
-- [ ] Testes provam isolamento multi-workspace e permissões por perfil.
+- [ ] Testes provam isolamento multi-workspace e permissões por perfil, incluindo o adaptador tipado para o Cofre.
 - [ ] A validação profissional do conteúdo normativo está documentada.
 - [ ] A activação/piloto só ocorre após autorização explícita.
 
