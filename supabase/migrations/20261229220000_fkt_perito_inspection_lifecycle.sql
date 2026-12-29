@@ -1,6 +1,43 @@
 -- FKT Vistoria: enforce the operational lifecycle with an optimistic state transition.
 BEGIN;
 
+-- A vistoria pode ser realizada antes da hora prevista; a data real não tem de ser posterior à agendada.
+ALTER TABLE public.perito_inspections
+  DROP CONSTRAINT IF EXISTS perito_inspections_performed_after_scheduled;
+
+CREATE TABLE IF NOT EXISTS public.perito_inspection_status_events (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  workspace_id uuid NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE,
+  inspection_id uuid NOT NULL,
+  from_status text NOT NULL CHECK (from_status IN ('planned', 'in_progress', 'completed', 'cancelled')),
+  to_status text NOT NULL CHECK (to_status IN ('planned', 'in_progress', 'completed', 'cancelled')),
+  changed_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
+  changed_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  CONSTRAINT perito_inspection_status_events_inspection_fk
+    FOREIGN KEY (inspection_id, workspace_id)
+    REFERENCES public.perito_inspections(id, workspace_id) ON DELETE CASCADE,
+  CONSTRAINT perito_inspection_status_events_transition_check
+    CHECK (from_status <> to_status)
+);
+
+CREATE INDEX IF NOT EXISTS perito_inspection_status_events_timeline_idx
+  ON public.perito_inspection_status_events (workspace_id, inspection_id, changed_at DESC);
+
+ALTER TABLE public.perito_inspection_status_events ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.perito_inspection_status_events FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON TABLE public.perito_inspection_status_events TO authenticated;
+
+DROP POLICY IF EXISTS perito_inspection_status_events_read ON public.perito_inspection_status_events;
+CREATE POLICY perito_inspection_status_events_read
+  ON public.perito_inspection_status_events
+  FOR SELECT TO authenticated
+  USING (
+    private.workspace_can_read(workspace_id)
+    OR private.perito_user_can_read_inspection(inspection_id, workspace_id)
+  );
+
+
+
 CREATE OR REPLACE FUNCTION private.perito_transition_inspection_status(
   _workspace_id uuid,
   _inspection_id uuid,
@@ -59,6 +96,12 @@ BEGIN
       updated_at = clock_timestamp()
   WHERE id = _inspection_id
     AND workspace_id = _workspace_id;
+
+  INSERT INTO public.perito_inspection_status_events (
+    workspace_id, inspection_id, from_status, to_status, changed_by, changed_at
+  ) VALUES (
+    _workspace_id, _inspection_id, _current_status, _next_status, _actor, clock_timestamp()
+  );
 
   RETURN _next_status;
 END;
