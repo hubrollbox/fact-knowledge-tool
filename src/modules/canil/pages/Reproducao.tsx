@@ -78,7 +78,7 @@ export function Reproducao() {
     const podeManterAnimalArquivado = !!editingId && eventoEmEdicao?.animal_id === form.animal_id;
     const podeManterParceiroArquivado = !!editingId && eventoEmEdicao?.parceiro_animal_id === form.parceiro_animal_id;
     if (!animalSeleccionado || animalSeleccionado.sexo !== 'femea' || (!animalSeleccionado.activo && !podeManterAnimalArquivado)) {
-      toast({ title: 'Animal principal inválido', description: 'Seleccione uma fêmea activa do workspace.', variant: 'destructive' });
+      toast({ title: 'Animal principal inválido', description: 'Seleccione uma fêmea activa do workspace; numa correcção, pode manter-se o animal arquivado já associado.', variant: 'destructive' });
       return;
     }
     if (form.tipo === 'acasalamento' && (!parceiroSeleccionado || parceiroSeleccionado.sexo !== 'macho' || (!parceiroSeleccionado.activo && !podeManterParceiroArquivado))) {
@@ -123,7 +123,7 @@ export function Reproducao() {
         <Card><CardContent className="p-5">
           <h2 className="mb-4 font-semibold">{editingId ? 'Corrigir evento reprodutivo' : 'Registar acontecimento'}</h2>
           <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-            <div><Label>Fêmea</Label><Select value={form.animal_id || 'none'} disabled={animaisLoading || animaisError} onValueChange={(v) => set('animal_id', v === 'none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Seleccionar fêmea" /></SelectTrigger><SelectContent><SelectItem value="none">Seleccionar</SelectItem>{females.map((animal) => <SelectItem key={animal.id} value={animal.id}>{animal.nome}</SelectItem>)}</SelectContent></Select></div>
+            <div><Label>Fêmea</Label><Select value={form.animal_id || 'none'} disabled={animaisLoading || animaisError} onValueChange={(v) => set('animal_id', v === 'none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Seleccionar fêmea" /></SelectTrigger><SelectContent><SelectItem value="none">Seleccionar</SelectItem>{females.map((animal) => <SelectItem key={animal.id} value={animal.id}>{animal.nome}{!animal.activo ? ' (arquivado)' : ''}</SelectItem>)}</SelectContent></Select></div>
             <div><Label>Tipo de acontecimento</Label><Select value={form.tipo} onValueChange={(v) => { set('tipo', v); if (v !== 'acasalamento') set('parceiro_animal_id', ''); }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{EVENT_TYPES.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent></Select></div>
             {form.tipo === 'acasalamento' && <div><Label>Macho</Label><Select value={form.parceiro_animal_id || 'none'} disabled={animaisLoading || animaisError} onValueChange={(v) => set('parceiro_animal_id', v === 'none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Seleccionar macho" /></SelectTrigger><SelectContent><SelectItem value="none">Seleccionar</SelectItem>{males.map((animal) => <SelectItem key={animal.id} value={animal.id}>{animal.nome}{!animal.activo ? ' (arquivado)' : ''}</SelectItem>)}</SelectContent></Select></div>}
             <div><Label htmlFor="repro-data">Data do acontecimento</Label><Input id="repro-data" type="date" required value={form.data_evento} onChange={(e) => set('data_evento', e.target.value)} /></div>
