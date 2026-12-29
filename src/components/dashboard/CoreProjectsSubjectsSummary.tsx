@@ -51,15 +51,20 @@ export function CoreProjectsSubjectsSummary() {
       const subjectTaskLinks = subjectTasksResult.data ?? [];
       const linkedTaskIds = [...new Set(subjectTaskLinks.map(link => link.task_id))];
       const linkedTasksResult = linkedTaskIds.length > 0
-        ? await supabase.from('core_tasks').select('id,status').eq('workspace_id', workspaceId!).in('id', linkedTaskIds)
+        ? await supabase.from('core_tasks').select('id,status,due_date').eq('workspace_id', workspaceId!).in('id', linkedTaskIds)
         : { data: [], error: null };
       if (linkedTasksResult.error) throw linkedTasksResult.error;
-      const taskStatusById = new Map((linkedTasksResult.data ?? []).map(task => [task.id, task.status]));
-      const taskCountsBySubject = subjectTaskLinks.reduce<Record<string, { pending: number; completed: number }>>((counts, link) => {
-        const current = counts[link.subject_id] ?? { pending: 0, completed: 0 };
-        const status = taskStatusById.get(link.task_id);
-        if (status === 'done') current.completed += 1;
-        else if (status === 'open' || status === 'in_progress') current.pending += 1;
+      const today = new Date();
+      const todayKey = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+      const taskById = new Map((linkedTasksResult.data ?? []).map(task => [task.id, task]));
+      const taskCountsBySubject = subjectTaskLinks.reduce<Record<string, { pending: number; completed: number; overdue: number }>>((counts, link) => {
+        const current = counts[link.subject_id] ?? { pending: 0, completed: 0, overdue: 0 };
+        const task = taskById.get(link.task_id);
+        if (task?.status === 'done') current.completed += 1;
+        else if (task?.status === 'open' || task?.status === 'in_progress') {
+          current.pending += 1;
+          if (task.due_date && task.due_date < todayKey) current.overdue += 1;
+        }
         counts[link.subject_id] = current;
         return counts;
       }, {});
@@ -123,7 +128,7 @@ export function CoreProjectsSubjectsSummary() {
                   <p className="truncate text-sm font-medium">{subject.title}</p>
                   <p className="text-xs text-muted-foreground">
                     {subjectStatus[subject.status] ?? subject.status}
-                    {' · ' + (query.data.taskCountsBySubject[subject.id]?.pending ?? 0) + ' por concluir · ' + (query.data.taskCountsBySubject[subject.id]?.completed ?? 0) + ' concluídas'}
+                    {' · ' + (query.data.taskCountsBySubject[subject.id]?.pending ?? 0) + ' por concluir · ' + (query.data.taskCountsBySubject[subject.id]?.overdue ?? 0) + ' atrasadas · ' + (query.data.taskCountsBySubject[subject.id]?.completed ?? 0) + ' concluídas'}
                     {subject.due_date ? ' · Limite: ' + formatDate(subject.due_date) : ''}
                   </p>
                 </div>
