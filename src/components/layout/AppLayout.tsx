@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare, Building2, FolderKanban,
@@ -19,6 +20,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { OfflineSyncStatus } from '@/modules/obras/components/OfflineSyncStatus';
 import { modulos } from '@/data/modulos';
 import { isDemoWorkspace } from '@/lib/demoAccess';
+import { supabase } from '@/integrations/supabase/client';
 
 interface NavigationItem {
   label: string;
@@ -125,6 +127,18 @@ export function AppLayout({ children }: AppLayoutProps) {
   const { user } = useAuth();
   const { workspace, activeModules, isModulesError, refetchModules } = useModuloActivo();
   const { canWrite, hasOwnerAccess } = useWorkspaceRole();
+  const fleetCreateCapability = useQuery({
+    queryKey: ['fleet-capability', workspace?.id, 'manage_fleet', 'global-create'],
+    enabled: !!workspace?.id && activeModules.includes('fleet') && canWrite,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc('fkt_fleet_can', {
+        _workspace_id: workspace!.id,
+        _capability: 'manage_fleet',
+      });
+      if (error) throw error;
+      return data === true;
+    },
+  });
   const { isGlobalAdmin } = useFktGlobalAdmin();
   const navigate = useNavigate();
   const location = useLocation();
@@ -166,7 +180,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       items.push({ label: 'Novo animal', href: '/canil/animal/novo', icon: Dog, group: 'FKT Veterinária' });
       items.push({ label: 'Nova reserva', href: '/canil/reserva/nova', icon: Calendar, group: 'FKT Veterinária' });
     }
-    if (activeModules.includes('fleet')) {
+    if (activeModules.includes('fleet') && fleetCreateCapability.data === true) {
       items.push({ label: 'Novo activo', href: '/fleet/assets?criar=activo', icon: CarFront, group: 'FKT Frotas' });
       items.push({ label: 'Nova pessoa', href: '/fleet/people?criar=pessoa', icon: UserCircle, group: 'FKT Frotas' });
       items.push({ label: 'Novo contrato', href: '/fleet/contracts?criar=contrato', icon: ClipboardCheck, group: 'FKT Frotas' });
@@ -177,7 +191,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       items.push({ label: 'Nova relação cliente / estabelecimento', href: '/inspect?criar=relacao', icon: Layers, group: 'FKT Inspecção' });
     }
     return items;
-  }, [activeModules]);
+  }, [activeModules, fleetCreateCapability.data]);
   const moduleCreateGroups = useMemo(() => {
     const groups = new Map<string, typeof moduleCreateItems>();
     moduleCreateItems.forEach(item => {
