@@ -77,7 +77,7 @@ function PeritoInspectionComparison({ inspections, workspaceId }: { inspections:
     </div>
     {leftId === rightId ? <p className="text-sm text-muted-foreground">Seleccione duas vistorias diferentes.</p> :
       comparisonQuery.isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> :
-      comparisonQuery.isError ? <p role="alert" className="text-sm text-destructive">Não foi possível carregar as observações para comparação.</p> :
+      comparisonQuery.isError ? <div className="space-y-2" role="alert"><p className="text-sm text-destructive">Não foi possível carregar as observações para comparação.</p><Button size="sm" variant="outline" onClick={() => void comparisonQuery.refetch()}>Tentar novamente</Button></div> :
       <div className="grid gap-3 md:grid-cols-2">
         <Card><CardHeader><CardTitle className="text-base">Primeira vistoria</CardTitle></CardHeader><CardContent>{renderSide(leftId)}</CardContent></Card>
         <Card><CardHeader><CardTitle className="text-base">Segunda vistoria</CardTitle></CardHeader><CardContent>{renderSide(rightId)}</CardContent></Card>
