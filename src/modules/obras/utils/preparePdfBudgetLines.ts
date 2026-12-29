@@ -1,6 +1,6 @@
 import type { PdfBudgetCandidate } from './parsePdfBudgetRows';
 
-type PdfLineReview = { included: boolean; descricao: string; quantidade?: number; unidade?: string; precoUnitario?: number; subtotal?: number; taxaIvaPercent?: number };
+type PdfLineReview = { included: boolean; descricao: string; quantidade?: number; unidade?: string; precoUnitario?: number; subtotal?: number; taxaIvaId?: string };
 
 export type PreparedPdfBudgetLine = {
   descricao: string;
@@ -9,7 +9,7 @@ export type PreparedPdfBudgetLine = {
   unidade: string | null;
   preco_unitario: number | null;
   valor_global: number | null;
-  taxa_iva_id: string | null;
+  taxa_iva_id: string;
   modo_preco: 'com_iva' | 'sem_iva';
   subtotal_origem: number;
   modo_iva_origem: 'com_iva' | 'sem_iva';
@@ -31,6 +31,7 @@ export function preparePdfBudgetLines(
   vatRateId: string,
   budgetMode: 'com_iva' | 'sem_iva',
   globalSubtotalMode: 'com_iva' | 'sem_iva' | '',
+  vatRates: Array<{ id: string; taxa: number | string }>,
 ): PdfImportPreparation {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -52,7 +53,9 @@ export function preparePdfBudgetLines(
     const unidade = review[candidate.sourceRow]?.unidade ?? candidate.unidade;
     const precoUnitario = review[candidate.sourceRow]?.precoUnitario ?? candidate.precoUnitario;
     const subtotal = review[candidate.sourceRow]?.subtotal ?? candidate.subtotal;
-    const taxaIvaPercent = review[candidate.sourceRow]?.taxaIvaPercent;
+    const selectedVatRateId = review[candidate.sourceRow]?.taxaIvaId ?? vatRateId;
+    const selectedVatRate = vatRates.find((rate) => rate.id === selectedVatRateId);
+    const taxaIvaPercent = selectedVatRate ? Number(selectedVatRate.taxa) : undefined;
     const isQuantityLine = quantidade !== undefined || precoUnitario !== undefined || Boolean(unidade);
     const isGlobalLine = !isQuantityLine && subtotal !== undefined;
     if (isQuantityLine && (quantidade === undefined || quantidade <= 0 || precoUnitario === undefined || precoUnitario < 0 || !unidade?.trim())) {
@@ -71,7 +74,7 @@ export function preparePdfBudgetLines(
       warnings.push(`Linha PDF ${candidate.sourceRow}: ${candidate.reasons.join(' ')}`);
     }
 
-    if (taxaIvaPercent === undefined || !Number.isFinite(taxaIvaPercent) || taxaIvaPercent < 0 || taxaIvaPercent > 100) {
+    if (!selectedVatRate || taxaIvaPercent === undefined || !Number.isFinite(taxaIvaPercent) || taxaIvaPercent < 0 || taxaIvaPercent > 100) {
       errors.push(`Linha PDF ${candidate.sourceRow}: indique a taxa de IVA original (0 a 100%).`);
       return;
     }
@@ -97,7 +100,7 @@ export function preparePdfBudgetLines(
       unidade: isQuantityLine ? unidade ?? null : null,
       preco_unitario: isQuantityLine ? precoUnitario ?? null : null,
       valor_global: isGlobalLine ? subtotal! : null,
-      taxa_iva_id: vatRateId,
+      taxa_iva_id: selectedVatRateId,
       modo_preco: budgetMode,
       subtotal_origem: subtotal!,
       modo_iva_origem: modoIvaOrigem,
