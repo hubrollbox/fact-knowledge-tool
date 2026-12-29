@@ -217,3 +217,8 @@ O formulário clínico e as mutações de dados passaram a validar as mesmas inv
 Na Agenda diária, utilizadores com permissão de escrita podem concluir ou cancelar directamente um acompanhamento vencido ou próximo. A conclusão regista a data local actual; a operação actualiza a ficha clínica e invalida as consultas de acompanhamento. Commits: `0b1146f6b5f7894dede7d011597888713a92ae63` (validação do formulário), `9057ee9dfda263f6eea9d6430574dd9eeb2f0536` (acções directas na agenda), `d6f27f14ea7b0ca18c3755d56339a022167c2129` (validação nas mutações).
 
 Não foi alterado o modelo clínico nem aplicada qualquer migração remota. Não foram executados testes.
+
+
+## Integridade dos registos sanitários — migração local/CI
+
+Foi acrescentada a migração `20261229160000_fkt_vet_clinical_data_integrity.sql` (commit `8d457b6f0b75b51fd21fe64276ca506f15701588`). A BD passa a rejeitar, em novas inserções e actualizações, datas previstas ou de conclusão anteriores à data do registo e custos negativos. As constraints são criadas como `NOT VALID`: não bloqueiam a migração por eventuais dados históricos incompatíveis, mas são aplicadas a todas as novas escritas. A validação integral das linhas antigas fica por fazer. Migração não aplicada à Supabase remota.
