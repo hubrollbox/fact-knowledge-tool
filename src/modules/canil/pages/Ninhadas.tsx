@@ -25,6 +25,12 @@ export function Ninhadas() {
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (form.mae_id && !animais?.some((animal) => animal.id === form.mae_id && animal.sexo === 'femea')) {
+      toast({ title: 'Mãe inválida', description: 'Seleccione uma fêmea existente no workspace.', variant: 'destructive' }); return;
+    }
+    if (form.pai_id && !animais?.some((animal) => animal.id === form.pai_id && animal.sexo === 'macho')) {
+      toast({ title: 'Pai inválido', description: 'Seleccione um macho existente no workspace.', variant: 'destructive' }); return;
+    }
     if (form.mae_id && form.mae_id === form.pai_id) {
       toast({ title: 'Progenitores inválidos', description: 'A mãe e o pai têm de ser animais diferentes.', variant: 'destructive' }); return;
     }
