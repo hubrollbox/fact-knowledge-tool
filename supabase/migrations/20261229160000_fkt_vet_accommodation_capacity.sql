@@ -69,7 +69,6 @@ AS $$
 DECLARE
   _capacidade integer;
   _ocupacao integer;
-  _instalacao_activa boolean;
 BEGIN
   IF NEW.data_saida <= NEW.data_entrada THEN
     RAISE EXCEPTION 'A data de saída tem de ser posterior à data de entrada'
@@ -82,8 +81,8 @@ BEGIN
 
   PERFORM pg_advisory_xact_lock(hashtextextended(NEW.workspace_id::text || ':' || NEW.espaco_id::text, 0));
 
-  SELECT e.capacidade, e.estado = 'operacional', i.activo
-    INTO _capacidade, _instalacao_activa, _instalacao_activa
+  SELECT e.capacidade
+    INTO _capacidade
   FROM public.canil_espacos e
   JOIN public.canil_instalacoes i
     ON i.workspace_id = e.workspace_id AND i.id = e.instalacao_id
