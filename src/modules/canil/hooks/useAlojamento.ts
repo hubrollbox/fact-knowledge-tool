@@ -101,3 +101,49 @@ export function useHistoricoReserva(reservaId?: string) {
     },
   });
 }
+
+export function useUpdateInstalacao() {
+  const workspaceId = useWorkspaceId();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...updates }: { id: string; activo?: boolean; nome?: string; descricao?: string | null }) => {
+      if (!workspaceId) throw new Error('Sem workspace activo');
+      const { data, error } = await supabase
+        .from('canil_instalacoes')
+        .update(updates)
+        .eq('workspace_id', workspaceId)
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['canil_instalacoes', workspaceId] });
+      qc.invalidateQueries({ queryKey: ['canil_espacos', workspaceId] });
+    },
+  });
+}
+
+export function useUpdateEspaco() {
+  const workspaceId = useWorkspaceId();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...updates }: { id: string; estado?: 'operacional' | 'manutencao' | 'inactivo'; capacidade?: number; nome?: string; descricao?: string | null }) => {
+      if (!workspaceId) throw new Error('Sem workspace activo');
+      const { data, error } = await supabase
+        .from('canil_espacos')
+        .update(updates)
+        .eq('workspace_id', workspaceId)
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['canil_espacos', workspaceId] });
+      qc.invalidateQueries({ queryKey: ['canil_reservas_periodo', workspaceId] });
+    },
+  });
+}
