@@ -782,6 +782,7 @@ export type Database = {
         Update: {
           animal_id?: string
           box?: string | null
+          espaco_id?: string | null
           created_at?: string
           data_entrada?: string
           data_saida?: string
