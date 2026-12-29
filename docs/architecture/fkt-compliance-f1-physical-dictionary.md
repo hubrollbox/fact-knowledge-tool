@@ -188,7 +188,7 @@ O modelo lógico F0 inclui três entidades privadas adicionais. Não são contac
 - FK composta `(requirement_version_id)` → versão global. Cada nova decisão insere uma linha com número sequencial; não actualiza nem elimina decisões anteriores.
 - A primeira linha por workspace/versão é `pending` e pode ter motivo introdutório; `applicable` e `not_applicable` exigem fundamento não vazio. `pending` nunca permite avaliação `conformant`.
 - A RPC serializa decisões por workspace/versão, atribui `decision_number` e valida membership, capacidade e módulo activo. A decisão actual é a de maior número; não manter flag mutável `is_current`.
-- A decisão inicial `pending` é materializada de forma preguiçosa no primeiro acesso de cada workspace à versão publicada. A RPC faz insert idempotente sob transacção, protegido por `UNIQUE (workspace_id, requirement_version_id)` para a decisão inicial (ou chave equivalente que distinga a decisão inicial das decisões subsequentes). Até existir a decisão inicial, qualquer avaliação é recusada. Não é necessário percorrer todos os workspaces durante a publicação.
+- A decisão inicial `pending` é materializada de forma preguiçosa no primeiro acesso de cada workspace à versão publicada. A RPC faz insert idempotente sob transacção, protegido pela chave `UNIQUE (workspace_id, requirement_version_id, decision_number)`; a inicial recebe `decision_number = 1`. Até existir a decisão inicial, qualquer avaliação é recusada. Não é necessário percorrer todos os workspaces durante a publicação.
 
 #### `compliance_assessments`
 - `id uuid`, `workspace_id uuid not null`, `requirement_version_id uuid not null`, `requirement_control_id uuid not null`, `applicability_decision_id uuid not null`
