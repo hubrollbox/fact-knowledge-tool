@@ -1810,10 +1810,16 @@ export default function FleetDashboard() {
       {activeArea === 'imports' && <>
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3"><DashboardSectionTitle className="font-semibold normal-case tracking-normal text-foreground">Fontes de actividade</DashboardSectionTitle><div className="flex items-center gap-2">{canExportFleet && <Button size="sm" variant="outline" onClick={exportSources} disabled={sourcesQuery.isLoading || sourcesQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar fontes</Button>}{canManageFleet && <Button size="sm" variant="outline" onClick={() => setSourceDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar fonte</Button>}</div></div>
-        {sourcesQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
-          sourcesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as fontes.</p> :
-          sources.length === 0 ? <p className="rounded-lg border border-dashed p-5 text-center text-sm text-muted-foreground">Ainda não existem fontes registadas. Pode configurar uma plataforma ou uma origem manual.</p> :
-          <div className="space-y-2">{sources.map(source => <Card key={source.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><div className="min-w-0 flex-1"><p className="font-medium">{source.source_label}</p><p className="text-sm text-muted-foreground">{source.provider === 'uber_fleet_portal' ? 'Uber Fleet Portal' : source.provider === 'bolt_fleet_portal' ? 'Bolt Fleet Portal' : source.provider === 'manual' ? 'Registo manual' : 'Outra fonte'} · {source.report_type}</p></div><div className="flex items-center gap-2"><Badge variant={source.status === 'active' ? 'secondary' : 'outline'}>{source.status === 'active' ? 'Activa' : 'Inactiva'}</Badge>{canManageFleet && <Button size="sm" variant="outline" onClick={() => void toggleSourceStatus(source)} aria-label={(source.status === 'active' ? 'Desactivar ' : 'Activar ') + source.source_label}><Power className="mr-1 h-3.5 w-3.5" />{source.status === 'active' ? 'Desactivar' : 'Activar'}</Button>}</div></CardContent></Card>)}</div>}
+        <QueryState
+          loading={sourcesQuery.isLoading}
+          error={sourcesQuery.isError ? 'Não foi possível carregar as fontes.' : null}
+          empty={sources.length === 0}
+          emptyMessage="Ainda não existem fontes registadas. Pode configurar uma plataforma ou uma origem manual."
+          onRetry={() => { void sourcesQuery.refetch(); }}
+          skeletonRows={2}
+        >
+          <div className="space-y-2">{sources.map(source => <Card key={source.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><div className="min-w-0 flex-1"><p className="font-medium">{source.source_label}</p><p className="text-sm text-muted-foreground">{source.provider === 'uber_fleet_portal' ? 'Uber Fleet Portal' : source.provider === 'bolt_fleet_portal' ? 'Bolt Fleet Portal' : source.provider === 'manual' ? 'Registo manual' : 'Outra fonte'} · {source.report_type}</p></div><div className="flex items-center gap-2"><Badge variant={source.status === 'active' ? 'secondary' : 'outline'}>{source.status === 'active' ? 'Activa' : 'Inactiva'}</Badge>{canManageFleet && <Button size="sm" variant="outline" onClick={() => void toggleSourceStatus(source)} aria-label={(source.status === 'active' ? 'Desactivar ' : 'Activar ') + source.source_label}><Power className="mr-1 h-3.5 w-3.5" />{source.status === 'active' ? 'Desactivar' : 'Activar'}</Button>}</div></CardContent></Card>)}</div>
+        </QueryState>
       </section>
 
       <section className="space-y-3 rounded-lg border p-4">
