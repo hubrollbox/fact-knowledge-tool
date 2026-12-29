@@ -1,0 +1,133 @@
+-- FKT Vistoria: bind each inspection to the property it actually concerns.
+-- Existing inspections are backfilled only when their case has exactly one property.
+BEGIN;
+
+ALTER TABLE public.perito_case_properties
+  ADD CONSTRAINT perito_case_properties_workspace_case_property_unique
+  UNIQUE (workspace_id, case_id, property_id);
+
+ALTER TABLE public.perito_inspections
+  ADD COLUMN property_id uuid;
+
+UPDATE public.perito_inspections i
+SET property_id = (
+  SELECT cp.property_id
+  FROM public.perito_case_properties cp
+  WHERE cp.workspace_id = i.workspace_id
+    AND cp.case_id = i.case_id
+  GROUP BY cp.property_id
+  HAVING count(*) = 1
+)
+WHERE (
+  SELECT count(*)
+  FROM public.perito_case_properties cp
+  WHERE cp.workspace_id = i.workspace_id
+    AND cp.case_id = i.case_id
+) = 1;
+
+ALTER TABLE public.perito_inspections
+  ADD CONSTRAINT perito_inspections_property_in_case_fk
+  FOREIGN KEY (workspace_id, case_id, property_id)
+  REFERENCES public.perito_case_properties (workspace_id, case_id, property_id)
+  ON DELETE RESTRICT;
+
+CREATE INDEX perito_inspections_workspace_property_time_idx
+  ON public.perito_inspections (workspace_id, property_id, performed_at DESC)
+  WHERE property_id IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION private.perito_create_inspection(
+  _workspace_id uuid,
+  _case_id uuid,
+  _scheduled_at timestamptz,
+  _methodology text,
+  _limitations text
+)
+RETURNS uuid
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT private.perito_create_inspection(
+    _workspace_id, _case_id, _scheduled_at, _methodology, _limitations, NULL::uuid
+  );
+$function$;
+
+CREATE OR REPLACE FUNCTION private.perito_create_inspection(
+  _workspace_id uuid,
+  _case_id uuid,
+  _scheduled_at timestamptz,
+  _methodology text,
+  _limitations text,
+  _property_id uuid
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  _actor uuid;
+  _inspection_id uuid;
+BEGIN
+  _actor := private.perito_assert_workspace_write(_workspace_id);
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.perito_cases c
+    WHERE c.id = _case_id AND c.workspace_id = _workspace_id
+  ) THEN
+    RAISE EXCEPTION 'Processo inexistente neste workspace'
+      USING ERRCODE = '23503';
+  END IF;
+
+  IF _property_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.perito_case_properties cp
+    WHERE cp.workspace_id = _workspace_id
+      AND cp.case_id = _case_id
+      AND cp.property_id = _property_id
+  ) THEN
+    RAISE EXCEPTION 'O imóvel seleccionado não está associado a este processo'
+      USING ERRCODE = '23503';
+  END IF;
+
+  INSERT INTO public.perito_inspections (
+    workspace_id, case_id, property_id, status, scheduled_at, methodology,
+    limitations, created_by, created_at, updated_at
+  ) VALUES (
+    _workspace_id, _case_id, _property_id, 'planned', _scheduled_at,
+    nullif(btrim(_methodology), ''), nullif(btrim(_limitations), ''),
+    _actor, clock_timestamp(), clock_timestamp()
+  )
+  RETURNING id INTO _inspection_id;
+
+  RETURN _inspection_id;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.perito_create_inspection(uuid,uuid,timestamptz,text,text,uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.perito_create_inspection(uuid,uuid,timestamptz,text,text,uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.perito_create_inspection(
+  _workspace_id uuid,
+  _case_id uuid,
+  _scheduled_at timestamptz,
+  _methodology text,
+  _limitations text,
+  _property_id uuid
+)
+RETURNS uuid
+LANGUAGE sql
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+  SELECT private.perito_create_inspection(
+    _workspace_id, _case_id, _scheduled_at, _methodology, _limitations, _property_id
+  );
+$function$;
+
+REVOKE ALL ON FUNCTION public.perito_create_inspection(uuid,uuid,timestamptz,text,text,uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.perito_create_inspection(uuid,uuid,timestamptz,text,text,uuid) TO authenticated;
+
+COMMENT ON COLUMN public.perito_inspections.property_id IS
+  'Imóvel explicitamente abrangido pela vistoria; tem de estar associado ao mesmo processo e workspace.';
+
+COMMIT;
