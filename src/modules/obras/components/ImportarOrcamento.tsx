@@ -342,7 +342,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
                         checked={included}
                         onChange={(event) => setPdfReview((current) => ({
                           ...current,
-                          [candidate.sourceRow]: { included: event.target.checked, descricao: review?.descricao ?? candidate.descricao },
+                          [candidate.sourceRow]: { ...current[candidate.sourceRow], included: event.target.checked, descricao: review?.descricao ?? candidate.descricao },
                         }))}
                       />
                       <div className="min-w-0 flex-1 space-y-1">
