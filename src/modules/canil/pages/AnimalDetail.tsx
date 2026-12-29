@@ -65,14 +65,6 @@ export function AnimalDetail() {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <QueryState loading skeletonRows={3}>{null}</QueryState>
-      </div>
-    );
-  }
-
   const eventos = useMemo(() => {
     type Evento = { id: string; tipo: string; titulo: string; dataAcontecimento: string | null; dataRegisto: string | null; dataIndicada: string | null; detalhe: string; origem: string; destino: 'ficha' | 'clinico' | 'ninhadas' | 'agenda'; estado?: string | null };
     const items: Evento[] = [];
@@ -98,6 +90,16 @@ export function AnimalDetail() {
     if (dataAte && (!data || data > dataAte)) return false;
     return true;
   });
+
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <QueryState loading skeletonRows={3}>{null}</QueryState>
+      </div>
+    );
+  }
+
 
   if (!animal) {
     return <p className="text-muted-foreground">Animal não encontrado</p>;
