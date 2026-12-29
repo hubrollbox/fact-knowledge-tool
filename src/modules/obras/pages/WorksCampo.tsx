@@ -90,7 +90,16 @@ export function WorksCampo() {
       await queryClient.invalidateQueries({ queryKey: ['obras_campo_minhas_acoes', user?.id] });
       toast({ title: 'Visita registada', description: 'O registo ficou associado à acção.' });
     },
-    onError: (error: Error) => toast({ title: 'Não foi possível registar a visita', description: error.message, variant: 'destructive' }),
+    onError: (error: Error) => {
+      const networkFailure = /failed to fetch|networkerror|load failed|fetch failed|network request failed/i.test(error.message);
+      toast({
+        title: networkFailure ? 'Ligação perdida — registo não confirmado' : 'Não foi possível registar a visita',
+        description: networkFailure
+          ? 'O servidor pode ter recebido o pedido sem conseguir devolver a resposta. Recupera a ligação e repete a mesma operação; será reutilizada a chave de segurança do pedido.'
+          : error.message,
+        variant: 'destructive',
+      });
+    },
   });
 
   const criarOcorrencia = useMutation({
@@ -110,7 +119,16 @@ export function WorksCampo() {
       await queryClient.invalidateQueries({ queryKey: ['obras_campo_minhas_acoes', user?.id] });
       toast({ title: 'Ocorrência registada', description: 'O registo ficou associado à acção.' });
     },
-    onError: (error: Error) => toast({ title: 'Não foi possível registar a ocorrência', description: error.message, variant: 'destructive' }),
+    onError: (error: Error) => {
+      const networkFailure = /failed to fetch|networkerror|load failed|fetch failed|network request failed/i.test(error.message);
+      toast({
+        title: networkFailure ? 'Ligação perdida — registo não confirmado' : 'Não foi possível registar a ocorrência',
+        description: networkFailure
+          ? 'O servidor pode ter recebido o pedido sem conseguir devolver a resposta. Recupera a ligação e repete a mesma operação; será reutilizada a chave de segurança do pedido.'
+          : error.message,
+        variant: 'destructive',
+      });
+    },
   });
 
   const keyFor = (operation: string, payload: Record<string, string | null>, extra?: string | null) => {
