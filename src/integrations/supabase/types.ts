@@ -364,6 +364,104 @@ export type Database = {
         }
         Relationships: []
       }
+      canil_eventos_reprodutivos: {
+        Row: {
+          id: string
+          workspace_id: string
+          animal_id: string
+          parceiro_animal_id: string | null
+          tipo: string
+          data_evento: string
+          data_prevista: string | null
+          observacoes: string | null
+          created_by: string | null
+          updated_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          workspace_id: string
+          animal_id: string
+          parceiro_animal_id?: string | null
+          tipo: string
+          data_evento: string
+          data_prevista?: string | null
+          observacoes?: string | null
+          created_by?: string | null
+          updated_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          workspace_id?: string
+          animal_id?: string
+          parceiro_animal_id?: string | null
+          tipo?: string
+          data_evento?: string
+          data_prevista?: string | null
+          observacoes?: string | null
+          created_by?: string | null
+          updated_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "canil_eventos_reprodutivos_animal_fkey"
+            columns: ["workspace_id", "animal_id"]
+            isOneToOne: false
+            referencedRelation: "canil_animais"
+            referencedColumns: ["workspace_id", "id"]
+          },
+          {
+            foreignKeyName: "canil_eventos_reprodutivos_parceiro_fkey"
+            columns: ["workspace_id", "parceiro_animal_id"]
+            isOneToOne: false
+            referencedRelation: "canil_animais"
+            referencedColumns: ["workspace_id", "id"]
+          },
+        ]
+      }
+      canil_eventos_reprodutivos_historico: {
+        Row: {
+          id: string
+          workspace_id: string
+          evento_id: string
+          valores_anteriores: Json
+          valores_novos: Json
+          actor_id: string | null
+          occurred_at: string
+        }
+        Insert: {
+          id?: string
+          workspace_id: string
+          evento_id: string
+          valores_anteriores: Json
+          valores_novos: Json
+          actor_id?: string | null
+          occurred_at?: string
+        }
+        Update: {
+          id?: string
+          workspace_id?: string
+          evento_id?: string
+          valores_anteriores?: Json
+          valores_novos?: Json
+          actor_id?: string | null
+          occurred_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "canil_eventos_reprodutivos_historico_evento_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "canil_eventos_reprodutivos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       canil_cachorros: {
         Row: {
           animal_id: string | null
