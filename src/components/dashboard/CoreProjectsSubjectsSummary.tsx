@@ -48,8 +48,19 @@ export function CoreProjectsSubjectsSummary() {
       if (projectsResult.error) throw projectsResult.error;
       if (subjectsResult.error) throw subjectsResult.error;
       if (subjectTasksResult.error) throw subjectTasksResult.error;
-      const taskCountsBySubject = (subjectTasksResult.data ?? []).reduce<Record<string, number>>((counts, link) => {
-        counts[link.subject_id] = (counts[link.subject_id] ?? 0) + 1;
+      const subjectTaskLinks = subjectTasksResult.data ?? [];
+      const linkedTaskIds = [...new Set(subjectTaskLinks.map(link => link.task_id))];
+      const linkedTasksResult = linkedTaskIds.length > 0
+        ? await supabase.from('core_tasks').select('id,status').eq('workspace_id', workspaceId!).in('id', linkedTaskIds)
+        : { data: [], error: null };
+      if (linkedTasksResult.error) throw linkedTasksResult.error;
+      const taskStatusById = new Map((linkedTasksResult.data ?? []).map(task => [task.id, task.status]));
+      const taskCountsBySubject = subjectTaskLinks.reduce<Record<string, { pending: number; completed: number }>>((counts, link) => {
+        const current = counts[link.subject_id] ?? { pending: 0, completed: 0 };
+        const status = taskStatusById.get(link.task_id);
+        if (status === 'done') current.completed += 1;
+        else if (status === 'open' || status === 'in_progress') current.pending += 1;
+        counts[link.subject_id] = current;
         return counts;
       }, {});
       return {
@@ -112,7 +123,7 @@ export function CoreProjectsSubjectsSummary() {
                   <p className="truncate text-sm font-medium">{subject.title}</p>
                   <p className="text-xs text-muted-foreground">
                     {subjectStatus[subject.status] ?? subject.status}
-                    {' · ' + (query.data.taskCountsBySubject[subject.id] ?? 0) + ' tarefas associadas'}
+                    {' · ' + (query.data.taskCountsBySubject[subject.id]?.pending ?? 0) + ' por concluir · ' + (query.data.taskCountsBySubject[subject.id]?.completed ?? 0) + ' concluídas'}
                     {subject.due_date ? ' · Limite: ' + formatDate(subject.due_date) : ''}
                   </p>
                 </div>
