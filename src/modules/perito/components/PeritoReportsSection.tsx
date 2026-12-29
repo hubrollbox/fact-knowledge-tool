@@ -15,6 +15,16 @@ type Version = { id: string; report_id: string; version_number: number; status: 
 
 const reportStatus: Record<string, string> = { draft: 'Rascunho', in_review: 'Em revisão', issued: 'Emitido', superseded: 'Substituído' };
 
+function versionDateLabel(version: Version): string {
+  if (version.status === 'issued') {
+    if (!version.issued_at) return 'Emissão sem data registada';
+    const date = new Date(version.issued_at);
+    return Number.isNaN(date.getTime()) ? 'Data de emissão inválida' : `Emitida em ${date.toLocaleString('pt-PT')}`;
+  }
+  const date = new Date(version.created_at);
+  return Number.isNaN(date.getTime()) ? 'Data de criação inválida' : `Rascunho criado em ${date.toLocaleString('pt-PT')}`;
+}
+
 
 type SnapshotRow = Record<string, unknown>;
 
@@ -209,7 +219,7 @@ export function PeritoReportsSection({ caseId }: { caseId: string }) {
         const versions = (versionsQuery.data ?? []).filter((v) => v.report_id === report.id);
         const latest = versions[0];
         return <Card key={report.id} id={"perito-report-" + report.id}><CardHeader className="pb-2"><div className="flex flex-wrap items-center justify-between gap-2"><CardTitle className="text-base">{report.title}</CardTitle><Badge variant="outline">{reportStatus[report.status] ?? report.status}</Badge></div></CardHeader><CardContent className="space-y-3">
-          {versionsQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar versões…</p> : versionsQuery.isError ? <div className="space-y-2"><p className="text-sm text-destructive">Não foi possível carregar as versões deste relatório.</p><Button size="sm" variant="outline" onClick={() => void versionsQuery.refetch()}>Tentar novamente</Button></div> : versions.map((version) => <div key={version.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"><div><p className="text-sm font-medium">Versão {version.version_number}</p><p className="text-xs text-muted-foreground">{version.status === 'issued' ? `Emitida em ${new Date(version.issued_at!).toLocaleString('pt-PT')}` : `Rascunho criado em ${new Date(version.created_at).toLocaleString('pt-PT')}`}</p></div><div className="flex flex-wrap items-center gap-2"><Badge variant={version.status === 'issued' ? 'default' : 'secondary'}>{version.status === 'issued' ? 'Imutável' : 'Rascunho'}</Badge><Button type="button" size="sm" variant="outline" onClick={() => printSnapshot(version)}><Printer className="mr-2 h-4 w-4" />Imprimir / Guardar PDF</Button></div></div>)}
+          {versionsQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar versões…</p> : versionsQuery.isError ? <div className="space-y-2"><p className="text-sm text-destructive">Não foi possível carregar as versões deste relatório.</p><Button size="sm" variant="outline" onClick={() => void versionsQuery.refetch()}>Tentar novamente</Button></div> : versions.map((version) => <div key={version.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"><div><p className="text-sm font-medium">Versão {version.version_number}</p><p className="text-xs text-muted-foreground">{versionDateLabel(version)}</p></div><div className="flex flex-wrap items-center gap-2"><Badge variant={version.status === 'issued' ? 'default' : 'secondary'}>{version.status === 'issued' ? 'Imutável' : 'Rascunho'}</Badge><Button type="button" size="sm" variant="outline" onClick={() => printSnapshot(version)}><Printer className="mr-2 h-4 w-4" />Imprimir / Guardar PDF</Button></div></div>)}
           {canWrite && <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" disabled={action.isPending || report.status === 'in_review'} onClick={() => action.mutate({ name: 'perito_create_report_draft_version', reportId: report.id })}>Gerar nova versão</Button>
             {latest?.status === 'draft' && report.status !== 'in_review' && <Button size="sm" variant="outline" disabled={action.isPending} onClick={() => action.mutate({ name: 'perito_submit_report_for_review', reportId: report.id, versionId: latest.id })}>Submeter a revisão</Button>}
