@@ -233,7 +233,7 @@ export function CoreFinanceSummary() {
             </select>
           </label>
         </div>
-        {workspaceLoading || financeQuery.isLoading ? <div className="h-64 animate-pulse rounded-lg bg-muted" /> : financeQuery.isError ? <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível carregar os movimentos financeiros.</CardContent></Card> : cashflow.length === 0 ? <Card><CardContent className="p-4 text-sm text-muted-foreground">Ainda não existem contas para apresentar o fluxo de caixa.</CardContent></Card> : cashflow.map(series => (
+        {workspaceLoading || financeQuery.isLoading ? <div className="h-64 animate-pulse rounded-lg bg-muted" /> : workspaceError ? <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace activo; o fluxo de caixa não pode ser apresentado.</CardContent></Card> : !workspaceId ? <Card><CardContent className="p-4 text-sm text-muted-foreground">Seleccione um workspace para consultar o fluxo de caixa.</CardContent></Card> : financeQuery.isError ? <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível carregar os movimentos financeiros.</CardContent></Card> : cashflow.length === 0 ? <Card><CardContent className="p-4 text-sm text-muted-foreground">Ainda não existem contas para apresentar o fluxo de caixa.</CardContent></Card> : cashflow.map(series => (
           <Card key={series.assetCode}>
             <CardHeader className="pb-1"><CardTitle className="text-sm">{series.assetCode}</CardTitle></CardHeader>
             <CardContent>
