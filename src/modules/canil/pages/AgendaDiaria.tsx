@@ -5,6 +5,7 @@ import { addDays, format, parseISO } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { useReservasHoje } from '../hooks/useReservas';
 import { useAlertasCuidados } from '../hooks/useClinico';
 import { useQuery } from '@tanstack/react-query';
