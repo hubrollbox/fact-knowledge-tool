@@ -88,7 +88,13 @@ export function InspectRecordEvidenceList({ recordKind, records, preferCamera = 
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
     } catch (error) {
-      toast({ title: 'Não foi possível descarregar a evidência', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+      toast({
+        title: isTransportFailure(error) ? 'Descarregamento interrompido' : 'Não foi possível descarregar a evidência',
+        description: isTransportFailure(error)
+          ? 'Verifique a ligação à Internet e tente descarregar novamente. O ficheiro original não é alterado.'
+          : error instanceof Error ? error.message : 'Erro inesperado',
+        variant: 'destructive',
+      });
     } finally {
       setBusyEvidenceId(null);
     }
