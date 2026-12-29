@@ -53,7 +53,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
   const [vatRateId, setVatRateId] = useState('');
   const [manualSubtotalMode, setManualSubtotalMode] = useState<'com_iva' | 'sem_iva' | ''>('');
   const [humanConfirmed, setHumanConfirmed] = useState(false);
-  const [pdfReview, setPdfReview] = useState<Record<number, { included: boolean; descricao: string; quantidade?: number; unidade?: string; precoUnitario?: number; subtotal?: number }>>({});
+  const [pdfReview, setPdfReview] = useState<Record<number, { included: boolean; descricao: string; quantidade?: number; unidade?: string; precoUnitario?: number; subtotal?: number; taxaIvaPercent?: number }>>({});
   const isPdfSelected = selectedFile?.name.toLowerCase().endsWith('.pdf') ?? false;
   const today = new Date().toISOString().slice(0, 10);
   const vatRatesQuery = useQuery({
@@ -360,6 +360,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
                           <div className="space-y-1"><Label htmlFor={`pdf-unit-${candidate.sourceRow}`}>Unidade</Label><Input id={`pdf-unit-${candidate.sourceRow}`} value={review?.unidade ?? candidate.unidade ?? ''} onChange={(event) => setPdfReview((current) => ({ ...current, [candidate.sourceRow]: { ...current[candidate.sourceRow], included, descricao: review?.descricao ?? candidate.descricao, unidade: event.target.value } }))} /></div>
                           <div className="space-y-1"><Label htmlFor={`pdf-price-${candidate.sourceRow}`}>Preço unitário</Label><Input id={`pdf-price-${candidate.sourceRow}`} type="number" min="0" step="any" value={review?.precoUnitario ?? candidate.precoUnitario ?? ''} onChange={(event) => setPdfReview((current) => ({ ...current, [candidate.sourceRow]: { ...current[candidate.sourceRow], included, descricao: review?.descricao ?? candidate.descricao, precoUnitario: event.target.value === '' ? undefined : Number(event.target.value) } }))} /></div>
                           <div className="space-y-1"><Label htmlFor={`pdf-subtotal-${candidate.sourceRow}`}>Subtotal</Label><Input id={`pdf-subtotal-${candidate.sourceRow}`} type="number" min="0" step="any" value={review?.subtotal ?? candidate.subtotal ?? ''} onChange={(event) => setPdfReview((current) => ({ ...current, [candidate.sourceRow]: { ...current[candidate.sourceRow], included, descricao: review?.descricao ?? candidate.descricao, subtotal: event.target.value === '' ? undefined : Number(event.target.value) } }))} /></div>
+                          <div className="space-y-1"><Label htmlFor={`pdf-vat-${candidate.sourceRow}`}>IVA original (%)</Label><Input id={`pdf-vat-${candidate.sourceRow}`} type="number" min="0" max="100" step="any" placeholder="Indicar taxa" value={review?.taxaIvaPercent ?? ''} onChange={(event) => setPdfReview((current) => ({ ...current, [candidate.sourceRow]: { ...current[candidate.sourceRow], included, descricao: review?.descricao ?? candidate.descricao, taxaIvaPercent: event.target.value === '' ? undefined : Number(event.target.value) } }))} /></div>
                         </div>
                         <p className="text-muted-foreground">Origem: {candidate.rawText}</p>
                         <p className={candidate.confidence === 'alta' ? 'text-emerald-600' : 'text-amber-600'}>
@@ -378,7 +379,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
                 {pdfPreparation.warnings.map((message) => <p key={message} className="text-amber-600">Aviso: {message}</p>)}
                 {pdfPreparation.errors.length === 0 && <p className="text-amber-600">Os candidatos servem apenas de apoio à análise manual. Em produção, a confirmação automática de PDF não está disponível; o ficheiro original permanece arquivado e não será convertido num orçamento.</p>}
               </div>
-              <p className="text-xs text-muted-foreground">A selecção e a revisão ficam em memória até à confirmação. A confirmação envia as linhas preparadas para a RPC, que volta a validar os totais no servidor. Nesta interface só é possível corrigir a descrição; quantidades, preços e subtotais extraídos não são editáveis.</p>
+              <p className="text-xs text-muted-foreground">A selecção e a revisão ficam em memória. Corrija os valores e indique a taxa de IVA original de cada linha; a taxa não é inferida do PDF.</p>
             </div>
           )}
         </div>
