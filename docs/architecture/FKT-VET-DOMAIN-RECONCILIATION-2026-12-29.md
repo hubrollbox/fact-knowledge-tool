@@ -222,3 +222,10 @@ Não foi alterado o modelo clínico nem aplicada qualquer migração remota. Nã
 ## Integridade dos registos sanitários — migração local/CI
 
 Foi acrescentada a migração `20261229160000_fkt_vet_clinical_data_integrity.sql` (commit `8d457b6f0b75b51fd21fe64276ca506f15701588`). A BD passa a rejeitar, em novas inserções e actualizações, datas previstas ou de conclusão anteriores à data do registo e custos negativos. As constraints são criadas como `NOT VALID`: não bloqueiam a migração por eventuais dados históricos incompatíveis, mas são aplicadas a todas as novas escritas. A validação integral das linhas antigas fica por fazer. Migração não aplicada à Supabase remota.
+
+
+## Integridade de ninhadas, cachorros e pesagens
+
+As mutações de ninhadas validam datas de cobertura/parto e totais (inteiros não negativos; sobreviventes não superiores ao total), tanto na criação como na edição. As mutações de cachorros validam preços de venda finitos e não negativos, incluindo alterações directas. A edição de cachorros invalida também as consultas de histórico longitudinal. O formulário de pesagens usa agora a data local também no campo de observações, eliminando a última conversão UTC identificada nesta página.
+
+Commit: `099f2ac7f73e330c7371203349c91e8b5ac58830` (invariantes nas mutações); `1e399da35374f77d309f28266bd65f702a96ba3d` (data local). Sem alterações ao esquema ou à Supabase remota; sem testes executados.
