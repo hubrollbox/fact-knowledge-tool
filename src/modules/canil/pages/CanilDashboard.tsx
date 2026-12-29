@@ -58,16 +58,6 @@ export function CanilDashboard() {
       <PageHeader
         title="FKT Veterinária"
         description="Gestão e consulta de animais."
-        actions={
-          <>
-            <Button type="button" onClick={() => navigate('/canil/animal/novo')}>
-              <Dog className="mr-2 h-4 w-4" />Novo animal
-            </Button>
-            <Button type="button" variant="outline" onClick={() => navigate('/canil/reserva/nova')}>
-              <Calendar className="mr-2 h-4 w-4" />Nova reserva
-            </Button>
-          </>
-        }
       />
 
       <section aria-label="Indicadores Veterinária" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
