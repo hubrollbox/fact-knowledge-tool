@@ -77,6 +77,9 @@ export function AnimalDetail() {
   const [tipoCronologia, setTipoCronologia] = useState<EventoCronologia['tipo'] | 'todos'>('todos');
   const [dataDesde, setDataDesde] = useState('');
   const [dataAte, setDataAte] = useState('');
+  const [tipoClinico, setTipoClinico] = useState('todos');
+  const [dataClinicoDesde, setDataClinicoDesde] = useState('');
+  const [dataClinicoAte, setDataClinicoAte] = useState('');
   const [eventoSelecionado, setEventoSelecionado] = useState<string | null>(null);
   const [novoRegisto, setNovoRegisto] = useState(false);
   const [registoAEditar, setRegistoAEditar] = useState<RegistoClinico | null>(null);
@@ -155,6 +158,12 @@ export function AnimalDetail() {
     return ordenarEventosCronologia(items);
   }, [animal, ninhadas, reservas, registos, historico, id]);
   const eventosFiltrados = filtrarEventosCronologia(eventos, tipoCronologia, dataDesde, dataAte);
+  const registosClinicosFiltrados = useMemo(() => (registos ?? []).filter((registo) => {
+    if (tipoClinico !== 'todos' && registo.tipo !== tipoClinico) return false;
+    if (dataClinicoDesde && registo.data_registo < dataClinicoDesde) return false;
+    if (dataClinicoAte && registo.data_registo > dataClinicoAte) return false;
+    return true;
+  }), [registos, tipoClinico, dataClinicoDesde, dataClinicoAte]);
   const cronologiaError = reservasError || ninhadasError || registosError || historicoError || reproducaoError;
   const retryCronologia = () => void Promise.all([refetchReservas(), refetchNinhadas(), refetchRegistos(), refetchHistorico(), refetchReproducao()]);
 
@@ -328,15 +337,28 @@ export function AnimalDetail() {
               </Button>
             </div>
           )}
+          <Card><CardContent className="flex flex-wrap items-end gap-3 p-4">
+            <div className="min-w-40 flex-1 space-y-1"><Label>Tipo de registo</Label>
+              <Select value={tipoClinico} onValueChange={setTipoClinico}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
+                <SelectItem value="todos">Todos os tipos</SelectItem>
+                {Array.from(new Set((registos ?? []).map((registo) => registo.tipo).filter(Boolean))).sort().map((tipo) => <SelectItem key={tipo} value={tipo}>{tipo}</SelectItem>)}
+              </SelectContent></Select>
+            </div>
+            <div className="space-y-1"><Label htmlFor="clinico-desde">Desde</Label><Input id="clinico-desde" type="date" value={dataClinicoDesde} onChange={(e) => setDataClinicoDesde(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="clinico-ate">Até</Label><Input id="clinico-ate" type="date" value={dataClinicoAte} onChange={(e) => setDataClinicoAte(e.target.value)} /></div>
+            {(tipoClinico !== 'todos' || dataClinicoDesde || dataClinicoAte) && <Button variant="ghost" size="sm" onClick={() => { setTipoClinico('todos'); setDataClinicoDesde(''); setDataClinicoAte(''); }}>Limpar filtros</Button>}
+          </CardContent></Card>
           {registosError ? (
             <div className="space-y-2"><p className="text-sm text-destructive">Não foi possível carregar o historial clínico.</p><Button variant="outline" size="sm" onClick={() => void refetchRegistos()}>Tentar novamente</Button></div>
           ) : registosLoading ? (
             <p className="text-sm text-muted-foreground">A carregar historial clínico…</p>
           ) : !registos?.length ? (
             <p className="text-sm text-muted-foreground">Sem registos clínicos</p>
+          ) : !registosClinicosFiltrados.length ? (
+            <p className="text-sm text-muted-foreground">Não existem registos clínicos para os filtros seleccionados.</p>
           ) : (
             <div className="space-y-2">
-              {registos.map((r) => (
+              {registosClinicosFiltrados.map((r) => (
                 <Card key={r.id} id={`clinico-${r.id}`} className={eventoSelecionado === `clinico-${r.id}` ? "ring-2 ring-primary" : undefined}>
                   <CardContent className="flex flex-wrap items-start justify-between gap-3 p-4">
                     <div className="min-w-0 flex-1 space-y-1">
