@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -273,7 +274,7 @@ export default function ComplianceDashboard() {
   }
 
   return (
-    <div className="space-y-6">
+    <DashboardPageContainer>
       <PageHeader
         title="FKT Conformidade"
         description="Perfil organizacional e registo de actividades de tratamento."
@@ -391,6 +392,6 @@ export default function ComplianceDashboard() {
         </Card>
       )}
       <p className="text-xs text-muted-foreground">Este registo é uma ferramenta de organização. O seu preenchimento não constitui certificação nem garante conformidade legal. Os dados devem ser validados pela organização e pelos seus assessores competentes.</p>
-    </div>
+    </DashboardPageContainer>
   );
 }
