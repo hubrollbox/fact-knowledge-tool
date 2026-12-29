@@ -26,7 +26,7 @@ export function CampoShell({ moduleName, workspaceName, onSignOut, children }: C
             <Link to="/ajuda-suporte" className="hidden min-h-11 items-center px-3 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline sm:inline-flex">
               Ajuda
             </Link>
-            <Button type="button" variant="ghost" size="sm" onClick={onSignOut} aria-label="Terminar sessão">
+            <Button type="button" variant="ghost" size="sm" className="min-h-11 px-3" onClick={onSignOut} aria-label="Terminar sessão">
               <LogOut className="mr-2 h-5 w-5" />
               <span className="hidden sm:inline">Terminar sessão</span>
             </Button>
