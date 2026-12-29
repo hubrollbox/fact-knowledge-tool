@@ -53,7 +53,11 @@ export function useCreateEventoReprodutivo() {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['canil_eventos_reprodutivos', workspaceId] }),
+    onSuccess: (_, variables) => {
+      qc.invalidateQueries({ queryKey: ['canil_eventos_reprodutivos', workspaceId] });
+      qc.invalidateQueries({ queryKey: ['canil_eventos_reprodutivos_animal', workspaceId] });
+      qc.invalidateQueries({ queryKey: ['canil_historico_longitudinal', workspaceId] });
+    },
   });
 }
 
@@ -73,7 +77,12 @@ export function useUpdateEventoReprodutivo() {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['canil_eventos_reprodutivos', workspaceId] }),
+    onSuccess: (_, variables) => {
+      qc.invalidateQueries({ queryKey: ['canil_eventos_reprodutivos', workspaceId] });
+      qc.invalidateQueries({ queryKey: ['canil_eventos_reprodutivos_animal', workspaceId] });
+      qc.invalidateQueries({ queryKey: ['canil_evento_reprodutivo_historico', workspaceId, variables.id] });
+      qc.invalidateQueries({ queryKey: ['canil_historico_longitudinal', workspaceId] });
+    },
   });
 }
 
