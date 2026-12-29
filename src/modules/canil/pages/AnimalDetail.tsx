@@ -25,6 +25,7 @@ import { useAnimal, useUpdateAnimal } from '../hooks/useAnimais';
 import { useRegistosClinicos } from '../hooks/useClinico';
 import { useNinhadasDoAnimal } from '../hooks/useNinhadas';
 import { useReservasDoAnimal } from '../hooks/useReservasDoAnimal';
+import { useHistoricoLongitudinal } from '../hooks/useHistoricoLongitudinal';
 import { filtrarEventosCronologia, ordenarEventosCronologia, type EventoCronologia } from '../lib/cronologia';
 import { RegistoClinicoForm } from '../components/RegistoClinicoForm';
 import { toast } from '@/hooks/use-toast';
@@ -40,6 +41,7 @@ export function AnimalDetail() {
   const { data: registos, isLoading: registosLoading, isError: registosError } = useRegistosClinicos(id);
   const { data: ninhadas, isLoading: ninhadasLoading, isError: ninhadasError } = useNinhadasDoAnimal(id);
   const { data: reservas, isLoading: reservasLoading, isError: reservasError } = useReservasDoAnimal(id);
+  const { data: historico, isLoading: historicoLoading, isError: historicoError } = useHistoricoLongitudinal(id);
   const [activeTab, setActiveTab] = useState('cronologia');
   const [tipoCronologia, setTipoCronologia] = useState<EventoCronologia['tipo'] | 'todos'>('todos');
   const [dataDesde, setDataDesde] = useState('');
@@ -77,8 +79,26 @@ export function AnimalDetail() {
       items.push({ id: 'saida-' + r.id, tipo: 'estadia', titulo: 'Saída prevista da estadia', dataAcontecimento: null, dataRegisto: r.created_at ?? null, dataIndicada: r.data_saida ?? null, detalhe, origem: 'Alojamento', destino: 'agenda', estado: r.estado ?? null });
     });
     (registos ?? []).forEach((r) => items.push({ id: 'clinico-' + r.id, tipo: 'sanitario', titulo: r.tipo ? 'Registo sanitário: ' + r.tipo : 'Registo sanitário', dataAcontecimento: r.data_registo ?? null, dataRegisto: r.created_at ?? null, dataIndicada: r.data_proxima ?? null, detalhe: [r.descricao, r.produto, r.veterinario].filter(Boolean).join(' · ') || 'Sem descrição adicional', origem: 'Historial clínico', destino: 'clinico', estado: r.estado_acompanhamento ?? null }));
+    (historico ?? []).forEach((h) => {
+      const tipoEntidade = h.entidade === 'animal' ? 'Ficha do animal' : 'Registo clínico';
+      const acao = h.evento === 'created' ? 'criado' : h.evento === 'updated' ? 'alterado' : h.evento === 'archived' ? 'arquivado' : h.evento === 'restored' ? 'restaurado' : 'eliminado';
+      const apagado = h.evento === 'deleted';
+      items.push({
+        id: 'historico-' + h.id,
+        tipo: 'alteracao',
+        titulo: tipoEntidade + ' ' + acao,
+        dataAcontecimento: h.occurred_at.slice(0, 10),
+        dataRegisto: h.occurred_at,
+        dataIndicada: null,
+        detalhe: apagado ? 'O registo de origem foi eliminado; o evento histórico permanece preservado.' : 'Alteração registada no histórico longitudinal.',
+        origem: 'Histórico de alterações',
+        destino: apagado && h.entidade === 'registo_clinico' ? 'sem-registo' : h.entidade === 'animal' ? 'ficha' : 'clinico',
+        referenciaId: h.entidade === 'animal' ? 'nascimento-' + animal?.id : 'clinico-' + h.entidade_id,
+        estado: h.evento,
+      });
+    });
     return ordenarEventosCronologia(items);
-  }, [animal, ninhadas, reservas, registos, id]);
+  }, [animal, ninhadas, reservas, registos, historico, id]);
   const eventosFiltrados = filtrarEventosCronologia(eventos, tipoCronologia, dataDesde, dataAte);
 
   useEffect(() => {
@@ -177,18 +197,18 @@ export function AnimalDetail() {
           <Card><CardContent className="flex flex-wrap items-end gap-3 p-4">
             <div className="min-w-40 flex-1 space-y-1"><Label>Tipo de acontecimento</Label>
               <Select value={tipoCronologia} onValueChange={setTipoCronologia}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
-                <SelectItem value="todos">Todos</SelectItem><SelectItem value="identificacao">Identificação</SelectItem><SelectItem value="ninhada">Ninhadas</SelectItem><SelectItem value="estadia">Estadias</SelectItem><SelectItem value="sanitario">Histórico sanitário</SelectItem>
+                <SelectItem value="todos">Todos</SelectItem><SelectItem value="identificacao">Identificação</SelectItem><SelectItem value="ninhada">Ninhadas</SelectItem><SelectItem value="estadia">Estadias</SelectItem><SelectItem value="sanitario">Histórico sanitário</SelectItem><SelectItem value="alteracao">Alterações e arquivo</SelectItem>
               </SelectContent></Select>
             </div>
             <div className="space-y-1"><Label htmlFor="cronologia-desde">Desde</Label><Input id="cronologia-desde" type="date" value={dataDesde} onChange={(e) => setDataDesde(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="cronologia-ate">Até</Label><Input id="cronologia-ate" type="date" value={dataAte} onChange={(e) => setDataAte(e.target.value)} /></div>
             {(tipoCronologia !== "todos" || dataDesde || dataAte) && <Button variant="ghost" size="sm" onClick={() => { setTipoCronologia("todos"); setDataDesde(""); setDataAte(""); }}>Limpar filtros</Button>}
           </CardContent></Card>
-          {(reservasLoading || ninhadasLoading || registosLoading) && <p className="text-sm text-muted-foreground">A carregar acontecimentos…</p>}
+          {(reservasLoading || ninhadasLoading || registosLoading || historicoLoading) && <p className="text-sm text-muted-foreground">A carregar acontecimentos…</p>}
           {reservasError && <p className="text-sm text-destructive">Não foi possível carregar as estadias.</p>}
           {ninhadasError && <p className="text-sm text-destructive">Não foi possível carregar as ninhadas.</p>}
-          {registosError && <p className="text-sm text-destructive">Não foi possível carregar o historial clínico.</p>}
-          {!reservasLoading && !ninhadasLoading && !registosLoading && !eventosFiltrados.length ? <p className="text-sm text-muted-foreground">Não existem acontecimentos para os filtros seleccionados.</p> : (
+          {registosError && <p className="text-sm text-destructive">Não foi possível carregar o historial clínico.</p>}{historicoError && <p className="text-sm text-destructive">Não foi possível carregar o histórico de alterações.</p>}
+          {!reservasLoading && !ninhadasLoading && !registosLoading && !historicoLoading && !eventosFiltrados.length ? <p className="text-sm text-muted-foreground">Não existem acontecimentos para os filtros seleccionados.</p> : (
             <div className="space-y-3">{eventosFiltrados.map((evento) => <Card key={evento.id}><CardContent className="flex flex-wrap items-start justify-between gap-3 p-4">
               <div className="min-w-0 flex-1 space-y-1"><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{evento.origem}</Badge><span className="font-medium">{evento.titulo}</span>{evento.estado && <Badge variant="secondary">{evento.estado}</Badge>}</div>
                 <p className="text-sm text-muted-foreground">{evento.detalhe}</p><div className="space-y-0.5 text-xs text-muted-foreground">
@@ -196,7 +216,7 @@ export function AnimalDetail() {
                   {evento.dataIndicada && <div>Data prevista: {format(parseISO(evento.dataIndicada), "d MMM yyyy", { locale: pt })}</div>}
                   {evento.dataRegisto && <div>Registado em: {format(parseISO(evento.dataRegisto), "d MMM yyyy", { locale: pt })}</div>}
                 </div>
-              </div><Button size="sm" variant="outline" onClick={() => { if (evento.destino === "agenda") { navigate("/canil/agenda?reserva=" + evento.id.replace(/^(entrada|saida)-/, "")); return; } if (evento.destino === "ninhadas") { navigate("/canil/ninhada/" + evento.id.replace(/^ninhada-/, "")); return; } setEventoSelecionado(evento.id); setActiveTab(evento.destino); }}>{evento.destino === "agenda" ? "Abrir estadia" : evento.destino === "ninhadas" ? "Abrir ninhada" : "Ver registo"}</Button>
+              </div><Button size="sm" variant="outline" disabled={evento.destino === "sem-registo"} onClick={() => { if (evento.destino === "sem-registo") return; if (evento.destino === "agenda") { navigate("/canil/agenda?reserva=" + evento.id.replace(/^(entrada|saida)-/, "")); return; } if (evento.destino === "ninhadas") { navigate("/canil/ninhada/" + evento.id.replace(/^ninhada-/, "")); return; } setEventoSelecionado(evento.referenciaId ?? evento.id); setActiveTab(evento.destino); }}>{evento.destino === "sem-registo" ? "Registo eliminado" : evento.destino === "agenda" ? "Abrir estadia" : evento.destino === "ninhadas" ? "Abrir ninhada" : "Ver registo"}</Button>
             </CardContent></Card>)}</div>
           )}
           <p className="text-xs text-muted-foreground">A cronologia apresenta referências aos registos de origem. Datas desconhecidas não são inferidas; registos sem data de acontecimento aparecem depois dos acontecimentos datados.</p>
