@@ -37,8 +37,9 @@ export function filtrarEventosCronologia(
 ): EventoCronologia[] {
   return eventos.filter((evento) => {
     if (tipo !== 'todos' && evento.tipo !== tipo) return false;
-    if (desde && (!evento.dataAcontecimento || evento.dataAcontecimento < desde)) return false;
-    if (ate && (!evento.dataAcontecimento || evento.dataAcontecimento > ate)) return false;
+    const dataParaFiltro = evento.dataAcontecimento ?? evento.dataIndicada;
+    if (desde && (!dataParaFiltro || dataParaFiltro < desde)) return false;
+    if (ate && (!dataParaFiltro || dataParaFiltro > ate)) return false;
     return true;
   });
 }
