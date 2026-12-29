@@ -15,7 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 type PropertyRecord = { id: string; address: string; postal_code: string | null; locality: string | null; property_type: string; description: string | null; created_at: string };
 type CaseLink = { case_id: string; property_id: string; is_primary: boolean };
 type CaseRecord = { id: string; reference: string; title: string; status: string };
-type InspectionRecord = { id: string; case_id: string; status: string; scheduled_at: string | null; performed_at: string | null; created_at: string };
+type InspectionRecord = { id: string; case_id: string; property_id: string | null; status: string; scheduled_at: string | null; performed_at: string | null; created_at: string };
 type ReportRecord = { id: string; case_id: string; title: string; status: string; created_at: string };
 
 const caseStatus: Record<string, string> = { draft: 'Rascunho', open: 'Aberto', in_progress: 'Em curso', under_review: 'Em revisão', closed: 'Concluído', archived: 'Arquivado' };
@@ -113,8 +113,6 @@ export function PeritoPropertyHistory() {
     },
   });
   const caseIds = useMemo(() => (linksQuery.data ?? []).map((link) => link.case_id), [linksQuery.data]);
-  // A vistoria pertence ao processo, não directamente ao imóvel. Só é seguro
-  // atribuir o histórico ao imóvel quando o processo tem exactamente um imóvel.
   const casePropertyLinksQuery = useQuery({
     queryKey: ['perito-property-history-case-properties', workspace?.id, caseIds],
     enabled: !!workspace?.id && caseIds.length > 0,
@@ -158,7 +156,7 @@ export function PeritoPropertyHistory() {
     queryKey: ['perito-property-history-inspections', workspace?.id, propertyId],
     enabled: !!workspace?.id && !!propertyId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_inspections').select('id,case_id,status,scheduled_at,performed_at,created_at').eq('workspace_id', workspace!.id).eq('property_id', propertyId!).order('performed_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
+      const { data, error } = await (supabase as any).from('perito_inspections').select('id,case_id,property_id,status,scheduled_at,performed_at,created_at').eq('workspace_id', workspace!.id).eq('property_id', propertyId!).order('performed_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as InspectionRecord[];
     },
