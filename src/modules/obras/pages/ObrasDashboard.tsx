@@ -16,8 +16,8 @@ import { useObras, useOcorrenciasAbertas } from '../hooks/useObras';
 import { ESTADOS_OBRA, GRAVIDADES, gravidadeVariant } from '../types/obras';
 
 export function ObrasDashboard() {
-  const { data: obras, isLoading, isError } = useObras();
-  const { data: abertas, isLoading: ocorrenciasLoading, isError: ocorrenciasError } = useOcorrenciasAbertas();
+  const { data: obras, isLoading, isError, refetch: refetchObras } = useObras();
+  const { data: abertas, isLoading: ocorrenciasLoading, isError: ocorrenciasError, refetch: refetchOcorrencias } = useOcorrenciasAbertas();
   const { canWrite } = useWorkspaceRole();
   const [pesquisa, setPesquisa] = useState('');
   const termo = pesquisa.trim().toLocaleLowerCase('pt-PT');
@@ -41,13 +41,14 @@ export function ObrasDashboard() {
 
       <section className="space-y-3">
         <DashboardSectionTitle>Ocorrências por resolver</DashboardSectionTitle>
-        {ocorrenciasLoading ? (
-          <p role="status" className="text-sm text-muted-foreground">A carregar ocorrências…</p>
-        ) : ocorrenciasError ? (
-          <p role="alert" className="text-sm text-destructive">Não foi possível carregar as ocorrências. Tente recarregar a página.</p>
-        ) : !abertas?.length ? (
-          <p className="text-sm text-muted-foreground">Nenhuma ocorrência por resolver.</p>
-        ) : (
+        <QueryState
+          loading={ocorrenciasLoading}
+          error={ocorrenciasError ? 'Não foi possível carregar as ocorrências.' : null}
+          empty={!ocorrenciasLoading && !ocorrenciasError && !abertas?.length}
+          emptyMessage="Nenhuma ocorrência por resolver."
+          onRetry={() => { void refetchOcorrencias(); }}
+          skeletonRows={2}
+        >
           <div className="space-y-2">
             {abertas.map((oc) => (
               <Link key={oc.id} to={`/obras/${oc.obra_id}/ocorrencia/${oc.id}`} className="flex items-center justify-between gap-2 border border-border rounded-md p-3 hover:bg-muted/50">
@@ -59,20 +60,20 @@ export function ObrasDashboard() {
               </Link>
             ))}
           </div>
-        )}
+        </QueryState>
       </section>
 
       <section className="space-y-3">
         <DashboardSectionTitle>Obras</DashboardSectionTitle>
-        {isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> : isError ? (
-          <p className="text-sm text-destructive">Não foi possível carregar as obras. Tente recarregar a página.</p>
-        ) : !obras?.length ? (
-          <Card><CardContent className="py-8 text-center space-y-3">
-            <p className="text-sm text-muted-foreground">Ainda não existem obras. Crie a primeira obra para começar a registar visitas, ocorrências e fotos.</p>
-            {canWrite && <Button asChild size="sm"><Link to="/obras/nova">Criar primeira obra</Link></Button>}
-          </CardContent></Card>
-        ) : (
-          <>
+        <QueryState
+          loading={isLoading}
+          error={isError ? 'Não foi possível carregar as obras.' : null}
+          empty={!isLoading && !isError && !obras?.length}
+          emptyMessage="Ainda não existem obras. Crie a primeira obra para começar a registar visitas, ocorrências e fotos."
+          onRetry={() => { void refetchObras(); }}
+          skeletonRows={3}
+        >
+          {!obras?.length ? <div className="flex justify-center">{canWrite && <Button asChild size="sm"><Link to="/obras/nova">Criar primeira obra</Link></Button>}</div> : <>
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative min-w-[220px] flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -104,7 +105,7 @@ export function ObrasDashboard() {
               </div>
             )}
           </>
-        )}
+        </QueryState>
       </section>
     </DashboardPageContainer>
   );
