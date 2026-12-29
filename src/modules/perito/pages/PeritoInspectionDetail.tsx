@@ -84,6 +84,19 @@ export function PeritoInspectionDetail() {
     },
   });
 
+  const technicianQuery = useQuery({
+    queryKey: ['perito-inspection-technician-label', workspace?.id, inspectionId],
+    enabled: !!workspace?.id && !!inspectionQuery.data?.id,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc('perito_inspection_technician_label', {
+        _workspace_id: workspace!.id,
+        _inspection_id: inspectionQuery.data!.id,
+      });
+      if (error) throw error;
+      return data as string | null;
+    },
+  });
+
   const propertyQuery = useQuery({
     queryKey: ['perito-inspection-property', workspace?.id, inspectionQuery.data?.property_id],
     enabled: !!workspace?.id && !!inspectionQuery.data?.property_id,
@@ -389,6 +402,10 @@ export function PeritoInspectionDetail() {
       <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex flex-wrap gap-2"><Badge variant="outline">{inspectionStatusLabels[inspection.status] ?? inspection.status}</Badge>{inspection.inspection_type && <Badge variant="secondary">{inspection.inspection_type}</Badge>}{inspection.performed_at && <Badge variant="secondary">Realizada: {new Date(inspection.performed_at).toLocaleString('pt-PT')}</Badge>}</div>{canWrite && inspection.status !== 'completed' && inspection.status !== 'cancelled' && <div className="flex flex-wrap gap-2">{inspection.status === 'planned' && <Button size="sm" onClick={() => transitionInspection.mutate('in_progress')} disabled={transitionInspection.isPending}><Play className="mr-2 h-4 w-4" />Iniciar vistoria</Button>}{inspection.status === 'in_progress' && <Button size="sm" onClick={() => transitionInspection.mutate('completed')} disabled={transitionInspection.isPending}><CheckCircle2 className="mr-2 h-4 w-4" />Concluir vistoria</Button>}<Button size="sm" variant="outline" onClick={() => transitionInspection.mutate('cancelled')} disabled={transitionInspection.isPending}><XCircle className="mr-2 h-4 w-4" />Cancelar</Button></div>}</div>
       <Card><CardHeader><CardTitle className="text-base">Histórico de estados</CardTitle></CardHeader><CardContent className="space-y-2">
         {statusEventsQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar histórico…</p> : statusEventsQuery.isError ? <div className="space-y-2"><p className="text-sm text-destructive">Não foi possível carregar o histórico de estados.</p><Button size="sm" variant="outline" onClick={() => void statusEventsQuery.refetch()}>Tentar novamente</Button></div> : !(statusEventsQuery.data ?? []).length ? <p className="text-sm text-muted-foreground">Ainda não existem alterações de estado registadas.</p> : (statusEventsQuery.data ?? []).map((event) => <div key={event.id} className="flex flex-wrap items-center justify-between gap-2 border-b pb-2 last:border-0"><p className="text-sm">{inspectionStatusLabels[event.from_status] ?? event.from_status} → {inspectionStatusLabels[event.to_status] ?? event.to_status}</p><p className="text-xs text-muted-foreground">{event.changed_by_name} · {new Date(event.changed_at).toLocaleString('pt-PT')}</p></div>)}
+      </CardContent></Card>
+      <Card><CardContent className="flex flex-wrap items-center gap-2 py-4">
+        <p className="text-xs text-muted-foreground">Técnico responsável</p>
+        {technicianQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar…</p> : technicianQuery.isError ? <div className="flex items-center gap-2"><p className="text-sm text-destructive">Não foi possível carregar o responsável.</p><Button size="sm" variant="outline" onClick={() => void technicianQuery.refetch()}>Tentar novamente</Button></div> : <p className="text-sm font-medium">{technicianQuery.data ?? 'Sem técnico atribuído'}</p>}
       </CardContent></Card>
       {inspection.property_id && <Card><CardContent className="flex flex-wrap items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="text-xs text-muted-foreground">Imóvel desta vistoria</p>{propertyQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar imóvel…</p> : propertyQuery.isError ? <div className="space-y-1"><p className="text-sm text-destructive">Não foi possível carregar os dados do imóvel.</p><Button size="sm" variant="outline" onClick={() => void propertyQuery.refetch()}>Tentar novamente</Button></div> : <><p className="font-medium">{propertyQuery.data?.address ?? 'Imóvel sem morada disponível'}</p><p className="text-xs text-muted-foreground">{[propertyQuery.data?.postal_code, propertyQuery.data?.locality].filter(Boolean).join(' · ')}</p></>}</div><Button asChild size="sm" variant="outline"><Link to={`/perito/imoveis/${inspection.property_id}`}>Histórico do imóvel</Link></Button></CardContent></Card>}
       {!inspection.property_id && <Card><CardContent className="py-3 text-sm text-amber-700 dark:text-amber-400">Esta vistoria ainda não tem um imóvel associado. A associação pode ser corrigida no detalhe do processo.</CardContent></Card>}
