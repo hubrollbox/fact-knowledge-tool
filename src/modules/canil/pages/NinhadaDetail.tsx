@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { format } from 'date-fns';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -38,6 +39,12 @@ export function NinhadaDetail() {
   const saveLitter = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!id) return;
+    if (litterForm.mae_id && litterForm.mae_id === litterForm.pai_id) {
+      toast({ title: 'Progenitores inválidos', description: 'A mãe e o pai têm de ser animais diferentes.', variant: 'destructive' }); return;
+    }
+    if (litterForm.data_cobertura && litterForm.data_parto && litterForm.data_parto < litterForm.data_cobertura) {
+      toast({ title: 'Datas inválidas', description: 'A data de parto não pode ser anterior à data de cobertura.', variant: 'destructive' }); return;
+    }
     try {
       await updateLitter.mutateAsync({
         id,
@@ -98,14 +105,15 @@ export function NinhadaDetail() {
 
   const savePesagem = async (pupId: string) => {
     if (!id) return;
-    const values = pesagemForms[pupId] ?? { data_registo: new Date().toISOString().slice(0, 10), peso_gramas: '', observacoes: '' };
+    const today = format(new Date(), 'yyyy-MM-dd');
+    const values = pesagemForms[pupId] ?? { data_registo: today, peso_gramas: '', observacoes: '' };
     const weight = Number(values.peso_gramas);
     if (!Number.isInteger(weight) || weight <= 0) {
       toast({ title: 'Peso inválido', description: 'Indique o peso em gramas, como número inteiro positivo.', variant: 'destructive' }); return;
     }
     try {
       await addPesagem.mutateAsync({ cachorro_id: pupId, ninhada_id: id, data_registo: values.data_registo, peso_gramas: weight, observacoes: values.observacoes.trim() || null });
-      setPesagemForms((current) => ({ ...current, [pupId]: { data_registo: new Date().toISOString().slice(0, 10), peso_gramas: '', observacoes: '' } }));
+      setPesagemForms((current) => ({ ...current, [pupId]: { data_registo: format(new Date(), 'yyyy-MM-dd'), peso_gramas: '', observacoes: '' } }));
       toast({ title: 'Pesagem registada' });
     } catch (error) {
       toast({ title: 'Não foi possível registar a pesagem', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
@@ -172,8 +180,8 @@ export function NinhadaDetail() {
               <div className="text-sm font-medium">Crescimento e peso</div>
               {loadingPesagens ? <p className="text-xs text-muted-foreground">A carregar pesagens…</p> : pesagensError ? <div className="flex flex-wrap items-center gap-2 text-xs text-destructive"><span>Não foi possível carregar as pesagens.</span><Button type="button" size="sm" variant="outline" onClick={() => void refetchPesagens()}>Repetir</Button></div> : (pesagens ?? []).filter((x) => x.cachorro_id === p.id).slice(0, 5).map((x) => <div key={x.id} className="flex justify-between gap-2 text-xs text-muted-foreground"><span>{x.data_registo}{x.observacoes ? ` · ${x.observacoes}` : ''}</span><span>{(x.peso_gramas / 1000).toFixed(3)} kg</span></div>)}
               <div className="grid gap-2 sm:grid-cols-2">
-                <Input type="date" aria-label="Data da pesagem" value={(pesagemForms[p.id]?.data_registo ?? new Date().toISOString().slice(0, 10))} onChange={(e) => setPesagemForms((f) => ({ ...f, [p.id]: { data_registo: e.target.value, peso_gramas: f[p.id]?.peso_gramas ?? '', observacoes: f[p.id]?.observacoes ?? '' } }))} />
-                <Input type="number" min="1" step="1" aria-label="Peso em gramas" placeholder="Peso (g)" value={pesagemForms[p.id]?.peso_gramas ?? ''} onChange={(e) => setPesagemForms((f) => ({ ...f, [p.id]: { data_registo: f[p.id]?.data_registo ?? new Date().toISOString().slice(0, 10), peso_gramas: e.target.value, observacoes: f[p.id]?.observacoes ?? '' } }))} />
+                <Input type="date" aria-label="Data da pesagem" value={(pesagemForms[p.id]?.data_registo ?? format(new Date(), 'yyyy-MM-dd'))} onChange={(e) => setPesagemForms((f) => ({ ...f, [p.id]: { data_registo: e.target.value, peso_gramas: f[p.id]?.peso_gramas ?? '', observacoes: f[p.id]?.observacoes ?? '' } }))} />
+                <Input type="number" min="1" step="1" aria-label="Peso em gramas" placeholder="Peso (g)" value={pesagemForms[p.id]?.peso_gramas ?? ''} onChange={(e) => setPesagemForms((f) => ({ ...f, [p.id]: { data_registo: f[p.id]?.data_registo ?? format(new Date(), 'yyyy-MM-dd'), peso_gramas: e.target.value, observacoes: f[p.id]?.observacoes ?? '' } }))} />
                 <Input aria-label="Observações da pesagem" placeholder="Observações (opcional)" value={pesagemForms[p.id]?.observacoes ?? ''} onChange={(e) => setPesagemForms((f) => ({ ...f, [p.id]: { data_registo: f[p.id]?.data_registo ?? new Date().toISOString().slice(0, 10), peso_gramas: f[p.id]?.peso_gramas ?? '', observacoes: e.target.value } }))} />
                 <Button type="button" size="sm" variant="outline" onClick={() => void savePesagem(p.id)} disabled={addPesagem.isPending}>Registar peso</Button>
               </div>
