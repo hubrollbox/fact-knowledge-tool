@@ -359,6 +359,7 @@ export function PeritoCampoVistoria() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['perito-field-inspection', user?.id, inspectionId] }),
         queryClient.invalidateQueries({ queryKey: ['perito-field-assigned-inspections', user?.id] }),
+        queryClient.invalidateQueries({ queryKey: ['perito-field-inspection-status-events', inspection?.workspace_id, inspectionId] }),
       ]);
       toast.success('Estado da vistoria actualizado.');
     },
