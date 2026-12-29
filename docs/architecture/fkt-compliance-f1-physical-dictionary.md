@@ -177,23 +177,29 @@ O modelo lógico F0 inclui três entidades privadas adicionais. Não são contac
 #### `compliance_requirement_controls`
 - `id uuid`, `workspace_id uuid not null`, `requirement_version_id uuid not null`, `control_id uuid not null`
 - Não contém estado de aplicabilidade: é uma relação operacional entre a versão do requisito e o controlo.
-- UNIQUE `(id, workspace_id)`, UNIQUE `(workspace_id, requirement_version_id, control_id)`
-- FK composta para controlo; FK global para versão publicada verificada na criação. Relações históricas mantêm a versão exacta mesmo após retirada.
+- UNIQUE `(id, workspace_id, requirement_version_id)`; UNIQUE `(workspace_id, requirement_version_id, control_id)`.
+- FK composta `(control_id, workspace_id)` → `compliance_controls(id, workspace_id)`.
+- FK composta `(requirement_version_id)` → catálogo global. Uma RPC/trigger de escrita valida que a versão está `published` no momento de criar a relação. Retirar a versão impede novas relações/avaliações, mas não apaga relações históricas.
+- A coluna `requirement_version_id` é mantida na relação para permitir FKs compostas que provem igualdade de versão na avaliação.
 
 #### `compliance_requirement_applicability`
-- Entidade lógica separada por workspace e versão exacta do requisito; não é propriedade global nem atributo da relação requisito–controlo.
-- Campos mínimos: `id`, `workspace_id`, `requirement_version_id`, `status` (`pending | applicable | not_applicable`), `reason`, `decided_by`, `decided_at`, `created_at`.
-- Uma decisão nova cria revisão/evento append-only; não sobrescreve a decisão anterior. `applicable` e `not_applicable` exigem fundamento, actor e data; `pending` não pode ser avaliado como conforme.
-- A versão exacta do requisito é preservada. Quando uma versão nova é publicada, o workspace recebe uma decisão pendente separada para essa versão; nenhuma decisão anterior é copiada como se fosse uma nova avaliação.
-- FKs compostas garantem workspace e FK global para versão; o ERD deve definir a chave única que permita a avaliação validar que aplicabilidade e relação requisito–controlo apontam para a mesma versão.
+- Cada linha é uma decisão imutável, não um registo mutável de estado actual. Campos: `id uuid`, `workspace_id uuid not null`, `requirement_version_id uuid not null`, `decision_number integer not null check (decision_number > 0)`, `status text not null` (`pending | applicable | not_applicable`), `reason text null`, `decided_by uuid not null`, `decided_at timestamptz not null`, `created_at timestamptz not null`.
+- UNIQUE `(id, workspace_id, requirement_version_id)`; UNIQUE `(workspace_id, requirement_version_id, decision_number)`.
+- FK composta `(requirement_version_id)` → versão global. Cada nova decisão insere uma linha com número sequencial; não actualiza nem elimina decisões anteriores.
+- A primeira linha por workspace/versão é `pending` e pode ter motivo introdutório; `applicable` e `not_applicable` exigem fundamento não vazio. `pending` nunca permite avaliação `conformant`.
+- A RPC serializa decisões por workspace/versão, atribui `decision_number` e valida membership, capacidade e módulo activo. A decisão actual é a de maior número; não manter flag mutável `is_current`.
+- Quando uma versão é publicada, é criada uma decisão inicial `pending` para cada workspace elegível, sem copiar decisões/avaliações de versões anteriores. A entrega desta distribuição deve ser idempotente e transaccional, com registo de falhas/reprocessamento; definir se a publicação é bloqueada enquanto existirem workspaces por inicializar.
 
 #### `compliance_assessments`
-- `id uuid`, `workspace_id uuid not null`, `requirement_control_id uuid not null`
+- `id uuid`, `workspace_id uuid not null`, `requirement_version_id uuid not null`, `requirement_control_id uuid not null`, `applicability_decision_id uuid not null`
 - `assessment_status text not null`: `not_assessed | not_verified | conformant | partially_conformant | non_conformant`
 - `assessment_reason text not null`, `scope_note text null`
-- `assessed_by uuid not null`, `assessed_at timestamptz not null`
-- `created_at`; FK composta para relação requisito–controlo.
-- Cada decisão é nova linha; não actualizar avaliações anteriores.
+- `assessed_by uuid not null`, `assessed_at timestamptz not null`, `created_at timestamptz not null`.
+- UNIQUE `(id, workspace_id)` e, se necessário para FKs descendentes, UNIQUE `(id, workspace_id, requirement_version_id)`.
+- FK composta `(requirement_control_id, workspace_id, requirement_version_id)` → `compliance_requirement_controls(id, workspace_id, requirement_version_id)`.
+- FK composta `(applicability_decision_id, workspace_id, requirement_version_id)` → `compliance_requirement_applicability(id, workspace_id, requirement_version_id)`. Estas duas FKs impedem estruturalmente que avaliação associe controlo e decisão de aplicabilidade de versões diferentes ou workspaces diferentes.
+- RPC/trigger valida que a decisão referenciada é a mais recente e tem estado `applicable` antes de aceitar `conformant`; para qualquer estado, bloqueia nova avaliação quando a versão não está actualmente `published`. Uma avaliação histórica conserva a decisão exacta mesmo após nova decisão ou retirada posterior.
+- Cada decisão é uma nova linha; não actualizar avaliações anteriores.
 
 #### `compliance_assessment_events`
 - `id uuid`, `workspace_id uuid not null`, `assessment_id uuid not null`
@@ -253,7 +259,7 @@ A atribuição é independente do papel Core. Owner/Editor/Viewer não são aval
 - [x] Confirmar helpers `private.workspace_can_read(uuid)`, `private.workspace_can_write(uuid)` e `private.is_fkt_global_admin()`; os três são `SECURITY DEFINER`, executáveis por `authenticated` e não por `anon`.
 - [x] Confirmar que `compliance` permanece apenas como slug histórico nas constraints e que as RPCs de Administração Global excluem o módulo dos allow-lists.
 - [ ] Definir política de retenção por categoria antes de dados reais/piloto; não assumir retenção ilimitada.
-- [ ] Fechar no ERD as chaves compostas entre versão de requisito, aplicabilidade, relação requisito–controlo e avaliação, incluindo a garantia de versão idêntica.
+- [x] Fechar o contrato de chaves compostas: avaliação referencia a mesma versão/workspace na relação requisito–controlo e na decisão de aplicabilidade; decisões são linhas imutáveis sequenciais.
 - [ ] Fechar e testar transições draft/in_review/published/withdrawn, imutabilidade após publicação, revisão profissional separada do publicador e histórico append-only.
 - [ ] Confirmar que uma nova versão publicada cria uma decisão de aplicabilidade pendente, sem copiar decisões/avaliações anteriores.
 - [ ] Validar com profissional de privacidade a distinção dos campos do artigo 30.º, n.os 1 e 2, incluindo `processing_categories` por responsável associado e regras condicionais por papel.
