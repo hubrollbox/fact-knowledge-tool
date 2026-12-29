@@ -84,10 +84,12 @@ Os estados definitivos e transições serão fechados no contrato de domínio an
 
 ### F1 — Domínio de obrigações, requisitos e controlos
 
-- [ ] Fechar modelo lógico e dicionário físico para fonte normativa versionada, obrigação, requisito, âmbito/aplicabilidade e controlo.
+**Ponto de partida confirmado em 29/12/2026:** o modelo lógico e o dicionário físico já descrevem `compliance_normative_sources`, `compliance_source_versions`, `compliance_obligations`, `compliance_requirements`, `compliance_requirement_versions`, `compliance_controls` e `compliance_requirement_controls`. Isto é desenho documental, não implementação: a migration F1 candidata consultada cobre apenas perfil e actividades de tratamento; não cria o catálogo nem os controlos.
+
+- [ ] Rever e fechar o modelo lógico e dicionário físico para fonte normativa versionada, obrigação, requisito, âmbito/aplicabilidade e controlo, sem duplicar o desenho já existente.
 - [ ] Definir ligações ao perfil e às actividades de tratamento, sem limitar a arquitectura a um único tipo de registo quando o modelo genérico for seguro.
 - [ ] Definir responsáveis, periodicidades e datas relevantes sem inventar frequências legais.
-- [ ] Validar o conteúdo inicial RGPD/Lei n.º 58/2019 com profissional qualificado.
+- [ ] Validar o conteúdo inicial RGPD/Lei n.º 58/2019 com profissional qualificado; até essa revisão, manter fontes e requisitos como rascunho e não os apresentar como catálogo validado.
 - [ ] Definir transições e histórico antes de qualquer migração.
 
 **Saída:** contrato de domínio revisto; catálogo inicial validado; critérios de aceitação claros.
