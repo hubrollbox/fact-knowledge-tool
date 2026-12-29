@@ -73,6 +73,7 @@ export function PeritoInspectionDetail() {
     queryKey: ['perito-inspection-property', workspace?.id, inspectionQuery.data?.property_id],
     enabled: !!workspace?.id && !!inspectionQuery.data?.property_id,
     queryFn: async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito tables are not yet represented in generated Supabase types.
       const { data, error } = await (supabase as any).from('perito_properties')
         .select('id,address,locality,postal_code')
         .eq('workspace_id', workspace!.id)
