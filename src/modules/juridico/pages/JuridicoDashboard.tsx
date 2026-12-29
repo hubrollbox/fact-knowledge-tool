@@ -1,6 +1,7 @@
 import { QueryState } from '@/components/common/QueryState';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { useProcessos } from '../hooks/useProcessos';
 import { usePrazosUrgentes } from '../hooks/usePrazos';
 import { ProcessoCard } from '../components/ProcessoCard';
@@ -44,7 +45,7 @@ export function JuridicoDashboard() {
   }, [processos, search]);
 
   return (
-    <div className="space-y-6">
+    <DashboardPageContainer>
       <PageHeader
         title="FKT Jurídico"
         description="Gestão de processos jurídicos."
@@ -118,6 +119,6 @@ export function JuridicoDashboard() {
       <ClientesConflitosCard />
 
       <ProcessoNovoDialog open={novoOpen} onOpenChange={setNovoOpen} />
-    </div>
+    </DashboardPageContainer>
   );
 }
