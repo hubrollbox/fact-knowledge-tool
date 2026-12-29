@@ -3,6 +3,7 @@ import { QueryState } from '@/components/common/QueryState';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
+import { DashboardMetricGrid } from '@/modules/experience/components/DashboardMetricGrid';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -31,10 +32,11 @@ export function ObrasDashboard() {
         description="Visitas, ocorrências, fotografias e acções no terreno."
       />
 
-      <section aria-label="Indicadores Works" className="grid gap-3 sm:grid-cols-2">
+      <DashboardMetricGrid ariaLabel="Indicadores Works" columns={2}>
+
         <DashboardMetricCard title="Obras" value={isError ? "—" : (obras?.length ?? 0)} description={isError ? "Não foi possível carregar" : "Obras no workspace"} icon={<Building2 className="h-5 w-5" />} loading={isLoading} />
         <DashboardMetricCard title="Ocorrências por resolver" value={ocorrenciasError ? "—" : (abertas?.length ?? 0)} description={ocorrenciasError ? "Não foi possível carregar" : "Até 20 registos mais recentes"} icon={<AlertCircle className="h-5 w-5" />} loading={ocorrenciasLoading} />
-      </section>
+      </DashboardMetricGrid>
 
       <section className="space-y-3">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Ocorrências por resolver</h2>
