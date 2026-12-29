@@ -160,41 +160,56 @@ export default function CoreProductServiceCatalogPage() {
     event.preventDefault();
     if (!workspace?.id || !user || !canWrite || configSaving || !unitForm.code.trim() || !unitForm.name.trim()) return;
     setConfigSaving(true);
-    const payload = { code: unitForm.code.trim().toLowerCase(), name: unitForm.name.trim(), dimension: unitForm.dimension.trim() || null };
-    const result = editingUnit
-      ? await supabase.from('core_units').update(payload).eq('id', editingUnit).eq('workspace_id', workspace.id)
-      : await supabase.from('core_units').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
-    if (result.error) toast.error('Não foi possível guardar a unidade: ' + result.error.message);
-    else { setUnitForm(blankUnit); setEditingUnit(null); toast.success(editingUnit ? 'Unidade actualizada.' : 'Unidade criada.'); await load(); }
-    setConfigSaving(false);
+    try {
+      const payload = { code: unitForm.code.trim().toLowerCase(), name: unitForm.name.trim(), dimension: unitForm.dimension.trim() || null };
+      const result = editingUnit
+        ? await supabase.from('core_units').update(payload).eq('id', editingUnit).eq('workspace_id', workspace.id)
+        : await supabase.from('core_units').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
+      if (result.error) toast.error('Não foi possível guardar a unidade: ' + result.error.message);
+      else { setUnitForm(blankUnit); setEditingUnit(null); toast.success(editingUnit ? 'Unidade actualizada.' : 'Unidade criada.'); await load(); }
+    } catch {
+      toast.error('Não foi possível guardar a unidade. Verifique a ligação e tente novamente.');
+    } finally {
+      setConfigSaving(false);
+    }
   };
 
   const saveCategory = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!workspace?.id || !user || !canWrite || configSaving || !categoryForm.name.trim()) return;
     setConfigSaving(true);
-    const payload = { name: categoryForm.name.trim(), applies_to: categoryForm.applies_to };
-    const result = editingCategory
-      ? await supabase.from('core_catalog_categories').update(payload).eq('id', editingCategory).eq('workspace_id', workspace.id)
-      : await supabase.from('core_catalog_categories').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
-    if (result.error) toast.error('Não foi possível guardar a categoria: ' + result.error.message);
-    else { setCategoryForm(blankCategory); setEditingCategory(null); toast.success(editingCategory ? 'Categoria actualizada.' : 'Categoria criada.'); await load(); }
-    setConfigSaving(false);
+    try {
+      const payload = { name: categoryForm.name.trim(), applies_to: categoryForm.applies_to };
+      const result = editingCategory
+        ? await supabase.from('core_catalog_categories').update(payload).eq('id', editingCategory).eq('workspace_id', workspace.id)
+        : await supabase.from('core_catalog_categories').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
+      if (result.error) toast.error('Não foi possível guardar a categoria: ' + result.error.message);
+      else { setCategoryForm(blankCategory); setEditingCategory(null); toast.success(editingCategory ? 'Categoria actualizada.' : 'Categoria criada.'); await load(); }
+    } catch {
+      toast.error('Não foi possível guardar a categoria. Verifique a ligação e tente novamente.');
+    } finally {
+      setConfigSaving(false);
+    }
   };
 
   const saveTax = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!workspace?.id || !user || !canWrite || configSaving || !taxForm.code.trim() || !taxForm.name.trim() || taxForm.country_code.trim().length !== 2) return;
-    setConfigSaving(true);
     const rate = taxForm.rate.trim() === '' ? null : Number(taxForm.rate);
-    if (rate !== null && (!Number.isFinite(rate) || rate < 0 || rate > 100)) { toast.error('A taxa deve estar entre 0 e 100.'); setConfigSaving(false); return; }
-    const payload = { code: taxForm.code.trim().toUpperCase(), name: taxForm.name.trim(), country_code: taxForm.country_code.trim().toUpperCase(), region: taxForm.region.trim() || null, treatment: taxForm.treatment, rate };
-    const result = editingTax
-      ? await supabase.from('core_tax_profiles').update(payload).eq('id', editingTax).eq('workspace_id', workspace.id)
-      : await supabase.from('core_tax_profiles').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
-    if (result.error) toast.error('Não foi possível guardar o perfil fiscal: ' + result.error.message);
-    else { setTaxForm(blankTax); setEditingTax(null); toast.success(editingTax ? 'Perfil fiscal actualizado.' : 'Perfil fiscal criado.'); await load(); }
-    setConfigSaving(false);
+    if (rate !== null && (!Number.isFinite(rate) || rate < 0 || rate > 100)) { toast.error('A taxa deve estar entre 0 e 100.'); return; }
+    setConfigSaving(true);
+    try {
+      const payload = { code: taxForm.code.trim().toUpperCase(), name: taxForm.name.trim(), country_code: taxForm.country_code.trim().toUpperCase(), region: taxForm.region.trim() || null, treatment: taxForm.treatment, rate };
+      const result = editingTax
+        ? await supabase.from('core_tax_profiles').update(payload).eq('id', editingTax).eq('workspace_id', workspace.id)
+        : await supabase.from('core_tax_profiles').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
+      if (result.error) toast.error('Não foi possível guardar o perfil fiscal: ' + result.error.message);
+      else { setTaxForm(blankTax); setEditingTax(null); toast.success(editingTax ? 'Perfil fiscal actualizado.' : 'Perfil fiscal criado.'); await load(); }
+    } catch {
+      toast.error('Não foi possível guardar o perfil fiscal. Verifique a ligação e tente novamente.');
+    } finally {
+      setConfigSaving(false);
+    }
   };
 
   const toggleConfig = async (table: 'core_units' | 'core_catalog_categories' | 'core_tax_profiles', id: string, active: boolean) => {
