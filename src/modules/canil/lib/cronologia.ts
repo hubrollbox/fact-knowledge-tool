@@ -13,9 +13,13 @@ export interface EventoCronologia {
   estado?: string | null;
 }
 
-/** Ordena por data do acontecimento; os eventos sem essa data ficam no fim. */
+/** Remove repetições da mesma referência e ordena pela data do acontecimento. */
 export function ordenarEventosCronologia(eventos: EventoCronologia[]): EventoCronologia[] {
-  return [...eventos].sort((a, b) => {
+  const unicos = new Map<string, EventoCronologia>();
+  for (const evento of eventos) {
+    if (!unicos.has(evento.id)) unicos.set(evento.id, evento);
+  }
+  return [...unicos.values()].sort((a, b) => {
     if (a.dataAcontecimento && b.dataAcontecimento) {
       return b.dataAcontecimento.localeCompare(a.dataAcontecimento) || a.id.localeCompare(b.id);
     }
