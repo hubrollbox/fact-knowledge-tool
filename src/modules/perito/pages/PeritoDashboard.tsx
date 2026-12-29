@@ -7,6 +7,7 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
+import { DashboardSectionTitle } from '@/modules/experience/components/DashboardSectionTitle';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { DashboardMetricGrid } from '@/modules/experience/components/DashboardMetricGrid';
 import { QueryState } from '@/components/common/QueryState';
@@ -155,6 +156,7 @@ export function PeritoDashboard() {
       </DashboardMetricGrid>
 
       <section aria-label="Consulta de processos" className="space-y-3">
+        <DashboardSectionTitle>Consulta de processos</DashboardSectionTitle>
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative min-w-[220px] flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
