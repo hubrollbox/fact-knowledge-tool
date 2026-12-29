@@ -197,3 +197,14 @@ Commits principais: `01b42204900d809e32b8fc185ba1257032127b1b` (migração), `ca
 A ficha individual passou a permitir filtrar o historial clínico por tipo de registo e intervalo de datas, sem alterar os registos de origem. A lista distingue ausência de registos de ausência de resultados para os filtros aplicados. Commit: `79a1bdf6c2bd6a2cf077eeedd9b73b45c054626a`.
 
 A associação de documentos ao Cofre continua pendente: não foi criado armazenamento paralelo nem activado upload Vet. O gate Core/antimalware e o contrato de associações tipadas continuam a ser dependências obrigatórias.
+
+
+## Implementação posterior — consulta de ocupação e ciclo de vida da reserva
+
+Foi acrescentada a página `/canil/ocupacao`, com consulta por intervalo de datas, agrupamento pelas identificações textuais de box existentes e sinalização de possíveis sobreposições no mesmo box. Reservas sem box atribuído não são tratadas como se partilhassem o mesmo espaço. A página identifica explicitamente que não representa capacidade física validada.
+
+Na agenda, utilizadores com permissão de escrita podem registar entrada (`confirmada → checkin`), saída (`checkin → checkout`) e cancelamento (`confirmada → cancelada`). A alteração usa comparação do estado anterior no UPDATE para rejeitar transições concorrentes ou obsoletas; as políticas RLS existentes limitam a escrita ao workspace autorizado. Não foi criado um estado de proposta, porque o esquema actual só admite `confirmada`, `checkin`, `checkout` e `cancelada`.
+
+Commits: `2b367f6f8f0bf79f321020d4c2c9de1569208cae` (consulta por período), `38206b8c6227bc8b42b8bb8ed653340909e476f8` (página), `9522c0986c56aa29b565e4d10eb0cd9cdac36784` e `88c73372c99e25edcbdbdf9f24aa8aba14e233f9` (rota e navegação), `b4fb1cec8ee8a7bb024f150b1d455ca33f099db6` e `d47bace0f032202cbcf665ea22f321933c5c088d` (transições), `60a65e6327ff167414615fddde8e93ffc8e333c2` (conflitos sem box).
+
+**Pendente:** modelo aprovado de instalações/áreas/espaços, capacidade, associação por ID, controlo transaccional de lotação e sobreposição real, reconciliação do campo legado `box` e histórico auditável de transições. A implementação actual é uma vista operacional dos dados legados, não substitui esses requisitos. A migração estrutural não foi criada porque a issue exige aprovação do modelo antes da alteração da base de dados.
