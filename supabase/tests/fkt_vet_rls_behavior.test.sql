@@ -136,6 +136,20 @@ BEGIN
   WHERE id = 'f0000000-0000-4000-8000-000000000001';
   IF _count <> 1 THEN RAISE EXCEPTION 'Viewer should read its own reservations'; END IF;
 
+  SELECT count(*) INTO _count FROM public.canil_eventos_historico
+  WHERE animal_id = 'c0000000-0000-4000-8000-000000000001';
+  IF _count < 1 THEN RAISE EXCEPTION 'Viewer should read longitudinal history in its workspace'; END IF;
+
+  SELECT count(*) INTO _count FROM public.canil_eventos_historico
+  WHERE animal_id = 'c0000000-0000-4000-8000-000000000003';
+  IF _count <> 0 THEN RAISE EXCEPTION 'Viewer must not read longitudinal history from another workspace'; END IF;
+
+  IF has_table_privilege(current_user, 'public.canil_eventos_historico', 'INSERT')
+     OR has_table_privilege(current_user, 'public.canil_eventos_historico', 'UPDATE')
+     OR has_table_privilege(current_user, 'public.canil_eventos_historico', 'DELETE') THEN
+    RAISE EXCEPTION 'History must be append-only for authenticated clients';
+  END IF;
+
   SELECT count(*) INTO _count FROM public.canil_cachorros
   WHERE id = 'd1000000-0000-4000-8000-000000000001';
   IF _count <> 1 THEN RAISE EXCEPTION 'Viewer should read its own puppies'; END IF;
