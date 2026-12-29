@@ -106,7 +106,7 @@ function useModuleMetrics(slug: string, workspaceId?: string) {
 }
 
 function ModuleOperationalCard({ module, workspaceId }: { module: (typeof modulos)[number]; workspaceId?: string }) {
-  const { data, isLoading, isError } = useModuleMetrics(module.slug, workspaceId);
+  const { data, isLoading, isError, isFetching, refetch } = useModuleMetrics(module.slug, workspaceId);
   const Icon = module.slug === 'obras' ? Building2
     : module.slug === 'juridico' ? BriefcaseBusiness
     : module.slug === 'canil' ? Dog
@@ -115,7 +115,8 @@ function ModuleOperationalCard({ module, workspaceId }: { module: (typeof modulo
     : module.slug === 'fleet' ? CarFront : Layers;
 
   return (
-    <Link to={module.rotaPrincipal} className="group block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+    <div className="flex h-full flex-col gap-2">
+      <Link to={module.rotaPrincipal} className="group block flex-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
       <Card className="h-full transition-colors group-hover:border-primary/50">
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-base">
@@ -148,7 +149,18 @@ function ModuleOperationalCard({ module, workspaceId }: { module: (typeof modulo
           <span className="mt-3 inline-block text-xs font-medium text-primary">Abrir módulo</span>
         </CardContent>
       </Card>
-    </Link>
+      </Link>
+      {isError && (
+        <button
+          type="button"
+          className="self-start text-xs font-medium underline underline-offset-4 disabled:opacity-50"
+          onClick={() => void refetch()}
+          disabled={isFetching}
+        >
+          {isFetching ? 'A tentar novamente…' : 'Tentar novamente'}
+        </button>
+      )}
+    </div>
   );
 }
 
