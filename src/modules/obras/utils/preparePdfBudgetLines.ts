@@ -1,6 +1,6 @@
 import type { PdfBudgetCandidate } from './parsePdfBudgetRows';
 
-type PdfLineReview = { included: boolean; descricao: string; quantidade?: number; unidade?: string; precoUnitario?: number; subtotal?: number };
+type PdfLineReview = { included: boolean; descricao: string; quantidade?: number; unidade?: string; precoUnitario?: number; subtotal?: number; taxaIvaPercent?: number };
 
 export type PreparedPdfBudgetLine = {
   descricao: string;
@@ -13,7 +13,7 @@ export type PreparedPdfBudgetLine = {
   modo_preco: 'com_iva' | 'sem_iva';
   subtotal_origem: number;
   modo_iva_origem: 'com_iva' | 'sem_iva';
-  taxa_iva_origem: null;
+  taxa_iva_origem: number;
   source_row: number;
 };
 
@@ -52,6 +52,7 @@ export function preparePdfBudgetLines(
     const unidade = review[candidate.sourceRow]?.unidade ?? candidate.unidade;
     const precoUnitario = review[candidate.sourceRow]?.precoUnitario ?? candidate.precoUnitario;
     const subtotal = review[candidate.sourceRow]?.subtotal ?? candidate.subtotal;
+    const taxaIvaPercent = review[candidate.sourceRow]?.taxaIvaPercent;
     const isQuantityLine = quantidade !== undefined || precoUnitario !== undefined || Boolean(unidade);
     const isGlobalLine = !isQuantityLine && subtotal !== undefined;
     if (isQuantityLine && (quantidade === undefined || quantidade <= 0 || precoUnitario === undefined || precoUnitario < 0 || !unidade?.trim())) {
@@ -68,6 +69,11 @@ export function preparePdfBudgetLines(
     }
     if (candidate.reasons.length > 0) {
       warnings.push(`Linha PDF ${candidate.sourceRow}: ${candidate.reasons.join(' ')}`);
+    }
+
+    if (taxaIvaPercent === undefined || !Number.isFinite(taxaIvaPercent) || taxaIvaPercent < 0 || taxaIvaPercent > 100) {
+      errors.push(`Linha PDF ${candidate.sourceRow}: indique a taxa de IVA original (0 a 100%).`);
+      return;
     }
 
     const modoIvaOrigem = isGlobalLine ? globalSubtotalMode : budgetMode;
@@ -95,7 +101,7 @@ export function preparePdfBudgetLines(
       modo_preco: budgetMode,
       subtotal_origem: subtotal!,
       modo_iva_origem: modoIvaOrigem,
-      taxa_iva_origem: null,
+      taxa_iva_origem: taxaIvaPercent,
       source_row: candidate.sourceRow,
     });
   });
