@@ -33,6 +33,16 @@ describe('cronologia longitudinal do animal', () => {
     expect(ordenarEventosCronologia(input).map((item) => item.id)).toEqual(['registo-recente', 'registo-antigo']);
   });
 
+  it('ordena alterações do mesmo dia pelo instante do registo', () => {
+    const maisAntigo = { ...evento('alteracao-antiga', '2025-03-10'), dataRegisto: '2025-03-10T09:00:00Z' };
+    const maisRecente = { ...evento('alteracao-recente', '2025-03-10'), dataRegisto: '2025-03-10T15:00:00Z' };
+
+    expect(ordenarEventosCronologia([maisAntigo, maisRecente]).map((item) => item.id)).toEqual([
+      'alteracao-recente',
+      'alteracao-antiga',
+    ]);
+  });
+
   it('remove referências duplicadas sem alterar a lista original', () => {
     const original = evento('clinico-1', '2025-03-10');
     const repetido = { ...original, titulo: 'Cópia duplicada' };
