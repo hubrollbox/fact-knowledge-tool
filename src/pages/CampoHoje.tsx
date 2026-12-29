@@ -73,7 +73,7 @@ export default function CampoHoje() {
         <Card><CardContent className="space-y-2 py-4 text-sm"><p className="text-destructive">Não foi possível confirmar as atribuições de Perito. Essa área não será apresentada como disponível.</p><button type="button" className="font-medium underline" disabled={peritoAssignments.isFetching} onClick={() => void peritoAssignments.refetch()}>{peritoAssignments.isFetching ? 'A tentar novamente…' : 'Tentar novamente'}</button></CardContent></Card>
       ) : null}
 
-      {available.length === 0 ? (
+      {available.length === 0 && !obrasAssignments.isError && !peritoAssignments.isError ? (
         <Card><CardContent className="space-y-2 py-8 text-center">
           <ClipboardList className="mx-auto h-8 w-8 text-muted-foreground" />
           <p className="font-medium">Não existem áreas de Campo disponíveis</p>
