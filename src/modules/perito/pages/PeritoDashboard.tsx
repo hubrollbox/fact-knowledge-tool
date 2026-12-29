@@ -144,6 +144,8 @@ export function PeritoDashboard() {
         description="Processos de peritagem, imóveis e vistorias."
       />
 
+      
+
       <DashboardMetricGrid ariaLabel="Indicadores Perito" columns={3}>
 
         <DashboardMetricCard title="Processos" value={casesQuery.isError ? '—' : allCases.length} description={casesQuery.isError ? 'Não foi possível carregar' : 'Processos no workspace'} icon={<BriefcaseBusiness className="h-5 w-5" />} loading={casesQuery.isLoading} />
