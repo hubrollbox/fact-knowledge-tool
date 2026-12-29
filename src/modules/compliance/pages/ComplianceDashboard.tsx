@@ -278,7 +278,6 @@ export default function ComplianceDashboard() {
       <PageHeader
         title="FKT Conformidade"
         description="Perfil organizacional e registo de actividades de tratamento."
-        actions={canWrite && <Button onClick={() => { setEditingId(null); setFormOpen(true); setForm(emptyTreatment); setChangeReason(''); }}><Plus className="mr-2 h-4 w-4" />Nova actividade</Button>}
       />
       <section aria-label="Indicadores Compliance" className="grid gap-3 sm:grid-cols-3">
         <DashboardMetricCard title="Total de actividades" value={treatments.length} description="Registos existentes" icon={<FileText className="h-5 w-5" />} />
