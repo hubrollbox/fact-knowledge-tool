@@ -95,7 +95,14 @@ export function CoreProjectsSubjectsSummary() {
       ) : !workspaceId ? (
         <Card><CardContent className="p-4 text-sm text-muted-foreground">Sem workspace seleccionado.</CardContent></Card>
       ) : query.isError ? (
-        <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível carregar projectos e assuntos. Confirme as permissões de acesso.</CardContent></Card>
+        <Card role="alert">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <p className="text-sm text-muted-foreground">Não foi possível carregar projectos e assuntos. Confirme as permissões de acesso.</p>
+            <button type="button" className="text-sm font-medium underline" onClick={() => void query.refetch()} disabled={query.isFetching}>
+              Tentar novamente
+            </button>
+          </CardContent>
+        </Card>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           <Card>
