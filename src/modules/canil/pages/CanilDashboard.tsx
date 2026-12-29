@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { QueryState } from '@/components/common/QueryState';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { useNavigate } from 'react-router-dom';
-import { Dog, Calendar, Search } from 'lucide-react';
+import { Dog, Calendar, Search, Archive } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -68,6 +69,12 @@ export function CanilDashboard() {
           </>
         }
       />
+
+      <section aria-label="Indicadores Veterinária" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <DashboardMetricCard title="Animais activos" value={erroAnimais ? '—' : (animais?.length ?? 0)} description={erroAnimais ? 'Não foi possível carregar' : 'Registos activos'} icon={<Dog className="h-5 w-5" />} loading={loadingA} />
+        <DashboardMetricCard title="Animais arquivados" value={erroArquivados ? '—' : (animaisArquivados?.length ?? 0)} description={erroArquivados ? 'Não foi possível carregar' : 'Registos arquivados'} icon={<Archive className="h-5 w-5" />} loading={loadingArquivados} />
+        <DashboardMetricCard title="Total de animais" value={erroAnimais || erroArquivados ? '—' : (animais?.length ?? 0) + (animaisArquivados?.length ?? 0)} description="Activos e arquivados" icon={<Dog className="h-5 w-5" />} loading={loadingA || loadingArquivados} />
+      </section>
 
       <section className="space-y-4">
         <div>
