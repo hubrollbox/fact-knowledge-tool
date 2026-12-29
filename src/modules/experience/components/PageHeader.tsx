@@ -18,7 +18,7 @@ interface PageHeaderProps {
   descriptionClassName?: string;
 }
 
-export function PageHeader({ title, breadcrumbs, backTo, onBack, actions, children, className, titleAside }: PageHeaderProps) {
+export function PageHeader({ title, description, breadcrumbs, backTo, onBack, actions, children, className, titleAside, descriptionClassName }: PageHeaderProps) {
   return (
     <div className={cn('min-w-0 space-y-3', className)}>
       {breadcrumbs && <Breadcrumb><BreadcrumbList className="flex-wrap break-words">
@@ -36,6 +36,7 @@ export function PageHeader({ title, breadcrumbs, backTo, onBack, actions, childr
               <h1 className="min-w-0 break-words text-2xl font-bold leading-tight text-foreground">{title}</h1>
               {titleAside}
             </div>
+            {description != null && <p className={cn('text-sm text-muted-foreground', descriptionClassName)}>{description}</p>}
             {children}
           </div>
         </div>
