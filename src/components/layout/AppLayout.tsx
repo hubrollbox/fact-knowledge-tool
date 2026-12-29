@@ -157,27 +157,34 @@ export function AppLayout({ children }: AppLayoutProps) {
     ? [{ label: 'Administração FKT', href: '/admin', icon: ShieldCheck, exact: true }]
     : [];
   const moduleCreateItems = useMemo(() => {
-    const items: { label: string; href: string; icon: React.ElementType }[] = [];
-    if (activeModules.includes('obras')) items.push({ label: 'Nova obra', href: '/obras/nova', icon: HardHat });
-    if (activeModules.includes('perito')) items.push({ label: 'Novo processo de vistoria', href: '/perito#novo-processo', icon: ClipboardList });
-    if (activeModules.includes('juridico')) items.push({ label: 'Novo processo jurídico', href: '/juridico#novo-processo', icon: Scale });
-    if (activeModules.includes('compliance')) items.push({ label: 'Nova actividade de tratamento', href: '/compliance#nova-actividade', icon: ShieldCheck });
+    const items: { label: string; href: string; icon: React.ElementType; group: string }[] = [];
+    if (activeModules.includes('obras')) items.push({ label: 'Nova obra', href: '/obras/nova', icon: HardHat, group: 'FKT Obras' });
+    if (activeModules.includes('perito')) items.push({ label: 'Novo processo de vistoria', href: '/perito#novo-processo', icon: ClipboardList, group: 'FKT Vistoria' });
+    if (activeModules.includes('juridico')) items.push({ label: 'Novo processo jurídico', href: '/juridico#novo-processo', icon: Scale, group: 'FKT Jurídico' });
+    if (activeModules.includes('compliance')) items.push({ label: 'Nova actividade de tratamento', href: '/compliance#nova-actividade', icon: ShieldCheck, group: 'FKT Conformidade' });
     if (activeModules.includes('canil')) {
-      items.push({ label: 'Novo animal', href: '/canil/animal/novo', icon: Dog });
-      items.push({ label: 'Nova reserva', href: '/canil/reserva/nova', icon: Calendar });
+      items.push({ label: 'Novo animal', href: '/canil/animal/novo', icon: Dog, group: 'FKT Veterinária' });
+      items.push({ label: 'Nova reserva', href: '/canil/reserva/nova', icon: Calendar, group: 'FKT Veterinária' });
     }
     if (activeModules.includes('fleet')) {
-      items.push({ label: 'Novo activo de frota', href: '/fleet/assets?criar=activo', icon: CarFront });
-      items.push({ label: 'Nova pessoa de frota', href: '/fleet/people?criar=pessoa', icon: UserCircle });
-      items.push({ label: 'Novo contrato de frota', href: '/fleet/contracts?criar=contrato', icon: ClipboardCheck });
+      items.push({ label: 'Novo activo', href: '/fleet/assets?criar=activo', icon: CarFront, group: 'FKT Frotas' });
+      items.push({ label: 'Nova pessoa', href: '/fleet/people?criar=pessoa', icon: UserCircle, group: 'FKT Frotas' });
+      items.push({ label: 'Novo contrato', href: '/fleet/contracts?criar=contrato', icon: ClipboardCheck, group: 'FKT Frotas' });
     }
     if (activeModules.includes('inspect')) {
-      items.push({ label: 'Novo cliente (Inspecção)', href: '/inspect?criar=cliente', icon: Building2 });
-      items.push({ label: 'Novo estabelecimento (Inspecção)', href: '/inspect?criar=estabelecimento', icon: ClipboardCheck });
-      items.push({ label: 'Nova relação cliente / estabelecimento', href: '/inspect?criar=relacao', icon: Layers });
+      items.push({ label: 'Novo cliente', href: '/inspect?criar=cliente', icon: Building2, group: 'FKT Inspecção' });
+      items.push({ label: 'Novo estabelecimento', href: '/inspect?criar=estabelecimento', icon: ClipboardCheck, group: 'FKT Inspecção' });
+      items.push({ label: 'Nova relação cliente / estabelecimento', href: '/inspect?criar=relacao', icon: Layers, group: 'FKT Inspecção' });
     }
     return items;
   }, [activeModules]);
+  const moduleCreateGroups = useMemo(() => {
+    const groups = new Map<string, typeof moduleCreateItems>();
+    moduleCreateItems.forEach(item => {
+      groups.set(item.group, [...(groups.get(item.group) ?? []), item]);
+    });
+    return Array.from(groups.entries()).map(([label, items]) => ({ label, items }));
+  }, [moduleCreateItems]);
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
   const allSecondaryItems = [...workItems, tasksItem, ...informationItems, ...organizationItems, ...archiveItems, ...financeItems, ...allModuleItems, ...globalAdminItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
@@ -315,8 +322,8 @@ export function AppLayout({ children }: AppLayoutProps) {
   <div className="flex shrink-0 items-center gap-1">
     {canWrite && <DropdownMenu>
       <DropdownMenuTrigger asChild><Button type="button" size="default" className="h-10 gap-2 px-4 font-semibold shadow-sm ring-1 ring-primary/20 hover:shadow-md" aria-label="Criar novo registo"><Plus className="h-5 w-5" /><span>Criar</span></Button></DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[min(52rem,calc(100vw-1.5rem))] p-3">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <DropdownMenuContent align="end" className="w-[min(72rem,calc(100vw-1.5rem))] p-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <section className="min-w-0 space-y-1" aria-label="Criações Core">
             <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Core</p>
             <DropdownMenuItem onSelect={() => navigate('/tarefas#nova-tarefa')}><ListTodo className="mr-2 h-4 w-4" />Tarefa</DropdownMenuItem>
@@ -328,16 +335,16 @@ export function AppLayout({ children }: AppLayoutProps) {
           </section>
           {hasOwnerAccess && <section className="min-w-0 space-y-1" aria-label="Organização e perfis">
             <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Organização e perfis</p>
-            <DropdownMenuItem onSelect={() => navigate('/gestao#workspace-team')}><UserCircle className="mr-2 h-4 w-4" />Gerir perfis e acessos</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => navigate('/gestao#workspace-team')}><UserCircle className="mr-2 h-4 w-4" />Convidar utilizador / atribuir perfil</DropdownMenuItem>
           </section>}
-          {moduleCreateItems.length > 0 && <section className="min-w-0 space-y-1" aria-label="Criações dos módulos">
-            <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Módulos activos</p>
-            {moduleCreateItems.map(item => (
+          {moduleCreateGroups.map(group => <section key={group.label} className="min-w-0 space-y-1" aria-label={`Criações ${group.label}`}>
+            <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group.label}</p>
+            {group.items.map(item => (
               <DropdownMenuItem key={item.href} onSelect={() => navigate(item.href)}>
                 <item.icon className="mr-2 h-4 w-4" />{item.label}
               </DropdownMenuItem>
             ))}
-          </section>}
+          </section>)}
         </div>
       </DropdownMenuContent>
     </DropdownMenu>}
