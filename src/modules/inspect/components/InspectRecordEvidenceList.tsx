@@ -30,6 +30,11 @@ const db = supabase as any;
 const MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 
+function isTransportFailure(error: unknown) {
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  return /failed to fetch|networkerror|load failed|fetch failed|network request failed|timeout|connection/i.test(message);
+}
+
 export function InspectRecordEvidenceList({ recordKind, records, preferCamera = false }: Props) {
   const [evidence, setEvidence] = useState<EvidenceRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -112,7 +117,14 @@ export function InspectRecordEvidenceList({ recordKind, records, preferCamera = 
       await refresh();
       toast({ title: 'Evidência anexada' });
     } catch (error) {
-      toast({ title: 'Não foi possível anexar a evidência', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+      toast({
+        title: isTransportFailure(error) ? 'Envio da evidência não confirmado' : 'Não foi possível anexar a evidência',
+        description: isTransportFailure(error)
+          ? 'A ligação foi interrompida. O ficheiro pode ter sido recebido; actualize a lista de evidências antes de repetir o envio.'
+          : error instanceof Error ? error.message : 'Erro inesperado',
+        variant: 'destructive',
+      });
+      if (isTransportFailure(error)) await refresh();
     } finally {
       setBusyRecordId(null);
     }
