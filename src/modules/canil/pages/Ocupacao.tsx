@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { toast } from '@/hooks/use-toast';
-import { useCreateEspaco, useCreateInstalacao, useEspacos, useHistoricoReserva, useInstalacoes } from '../hooks/useAlojamento';
+import { useCreateEspaco, useCreateInstalacao, useEspacos, useHistoricoReserva, useInstalacoes, useUpdateEspaco, useUpdateInstalacao } from '../hooks/useAlojamento';
 import { useReservasPeriodo } from '../hooks/useReservasPeriodo';
 
 const today = () => format(new Date(), 'yyyy-MM-dd');
@@ -38,6 +38,8 @@ export function Ocupacao() {
   const { data: espacos, isLoading: espacosLoading, isError: espacosError, refetch: refetchEspacos } = useEspacos();
   const createInstalacao = useCreateInstalacao();
   const createEspaco = useCreateEspaco();
+  const updateEspaco = useUpdateEspaco();
+  const updateInstalacao = useUpdateInstalacao();
   const [nomeInstalacao, setNomeInstalacao] = useState('');
   const [descricaoInstalacao, setDescricaoInstalacao] = useState('');
   const [instalacaoId, setInstalacaoId] = useState('');
@@ -78,6 +80,34 @@ export function Ocupacao() {
       return { key, box: label, items, conflitos, capacidade: espaco?.capacidade ?? null, ocupacaoMaxima };
     });
   }, [reservas]);
+
+  const alternarInstalacao = async (id: string, activo: boolean) => {
+    try {
+      await updateInstalacao.mutateAsync({ id, activo: !activo });
+      toast({ title: activo ? 'Instalação desactivada' : 'Instalação activada' });
+    } catch (error) {
+      toast({ title: 'Não foi possível alterar a instalação', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+    }
+  };
+
+  const alterarEstadoEspaco = async (id: string, estado: 'operacional' | 'manutencao' | 'inactivo') => {
+    try {
+      await updateEspaco.mutateAsync({ id, estado });
+      toast({ title: 'Estado do espaço actualizado' });
+    } catch (error) {
+      toast({ title: 'Não foi possível alterar o espaço', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+    }
+  };
+
+  const ajustarCapacidade = async (id: string, capacidade: number) => {
+    if (capacidade < 1) return;
+    try {
+      await updateEspaco.mutateAsync({ id, capacidade });
+      toast({ title: 'Capacidade actualizada' });
+    } catch (error) {
+      toast({ title: 'Não foi possível alterar a capacidade', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+    }
+  };
 
   const invalidRange = !desde || !ate || desde > ate;
 
@@ -138,10 +168,20 @@ export function Ocupacao() {
             : instalacoesError || espacosError ? <div className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível carregar a estrutura de alojamento.</span><Button size="sm" variant="outline" onClick={() => { void refetchInstalacoes(); void refetchEspacos(); }}>Tentar novamente</Button></div>
             : !instalacoes?.length ? <p className="text-sm text-muted-foreground">Ainda não existem instalações configuradas.</p>
             : instalacoes.map((instalacao) => <div key={instalacao.id} className="rounded-md border p-3">
-              <div className="font-medium">{instalacao.nome}{!instalacao.activo ? ' · Inactiva' : ''}</div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-medium">{instalacao.nome}{!instalacao.activo ? ' · Inactiva' : ''}</div>
+                {canWrite && <Button size="sm" variant="outline" disabled={updateInstalacao.isPending} onClick={() => void alternarInstalacao(instalacao.id, instalacao.activo)}>{instalacao.activo ? 'Desactivar' : 'Activar'}</Button>}
+              </div>
               {instalacao.descricao && <p className="text-sm text-muted-foreground">{instalacao.descricao}</p>}
-              <div className="mt-2 flex flex-wrap gap-2">
-                {(espacos ?? []).filter((espaco) => espaco.instalacao_id === instalacao.id).map((espaco) => <Badge key={espaco.id} variant={espaco.estado === 'operacional' ? 'secondary' : 'outline'}>{espaco.nome} · {espaco.capacidade} lugares · {espaco.estado}</Badge>)}
+              <div className="mt-2 space-y-2">
+                {(espacos ?? []).filter((espaco) => espaco.instalacao_id === instalacao.id).map((espaco) => <div key={espaco.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/40 p-2">
+                  <div className="min-w-0"><div className="text-sm font-medium">{espaco.nome}</div><div className="text-xs text-muted-foreground">{espaco.capacidade} lugares · {espaco.estado}</div></div>
+                  {canWrite && <div className="flex flex-wrap items-center gap-1">
+                    <Button size="sm" variant="outline" disabled={updateEspaco.isPending} onClick={() => void ajustarCapacidade(espaco.id, espaco.capacidade - 1)} aria-label={`Diminuir capacidade de ${espaco.nome}`}>−</Button>
+                    <Button size="sm" variant="outline" disabled={updateEspaco.isPending} onClick={() => void ajustarCapacidade(espaco.id, espaco.capacidade + 1)} aria-label={`Aumentar capacidade de ${espaco.nome}`}>+</Button>
+                    <Button size="sm" variant="outline" disabled={updateEspaco.isPending} onClick={() => void alterarEstadoEspaco(espaco.id, espaco.estado === 'operacional' ? 'manutencao' : espaco.estado === 'manutencao' ? 'inactivo' : 'operacional')}>{espaco.estado === 'operacional' ? 'Manutenção' : espaco.estado === 'manutencao' ? 'Inactivar' : 'Activar'}</Button>
+                  </div>}
+                </div>)}
                 {!(espacos ?? []).some((espaco) => espaco.instalacao_id === instalacao.id) && <span className="text-xs text-muted-foreground">Sem espaços registados.</span>}
               </div>
             </div>)}
