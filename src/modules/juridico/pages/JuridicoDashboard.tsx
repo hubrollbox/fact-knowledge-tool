@@ -4,6 +4,7 @@ import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { DashboardMetricGrid } from '@/modules/experience/components/DashboardMetricGrid';
 import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
+import { DashboardSectionTitle } from '@/modules/experience/components/DashboardSectionTitle';
 import { useProcessos } from '../hooks/useProcessos';
 import { usePrazosUrgentes } from '../hooks/usePrazos';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
@@ -78,6 +79,7 @@ export function JuridicoDashboard() {
       ) : null}
 
       <section aria-label="Consulta de processos" className="space-y-3">
+        <DashboardSectionTitle>Consulta de processos</DashboardSectionTitle>
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <QueryState loading skeletonRows={3}>{null}</QueryState>
