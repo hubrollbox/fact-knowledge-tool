@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import { QueryState } from '@/components/common/QueryState';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { HardHat, Plus, MapPin, Building2, AlertCircle, Search } from 'lucide-react';
+import { HardHat, MapPin, Building2, AlertCircle, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { useObras, useOcorrenciasAbertas } from '../hooks/useObras';
@@ -24,11 +25,10 @@ export function ObrasDashboard() {
   ), [obras, termo]);
 
   return (
-    <div className="space-y-6">
+    <DashboardPageContainer>
       <PageHeader
         title="FKT Obras"
         description="Visitas, ocorrências, fotografias e acções no terreno."
-        actions={canWrite && <Button asChild size="sm"><Link to="/obras/nova"><Plus className="h-4 w-4 mr-1" />Nova obra</Link></Button>}
       />
 
       <section aria-label="Indicadores Works" className="grid gap-3 sm:grid-cols-2">
@@ -103,6 +103,6 @@ export function ObrasDashboard() {
           </>
         )}
       </section>
-    </div>
+    </DashboardPageContainer>
   );
 }

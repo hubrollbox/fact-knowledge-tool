@@ -1,12 +1,27 @@
 # FKT — Matriz de capacidades Campo / Escritório
 
-**Estado:** especificação de produto e inventário inicial  
+**Estado:** inventário técnico histórico, com decisão de produto actualizada em 29-12-2026  
 **Base técnica:** `main`, commit `82f7f2e8b0b3b0f4cc3a1577765803636f6af8c9`  
 **Issue de acompanhamento:** [#468 — Arquitectura transversal Campo / Escritório](https://github.com/hubrollbox/fact-knowledge-tool/issues/468)
 
+## 1. Decisão de produto actualizada — 29-12-2026
+
+A decisão mais recente define dois destinos de aplicação, sobre a mesma plataforma FKT:
+
+- **FKT Campo:** aplicação móvel dedicada aos fluxos de trabalho no terreno.
+- **FKT Escritório:** aplicação para computador e experiência web, com versão móvel gratuita prevista no modelo de produto.
+
+As duas aplicações partilham identidade, workspace, permissões, dados e backend. Não são módulos, contas ou workspaces independentes. A distribuição dos artefactos de avaliação não equivale a validação de instalação, actualização e utilização funcional em equipamentos reais. Consultar o README para o estado actual das releases e respectivas limitações.
+
+O inventário e as matrizes abaixo descrevem capacidades técnicas observadas em datas anteriores. Não devem ser interpretados como prova de que todas as capacidades planeadas estão implementadas. A prioridade actual é concluir a preparação para testes físicos; o funcionamento offline transversal não faz parte dos critérios imediatos.
+
+### Dimensões funcionais
+
+Campo e Escritório continuam a descrever contextos de trabalho transversais: Campo privilegia recolha e execução autorizada; Escritório privilegia análise, gestão e decisão. Esta distinção funcional não implica que exista um único binário nem que o dispositivo determine automaticamente o modo.
+
 ## 1. Princípio
 
-Campo e Escritório são modos de trabalho da mesma plataforma, não aplicações, contas ou workspaces diferentes.
+Campo e Escritório são experiências da mesma plataforma, não contas ou workspaces diferentes.
 
 - **Campo** (designação comercial possível: Terreno): executar, consultar informação essencial, recolher dados e evidências e completar operações autorizadas.
 - **Escritório:** preparar, analisar, rever, configurar, comparar, decidir e produzir entregáveis.

@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { QueryState } from '@/components/common/QueryState';
 import { Button } from '@/components/ui/button';
@@ -135,11 +136,10 @@ export function PeritoDashboard() {
   }, [casesQuery.data, search, statusFilter]);
 
   return (
-    <div className="space-y-6">
+    <DashboardPageContainer>
       <PageHeader
         title="FKT Vistoria"
         description="Processos de peritagem, imóveis e vistorias."
-        actions={canWrite && <Button onClick={() => setDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo processo</Button>}
       />
 
       <section aria-label="Indicadores Perito" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -221,6 +221,6 @@ export function PeritoDashboard() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </DashboardPageContainer>
   );
 }

@@ -6,13 +6,15 @@ O FKT é uma plataforma portuguesa de gestão técnica com evidência, orientada
 
 A plataforma combina o FKT Core, serviços transversais e módulos especializados. Uma conta pode participar em vários espaços de trabalho, trabalhando num espaço activo de cada vez. Os módulos especializados partilham a base comum, mas mantêm os seus próprios processos, dados e permissões.
 
+A navegação autenticada organiza o trabalho transversal e apresenta apenas os módulos activos no workspace. A Agenda agrupa a entrada para Tarefas; a área «Criar» reúne operações gerais do Core e acrescenta operações dos módulos activos, respeitando as permissões do utilizador. Os painéis do Core podem apresentar indicadores operacionais agregados quando existe integração implementada; os registos especializados continuam a pertencer aos respectivos módulos.
+
 O FKT não é uma ferramenta de fact-checking, um ERP genérico, um software de manutenção nem uma plataforma de detecção de desinformação.
 
 ## FKT Core
 
 O FKT Core é a base funcional da plataforma e pode ser utilizado gratuitamente, sem período experimental ou prazo automático de conversão para pagamento. Inclui a gestão transversal de espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda e acompanhamento da actividade.
 
-A área Finance (Tesouraria) integra o Core e não é um módulo adicional. O FKT Cofre é o serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. A listagem de documentos do Cofre está disponível no Core para utilizadores autorizados. Os percursos de carregamento, análise antimalware, disponibilização/descarga segura e integração transversal continuam sujeitos a validação; não existe verificação universal de todos os ficheiros. A capacidade de armazenamento será definida por plano, com possibilidade de contratação de capacidade adicional através de addons; os limites e preços ainda não estão aprovados.
+A Tesouraria integra o Core e não é um módulo adicional. O FKT Cofre é o serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. A listagem de documentos do Cofre está disponível no Core para utilizadores autorizados. Os percursos de carregamento, análise antimalware, disponibilização/descarga segura e integração transversal continuam sujeitos a validação; não existe verificação universal de todos os ficheiros. A capacidade de armazenamento será definida por plano, com possibilidade de contratação de capacidade adicional através de addons; os limites e preços ainda não estão aprovados.
 
 As condições de acesso e a regra de elegibilidade por inactividade constam dos Termos e Condições públicos.
 
@@ -24,7 +26,7 @@ As condições de acesso e a regra de elegibilidade por inactividade constam dos
 - [FKT Vistoria](https://v0-fact-knowledge-tool.vercel.app/modulos/perito) — organização de vistorias técnicas imobiliárias. Estado público: em preparação; sem acesso público aberto.
 - [FKT Jurídico](https://v0-fact-knowledge-tool.vercel.app/modulos/juridico) — dossiers, factos, documentos, prazos e estruturação de análise FIRAC. Está em avaliação exclusivamente por convite e não está disponível para utilização operacional.
 - [FKT Veterinária](https://v0-fact-knowledge-tool.vercel.app/modulos/vet) — informação de animais, ninhadas e alojamento. Estado público: em preparação; sem acesso público aberto.
-- [FKT Frotas](https://v0-fact-knowledge-tool.vercel.app/modulos/fleet) — base operacional em regime de activação controlada por workspace: activos, pessoas, afectações, contratos, eventos, manutenção e importação/exportação CSV. Eventos com custo positivo geram automaticamente um compromisso a pagar na Tesouraria do mesmo workspace, sem criar movimento de caixa ou liquidação. A criação automática de receitas, o acesso documental pelo Cofre e o pipeline persistente de importações não estão implementados. Não existe integração automática Uber/Bolt nem formatos específicos validados.
+- [FKT Frotas](https://v0-fact-knowledge-tool.vercel.app/modulos/fleet) — base operacional em regime de activação controlada por workspace: activos, pessoas, afectações, contratos e versões, eventos, manutenção e importação/exportação CSV por lotes persistentes. Eventos com custo positivo podem originar compromissos a pagar na Tesouraria. Valores de receita expressamente registados numa versão contratual podem originar compromissos a receber associados ao contrato e à contraparte. Cálculos variáveis identificados em importações exigem revisão e aprovação humana antes de criar um compromisso. Os recebimentos e pagamentos efectivos são registados pela liquidação na Tesouraria; criar um compromisso não cria movimento de caixa. A integração documental pelo Cofre continua em desenvolvimento. Não existe sincronização automática nem API directa Uber/Bolt; os formatos específicos dessas plataformas não estão validados.
 
 A apresentação de um módulo no catálogo descreve o seu âmbito e não significa que esteja operacional. A disponibilidade e o acesso são indicados na respectiva página.
 

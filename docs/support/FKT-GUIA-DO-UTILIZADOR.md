@@ -98,7 +98,22 @@ Um workspace pode reunir mais do que um módulo activo. A organização, a equip
 - Se uma fonte estiver indisponível ou só tiver carregado parte dos resultados, a interface deve indicar essa limitação; a contagem de itens carregados não equivale ao total de pendências.
 - A activação de um módulo e as permissões de cada utilizador continuam a ser verificadas separadamente. A presença de um módulo na navegação não concede permissões adicionais.
 
+### Navegação e criação global
+
+A navegação apresenta as áreas transversais e os módulos activos no workspace, de acordo com as permissões do utilizador.
+
+- **Hoje** abre o painel do FKT Core.
+- **Agenda** é uma família de navegação que contém a entrada **Tarefas**. Pode expandir ou recolher a família no menu.
+- As restantes áreas transversais incluem Informação, Projectos e Assuntos, Cofre e Tesouraria, conforme os acessos disponíveis.
+- No telemóvel, a navegação principal usa **Hoje**, **Campo** e **Mais**. O painel «Mais» reúne as restantes áreas disponíveis.
+- Os menus dos módulos apresentam apenas destinos existentes e módulos activos no workspace.
+
+A acção global **Criar** reúne as operações gerais do Core e acrescenta as operações dos módulos activos. As opções especializadas só aparecem quando o módulo correspondente está activo; a execução continua sujeita às permissões do utilizador. Se uma opção não aparecer, confirme o módulo activo e as permissões atribuídas. Desactivar um módulo não significa apagar os registos que já lhe pertencem.
+
 ## FKT Core
+
+O painel do Core pode apresentar informação agregada de actividade e indicadores dos módulos quando essa integração está implementada. Estes indicadores são uma visão de acompanhamento: não substituem os registos nem os históricos mantidos em cada módulo.
+
 
 ### Tesouraria
 

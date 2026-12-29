@@ -1,12 +1,14 @@
 import { QueryState } from '@/components/common/QueryState';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
+import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { useProcessos } from '../hooks/useProcessos';
 import { usePrazosUrgentes } from '../hooks/usePrazos';
 import { ProcessoCard } from '../components/ProcessoCard';
 import { PrazosBadge } from '../components/PrazosBadge';
 import { Button } from '@/components/ui/button';
-import { Plus, Briefcase } from 'lucide-react';
+import { Plus, Briefcase, CalendarClock, FileText } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
@@ -44,17 +46,17 @@ export function JuridicoDashboard() {
   }, [processos, search]);
 
   return (
-    <div className="space-y-6">
+    <DashboardPageContainer>
       <PageHeader
         title="FKT Jurídico"
         description="Gestão de processos jurídicos."
-        actions={
-          <Button onClick={() => setNovoOpen(true)}>
-            <Plus className="mr-1.5 h-4 w-4" />
-            Novo processo
-          </Button>
-        }
       />
+
+      <section aria-label="Indicadores Jurídico" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <DashboardMetricCard title="Processos" value={processosError ? '—' : (processos?.length ?? 0)} description={processosError ? 'Não foi possível carregar' : 'Processos no workspace'} icon={<Briefcase className="h-5 w-5" />} loading={isLoading} />
+        <DashboardMetricCard title="Prazos urgentes" value={prazosError ? '—' : (prazosUrgentes?.length ?? 0)} description={prazosError ? 'Não foi possível carregar' : 'Nos próximos 7 dias'} icon={<CalendarClock className="h-5 w-5" />} />
+        <DashboardMetricCard title="Resultados da pesquisa" value={processosError ? '—' : processosFiltrados.length} description="Processos correspondentes ao filtro" icon={<FileText className="h-5 w-5" />} loading={isLoading} />
+      </section>
 
       {prazosError ? (
         <section role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
@@ -118,6 +120,6 @@ export function JuridicoDashboard() {
       <ClientesConflitosCard />
 
       <ProcessoNovoDialog open={novoOpen} onOpenChange={setNovoOpen} />
-    </div>
+    </DashboardPageContainer>
   );
 }
