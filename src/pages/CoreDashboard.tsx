@@ -7,6 +7,8 @@ import { CoreFinanceSummary } from '@/components/dashboard/CoreFinanceSummary';
 import { CoreProjectsSubjectsSummary } from '@/components/dashboard/CoreProjectsSubjectsSummary';
 import { ActiveModuleDashboardCards } from '@/components/dashboard/ActiveModuleDashboardCards';
 import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { DashboardSectionTitle } from '@/modules/experience/components/DashboardSectionTitle';
 
 export default function CoreDashboard() {
   const { isLoading, isError, isModulesError } = useModuloActivo();
@@ -14,6 +16,10 @@ export default function CoreDashboard() {
   return (
     <AppLayout>
       <DashboardPageContainer>
+      <PageHeader
+        title="Painel de gestão"
+        description="Visão transversal da actividade, tesouraria e operações do workspace."
+      />
       <CountdownWidgetsBoard />
       <CoreFinanceSummary />
       <ActiveModuleDashboardCards />
@@ -32,14 +38,21 @@ export default function CoreDashboard() {
           </div>
         ) : (
           <>
-            <section className="min-w-0" aria-label="O que exige a minha atenção">
+            <section className="min-w-0 space-y-3" aria-label="O que exige a minha atenção">
+              <DashboardSectionTitle>O que exige a minha atenção</DashboardSectionTitle>
               <CoreAttentionBoard />
             </section>
-            <GlobalAdminSupportToday />
+            <section className="min-w-0 space-y-3" aria-label="Apoio administrativo">
+              <DashboardSectionTitle>Apoio administrativo</DashboardSectionTitle>
+              <GlobalAdminSupportToday />
+            </section>
           </>
         )}
       </div>
-      <CoreProjectsSubjectsSummary />
+      <section className="space-y-3" aria-label="Projectos e assuntos">
+        <DashboardSectionTitle>Projectos e assuntos</DashboardSectionTitle>
+        <CoreProjectsSubjectsSummary />
+      </section>
       </DashboardPageContainer>
     </AppLayout>
   );
