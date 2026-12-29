@@ -245,6 +245,7 @@ export function PeritoInspectionDetail() {
         queryClient.invalidateQueries({ queryKey: ['perito-inspection', workspace?.id, caseId, inspectionId] }),
         queryClient.invalidateQueries({ queryKey: ['perito-inspections', workspace?.id, caseId] }),
         queryClient.invalidateQueries({ queryKey: ['perito-property-history-inspections', workspace?.id] }),
+        queryClient.invalidateQueries({ queryKey: ['perito-inspection-status-events', workspace?.id, inspectionId] }),
       ]);
       toast.success('Estado da vistoria actualizado.');
     },
