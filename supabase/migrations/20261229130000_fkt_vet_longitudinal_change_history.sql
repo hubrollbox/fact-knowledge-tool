@@ -48,28 +48,28 @@ DECLARE
 BEGIN
   IF TG_OP = 'DELETE' THEN
     _old := to_jsonb(OLD);
-    _entity_id := OLD.id;
-    _workspace_id := OLD.workspace_id;
-    _animal_id := CASE WHEN _entity = 'animal' THEN OLD.id ELSE OLD.animal_id END;
+    _entity_id := (_old ->> 'id')::uuid;
+    _workspace_id := (_old ->> 'workspace_id')::uuid;
+    _animal_id := CASE WHEN _entity = 'animal' THEN _entity_id ELSE (_old ->> 'animal_id')::uuid END;
     _event := 'deleted';
   ELSIF TG_OP = 'INSERT' THEN
     _new := to_jsonb(NEW);
-    _entity_id := NEW.id;
-    _workspace_id := NEW.workspace_id;
-    _animal_id := CASE WHEN _entity = 'animal' THEN NEW.id ELSE NEW.animal_id END;
+    _entity_id := (_new ->> 'id')::uuid;
+    _workspace_id := (_new ->> 'workspace_id')::uuid;
+    _animal_id := CASE WHEN _entity = 'animal' THEN _entity_id ELSE (_new ->> 'animal_id')::uuid END;
     _event := 'created';
-    IF _entity = 'animal' AND coalesce((NEW).activo, true) = false THEN
+    IF _entity = 'animal' AND coalesce((_new ->> 'activo')::boolean, true) = false THEN
       _event := 'archived';
     END IF;
   ELSE
     _old := to_jsonb(OLD);
     _new := to_jsonb(NEW);
-    _entity_id := NEW.id;
-    _workspace_id := NEW.workspace_id;
-    _animal_id := CASE WHEN _entity = 'animal' THEN NEW.id ELSE NEW.animal_id END;
+    _entity_id := (_new ->> 'id')::uuid;
+    _workspace_id := (_new ->> 'workspace_id')::uuid;
+    _animal_id := CASE WHEN _entity = 'animal' THEN _entity_id ELSE (_new ->> 'animal_id')::uuid END;
     _event := 'updated';
-    IF _entity = 'animal' AND OLD.activo IS DISTINCT FROM NEW.activo THEN
-      _event := CASE WHEN NEW.activo THEN 'restored' ELSE 'archived' END;
+    IF _entity = 'animal' AND (_old ->> 'activo') IS DISTINCT FROM (_new ->> 'activo') THEN
+      _event := CASE WHEN (_new ->> 'activo')::boolean THEN 'restored' ELSE 'archived' END;
     END IF;
     IF _old IS NOT DISTINCT FROM _new THEN
       RETURN NEW;
