@@ -70,6 +70,7 @@ export function ObrasDashboard() {
           error={isError ? 'Não foi possível carregar as obras.' : null}
           empty={!isLoading && !isError && !obras?.length}
           emptyMessage="Ainda não existem obras. Crie a primeira obra para começar a registar visitas, ocorrências e fotos."
+          emptyAction={canWrite ? <Button asChild size="sm"><Link to="/obras/nova">Criar primeira obra</Link></Button> : null}
           onRetry={() => { void refetchObras(); }}
           skeletonRows={3}
         >
