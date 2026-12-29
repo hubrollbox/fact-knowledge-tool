@@ -15,8 +15,10 @@ type ModuleMetrics = {
   notConfigured?: boolean;
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Queries aggregate module tables whose generated client types differ by module.
 const db = supabase as any;
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Shared helper receives Supabase count queries from separate module schemas.
 async function countRows(query: any): Promise<number> {
   const { count, error } = await query;
   if (error) throw error;
