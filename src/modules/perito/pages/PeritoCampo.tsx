@@ -271,6 +271,19 @@ export function PeritoCampoVistoria() {
       return (data ?? []) as InspectionStatusEvent[];
     },
   });
+  const technicianQuery = useQuery({
+    queryKey: ['perito-field-inspection-technician-label', inspection?.workspace_id, inspectionId],
+    enabled: !!inspection?.workspace_id && !!inspection?.id,
+    queryFn: async () => {
+      const { data, error } = await (db as any).rpc('perito_inspection_technician_label', {
+        _workspace_id: inspection!.workspace_id,
+        _inspection_id: inspection!.id,
+      });
+      if (error) throw error;
+      return data as string | null;
+    },
+  });
+
   const propertyQuery = useQuery({
     queryKey: ['perito-field-inspection-property', inspection?.workspace_id, inspection?.property_id],
     enabled: !!inspection?.workspace_id && !!inspection?.property_id,
@@ -398,6 +411,10 @@ export function PeritoCampoVistoria() {
       </div>
       <Card><CardHeader><CardTitle className="text-base">Histórico de estados</CardTitle></CardHeader><CardContent className="space-y-2">
         {statusEventsQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar histórico…</p> : statusEventsQuery.isError ? <div className="space-y-2"><p className="text-sm text-destructive">Não foi possível carregar o histórico de estados.</p><Button size="sm" variant="outline" onClick={() => void statusEventsQuery.refetch()}>Tentar novamente</Button></div> : !(statusEventsQuery.data ?? []).length ? <p className="text-sm text-muted-foreground">Ainda não existem alterações de estado registadas.</p> : (statusEventsQuery.data ?? []).map((event) => <div key={event.id} className="flex flex-wrap items-center justify-between gap-2 border-b pb-2 last:border-0"><p className="text-sm">{statusLabels[event.from_status] ?? event.from_status} → {statusLabels[event.to_status] ?? event.to_status}</p><p className="text-xs text-muted-foreground">{event.changed_by_name} · {new Date(event.changed_at).toLocaleString('pt-PT')}</p></div>)}
+      </CardContent></Card>
+      <Card><CardContent className="flex flex-wrap items-center gap-2 py-4">
+        <p className="text-xs text-muted-foreground">Técnico responsável</p>
+        {technicianQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar…</p> : technicianQuery.isError ? <div className="flex items-center gap-2"><p className="text-sm text-destructive">Não foi possível carregar o responsável.</p><Button size="sm" variant="outline" onClick={() => void technicianQuery.refetch()}>Tentar novamente</Button></div> : <p className="text-sm font-medium">{technicianQuery.data ?? 'Sem técnico atribuído'}</p>}
       </CardContent></Card>
       {inspection.property_id && <Card><CardContent className="flex items-start gap-3 py-4"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" /><div><p className="text-xs text-muted-foreground">Imóvel da vistoria</p><p className="font-medium">{propertyQuery.data?.address ?? 'Imóvel associado'}</p><p className="text-xs text-muted-foreground">{[propertyQuery.data?.postal_code, propertyQuery.data?.locality].filter(Boolean).join(' · ')}</p></div></CardContent></Card>}
       <FieldObservationForm
