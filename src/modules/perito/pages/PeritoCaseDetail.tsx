@@ -26,6 +26,49 @@ type Participant = { id: string; display_name: string; participant_role: string;
 
 const inspectionLabels: Record<string, string> = { planned: 'Planeada', in_progress: 'Em curso', completed: 'Concluída', cancelled: 'Cancelada' };
 
+
+function PeritoInspectionPropertyAssignment({ workspaceId, caseId, inspectionId, caseProperties, properties }: {
+  workspaceId: string;
+  caseId: string;
+  inspectionId: string;
+  caseProperties: CaseProperty[];
+  properties: PropertyRecord[];
+}) {
+  const [propertyId, setPropertyId] = useState('');
+  const queryClient = useQueryClient();
+  const assignProperty = useMutation({
+    mutationFn: async () => {
+      if (!propertyId) throw new Error('Seleccione o imóvel.');
+      const { error } = await (supabase as any).rpc('perito_assign_inspection_property', {
+        _workspace_id: workspaceId, _inspection_id: inspectionId, _property_id: propertyId,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['perito-inspections', workspaceId, caseId] }),
+        queryClient.invalidateQueries({ queryKey: ['perito-property-history-inspections', workspaceId] }),
+      ]);
+      toast.success('Imóvel associado à vistoria.');
+    },
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível associar o imóvel à vistoria.'),
+  });
+
+  return <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed p-2">
+    <span className="text-xs text-muted-foreground">Vistoria antiga sem imóvel associado:</span>
+    <Select value={propertyId} onValueChange={setPropertyId}>
+      <SelectTrigger className="h-8 min-w-[180px] flex-1"><SelectValue placeholder="Seleccionar imóvel" /></SelectTrigger>
+      <SelectContent>{caseProperties.map((link) => {
+        const property = properties.find((item) => item.id === link.property_id);
+        return <SelectItem key={link.property_id} value={link.property_id}>{property?.address ?? 'Imóvel sem morada'}{link.is_primary ? ' · Principal' : ''}</SelectItem>;
+      })}</SelectContent>
+    </Select>
+    <Button size="sm" variant="outline" onClick={() => assignProperty.mutate()} disabled={!propertyId || assignProperty.isPending}>
+      {assignProperty.isPending ? 'A associar…' : 'Associar'}
+    </Button>
+  </div>;
+}
+
 export function PeritoCaseDetail() {
   const { id } = useParams<{ id: string }>();
   const { workspace } = useModuloActivo();
@@ -203,7 +246,7 @@ export function PeritoCaseDetail() {
 
         {inspectionsQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> : inspectionsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as vistorias.</p> : !inspectionsQuery.data?.length ? (
           <Card><CardContent className="py-8 text-center"><ClipboardList className="mx-auto mb-2 h-8 w-8 text-muted-foreground/50" /><p className="text-sm text-muted-foreground">Ainda não existem vistorias neste processo.</p></CardContent></Card>
-        ) : <div className="grid gap-3 md:grid-cols-2">{inspectionsQuery.data.map((inspection) => <Link key={inspection.id} to={`/perito/processo/${id}/vistoria/${inspection.id}`} className="block"><Card className="h-full transition-colors hover:border-primary/50"><CardHeader className="pb-2"><div className="flex items-center justify-between gap-2"><CardTitle className="text-base">Vistoria</CardTitle><Badge variant="outline">{inspectionLabels[inspection.status] ?? inspection.status}</Badge></div></CardHeader><CardContent className="space-y-2 text-sm text-muted-foreground">{inspection.property_id && <p><strong className="text-foreground">Imóvel:</strong> {(propertiesQuery.data ?? []).find((property) => property.id === inspection.property_id)?.address ?? 'Imóvel associado'}</p>}{!inspection.property_id && <p className="text-amber-700 dark:text-amber-400">Imóvel ainda não identificado nesta vistoria.</p>}{inspection.scheduled_at && <p className="flex items-center gap-2"><CalendarClock className="h-4 w-4" />Agendada para {new Date(inspection.scheduled_at).toLocaleString('pt-PT')}</p>}{inspection.methodology && <p><strong className="text-foreground">Metodologia:</strong> {inspection.methodology}</p>}{inspection.limitations && <p><strong className="text-foreground">Limitações:</strong> {inspection.limitations}</p>}<PeritoInspectionAssignment workspaceId={workspace!.id} inspectionId={inspection.id} assignedTechnicianId={inspection.lead_technician_id} canWrite={canWrite} /></CardContent></Card></Link>)}</div>}
+        ) : <div className="grid gap-3 md:grid-cols-2">{inspectionsQuery.data.map((inspection) => <div key={inspection.id} className="space-y-2"><Link to={`/perito/processo/${id}/vistoria/${inspection.id}`} className="block"><Card className="h-full transition-colors hover:border-primary/50"><CardHeader className="pb-2"><div className="flex items-center justify-between gap-2"><CardTitle className="text-base">Vistoria</CardTitle><Badge variant="outline">{inspectionLabels[inspection.status] ?? inspection.status}</Badge></div></CardHeader><CardContent className="space-y-2 text-sm text-muted-foreground">{inspection.property_id && <p><strong className="text-foreground">Imóvel:</strong> {(propertiesQuery.data ?? []).find((property) => property.id === inspection.property_id)?.address ?? 'Imóvel associado'}</p>}{!inspection.property_id && <p className="text-amber-700 dark:text-amber-400">Imóvel ainda não identificado nesta vistoria.</p>}{inspection.scheduled_at && <p className="flex items-center gap-2"><CalendarClock className="h-4 w-4" />Agendada para {new Date(inspection.scheduled_at).toLocaleString('pt-PT')}</p>}{inspection.methodology && <p><strong className="text-foreground">Metodologia:</strong> {inspection.methodology}</p>}{inspection.limitations && <p><strong className="text-foreground">Limitações:</strong> {inspection.limitations}</p>}</CardContent></Card></Link><PeritoInspectionAssignment workspaceId={workspace!.id} inspectionId={inspection.id} assignedTechnicianId={inspection.lead_technician_id} canWrite={canWrite} />{canWrite && !inspection.property_id && <PeritoInspectionPropertyAssignment workspaceId={workspace!.id} caseId={id!} inspectionId={inspection.id} caseProperties={casePropertiesQuery.data ?? []} properties={propertiesQuery.data ?? []} />}</div>)}</div>}
         {showNewInspection && <Card><CardHeader><CardTitle className="text-base">Preparar vistoria</CardTitle></CardHeader><CardContent className="space-y-3">
           <div className="space-y-1"><label className="text-sm font-medium">Imóvel abrangido</label><Select value={selectedInspectionPropertyId} onValueChange={setSelectedInspectionPropertyId}><SelectTrigger><SelectValue placeholder="Seleccionar imóvel do processo" /></SelectTrigger><SelectContent>{(casePropertiesQuery.data ?? []).map((link) => { const property = (propertiesQuery.data ?? []).find((item) => item.id === link.property_id); return <SelectItem key={link.property_id} value={link.property_id}>{property?.address ?? 'Imóvel sem morada disponível'}{link.is_primary ? ' · Principal' : ''}</SelectItem>; })}</SelectContent></Select>{!casePropertiesQuery.isLoading && !casePropertiesQuery.isError && !casePropertiesQuery.data?.length && <p className="text-xs text-destructive">Associe primeiro um imóvel a este processo para poder criar a vistoria.</p>}{casePropertiesQuery.isError && <p className="text-xs text-destructive">Não foi possível carregar os imóveis do processo.</p>}</div>
           <div className="space-y-1"><label htmlFor="perito-methodology" className="text-sm font-medium">Metodologia (opcional)</label><Textarea id="perito-methodology" value={methodology} onChange={(event) => setMethodology(event.target.value)} placeholder="Ex.: inspecção visual e medições não destrutivas." /></div>
