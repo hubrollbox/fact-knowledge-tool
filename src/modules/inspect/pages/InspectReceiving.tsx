@@ -1,6 +1,7 @@
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { CampoHeader } from '@/core/campo/CampoHeader';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
@@ -30,6 +31,8 @@ function localDateTimeValue() {
 }
 
 function InspectReceivingWorkspace() {
+  const [searchParams] = useSearchParams();
+  const fieldMode = searchParams.get('campo') === '1';
   const { workspace, activeModules } = useModuloActivo();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -311,9 +314,8 @@ function InspectReceivingWorkspace() {
       )}
     <div className="w-full space-y-6 print:hidden">
       <div className="space-y-2">
-        <Button variant="ghost" size="sm" asChild><Link to="/inspect"><ArrowLeft className="mr-2 h-4 w-4" />Voltar à carteira</Link></Button>
-        <p className="text-sm font-medium text-muted-foreground">FKT Inspect</p>
-        <PageHeader title="Recepção alimentar" description={<>Regista a entrega, avalia cada artigo e conserva o histórico da decisão. Não é um sistema de compras ou gestão de stock.</>} />
+        <Button variant="ghost" size="sm" asChild><Link to={fieldMode ? "/inspect/campo" : "/inspect"}><ArrowLeft className="mr-2 h-4 w-4" />{fieldMode ? "Voltar ao Campo" : "Voltar à carteira"}</Link></Button>
+        {fieldMode ? <CampoHeader moduleName="FKT Inspecção" title="Recepção alimentar" description="Regista a entrega, avalia cada artigo e conserva o histórico da decisão." /> : <><p className="text-sm font-medium text-muted-foreground">FKT Inspect</p><PageHeader title="Recepção alimentar" description={<>Regista a entrega, avalia cada artigo e conserva o histórico da decisão. Não é um sistema de compras ou gestão de stock.</>} /></>}
       </div>
 
       <Card>
@@ -376,7 +378,7 @@ function InspectReceivingWorkspace() {
           </CardContent></Card>
 
             <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ClipboardCheck className="h-5 w-5" />Artigos e decisão</CardTitle></CardHeader><CardContent className="space-y-4">
-              {selectedReceipt && <div className="flex flex-wrap items-center justify-between gap-2"><InspectRecordEvidenceList recordKind="receipt" records={receipts.filter(receipt => receipt.id === selectedReceipt).map(receipt => ({ id: receipt.id, date: receipt.received_at }))} /><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)} disabled={pageQueriesLoading || failedQueries.length > 0}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button></div>}
+              {selectedReceipt && <div className="flex flex-wrap items-center justify-between gap-2"><InspectRecordEvidenceList recordKind="receipt" preferCamera={fieldMode} records={receipts.filter(receipt => receipt.id === selectedReceipt).map(receipt => ({ id: receipt.id, date: receipt.received_at }))} /><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)} disabled={pageQueriesLoading || failedQueries.length > 0}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button></div>}
               {!selectedReceipt && <p className="text-sm text-muted-foreground">Seleccione uma recepção ou crie uma nova para registar os artigos entregues.</p>}
               {selectedReceipt && currentReceipt?.overall_status === 'pending_review' && canReceive && (
                 <form onSubmit={addReceiptItem} className="space-y-3 rounded-md border p-3">
@@ -424,7 +426,7 @@ function InspectReceivingWorkspace() {
                   {item.condition_status === 'accepted' && currentReceipt && ['accepted', 'partially_accepted'].includes(currentReceipt.overall_status) && (!item.quantity || !item.unit_code) && <p className="text-xs text-muted-foreground">Para registar lotes, esta linha necessita de quantidade e unidade definidas na recepção.</p>}
                 </div>;
               })}{items.length === 0 && <p className="py-3 text-sm text-muted-foreground">Ainda não foram registados artigos.</p>}</div>}
-              {selectedReceipt && <InspectRecordEvidenceList recordKind="receipt_item" records={items.map(item => ({ id: item.id, date: item.created_at }))} />}
+              {selectedReceipt && <InspectRecordEvidenceList recordKind="receipt_item" preferCamera={fieldMode} records={items.map(item => ({ id: item.id, date: item.created_at }))} />}
               {selectedReceipt && currentReceipt?.overall_status === 'pending_review' && canReceive && <div className="border-t pt-4"><p className="mb-2 text-xs text-muted-foreground">A finalização é definitiva. Confirme que todos os artigos estão classificados.</p><Button onClick={finalizeReceipt} disabled={busy || !canFinalize}>Finalizar recepção</Button></div>}
               {selectedReceipt && currentReceipt && currentReceipt.overall_status !== 'pending_review' && <div className="rounded-md border bg-muted/30 p-3"><p className="font-medium">Recepção finalizada</p><p className="text-sm text-muted-foreground">{statusLabel[currentReceipt.overall_status]}. O registo é imutável; a decisão ficou guardada no histórico.</p></div>}
               {lotLinksQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os lotes associados às linhas.</p>}
@@ -439,5 +441,7 @@ function InspectReceivingWorkspace() {
 }
 
 export default function InspectReceiving() {
+  const [searchParams] = useSearchParams();
+  if (searchParams.get("campo") === "1") return <InspectReceivingWorkspace />;
   return <ProtectedRoute><AppLayout><InspectReceivingWorkspace /></AppLayout></ProtectedRoute>;
 }
