@@ -20,7 +20,7 @@ import { useCreateReserva } from '../hooks/useReservaCreate';
 
 export function NovaReserva() {
   const navigate = useNavigate();
-  const { data: animais } = useAnimais();
+  const { data: animais, isLoading: animaisLoading, isError: animaisError, refetch: refetchAnimais } = useAnimais();
   const create = useCreateReserva();
   const [form, setForm] = useState({
     animal_id: '', data_entrada: '', data_saida: '', box: '',
@@ -35,13 +35,26 @@ export function NovaReserva() {
       toast({ title: 'Preenche animal e datas', variant: 'destructive' });
       return;
     }
+    if (form.data_saida <= form.data_entrada) {
+      toast({ title: 'Data de saída inválida', description: 'A saída tem de ser posterior à entrada.', variant: 'destructive' });
+      return;
+    }
+    const preco = form.preco_dia.trim() === '' ? null : Number(form.preco_dia);
+    if (preco !== null && (!Number.isFinite(preco) || preco < 0)) {
+      toast({ title: 'Preço por dia inválido', description: 'Indica um valor igual ou superior a zero.', variant: 'destructive' });
+      return;
+    }
+    if (animaisError || animaisLoading || !animais?.some((animal) => animal.id === form.animal_id)) {
+      toast({ title: 'Animal indisponível', description: 'Actualiza a lista e selecciona um animal válido.', variant: 'destructive' });
+      return;
+    }
     try {
       await create.mutateAsync({
         animal_id: form.animal_id,
         data_entrada: form.data_entrada,
         data_saida: form.data_saida,
         box: form.box || null,
-        preco_dia: form.preco_dia ? Number(form.preco_dia) : null,
+        preco_dia: preco,
         instrucoes: form.instrucoes || null,
       });
       toast({ title: 'Reserva criada' });
@@ -60,7 +73,7 @@ export function NovaReserva() {
           <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <Label htmlFor="animal">Animal *</Label>
-              <Select value={form.animal_id} onValueChange={(v) => set('animal_id', v)}>
+              <Select disabled={animaisLoading || animaisError || !animais?.length} value={form.animal_id} onValueChange={(v) => set('animal_id', v)}>
                 <SelectTrigger><SelectValue placeholder="Seleccionar animal" /></SelectTrigger>
                 <SelectContent>
                   {animais?.map((a) => (
@@ -68,6 +81,9 @@ export function NovaReserva() {
                   ))}
                 </SelectContent>
               </Select>
+              {animaisLoading && <p className="mt-1 text-xs text-muted-foreground">A carregar animais…</p>}
+              {animaisError && <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-destructive"><span>Não foi possível carregar os animais.</span><Button type="button" size="sm" variant="outline" onClick={() => void refetchAnimais()}>Tentar novamente</Button></div>}
+              {!animaisLoading && !animaisError && !animais?.length && <p className="mt-1 text-xs text-muted-foreground">Não existem animais activos para reservar.</p>}
             </div>
             <div>
               <Label htmlFor="entrada">Data de entrada *</Label>
@@ -91,7 +107,7 @@ export function NovaReserva() {
             </div>
             <div className="sm:col-span-2 flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => navigate('/canil')}>Cancelar</Button>
-              <Button type="submit" disabled={create.isPending}>
+              <Button type="submit" disabled={create.isPending || animaisLoading || animaisError || !animais?.length}>
                 {create.isPending && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
                 Criar reserva
               </Button>
