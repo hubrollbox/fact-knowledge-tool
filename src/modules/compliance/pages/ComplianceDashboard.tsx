@@ -10,6 +10,7 @@ import { DashboardPageContainer } from '@/modules/experience/components/Dashboar
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { DashboardMetricGrid } from '@/modules/experience/components/DashboardMetricGrid';
 import { DashboardSectionTitle } from '@/modules/experience/components/DashboardSectionTitle';
+import { QueryState } from '@/components/common/QueryState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -263,14 +264,13 @@ export default function ComplianceDashboard() {
   const selected = treatments.find((item) => item.id === selectedId);
 
   if (profileQuery.isLoading || treatmentsQuery.isLoading || roleLoading) {
-    return <div className="flex min-h-[45vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
+    return <div className="mx-auto w-full max-w-3xl py-8"><QueryState loading skeletonRows={3}>{null}</QueryState></div>;
   }
   if (profileQuery.isError || treatmentsQuery.isError) {
     const loadError = getComplianceLoadError([profileQuery.error, treatmentsQuery.error]);
     return (
-      <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-4 text-sm">
-        <p className="font-semibold text-destructive">{loadError.title}</p>
-        <p className="mt-1 text-muted-foreground">{loadError.message}</p>
+      <div className="mx-auto w-full max-w-3xl py-8">
+        <QueryState error={`${loadError.title} ${loadError.message}`} onRetry={() => void Promise.all([profileQuery.refetch(), treatmentsQuery.refetch()])}>{null}</QueryState>
       </div>
     );
   }
@@ -312,7 +312,7 @@ export default function ComplianceDashboard() {
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3"><DashboardSectionTitle level={3} className="flex items-center gap-2 text-lg font-semibold normal-case tracking-normal text-foreground"><FileText className="h-5 w-5" /> Actividades de tratamento</DashboardSectionTitle><Button type="button" size="sm" variant="outline" onClick={() => exportTreatments(treatments)} disabled={treatments.length === 0}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></CardHeader>
           <CardContent className="space-y-4">
-            {treatments.length === 0 ? <p className="py-6 text-sm text-muted-foreground">Ainda não existem actividades registadas.</p> : (
+            {treatments.length === 0 ? <QueryState empty emptyMessage="Ainda não existem actividades registadas." /> : (
               <div className="divide-y">
                 {treatments.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setSelectedId(item.id)}>
@@ -345,14 +345,13 @@ export default function ComplianceDashboard() {
           <Card>
             <CardHeader><DashboardSectionTitle level={3} className="flex items-center gap-2 text-lg font-semibold normal-case tracking-normal text-foreground"><History className="h-5 w-5" /> Histórico de revisões</DashboardSectionTitle></CardHeader>
             <CardContent className="space-y-3">
-              {revisionsQuery.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> :
-                revisionsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar o histórico.</p> :
-                (revisionsQuery.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Sem revisões registadas.</p> :
-                <ol className="space-y-3">{revisionsQuery.data!.map((revision) => <li key={revision.id} className="border-l-2 pl-3">
+              <QueryState loading={revisionsQuery.isLoading} error={revisionsQuery.isError ? 'Não foi possível carregar o histórico.' : null} empty={!revisionsQuery.isLoading && !revisionsQuery.isError && (revisionsQuery.data ?? []).length === 0} emptyMessage="Sem revisões registadas." onRetry={() => void revisionsQuery.refetch()} skeletonRows={2}>
+                <ol className="space-y-3">{revisionsQuery.data?.map((revision) => <li key={revision.id} className="border-l-2 pl-3">
                   <p className="text-sm font-medium">Revisão {revision.revision_number}</p>
                   <p className="text-xs text-muted-foreground">{new Date(revision.created_at).toLocaleString('pt-PT')}</p>
                   <p className="mt-1 text-sm">{revision.change_reason}</p>
-                </li>)}</ol>}
+                </li>)}</ol>
+              </QueryState>
             </CardContent>
           </Card>
         </>}
