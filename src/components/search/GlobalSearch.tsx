@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
 
 type SearchResult = {
   module: string;
@@ -51,6 +52,8 @@ const MODULE_LABELS: Record<string, string> = {
 };
 
 export function GlobalSearch() {
+  const { activeModules } = useModuloActivo();
+  const availableModules = useMemo(() => MODULES.filter(item => !item.value || item.value === 'core' || (item.value === 'works' && activeModules.includes('obras')) || (item.value === 'lex' && activeModules.includes('juridico')) || (item.value === 'vet' && activeModules.includes('canil'))), [activeModules]);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
@@ -100,7 +103,7 @@ export function GlobalSearch() {
   });
 
   const results = useQuery({
-    queryKey: ['fkt-global-search', debounced, module, recordType, workspaceId, obraId, dateFrom, dateTo, status],
+    queryKey: ['fkt-global-search', debounced, module, recordType, workspaceId, obraId, dateFrom, dateTo, status, activeModules],
     enabled: open && debounced.length >= 2,
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc('fkt_global_search', {
@@ -115,7 +118,7 @@ export function GlobalSearch() {
         p_limit: 50,
       });
       if (error) throw error;
-      return ((data ?? []) as SearchResult[]).filter((result) => result.module !== 'dev');
+      return ((data ?? []) as SearchResult[]).filter((result) => result.module !== 'dev' && (result.module === 'core' || (result.module === 'works' && activeModules.includes('obras')) || (result.module === 'lex' && activeModules.includes('juridico')) || (result.module === 'vet' && activeModules.includes('canil'))));
     },
   });
 
@@ -161,7 +164,7 @@ export function GlobalSearch() {
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             <select aria-label="Módulo" className="h-9 rounded-md border bg-background px-2 text-sm" value={module} onChange={(e) => { setModule(e.target.value); setRecordType(''); }}>
-              {MODULES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+              {availableModules.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
             </select>
             <select aria-label="Tipo de registo" className="h-9 rounded-md border bg-background px-2 text-sm" value={recordType} onChange={(e) => setRecordType(e.target.value)}>
               {TYPES.filter((item) => !module || item.value === '' || (module === 'works' && ['obra','visita','ocorrencia','documento','analise'].includes(item.value)) || (module === 'lex' && ['processo','facto','questao','fonte','documento','analise'].includes(item.value)) || (module === 'vet' && ['animal','registo_clinico'].includes(item.value)) || (module === 'core' && ['disciplina','topico','dossier','documento','facto'].includes(item.value))).map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
