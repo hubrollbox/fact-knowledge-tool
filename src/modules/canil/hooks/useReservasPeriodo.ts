@@ -10,7 +10,7 @@ export function useReservasPeriodo(desde: string, ate: string) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('canil_reservas')
-        .select('*, animal:canil_animais(id, nome, raca)')
+        .select('*, animal:canil_animais(id, nome, raca), espaco:canil_espacos(id, nome, capacidade, estado, instalacao:canil_instalacoes(id, nome))')
         .eq('workspace_id', workspaceId!)
         .neq('estado', 'cancelada')
         .lte('data_entrada', ate)
