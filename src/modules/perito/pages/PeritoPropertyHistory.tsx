@@ -188,7 +188,7 @@ export function PeritoPropertyHistory() {
     if (dateTo && localDate > dateTo) return false;
     return true;
   });
-  const availableStatuses = [...new Map(timeline.map((item) => [item.statusKey, item.status])).entries()];
+  const availableStatuses = [...new Map(timeline.map((item) => [item.statusKey, item.status] as const)).entries()];
 
   const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casePropertyLinksQuery.isLoading || casesQuery.isLoading)) || (!!propertyId && inspectionsQuery.isLoading) || (propertyAttributableCaseIds.length > 0 && reportsQuery.isLoading);
   const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (!!propertyId && inspectionsQuery.isError) || (propertyAttributableCaseIds.length > 0 && reportsQuery.isError);
