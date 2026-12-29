@@ -190,3 +190,10 @@ Foi acrescentada à `main` uma primeira implementação funcional de eventos rep
 Commits principais: `01b42204900d809e32b8fc185ba1257032127b1b` (migração), `ca9eb14c126b195ebfbf1b5a150a7c0e973c9d16` (página), `2e059d4bfec2966b3b5d4a7f85cc6ef24ea2c850` (cronologia), `05ffc2e476f3c66cd6acf3ea145e96ba933a7ea0` (actividade Core).
 
 **Limite de validação:** a migração permanece apenas no repositório; não foi aplicada à Supabase remota. Não foram executados testes nem validação autenticada. A issue #1130 mantém-se aberta até validação real, incluindo RLS, histórico e fluxo desktop/mobile.
+
+
+## Implementação posterior — filtros do histórico sanitário
+
+A ficha individual passou a permitir filtrar o historial clínico por tipo de registo e intervalo de datas, sem alterar os registos de origem. A lista distingue ausência de registos de ausência de resultados para os filtros aplicados. Commit: `79a1bdf6c2bd6a2cf077eeedd9b73b45c054626a`.
+
+A associação de documentos ao Cofre continua pendente: não foi criado armazenamento paralelo nem activado upload Vet. O gate Core/antimalware e o contrato de associações tipadas continuam a ser dependências obrigatórias.
