@@ -488,7 +488,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
           <section aria-label="Core" className="space-y-1">
             <div className="flex min-w-0 items-center gap-1">
-              <NavLink to={workItems[0].href} end={workItems[0].exact} className={({ isActive }) => cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, workItems[0]) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+              <NavLink to={workItems[0].href} end={workItems[0].exact} className={({ isActive }) => cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors', isActive || itemIsActive(location.pathname, workItems[0]) ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted')}>
                 <CalendarDays className="h-4 w-4" />Agenda
               </NavLink>
               <Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("work")} aria-expanded={openModules.includes("work")} aria-label={openModules.includes("work") ? "Recolher Agenda" : "Expandir Agenda"} className="ml-auto h-8 w-8 shrink-0">
@@ -529,9 +529,9 @@ export function AppLayout({ children }: AppLayoutProps) {
                     return (
                       <section key={group.slug} className={cn('space-y-1', group.themeClass)}>
                         <>{group.links.length === 0 ? (
-                          <NavLink to={group.primary.href} end={group.primary.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><group.primary.icon className="h-4 w-4" />{group.label}</NavLink>
+                          <NavLink to={group.primary.href} end={group.primary.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors', isActive || active ? 'bg-primary/10 text-primary' : 'text-primary hover:bg-primary/10')}><group.primary.icon className="h-4 w-4" />{group.label}</NavLink>
                         ) : <div className="flex min-w-0 flex-row items-center gap-1">
-                          <NavLink to={group.primary.href} end={group.primary.exact} className={({ isActive }) => cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md border border-primary/15 bg-primary/[0.045] px-3 py-2.5 text-sm font-medium hover:bg-primary/10', isActive || active ? 'border-primary/40 bg-primary/10' : '')}>
+                          <NavLink to={group.primary.href} end={group.primary.exact} className={({ isActive }) => cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md border border-primary/20 bg-primary/[0.06] px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10', isActive || active ? 'border-primary/40 bg-primary/10' : '')}>
                             <group.primary.icon className="h-4 w-4 shrink-0" /><span className="truncate">{group.label}</span>
                           </NavLink>
                           <Button type="button" variant="ghost" size="icon" onClick={() => toggleModule(group.slug)} aria-expanded={expanded} aria-label={expanded ? 'Recolher ' + group.label : 'Expandir ' + group.label} className="ml-auto h-8 w-8 shrink-0">
