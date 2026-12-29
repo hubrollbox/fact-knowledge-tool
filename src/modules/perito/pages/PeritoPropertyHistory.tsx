@@ -89,6 +89,7 @@ function PeritoInspectionComparison({ inspections, workspaceId }: { inspections:
 export function PeritoPropertyHistory() {
   const { propertyId } = useParams<{ propertyId: string }>();
   const { workspace } = useModuloActivo();
+  const [timelineFilter, setTimelineFilter] = useState<'all' | 'inspection' | 'report'>('all');
 
   const propertyQuery = useQuery({
     queryKey: ['perito-property-history-property', workspace?.id, propertyId],
@@ -143,6 +144,8 @@ export function PeritoPropertyHistory() {
     ...(reportsQuery.data ?? []).map((item) => ({ id: item.id, kind: 'report' as const, date: item.created_at, caseId: item.case_id, title: item.title, status: reportStatus[item.status] ?? item.status, detail: 'Relatório' })),
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()), [inspectionsQuery.data, reportsQuery.data]);
 
+  const visibleTimeline = timeline.filter((item) => timelineFilter === 'all' || item.kind === timelineFilter);
+
   const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casesQuery.isLoading || inspectionsQuery.isLoading || reportsQuery.isLoading));
   const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casesQuery.isError || inspectionsQuery.isError || reportsQuery.isError));
   const property = propertyQuery.data;
@@ -161,17 +164,27 @@ export function PeritoPropertyHistory() {
           </Card>
           {inspectionsQuery.data && inspectionsQuery.data.length >= 2 && <PeritoInspectionComparison inspections={inspectionsQuery.data} workspaceId={workspace!.id} />}
           <section className="space-y-3">
-            <div className="flex items-center gap-2"><History className="h-5 w-5" /><h2 className="text-lg font-semibold">Linha temporal</h2></div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2"><History className="h-5 w-5" /><h2 className="text-lg font-semibold">Linha temporal</h2><Badge variant="secondary">{timeline.length}</Badge></div>
+              <div className="flex flex-wrap gap-1" role="group" aria-label="Filtrar linha temporal">
+                <Button size="sm" variant={timelineFilter === 'all' ? 'default' : 'outline'} onClick={() => setTimelineFilter('all')}>Tudo</Button>
+                <Button size="sm" variant={timelineFilter === 'inspection' ? 'default' : 'outline'} onClick={() => setTimelineFilter('inspection')}>Vistorias</Button>
+                <Button size="sm" variant={timelineFilter === 'report' ? 'default' : 'outline'} onClick={() => setTimelineFilter('report')}>Relatórios</Button>
+              </div>
+            </div>
             {timeline.length === 0 ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Ainda não existem vistorias ou relatórios associados a este imóvel.</CardContent></Card> :
-              <div className="space-y-3">{timeline.map((item) => {
+              visibleTimeline.length === 0 ? <Card><CardContent className="py-6 text-center text-sm text-muted-foreground">Não existem registos deste tipo no histórico do imóvel.</CardContent></Card> :
+              <div className="space-y-3">{visibleTimeline.map((item) => {
                 const linkedCase = casesById.get(item.caseId);
                 return <Card key={item.kind + item.id}><CardContent className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 gap-3">
                     {item.kind === 'inspection' ? <ClipboardCheck className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" /> : <FileText className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />}
                     <div className="min-w-0 space-y-1"><p className="font-medium">{item.title}</p><p className="text-sm text-muted-foreground">{linkedCase ? linkedCase.reference + ' · ' + linkedCase.title : 'Processo associado'}</p><div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span className="flex items-center gap-1"><CalendarClock className="h-3.5 w-3.5" />{new Date(item.date).toLocaleString('pt-PT')}</span><Badge variant="outline">{item.status}</Badge><Badge variant="secondary">{item.detail}</Badge></div></div>
                   </div>
-                  {item.kind === 'inspection' && <Button asChild variant="outline" size="sm"><Link to={'/perito/processo/' + item.caseId + '/vistoria/' + item.id}>Abrir vistoria</Link></Button>}
-                  {item.kind === 'report' && <Button asChild variant="outline" size="sm"><Link to={'/perito/processo/' + item.caseId}>Abrir processo</Link></Button>}
+                  <div className="flex flex-wrap gap-2">
+                    {item.kind === 'inspection' && <Button asChild variant="outline" size="sm"><Link to={'/perito/processo/' + item.caseId + '/vistoria/' + item.id}>Abrir vistoria</Link></Button>}
+                    <Button asChild variant="ghost" size="sm"><Link to={'/perito/processo/' + item.caseId}>Abrir processo</Link></Button>
+                  </div>
                 </CardContent></Card>;
               })}</div>}
           </section>
