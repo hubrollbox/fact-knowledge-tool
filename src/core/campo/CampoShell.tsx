@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { LogOut, House, CircleHelp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
@@ -36,8 +36,8 @@ export function CampoShell({ moduleName, workspaceName, onSignOut, children }: C
       {children}
       <nav aria-label="Navegação Campo" className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <div className="mx-auto grid min-h-16 max-w-2xl grid-cols-2 gap-2 px-3 py-2">
-          <Link to="/campo" className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-md text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><House className="h-5 w-5" aria-hidden="true" />Hoje</Link>
-          <Link to="/ajuda-suporte" className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-md text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><CircleHelp className="h-5 w-5" aria-hidden="true" />Ajuda</Link>
+          <NavLink to="/campo" end className={({ isActive }) => `flex min-h-12 flex-col items-center justify-center gap-1 rounded-md text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isActive ? "text-primary" : "text-muted-foreground"}`}><House className="h-5 w-5" aria-hidden="true" />Hoje</NavLink>
+          <NavLink to="/ajuda-suporte" className={({ isActive }) => `flex min-h-12 flex-col items-center justify-center gap-1 rounded-md text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isActive ? "text-primary" : "text-muted-foreground"}`}><CircleHelp className="h-5 w-5" aria-hidden="true" />Ajuda</NavLink>
         </div>
       </nav>
     </div>
