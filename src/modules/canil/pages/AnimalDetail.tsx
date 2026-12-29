@@ -201,7 +201,7 @@ export function AnimalDetail() {
         </TabsContent>
 
         <TabsContent value="ficha" className="mt-4">
-          <Card>
+          <Card id={`nascimento-${animal.id}`} className={eventoSelecionado === `nascimento-${animal.id}` ? "ring-2 ring-primary" : undefined}>
             <CardContent className="p-6">
               {aEditar ? (
                 <form onSubmit={guardarEdicao} className="grid gap-4 sm:grid-cols-2">
