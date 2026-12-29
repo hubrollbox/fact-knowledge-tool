@@ -70,10 +70,10 @@ BEGIN
   SELECT sexo INTO _animal_sexo
   FROM public.canil_animais
   WHERE workspace_id = NEW.workspace_id AND id = NEW.animal_id
-    AND (TG_OP = 'UPDATE' OR activo = true);
+    AND ((TG_OP = 'UPDATE' AND NEW.animal_id = OLD.animal_id) OR activo = true);
 
   IF NOT FOUND THEN
-    RAISE EXCEPTION 'O animal principal não existe, não está activo ou não pertence ao workspace'
+    RAISE EXCEPTION 'O animal principal não existe, não tem o sexo exigido ou não pertence ao workspace'
       USING ERRCODE = '23503';
   END IF;
   IF _animal_sexo IS DISTINCT FROM 'femea' THEN
@@ -85,9 +85,9 @@ BEGIN
     SELECT sexo INTO _parceiro_sexo
     FROM public.canil_animais
     WHERE workspace_id = NEW.workspace_id AND id = NEW.parceiro_animal_id
-      AND (TG_OP = 'UPDATE' OR activo = true);
+      AND ((TG_OP = 'UPDATE' AND NEW.parceiro_animal_id IS NOT DISTINCT FROM OLD.parceiro_animal_id) OR activo = true);
     IF NOT FOUND OR _parceiro_sexo IS DISTINCT FROM 'macho' THEN
-      RAISE EXCEPTION 'O parceiro de acasalamento tem de ser um macho activo do mesmo workspace'
+      RAISE EXCEPTION 'O parceiro de acasalamento tem de ser um macho do mesmo workspace'
         USING ERRCODE = '23514';
     END IF;
   END IF;
