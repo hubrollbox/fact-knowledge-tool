@@ -54,6 +54,27 @@ function PeritoInspectionComparison({ inspections, workspaceId }: { inspections:
     },
   });
   const areaNames = new Map((comparisonQuery.data?.areas ?? []).map((area) => [area.id, area.name]));
+  const comparisonAnomalyTypes = useMemo(() => {
+    const byInspection = new Map<string, Map<string, { label: string; count: number }>>();
+    for (const observation of comparisonQuery.data?.observations ?? []) {
+      const label = observation.anomaly_type?.trim();
+      if (!label) continue;
+      const key = label.toLocaleLowerCase('pt-PT');
+      const current = byInspection.get(observation.inspection_id) ?? new Map<string, { label: string; count: number }>();
+      const entry = current.get(key) ?? { label, count: 0 };
+      entry.count += 1;
+      current.set(key, entry);
+      byInspection.set(observation.inspection_id, current);
+    }
+    const first = byInspection.get(leftId) ?? new Map();
+    const second = byInspection.get(rightId) ?? new Map();
+    return [...new Set([...first.keys(), ...second.keys()])].map((key) => ({
+      key,
+      label: first.get(key)?.label ?? second.get(key)!.label,
+      firstCount: first.get(key)?.count ?? 0,
+      secondCount: second.get(key)?.count ?? 0,
+    })).sort((a, b) => a.label.localeCompare(b.label, 'pt-PT'));
+  }, [comparisonQuery.data?.observations, leftId, rightId]);
   const renderSide = (inspectionId: string) => {
     const rows = (comparisonQuery.data?.observations ?? []).filter((item) => item.inspection_id === inspectionId);
     return <div className="space-y-3">
@@ -80,10 +101,17 @@ function PeritoInspectionComparison({ inspections, workspaceId }: { inspections:
     {leftId === rightId ? <p className="text-sm text-muted-foreground">Seleccione duas vistorias diferentes.</p> :
       comparisonQuery.isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> :
       comparisonQuery.isError ? <div className="space-y-2" role="alert"><p className="text-sm text-destructive">Não foi possível carregar as observações para comparação.</p><Button size="sm" variant="outline" onClick={() => void comparisonQuery.refetch()}>Tentar novamente</Button></div> :
-      <div className="grid gap-3 md:grid-cols-2">
-        <Card><CardHeader><CardTitle className="text-base">Primeira vistoria</CardTitle></CardHeader><CardContent>{renderSide(leftId)}</CardContent></Card>
-        <Card><CardHeader><CardTitle className="text-base">Segunda vistoria</CardTitle></CardHeader><CardContent>{renderSide(rightId)}</CardContent></Card>
-      </div>}
+      <>
+        <Card><CardHeader><CardTitle className="text-base">Comparação dos tipos registados</CardTitle></CardHeader><CardContent className="space-y-2">
+          <p className="text-xs text-muted-foreground">Correspondência apenas pelo texto do tipo de anomalia. Não confirma que seja a mesma ocorrência física, nem que tenha persistido entre vistorias.</p>
+          {comparisonAnomalyTypes.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma das vistorias tem tipos de anomalia preenchidos.</p> :
+            <div className="space-y-2">{comparisonAnomalyTypes.map((item) => <div key={item.key} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 rounded-md border p-2 text-sm"><span className="font-medium">{item.label}</span><span className="text-muted-foreground">1.ª: {item.firstCount}</span><span className="text-muted-foreground">2.ª: {item.secondCount}</span></div>)}</div>}
+        </CardContent></Card>
+        <div className="grid gap-3 md:grid-cols-2">
+          <Card><CardHeader><CardTitle className="text-base">Primeira vistoria</CardTitle></CardHeader><CardContent>{renderSide(leftId)}</CardContent></Card>
+          <Card><CardHeader><CardTitle className="text-base">Segunda vistoria</CardTitle></CardHeader><CardContent>{renderSide(rightId)}</CardContent></Card>
+        </div>
+      </>}
   </section>;
 }
 
