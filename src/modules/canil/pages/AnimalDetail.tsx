@@ -194,7 +194,7 @@ export function AnimalDetail() {
                   {evento.dataIndicada && <div>Próxima data prevista: {format(parseISO(evento.dataIndicada), "d MMM yyyy", { locale: pt })}</div>}
                   {evento.dataRegisto && <div>Registado em: {format(parseISO(evento.dataRegisto), "d MMM yyyy", { locale: pt })}</div>}
                 </div>
-              </div><Button size="sm" variant="outline" onClick={() => { if (evento.destino === "agenda") { navigate("/canil/agenda"); return; } setEventoSelecionado(evento.id); setActiveTab(evento.destino); }}>{evento.destino === "agenda" ? "Abrir agenda" : "Ver registo"}</Button>
+              </div><Button size="sm" variant="outline" onClick={() => { if (evento.destino === "agenda") { navigate("/canil/agenda?reserva=" + evento.id.replace(/^(entrada|saida)-/, "")); return; } setEventoSelecionado(evento.id); setActiveTab(evento.destino); }}>{evento.destino === "agenda" ? "Abrir agenda" : "Ver registo"}</Button>
             </CardContent></Card>)}</div>
           )}
           <p className="text-xs text-muted-foreground">A cronologia apresenta referências aos registos de origem. Datas desconhecidas não são inferidas; registos sem data de acontecimento aparecem depois dos acontecimentos datados.</p>
