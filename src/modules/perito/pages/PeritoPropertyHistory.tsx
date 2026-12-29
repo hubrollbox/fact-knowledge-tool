@@ -86,7 +86,7 @@ function PeritoInspectionComparison({ inspections, workspaceId }: { inspections:
           </div>
           <p className="mt-1 text-xs text-muted-foreground">{item.area_id ? areaNames.get(item.area_id) ?? 'Zona não identificada' : 'Sem zona associada'}{item.anomaly_type ? ' · ' + item.anomaly_type : ''}</p>
           <p className="mt-2 whitespace-pre-wrap text-sm">{item.description}</p>
-          <p className="mt-2 text-xs text-muted-foreground">{new Date(item.observed_at).toLocaleString('pt-PT')}</p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted-foreground">{new Date(item.observed_at).toLocaleString('pt-PT')}</p><Button asChild size="sm" variant="outline"><Link to={(() => { const source = inspections.find((entry) => entry.id === inspectionId); return source ? '/perito/processo/' + source.case_id + '/vistoria/' + source.id + '#perito-observation-' + item.id : '/perito'; })()}>Abrir observação</Link></Button></div>
         </div>)}
       <Button asChild size="sm" variant="outline"><Link to={(() => { const item = inspections.find((entry) => entry.id === inspectionId); return item ? '/perito/processo/' + item.case_id + '/vistoria/' + item.id : '/perito'; })()}>Abrir vistoria</Link></Button>
     </div>;
