@@ -39,6 +39,7 @@ export function useAlterarEstadoReserva() {
       qc.invalidateQueries({ queryKey: ['canil_reserva_detalhe', workspaceId, variables.id] });
       qc.invalidateQueries({ queryKey: ['canil_reservas_hoje', workspaceId] });
       qc.invalidateQueries({ queryKey: ['canil_reservas_periodo', workspaceId] });
+      qc.invalidateQueries({ queryKey: ['canil_reserva_historico', workspaceId, variables.id] });
     },
   });
 }
