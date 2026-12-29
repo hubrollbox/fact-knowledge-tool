@@ -21,6 +21,24 @@ export function useEventosReprodutivos() {
   });
 }
 
+export function useEventosReprodutivosDoAnimal(animalId: string | undefined) {
+  const workspaceId = useWorkspaceId();
+  return useQuery({
+    queryKey: ['canil_eventos_reprodutivos_animal', workspaceId, animalId],
+    enabled: !!workspaceId && !!animalId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('canil_eventos_reprodutivos')
+        .select('*, animal:canil_animais!canil_eventos_reprodutivos_animal_fkey(id,nome), parceiro:canil_animais!canil_eventos_reprodutivos_parceiro_fkey(id,nome)')
+        .eq('workspace_id', workspaceId!)
+        .or(`animal_id.eq.${animalId},parceiro_animal_id.eq.${animalId}`)
+        .order('data_evento', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
 export function useCreateEventoReprodutivo() {
   const workspaceId = useWorkspaceId();
   const qc = useQueryClient();
