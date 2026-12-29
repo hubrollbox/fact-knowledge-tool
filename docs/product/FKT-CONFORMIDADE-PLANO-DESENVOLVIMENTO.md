@@ -86,7 +86,12 @@ Os estados definitivos e transições serão fechados no contrato de domínio an
 
 **Ponto de partida confirmado em 29/12/2026:** o modelo lógico e o dicionário físico já descrevem `compliance_normative_sources`, `compliance_source_versions`, `compliance_obligations`, `compliance_requirements`, `compliance_requirement_versions`, `compliance_controls` e `compliance_requirement_controls`. Isto é desenho documental, não implementação: a migration F1 candidata consultada cobre apenas perfil e actividades de tratamento; não cria o catálogo nem os controlos.
 
-- [ ] Rever e fechar o modelo lógico e dicionário físico para fonte normativa versionada, obrigação, requisito, âmbito/aplicabilidade e controlo, sem duplicar o desenho já existente.
+**Contrato F1 revisto em 29/12/2026:** versões de requisito com estados `draft`, `in_review`, `published` e `withdrawn`; publicação imutável; correcção por nova versão; revisor profissional identificado separado do publicador global; aplicabilidade decidida por workspace e versão exacta; avaliações históricas preservadas. O conteúdo jurídico continua por validar profissionalmente e nenhuma versão pode ser publicada nesta fase.
+
+- [x] Rever o modelo lógico e o dicionário físico existentes para fonte normativa versionada, obrigação, requisito, âmbito/aplicabilidade e controlo; corrigir a separação entre aplicabilidade do workspace e relação requisito–controlo.
+- [x] Definir o contrato documental de versionamento/publicação: draft → in_review → published → withdrawn, versão publicada imutável, correcção por nova versão, revisor profissional distinto do publicador e histórico append-only.
+- [x] Definir que avaliações e decisões de aplicabilidade referenciam a versão exacta; nova versão não migra decisões nem avaliações anteriores e exige decisão própria.
+- [ ] Fechar no ERD físico as chaves compostas entre versão, aplicabilidade, relação requisito–controlo e avaliação, e especificar as constraints/RPCs que impedem versões não publicadas em novas avaliações.
 - [ ] Definir ligações ao perfil e às actividades de tratamento, sem limitar a arquitectura a um único tipo de registo quando o modelo genérico for seguro.
 - [ ] Definir responsáveis, periodicidades e datas relevantes sem inventar frequências legais.
 - [ ] Validar o conteúdo inicial RGPD/Lei n.º 58/2019 com profissional qualificado; até essa revisão, manter fontes e requisitos como rascunho e não os apresentar como catálogo validado.
