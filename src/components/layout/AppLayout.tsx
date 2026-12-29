@@ -419,7 +419,13 @@ export function AppLayout({ children }: AppLayoutProps) {
                 return (
                   <section key={group.slug} className={cn('space-y-1', group.themeClass)}>
                     <div className="flex items-center">
-                      {group.links.length === 0 ? <DesktopLink item={group.primary} /> : (
+                      {group.links.length === 0 ? (
+                        <NavLink to={group.primary.href} title={group.label} className={cn('flex min-h-11 min-w-0 items-center gap-3 rounded-md border border-primary/20 bg-primary/[0.06] px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10', sidebarCollapsed && 'justify-center px-2', active && 'border-primary/40 bg-primary/10')}>
+                          <group.primary.icon className="h-4 w-4 shrink-0 text-primary" />
+                          {!sidebarCollapsed && <span className="truncate">{group.label}</span>}
+                          {sidebarCollapsed && <span className="sr-only">{group.label}</span>}
+                        </NavLink>
+                      ) : (
                         <div className="flex min-w-0 flex-row items-center gap-1">
                           <NavLink to={group.primary.href} title={group.label} className={cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md border border-primary/20 bg-primary/[0.06] px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10', sidebarCollapsed && 'justify-center px-2', active && 'border-primary/40 bg-primary/10')}>
                             <group.primary.icon className="h-4 w-4 shrink-0 text-primary" />
@@ -529,7 +535,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     return (
                       <section key={group.slug} className={cn('space-y-1', group.themeClass)}>
                         <>{group.links.length === 0 ? (
-                          <NavLink to={group.primary.href} end={group.primary.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors', isActive || active ? 'bg-primary/10 text-primary' : 'text-primary hover:bg-primary/10')}><group.primary.icon className="h-4 w-4" />{group.label}</NavLink>
+                          <NavLink to={group.primary.href} end={group.primary.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md border border-primary/20 bg-primary/[0.06] px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10', isActive || active ? 'border-primary/40 bg-primary/10' : '')}><group.primary.icon className="h-4 w-4 text-primary" />{group.label}</NavLink>
                         ) : <div className="flex min-w-0 flex-row items-center gap-1">
                           <NavLink to={group.primary.href} end={group.primary.exact} className={({ isActive }) => cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md border border-primary/20 bg-primary/[0.06] px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10', isActive || active ? 'border-primary/40 bg-primary/10' : '')}>
                             <group.primary.icon className="h-4 w-4 shrink-0" /><span className="truncate">{group.label}</span>
