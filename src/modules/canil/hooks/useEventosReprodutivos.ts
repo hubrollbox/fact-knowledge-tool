@@ -53,7 +53,7 @@ export function useCreateEventoReprodutivo() {
       if (error) throw error;
       return data;
     },
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['canil_eventos_reprodutivos', workspaceId] });
       qc.invalidateQueries({ queryKey: ['canil_eventos_reprodutivos_animal', workspaceId] });
       qc.invalidateQueries({ queryKey: ['canil_historico_longitudinal', workspaceId] });
