@@ -53,7 +53,7 @@ type Analysis = {
   limitations: string | null;
 };
 type Evidence = { id: string; observation_id: string; storage_path: string; media_type: string; caption: string | null };
-type InspectionStatusEvent = { id: string; from_status: string; to_status: string; changed_at: string };
+type InspectionStatusEvent = { id: string; from_status: string; to_status: string; changed_by_name: string; changed_at: string };
 
 
 type CaptureProps = { workspaceId: string; inspectionId: string; onCreated: () => void };
@@ -263,11 +263,10 @@ export function PeritoCampoVistoria() {
     queryKey: ['perito-field-inspection-status-events', inspection?.workspace_id, inspectionId],
     enabled: !!inspection?.workspace_id && !!inspectionId,
     queryFn: async () => {
-      const { data, error } = await db.from('perito_inspection_status_events')
-        .select('id,from_status,to_status,changed_at')
-        .eq('workspace_id', inspection!.workspace_id)
-        .eq('inspection_id', inspectionId!)
-        .order('changed_at', { ascending: false });
+      const { data, error } = await (db as any).rpc('perito_inspection_status_history', {
+        _workspace_id: inspection!.workspace_id,
+        _inspection_id: inspectionId!,
+      });
       if (error) throw error;
       return (data ?? []) as InspectionStatusEvent[];
     },
@@ -398,7 +397,7 @@ export function PeritoCampoVistoria() {
         </div>}
       </div>
       <Card><CardHeader><CardTitle className="text-base">Histórico de estados</CardTitle></CardHeader><CardContent className="space-y-2">
-        {statusEventsQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar histórico…</p> : statusEventsQuery.isError ? <div className="space-y-2"><p className="text-sm text-destructive">Não foi possível carregar o histórico de estados.</p><Button size="sm" variant="outline" onClick={() => void statusEventsQuery.refetch()}>Tentar novamente</Button></div> : !(statusEventsQuery.data ?? []).length ? <p className="text-sm text-muted-foreground">Ainda não existem alterações de estado registadas.</p> : (statusEventsQuery.data ?? []).map((event) => <div key={event.id} className="flex flex-wrap items-center justify-between gap-2 border-b pb-2 last:border-0"><p className="text-sm">{statusLabels[event.from_status] ?? event.from_status} → {statusLabels[event.to_status] ?? event.to_status}</p><p className="text-xs text-muted-foreground">{new Date(event.changed_at).toLocaleString('pt-PT')}</p></div>)}
+        {statusEventsQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar histórico…</p> : statusEventsQuery.isError ? <div className="space-y-2"><p className="text-sm text-destructive">Não foi possível carregar o histórico de estados.</p><Button size="sm" variant="outline" onClick={() => void statusEventsQuery.refetch()}>Tentar novamente</Button></div> : !(statusEventsQuery.data ?? []).length ? <p className="text-sm text-muted-foreground">Ainda não existem alterações de estado registadas.</p> : (statusEventsQuery.data ?? []).map((event) => <div key={event.id} className="flex flex-wrap items-center justify-between gap-2 border-b pb-2 last:border-0"><p className="text-sm">{statusLabels[event.from_status] ?? event.from_status} → {statusLabels[event.to_status] ?? event.to_status}</p><p className="text-xs text-muted-foreground">{event.changed_by_name} · {new Date(event.changed_at).toLocaleString('pt-PT')}</p></div>)}
       </CardContent></Card>
       {inspection.property_id && <Card><CardContent className="flex items-start gap-3 py-4"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" /><div><p className="text-xs text-muted-foreground">Imóvel da vistoria</p><p className="font-medium">{propertyQuery.data?.address ?? 'Imóvel associado'}</p><p className="text-xs text-muted-foreground">{[propertyQuery.data?.postal_code, propertyQuery.data?.locality].filter(Boolean).join(' · ')}</p></div></CardContent></Card>}
       <FieldObservationForm
