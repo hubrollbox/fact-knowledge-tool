@@ -102,7 +102,7 @@ AS $function$
 DECLARE
   _property_id uuid;
 BEGIN
-  SELECT CASE WHEN count(*) = 1 THEN min(cp.property_id::text)::uuid ELSE NULL END
+  SELECT CASE WHEN count(*) = 1 THEN (array_agg(cp.property_id))[1] ELSE NULL END
   INTO _property_id
   FROM public.perito_case_properties cp
   WHERE cp.workspace_id = _workspace_id
