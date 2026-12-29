@@ -107,23 +107,23 @@ SELECT throws_ok(
  '42501',NULL,'HACCP responsible cannot create food products'
 );
 SELECT lives_ok(
- $q$ INSERT INTO public.inspect_receipts
-      (inspect_organisation_id,establishment_id,supplier_id,received_at,delivery_reference)
-     SELECT io.id,e.id,s.id,clock_timestamp(),'GUIA-TESTE'
+ $q$ SELECT public.inspect_create_receipt(
+      io.id,e.id,s.id,clock_timestamp(),'GUIA-TESTE',NULL
+     )
      FROM public.inspect_organisations io
      JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
      JOIN public.inspect_suppliers s ON s.establishment_id=e.id
      WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $q$,
- 'HACCP responsible can create a pending receipt'
+ 'HACCP responsible can create a pending receipt through the server RPC'
 );
 SELECT lives_ok(
- $q$ INSERT INTO public.inspect_receipt_items
-      (inspect_organisation_id,establishment_id,receipt_id,food_product_id,quantity,unit_code,condition_status)
-     SELECT r.inspect_organisation_id,r.establishment_id,r.id,p.id,1,'kg','accepted'
+ $q$ SELECT public.inspect_add_receipt_item(
+      r.id,p.id,1,'kg',NULL,NULL,'accepted',NULL,NULL
+     )
      FROM public.inspect_receipts r
      JOIN public.inspect_food_products p ON p.establishment_id=r.establishment_id
      WHERE r.delivery_reference='GUIA-TESTE' $q$,
- 'HACCP responsible can add and classify a pending receipt item'
+ 'HACCP responsible can add and classify a pending receipt item through the server RPC'
 );
 RESET ROLE;
 
@@ -135,23 +135,23 @@ SELECT is((SELECT count(*)::integer FROM public.inspect_suppliers),1,
 SELECT is((SELECT count(*)::integer FROM public.inspect_receipts),1,
  'Staff can read receipts in the assigned establishment');
 SELECT throws_ok(
- $q$ INSERT INTO public.inspect_receipts
-      (inspect_organisation_id,establishment_id,supplier_id,received_at)
-     SELECT io.id,e.id,s.id,clock_timestamp()
+ $q$ SELECT public.inspect_create_receipt(
+      io.id,e.id,s.id,clock_timestamp(),NULL,NULL
+     )
      FROM public.inspect_organisations io
      JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
      JOIN public.inspect_suppliers s ON s.establishment_id=e.id
      WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $q$,
- '42501',NULL,'Staff cannot create receipts'
+ '42501',NULL,'Staff cannot create receipts through the server RPC'
 );
 SELECT throws_ok(
- $q$ INSERT INTO public.inspect_receipt_items
-      (inspect_organisation_id,establishment_id,receipt_id,food_product_id,quantity,unit_code)
-     SELECT r.inspect_organisation_id,r.establishment_id,r.id,p.id,2,'kg'
+ $q$ SELECT public.inspect_add_receipt_item(
+      r.id,p.id,2,'kg',NULL,NULL,'accepted',NULL,NULL
+     )
      FROM public.inspect_receipts r
      JOIN public.inspect_food_products p ON p.establishment_id=r.establishment_id
      WHERE r.delivery_reference='GUIA-TESTE' $q$,
- '42501',NULL,'Staff cannot add receipt items'
+ '42501',NULL,'Staff cannot add receipt items through the server RPC'
 );
 RESET ROLE;
 
