@@ -8,6 +8,7 @@ import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
+import { DashboardMetricGrid } from '@/modules/experience/components/DashboardMetricGrid';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -279,11 +280,12 @@ export default function ComplianceDashboard() {
         title="FKT Conformidade"
         description="Perfil organizacional e registo de actividades de tratamento."
       />
-      <section aria-label="Indicadores Compliance" className="grid gap-3 sm:grid-cols-3">
+      <DashboardMetricGrid ariaLabel="Indicadores Compliance" columns={3}>
+
         <DashboardMetricCard title="Total de actividades" value={treatments.length} description="Registos existentes" icon={<FileText className="h-5 w-5" />} />
         <DashboardMetricCard title="Activas" value={treatments.filter((item) => item.status === 'active').length} description="Tratamentos em vigor" icon={<ShieldCheck className="h-5 w-5" />} />
         <DashboardMetricCard title="Rascunhos" value={treatments.filter((item) => item.status === 'draft').length} description="Por concluir ou activar" icon={<History className="h-5 w-5" />} />
-      </section>
+      </DashboardMetricGrid>
       {!canWrite && <div role="status" className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">Acesso de consulta. Não tem permissões para alterar estes registos.</div>}
       <div role="tablist" aria-label="Áreas do Compliance" className="flex flex-wrap gap-2 border-b pb-3">
         <Button type="button" role="tab" aria-selected={activeSection === 'treatments'} variant={activeSection === 'treatments' ? 'default' : 'outline'} onClick={() => setActiveSection('treatments')}>Tratamentos</Button>
