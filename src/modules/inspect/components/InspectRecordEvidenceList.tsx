@@ -22,6 +22,7 @@ type EvidenceRow = {
 type Props = {
   recordKind: RecordKind;
   records: RecordRow[];
+  preferCamera?: boolean;
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -29,7 +30,7 @@ const db = supabase as any;
 const MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 
-export function InspectRecordEvidenceList({ recordKind, records }: Props) {
+export function InspectRecordEvidenceList({ recordKind, records, preferCamera = false }: Props) {
   const [evidence, setEvidence] = useState<EvidenceRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -149,12 +150,13 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
                 <ExternalLink className="h-3 w-3 shrink-0" />
               </button>
             ))}
-            <label className="inline-flex cursor-pointer items-center gap-1 rounded border px-2 py-1 hover:bg-accent has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded border px-3 py-2 text-sm hover:bg-accent has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
               {busyRecordId === record.id || loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <ImagePlus className="h-3 w-3" />}
               Anexar
               <input
                 type="file"
                 accept="application/pdf,image/jpeg,image/png"
+                capture={preferCamera ? "environment" : undefined}
                 className="sr-only"
                 disabled={loading || busyRecordId !== null}
                 onChange={event => {
