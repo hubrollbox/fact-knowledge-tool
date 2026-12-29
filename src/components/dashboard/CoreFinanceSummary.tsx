@@ -246,7 +246,12 @@ export function CoreFinanceSummary() {
         <Card>
           <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><ListTodo className="h-4 w-4" />Tarefas Core atrasadas</CardTitle></CardHeader>
           <CardContent className="flex items-center justify-between gap-3">
-            {workspaceLoading || overdueTasksQuery.isLoading ? <span className="text-sm text-muted-foreground">A carregar…</span> : !workspaceId ? <span className="text-sm text-muted-foreground">Sem workspace.</span> : workspaceError || overdueTasksQuery.isError ? <span className="text-sm text-muted-foreground">Não foi possível confirmar a contagem.</span> : <strong className="text-2xl tabular-nums">{overdueTasksQuery.data}</strong>}
+            {workspaceLoading || overdueTasksQuery.isLoading ? <span className="text-sm text-muted-foreground">A carregar…</span> : !workspaceId ? <span className="text-sm text-muted-foreground">Sem workspace.</span> : workspaceError || overdueTasksQuery.isError ? (
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">Não foi possível confirmar a contagem.</p>
+                <button type="button" className="text-xs font-medium underline" onClick={() => void overdueTasksQuery.refetch()} disabled={overdueTasksQuery.isFetching}>Tentar novamente</button>
+              </div>
+            ) : <strong className="text-2xl tabular-nums">{overdueTasksQuery.data}</strong>}
             <Link to="/tarefas" className="text-xs font-medium underline underline-offset-4">Abrir tarefas</Link>
           </CardContent>
         </Card>
