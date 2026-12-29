@@ -63,12 +63,12 @@ Os estados definitivos e transições serão fechados no contrato de domínio an
 
 ### F0 — Reconciliação do estado existente e contratos
 
-**Reconciliação read-only concluída em 29/12/2026, com uma decisão arquitectural ainda pendente.**
+**Reconciliação read-only concluída em 29/12/2026.**
 
 - [x] Inventariar o que está realmente em `main`.
 - [x] Separar capacidades implementadas, presentes apenas em documentação e ainda ausentes.
 - [x] Reconciliar a documentação F0/F1/F1b e as issues existentes; #524 já acompanha intervenientes e evidências, pelo que não se cria uma issue duplicada.
-- [ ] Fechar o contrato entre FKT Conformidade e FKT Cofre. Foi identificado um conflito: o desenho F1b propõe bucket e ciclo documental dedicados, enquanto `docs/architecture/fkt-core-document-vault.md` define o Cofre como proprietário do modelo documental canónico (`private.fkt_documents`, `private.fkt_document_versions`, `private.fkt_document_events`) e prevê adaptadores tipados por domínio. A direcção do produto é integrar no Cofre; o desenho F1b tem de ser alinhado com o contrato Core, preservando as relações tipadas próprias do Compliance. Não criar um segundo repositório documental.
+- [x] Fechar o contrato lógico entre FKT Conformidade e FKT Cofre: o Cofre é proprietário do documento, versões, eventos, bytes e ciclo de vida; `compliance_evidence` referencia o documento e a versão exacta consultada, com `workspace_id`; relações a controlos, avaliações e acções permanecem tipadas. Não criar bucket nem ciclo documental paralelo.
 - [x] Registar os bloqueios conhecidos: revisão profissional do artigo 30.º, regras de conservação por categoria, matriz de permissões/capacidades, cobertura de testes autenticados e disponibilidade efectiva do scanner.
 
 **Inventário confirmado:**
@@ -80,7 +80,7 @@ Os estados definitivos e transições serão fechados no contrato de domínio an
 - **Ainda não implementado na UI/fundação física identificada:** catálogo normativo versionado, obrigações/requisitos operacionais, controlos, evidências ligadas ao Cofre, avaliações, não conformidades/acções, painel de conformidade por requisito/controlo, alertas e dossier PDF.
 - **Desenho já existente:** modelo lógico F0 em `fkt-compliance-data-model.md`, dicionário físico F1, análise do artigo 30.º, modelo de conservação, contratos F1b e issue #524. Estes artefactos devem ser evoluídos, não reescritos em paralelo.
 
-**Saída:** inventário com evidência e lacunas identificadas. F0 permanece aberto apenas para alinhamento formal do contrato Cofre/Compliance e confirmação dos contratos de autorização/retensão necessários; não repetir auditorias concluídas sem alteração concreta.
+**Saída:** F0 concluída no plano lógico e documental. Permanecem gates de implementação/segurança em F1/F2/F6: autorização do Cofre para perfis, retenção por categoria, scanner E2E e testes autenticados. Não repetir auditorias concluídas sem alteração concreta.
 
 ### F1 — Domínio de obrigações, requisitos e controlos
 
