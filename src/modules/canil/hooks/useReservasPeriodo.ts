@@ -14,7 +14,7 @@ export function useReservasPeriodo(desde: string, ate: string) {
         .eq('workspace_id', workspaceId!)
         .neq('estado', 'cancelada')
         .lte('data_entrada', ate)
-        .gte('data_saida', desde)
+        .gt('data_saida', desde)
         .order('box', { ascending: true })
         .order('data_entrada', { ascending: true });
       if (error) throw error;
