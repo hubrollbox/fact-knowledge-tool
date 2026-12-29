@@ -36,6 +36,18 @@ describe('cronologia longitudinal do animal', () => {
     expect(filtrarEventosCronologia(input, 'sanitario', '2025-01-01', '2025-12-31').map((item) => item.id)).toEqual(['dentro']);
   });
 
+  it('usa a data prevista no filtro temporal quando não existe data de acontecimento', () => {
+    const planeado = { ...evento('entrada-prevista', null), dataIndicada: '2025-06-15' };
+    const foraDoPeriodo = { ...evento('saida-prevista', null), dataIndicada: '2025-07-15' };
+
+    expect(filtrarEventosCronologia(
+      [planeado, foraDoPeriodo],
+      'todos',
+      '2025-06-01',
+      '2025-06-30',
+    ).map((item) => item.id)).toEqual(['entrada-prevista']);
+  });
+
   it('não apresenta eventos sem data quando existe filtro temporal', () => {
     expect(filtrarEventosCronologia([evento('sem-data', null)], 'todos', '2025-01-01', '').map((item) => item.id)).toEqual([]);
   });
