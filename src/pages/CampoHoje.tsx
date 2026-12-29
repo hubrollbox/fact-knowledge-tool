@@ -21,7 +21,7 @@ export default function CampoHoje() {
   const { activeModules, isLoading, isError, error } = useModuloActivo();
   const obrasAssignments = useQuery({
     queryKey: ['campo-hoje-obras-assignment', user?.id],
-    enabled: !!user?.id,
+    enabled: !!user?.id && !isLoading && activeModules.includes('obras'),
     queryFn: async () => {
       const { data, error } = await supabase.rpc('obras_campo_minhas_acoes');
       if (error) throw error;
@@ -45,7 +45,7 @@ export default function CampoHoje() {
     item.slug === 'perito'
       ? (peritoAssignments.data?.length ?? 0) > 0
       : item.slug === 'obras'
-        ? (obrasAssignments.data?.length ?? 0) > 0
+        ? activeModules.includes('obras') && (obrasAssignments.data?.length ?? 0) > 0
         : activeModules.includes(item.slug),
   );
 
