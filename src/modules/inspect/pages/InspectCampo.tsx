@@ -66,7 +66,7 @@ export default function InspectCampo() {
   ].sort((a, b) => new Date(a.scheduled_for).getTime() - new Date(b.scheduled_for).getTime());
   const establishmentIds = [...new Set(allTasks.map(task => task.establishment_id))];
   const establishmentsQuery = useQuery({
-    queryKey: ['inspect-campo-establishments', establishmentIds.join(',')],
+    queryKey: ['inspect-campo-establishments', workspace?.id, establishmentIds.join(',')],
     enabled: establishmentIds.length > 0,
     queryFn: async () => {
       const { data, error } = await db.from('inspect_establishments')
