@@ -271,7 +271,12 @@ export function CoreFinanceSummary() {
         ) : !canViewFinance ? (
           <Card><CardContent className="p-4 text-sm text-muted-foreground">Sem permissão para consultar os movimentos financeiros.</CardContent></Card>
         ) : financeQuery.isError ? (
-          <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível calcular os movimentos do período.</CardContent></Card>
+          <Card role="alert">
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <p className="text-sm text-muted-foreground">Não foi possível calcular os movimentos do período.</p>
+              <button type="button" className="text-sm font-medium underline" onClick={() => void financeQuery.refetch()} disabled={financeQuery.isFetching}>Tentar novamente</button>
+            </CardContent>
+          </Card>
         ) : cashflow.length === 0 ? (
           <Card><CardContent className="p-4 text-sm text-muted-foreground">Sem contas para calcular movimentos.</CardContent></Card>
         ) : (
