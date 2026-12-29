@@ -1713,7 +1713,7 @@ export default function FleetDashboard() {
   if (!workspace) return <p className="text-sm text-muted-foreground">Seleccione um espaço de trabalho para utilizar o FKT Frotas.</p>;
   if (!activeModules.includes('fleet')) return <p className="text-sm text-muted-foreground">O FKT Frotas ainda não está activado neste espaço de trabalho.</p>;
   if (viewCapabilityQuery.isLoading || manageCapabilityQuery.isLoading || economicsCapabilityQuery.isLoading) return <QueryState loading>{null}</QueryState>;
-  if (viewCapabilityQuery.isError || manageCapabilityQuery.isError || economicsCapabilityQuery.isError) return <p className="text-sm text-destructive">Não foi possível confirmar as permissões do FKT Frotas.</p>;
+  if (viewCapabilityQuery.isError || manageCapabilityQuery.isError || economicsCapabilityQuery.isError) return <QueryState error="Não foi possível confirmar as permissões do FKT Frotas." onRetry={() => { void Promise.all([viewCapabilityQuery.refetch(), manageCapabilityQuery.refetch(), economicsCapabilityQuery.refetch()]); }}>{null}</QueryState>;
   if (!canViewFleet) return <p className="text-sm text-muted-foreground">Não tem permissões de consulta do FKT Frotas neste workspace.</p>;
 
   return (
@@ -1912,9 +1912,15 @@ export default function FleetDashboard() {
       {activeArea === 'people' && <>
       <section id="fleet-assignments" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3"><DashboardSectionTitle className="font-semibold normal-case tracking-normal text-foreground">Pessoas e afectações</DashboardSectionTitle><div className="flex flex-wrap gap-2">{canManageFleet && <Button size="sm" variant="outline" onClick={() => setPersonDialogOpen(true)}><Plus className="mr-1 h-4 w-4" />Nova pessoa</Button>}{canManageFleet && <Button size="sm" variant="outline" onClick={() => { setAssetId(''); setPersonId(''); setAssignmentType('operator'); const now = new Date(); setAssignmentStartsAt(new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16)); setAssignmentDialogOpen(true); }} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-1 h-4 w-4" />Nova afectação</Button>}</div><div className="flex items-center gap-2"><Select value={assignmentStatusFilter} onValueChange={setAssignmentStatusFilter}><SelectTrigger className="h-8 w-[150px]" aria-label="Filtrar afectações por estado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os estados</SelectItem><SelectItem value="active">Activas</SelectItem><SelectItem value="planned">Agendadas</SelectItem><SelectItem value="ended">Terminadas</SelectItem><SelectItem value="cancelled">Canceladas</SelectItem></SelectContent></Select><Badge variant="outline">{filteredAssignments.length} / {assignments.length}</Badge></div>{canExportFleet && <Button size="sm" variant="outline" onClick={exportAssignments} disabled={assignmentsQuery.isLoading || assignmentsQuery.isError || assetsQuery.isError || peopleQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar afectações</Button>}</div>
-        {assignmentsQuery.isLoading || peopleQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
-          assignmentsQuery.isError || peopleQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as afectações.</p> :
-          assignments.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem afectações registadas.</p> : filteredAssignments.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Não existem afectações com este estado.</p> :
+        <QueryState
+          loading={assignmentsQuery.isLoading || peopleQuery.isLoading}
+          error={assignmentsQuery.isError || peopleQuery.isError ? 'Não foi possível carregar as afectações.' : null}
+          empty={assignments.length === 0}
+          emptyMessage="Ainda não existem afectações registadas."
+          onRetry={() => { void Promise.all([assignmentsQuery.refetch(), peopleQuery.refetch()]); }}
+          skeletonRows={2}
+        >
+          {filteredAssignments.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Não existem afectações com este estado.</p> :
           <div className="space-y-2">{filteredAssignments.map(item => <Card key={item.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><UserRound className="h-4 w-4 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{people.find(person => person.id === item.person_entity_id)?.name ?? 'Pessoa não encontrada'}</p><p className="text-sm text-muted-foreground">{assetName(item.asset_id)} · {item.assignment_type === 'operator' ? 'Condutor / operador' : item.assignment_type === 'keeper' ? 'Responsável' : 'Outra afectação'} · Desde {new Date(item.starts_at).toLocaleString('pt-PT')}{item.ends_at ? ' · Até ' + new Date(item.ends_at).toLocaleString('pt-PT') : ''}</p></div><div className="flex items-center gap-2"><Badge variant={item.status === 'active' ? 'default' : 'outline'}>{item.status === 'active' ? 'Activa' : item.status === 'planned' ? 'Agendada' : item.status === 'ended' ? 'Terminada' : 'Cancelada'}</Badge>{canManageFleet && item.status === 'planned' && <><Button size="sm" variant="outline" onClick={() => void startAssignment(item)} disabled={new Date(item.starts_at).getTime() > Date.now()}>Activar</Button><Button size="sm" variant="ghost" onClick={() => void cancelAssignment(item)}><Ban className="mr-1 h-3.5 w-3.5" />Cancelar</Button></>}{canManageFleet && item.status === 'active' && <Button size="sm" variant="outline" onClick={() => void endAssignment(item)}><CheckCircle2 className="mr-1 h-3.5 w-3.5" />Terminar</Button>}</div></CardContent></Card>)}</div>}
       </section>
 
@@ -1925,9 +1931,15 @@ export default function FleetDashboard() {
       {activeArea === 'contracts' && <>
       <section id="fleet-contracts" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3"><DashboardSectionTitle className="font-semibold normal-case tracking-normal text-foreground">Contratos e contrapartes</DashboardSectionTitle><div className="flex gap-2">{canManageFleet && <Button size="sm" variant="outline" onClick={() => { setEditingContract(null); setCounterpartyId(''); setContractType(''); setContractReference(''); setContractDialogOpen(true); }}><Plus className="mr-1 h-4 w-4" />Novo contrato</Button>}</div><div className="flex flex-wrap items-center gap-2"><Input value={contractSearch} onChange={event => setContractSearch(event.target.value)} placeholder="Pesquisar contrato, referência ou contraparte…" aria-label="Pesquisar contratos" className="h-8 w-[230px]" /><Select value={contractStatusFilter} onValueChange={setContractStatusFilter}><SelectTrigger className="h-8 w-[160px]" aria-label="Filtrar contratos por estado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os estados</SelectItem><SelectItem value="draft">Rascunho</SelectItem><SelectItem value="active">Activo</SelectItem><SelectItem value="expired">Expirado</SelectItem><SelectItem value="terminated">Terminado</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select><Badge variant="outline">{filteredContracts.length} / {contracts.length}</Badge>{canExportFleet && <Button size="sm" variant="outline" onClick={exportContracts} disabled={contractsQuery.isLoading || contractsQuery.isError || counterpartiesQuery.isLoading || counterpartiesQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar contratos</Button>}</div></div>
-        {contractsQuery.isLoading || counterpartiesQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
-          contractsQuery.isError || counterpartiesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os contratos.</p> :
-          contracts.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem contratos registados.</p> : filteredContracts.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Não existem contratos com este estado.</p> :
+        <QueryState
+          loading={contractsQuery.isLoading || counterpartiesQuery.isLoading}
+          error={contractsQuery.isError || counterpartiesQuery.isError ? 'Não foi possível carregar os contratos.' : null}
+          empty={contracts.length === 0}
+          emptyMessage="Ainda não existem contratos registados."
+          onRetry={() => { void Promise.all([contractsQuery.refetch(), counterpartiesQuery.refetch()]); }}
+          skeletonRows={2}
+        >
+          {filteredContracts.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Não existem contratos com este estado.</p> :
           <div className="space-y-2">{filteredContracts.map(contract => <Card key={contract.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><div className="min-w-0 flex-1"><p className="font-medium">{contract.contract_type}</p><p className="text-sm text-muted-foreground">{counterpartyName(contract.counterparty_entity_id)}{contract.reference ? ' · ' + contract.reference : ''}</p></div>{canManageFleet && <Button size="sm" variant="outline" onClick={() => openContractEditor(contract)} aria-label={"Editar contrato " + contract.contract_type}><Pencil className="mr-1 h-3.5 w-3.5" />Editar</Button>}{canManageFleet ? <Select value={contract.status} onValueChange={value => void updateContractStatus(contract, value as 'draft' | 'active' | 'expired' | 'terminated' | 'archived')}><SelectTrigger className="h-8 w-[150px]" aria-label={'Estado do contrato ' + contract.contract_type}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="draft">Rascunho</SelectItem><SelectItem value="active">Activo</SelectItem><SelectItem value="expired">Expirado</SelectItem><SelectItem value="terminated">Terminado</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select> : <Badge variant="outline">{contract.status === 'draft' ? 'Rascunho' : contract.status}</Badge>}</CardContent></Card>)}</div>}
       </section>
 
@@ -1994,10 +2006,15 @@ export default function FleetDashboard() {
             </div>)}
            </div>}
         </CardContent></Card>
-        {contractVersionsQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
-          contractVersionsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as versões contratuais.</p> :
-          contractVersions.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem versões contratuais.</p> :
-          filteredContractVersions.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Não existem versões com a vigência seleccionada.</p> :
+        <QueryState
+          loading={contractVersionsQuery.isLoading}
+          error={contractVersionsQuery.isError ? 'Não foi possível carregar as versões contratuais.' : null}
+          empty={contractVersions.length === 0}
+          emptyMessage="Ainda não existem versões contratuais."
+          onRetry={() => { void contractVersionsQuery.refetch(); }}
+          skeletonRows={2}
+        >
+          {filteredContractVersions.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Não existem versões com a vigência seleccionada.</p> :
           <div className="space-y-2">{filteredContractVersions.map(version => <Card key={version.id}><CardContent className="space-y-1 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{contracts.find(item => item.id === version.contract_id)?.contract_type ?? 'Contrato'} · v{version.version_number}</p><Badge variant={contractVersionStatus(version) === 'expired' ? 'destructive' : contractVersionStatus(version) === 'upcoming' ? 'secondary' : 'outline'}>{contractVersionStatus(version) === 'expired' ? 'Vigência terminada' : contractVersionStatus(version) === 'upcoming' ? 'Início futuro' : contractVersionStatus(version) === 'open_ended' ? 'Sem data final' : version.valid_until && version.valid_until <= fleetLocalDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)) ? 'Termina nos próximos 30 dias' : 'Vigência em curso'}</Badge></div><p className="text-sm text-muted-foreground">Vigência: {new Date(version.valid_from + 'T00:00:00').toLocaleDateString('pt-PT')}{version.valid_until ? ' a ' + new Date(version.valid_until + 'T00:00:00').toLocaleDateString('pt-PT') : ''}</p><p className="text-sm">{version.terms?.summary ?? 'Sem resumo das condições.'}</p>{version.notes && <p className="text-xs text-muted-foreground">{version.notes}</p>}</CardContent></Card>)}</div>}
       </section>}
 
