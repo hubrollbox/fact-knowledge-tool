@@ -25,6 +25,12 @@ export function Ninhadas() {
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (form.mae_id && form.mae_id === form.pai_id) {
+      toast({ title: 'Progenitores inválidos', description: 'A mãe e o pai têm de ser animais diferentes.', variant: 'destructive' }); return;
+    }
+    if (form.data_cobertura && form.data_parto && form.data_parto < form.data_cobertura) {
+      toast({ title: 'Datas inválidas', description: 'A data de parto não pode ser anterior à data de cobertura.', variant: 'destructive' }); return;
+    }
     const total = form.numero_cachorros === '' ? null : Number(form.numero_cachorros);
     const survivors = form.numero_sobreviventes === '' ? null : Number(form.numero_sobreviventes);
     if (total !== null && (!Number.isInteger(total) || total < 0)) {
@@ -66,7 +72,7 @@ export function Ninhadas() {
             <div className="sm:col-span-2"><Label htmlFor="obs">Observações</Label><Textarea id="obs" rows={3} value={form.observacoes} onChange={(e) => set('observacoes', e.target.value)} /></div>
             {animaisError && <div className="sm:col-span-2 flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível carregar os animais para seleccionar os progenitores.</span><Button type="button" size="sm" variant="outline" onClick={() => void refetchAnimais()}>Tentar novamente</Button></div>}
             {animaisLoading && <p className="sm:col-span-2 text-sm text-muted-foreground">A carregar animais…</p>}
-            <div className="sm:col-span-2 flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancelar</Button><Button type="submit" disabled={create.isPending || animaisLoading || animaisError}>Criar ninhada</Button></div>
+            <div className="sm:col-span-2 flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancelar</Button><Button type="submit" disabled={create.isPending || animaisLoading || animaisError || (!!form.mae_id && form.mae_id === form.pai_id)}>Criar ninhada</Button></div>
           </form>
         </CardContent></Card>
       )}
