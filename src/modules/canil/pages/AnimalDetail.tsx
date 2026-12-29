@@ -25,6 +25,7 @@ import { useAnimal, useUpdateAnimal } from '../hooks/useAnimais';
 import { useRegistosClinicos } from '../hooks/useClinico';
 import { useNinhadasDoAnimal } from '../hooks/useNinhadas';
 import { useReservasDoAnimal } from '../hooks/useReservasDoAnimal';
+import { filtrarEventosCronologia, ordenarEventosCronologia, type EventoCronologia } from '../lib/cronologia';
 import { RegistoClinicoForm } from '../components/RegistoClinicoForm';
 import { toast } from '@/hooks/use-toast';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
@@ -66,8 +67,7 @@ export function AnimalDetail() {
   };
 
   const eventos = useMemo(() => {
-    type Evento = { id: string; tipo: string; titulo: string; dataAcontecimento: string | null; dataRegisto: string | null; dataIndicada: string | null; detalhe: string; origem: string; destino: 'ficha' | 'clinico' | 'ninhadas' | 'agenda'; estado?: string | null };
-    const items: Evento[] = [];
+    const items: EventoCronologia[] = [];
     if (animal?.data_nascimento || animal?.created_at) items.push({ id: 'nascimento-' + animal.id, tipo: 'identificacao', titulo: 'Nascimento / identificação', dataAcontecimento: animal.data_nascimento ?? null, dataRegisto: animal.created_at ?? null, dataIndicada: null, detalhe: 'Dados da ficha individual', origem: 'Ficha do animal', destino: 'ficha' });
     (ninhadas ?? []).forEach((n) => items.push({ id: 'ninhada-' + n.id, tipo: 'ninhada', titulo: n.data_parto ? 'Parto / ninhada' : 'Ninhada registada', dataAcontecimento: n.data_parto ?? null, dataRegisto: n.created_at ?? null, dataIndicada: null, detalhe: (n.mae_id === id ? 'Mãe' : 'Pai') + (n.numero_cachorros != null ? ' · ' + n.numero_cachorros + ' crias' : ''), origem: 'Ninhadas', destino: 'ninhadas' }));
     (reservas ?? []).forEach((r) => {
@@ -76,20 +76,9 @@ export function AnimalDetail() {
       items.push({ id: 'saida-' + r.id, tipo: 'estadia', titulo: 'Saída prevista da estadia', dataAcontecimento: r.data_saida ?? null, dataRegisto: r.created_at ?? null, dataIndicada: null, detalhe, origem: 'Alojamento', destino: 'agenda', estado: r.estado ?? null });
     });
     (registos ?? []).forEach((r) => items.push({ id: 'clinico-' + r.id, tipo: 'sanitario', titulo: r.tipo ? 'Registo sanitário: ' + r.tipo : 'Registo sanitário', dataAcontecimento: r.data_registo ?? null, dataRegisto: r.created_at ?? null, dataIndicada: r.data_proxima ?? null, detalhe: [r.descricao, r.produto, r.veterinario].filter(Boolean).join(' · ') || 'Sem descrição adicional', origem: 'Historial clínico', destino: 'clinico', estado: r.estado_acompanhamento ?? null }));
-    return items.sort((a, b) => {
-      if (a.dataAcontecimento && b.dataAcontecimento) return b.dataAcontecimento.localeCompare(a.dataAcontecimento);
-      if (a.dataAcontecimento) return -1;
-      if (b.dataAcontecimento) return 1;
-      return (b.dataRegisto ?? '').localeCompare(a.dataRegisto ?? '');
-    });
+    return ordenarEventosCronologia(items);
   }, [animal, ninhadas, reservas, registos, id]);
-  const eventosFiltrados = eventos.filter((evento) => {
-    if (tipoCronologia !== 'todos' && evento.tipo !== tipoCronologia) return false;
-    const data = evento.dataAcontecimento;
-    if (dataDesde && (!data || data < dataDesde)) return false;
-    if (dataAte && (!data || data > dataAte)) return false;
-    return true;
-  });
+  const eventosFiltrados = filtrarEventosCronologia(eventos, tipoCronologia as EventoCronologia['tipo'] | 'todos', dataDesde, dataAte);
 
 
   if (isLoading) {
