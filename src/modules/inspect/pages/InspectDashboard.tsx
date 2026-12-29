@@ -1,6 +1,7 @@
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
+import { DashboardMetricGrid } from '@/modules/experience/components/DashboardMetricGrid';
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -216,11 +217,12 @@ function InspectPortfolio() {
   return (
     <DashboardPageContainer>
       <PageHeader title="Carteira de clientes e estabelecimentos" description={`${organisation.display_name} · gestão de relações e histórico`} />
-      <section aria-label="Indicadores Inspect" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <DashboardMetricGrid ariaLabel="Indicadores Inspect" columns={3}>
+
         <DashboardMetricCard title="Clientes" value={clients.length} description="Clientes registados" icon={<Users className="h-5 w-5" />} loading={loading} />
         <DashboardMetricCard title="Estabelecimentos" value={establishments.length} description="Estabelecimentos registados" icon={<Building2 className="h-5 w-5" />} loading={loading} />
         <DashboardMetricCard title="Relações activas" value={relations.filter(relation => !relation.valid_until).length} description="Associações cliente / estabelecimento em vigor" icon={<Link2 className="h-5 w-5" />} loading={loading} />
-      </section>
+      </DashboardMetricGrid>
       {!canWrite && <div role="status" className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">Acesso de consulta: não tens permissões para criar, editar ou terminar associações nesta carteira.</div>}
       {loading ? <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div> : (
         <>
