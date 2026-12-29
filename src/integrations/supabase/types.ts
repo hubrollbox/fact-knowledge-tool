@@ -273,6 +273,45 @@ export type Database = {
           },
         ]
       }
+      canil_eventos_historico: {
+        Row: {
+          id: string
+          workspace_id: string
+          animal_id: string
+          entidade: string
+          entidade_id: string
+          evento: string
+          valores_anteriores: Json | null
+          valores_novos: Json | null
+          actor_id: string | null
+          occurred_at: string
+        }
+        Insert: {
+          id?: string
+          workspace_id: string
+          animal_id: string
+          entidade: string
+          entidade_id: string
+          evento: string
+          valores_anteriores?: Json | null
+          valores_novos?: Json | null
+          actor_id?: string | null
+          occurred_at?: string
+        }
+        Update: {
+          id?: string
+          workspace_id?: string
+          animal_id?: string
+          entidade?: string
+          entidade_id?: string
+          evento?: string
+          valores_anteriores?: Json | null
+          valores_novos?: Json | null
+          actor_id?: string | null
+          occurred_at?: string
+        }
+        Relationships: []
+      }
       canil_animais: {
         Row: {
           activo: boolean
