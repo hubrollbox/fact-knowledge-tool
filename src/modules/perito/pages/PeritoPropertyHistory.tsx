@@ -255,6 +255,36 @@ export function PeritoPropertyHistory() {
     },
   });
 
+  const propertyMeasurementsQuery = useQuery({
+    queryKey: ['perito-property-history-measurements', workspace?.id, propertyObservationQuery.data?.map((item) => item.id).join(',')],
+    enabled: !!workspace?.id && !!propertyObservationQuery.data?.length,
+    queryFn: async () => {
+      const observationIds = (propertyObservationQuery.data ?? []).map((item) => item.id);
+      if (!observationIds.length) return [] as ComparisonMeasurement[];
+      const { data, error } = await (supabase as any).from('perito_measurements')
+        .select('id,observation_id,metric,measured_value,unit,method,instrument,measured_at')
+        .eq('workspace_id', workspace!.id).in('observation_id', observationIds)
+        .order('measured_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as ComparisonMeasurement[];
+    },
+  });
+
+  const propertyAnalysisQuery = useQuery({
+    queryKey: ['perito-property-history-analysis', workspace?.id, propertyObservationQuery.data?.map((item) => item.id).join(',')],
+    enabled: !!workspace?.id && !!propertyObservationQuery.data?.length,
+    queryFn: async () => {
+      const observationIds = (propertyObservationQuery.data ?? []).map((item) => item.id);
+      if (!observationIds.length) return [] as ComparisonAnalysisEntry[];
+      const { data, error } = await (supabase as any).from('perito_analysis_entries')
+        .select('id,observation_id,entry_type,content,rationale,limitations,created_at')
+        .eq('workspace_id', workspace!.id).in('observation_id', observationIds)
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as ComparisonAnalysisEntry[];
+    },
+  });
+
   const reportVersionsQuery = useQuery({
     queryKey: ['perito-property-history-report-versions', workspace?.id, reportsQuery.data?.map((item) => item.id).join(',')],
     enabled: !!workspace?.id && !!reportsQuery.data?.length,
@@ -319,15 +349,15 @@ export function PeritoPropertyHistory() {
   const availableStatuses = [...new Map(timeline.map((item) => [item.statusKey, item.status] as const)).entries()];
   const availableInspectionTypes = [...new Set((inspectionsQuery.data ?? []).map((item) => item.inspection_type?.trim()).filter((value): value is string => !!value))].sort((a, b) => a.localeCompare(b, 'pt-PT'));
 
-  const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casePropertyLinksQuery.isLoading || casesQuery.isLoading)) || (!!propertyId && inspectionsQuery.isLoading) || (!!inspectionsQuery.data?.length && propertyObservationQuery.isLoading) || (!!propertyObservationQuery.data?.length && recommendationsQuery.isLoading) || (caseIds.length > 0 && (reportsQuery.isLoading || (!!reportsQuery.data?.length && reportVersionsQuery.isLoading)));
-  const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (!!propertyId && inspectionsQuery.isError) || (!!inspectionsQuery.data?.length && propertyObservationQuery.isError) || (!!propertyObservationQuery.data?.length && recommendationsQuery.isError) || (caseIds.length > 0 && (reportsQuery.isError || (!!reportsQuery.data?.length && reportVersionsQuery.isError)));
+  const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casePropertyLinksQuery.isLoading || casesQuery.isLoading)) || (!!propertyId && inspectionsQuery.isLoading) || (!!inspectionsQuery.data?.length && propertyObservationQuery.isLoading) || (!!propertyObservationQuery.data?.length && (recommendationsQuery.isLoading || propertyMeasurementsQuery.isLoading || propertyAnalysisQuery.isLoading)) || (caseIds.length > 0 && (reportsQuery.isLoading || (!!reportsQuery.data?.length && reportVersionsQuery.isLoading)));
+  const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (!!propertyId && inspectionsQuery.isError) || (!!inspectionsQuery.data?.length && propertyObservationQuery.isError) || (!!propertyObservationQuery.data?.length && (recommendationsQuery.isError || propertyMeasurementsQuery.isError || propertyAnalysisQuery.isError)) || (caseIds.length > 0 && (reportsQuery.isError || (!!reportsQuery.data?.length && reportVersionsQuery.isError)));
   const property = propertyQuery.data;
   const retryHistory = () => Promise.all([
     propertyQuery.refetch(), linksQuery.refetch(),
     ...(caseIds.length > 0 ? [casePropertyLinksQuery.refetch(), casesQuery.refetch()] : []),
     ...(propertyId ? [inspectionsQuery.refetch()] : []),
     ...(inspectionsQuery.data?.length ? [propertyObservationQuery.refetch()] : []),
-    ...(propertyObservationQuery.data?.length ? [recommendationsQuery.refetch()] : []),
+    ...(propertyObservationQuery.data?.length ? [recommendationsQuery.refetch(), propertyMeasurementsQuery.refetch(), propertyAnalysisQuery.refetch()] : []),
     ...(caseIds.length > 0 ? [reportsQuery.refetch()] : []),
     ...(reportsQuery.data?.length ? [reportVersionsQuery.refetch()] : []),
   ]);
@@ -352,7 +382,11 @@ export function PeritoPropertyHistory() {
               const inspection = (inspectionsQuery.data ?? []).find((item) => item.id === observation.inspection_id);
               if (!inspection) return null;
               return <Card key={observation.id}><CardContent className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0 space-y-1"><p className="font-medium">{observation.title}</p><p className="text-xs text-muted-foreground">{observation.anomaly_type || 'Sem tipo de anomalia'} · {new Date(observation.observed_at).toLocaleString('pt-PT')}</p><Badge variant="outline">{({ not_assessed: 'Por avaliar', low: 'Baixa', moderate: 'Moderada', high: 'Elevada', critical: 'Crítica' } as Record<string, string>)[observation.severity] ?? observation.severity}</Badge></div>
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="space-y-1"><p className="font-medium">{observation.title}</p><p className="text-xs text-muted-foreground">{inspection.inspection_type || 'Vistoria'} · {observation.anomaly_type || 'Sem tipo de anomalia'} · {new Date(observation.observed_at).toLocaleString('pt-PT')}</p><Badge variant="outline">{({ not_assessed: 'Por avaliar', low: 'Baixa', moderate: 'Moderada', high: 'Elevada', critical: 'Crítica' } as Record<string, string>)[observation.severity] ?? observation.severity}</Badge></div>
+                  {(() => { const measurements = (propertyMeasurementsQuery.data ?? []).filter((item) => item.observation_id === observation.id); return measurements.length > 0 ? <div className="space-y-1 rounded-md bg-muted/40 p-2"><p className="text-xs font-semibold">Medições</p>{measurements.map((item) => <div key={item.id} className="flex flex-wrap justify-between gap-x-3 text-sm"><span>{item.metric}</span><span className="font-medium tabular-nums">{item.measured_value} {item.unit}</span><span className="w-full text-xs text-muted-foreground">{[item.method, item.instrument, item.measured_at ? new Date(item.measured_at).toLocaleString('pt-PT') : null].filter(Boolean).join(' · ')}</span></div>)}</div> : null; })()}
+                  {(() => { const entries = (propertyAnalysisQuery.data ?? []).filter((item) => item.observation_id === observation.id); const labels: Record<ComparisonAnalysisEntry['entry_type'], string> = { hypothesis: 'Hipótese', analysis: 'Análise', conclusion: 'Conclusão', recommendation: 'Recomendação' }; return entries.length > 0 ? <div className="space-y-2 rounded-md bg-muted/40 p-2"><p className="text-xs font-semibold">Análise técnica</p>{entries.map((item) => <div key={item.id} className="space-y-1 border-t pt-2 first:border-0 first:pt-0"><Badge variant="outline">{labels[item.entry_type]}</Badge><p className="whitespace-pre-wrap text-sm">{item.content}</p>{item.rationale && <p className="whitespace-pre-wrap text-xs text-muted-foreground">Fundamentação: {item.rationale}</p>}{item.limitations && <p className="whitespace-pre-wrap text-xs text-muted-foreground">Limitações: {item.limitations}</p>}</div>)}</div> : null; })()}
+                </div>
                 <Button asChild size="sm" variant="outline"><Link to={'/perito/processo/' + inspection.case_id + '/vistoria/' + inspection.id + '#perito-observation-' + observation.id}>Abrir observação</Link></Button>
               </CardContent></Card>;
             })}</div>
