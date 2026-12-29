@@ -47,7 +47,7 @@ BEGIN
   UPDATE public.perito_inspections
   SET status = _next_status,
       performed_at = CASE
-        WHEN _next_status = 'in_progress' THEN coalesce(performed_at, clock_timestamp())
+        WHEN _next_status = 'completed' THEN coalesce(performed_at, clock_timestamp())
         ELSE performed_at
       END,
       updated_at = clock_timestamp()
