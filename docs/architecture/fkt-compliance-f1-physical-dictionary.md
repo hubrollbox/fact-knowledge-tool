@@ -20,7 +20,7 @@
 - Histórico, revisões e eventos são append-only. Não permitir UPDATE/DELETE a utilizadores nem por RPC de edição corrente.
 - Compliance permanece fora dos allow-lists de activação e listagem da Administração Global. As constraints de slug conservam o valor histórico `compliance` para compatibilidade dos dois registos desactivados; não constituem autorização de activação.
 - Não usar `core_tasks` como fonte de verdade de avaliações/acções.
-- Nenhuma tabela de evidências nem bucket é criada nesta primeira migração: o pipeline de ficheiros, caminhos, limites, MIME e policies carece de especificação própria F1b.
+- Nenhuma tabela de evidências nem bucket é criada nesta primeira migração: Compliance integra com o FKT Cofre segundo F1b; não cria armazenamento paralelo.
 
 ## 2. Tipos e convenções
 
@@ -141,15 +141,16 @@ O modelo lógico F0 inclui três entidades privadas adicionais. Não são contac
 
 #### `compliance_source_versions`
 - `id uuid`, `source_id uuid not null`, `version_label text not null`
-- `published_at date null`, `effective_from date null`, `effective_until date null`
-- `review_status text not null`: `draft | reviewed | retired`
+- `official_identifier text null`, `official_url text not null`
+- `published_at date null`, `effective_from date null`, `effective_until date null` — datas legais confirmadas na fonte; NULL significa desconhecido, não inferido.
+- `review_status text not null`: `draft | reviewed | withdrawn`
 - `reviewed_by text null`, `reviewed_at timestamptz null`, `review_note text null`
-- UNIQUE `(source_id, version_label)`; CHECK coerência temporal e revisão completa quando reviewed.
+- UNIQUE `(source_id, version_label)`; CHECK coerência temporal e revisão completa quando reviewed. A revisão da fonte não substitui a revisão profissional do requisito derivado.
 
 #### `compliance_obligations`
 - `id uuid`, `source_version_id uuid not null`, `article_reference text not null`
 - `source_excerpt text null`, `obligation_summary text not null`, `nature text not null`
-- `created_at`; FK para versão da fonte.
+- `created_at`; FK para versão da fonte. A referência à versão da fonte é imutável; mudança da fonte exige nova obrigação/versão conforme decisão do ERD.
 
 #### `compliance_requirements`
 - `id uuid`, `obligation_id uuid not null`, `requirement_code text not null unique`
@@ -159,19 +160,32 @@ O modelo lógico F0 inclui três entidades privadas adicionais. Não são contac
 #### `compliance_requirement_versions`
 - `id uuid`, `requirement_id uuid not null`, `version_number integer not null`
 - `title text not null`, `requirement_text text not null`, `scope_note text null`
-- `status text not null`: `draft | reviewed | published | retired`
-- `reviewed_by text null`, `reviewed_at timestamptz null`, `created_at`
-- UNIQUE `(requirement_id, version_number)`; CHECK que published exige revisão identificada.
-- Clientes só consultam versões publicadas; a publicação é reservada ao Administrador Global após revisão profissional.
+- `status text not null`: `draft | in_review | published | withdrawn`
+- `source_version_id uuid not null` (ou FK não redundante validada através da obrigação, se esta mantiver a versão de fonte); `supersedes_version_id uuid null`
+- `created_by uuid not null`, `created_at timestamptz not null`
+- `reviewer_reference text null`, `reviewer_qualification_note text null`, `reviewed_at timestamptz null`, `review_reason text null`
+- `published_by uuid null`, `published_at timestamptz null`, `withdrawn_by uuid null`, `withdrawn_at timestamptz null`, `withdrawal_reason text null`
+- UNIQUE `(requirement_id, version_number)`; CHECK: published exige revisor, data de revisão, publicador e data de publicação; withdrawn exige actor, data e motivo.
+- Conteúdo de versão publicada/retirada é imutável. Correcções criam nova versão com `supersedes_version_id`; não existe regressão de publicada para draft.
+- Só o Administrador Global publica, depois de revisão profissional identificada. Revisor e publicador são actores distintos; o sistema regista a referência/qualificação declarada, não certifica credenciais.
+
+#### `compliance_requirement_version_events`
+- Entidade append-only para submissão, devolução, revisão, publicação e retirada; inclui versão, estado anterior/novo, actor, timestamp do servidor e motivo. FKs e unicidade têm de impedir evento sem transição válida.
 
 ### Relação, avaliação e acções
 
 #### `compliance_requirement_controls`
 - `id uuid`, `workspace_id uuid not null`, `requirement_version_id uuid not null`, `control_id uuid not null`
-- `applicability text not null default 'pending'`: `pending | applicable | not_applicable`
-- `applicability_reason text null`, `decided_by uuid null`, `decided_at timestamptz null`
+- Não contém estado de aplicabilidade: é uma relação operacional entre a versão do requisito e o controlo.
 - UNIQUE `(id, workspace_id)`, UNIQUE `(workspace_id, requirement_version_id, control_id)`
-- FK composta para controlo; FK global para versão publicada verificada pela RPC.
+- FK composta para controlo; FK global para versão publicada verificada na criação. Relações históricas mantêm a versão exacta mesmo após retirada.
+
+#### `compliance_requirement_applicability`
+- Entidade lógica separada por workspace e versão exacta do requisito; não é propriedade global nem atributo da relação requisito–controlo.
+- Campos mínimos: `id`, `workspace_id`, `requirement_version_id`, `status` (`pending | applicable | not_applicable`), `reason`, `decided_by`, `decided_at`, `created_at`.
+- Uma decisão nova cria revisão/evento append-only; não sobrescreve a decisão anterior. `applicable` e `not_applicable` exigem fundamento, actor e data; `pending` não pode ser avaliado como conforme.
+- A versão exacta do requisito é preservada. Quando uma versão nova é publicada, o workspace recebe uma decisão pendente separada para essa versão; nenhuma decisão anterior é copiada como se fosse uma nova avaliação.
+- FKs compostas garantem workspace e FK global para versão; o ERD deve definir a chave única que permita a avaliação validar que aplicabilidade e relação requisito–controlo apontam para a mesma versão.
 
 #### `compliance_assessments`
 - `id uuid`, `workspace_id uuid not null`, `requirement_control_id uuid not null`
@@ -216,8 +230,9 @@ A atribuição é independente do papel Core. Owner/Editor/Viewer não são aval
 
 ## 5. Estados e regras de coerência
 
-- `not_applicable` exige fundamento e autor/data.
-- `applicable` exige fundamento e autor/data.
+- `not_applicable` e `applicable` exigem fundamento e autor/data na entidade `compliance_requirement_applicability`.
+- Aplicabilidade é independente do controlo; a mesma decisão não é duplicada por cada controlo ligado ao requisito.
+- Só versões `published` podem ser usadas em novas relações/avaliações; versões `withdrawn` permanecem disponíveis apenas para leitura histórica.
 - `conformant` não pode coexistir com aplicabilidade `pending` ou `not_applicable`.
 - `partially_conformant` e `non_conformant` exigem lacuna aberta ou justificação de resolução.
 - Ausência de evidência não produz `conformant`.
@@ -238,6 +253,9 @@ A atribuição é independente do papel Core. Owner/Editor/Viewer não são aval
 - [x] Confirmar helpers `private.workspace_can_read(uuid)`, `private.workspace_can_write(uuid)` e `private.is_fkt_global_admin()`; os três são `SECURITY DEFINER`, executáveis por `authenticated` e não por `anon`.
 - [x] Confirmar que `compliance` permanece apenas como slug histórico nas constraints e que as RPCs de Administração Global excluem o módulo dos allow-lists.
 - [ ] Definir política de retenção por categoria antes de dados reais/piloto; não assumir retenção ilimitada.
+- [ ] Fechar no ERD as chaves compostas entre versão de requisito, aplicabilidade, relação requisito–controlo e avaliação, incluindo a garantia de versão idêntica.
+- [ ] Fechar e testar transições draft/in_review/published/withdrawn, imutabilidade após publicação, revisão profissional separada do publicador e histórico append-only.
+- [ ] Confirmar que uma nova versão publicada cria uma decisão de aplicabilidade pendente, sem copiar decisões/avaliações anteriores.
 - [ ] Validar com profissional de privacidade a distinção dos campos do artigo 30.º, n.os 1 e 2, incluindo `processing_categories` por responsável associado e regras condicionais por papel.
 - [ ] Rever se os campos opcionais de categorias de titulares/dados são necessários no registo do subcontratante e evitar obrigatoriedade indevida.
 - [ ] Completar testes pgTAP positivos/negativos para isolamento, viewer, membro sem atribuição, avaliador revogado, módulo inactivo e histórico imutável. Cobertura parcial adicionada em `supabase/tests/fkt_compliance_f1_authorization.test.sql`; isolamento básico, recusa de Viewer/externo, módulo inactivo, alteração cross-workspace via RPC e imutabilidade UPDATE/DELETE passaram em pgTAP no commit `33d2fd85352a071cf8aad4a8f3ae72f2c20745da` (run `51952868157`). A matriz SEC-01 a SEC-26 permanece aberta.
