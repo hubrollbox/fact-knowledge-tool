@@ -472,8 +472,11 @@ export default function Tesouraria() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <PageHeader title="Tesouraria" />
-        <p className="text-sm text-muted-foreground">Valores operacionais. Não substitui contabilidade nem emite documentos fiscais. A exportação inclui os dados carregados neste workspace e identifica previsões como estimativas.</p>
+        <PageHeader
+          title="Tesouraria"
+          description="Valores operacionais. Não substitui contabilidade nem emite documentos fiscais. A exportação inclui os dados carregados neste workspace e identifica previsões como estimativas."
+          breadcrumbs={[{ label: 'FKT Core', href: '/dashboard' }, { label: 'Tesouraria' }]}
+        />
                 {loadError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os dados financeiros: {(loadError as Error).message}</p>}
         {busy && <p className="text-sm text-muted-foreground">A carregar dados financeiros…</p>}
         <nav className="flex flex-wrap gap-2 border-b" aria-label="Secções de Tesouraria">
