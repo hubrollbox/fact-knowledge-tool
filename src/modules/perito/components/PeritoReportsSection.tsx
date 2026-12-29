@@ -100,8 +100,9 @@ function printSnapshot(version: Version) {
       '<li>' + escapeReportHtml(area.name) + ' · ' + escapeReportHtml(area.area_type) +
       (snapshotText(area.description) ? ' — ' + escapeReportHtml(area.description) : '') + '</li>'
     ).join('');
-    return '<section><h2>Vistoria ' + (index + 1) + '</h2><p class="muted">Realizada em ' +
-      reportDate(inspection.performed_at) + ' · Estado: ' + escapeReportHtml(inspection.status) +
+    return '<section><h2>Vistoria ' + (index + 1) + '</h2><p class="muted">' +
+      (snapshotText(inspection.inspection_type) ? 'Tipo: ' + escapeReportHtml(inspection.inspection_type) + ' · ' : '') +
+      'Realizada em ' + reportDate(inspection.performed_at) + ' · Estado: ' + escapeReportHtml(inspection.status) +
       '</p><p>' + escapeReportHtml(inspection.methodology) + '</p>' +
       (snapshotText(inspection.limitations) ? '<p><strong>Limitações:</strong> ' + escapeReportHtml(inspection.limitations) + '</p>' : '') +
       (areaHtml ? '<h3>Zonas e elementos</h3><ul>' + areaHtml + '</ul>' : '') +
