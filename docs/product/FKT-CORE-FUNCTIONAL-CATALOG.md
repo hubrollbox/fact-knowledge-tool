@@ -272,6 +272,18 @@ Regras obrigatórias:
 6. Classificar cada pedido como capacidade partilhada, configuração, capacidade dependente de entitlement, integração, desenvolvimento específico ou não suportado.
 7. Não transformar prazos legais citados na proposta inicial em requisitos de produto sem validação jurídica da norma, âmbito, destinatários, datas e aplicação ao FKT.
 
+### 5.7 Navegação, criação global e indicadores do Core
+
+A implementação actual da navegação autenticada em `src/components/layout/AppLayout.tsx` inclui:
+
+- Agenda como família recolhível, com Tarefas como destino subordinado.
+- Áreas transversais do Core e entradas dos módulos activos no workspace.
+- Acção global «Criar», que apresenta as operações gerais do Core e acrescenta operações especializadas dos módulos activos.
+- Visibilidade das opções especializadas condicionada à activação do módulo; a execução permanece sujeita às permissões e capacidades específicas.
+- Os indicadores do dashboard Core apresentam informação operacional agregada dos módulos para os quais existe integração. Não substituem os registos nem os históricos das fontes de origem.
+
+Desactivar um módulo não apaga os respectivos dados. A presença de uma opção na interface não substitui a autorização no servidor. A revisão visual e a validação ponta a ponta devem ser registadas separadamente da existência do código.
+
 ## 6. Sequência de consolidação
 
 A ordem abaixo é uma proposta de dependências, não um calendário aprovado.
