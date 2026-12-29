@@ -1,6 +1,6 @@
 import { QueryState } from '@/components/common/QueryState';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Loader2, Plus, Dog, Archive, RotateCcw, Pencil } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
@@ -44,6 +44,7 @@ export function AnimalDetail() {
   const [tipoCronologia, setTipoCronologia] = useState<EventoCronologia['tipo'] | 'todos'>('todos');
   const [dataDesde, setDataDesde] = useState('');
   const [dataAte, setDataAte] = useState('');
+  const [eventoSelecionado, setEventoSelecionado] = useState<string | null>(null);
   const [novoRegisto, setNovoRegisto] = useState(false);
   const [registoAEditar, setRegistoAEditar] = useState<RegistoClinico | null>(null);
   const [aEditar, setAEditar] = useState(false);
@@ -79,6 +80,11 @@ export function AnimalDetail() {
     return ordenarEventosCronologia(items);
   }, [animal, ninhadas, reservas, registos, id]);
   const eventosFiltrados = filtrarEventosCronologia(eventos, tipoCronologia, dataDesde, dataAte);
+
+  useEffect(() => {
+    if (!eventoSelecionado || (activeTab !== 'clinico' && activeTab !== 'ninhadas' && activeTab !== 'ficha')) return;
+    document.getElementById(eventoSelecionado)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [activeTab, eventoSelecionado]);
 
 
   if (isLoading) {
@@ -188,7 +194,7 @@ export function AnimalDetail() {
                   {evento.dataIndicada && <div>Próxima data prevista: {format(parseISO(evento.dataIndicada), "d MMM yyyy", { locale: pt })}</div>}
                   {evento.dataRegisto && <div>Registado em: {format(parseISO(evento.dataRegisto), "d MMM yyyy", { locale: pt })}</div>}
                 </div>
-              </div><Button size="sm" variant="outline" onClick={() => evento.destino === "agenda" ? navigate("/canil/agenda") : setActiveTab(evento.destino)}>Abrir origem</Button>
+              </div><Button size="sm" variant="outline" onClick={() => { if (evento.destino === "agenda") { navigate("/canil/agenda"); return; } setEventoSelecionado(evento.id); setActiveTab(evento.destino); }}>{evento.destino === "agenda" ? "Abrir agenda" : "Ver registo"}</Button>
             </CardContent></Card>)}</div>
           )}
           <p className="text-xs text-muted-foreground">A cronologia apresenta referências aos registos de origem. Datas desconhecidas não são inferidas; registos sem data de acontecimento aparecem depois dos acontecimentos datados.</p>
@@ -246,7 +252,7 @@ export function AnimalDetail() {
           ) : (
             <div className="space-y-2">
               {registos.map((r) => (
-                <Card key={r.id}>
+                <Card key={r.id} id={`clinico-${r.id}`} className={eventoSelecionado === `clinico-${r.id}` ? "ring-2 ring-primary" : undefined}>
                   <CardContent className="flex flex-wrap items-start justify-between gap-3 p-4">
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -297,7 +303,7 @@ export function AnimalDetail() {
             <p className="text-sm text-muted-foreground">Não participou em ninhadas</p>
           ) : (
             ninhadas.map((n: NinhadaComProgenitores) => (
-              <Card key={n.id}>
+              <Card key={n.id} id={`ninhada-${n.id}`} className={eventoSelecionado === `ninhada-${n.id}` ? "ring-2 ring-primary" : undefined}>
                 <CardContent className="p-4 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
