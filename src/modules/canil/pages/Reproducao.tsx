@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { format } from 'date-fns';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -36,7 +37,7 @@ type EventForm = {
 
 const emptyForm = (): EventForm => ({
   animal_id: '', parceiro_animal_id: '', tipo: 'cio_inicio',
-  data_evento: new Date().toLocaleDateString('en-CA'),
+  data_evento: format(new Date(), 'yyyy-MM-dd'),
   data_prevista: '', observacoes: '',
 });
 
