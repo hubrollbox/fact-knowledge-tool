@@ -140,7 +140,6 @@ export function PeritoDashboard() {
       <PageHeader
         title="FKT Vistoria"
         description="Processos de peritagem, imóveis e vistorias."
-        actions={canWrite && <Button onClick={() => setDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo processo</Button>}
       />
 
       <section aria-label="Indicadores Perito" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
