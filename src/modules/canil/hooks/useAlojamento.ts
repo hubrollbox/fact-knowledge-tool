@@ -82,3 +82,22 @@ export function useCreateEspaco() {
     },
   });
 }
+
+export function useHistoricoReserva(reservaId?: string) {
+  const workspaceId = useWorkspaceId();
+  return useQuery({
+    queryKey: ['canil_reserva_historico', workspaceId, reservaId],
+    enabled: !!workspaceId && !!reservaId,
+    queryFn: async () => {
+      if (!workspaceId || !reservaId) throw new Error('Reserva indisponível');
+      const { data, error } = await supabase
+        .from('canil_reservas_historico')
+        .select('*')
+        .eq('workspace_id', workspaceId)
+        .eq('reserva_id', reservaId)
+        .order('occurred_at', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
