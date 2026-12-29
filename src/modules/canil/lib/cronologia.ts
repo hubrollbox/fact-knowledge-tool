@@ -20,11 +20,13 @@ export function ordenarEventosCronologia(eventos: EventoCronologia[]): EventoCro
     if (!unicos.has(evento.id)) unicos.set(evento.id, evento);
   }
   return [...unicos.values()].sort((a, b) => {
-    if (a.dataAcontecimento && b.dataAcontecimento) {
-      return b.dataAcontecimento.localeCompare(a.dataAcontecimento) || a.id.localeCompare(b.id);
+    const dataA = a.dataAcontecimento ?? a.dataIndicada;
+    const dataB = b.dataAcontecimento ?? b.dataIndicada;
+    if (dataA && dataB) {
+      return dataB.localeCompare(dataA) || a.id.localeCompare(b.id);
     }
-    if (a.dataAcontecimento) return -1;
-    if (b.dataAcontecimento) return 1;
+    if (dataA) return -1;
+    if (dataB) return 1;
     return (b.dataRegisto ?? '').localeCompare(a.dataRegisto ?? '') || a.id.localeCompare(b.id);
   });
 }
