@@ -35,13 +35,13 @@ export function Ocupacao() {
   const grupos = useMemo(() => {
     const map = new Map<string, ReservaOcupacao[]>();
     reservas.forEach((reserva) => {
-      const key = reserva.box?.trim() || 'Sem espaço atribuído';
+      const key = reserva.box?.trim() || '__sem_box__';
       map.set(key, [...(map.get(key) ?? []), reserva]);
     });
-    return [...map.entries()].map(([box, items]) => ({
-      box,
+    return [...map.entries()].map(([key, items]) => ({
+      box: key === '__sem_box__' ? 'Sem espaço atribuído' : key,
       items,
-      conflitos: box === 'Sem espaço atribuído' ? [] : items.filter((item, index) => items.slice(0, index).some((other) =>
+      conflitos: key === '__sem_box__' ? [] : items.filter((item, index) => items.slice(0, index).some((other) =>
         item.data_entrada < other.data_saida && item.data_saida > other.data_entrada
       )).map((item) => item.id),
     }));
