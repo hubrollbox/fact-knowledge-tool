@@ -75,7 +75,7 @@ export function preparePdfBudgetLines(
     }
 
     if (!selectedVatRate || taxaIvaPercent === undefined || !Number.isFinite(taxaIvaPercent) || taxaIvaPercent < 0 || taxaIvaPercent > 100) {
-      errors.push(`Linha PDF ${candidate.sourceRow}: indique a taxa de IVA original (0 a 100%).`);
+      errors.push(`Linha PDF ${candidate.sourceRow}: seleccione uma taxa de IVA válida para esta linha.`);
       return;
     }
 
