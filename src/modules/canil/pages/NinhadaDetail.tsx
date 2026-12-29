@@ -188,7 +188,7 @@ export function NinhadaDetail() {
               <div className="grid gap-2 sm:grid-cols-2">
                 <Input type="date" aria-label="Data da pesagem" value={(pesagemForms[p.id]?.data_registo ?? format(new Date(), 'yyyy-MM-dd'))} onChange={(e) => setPesagemForms((f) => ({ ...f, [p.id]: { data_registo: e.target.value, peso_gramas: f[p.id]?.peso_gramas ?? '', observacoes: f[p.id]?.observacoes ?? '' } }))} />
                 <Input type="number" min="1" step="1" aria-label="Peso em gramas" placeholder="Peso (g)" value={pesagemForms[p.id]?.peso_gramas ?? ''} onChange={(e) => setPesagemForms((f) => ({ ...f, [p.id]: { data_registo: f[p.id]?.data_registo ?? format(new Date(), 'yyyy-MM-dd'), peso_gramas: e.target.value, observacoes: f[p.id]?.observacoes ?? '' } }))} />
-                <Input aria-label="Observações da pesagem" placeholder="Observações (opcional)" value={pesagemForms[p.id]?.observacoes ?? ''} onChange={(e) => setPesagemForms((f) => ({ ...f, [p.id]: { data_registo: f[p.id]?.data_registo ?? new Date().toISOString().slice(0, 10), peso_gramas: f[p.id]?.peso_gramas ?? '', observacoes: e.target.value } }))} />
+                <Input aria-label="Observações da pesagem" placeholder="Observações (opcional)" value={pesagemForms[p.id]?.observacoes ?? ''} onChange={(e) => setPesagemForms((f) => ({ ...f, [p.id]: { data_registo: f[p.id]?.data_registo ?? format(new Date(), 'yyyy-MM-dd'), peso_gramas: f[p.id]?.peso_gramas ?? '', observacoes: e.target.value } }))} />
                 <Button type="button" size="sm" variant="outline" onClick={() => void savePesagem(p.id)} disabled={addPesagem.isPending}>Registar peso</Button>
               </div>
             </div>
