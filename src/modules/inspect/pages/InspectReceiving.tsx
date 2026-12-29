@@ -205,11 +205,14 @@ function InspectReceivingWorkspace() {
     event.preventDefault();
     if (!organisationId || !establishmentId || !selectedSupplier) return;
     void run(async () => {
-      const { data, error } = await db.from('inspect_receipts').insert({
-        inspect_organisation_id: organisationId, establishment_id: establishmentId,
-        supplier_id: selectedSupplier, received_at: new Date(receivedAt).toISOString(),
-        delivery_reference: deliveryReference.trim() || null, notes: receiptNotes.trim() || null,
-      }).select('id').single();
+      const { data, error } = await db.rpc('inspect_create_receipt', {
+        _inspect_organisation_id: organisationId,
+        _establishment_id: establishmentId,
+        _supplier_id: selectedSupplier,
+        _received_at: new Date(receivedAt).toISOString(),
+        _delivery_reference: deliveryReference.trim() || null,
+        _notes: receiptNotes.trim() || null,
+      });
       if (error) throw error;
       setSelectedReceipt(data.id);
       setDeliveryReference(''); setReceiptNotes('');
@@ -219,14 +222,16 @@ function InspectReceivingWorkspace() {
     event.preventDefault();
     if (!organisationId || !establishmentId || !selectedReceipt || !selectedProduct) return;
     void run(async () => {
-      const { error } = await db.from('inspect_receipt_items').insert({
-        inspect_organisation_id: organisationId, establishment_id: establishmentId,
-        receipt_id: selectedReceipt, food_product_id: selectedProduct,
-        quantity: quantity ? Number(quantity) : null, unit_code: quantity ? unitCode : null,
-        temperature_value: temperature ? Number(temperature) : null,
-        temperature_unit: temperature ? temperatureUnit : null,
-        condition_status: condition,
-        rejection_reason: condition === 'rejected' ? rejectionReason.trim() : null,
+      const { error } = await db.rpc('inspect_add_receipt_item', {
+        _receipt_id: selectedReceipt,
+        _food_product_id: selectedProduct,
+        _quantity: quantity ? Number(quantity) : null,
+        _unit_code: quantity ? unitCode : null,
+        _temperature_value: temperature ? Number(temperature) : null,
+        _temperature_unit: temperature ? temperatureUnit : null,
+        _condition_status: condition,
+        _rejection_reason: condition === 'rejected' ? rejectionReason.trim() : null,
+        _notes: null,
       });
       if (error) throw error;
       setQuantity(''); setTemperature(''); setRejectionReason('');
