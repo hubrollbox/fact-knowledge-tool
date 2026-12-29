@@ -64,13 +64,13 @@ function resumirHistorico(anterior: unknown, novo: unknown, eliminado: boolean):
 export function AnimalDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { data: animal, isLoading } = useAnimal(id);
+  const { data: animal, isLoading, isError: animalError, refetch: refetchAnimal } = useAnimal(id);
   const updateAnimal = useUpdateAnimal();
   const { canWrite } = useWorkspaceRole();
-  const { data: registos, isLoading: registosLoading, isError: registosError } = useRegistosClinicos(id);
-  const { data: ninhadas, isLoading: ninhadasLoading, isError: ninhadasError } = useNinhadasDoAnimal(id);
-  const { data: reservas, isLoading: reservasLoading, isError: reservasError } = useReservasDoAnimal(id);
-  const { data: historico, isLoading: historicoLoading, isError: historicoError } = useHistoricoLongitudinal(id);
+  const { data: registos, isLoading: registosLoading, isError: registosError, refetch: refetchRegistos } = useRegistosClinicos(id);
+  const { data: ninhadas, isLoading: ninhadasLoading, isError: ninhadasError, refetch: refetchNinhadas } = useNinhadasDoAnimal(id);
+  const { data: reservas, isLoading: reservasLoading, isError: reservasError, refetch: refetchReservas } = useReservasDoAnimal(id);
+  const { data: historico, isLoading: historicoLoading, isError: historicoError, refetch: refetchHistorico } = useHistoricoLongitudinal(id);
   const [activeTab, setActiveTab] = useState('cronologia');
   const [tipoCronologia, setTipoCronologia] = useState<EventoCronologia['tipo'] | 'todos'>('todos');
   const [dataDesde, setDataDesde] = useState('');
@@ -129,6 +129,8 @@ export function AnimalDetail() {
     return ordenarEventosCronologia(items);
   }, [animal, ninhadas, reservas, registos, historico, id]);
   const eventosFiltrados = filtrarEventosCronologia(eventos, tipoCronologia, dataDesde, dataAte);
+  const cronologiaError = reservasError || ninhadasError || registosError || historicoError;
+  const retryCronologia = () => void Promise.all([refetchReservas(), refetchNinhadas(), refetchRegistos(), refetchHistorico()]);
 
   useEffect(() => {
     if (!eventoSelecionado || (activeTab !== 'clinico' && activeTab !== 'ninhadas' && activeTab !== 'ficha')) return;
@@ -144,6 +146,10 @@ export function AnimalDetail() {
     );
   }
 
+
+  if (animalError) {
+    return <div className="space-y-3"><p className="text-destructive">Não foi possível carregar a ficha do animal.</p><Button variant="outline" onClick={() => void refetchAnimal()}>Tentar novamente</Button></div>;
+  }
 
   if (!animal) {
     return <p className="text-muted-foreground">Animal não encontrado</p>;
@@ -234,10 +240,8 @@ export function AnimalDetail() {
             {(tipoCronologia !== "todos" || dataDesde || dataAte) && <Button variant="ghost" size="sm" onClick={() => { setTipoCronologia("todos"); setDataDesde(""); setDataAte(""); }}>Limpar filtros</Button>}
           </CardContent></Card>
           {(reservasLoading || ninhadasLoading || registosLoading || historicoLoading) && <p className="text-sm text-muted-foreground">A carregar acontecimentos…</p>}
-          {reservasError && <p className="text-sm text-destructive">Não foi possível carregar as estadias.</p>}
-          {ninhadasError && <p className="text-sm text-destructive">Não foi possível carregar as ninhadas.</p>}
-          {registosError && <p className="text-sm text-destructive">Não foi possível carregar o historial clínico.</p>}{historicoError && <p className="text-sm text-destructive">Não foi possível carregar o histórico de alterações.</p>}
-          {!reservasLoading && !ninhadasLoading && !registosLoading && !historicoLoading && !eventosFiltrados.length ? <p className="text-sm text-muted-foreground">Não existem acontecimentos para os filtros seleccionados.</p> : (
+          {cronologiaError && <div className="flex flex-wrap items-center gap-3 text-sm text-destructive"><span>Não foi possível carregar todos os acontecimentos da cronologia.</span><Button variant="outline" size="sm" onClick={retryCronologia}>Tentar novamente</Button></div>}
+          {!cronologiaError && !reservasLoading && !ninhadasLoading && !registosLoading && !historicoLoading && !eventosFiltrados.length ? <p className="text-sm text-muted-foreground">Não existem acontecimentos para os filtros seleccionados.</p> : (
             <div className="space-y-3">{eventosFiltrados.map((evento) => <Card key={evento.id}><CardContent className="flex flex-wrap items-start justify-between gap-3 p-4">
               <div className="min-w-0 flex-1 space-y-1"><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{evento.origem}</Badge><span className="font-medium">{evento.titulo}</span>{evento.estado && <Badge variant="secondary">{evento.estado}</Badge>}</div>
                 <p className="text-sm text-muted-foreground">{evento.detalhe}</p><div className="space-y-0.5 text-xs text-muted-foreground">
@@ -298,7 +302,11 @@ export function AnimalDetail() {
               </Button>
             </div>
           )}
-          {!registos?.length ? (
+          {registosError ? (
+            <div className="space-y-2"><p className="text-sm text-destructive">Não foi possível carregar o historial clínico.</p><Button variant="outline" size="sm" onClick={() => void refetchRegistos()}>Tentar novamente</Button></div>
+          ) : registosLoading ? (
+            <p className="text-sm text-muted-foreground">A carregar historial clínico…</p>
+          ) : !registos?.length ? (
             <p className="text-sm text-muted-foreground">Sem registos clínicos</p>
           ) : (
             <div className="space-y-2">
@@ -350,7 +358,11 @@ export function AnimalDetail() {
         </TabsContent>
 
         <TabsContent value="ninhadas" className="mt-4 space-y-2">
-          {!ninhadas?.length ? (
+          {ninhadasError ? (
+            <div className="space-y-2"><p className="text-sm text-destructive">Não foi possível carregar as ninhadas.</p><Button variant="outline" size="sm" onClick={() => void refetchNinhadas()}>Tentar novamente</Button></div>
+          ) : ninhadasLoading ? (
+            <p className="text-sm text-muted-foreground">A carregar ninhadas…</p>
+          ) : !ninhadas?.length ? (
             <p className="text-sm text-muted-foreground">Não participou em ninhadas</p>
           ) : (
             ninhadas.map((n: NinhadaComProgenitores) => (
