@@ -13,6 +13,21 @@ describe('cronologia longitudinal do animal', () => {
     expect(input.map((item) => item.id)).toEqual(['sem-data', 'antigo', 'recente']);
   });
 
+  it('ordena eventos planeados pela data prevista sem os tratar como acontecimentos', () => {
+    const input = [
+      { ...evento('entrada-julho', null, '2025-01-01'), dataIndicada: '2025-07-01' },
+      { ...evento('entrada-junho', null, '2025-02-01'), dataIndicada: '2025-06-01' },
+      evento('sem-data', null, '2026-01-01'),
+    ];
+
+    expect(ordenarEventosCronologia(input).map((item) => item.id)).toEqual([
+      'entrada-julho',
+      'entrada-junho',
+      'sem-data',
+    ]);
+    expect(ordenarEventosCronologia(input)[0].dataAcontecimento).toBeNull();
+  });
+
   it('usa a data de registo apenas para ordenar entre eventos sem data de acontecimento', () => {
     const input = [evento('registo-antigo', null, '2025-01-01'), evento('registo-recente', null, '2026-01-01')];
     expect(ordenarEventosCronologia(input).map((item) => item.id)).toEqual(['registo-recente', 'registo-antigo']);
