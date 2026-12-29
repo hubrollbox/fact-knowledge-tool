@@ -23,9 +23,9 @@ type Task = {
 
 export default function InspectCampo() {
   const { user } = useAuth();
-  const { activeModules, isLoading: contextLoading, isError: contextError, isModulesError, error: contextErrorDetails, refetchModules } = useModuloActivo();
+  const { workspace, activeModules, isLoading: contextLoading, isError: contextError, isModulesError, error: contextErrorDetails, refetchModules } = useModuloActivo();
   const tasksQuery = useQuery({
-    queryKey: ['inspect-campo-monitoring-tasks', user?.id],
+    queryKey: ['inspect-campo-monitoring-tasks', workspace?.id, user?.id],
     enabled: !!user?.id && activeModules.includes('inspect'),
     queryFn: async () => {
       // RLS on inspect_monitoring_tasks limits this result to tasks the
@@ -43,7 +43,7 @@ export default function InspectCampo() {
   });
   const tasks = tasksQuery.data ?? [];
   const cleaningQuery = useQuery({
-    queryKey: ['inspect-campo-cleaning-tasks', user?.id],
+    queryKey: ['inspect-campo-cleaning-tasks', workspace?.id, user?.id],
     enabled: !!user?.id && activeModules.includes('inspect'),
     queryFn: async () => {
       // RLS restricts cleaning tasks to active managers/responsibles or users
