@@ -73,10 +73,10 @@ export function PeritoDashboard() {
   const [dialogOpen, setDialogOpen] = useState(false);
   useEffect(() => {
     if (location.hash === '#novo-processo') {
-      setDialogOpen(true);
+      if (canWrite) setDialogOpen(true);
       navigate(location.pathname, { replace: true });
     }
-  }, [location.hash, location.pathname, navigate]);
+  }, [canWrite, location.hash, location.pathname, navigate]);
   const [reference, setReference] = useState('');
   const [title, setTitle] = useState('');
   const [scope, setScope] = useState('');
@@ -99,6 +99,7 @@ export function PeritoDashboard() {
 
   const createCase = useMutation({
     mutationFn: async () => {
+      if (!canWrite) throw new Error('Sem permissão para criar processos neste workspace.');
       if (!workspace?.id) throw new Error('Workspace não seleccionado.');
       const { data, error } = await peritoDb.rpc('perito_create_case', {
         _workspace_id: workspace.id,
@@ -206,7 +207,7 @@ export function PeritoDashboard() {
       }
       </section>
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <Dialog open={dialogOpen && canWrite} onOpenChange={(open) => setDialogOpen(open && canWrite)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Novo processo de peritagem</DialogTitle>
@@ -219,7 +220,7 @@ export function PeritoDashboard() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>
-            <Button onClick={() => createCase.mutate()} disabled={createCase.isPending || reference.trim().length < 1 || title.trim().length < 2}>{createCase.isPending ? 'A criar…' : 'Criar processo'}</Button>
+            <Button onClick={() => createCase.mutate()} disabled={!canWrite || createCase.isPending || reference.trim().length < 1 || title.trim().length < 2}>{createCase.isPending ? 'A criar…' : 'Criar processo'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
