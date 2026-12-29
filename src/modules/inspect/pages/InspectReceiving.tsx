@@ -63,6 +63,15 @@ function InspectReceivingWorkspace() {
   const [lotNotes, setLotNotes] = useState('');
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    setEstablishmentId('');
+    setSelectedSupplier('');
+    setSelectedReceipt('');
+    setSelectedProduct('');
+    setLotReceiptItemId('');
+    setShowPrintReport(false);
+  }, [workspace?.id]);
+
   const organisationQuery = useQuery({
     queryKey: ['inspect-receiving-organisation', workspace?.id],
     enabled: !!workspace?.id && activeModules.includes('inspect'),
@@ -76,7 +85,7 @@ function InspectReceivingWorkspace() {
   const organisationId = organisationQuery.data?.id;
 
   const establishmentsQuery = useQuery({
-    queryKey: ['inspect-receiving-establishments', organisationId],
+    queryKey: ['inspect-receiving-establishments', workspace?.id, organisationId],
     enabled: !!organisationId,
     queryFn: async () => {
       const { data, error } = await db.from('inspect_establishments')
@@ -88,7 +97,7 @@ function InspectReceivingWorkspace() {
   });
 
   const membershipQuery = useQuery({
-    queryKey: ['inspect-receiving-membership', establishmentId, user?.id],
+    queryKey: ['inspect-receiving-membership', workspace?.id, establishmentId, user?.id],
     enabled: !!establishmentId && !!user?.id,
     queryFn: async () => {
       const { data, error } = await db.from('inspect_establishment_memberships').select('role,valid_until')
@@ -102,7 +111,7 @@ function InspectReceivingWorkspace() {
   const canManageCatalog = roles.some(role => role.role === 'manager');
 
   const suppliersQuery = useQuery({
-    queryKey: ['inspect-receiving-suppliers', establishmentId],
+    queryKey: ['inspect-receiving-suppliers', workspace?.id, establishmentId],
     enabled: !!establishmentId,
     queryFn: async () => {
       const { data, error } = await db.from('inspect_suppliers')
@@ -113,7 +122,7 @@ function InspectReceivingWorkspace() {
     },
   });
   const productsQuery = useQuery({
-    queryKey: ['inspect-receiving-products', establishmentId],
+    queryKey: ['inspect-receiving-products', workspace?.id, establishmentId],
     enabled: !!establishmentId,
     queryFn: async () => {
       const { data, error } = await db.from('inspect_food_products')
@@ -124,7 +133,7 @@ function InspectReceivingWorkspace() {
     },
   });
   const receiptsQuery = useQuery({
-    queryKey: ['inspect-receiving-receipts', establishmentId],
+    queryKey: ['inspect-receiving-receipts', workspace?.id, establishmentId],
     enabled: !!establishmentId,
     queryFn: async () => {
       const { data, error } = await db.from('inspect_receipts')
@@ -135,7 +144,7 @@ function InspectReceivingWorkspace() {
     },
   });
   const itemsQuery = useQuery({
-    queryKey: ['inspect-receiving-items', selectedReceipt],
+    queryKey: ['inspect-receiving-items', workspace?.id, selectedReceipt],
     enabled: !!selectedReceipt,
     queryFn: async () => {
       const { data, error } = await db.from('inspect_receipt_items')
@@ -149,7 +158,7 @@ function InspectReceivingWorkspace() {
   const items = itemsQuery.data ?? [];
 
   const lotLinksQuery = useQuery({
-    queryKey: ['inspect-receiving-lot-links', selectedReceipt, items.map(item => item.id).join(',')],
+    queryKey: ['inspect-receiving-lot-links', workspace?.id, selectedReceipt, items.map(item => item.id).join(',')],
     enabled: !!selectedReceipt && items.length > 0,
     queryFn: async () => {
       const { data, error } = await db.from('inspect_lot_receipt_items')
@@ -162,10 +171,10 @@ function InspectReceivingWorkspace() {
 
   const refresh = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['inspect-receiving-suppliers', establishmentId] }),
-      queryClient.invalidateQueries({ queryKey: ['inspect-receiving-products', establishmentId] }),
-      queryClient.invalidateQueries({ queryKey: ['inspect-receiving-receipts', establishmentId] }),
-      queryClient.invalidateQueries({ queryKey: ['inspect-receiving-items', selectedReceipt] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-receiving-suppliers', workspace?.id, establishmentId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-receiving-products', workspace?.id, establishmentId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-receiving-receipts', workspace?.id, establishmentId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-receiving-items', workspace?.id, selectedReceipt] }),
       queryClient.invalidateQueries({ queryKey: ['inspect-receiving-lot-links', selectedReceipt] }),
     ]);
   };
