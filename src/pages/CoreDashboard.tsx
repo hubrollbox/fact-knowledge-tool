@@ -14,6 +14,7 @@ export default function CoreDashboard() {
   return (
     <AppLayout>
       <DashboardPageContainer>
+      <CountdownWidgetsBoard />
       <CoreFinanceSummary />
       <ActiveModuleDashboardCards />
       <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
@@ -31,9 +32,6 @@ export default function CoreDashboard() {
           </div>
         ) : (
           <>
-            <section className="min-w-0" aria-label="Próximos marcos">
-              <CountdownWidgetsBoard />
-            </section>
             <section className="min-w-0" aria-label="O que exige a minha atenção">
               <CoreAttentionBoard />
             </section>
