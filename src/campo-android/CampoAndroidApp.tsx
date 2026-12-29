@@ -30,8 +30,8 @@ function CampoRoutes() {
         <Route path="/" element={<Navigate to="/campo" replace />} />
         <Route path="/campo" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Campo"><CampoAndroidHome /></CampoAppLayout></ProtectedRoute>} />
         <Route path="/campo/hoje" element={<Navigate to="/campo" replace />} />
-        <Route path="/obras/campo" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Obras"><WorksCampo /></CampoAppLayout></ProtectedRoute>} />
-        <Route path="/obras/campo/:acaoId" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Obras"><WorksCampo /></CampoAppLayout></ProtectedRoute>} />
+        <Route path="/obras/campo" element={<ProtectedRoute module="obras"><CampoAppLayout moduleName="FKT Obras"><WorksCampo /></CampoAppLayout></ProtectedRoute>} />
+        <Route path="/obras/campo/:acaoId" element={<ProtectedRoute module="obras"><CampoAppLayout moduleName="FKT Obras"><WorksCampo /></CampoAppLayout></ProtectedRoute>} />
         <Route path="/inspect/campo" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><InspectCampo /></CampoAppLayout></ProtectedRoute>} />
         <Route path="/inspect/estabelecimento/:establishmentId/controlos" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><InspectMonitoring /></CampoAppLayout></ProtectedRoute>} />
         <Route path="/inspect/estabelecimento/:establishmentId/higienizacao" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><InspectCleaning /></CampoAppLayout></ProtectedRoute>} />
