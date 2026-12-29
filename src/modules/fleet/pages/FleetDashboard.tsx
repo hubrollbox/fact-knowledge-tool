@@ -1726,10 +1726,15 @@ export default function FleetDashboard() {
       <div className="space-y-6">
       {canViewEconomics && activeArea === 'imports' && <section className="space-y-3 rounded-lg border p-4">
         <DashboardSectionTitle className="font-semibold normal-case tracking-normal text-foreground">Relatórios financeiros registados</DashboardSectionTitle>
-        {importBatchesQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar relatórios…</p>
-          : importBatchesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os relatórios registados.</p>
-          : (importBatchesQuery.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem relatórios financeiros registados.</p>
-          : <div className="space-y-2">{(importBatchesQuery.data ?? []).slice(0, 10).map(batch => {
+        <QueryState
+          loading={importBatchesQuery.isLoading}
+          error={importBatchesQuery.isError ? 'Não foi possível carregar os relatórios registados.' : null}
+          empty={(importBatchesQuery.data ?? []).length === 0}
+          emptyMessage="Ainda não existem relatórios financeiros registados."
+          onRetry={() => { void importBatchesQuery.refetch(); }}
+          skeletonRows={2}
+        >
+          <div className="space-y-2">{(importBatchesQuery.data ?? []).slice(0, 10).map(batch => {
             const source = sources.find(item => item.id === batch.source_id);
             const expanded = expandedImportBatchId === batch.id;
             return <div key={batch.id} className="space-y-2 rounded-md border p-3">
@@ -1760,7 +1765,8 @@ export default function FleetDashboard() {
                   </div></td></tr>)}</tbody></table></div>}
               </div>}
             </div>;
-          })}</div>}
+          })}</div>
+        </QueryState>}
       </section>}
       {activeArea === 'overview' && <>
       <section aria-label="Percurso de demonstração do FKT Frotas" className="rounded-lg border p-4 space-y-3">
