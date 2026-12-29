@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { supabase } from '@/integrations/supabase/client';
 import { modulos } from '@/data/modulos';
+import { DashboardSectionTitle } from '@/modules/experience/components/DashboardSectionTitle';
 
 type ModuleMetrics = {
   primaryLabel: string;
@@ -169,7 +170,7 @@ export function ActiveModuleDashboardCards() {
   const active = modulos.filter(module => activeModules.includes(module.slug));
 
   if (isLoading) {
-    return <section className="space-y-3" aria-label="Módulos activos"><h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Actividade dos módulos</h2><p className="text-sm text-muted-foreground" role="status">A carregar módulos activos…</p></section>;
+    return <section className="space-y-3" aria-label="Módulos activos"><DashboardSectionTitle>Actividade dos módulos</DashboardSectionTitle><p className="text-sm text-muted-foreground" role="status">A carregar módulos activos…</p></section>;
   }
   if (isModulesError) {
     return (
