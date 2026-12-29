@@ -154,9 +154,18 @@ export function CorePlanner() {
     if (!workspace?.id || !canWrite) return;
     const workspaceId = workspace.id;
     const status = checked ? 'done' : 'open';
-    const { error } = await supabase.from('core_tasks').update({ status, updated_at: new Date().toISOString() }).eq('id', task.id).eq('workspace_id', workspaceId);
-    if (error) {
-      toast({ title: 'Não foi possível actualizar a tarefa', description: error.message, variant: 'destructive' });
+    const { data, error } = await supabase.from('core_tasks')
+      .update({ status, updated_at: new Date().toISOString() })
+      .eq('id', task.id)
+      .eq('workspace_id', workspaceId)
+      .select('id')
+      .maybeSingle();
+    if (error || !data) {
+      toast({
+        title: 'Não foi possível actualizar a tarefa',
+        description: error?.message ?? 'A tarefa não foi encontrada ou já não está disponível para alteração.',
+        variant: 'destructive',
+      });
       return;
     }
     if (activeWorkspaceId.current === workspaceId) setTasks(current => current.map(item => item.id === task.id ? { ...item, status } : item));
@@ -166,12 +175,18 @@ export function CorePlanner() {
     if (!workspace?.id || !canWrite) return;
     const workspaceId = workspace.id;
     const assigned_to = assigneeId === 'unassigned' ? null : assigneeId;
-    const { error } = await supabase.from('core_tasks')
+    const { data, error } = await supabase.from('core_tasks')
       .update({ assigned_to, updated_at: new Date().toISOString() })
       .eq('id', task.id)
-      .eq('workspace_id', workspaceId);
-    if (error) {
-      toast({ title: 'Não foi possível atribuir a tarefa', description: error.message, variant: 'destructive' });
+      .eq('workspace_id', workspaceId)
+      .select('id')
+      .maybeSingle();
+    if (error || !data) {
+      toast({
+        title: 'Não foi possível atribuir a tarefa',
+        description: error?.message ?? 'A tarefa não foi encontrada ou já não está disponível para alteração.',
+        variant: 'destructive',
+      });
       return;
     }
     if (activeWorkspaceId.current === workspaceId) {
@@ -182,9 +197,18 @@ export function CorePlanner() {
   const deleteTask = async (task: CoreTask) => {
     if (!workspace?.id || !canWrite) return;
     const workspaceId = workspace.id;
-    const { error } = await supabase.from('core_tasks').delete().eq('id', task.id).eq('workspace_id', workspaceId);
-    if (error) {
-      toast({ title: 'Não foi possível eliminar a tarefa', description: error.message, variant: 'destructive' });
+    const { data, error } = await supabase.from('core_tasks')
+      .delete()
+      .eq('id', task.id)
+      .eq('workspace_id', workspaceId)
+      .select('id')
+      .maybeSingle();
+    if (error || !data) {
+      toast({
+        title: 'Não foi possível eliminar a tarefa',
+        description: error?.message ?? 'A tarefa não foi encontrada ou já não está disponível para eliminação.',
+        variant: 'destructive',
+      });
       return;
     }
     if (activeWorkspaceId.current === workspaceId) setTasks(current => current.filter(item => item.id !== task.id));
