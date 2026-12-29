@@ -31,7 +31,7 @@ Os nomes são identificadores de desenho; a aprovação final depende da revisã
 | `compliance_treatment_controls` | Relação explícita entre actividades de tratamento e controlos aplicados, sempre dentro do mesmo workspace. |
 | `compliance_requirement_controls` | Relação entre uma versão de requisito do catálogo global e um controlo do workspace. Permite vários controlos por requisito e reutilização de um controlo em vários requisitos, sem copiar o texto normativo. |
 | `compliance_assessments` | Avaliação humana de uma relação requisito–controlo, com referência à versão exacta do requisito, âmbito, avaliador, data e fundamento. |
-| `compliance_evidence` | Metadados de documentos/registos de suporte, ligação tipada ao controlo, avaliação ou acção, autoria, data, tipo e referência privada ao objecto. Decisão F0 aprovada: armazenamento privado dedicado ao Compliance no MVP, sem reutilizar buckets legados. O nome físico, caminhos, limites, MIME types e pipeline ficam para F1 após auditoria de segurança. |
+| `compliance_evidence` | Registo de contexto/classificação da evidência no domínio Compliance, com autoria, data e referência à identidade documental canónica do Cofre (`fkt_documents`) e à versão exacta consultada (`fkt_document_versions`), ambas com `workspace_id`. Não duplica nome, MIME, tamanho, checksum, Storage path nem ciclo de vida do ficheiro. As ligações a controlos, avaliações e acções permanecem tipadas nas tabelas próprias. |
 | `compliance_gaps` | Lacuna identificada numa avaliação, com descrição e prioridade fundamentada. |
 | `compliance_actions` | Acção de tratamento da lacuna, responsável, prazo, estado e evidência de resolução. |
 | `compliance_action_events` | Histórico append-only de atribuições, alterações de estado, conclusão e verificação. |
@@ -41,9 +41,21 @@ Os nomes são identificadores de desenho; a aprovação final depende da revisã
 | `compliance_control_evidence` | Ligação tipada entre evidências e controlos do mesmo workspace. |
 | `compliance_assessment_evidence` | Ligação tipada entre evidências e avaliações do mesmo workspace. |
 | `compliance_action_evidence` | Ligação tipada entre evidências e acções do mesmo workspace. |
-| `compliance_exports` | Registo da exportação emitida: âmbito, data, autor, snapshot/manifesto versionado, checksum e referência ao objecto privado. O manifesto preserva os itens incluídos sem FK polimórfica. |
+| `compliance_exports` | Registo da exportação emitida: âmbito, data, autor, snapshot/manifesto versionado e referência ao documento/versão gerados no Cofre. O manifesto preserva os itens incluídos sem FK polimórfica; não cria armazenamento paralelo. |
 
 Não incluir incidentes, pedidos de titulares ou AIPD na primeira fatia funcional do MVP. O Product Brief coloca estes fluxos numa fase posterior (F4); a issue #433 deve usar a mesma delimitação.
+
+
+
+### 2.4 Integração documental com o FKT Cofre — decisão reconciliada em 29/12/2026
+
+O FKT Core é o proprietário da identidade documental, versões, eventos, bytes e ciclo de vida através de `private.fkt_documents`, `private.fkt_document_versions` e `private.fkt_document_events`. Compliance não cria bucket, objecto documental, scanner, versionamento ou serviço de leitura/descarga paralelo.
+
+Cada registo `compliance_evidence` aponta para o documento canónico e para a versão exacta considerada na avaliação, usando FKs compostas que incluem `workspace_id`. A versão exacta é necessária para que uma substituição posterior do documento não altere retroactivamente a evidência que fundamentou uma avaliação. As tabelas `compliance_control_evidence`, `compliance_assessment_evidence` e `compliance_action_evidence` continuam a representar relações tipadas do domínio; não usar `entity_type/entity_id` polimórfico.
+
+A autorização é conjunta: o adaptador valida membership, workspace, módulo activo, papel/capacidade e alvo Compliance; o Cofre valida acesso documental e estado de segurança. Nenhum dos dois controlos substitui o outro. Acesso a Editor/Viewer não se presume: depende de operações do Cofre e da matriz de permissões aprovada. Exportações emitidas devem também usar o Cofre como armazenamento canónico, com associação tipada ao registo de exportação.
+
+Esta decisão alinha o modelo lógico com `docs/architecture/fkt-core-document-vault.md` e substitui a decisão anterior de armazenamento dedicado. Não autoriza DDL, bucket, publicação, activação ou uso de dados reais.
 
 ### 2.2 Catálogo normativo global
 
