@@ -17,13 +17,15 @@ import {
 import { toast } from '@/hooks/use-toast';
 import { useAnimais } from '../hooks/useAnimais';
 import { useCreateReserva } from '../hooks/useReservaCreate';
+import { useEspacos } from '../hooks/useAlojamento';
 
 export function NovaReserva() {
   const navigate = useNavigate();
   const { data: animais, isLoading: animaisLoading, isError: animaisError, refetch: refetchAnimais } = useAnimais();
   const create = useCreateReserva();
+  const { data: espacos, isLoading: espacosLoading, isError: espacosError, refetch: refetchEspacos } = useEspacos();
   const [form, setForm] = useState({
-    animal_id: '', data_entrada: '', data_saida: '', box: '',
+    animal_id: '', data_entrada: '', data_saida: '', espaco_id: '', box: '',
     preco_dia: '', instrucoes: '',
   });
 
@@ -37,6 +39,14 @@ export function NovaReserva() {
     }
     if (form.data_saida <= form.data_entrada) {
       toast({ title: 'Data de saída inválida', description: 'A saída tem de ser posterior à entrada.', variant: 'destructive' });
+      return;
+    }
+    if (espacosError || espacosLoading) {
+      toast({ title: 'Espaços indisponíveis', description: 'Aguarda pelo carregamento ou tenta novamente.', variant: 'destructive' });
+      return;
+    }
+    if ((espacos?.length ?? 0) > 0 && !form.espaco_id) {
+      toast({ title: 'Espaço obrigatório', description: 'Selecciona um espaço de alojamento para esta estadia.', variant: 'destructive' });
       return;
     }
     const preco = form.preco_dia.trim() === '' ? null : Number(form.preco_dia);
@@ -53,7 +63,8 @@ export function NovaReserva() {
         animal_id: form.animal_id,
         data_entrada: form.data_entrada,
         data_saida: form.data_saida,
-        box: form.box || null,
+        espaco_id: form.espaco_id || null,
+        box: form.espaco_id ? (espacos?.find((espaco) => espaco.id === form.espaco_id)?.nome ?? null) : (form.box || null),
         preco_dia: preco,
         instrucoes: form.instrucoes || null,
       });
@@ -93,10 +104,27 @@ export function NovaReserva() {
               <Label htmlFor="saida">Data de saída *</Label>
               <Input id="saida" type="date" value={form.data_saida} onChange={(e) => set('data_saida', e.target.value)} required />
             </div>
-            <div>
-              <Label htmlFor="box">Box</Label>
-              <Input id="box" value={form.box} onChange={(e) => set('box', e.target.value)} />
-            </div>
+            {espacosLoading && <p className="text-sm text-muted-foreground">A carregar espaços de alojamento…</p>}
+            {espacosError && <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível carregar os espaços.</span><Button type="button" size="sm" variant="outline" onClick={() => void refetchEspacos()}>Tentar novamente</Button></div>}
+            {!espacosLoading && !espacosError && (espacos?.length ?? 0) > 0 ? (
+              <div>
+                <Label htmlFor="espaco">Espaço de alojamento *</Label>
+                <Select value={form.espaco_id} onValueChange={(v) => set('espaco_id', v)}>
+                  <SelectTrigger id="espaco"><SelectValue placeholder="Seleccionar espaço" /></SelectTrigger>
+                  <SelectContent>
+                    {espacos?.filter((espaco) => espaco.estado === 'operacional' && espaco.instalacao?.activo).map((espaco) => (
+                      <SelectItem key={espaco.id} value={espaco.id}>{espaco.instalacao?.nome} · {espaco.nome} · capacidade {espaco.capacidade}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : !espacosLoading && !espacosError ? (
+              <div>
+                <Label htmlFor="box">Box (identificação legada)</Label>
+                <Input id="box" value={form.box} onChange={(e) => set('box', e.target.value)} />
+                <p className="mt-1 text-xs text-muted-foreground">Ainda não existem espaços configurados. Esta reserva ficará sem controlo de capacidade.</p>
+              </div>
+            ) : null}
             <div>
               <Label htmlFor="preco">Preço/dia (€)</Label>
               <Input id="preco" type="number" step="0.01" value={form.preco_dia} onChange={(e) => set('preco_dia', e.target.value)} />
@@ -107,7 +135,7 @@ export function NovaReserva() {
             </div>
             <div className="sm:col-span-2 flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => navigate('/canil')}>Cancelar</Button>
-              <Button type="submit" disabled={create.isPending || animaisLoading || animaisError || !animais?.length}>
+              <Button type="submit" disabled={create.isPending || animaisLoading || animaisError || !animais?.length || espacosLoading || espacosError || ((espacos?.length ?? 0) > 0 && !form.espaco_id)}>
                 {create.isPending && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
                 Criar reserva
               </Button>
