@@ -17,11 +17,11 @@ export function NinhadaDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { canWrite } = useWorkspaceRole();
-  const { data: ninhada, isLoading } = useNinhada(id);
-  const { data: cachorros, isLoading: loadingCachorros } = useCachorrosDaNinhada(id);
-  const { data: pesagens } = usePesagensDaNinhada(id);
-  const { data: historico } = useHistoricoDaNinhada(id);
-  const { data: animais } = useAnimais();
+  const { data: ninhada, isLoading, isError: ninhadaError, refetch: refetchNinhada } = useNinhada(id);
+  const { data: cachorros, isLoading: loadingCachorros, isError: cachorrosError, refetch: refetchCachorros } = useCachorrosDaNinhada(id);
+  const { data: pesagens, isLoading: loadingPesagens, isError: pesagensError, refetch: refetchPesagens } = usePesagensDaNinhada(id);
+  const { data: historico, isLoading: loadingHistorico, isError: historicoError, refetch: refetchHistorico } = useHistoricoDaNinhada(id);
+  const { data: animais, isLoading: loadingAnimais, isError: animaisError, refetch: refetchAnimais } = useAnimais();
   const create = useCreateCachorro();
   const updatePup = useUpdateCachorro();
   const updateLitter = useUpdateNinhada();
@@ -135,6 +135,7 @@ export function NinhadaDetail() {
   };
 
   if (isLoading) return <QueryState loading skeletonRows={3}>{null}</QueryState>;
+  if (ninhadaError) return <div role="alert" className="space-y-2"><p className="text-sm text-destructive">Não foi possível carregar a ninhada. O registo não está confirmado como inexistente.</p><Button variant="outline" onClick={() => void refetchNinhada()}>Tentar novamente</Button></div>;
   if (!ninhada) return <p className="text-sm text-muted-foreground">Ninhada não encontrada.</p>;
 
   const actualCount = cachorros?.length ?? 0;
@@ -147,8 +148,10 @@ export function NinhadaDetail() {
       <Card><CardContent className="space-y-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2"><div className="font-medium">Resumo da ninhada</div>{canWrite && <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => { setLitterForm({ mae_id: ninhada.mae_id ?? '', pai_id: ninhada.pai_id ?? '', data_cobertura: ninhada.data_cobertura ?? '', data_parto: ninhada.data_parto ?? '', observacoes: ninhada.observacoes ?? '' }); setEditingLitter((v) => !v); }}>Editar ninhada</Button><Button size="sm" variant="outline" onClick={() => { setCounts({ numero_cachorros: ninhada.numero_cachorros?.toString() ?? '', numero_sobreviventes: ninhada.numero_sobreviventes?.toString() ?? '' }); setEditingCounts((v) => !v); }}>Editar totais</Button></div>}</div>
         {editingLitter && <form onSubmit={saveLitter} className="grid gap-3 sm:grid-cols-2">
-          <div><Label>Mãe</Label><Select value={litterForm.mae_id || 'none'} onValueChange={(v) => setLitterForm((f) => ({ ...f, mae_id: v === 'none' ? '' : v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Não indicada</SelectItem>{(animais ?? []).filter((a) => a.sexo === 'femea').map((a) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}</SelectContent></Select></div>
-          <div><Label>Pai</Label><Select value={litterForm.pai_id || 'none'} onValueChange={(v) => setLitterForm((f) => ({ ...f, pai_id: v === 'none' ? '' : v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Não indicado</SelectItem>{(animais ?? []).filter((a) => a.sexo === 'macho').map((a) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}</SelectContent></Select></div>
+          {animaisError && <div role="alert" className="sm:col-span-2 flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível carregar os animais para seleccionar os progenitores.</span><Button type="button" size="sm" variant="outline" onClick={() => void refetchAnimais()}>Tentar novamente</Button></div>}
+          {loadingAnimais && <p className="sm:col-span-2 text-sm text-muted-foreground">A carregar animais…</p>}
+          <div><Label>Mãe</Label><Select disabled={loadingAnimais || animaisError} value={litterForm.mae_id || 'none'} onValueChange={(v) => setLitterForm((f) => ({ ...f, mae_id: v === 'none' ? '' : v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Não indicada</SelectItem>{(animais ?? []).filter((a) => a.sexo === 'femea').map((a) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label>Pai</Label><Select disabled={loadingAnimais || animaisError} value={litterForm.pai_id || 'none'} onValueChange={(v) => setLitterForm((f) => ({ ...f, pai_id: v === 'none' ? '' : v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Não indicado</SelectItem>{(animais ?? []).filter((a) => a.sexo === 'macho').map((a) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}</SelectContent></Select></div>
           <div><Label>Data de cobertura</Label><Input type="date" value={litterForm.data_cobertura} onChange={(e) => setLitterForm((f) => ({ ...f, data_cobertura: e.target.value }))} /></div>
           <div><Label>Data de parto</Label><Input type="date" value={litterForm.data_parto} onChange={(e) => setLitterForm((f) => ({ ...f, data_parto: e.target.value }))} /></div>
           <div className="sm:col-span-2"><Label>Observações</Label><Input value={litterForm.observacoes} onChange={(e) => setLitterForm((f) => ({ ...f, observacoes: e.target.value }))} maxLength={4000} /></div>
@@ -161,13 +164,13 @@ export function NinhadaDetail() {
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">Cachorros ({actualCount})</h2>{canWrite && <Button onClick={() => setAdding((v) => !v)}>{adding ? 'Fechar' : 'Registar cachorro'}</Button>}</div>
         {adding && <Card><CardContent className="p-4"><form onSubmit={addPuppy} className="grid gap-3 sm:grid-cols-2"><div><Label>Sexo</Label><Select value={pupForm.sexo || 'nao_definido'} onValueChange={(v) => setPupForm((f) => ({ ...f, sexo: v === 'nao_definido' ? '' : v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="nao_definido">Não indicado</SelectItem><SelectItem value="macho">Macho</SelectItem><SelectItem value="femea">Fêmea</SelectItem></SelectContent></Select></div><div><Label>Cor</Label><Input value={pupForm.cor} onChange={(e) => setPupForm((f) => ({ ...f, cor: e.target.value }))} maxLength={100} /></div><div><Label>Identificador provisório</Label><Input value={pupForm.identificador_provisorio} onChange={(e) => setPupForm((f) => ({ ...f, identificador_provisorio: e.target.value }))} maxLength={80} /></div><div className="sm:col-span-2"><Label>Observações</Label><Input value={pupForm.observacoes} onChange={(e) => setPupForm((f) => ({ ...f, observacoes: e.target.value }))} maxLength={2000} /></div><div className="sm:col-span-2 flex justify-end"><Button type="submit" disabled={create.isPending}>Guardar cachorro</Button></div></form></CardContent></Card>}
-        {!cachorros?.length ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Ainda não foram registados cachorros nesta ninhada.</CardContent></Card> : <div className="grid gap-3 md:grid-cols-2">
+        {loadingCachorros ? <p className="text-sm text-muted-foreground">A carregar cachorros…</p> : cachorrosError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível carregar os cachorros; a lista não está confirmada como vazia.</span><Button size="sm" variant="outline" onClick={() => void refetchCachorros()}>Tentar novamente</Button></div> : !cachorros?.length ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Ainda não foram registados cachorros nesta ninhada.</CardContent></Card> : <div className="grid gap-3 md:grid-cols-2">
           {cachorros.map((p, index) => <Card key={p.id}><CardContent className="space-y-3 p-4">
             <div className="flex items-center justify-between"><div className="font-medium">{p.identificador_provisorio || `Cachorro ${index + 1}`}</div><span className="text-xs text-muted-foreground">{p.animal_id ? 'Ficha individual associada' : 'Registo provisório'}</span></div>
             {p.observacoes && <p className="text-sm text-muted-foreground">{p.observacoes}</p>}
             <div className="space-y-2 rounded-md border p-3">
               <div className="text-sm font-medium">Crescimento e peso</div>
-              {(pesagens ?? []).filter((x) => x.cachorro_id === p.id).slice(0, 5).map((x) => <div key={x.id} className="flex justify-between gap-2 text-xs text-muted-foreground"><span>{x.data_registo}{x.observacoes ? ` · ${x.observacoes}` : ''}</span><span>{(x.peso_gramas / 1000).toFixed(3)} kg</span></div>)}
+              {loadingPesagens ? <p className="text-xs text-muted-foreground">A carregar pesagens…</p> : pesagensError ? <div className="flex flex-wrap items-center gap-2 text-xs text-destructive"><span>Não foi possível carregar as pesagens.</span><Button type="button" size="sm" variant="outline" onClick={() => void refetchPesagens()}>Repetir</Button></div> : (pesagens ?? []).filter((x) => x.cachorro_id === p.id).slice(0, 5).map((x) => <div key={x.id} className="flex justify-between gap-2 text-xs text-muted-foreground"><span>{x.data_registo}{x.observacoes ? ` · ${x.observacoes}` : ''}</span><span>{(x.peso_gramas / 1000).toFixed(3)} kg</span></div>)}
               <div className="grid gap-2 sm:grid-cols-2">
                 <Input type="date" aria-label="Data da pesagem" value={(pesagemForms[p.id]?.data_registo ?? new Date().toISOString().slice(0, 10))} onChange={(e) => setPesagemForms((f) => ({ ...f, [p.id]: { data_registo: e.target.value, peso_gramas: f[p.id]?.peso_gramas ?? '', observacoes: f[p.id]?.observacoes ?? '' } }))} />
                 <Input type="number" min="1" step="1" aria-label="Peso em gramas" placeholder="Peso (g)" value={pesagemForms[p.id]?.peso_gramas ?? ''} onChange={(e) => setPesagemForms((f) => ({ ...f, [p.id]: { data_registo: f[p.id]?.data_registo ?? new Date().toISOString().slice(0, 10), peso_gramas: e.target.value, observacoes: f[p.id]?.observacoes ?? '' } }))} />
@@ -193,6 +196,8 @@ export function NinhadaDetail() {
           </CardContent></Card>)}
         </div>}
       </section>
+      {loadingHistorico && <p className="text-sm text-muted-foreground">A carregar histórico de alterações…</p>}
+      {historicoError && <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível carregar o histórico de alterações.</span><Button size="sm" variant="outline" onClick={() => void refetchHistorico()}>Tentar novamente</Button></div>}
       {!!historico?.length && <section className="space-y-2"><h2 className="text-lg font-semibold">Histórico de alterações</h2><Card><CardContent className="divide-y p-4">{historico.slice(0, 20).map((event) => {
         const puppy = cachorros?.find((item) => item.id === event.cachorro_id);
         return <div key={event.id} className="flex flex-wrap justify-between gap-2 py-2 text-sm"><span>{puppy?.identificador_provisorio || 'Cachorro'} · {event.evento === 'created' ? 'Registo criado' : 'Dados alterados'}</span><span className="text-xs text-muted-foreground">{new Date(event.created_at).toLocaleString('pt-PT')}</span></div>;
