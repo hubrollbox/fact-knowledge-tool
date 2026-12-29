@@ -41,7 +41,7 @@ export function AnimalDetail() {
   const { data: ninhadas } = useNinhadasDoAnimal(id);
   const { data: reservas, isLoading: reservasLoading, isError: reservasError } = useReservasDoAnimal(id);
   const [activeTab, setActiveTab] = useState('cronologia');
-  const [tipoCronologia, setTipoCronologia] = useState('todos');
+  const [tipoCronologia, setTipoCronologia] = useState<EventoCronologia['tipo'] | 'todos'>('todos');
   const [dataDesde, setDataDesde] = useState('');
   const [dataAte, setDataAte] = useState('');
   const [novoRegisto, setNovoRegisto] = useState(false);
@@ -78,7 +78,7 @@ export function AnimalDetail() {
     (registos ?? []).forEach((r) => items.push({ id: 'clinico-' + r.id, tipo: 'sanitario', titulo: r.tipo ? 'Registo sanitário: ' + r.tipo : 'Registo sanitário', dataAcontecimento: r.data_registo ?? null, dataRegisto: r.created_at ?? null, dataIndicada: r.data_proxima ?? null, detalhe: [r.descricao, r.produto, r.veterinario].filter(Boolean).join(' · ') || 'Sem descrição adicional', origem: 'Historial clínico', destino: 'clinico', estado: r.estado_acompanhamento ?? null }));
     return ordenarEventosCronologia(items);
   }, [animal, ninhadas, reservas, registos, id]);
-  const eventosFiltrados = filtrarEventosCronologia(eventos, tipoCronologia as EventoCronologia['tipo'] | 'todos', dataDesde, dataAte);
+  const eventosFiltrados = filtrarEventosCronologia(eventos, tipoCronologia, dataDesde, dataAte);
 
 
   if (isLoading) {
