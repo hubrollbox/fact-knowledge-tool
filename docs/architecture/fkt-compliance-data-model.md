@@ -174,6 +174,22 @@ Todas as tabelas operacionais privadas devem incluir `workspace_id`, mesmo quand
 - ao remover um membro, revogar a capacidade de avaliador e registar o evento antes de terminar a membership; uma nova membership não pode reactivar automaticamente uma atribuição antiga;
 - não usar `user_metadata` como fonte de autorização.
 
+### Contrato relacional físico — versão, aplicabilidade e avaliação
+
+O contrato físico fica fixado da seguinte forma, sem criar um segundo modelo lógico:
+
+1. `compliance_requirement_controls` inclui `requirement_version_id` e tem chave candidata `UNIQUE (id, workspace_id, requirement_version_id)`. A FK para `compliance_controls` é composta por `(control_id, workspace_id)`. A criação exige que a versão esteja publicada naquele instante, verificado por RPC/trigger transaccional.
+2. `compliance_requirement_applicability` é append-only: cada decisão é uma linha com `decision_number` sequencial, `workspace_id`, `requirement_version_id`, estado e fundamento. Chaves únicas `(id, workspace_id, requirement_version_id)` e `(workspace_id, requirement_version_id, decision_number)`. Não existe coluna `is_current` mutável; a decisão actual é a de maior número, atribuído sob serialização transaccional.
+3. `compliance_assessments` inclui `workspace_id`, `requirement_version_id`, `requirement_control_id` e `applicability_decision_id`. Duas FKs compostas obrigatórias:
+   - `(requirement_control_id, workspace_id, requirement_version_id)` → relação requisito–controlo;
+   - `(applicability_decision_id, workspace_id, requirement_version_id)` → decisão de aplicabilidade.
+   Assim, a base de dados impede que uma avaliação combine workspaces ou versões diferentes.
+4. A RPC de avaliação verifica membership actual, módulo activo, atribuição activa de avaliador, versão actualmente publicada e decisão de aplicabilidade mais recente. Só `applicable` permite estado `conformant`; `pending` e `not_applicable` bloqueiam essa conclusão. A avaliação conserva a decisão exacta que a fundamentou.
+5. Cada publicação cria, de forma idempotente, uma decisão inicial `pending` para cada workspace elegível. A operação tem de ser transaccional ou usar um mecanismo de distribuição com estado, reprocessamento e observabilidade; não pode deixar workspaces silenciosamente sem decisão. Antes do DDL, decidir se a publicação aguarda a inicialização de todos os workspaces ou se a avaliação fica bloqueada até a inicialização terminar.
+6. Retirar uma versão bloqueia novas relações e avaliações, mas não apaga relações, decisões ou avaliações históricas. Uma versão nova exige nova decisão de aplicabilidade; não copia a decisão anterior.
+
+As FKs garantem igualdade de workspace/versão, mas não substituem validação de estado temporal (publicada/retirada, decisão mais recente, módulo activo ou capacidade). Essas regras são obrigatoriamente aplicadas por RPC/trigger no servidor e cobertas por testes negativos. O catálogo global não recebe `workspace_id`.
+
 Matriz de autorização funcional aprovada para o desenho F1:
 
 | Papel Core | Consultar | Criar/editar rascunhos | Avaliar/decidir | Publicar catálogo global |
