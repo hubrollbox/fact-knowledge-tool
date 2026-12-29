@@ -20,6 +20,7 @@ type AssignedInspection = {
   id: string;
   workspace_id: string;
   case_id: string;
+  property_id: string | null;
   status: string;
   scheduled_at: string | null;
   performed_at: string | null;
@@ -170,7 +171,7 @@ export function PeritoCampo() {
     enabled: !!user?.id,
     queryFn: async () => {
       const { data, error } = await db.from('perito_inspections')
-        .select('id,workspace_id,case_id,status,scheduled_at,performed_at')
+        .select('id,workspace_id,case_id,property_id,status,scheduled_at,performed_at')
         .eq('lead_technician_id', user!.id)
         .order('scheduled_at', { ascending: true, nullsFirst: false });
       if (error) throw error;
@@ -191,9 +192,22 @@ export function PeritoCampo() {
       return (data ?? []) as CaseRecord[];
     },
   });
+  const propertyIds = useMemo(() => [...new Set((inspectionsQuery.data ?? []).map((item) => item.property_id).filter((id): id is string => !!id))], [inspectionsQuery.data]);
+  const propertiesQuery = useQuery({
+    queryKey: ['perito-field-assigned-properties', propertyIds.join(',')],
+    enabled: propertyIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await db.from('perito_properties')
+        .select('id,address,locality,postal_code')
+        .in('id', propertyIds);
+      if (error) throw error;
+      return (data ?? []) as Array<{ id: string; address: string; locality: string | null; postal_code: string | null }>;
+    },
+  });
+  const properties = new Map((propertiesQuery.data ?? []).map((item) => [item.id, item]));
   const cases = new Map((casesQuery.data ?? []).map(item => [item.id, item]));
 
-  if (inspectionsQuery.isLoading || casesQuery.isLoading) {
+  if (inspectionsQuery.isLoading || casesQuery.isLoading || (propertyIds.length > 0 && propertiesQuery.isLoading)) {
     return <main className="flex min-h-screen items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></main>;
   }
 
@@ -204,7 +218,7 @@ export function PeritoCampo() {
         title="As minhas vistorias"
         description="Só são apresentadas vistorias atribuídas à sua conta. O acesso é validado no servidor."
       />
-      {inspectionsQuery.isError || casesQuery.isError ? (
+      {inspectionsQuery.isError || casesQuery.isError || propertiesQuery.isError ? (
         <Card><CardHeader><CardTitle>Não foi possível carregar as vistorias</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">A ligação falhou ou a conta não tem autorização para consultar estes registos.</p><Button variant="outline" onClick={() => { void inspectionsQuery.refetch(); void casesQuery.refetch(); }}>Tentar novamente</Button></CardContent></Card>
       ) : (inspectionsQuery.data ?? []).length === 0 ? (
         <Card><CardContent className="py-9 text-center"><ClipboardList className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-medium">Ainda não tem vistorias atribuídas</p><p className="mt-1 text-sm text-muted-foreground">Quando o responsável lhe atribuir uma vistoria, esta aparecerá automaticamente aqui.</p></CardContent></Card>
@@ -215,6 +229,7 @@ export function PeritoCampo() {
             <CardContent className="space-y-3 p-4">
               <div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{statusLabels[inspection.status] ?? inspection.status}</Badge><span className="text-xs text-muted-foreground">{record?.reference ?? 'Processo'}</span></div>
               <div><h2 className="font-semibold">{record?.title ?? 'Processo atribuído'}</h2><p className="text-sm text-muted-foreground">{record?.scope ?? 'Sem âmbito indicado.'}</p></div>
+              {inspection.property_id && <p className="flex items-center gap-2 text-sm"><MapPin className="h-4 w-4 shrink-0 text-muted-foreground" /><span>{properties.get(inspection.property_id)?.address ?? 'Imóvel associado'}{properties.get(inspection.property_id)?.locality ? ' · ' + properties.get(inspection.property_id)?.locality : ''}</span></p>}
               <p className="flex items-center gap-2 text-xs text-muted-foreground"><MapPin className="h-3.5 w-3.5" />{inspection.scheduled_at ? new Date(inspection.scheduled_at).toLocaleString('pt-PT') : 'Data por agendar'}</p>
               <Button asChild className="w-full"><Link to={`/campo/perito/${inspection.id}`}>Consultar vistoria</Link></Button>
             </CardContent>
@@ -234,7 +249,7 @@ export function PeritoCampoVistoria() {
     enabled: !!user?.id && !!inspectionId,
     queryFn: async () => {
       const { data, error } = await db.from('perito_inspections')
-        .select('id,workspace_id,case_id,status,scheduled_at,performed_at,methodology,limitations')
+        .select('id,workspace_id,case_id,property_id,status,scheduled_at,performed_at,methodology,limitations')
         .eq('id', inspectionId!)
         .maybeSingle();
       if (error) throw error;
@@ -242,6 +257,18 @@ export function PeritoCampoVistoria() {
     },
   });
   const inspection = inspectionQuery.data;
+  const propertyQuery = useQuery({
+    queryKey: ['perito-field-inspection-property', inspection?.workspace_id, inspection?.property_id],
+    enabled: !!inspection?.workspace_id && !!inspection?.property_id,
+    queryFn: async () => {
+      const { data, error } = await db.from('perito_properties')
+        .select('id,address,locality,postal_code')
+        .eq('workspace_id', inspection!.workspace_id).eq('id', inspection!.property_id!)
+        .maybeSingle();
+      if (error) throw error;
+      return data as { id: string; address: string; locality: string | null; postal_code: string | null } | null;
+    },
+  });
   const caseQuery = useQuery({
     queryKey: ['perito-field-inspection-case', inspection?.workspace_id, inspection?.case_id],
     enabled: !!inspection,
@@ -302,9 +329,9 @@ export function PeritoCampoVistoria() {
     },
   });
 
-  const loading = inspectionQuery.isLoading || caseQuery.isLoading || observationsQuery.isLoading
+  const loading = inspectionQuery.isLoading || caseQuery.isLoading || propertyQuery.isLoading || observationsQuery.isLoading
     || measurementsQuery.isLoading || analysisQuery.isLoading || evidenceQuery.isLoading;
-  const failed = inspectionQuery.isError || caseQuery.isError || observationsQuery.isError
+  const failed = inspectionQuery.isError || caseQuery.isError || propertyQuery.isError || observationsQuery.isError
     || measurementsQuery.isError || analysisQuery.isError || evidenceQuery.isError;
 
   if (loading) return <main className="flex min-h-screen items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></main>;
@@ -325,6 +352,7 @@ export function PeritoCampoVistoria() {
       />
       {inspection.methodology && <Card><CardHeader><CardTitle className="text-base">Metodologia</CardTitle></CardHeader><CardContent><p className="whitespace-pre-wrap text-sm">{inspection.methodology}</p></CardContent></Card>}
       {inspection.limitations && <Card><CardHeader><CardTitle className="text-base">Limitações</CardTitle></CardHeader><CardContent><p className="whitespace-pre-wrap text-sm">{inspection.limitations}</p></CardContent></Card>}
+      {inspection.property_id && <Card><CardContent className="flex items-start gap-3 py-4"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" /><div><p className="text-xs text-muted-foreground">Imóvel da vistoria</p><p className="font-medium">{propertyQuery.data?.address ?? 'Imóvel associado'}</p><p className="text-xs text-muted-foreground">{[propertyQuery.data?.postal_code, propertyQuery.data?.locality].filter(Boolean).join(' · ')}</p></div></CardContent></Card>}
       <FieldObservationForm
         workspaceId={inspection.workspace_id}
         inspectionId={inspection.id}
