@@ -287,7 +287,7 @@ function CleaningWorkspace() {
     if (!fieldMode || !requestedTaskId || !canRecord || activeTask?.id === requestedTaskId) return;
     const requestedTask = tasks.find(task => task.id === requestedTaskId && ['pending', 'missed'].includes(task.status));
     if (!requestedTask) return;
-    const overdue = taskIsOverdue(requestedTask);
+    const overdue = requestedTask.status === 'missed' || new Date(requestedTask.due_until ?? requestedTask.scheduled_for).getTime() < Date.now();
     setActiveTask(requestedTask);
     setPerformedAt(overdue ? '' : new Date().toISOString().slice(0, 16));
     setRetroactive(overdue);
