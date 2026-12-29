@@ -10,7 +10,7 @@ export function useHistoricoLongitudinal(animalId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('canil_eventos_historico')
-        .select('id, workspace_id, animal_id, entidade, entidade_id, evento, actor_id, occurred_at')
+        .select('id, workspace_id, animal_id, entidade, entidade_id, evento, valores_anteriores, valores_novos, actor_id, occurred_at')
         .eq('workspace_id', workspaceId!)
         .eq('animal_id', animalId!)
         .order('occurred_at', { ascending: false });
