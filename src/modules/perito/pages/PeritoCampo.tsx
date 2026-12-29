@@ -228,7 +228,7 @@ export function PeritoCampo() {
         return (
           <Card key={inspection.id}>
             <CardContent className="space-y-3 p-4">
-              <div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{statusLabels[inspection.status] ?? inspection.status}</Badge><span className="text-xs text-muted-foreground">{record?.reference ?? 'Processo'}</span></div>
+              <div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{statusLabels[inspection.status] ?? inspection.status}</Badge>{inspection.inspection_type && <Badge variant="secondary">{inspection.inspection_type}</Badge>}<span className="text-xs text-muted-foreground">{record?.reference ?? 'Processo'}</span></div>
               <div><h2 className="font-semibold">{record?.title ?? 'Processo atribuído'}</h2><p className="text-sm text-muted-foreground">{record?.scope ?? 'Sem âmbito indicado.'}</p></div>
               {inspection.property_id && <p className="flex items-center gap-2 text-sm"><MapPin className="h-4 w-4 shrink-0 text-muted-foreground" /><span>{properties.get(inspection.property_id)?.address ?? 'Imóvel associado'}{properties.get(inspection.property_id)?.locality ? ' · ' + properties.get(inspection.property_id)?.locality : ''}</span></p>}
               <p className="flex items-center gap-2 text-xs text-muted-foreground"><MapPin className="h-3.5 w-3.5" />{inspection.scheduled_at ? new Date(inspection.scheduled_at).toLocaleString('pt-PT') : 'Data por agendar'}</p>
@@ -353,6 +353,7 @@ export function PeritoCampoVistoria() {
       />
       {inspection.methodology && <Card><CardHeader><CardTitle className="text-base">Metodologia</CardTitle></CardHeader><CardContent><p className="whitespace-pre-wrap text-sm">{inspection.methodology}</p></CardContent></Card>}
       {inspection.limitations && <Card><CardHeader><CardTitle className="text-base">Limitações</CardTitle></CardHeader><CardContent><p className="whitespace-pre-wrap text-sm">{inspection.limitations}</p></CardContent></Card>}
+      {inspection.inspection_type && <Badge variant="secondary">{inspection.inspection_type}</Badge>}
       {inspection.property_id && <Card><CardContent className="flex items-start gap-3 py-4"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" /><div><p className="text-xs text-muted-foreground">Imóvel da vistoria</p><p className="font-medium">{propertyQuery.data?.address ?? 'Imóvel associado'}</p><p className="text-xs text-muted-foreground">{[propertyQuery.data?.postal_code, propertyQuery.data?.locality].filter(Boolean).join(' · ')}</p></div></CardContent></Card>}
       <FieldObservationForm
         workspaceId={inspection.workspace_id}
