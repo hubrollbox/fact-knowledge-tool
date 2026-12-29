@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS public.canil_eventos_reprodutivos (
     REFERENCES public.canil_animais(workspace_id, id) ON DELETE RESTRICT,
   CONSTRAINT canil_eventos_reprodutivos_parceiro_distinto
     CHECK (parceiro_animal_id IS NULL OR parceiro_animal_id <> animal_id),
+  CONSTRAINT canil_eventos_reprodutivos_data_prevista_check
+    CHECK (data_prevista IS NULL OR data_prevista >= data_evento),
   CONSTRAINT canil_eventos_reprodutivos_acasalamento_parceiro
     CHECK ((tipo = 'acasalamento' AND parceiro_animal_id IS NOT NULL) OR (tipo <> 'acasalamento' AND parceiro_animal_id IS NULL))
 );
@@ -61,9 +63,14 @@ DECLARE
   _animal_sexo text;
   _parceiro_sexo text;
 BEGIN
+  IF TG_OP = 'UPDATE' AND NEW.workspace_id IS DISTINCT FROM OLD.workspace_id THEN
+    RAISE EXCEPTION 'Não é permitido mover eventos reprodutivos entre workspaces';
+  END IF;
+
   SELECT sexo INTO _animal_sexo
   FROM public.canil_animais
-  WHERE workspace_id = NEW.workspace_id AND id = NEW.animal_id AND activo = true;
+  WHERE workspace_id = NEW.workspace_id AND id = NEW.animal_id
+    AND (TG_OP = 'UPDATE' OR activo = true);
 
   IF NOT FOUND THEN
     RAISE EXCEPTION 'O animal principal não existe, não está activo ou não pertence ao workspace'
@@ -77,7 +84,8 @@ BEGIN
   IF NEW.tipo = 'acasalamento' THEN
     SELECT sexo INTO _parceiro_sexo
     FROM public.canil_animais
-    WHERE workspace_id = NEW.workspace_id AND id = NEW.parceiro_animal_id AND activo = true;
+    WHERE workspace_id = NEW.workspace_id AND id = NEW.parceiro_animal_id
+      AND (TG_OP = 'UPDATE' OR activo = true);
     IF NOT FOUND OR _parceiro_sexo IS DISTINCT FROM 'macho' THEN
       RAISE EXCEPTION 'O parceiro de acasalamento tem de ser um macho activo do mesmo workspace'
         USING ERRCODE = '23514';
@@ -133,6 +141,8 @@ DROP POLICY IF EXISTS canil_eventos_reprodutivos_update ON public.canil_eventos_
 CREATE POLICY canil_eventos_reprodutivos_update ON public.canil_eventos_reprodutivos
   FOR UPDATE TO authenticated USING (private.workspace_can_write(workspace_id))
   WITH CHECK (private.workspace_can_write(workspace_id));
+GRANT SELECT, INSERT, UPDATE ON public.canil_eventos_reprodutivos TO authenticated;
+REVOKE ALL ON public.canil_eventos_reprodutivos FROM anon;
 
 DROP POLICY IF EXISTS canil_eventos_reprodutivos_historico_select ON public.canil_eventos_reprodutivos_historico;
 CREATE POLICY canil_eventos_reprodutivos_historico_select ON public.canil_eventos_reprodutivos_historico
