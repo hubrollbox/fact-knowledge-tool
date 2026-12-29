@@ -4,6 +4,7 @@ import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { DashboardMetricGrid } from '@/modules/experience/components/DashboardMetricGrid';
 import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
+import { DashboardSectionTitle } from '@/modules/experience/components/DashboardSectionTitle';
 import { useNavigate } from 'react-router-dom';
 import { Dog, Calendar, Search, Archive } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -70,7 +71,7 @@ export function CanilDashboard() {
 
       <section className="space-y-4">
         <div>
-          <h2 className="mb-3 text-lg font-semibold">Animais</h2>
+          <DashboardSectionTitle className="mb-3 text-lg text-foreground normal-case tracking-normal">Animais</DashboardSectionTitle>
           <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_12rem]">
             <div className="relative min-w-0">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
