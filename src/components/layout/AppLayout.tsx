@@ -87,6 +87,7 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
     primary: { label: 'FKT Veterinária', href: '/canil', icon: Dog, exact: true },
     links: [
       { label: 'Agenda', href: '/canil/agenda', icon: Calendar, exact: true },
+      { label: 'Ocupação', href: '/canil/ocupacao', icon: Calendar, exact: true },
       { label: 'Ninhadas', href: '/canil/ninhadas', icon: Layers, exact: true },
       { label: 'Reprodução', href: '/canil/reproducao', icon: Calendar, exact: true },
     ],
