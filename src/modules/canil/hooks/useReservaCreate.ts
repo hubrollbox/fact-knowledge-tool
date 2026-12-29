@@ -21,6 +21,7 @@ export function useCreateReserva() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['canil_reservas_hoje'] });
+      qc.invalidateQueries({ queryKey: ['canil_reservas_periodo', workspaceId] });
     },
   });
 }
