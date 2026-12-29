@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster as Sonner } from '@/components/ui/sonner';
@@ -20,6 +20,14 @@ const InspectMonitoring = lazy(() => import('@/modules/inspect/pages/InspectMoni
 const InspectCleaning = lazy(() => import('@/modules/inspect/pages/InspectCleaning'));
 const PeritoCampo = lazy(() => import('@/modules/perito/pages/PeritoCampo').then((module) => ({ default: module.PeritoCampo })));
 const PeritoCampoVistoria = lazy(() => import('@/modules/perito/pages/PeritoCampo').then((module) => ({ default: module.PeritoCampoVistoria })));
+
+function EnsureCampoQuery({ children }: { children: React.ReactNode }) {
+  const location = useLocation();
+  if (new URLSearchParams(location.search).get('campo') !== '1') {
+    return <Navigate to={{ pathname: location.pathname, search: '?campo=1' }} replace />;
+  }
+  return <>{children}</>;
+}
 
 const queryClient = new QueryClient();
 
@@ -85,8 +93,8 @@ function CampoRoutes() {
         <Route path="/obras/campo" element={<ProtectedRoute module="obras"><CampoAppLayout moduleName="FKT Obras"><WorksCampo /></CampoAppLayout></ProtectedRoute>} />
         <Route path="/obras/campo/:acaoId" element={<ProtectedRoute module="obras"><CampoAppLayout moduleName="FKT Obras"><WorksCampo /></CampoAppLayout></ProtectedRoute>} />
         <Route path="/inspect/campo" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><InspectCampo /></CampoAppLayout></ProtectedRoute>} />
-        <Route path="/inspect/estabelecimento/:establishmentId/controlos" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><InspectMonitoring /></CampoAppLayout></ProtectedRoute>} />
-        <Route path="/inspect/estabelecimento/:establishmentId/higienizacao" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><InspectCleaning /></CampoAppLayout></ProtectedRoute>} />
+        <Route path="/inspect/estabelecimento/:establishmentId/controlos" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><EnsureCampoQuery><InspectMonitoring /></EnsureCampoQuery></CampoAppLayout></ProtectedRoute>} />
+        <Route path="/inspect/estabelecimento/:establishmentId/higienizacao" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><EnsureCampoQuery><InspectCleaning /></EnsureCampoQuery></CampoAppLayout></ProtectedRoute>} />
         <Route path="/campo/perito" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Vistoria"><PeritoCampo /></CampoAppLayout></ProtectedRoute>} />
         <Route path="/campo/perito/:inspectionId" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Vistoria"><PeritoCampoVistoria /></CampoAppLayout></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/campo" replace />} />
