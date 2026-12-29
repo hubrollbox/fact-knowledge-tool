@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, MapPin, Plus, ClipboardList, Paperclip, FileText, Image as ImageIcon } from 'lucide-react';
+import { ArrowLeft, MapPin, Plus, ClipboardList, Paperclip, FileText, Image as ImageIcon, Play, CheckCircle2, XCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
@@ -27,6 +27,7 @@ type RecordChange = { id: string; observation_id: string | null; measurement_id:
 const areaLabels: Record<string, string> = { interior: 'Interior', exterior: 'Exterior', room: 'Divisão', system: 'Sistema', element: 'Elemento', common_area: 'Área comum', other: 'Outra' };
 const severityLabels: Record<string, string> = { not_assessed: 'Por avaliar', low: 'Baixa', moderate: 'Moderada', high: 'Elevada', critical: 'Crítica' };
 const analysisLabels: Record<string, string> = { hypothesis: 'Hipótese', analysis: 'Análise', conclusion: 'Conclusão', recommendation: 'Recomendação' };
+const inspectionStatusLabels: Record<string, string> = { planned: 'Planeada', in_progress: 'Em curso', completed: 'Concluída', cancelled: 'Cancelada' };
 
 export function PeritoInspectionDetail() {
   const { id: caseId, inspectionId } = useParams<{ id: string; inspectionId: string }>();
@@ -213,6 +214,28 @@ export function PeritoInspectionDetail() {
     onError: (error: Error) => toast.error(error.message || 'Não foi possível guardar a análise.'),
   });
 
+  const transitionInspection = useMutation({
+    mutationFn: async (nextStatus: 'in_progress' | 'completed' | 'cancelled') => {
+      if (!workspace?.id || !inspectionQuery.data) throw new Error('Vistoria ou workspace não seleccionado.');
+      const { error } = await supabase.rpc('perito_transition_inspection_status' as any, {
+        _workspace_id: workspace.id,
+        _inspection_id: inspectionQuery.data.id,
+        _expected_status: inspectionQuery.data.status,
+        _next_status: nextStatus,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['perito-inspection', workspace?.id, caseId, inspectionId] }),
+        queryClient.invalidateQueries({ queryKey: ['perito-inspections', workspace?.id, caseId] }),
+        queryClient.invalidateQueries({ queryKey: ['perito-property-history-inspections', workspace?.id] }),
+      ]);
+      toast.success('Estado da vistoria actualizado.');
+    },
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível actualizar o estado da vistoria.'),
+  });
+
   const createRecordChange = useMutation({
     mutationFn: async () => {
       if (!workspace?.id || !changeDraft) throw new Error('Seleccione o registo a alterar.');
@@ -348,7 +371,7 @@ export function PeritoInspectionDetail() {
     <div className="space-y-6">
       <Button asChild variant="ghost" size="sm" className="-ml-2"><Link to={`/perito/processo/${caseId}`}><ArrowLeft className="mr-2 h-4 w-4" />Processo</Link></Button>
       <PageHeader title="Vistoria" description={inspection.scheduled_at ? `Agendada para ${new Date(inspection.scheduled_at).toLocaleString('pt-PT')}` : 'Registo de observação no local'} />
-      <div className="flex flex-wrap gap-2"><Badge variant="outline">{inspection.status}</Badge>{inspection.inspection_type && <Badge variant="secondary">{inspection.inspection_type}</Badge>}{inspection.performed_at && <Badge variant="secondary">Realizada: {new Date(inspection.performed_at).toLocaleDateString('pt-PT')}</Badge>}</div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex flex-wrap gap-2"><Badge variant="outline">{inspectionStatusLabels[inspection.status] ?? inspection.status}</Badge>{inspection.inspection_type && <Badge variant="secondary">{inspection.inspection_type}</Badge>}{inspection.performed_at && <Badge variant="secondary">Iniciada: {new Date(inspection.performed_at).toLocaleString('pt-PT')}</Badge>}</div>{canWrite && inspection.status !== 'completed' && inspection.status !== 'cancelled' && <div className="flex flex-wrap gap-2">{inspection.status === 'planned' && <Button size="sm" onClick={() => transitionInspection.mutate('in_progress')} disabled={transitionInspection.isPending}><Play className="mr-2 h-4 w-4" />Iniciar vistoria</Button>}{inspection.status === 'in_progress' && <Button size="sm" onClick={() => transitionInspection.mutate('completed')} disabled={transitionInspection.isPending}><CheckCircle2 className="mr-2 h-4 w-4" />Concluir vistoria</Button>}<Button size="sm" variant="outline" onClick={() => transitionInspection.mutate('cancelled')} disabled={transitionInspection.isPending}><XCircle className="mr-2 h-4 w-4" />Cancelar</Button></div>}</div>
       {inspection.property_id && <Card><CardContent className="flex flex-wrap items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="text-xs text-muted-foreground">Imóvel desta vistoria</p>{propertyQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar imóvel…</p> : propertyQuery.isError ? <div className="space-y-1"><p className="text-sm text-destructive">Não foi possível carregar os dados do imóvel.</p><Button size="sm" variant="outline" onClick={() => void propertyQuery.refetch()}>Tentar novamente</Button></div> : <><p className="font-medium">{propertyQuery.data?.address ?? 'Imóvel sem morada disponível'}</p><p className="text-xs text-muted-foreground">{[propertyQuery.data?.postal_code, propertyQuery.data?.locality].filter(Boolean).join(' · ')}</p></>}</div><Button asChild size="sm" variant="outline"><Link to={`/perito/imoveis/${inspection.property_id}`}>Histórico do imóvel</Link></Button></CardContent></Card>}
       {!inspection.property_id && <Card><CardContent className="py-3 text-sm text-amber-700 dark:text-amber-400">Esta vistoria ainda não tem um imóvel associado. A associação pode ser corrigida no detalhe do processo.</CardContent></Card>}
       {(inspection.methodology || inspection.limitations) && <Card><CardContent className="grid gap-3 py-4 sm:grid-cols-2">{inspection.methodology && <div><p className="text-xs text-muted-foreground">Metodologia</p><p className="text-sm">{inspection.methodology}</p></div>}{inspection.limitations && <div><p className="text-xs text-muted-foreground">Limitações</p><p className="text-sm">{inspection.limitations}</p></div>}</CardContent></Card>}
