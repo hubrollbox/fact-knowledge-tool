@@ -19,6 +19,7 @@ type InspectionRecord = { id: string; case_id: string; property_id: string | nul
 type ReportRecord = { id: string; case_id: string; title: string; status: string; created_at: string };
 type ReportVersionRecord = { id: string; report_id: string; version_number: number; status: 'draft' | 'issued'; issued_at: string | null; created_at: string; content_snapshot: Record<string, unknown> };
 type PropertyObservationRecord = { id: string; inspection_id: string; title: string; anomaly_type: string | null; severity: string; observed_at: string };
+type PropertyRecommendationRecord = { id: string; observation_id: string; entry_type: 'recommendation'; content: string; rationale: string | null; limitations: string | null; created_at: string };
 
 const caseStatus: Record<string, string> = { draft: 'Rascunho', open: 'Aberto', in_progress: 'Em curso', under_review: 'Em revisão', closed: 'Concluído', archived: 'Arquivado' };
 const inspectionStatus: Record<string, string> = { planned: 'Planeada', in_progress: 'Em curso', completed: 'Concluída', cancelled: 'Cancelada' };
@@ -238,6 +239,22 @@ export function PeritoPropertyHistory() {
     },
   });
 
+  const recommendationsQuery = useQuery({
+    queryKey: ['perito-property-history-recommendations', workspace?.id, propertyObservationQuery.data?.map((item) => item.id).join(',')],
+    enabled: !!workspace?.id && !!propertyObservationQuery.data?.length,
+    queryFn: async () => {
+      const observationIds = (propertyObservationQuery.data ?? []).map((item) => item.id);
+      if (!observationIds.length) return [] as PropertyRecommendationRecord[];
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito tables are not yet represented in generated Supabase types.
+      const { data, error } = await (supabase as any).from('perito_analysis_entries')
+        .select('id,observation_id,entry_type,content,rationale,limitations,created_at')
+        .eq('workspace_id', workspace!.id).eq('entry_type', 'recommendation')
+        .in('observation_id', observationIds).order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as PropertyRecommendationRecord[];
+    },
+  });
+
   const reportVersionsQuery = useQuery({
     queryKey: ['perito-property-history-report-versions', workspace?.id, reportsQuery.data?.map((item) => item.id).join(',')],
     enabled: !!workspace?.id && !!reportsQuery.data?.length,
@@ -302,14 +319,15 @@ export function PeritoPropertyHistory() {
   const availableStatuses = [...new Map(timeline.map((item) => [item.statusKey, item.status] as const)).entries()];
   const availableInspectionTypes = [...new Set((inspectionsQuery.data ?? []).map((item) => item.inspection_type?.trim()).filter((value): value is string => !!value))].sort((a, b) => a.localeCompare(b, 'pt-PT'));
 
-  const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casePropertyLinksQuery.isLoading || casesQuery.isLoading)) || (!!propertyId && inspectionsQuery.isLoading) || (!!inspectionsQuery.data?.length && propertyObservationQuery.isLoading) || (caseIds.length > 0 && (reportsQuery.isLoading || (!!reportsQuery.data?.length && reportVersionsQuery.isLoading)));
-  const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (!!propertyId && inspectionsQuery.isError) || (!!inspectionsQuery.data?.length && propertyObservationQuery.isError) || (caseIds.length > 0 && (reportsQuery.isError || (!!reportsQuery.data?.length && reportVersionsQuery.isError)));
+  const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casePropertyLinksQuery.isLoading || casesQuery.isLoading)) || (!!propertyId && inspectionsQuery.isLoading) || (!!inspectionsQuery.data?.length && propertyObservationQuery.isLoading) || (!!propertyObservationQuery.data?.length && recommendationsQuery.isLoading) || (caseIds.length > 0 && (reportsQuery.isLoading || (!!reportsQuery.data?.length && reportVersionsQuery.isLoading)));
+  const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casePropertyLinksQuery.isError || casesQuery.isError)) || (!!propertyId && inspectionsQuery.isError) || (!!inspectionsQuery.data?.length && propertyObservationQuery.isError) || (!!propertyObservationQuery.data?.length && recommendationsQuery.isError) || (caseIds.length > 0 && (reportsQuery.isError || (!!reportsQuery.data?.length && reportVersionsQuery.isError)));
   const property = propertyQuery.data;
   const retryHistory = () => Promise.all([
     propertyQuery.refetch(), linksQuery.refetch(),
     ...(caseIds.length > 0 ? [casePropertyLinksQuery.refetch(), casesQuery.refetch()] : []),
     ...(propertyId ? [inspectionsQuery.refetch()] : []),
     ...(inspectionsQuery.data?.length ? [propertyObservationQuery.refetch()] : []),
+    ...(propertyObservationQuery.data?.length ? [recommendationsQuery.refetch()] : []),
     ...(caseIds.length > 0 ? [reportsQuery.refetch()] : []),
     ...(reportsQuery.data?.length ? [reportVersionsQuery.refetch()] : []),
   ]);
@@ -336,6 +354,21 @@ export function PeritoPropertyHistory() {
               return <Card key={observation.id}><CardContent className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 space-y-1"><p className="font-medium">{observation.title}</p><p className="text-xs text-muted-foreground">{observation.anomaly_type || 'Sem tipo de anomalia'} · {new Date(observation.observed_at).toLocaleString('pt-PT')}</p><Badge variant="outline">{({ not_assessed: 'Por avaliar', low: 'Baixa', moderate: 'Moderada', high: 'Elevada', critical: 'Crítica' } as Record<string, string>)[observation.severity] ?? observation.severity}</Badge></div>
                 <Button asChild size="sm" variant="outline"><Link to={'/perito/processo/' + inspection.case_id + '/vistoria/' + inspection.id + '#perito-observation-' + observation.id}>Abrir observação</Link></Button>
+              </CardContent></Card>;
+            })}</div>
+          </section>}
+          {(recommendationsQuery.data ?? []).length > 0 && <section className="space-y-3">
+            <div><h2 className="text-lg font-semibold">Recomendações técnicas</h2><p className="text-sm text-muted-foreground">Recomendações registadas nas observações deste imóvel. A sua presença não significa que tenham sido atribuídas, executadas ou verificadas.</p></div>
+            <div className="space-y-2">{(recommendationsQuery.data ?? []).map((recommendation) => {
+              const observation = (propertyObservationQuery.data ?? []).find((item) => item.id === recommendation.observation_id);
+              const inspection = observation && (inspectionsQuery.data ?? []).find((item) => item.id === observation.inspection_id);
+              if (!observation || !inspection) return null;
+              return <Card key={recommendation.id}><CardContent className="space-y-2 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{observation.title}</p><Badge variant="outline">Estado de execução não registado</Badge></div>
+                <p className="whitespace-pre-wrap text-sm">{recommendation.content}</p>
+                {recommendation.rationale && <p className="whitespace-pre-wrap text-xs text-muted-foreground">Fundamentação: {recommendation.rationale}</p>}
+                {recommendation.limitations && <p className="whitespace-pre-wrap text-xs text-muted-foreground">Limitações: {recommendation.limitations}</p>}
+                <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted-foreground">{inspection.inspection_type || 'Vistoria'} · {new Date(recommendation.created_at).toLocaleString('pt-PT')}</p><Button asChild size="sm" variant="outline"><Link to={'/perito/processo/' + inspection.case_id + '/vistoria/' + inspection.id + '#perito-observation-' + observation.id}>Abrir observação</Link></Button></div>
               </CardContent></Card>;
             })}</div>
           </section>}
