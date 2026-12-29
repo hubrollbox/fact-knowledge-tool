@@ -23,7 +23,7 @@ type Task = {
 
 export default function InspectCampo() {
   const { user } = useAuth();
-  const { activeModules } = useModuloActivo();
+  const { activeModules, isLoading: contextLoading, isError: contextError, isModulesError, error: contextErrorDetails, refetchModules } = useModuloActivo();
   const tasksQuery = useQuery({
     queryKey: ['inspect-campo-monitoring-tasks', user?.id],
     enabled: !!user?.id && activeModules.includes('inspect'),
@@ -77,8 +77,23 @@ export default function InspectCampo() {
   });
   const names = new Map((establishmentsQuery.data ?? []).map(item => [item.id, item.display_name]));
 
-  if (tasksQuery.isLoading || cleaningQuery.isLoading || establishmentsQuery.isLoading) {
+  if (contextLoading || tasksQuery.isLoading || cleaningQuery.isLoading || establishmentsQuery.isLoading) {
     return <main className="flex min-h-screen items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></main>;
+  }
+  if (contextError) {
+    return (
+      <main role="alert" className="mx-auto max-w-xl p-6">
+        <Card>
+          <CardHeader><CardTitle>Não foi possível confirmar o acesso ao Inspect Campo</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">{contextErrorDetails instanceof Error ? contextErrorDetails.message : 'Confirme a ligação e tente novamente.'}</p>
+            <Button type="button" variant="outline" onClick={() => { if (isModulesError) void refetchModules(); else window.location.reload(); }}>
+              Tentar novamente
+            </Button>
+          </CardContent>
+        </Card>
+      </main>
+    );
   }
   if (!activeModules.includes('inspect')) {
     return <main className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Inspect Campo indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">O módulo Inspect não está activo nesta sessão.</p></CardContent></Card></main>;
