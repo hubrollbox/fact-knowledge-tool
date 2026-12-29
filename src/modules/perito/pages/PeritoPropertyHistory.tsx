@@ -518,7 +518,12 @@ export function PeritoPropertiesDirectory() {
       <PageHeader title="Imóveis" description="Consulte os imóveis registados e abra o respectivo histórico técnico." />
       <div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input className="pl-9" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar morada, localidade ou código postal…" /></div>
       {propertiesQuery.isLoading || linksQuery.isLoading ? <QueryState loading skeletonRows={4}>{null}</QueryState> :
-        propertiesQuery.isError || linksQuery.isError ? <p role="alert" className="text-sm text-destructive">Não foi possível carregar os imóveis deste workspace.</p> :
+        propertiesQuery.isError || linksQuery.isError ? (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-destructive">Não foi possível carregar os imóveis deste workspace.</p>
+            <Button size="sm" variant="outline" onClick={() => void Promise.all([propertiesQuery.refetch(), linksQuery.refetch()])} disabled={propertiesQuery.isFetching || linksQuery.isFetching}>Tentar novamente</Button>
+          </div>
+        ) :
         filtered.length === 0 ? <Card><CardContent className="py-10 text-center"><Building2 className="mx-auto mb-2 h-8 w-8 text-muted-foreground" /><p className="font-medium">{search ? 'Não foram encontrados imóveis' : 'Ainda não existem imóveis registados'}</p><p className="mt-1 text-sm text-muted-foreground">{search ? 'Altere os termos da pesquisa.' : 'Os imóveis ficam disponíveis aqui depois de serem registados num processo de vistoria.'}</p></CardContent></Card> :
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{filtered.map((item) => <Link key={item.id} to={'/perito/imoveis/' + item.id}><Card className="h-full transition-colors hover:border-primary/50"><CardHeader className="pb-2"><CardTitle className="text-base">{item.address}</CardTitle></CardHeader><CardContent className="space-y-2 text-sm text-muted-foreground"><p>{[item.postal_code, item.locality].filter(Boolean).join(' ') || 'Localização complementar não registada'}</p><div className="flex flex-wrap gap-2"><Badge variant="outline">{propertyType[item.property_type] ?? item.property_type}</Badge><Badge variant="secondary">{counts.get(item.id) ?? 0} processos</Badge></div></CardContent></Card></Link>)}</div>}
     </div>
