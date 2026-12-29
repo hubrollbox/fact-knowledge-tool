@@ -1,0 +1,121 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- Perito schema is not yet included in the generated Supabase client. */
+import { useMemo } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowLeft, Building2, CalendarClock, ClipboardCheck, FileText, History, MapPin } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { QueryState } from '@/components/common/QueryState';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+type PropertyRecord = { id: string; address: string; postal_code: string | null; locality: string | null; property_type: string; description: string | null; created_at: string };
+type CaseLink = { case_id: string; property_id: string; is_primary: boolean };
+type CaseRecord = { id: string; reference: string; title: string; status: string };
+type InspectionRecord = { id: string; case_id: string; status: string; scheduled_at: string | null; performed_at: string | null; created_at: string };
+type ReportRecord = { id: string; case_id: string; title: string; status: string; created_at: string };
+
+const caseStatus: Record<string, string> = { draft: 'Rascunho', open: 'Aberto', in_progress: 'Em curso', under_review: 'Em revisão', closed: 'Concluído', archived: 'Arquivado' };
+const inspectionStatus: Record<string, string> = { planned: 'Planeada', in_progress: 'Em curso', completed: 'Concluída', cancelled: 'Cancelada' };
+const reportStatus: Record<string, string> = { draft: 'Rascunho', in_review: 'Em revisão', issued: 'Emitido', superseded: 'Substituído' };
+const propertyType: Record<string, string> = { residential: 'Residencial', commercial: 'Comercial', industrial: 'Industrial', mixed: 'Misto', land: 'Terreno', other: 'Outro', unknown: 'Por classificar' };
+
+export function PeritoPropertyHistory() {
+  const { propertyId } = useParams<{ propertyId: string }>();
+  const { workspace } = useModuloActivo();
+
+  const propertyQuery = useQuery({
+    queryKey: ['perito-property-history-property', workspace?.id, propertyId],
+    enabled: !!workspace?.id && !!propertyId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('perito_properties').select('id,address,postal_code,locality,property_type,description,created_at').eq('workspace_id', workspace!.id).eq('id', propertyId!).maybeSingle();
+      if (error) throw error;
+      return data as PropertyRecord | null;
+    },
+  });
+  const linksQuery = useQuery({
+    queryKey: ['perito-property-history-links', workspace?.id, propertyId],
+    enabled: !!workspace?.id && !!propertyId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('perito_case_properties').select('case_id,property_id,is_primary').eq('workspace_id', workspace!.id).eq('property_id', propertyId!);
+      if (error) throw error;
+      return (data ?? []) as CaseLink[];
+    },
+  });
+  const caseIds = useMemo(() => (linksQuery.data ?? []).map((link) => link.case_id), [linksQuery.data]);
+  const casesQuery = useQuery({
+    queryKey: ['perito-property-history-cases', workspace?.id, caseIds],
+    enabled: !!workspace?.id && caseIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('perito_cases').select('id,reference,title,status').eq('workspace_id', workspace!.id).in('id', caseIds);
+      if (error) throw error;
+      return (data ?? []) as CaseRecord[];
+    },
+  });
+  const inspectionsQuery = useQuery({
+    queryKey: ['perito-property-history-inspections', workspace?.id, caseIds],
+    enabled: !!workspace?.id && caseIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('perito_inspections').select('id,case_id,status,scheduled_at,performed_at,created_at').eq('workspace_id', workspace!.id).in('case_id', caseIds).order('performed_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as InspectionRecord[];
+    },
+  });
+  const reportsQuery = useQuery({
+    queryKey: ['perito-property-history-reports', workspace?.id, caseIds],
+    enabled: !!workspace?.id && caseIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('perito_reports').select('id,case_id,title,status,created_at').eq('workspace_id', workspace!.id).in('case_id', caseIds).order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as ReportRecord[];
+    },
+  });
+
+  const casesById = useMemo(() => new Map((casesQuery.data ?? []).map((item) => [item.id, item])), [casesQuery.data]);
+  const timeline = useMemo(() => [
+    ...(inspectionsQuery.data ?? []).map((item) => ({ id: item.id, kind: 'inspection' as const, date: item.performed_at ?? item.scheduled_at ?? item.created_at, caseId: item.case_id, title: 'Vistoria', status: inspectionStatus[item.status] ?? item.status, detail: item.performed_at ? 'Realizada' : item.scheduled_at ? 'Agendada' : 'Sem data definida' })),
+    ...(reportsQuery.data ?? []).map((item) => ({ id: item.id, kind: 'report' as const, date: item.created_at, caseId: item.case_id, title: item.title, status: reportStatus[item.status] ?? item.status, detail: 'Relatório' })),
+  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()), [inspectionsQuery.data, reportsQuery.data]);
+
+  const loading = propertyQuery.isLoading || linksQuery.isLoading || (caseIds.length > 0 && (casesQuery.isLoading || inspectionsQuery.isLoading || reportsQuery.isLoading));
+  const failed = propertyQuery.isError || linksQuery.isError || (caseIds.length > 0 && (casesQuery.isError || inspectionsQuery.isError || reportsQuery.isError));
+  const property = propertyQuery.data;
+
+  return (
+    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-6">
+      <div><Button asChild variant="ghost" size="sm"><Link to="/perito"><ArrowLeft className="mr-2 h-4 w-4" />Voltar a FKT Vistoria</Link></Button></div>
+      <PageHeader title="Histórico técnico do imóvel" description="Consulte os processos, vistorias e relatórios associados a este imóvel." />
+      {loading ? <QueryState loading skeletonRows={4}>{null}</QueryState> :
+        failed ? <p role="alert" className="text-sm text-destructive">Não foi possível carregar o histórico deste imóvel. Verifique o acesso ao workspace.</p> :
+        !property ? <Card><CardContent className="py-8 text-center"><Building2 className="mx-auto mb-2 h-8 w-8 text-muted-foreground" /><p className="font-medium">Imóvel não encontrado</p><p className="mt-1 text-sm text-muted-foreground">O imóvel não existe neste workspace ou não tem acesso disponível.</p></CardContent></Card> :
+        <>
+          <Card>
+            <CardHeader><div className="flex items-start gap-3"><Building2 className="mt-1 h-5 w-5 text-muted-foreground" /><div className="min-w-0"><CardTitle className="text-lg">{property.address}</CardTitle><p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="h-3.5 w-3.5" />{[property.postal_code, property.locality].filter(Boolean).join(' ') || 'Localização complementar não registada'}</p></div></div></CardHeader>
+            <CardContent className="flex flex-wrap items-center gap-2 text-sm"><Badge variant="outline">{propertyType[property.property_type] ?? property.property_type}</Badge><Badge variant="secondary">{caseIds.length} {caseIds.length === 1 ? 'processo associado' : 'processos associados'}</Badge>{property.description && <p className="w-full whitespace-pre-wrap text-muted-foreground">{property.description}</p>}</CardContent>
+          </Card>
+          <section className="space-y-3">
+            <div className="flex items-center gap-2"><History className="h-5 w-5" /><h2 className="text-lg font-semibold">Linha temporal</h2></div>
+            {timeline.length === 0 ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Ainda não existem vistorias ou relatórios associados a este imóvel.</CardContent></Card> :
+              <div className="space-y-3">{timeline.map((item) => {
+                const linkedCase = casesById.get(item.caseId);
+                return <Card key={item.kind + item.id}><CardContent className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 gap-3">
+                    {item.kind === 'inspection' ? <ClipboardCheck className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" /> : <FileText className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />}
+                    <div className="min-w-0 space-y-1"><p className="font-medium">{item.title}</p><p className="text-sm text-muted-foreground">{linkedCase ? linkedCase.reference + ' · ' + linkedCase.title : 'Processo associado'}</p><div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span className="flex items-center gap-1"><CalendarClock className="h-3.5 w-3.5" />{new Date(item.date).toLocaleString('pt-PT')}</span><Badge variant="outline">{item.status}</Badge><Badge variant="secondary">{item.detail}</Badge></div></div>
+                  </div>
+                  {item.kind === 'inspection' && <Button asChild variant="outline" size="sm"><Link to={'/perito/processo/' + item.caseId + '/vistoria/' + item.id}>Abrir vistoria</Link></Button>}
+                  {item.kind === 'report' && <Button asChild variant="outline" size="sm"><Link to={'/perito/processo/' + item.caseId}>Abrir processo</Link></Button>}
+                </CardContent></Card>;
+              })}</div>}
+          </section>
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold">Processos associados</h2>
+            {(casesQuery.data ?? []).map((item) => <Card key={item.id}><CardContent className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-xs text-muted-foreground">{item.reference}</p><p className="font-medium">{item.title}</p></div><div className="flex items-center gap-2"><Badge variant="outline">{caseStatus[item.status] ?? item.status}</Badge><Button asChild variant="outline" size="sm"><Link to={'/perito/processo/' + item.id}>Abrir processo</Link></Button></div></CardContent></Card>)}
+            {caseIds.length === 0 && <p className="text-sm text-muted-foreground">Este imóvel ainda não está associado a processos.</p>}
+          </section>
+        </>}
+    </div>
+  );
+}
