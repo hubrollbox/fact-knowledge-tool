@@ -9,6 +9,7 @@ import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { DashboardMetricGrid } from '@/modules/experience/components/DashboardMetricGrid';
+import { DashboardSectionTitle } from '@/modules/experience/components/DashboardSectionTitle';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -292,7 +293,7 @@ export default function ComplianceDashboard() {
         <Button type="button" role="tab" aria-selected={activeSection === 'organisation'} variant={activeSection === 'organisation' ? 'default' : 'outline'} onClick={() => setActiveSection('organisation')}>Organização</Button>
       </div>
       {activeSection === 'organisation' && <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Building2 className="h-5 w-5" /> Perfil da organização</CardTitle></CardHeader>
+        <CardHeader><DashboardSectionTitle level={3} className="flex items-center gap-2 text-lg font-semibold normal-case tracking-normal text-foreground"><Building2 className="h-5 w-5" /> Perfil da organização</DashboardSectionTitle></CardHeader>
         <CardContent>
           <form className="grid gap-4 md:grid-cols-2" onSubmit={(event) => { event.preventDefault(); saveProfile.mutate(); }}>
             <div className="space-y-2"><Label htmlFor="compliance-legal-name">Denominação social</Label><Input id="compliance-legal-name" value={profile.legal_name} onChange={(e) => setProfile({ ...profile, legal_name: e.target.value })} maxLength={200} required disabled={!canWrite} /></div>
@@ -309,7 +310,7 @@ export default function ComplianceDashboard() {
 
       {activeSection === 'treatments' && !formOpen && <div className="space-y-6">
         <Card>
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3"><CardTitle className="flex items-center gap-2 text-lg"><FileText className="h-5 w-5" /> Actividades de tratamento</CardTitle><Button type="button" size="sm" variant="outline" onClick={() => exportTreatments(treatments)} disabled={treatments.length === 0}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></CardHeader>
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3"><DashboardSectionTitle level={3} className="flex items-center gap-2 text-lg font-semibold normal-case tracking-normal text-foreground"><FileText className="h-5 w-5" /> Actividades de tratamento</DashboardSectionTitle><Button type="button" size="sm" variant="outline" onClick={() => exportTreatments(treatments)} disabled={treatments.length === 0}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></CardHeader>
           <CardContent className="space-y-4">
             {treatments.length === 0 ? <p className="py-6 text-sm text-muted-foreground">Ainda não existem actividades registadas.</p> : (
               <div className="divide-y">
@@ -329,7 +330,7 @@ export default function ComplianceDashboard() {
 
         {selected && <>
           <Card>
-            <CardHeader><CardTitle className="text-lg">Detalhe da actividade</CardTitle></CardHeader>
+            <CardHeader><DashboardSectionTitle level={3} className="text-lg font-semibold normal-case tracking-normal text-foreground">Detalhe da actividade</DashboardSectionTitle></CardHeader>
             <CardContent className="space-y-2">
               <p className="font-medium">{selected.reference} · {selected.name}</p>
               <p className="text-sm"><span className="text-muted-foreground">Papel: </span>{selected.organisation_role === 'controller' ? 'Responsável pelo tratamento' : 'Subcontratante'}</p>
@@ -342,7 +343,7 @@ export default function ComplianceDashboard() {
             </CardContent>
           </Card>
           <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5" /> Histórico de revisões</CardTitle></CardHeader>
+            <CardHeader><DashboardSectionTitle level={3} className="flex items-center gap-2 text-lg font-semibold normal-case tracking-normal text-foreground"><History className="h-5 w-5" /> Histórico de revisões</DashboardSectionTitle></CardHeader>
             <CardContent className="space-y-3">
               {revisionsQuery.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> :
                 revisionsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar o histórico.</p> :
