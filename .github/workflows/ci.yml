@@ -46,6 +46,22 @@ jobs:
             }));
           }
           NODE
+      - name: Preview non-breaking dependency security fixes
+        continue-on-error: true
+        run: |
+          npm audit fix --dry-run --json > "$RUNNER_TEMP/npm-audit-fix-preview.json" || true
+          node - "$RUNNER_TEMP/npm-audit-fix-preview.json" <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          console.log('Non-breaking npm audit fix preview:', JSON.stringify({
+            added: report.added,
+            removed: report.removed,
+            changed: report.changed,
+            audited: report.audit?.metadata?.dependencies?.total,
+            vulnerabilitiesAfterPreview: report.audit?.metadata?.vulnerabilities,
+            fixes: report.audit?.fixAvailable
+          }));
+          NODE
       - name: Ensure generated Supabase client has no hardcoded fallback
         run: |
           grep -Fqx 'export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;' src/integrations/supabase/client.ts
