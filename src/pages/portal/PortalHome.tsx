@@ -144,6 +144,7 @@ export default function PortalHome() {
                               <p className="text-sm text-muted-foreground">
                                 {[vehicle.registration_number, vehicle.make, vehicle.model].filter(Boolean).join(' · ') || 'Viatura atribuída'}
                               </p>
+                              <DriverIncidentForm assignmentId={vehicle.assignment_id} />
                             </div>
                           </div>
                         ))}
