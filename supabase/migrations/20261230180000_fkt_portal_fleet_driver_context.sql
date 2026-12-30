@@ -117,6 +117,7 @@ DECLARE
   v_link private.fkt_portal_identity_links%ROWTYPE;
   v_grant private.fleet_driver_portal_grants%ROWTYPE;
   v_grant_id uuid;
+  v_was_revoked boolean := false;
 BEGIN
   IF v_actor IS NULL OR NOT private.fleet_has_capability(_workspace_id,'manage_fleet') THEN
     RAISE EXCEPTION 'Apenas o Owner com acesso activo ao FKT Frota pode conceder acesso ao motorista' USING ERRCODE = '42501';
@@ -169,6 +170,12 @@ BEGIN
     RAISE EXCEPTION 'A ligação da identidade à pessoa foi revogada; exige revisão explícita' USING ERRCODE = '42501';
   END IF;
 
+  SELECT * INTO v_grant
+  FROM private.fleet_driver_portal_grants
+  WHERE workspace_id=_workspace_id AND user_id=_user_id AND assignment_id=_assignment_id
+  FOR UPDATE;
+  v_was_revoked := FOUND AND v_grant.status='revoked';
+
   INSERT INTO private.fleet_driver_portal_grants
     (workspace_id,user_id,assignment_id,person_entity_id,granted_by,status,revoked_by,revoked_at,revoked_reason)
   VALUES (_workspace_id,_user_id,_assignment_id,_person_entity_id,v_actor,'active',NULL,NULL,NULL)
@@ -182,8 +189,7 @@ BEGIN
     (workspace_id,grant_id,event_type,actor_id,target_user_id,assignment_id)
   VALUES (
     _workspace_id,v_grant_id,
-    CASE WHEN v_grant.revoked_at IS NULL AND v_grant.granted_at < clock_timestamp()-interval '1 second'
-      THEN 'access_reactivated' ELSE 'access_granted' END,
+    CASE WHEN v_was_revoked THEN 'access_reactivated' ELSE 'access_granted' END,
     v_actor,_user_id,_assignment_id
   );
   RETURN v_grant_id;
