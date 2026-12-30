@@ -21,7 +21,6 @@ export type FormTemplate = {
   updated_at: string;
 };
 
-const db = supabase as any;
 const emptyDefinition: FormDefinition = { sections: [{ id: crypto.randomUUID(), title: 'Secção 1', fields: [] }] };
 
 export function useFormTemplates() {
@@ -30,7 +29,7 @@ export function useFormTemplates() {
     queryKey: ['obras-formularios', workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
-      const { data, error } = await db.from('obras_formularios').select('*')
+      const { data, error } = await supabase.from('obras_formularios').select('*')
         .eq('workspace_id', workspaceId).order('updated_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as FormTemplate[];
@@ -44,11 +43,11 @@ export function useFormTemplate(id?: string) {
     queryKey: ['obras-formulario', workspaceId, id],
     enabled: !!id && !!workspaceId,
     queryFn: async () => {
-      const { data, error } = await db.from('obras_formularios').select('*')
+      const { data, error } = await supabase.from('obras_formularios').select('*')
         .eq('workspace_id', workspaceId).eq('id', id).single();
       if (error) throw error;
       if (!data.draft_definicao && data.current_version_id) {
-        const { data: version, error: versionError } = await db.from('obras_formularios_versoes').select('definicao').eq('id', data.current_version_id).single();
+        const { data: version, error: versionError } = await supabase.from('obras_formularios_versoes').select('definicao').eq('id', data.current_version_id).single();
         if (versionError) throw versionError;
         data.draft_definicao = version.definicao;
       }
@@ -64,14 +63,14 @@ export function useSaveFormTemplate() {
     mutationFn: async (input: { id?: string; nome: string; descricao: string; tipo: string; definicao: FormDefinition }) => {
       if (!workspaceId) throw new Error('Não existe um workspace activo.');
       if (input.id) {
-        const { error } = await db.from('obras_formularios').update({
+        const { error } = await supabase.from('obras_formularios').update({
           nome: input.nome, descricao: input.descricao || null, tipo: input.tipo,
           draft_definicao: input.definicao,
         }).eq('id', input.id).eq('workspace_id', workspaceId);
         if (error) throw error;
         return input.id;
       }
-      const { data, error } = await db.from('obras_formularios').insert({
+      const { data, error } = await supabase.from('obras_formularios').insert({
         workspace_id: workspaceId, nome: input.nome, descricao: input.descricao || null,
         tipo: input.tipo, draft_definicao: input.definicao,
       }).select('id').single();
@@ -112,7 +111,7 @@ export function useArchiveFormTemplate() {
   return useMutation({
     mutationFn: async (id: string) => {
       if (!workspaceId) throw new Error('Não existe um workspace activo.');
-      const { error } = await db.from('obras_formularios').update({ estado: 'arquivado' })
+      const { error } = await supabase.from('obras_formularios').update({ estado: 'arquivado' })
         .eq('workspace_id', workspaceId).eq('id', id);
       if (error) throw error;
     },
