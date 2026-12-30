@@ -40,6 +40,8 @@ O Core constitui a base transversal da plataforma:
 - tarefas, responsáveis e prazos, quando adequados ao módulo;
 - pesquisa, consulta e exportação de informação autorizada.
 
+As tarefas podem ser associadas opcionalmente a vários projectos, e cada projecto pode reunir várias tarefas. Esta relação directa complementa, sem substituir, as relações de tarefas com assuntos. O painel Hoje apresenta contagens por projecto e estados de tarefa, mantendo os registos nas respectivas áreas de origem.
+
 O Core não impõe um modelo de dados único a todos os setores. Disponibiliza serviços comuns; cada módulo define os seus próprios objetos, regras e processos.
 
 ### 3.2. Espaço de trabalho e módulos
