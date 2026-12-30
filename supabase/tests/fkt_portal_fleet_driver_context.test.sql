@@ -552,8 +552,8 @@ SELECT set_config('request.jwt.claims',jsonb_build_object(
 )::text,true);
 SELECT is(
   (SELECT count(*)::integer FROM public.fleet_portal_my_contexts()),
-  0,
-  'A revogação retira o contexto na consulta seguinte sem depender de logout'
+  1,
+  'Revogar a afectação numa organização preserva o contexto autorizado na outra'
 );
 RESET ROLE;
 
