@@ -106,6 +106,7 @@ export default function FleetPortalDrivers() {
   const [checklistDescription, setChecklistDescription] = useState('');
   const [checklistItems, setChecklistItems] = useState('');
   const [checklistRevokeReason, setChecklistRevokeReason] = useState('Checklist retirado do Portal');
+  const [checklistSaving, setChecklistSaving] = useState(false);
 
   const memberships = useQuery({
     queryKey: ['fkt-portal-memberships', workspace?.id],
@@ -248,10 +249,11 @@ export default function FleetPortalDrivers() {
 
   const assignChecklist = async () => {
     const items = checklistItems.split('\n').map((item) => item.trim()).filter(Boolean);
-    if (!checklistDriverGrantId || checklistTitle.trim().length < 1 || items.length < 1 || items.length > 50) {
+    if (checklistSaving || !checklistDriverGrantId || checklistTitle.trim().length < 1 || items.length < 1 || items.length > 50) {
       toast.error('Seleccione um motorista, indique o título e escreva entre 1 e 50 itens (um por linha).');
       return;
     }
+    setChecklistSaving(true);
     try {
       const { error } = await supabase.rpc('fleet_portal_assign_checklist', {
         _driver_grant_id: checklistDriverGrantId,
@@ -267,14 +269,17 @@ export default function FleetPortalDrivers() {
       await refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível atribuir o checklist.');
+    } finally {
+      setChecklistSaving(false);
     }
   };
 
   const revokeChecklist = async (checklistId: string) => {
-    if (checklistRevokeReason.trim().length < 3) {
+    if (checklistSaving || checklistRevokeReason.trim().length < 3) {
       toast.error('Indique um motivo com pelo menos 3 caracteres.');
       return;
     }
+    setChecklistSaving(true);
     try {
       const { error } = await supabase.rpc('fleet_portal_revoke_checklist', {
         _checklist_id: checklistId,
@@ -285,6 +290,8 @@ export default function FleetPortalDrivers() {
       await refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível retirar o checklist.');
+    } finally {
+      setChecklistSaving(false);
     }
   };
 
@@ -532,7 +539,7 @@ export default function FleetPortalDrivers() {
             <Label htmlFor="portal-checklist-items">Itens — um por linha</Label>
             <Textarea id="portal-checklist-items" value={checklistItems} onChange={(event) => setChecklistItems(event.target.value)} rows={5} placeholder={'Pneus e rodas em condições\nLuzes e sinalização funcionais\nDocumentos da viatura presentes'} />
           </div>
-          <Button onClick={() => void assignChecklist()} disabled={!checklistDriverGrantId || !checklistTitle.trim() || !checklistItems.trim()}>
+          <Button onClick={() => void assignChecklist()} disabled={checklistSaving || !checklistDriverGrantId || !checklistTitle.trim() || !checklistItems.trim()}>
             Atribuir checklist
           </Button>
           <div className="space-y-2 border-t pt-3">
@@ -566,7 +573,7 @@ export default function FleetPortalDrivers() {
                   </div>
                 )}
                 {checklist.status === 'assigned' && (
-                  <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={() => void revokeChecklist(checklist.checklist_id)} disabled={checklistRevokeReason.trim().length < 3}>
+                  <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={() => void revokeChecklist(checklist.checklist_id)} disabled={checklistSaving || checklistRevokeReason.trim().length < 3}>
                     <XCircle className="mr-2 h-4 w-4" />Retirar checklist
                   </Button>
                 )}
