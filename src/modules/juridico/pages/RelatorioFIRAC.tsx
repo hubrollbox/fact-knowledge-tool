@@ -9,7 +9,10 @@ import { useActosProcessuais } from '../hooks/useActosProcessuais';
 import '@/modules/obras/pages/relatorio-visita.css';
 
 const dataPt = (v?: string | null) => (v ? new Date(v.length === 10 ? `${v}T00:00:00` : v).toLocaleDateString('pt-PT') : '—');
-const list = (value: unknown): any[] => Array.isArray(value) ? value as any[] : [];
+type SnapshotFact = { facto_id: string; descricao: string; estado: string; data_facto: string | null; ligacao_notas?: string | null };
+type SnapshotSource = { fonte_id: string; titulo: string; referencia: string | null; tipo: string; entidade: string | null; versao: string | null; segmento_aplicavel: string | null; ligacao_notas?: string | null };
+type SnapshotApplication = { raciocinio: string | null; pressupostos: string | null; argumentos_favoraveis: string | null; argumentos_contrarios: string | null; lacunas: string | null };
+const list = <T,>(value: unknown): T[] => Array.isArray(value) ? value as T[] : [];
 
 export function RelatorioFIRAC() {
   const { id = '' } = useParams();
@@ -45,7 +48,7 @@ export function RelatorioFIRAC() {
     return <div className="mx-auto max-w-2xl py-12 text-center text-sm text-destructive">Não foi possível carregar todos os dados do relatório FIRAC. Actualize a página e tente novamente; não foi gerado um relatório parcial.</div>;
   }
 
-  const snapshotByConclusion = new Map(snapshots.map(snapshot => [snapshot.conclusao_id, snapshot]));
+  const snapshotByConclusion = new Map<string, (typeof snapshots)[number]>(snapshots.map(snapshot => [snapshot.conclusao_id, snapshot] as const));
   const latestEventByConclusion = new Map<string, (typeof eventos)[number]>();
   eventos.forEach(event => latestEventByConclusion.set(event.conclusao_id, event));
   const visibleQuestoes = requestedQuestionId ? questoes.filter(question => question.id === requestedQuestionId) : questoes;
@@ -128,11 +131,11 @@ export function RelatorioFIRAC() {
               <p><strong>Questão:</strong> {q.pergunta}</p>
               {versions.length ? versions.map(c => {
                 const snapshot = snapshotByConclusion.get(c.id);
-                const qFacts = list(snapshot?.factos_questao);
-                const qSources = list(snapshot?.fontes_questao);
-                const applicationFacts = list(snapshot?.factos_aplicacao);
-                const applicationSources = list(snapshot?.fontes_aplicacao);
-                const application = snapshot?.aplicacao;
+                const qFacts = list<SnapshotFact>(snapshot?.factos_questao);
+                const qSources = list<SnapshotSource>(snapshot?.fontes_questao);
+                const applicationFacts = list<SnapshotFact>(snapshot?.factos_aplicacao);
+                const applicationSources = list<SnapshotSource>(snapshot?.fontes_aplicacao);
+                const application = snapshot?.aplicacao as SnapshotApplication | null | undefined;
                 return (
                   <section key={c.id} className="report-analysis-block">
                     <h4>Conclusão v{c.versao} — {latestEventByConclusion.get(c.id)?.estado_novo ?? c.estado}</h4>
@@ -141,7 +144,7 @@ export function RelatorioFIRAC() {
                       {qFacts.length ? <ul>{qFacts.map(f => <li key={f.facto_id}>{f.descricao} <small>({f.estado}{f.data_facto ? ` · ${dataPt(f.data_facto)}` : ''})</small></li>)}</ul> : <p className="report-muted">Nenhum facto associado no momento da captura.</p>}
                     </div>
                     <div><strong>Fontes consideradas na questão</strong>
-                      {qSources.length ? <ul>{qSources.map((s: any) => <li key={s.fonte_id}>{s.titulo}{s.referencia ? ` — ${s.referencia}` : ''} <small>({s.tipo}{s.entidade ? ` · ${s.entidade}` : ''}{s.versao ? ` · ${s.versao}` : ''})</small>{s.segmento_aplicavel && <p>{s.segmento_aplicavel}</p>}</li>)}</ul> : <p className="report-muted">Nenhuma fonte associada no momento da captura.</p>}
+                      {qSources.length ? <ul>{qSources.map(s => <li key={s.fonte_id}>{s.titulo}{s.referencia ? ` — ${s.referencia}` : ''} <small>({s.tipo}{s.entidade ? ` · ${s.entidade}` : ''}{s.versao ? ` · ${s.versao}` : ''})</small>{s.segmento_aplicavel && <p>{s.segmento_aplicavel}</p>}</li>)}</ul> : <p className="report-muted">Nenhuma fonte associada no momento da captura.</p>}
                     </div>
                     <div><strong>Aplicação do direito</strong>
                       {application ? <>
@@ -156,7 +159,7 @@ export function RelatorioFIRAC() {
                       {applicationFacts.length ? <ul>{applicationFacts.map(f => <li key={f.facto_id}>{f.descricao}{f.ligacao_notas ? ` — ${f.ligacao_notas}` : ''}</li>)}</ul> : <p className="report-muted">Nenhum facto associado à aplicação.</p>}
                     </div>
                     <div><strong>Fontes efectivamente usadas na aplicação</strong>
-                      {applicationSources.length ? <ul>{applicationSources.map((s: any) => <li key={s.fonte_id}>{s.titulo}{s.referencia ? ` — ${s.referencia}` : ''}{s.segmento_aplicavel ? ` — ${s.segmento_aplicavel}` : ''}{s.ligacao_notas ? ` — ${s.ligacao_notas}` : ''}</li>)}</ul> : <p className="report-muted">Nenhuma fonte associada à aplicação.</p>}
+                      {applicationSources.length ? <ul>{applicationSources.map(s => <li key={s.fonte_id}>{s.titulo}{s.referencia ? ` — ${s.referencia}` : ''}{s.segmento_aplicavel ? ` — ${s.segmento_aplicavel}` : ''}{s.ligacao_notas ? ` — ${s.ligacao_notas}` : ''}</li>)}</ul> : <p className="report-muted">Nenhuma fonte associada à aplicação.</p>}
                     </div>
                     <div><strong>Conclusão</strong><p>{c.texto}</p></div>
                   </section>
