@@ -170,3 +170,20 @@ Foi acrescentada uma primeira capacidade específica do módulo Frota:
 - O início do FKT Portal apresenta as viaturas atribuídas, agrupadas por organização.
 - Testes pgTAP em `supabase/tests/fkt_portal_fleet_driver_context.test.sql` cobrem isolamento por afectação, rejeição de associação a outra pessoa, ausência de membership interna e revogação.
 - Os workflows CI e Supabase Database Tests do commit mais recente ainda se encontram em fila; não assinalar esta fatia como validada até terminarem.
+
+
+## 12. Comunicação de ocorrências — primeira operação do motorista
+
+Foi implementado um fluxo de comunicação de ocorrências:
+- o motorista envia uma ocorrência a partir da viatura que lhe foi expressamente atribuída;
+- categorias: avaria, acidente, manutenção, documentação e outro;
+- descrição obrigatória entre 10 e 5.000 caracteres;
+- a autorização é revalidada no servidor, incluindo membership, ligação identidade-pessoa, concessão activa e afectação/viatura ainda activas;
+- a gestão Fleet consulta as ocorrências da sua organização, com motorista, viatura, categoria, descrição e datas;
+- a tabela é privada e não tem leitura directa pelos papéis da aplicação.
+
+Migration: `20261230190000_fkt_fleet_portal_incidents.sql`.
+Frontend: formulário no início do FKT Portal e lista de ocorrências em `/fleet/portal`.
+Testes pgTAP: envio autorizado, tentativa sobre viatura de terceiro, ausência de leitura directa e bloqueio após revogação.
+
+**Limites:** ainda não há resposta da gestão ao motorista, mudança de estado, anexos/fotografias, notificações push/email ou checklists. Não declarar o fluxo completo de comunicação enquanto essas operações não existirem.
