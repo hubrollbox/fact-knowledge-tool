@@ -54,6 +54,18 @@ export default function FleetPortalDrivers() {
     },
   });
 
+  const incidents = useQuery({
+    queryKey: ['fleet-portal-incidents', workspace?.id],
+    enabled: Boolean(workspace?.id),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fleet_portal_list_incidents', {
+        _workspace_id: workspace!.id,
+      });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
   const selectedAssignment = useMemo(
     () => assignments.data?.find((item) => item.assignment_id === assignmentId),
     [assignments.data, assignmentId],
@@ -64,6 +76,7 @@ export default function FleetPortalDrivers() {
       queryClient.invalidateQueries({ queryKey: ['fkt-portal-memberships', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-portal-driver-options', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-portal-driver-access', workspace?.id] }),
+      queryClient.invalidateQueries({ queryKey: ['fleet-portal-incidents', workspace?.id] }),
     ]);
   };
 
@@ -210,6 +223,32 @@ export default function FleetPortalDrivers() {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">Ainda não foram concedidos acessos de motorista.</p>
+          )}
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Ocorrências comunicadas pelos motoristas</CardTitle>
+          <CardDescription>Registos recebidos através do FKT Portal, associados à afectação e viatura autorizadas.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {incidents.isLoading ? (
+            <p role="status" className="text-sm text-muted-foreground">A carregar ocorrências…</p>
+          ) : incidents.error ? (
+            <p role="alert" className="text-sm text-destructive">Não foi possível carregar as ocorrências.</p>
+          ) : incidents.data?.length ? incidents.data.map((incident) => (
+            <div key={incident.incident_id} className="space-y-1 rounded-lg border p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-medium">{incident.driver_name} · {incident.vehicle_name}</p>
+                <Badge variant="secondary">{incident.category}</Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">{incident.driver_email}{incident.registration_number ? ` · ${incident.registration_number}` : ''}</p>
+              <p className="whitespace-pre-wrap text-sm">{incident.description}</p>
+              <p className="text-xs text-muted-foreground">Ocorrido em {new Date(incident.occurred_at).toLocaleString('pt-PT')} · Recebido em {new Date(incident.created_at).toLocaleString('pt-PT')}</p>
+            </div>
+          )) : (
+            <p className="text-sm text-muted-foreground">Ainda não foram comunicadas ocorrências.</p>
           )}
         </CardContent>
       </Card>
