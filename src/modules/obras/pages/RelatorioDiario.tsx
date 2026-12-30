@@ -48,22 +48,23 @@ export function RelatorioDiario() {
   ).sort((a, b) => a.data_visita.localeCompare(b.data_visita) || (a.hora_inicio ?? '').localeCompare(b.hora_inicio ?? '')), [visitas, desde, ate]);
 
   const visitaIds = useMemo(() => registos.map((item) => item.id), [registos]);
-  const anexosQuery = useQuery({
+  const db = supabase as any;
+  const anexosQuery = useQuery<{ photos: ReportPhoto[]; documents: ReportDocument[] }>({
     queryKey: ['obras-diario-anexos-relatorio', workspaceId, visitaIds],
     enabled: !!workspaceId && !visitasLoading && visitaIds.length > 0,
     queryFn: async () => {
-      const { data: occurrences, error: occurrencesError } = await supabase.from('obras_ocorrencias')
+      const { data: occurrences, error: occurrencesError } = await db.from('obras_ocorrencias')
         .select('id,visita_id').in('visita_id', visitaIds);
       if (occurrencesError) throw occurrencesError;
       const occurrenceIds = (occurrences ?? []).map((item) => item.id);
       const [visitPhotos, occurrencePhotos, visitLinks, occurrenceLinks] = await Promise.all([
-        supabase.from('obras_fotos').select('id,visita_id,ocorrencia_id,storage_path,legenda,capturada_em,latitude,longitude')
+        db.from('obras_fotos').select('id,visita_id,ocorrencia_id,storage_path,legenda,capturada_em,latitude,longitude')
           .in('visita_id', visitaIds).is('removed_at', null).order('capturada_em', { ascending: true }),
         occurrenceIds.length
           ? supabase.from('obras_fotos').select('id,visita_id,ocorrencia_id,storage_path,legenda,capturada_em,latitude,longitude')
               .in('ocorrencia_id', occurrenceIds).is('removed_at', null).order('capturada_em', { ascending: true })
           : Promise.resolve({ data: [], error: null }),
-        supabase.from('obras_documentos_ligacoes').select('documento_id,visita_id,ocorrencia_id')
+        db.from('obras_documentos_ligacoes').select('documento_id,visita_id,ocorrencia_id')
           .in('visita_id', visitaIds),
         occurrenceIds.length
           ? supabase.from('obras_documentos_ligacoes').select('documento_id,visita_id,ocorrencia_id')
@@ -98,8 +99,8 @@ export function RelatorioDiario() {
       const documentIds = [...new Set(links.map((link) => link.documento_id))];
       if (!documentIds.length) return { photos: photosWithUrls as ReportPhoto[], documents: [] as ReportDocument[] };
       const [documentsResult, versionsResult] = await Promise.all([
-        supabase.from('obras_documentos').select('id,titulo,categoria,entidade_origem,identificador').in('id', documentIds),
-        supabase.from('obras_documento_versoes').select('id,documento_id,numero_versao,nome_ficheiro,storage_path,created_at')
+        db.from('obras_documentos').select('id,titulo,categoria,entidade_origem,identificador').in('id', documentIds),
+        db.from('obras_documento_versoes').select('id,documento_id,numero_versao,nome_ficheiro,storage_path,created_at')
           .in('documento_id', documentIds).order('numero_versao', { ascending: false }),
       ]);
       if (documentsResult.error) throw documentsResult.error;
@@ -109,7 +110,7 @@ export function RelatorioDiario() {
         photos: photosWithUrls as ReportPhoto[],
         documents: (documentsResult.data ?? []).map((document): ReportDocument => ({
           ...document,
-          visitaIds: [...new Set(links.filter((link) => link.documento_id === document.id).map((link) => link.visita_id ?? (occurrences ?? []).find((item) => item.id === link.ocorrencia_id)?.visita_id).filter(Boolean))],
+          visitaIds: [...new Set(links.filter((link) => link.documento_id === document.id).map((link) => link.visita_id ?? (occurrences ?? []).find((item) => item.id === link.ocorrencia_id)?.visita_id).filter((value): value is string => typeof value === 'string' && value.length > 0))],
           versions: versionsWithUrls.filter((version) => version.documento_id === document.id),
         })),
       };
