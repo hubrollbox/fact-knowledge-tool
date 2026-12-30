@@ -6,11 +6,31 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
+interface EmailMessage {
+  id?: string;
+  from: string;
+  date?: string;
+  subject: string;
+  snippet: string;
+}
+
+function isEmailMessage(value: unknown): value is EmailMessage {
+  if (typeof value !== 'object' || value === null) return false;
+  const email = value as Record<string, unknown>;
+  return (
+    typeof email.from === 'string' &&
+    typeof email.subject === 'string' &&
+    typeof email.snippet === 'string' &&
+    (email.id === undefined || typeof email.id === 'string') &&
+    (email.date === undefined || typeof email.date === 'string')
+  );
+}
+
 export function EmailWidget() {
   const { user } = useAuth();
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [emails, setEmails] = useState<any[]>([]);
+  const [emails, setEmails] = useState<EmailMessage[]>([]);
 
   const fetchEmails = async () => {
     try {
@@ -18,7 +38,10 @@ export function EmailWidget() {
         body: { service: 'gmail', action: 'list_recent' },
       });
       if (res.error) throw res.error;
-      setEmails(res.data || []);
+      const messages: EmailMessage[] = Array.isArray(res.data)
+        ? res.data.filter(isEmailMessage)
+        : [];
+      setEmails(messages);
     } catch (error) {
       console.error('email_widget_load_failed');
     } finally {
