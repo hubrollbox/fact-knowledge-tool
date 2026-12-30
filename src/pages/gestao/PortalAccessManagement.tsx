@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Copy, ExternalLink, ShieldCheck } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Badge } from '@/components/ui/badge';
+import { Copy, ExternalLink, ShieldCheck, XCircle } from 'lucide-react';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -9,12 +11,23 @@ import { Label } from '@/components/ui/label';
 
 export default function PortalAccessManagement() {
   const { workspace, isLoading: workspaceLoading } = useModuloActivo();
+  const queryClient = useQueryClient();
   const [email, setEmail] = useState('');
   const [inviteUrl, setInviteUrl] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [revokeReason, setRevokeReason] = useState('Convite cancelado pelo responsável');
+  const invitations = useQuery({
+    queryKey: ['fkt-portal-invitations', workspace?.id],
+    enabled: Boolean(workspace?.id),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fkt_portal_list_invitations', { _workspace_id: workspace!.id });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
   const createInvitation = async () => {
     if (!workspace?.id || !email.trim()) return;
@@ -35,10 +48,29 @@ export default function PortalAccessManagement() {
       setInviteUrl(url.toString());
       setExpiresAt(result.expires_at ?? null);
       setEmail('');
+      await queryClient.invalidateQueries({ queryKey: ['fkt-portal-invitations', workspace.id] });
     } catch (inviteError) {
       setError(inviteError instanceof Error ? inviteError.message : 'Não foi possível criar o convite.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const revokeInvitation = async (invitationId: string) => {
+    if (revokeReason.trim().length < 3) {
+      setError('Indique um motivo com pelo menos 3 caracteres.');
+      return;
+    }
+    setError(null);
+    try {
+      const { error: revokeError } = await supabase.rpc('fkt_portal_revoke_invitation', {
+        _invitation_id: invitationId,
+        _reason: revokeReason.trim(),
+      });
+      if (revokeError) throw revokeError;
+      await queryClient.invalidateQueries({ queryKey: ['fkt-portal-invitations', workspace?.id] });
+    } catch (revokeError) {
+      setError(revokeError instanceof Error ? revokeError.message : 'Não foi possível revogar o convite.');
     }
   };
 
@@ -88,6 +120,43 @@ export default function PortalAccessManagement() {
           <Button onClick={createInvitation} disabled={submitting || !email.trim()}>
             {submitting ? 'A criar convite…' : 'Criar ligação de convite'}
           </Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Convites e acessos externos</CardTitle>
+          <CardDescription>Consulte o estado dos convites. As ligações só são apresentadas no momento da criação; um convite pendente pode ser revogado.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="max-w-md space-y-2">
+            <Label htmlFor="portal-invite-reason">Motivo de revogação</Label>
+            <Input id="portal-invite-reason" value={revokeReason} onChange={(event) => setRevokeReason(event.target.value)} maxLength={1000} />
+          </div>
+          {invitations.isLoading ? (
+            <p role="status" className="text-sm text-muted-foreground">A carregar convites…</p>
+          ) : invitations.error ? (
+            <p role="alert" className="text-sm text-destructive">Não foi possível carregar os convites.</p>
+          ) : invitations.data?.length ? invitations.data.map((invitation) => (
+            <div key={invitation.invitation_id} className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 space-y-1">
+                <p className="font-medium break-all">{invitation.email}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant={invitation.status === 'pending' ? 'default' : 'secondary'}>
+                    {invitation.status === 'pending' ? 'Pendente' : invitation.status === 'accepted' ? 'Aceite' : invitation.status === 'revoked' ? 'Revogado' : 'Expirado'}
+                  </Badge>
+                  <span className="text-xs text-muted-foreground">Expira: {new Date(invitation.expires_at).toLocaleString('pt-PT')}</span>
+                </div>
+              </div>
+              {invitation.status === 'pending' && new Date(invitation.expires_at).getTime() > Date.now() && (
+                <Button variant="outline" size="sm" className="shrink-0 text-destructive hover:text-destructive" onClick={() => void revokeInvitation(invitation.invitation_id)} disabled={revokeReason.trim().length < 3}>
+                  <XCircle className="mr-2 h-4 w-4" />Revogar convite
+                </Button>
+              )}
+            </div>
+          )) : (
+            <p className="text-sm text-muted-foreground">Ainda não existem convites para esta organização.</p>
+          )}
         </CardContent>
       </Card>
 
