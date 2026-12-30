@@ -30,7 +30,7 @@ Campo e Escritório são dimensões transversais da plataforma FKT, não módulo
 - **Campo:** recolher informação, fotografias, documentos e evidências no terreno.
 - **Escritório:** organizar, analisar, validar e produzir resultados.
 
-As duas experiências utilizam a mesma identidade, o mesmo espaço de trabalho, os mesmos módulos, dados e regras de autorização. A escolha da experiência inicial no onboarding é uma preferência de entrada: não concede permissões nem activa módulos. A disponibilidade de cada experiência depende da distribuição efectivamente publicada e das autorizações do utilizador. Não trate builds de avaliação ou versões experimentais como aplicações de produção; os canais e versões disponíveis são indicados no site FKT.
+As duas experiências utilizam a mesma identidade, o mesmo espaço de trabalho, os mesmos módulos, dados e regras de autorização. A escolha da experiência inicial no onboarding é uma preferência de entrada: não concede permissões nem activa módulos. Na aplicação instalada FKT Escritório, o arranque conduz directamente ao início de sessão; as páginas institucionais do site não fazem parte dessa aplicação. A disponibilidade de cada experiência depende da distribuição efectivamente publicada e das autorizações do utilizador. Não trate builds de avaliação como versões finais de produção; os canais e versões disponíveis são indicados na página Transferências do site FKT.
 
 ### Espaço de trabalho
 
@@ -108,11 +108,22 @@ A navegação apresenta as áreas transversais e os módulos activos no workspac
 - No telemóvel, a navegação principal usa **Hoje**, **Campo** e **Mais**. O painel «Mais» reúne as restantes áreas disponíveis.
 - Os menus dos módulos apresentam apenas destinos existentes e módulos activos no workspace.
 
-A acção global **Criar** reúne as operações gerais do Core e acrescenta as operações dos módulos activos. As opções especializadas só aparecem quando o módulo correspondente está activo; a execução continua sujeita às permissões do utilizador. Se uma opção não aparecer, confirme o módulo activo e as permissões atribuídas. Desactivar um módulo não significa apagar os registos que já lhe pertencem.
+A acção global **Criar** reúne as operações gerais do Core e acrescenta as operações dos módulos activos, organizadas por áreas temáticas. Inclui também operações gerais de gestão da equipa, como convidar um utilizador e atribuir-lhe o perfil disponível. As opções especializadas só aparecem quando o módulo correspondente está activo; a execução continua sujeita às permissões do utilizador. Se uma opção não aparecer, confirme o módulo activo e as permissões atribuídas. Desactivar um módulo não significa apagar os registos que já lhe pertencem.
 
 ## FKT Core
 
-O painel do Core pode apresentar informação agregada de actividade e indicadores dos módulos quando essa integração está implementada. Estes indicadores são uma visão de acompanhamento: não substituem os registos nem os históricos mantidos em cada módulo.
+O painel Hoje do Core reúne o acompanhamento de prazos, o resumo financeiro e os resumos de projectos e assuntos. Em ecrãs largos, a contagem decrescente e o resumo financeiro partilham a mesma linha; em ecrãs estreitos, os blocos ficam empilhados. Os estados de carregamento, ausência de dados e erro são apresentados separadamente; quando existe erro, utilize a opção de nova tentativa apresentada no próprio bloco.
+
+### Associar tarefas a projectos
+
+A associação entre tarefas e projectos é opcional e permite relacionar uma tarefa com vários projectos, ou um projecto com várias tarefas. Não é necessário associar todas as tarefas a um projecto.
+
+1. No painel Hoje, localize a tarefa no bloco de tarefas.
+2. Ao criar uma tarefa, seleccione um ou vários projectos no campo «Projectos associados (opcional)», quando existirem projectos disponíveis.
+3. Para alterar uma tarefa existente, escolha «Associar projectos», marque ou desmarque os projectos pretendidos e seleccione «Guardar associações».
+4. Para retirar todas as associações, desmarque os projectos e guarde.
+
+O resumo de projectos apresenta, por projecto, as tarefas por concluir, atrasadas e concluídas. A associação directa tarefa-projecto não substitui nem altera a associação da tarefa a um assunto.
 
 
 ### Tesouraria
