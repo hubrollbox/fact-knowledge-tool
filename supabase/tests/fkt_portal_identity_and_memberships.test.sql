@@ -28,7 +28,7 @@ VALUES
 CREATE TEMP TABLE portal_invite_result(payload jsonb);
 GRANT SELECT, INSERT ON portal_invite_result TO authenticated;
 
-SELECT plan(24);
+SELECT plan(25);
 
 SELECT ok(
   to_regclass('private.fkt_portal_memberships') IS NOT NULL
@@ -125,6 +125,21 @@ SELECT is(
   public.accept_fkt_portal_invitation((SELECT payload->>'token' FROM portal_invite_result))->>'accepted',
   'true',
   'O destinatário autenticado aceita o convite'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1134000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1134000-0000-4000-8000-000000000002',
+  'email','portal-driver@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.workspaces WHERE id='b1134000-0000-4000-8000-000000000002' AND user_id='a1134000-0000-4000-8000-000000000002')
+  AND (SELECT count(*)::integer FROM public.list_fkt_portal_organizations()
+       WHERE workspace_id='b1134000-0000-4000-8000-000000000001')=1,
+  'Uma conta com workspace próprio mantém-no separado do contexto externo concedido'
 );
 RESET ROLE;
 
