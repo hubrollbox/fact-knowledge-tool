@@ -79,12 +79,12 @@ export function useModuloActivo() {
     queryKey: ['workspace-modules', workspace?.id],
     queryFn: async () => {
       if (!workspace) return [];
-      const { data, error } = await (supabase as any).rpc('fkt_workspace_active_modules', {
+      const { data, error } = await supabase.rpc('fkt_workspace_active_modules', {
         _workspace_id: workspace.id,
       });
 
       if (error) throw error;
-      return (data ?? []).map((item: { module_slug: string }) => item.module_slug as ModuloSlug);
+      return (data ?? []).map((item) => item.module_slug as ModuloSlug);
     },
     enabled: !!workspace,
     refetchInterval: 30 * 1000,
