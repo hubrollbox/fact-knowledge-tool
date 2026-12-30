@@ -9,7 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { ESTADO_LABELS } from '@/lib/utils-fkt';
-import type { Dossier } from '@/types';
+import type { Dossier, DossierTipo, DossierEstado } from '@/types';
 
 interface EditDossierDialogProps {
   open: boolean;
@@ -75,7 +75,7 @@ export function EditDossierDialog({ open, onOpenChange, dossier, onSaved }: Edit
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label>Tipo</Label>
-              <Select value={form.tipo} onValueChange={(v: any) => setForm((f) => ({ ...f, tipo: v }))}>
+              <Select value={form.tipo} onValueChange={(v) => { if (v === 'academico' || v === 'profissional') setForm((f) => ({ ...f, tipo: v as DossierTipo })); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="academico">Académico</SelectItem>
@@ -85,7 +85,7 @@ export function EditDossierDialog({ open, onOpenChange, dossier, onSaved }: Edit
             </div>
             <div className="space-y-2">
               <Label>Estado</Label>
-              <Select value={form.estado} onValueChange={(v: any) => setForm((f) => ({ ...f, estado: v }))}>
+              <Select value={form.estado} onValueChange={(v) => { if (v === 'em_analise' || v === 'em_progresso' || v === 'concluido' || v === 'arquivado') setForm((f) => ({ ...f, estado: v as DossierEstado })); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(ESTADO_LABELS).map(([v, l]) => (
