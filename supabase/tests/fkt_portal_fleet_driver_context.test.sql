@@ -307,8 +307,13 @@ SELECT set_config('request.jwt.claims',jsonb_build_object(
 )::text,true);
 SELECT ok(
   to_regclass('private.fleet_driver_portal_incidents') IS NOT NULL
-  AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_incidents','SELECT'),
-  'As ocorrências ficam numa tabela privada sem leitura directa pelo motorista'
+  AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_incidents','SELECT')
+  AND to_regclass('private.fleet_driver_portal_task_grants') IS NOT NULL
+  AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_task_grants','SELECT')
+  AND to_regclass('private.fleet_driver_portal_checklists') IS NOT NULL
+  AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_checklists','SELECT')
+  AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_checklist_events','SELECT'),
+  'Ocorrências, tarefas e checklists ficam em tabelas privadas sem leitura directa'
 );
 INSERT INTO driver_portal_incident(id)
 SELECT public.fleet_portal_report_incident(
