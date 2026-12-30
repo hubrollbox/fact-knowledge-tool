@@ -103,8 +103,8 @@ function CampoRoutes() {
         <Route path="/inspect/estabelecimento/:establishmentId/controlos" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><EnsureCampoQuery><InspectMonitoring /></EnsureCampoQuery></CampoAppLayout></ProtectedRoute>} />
         <Route path="/inspect/estabelecimento/:establishmentId/higienizacao" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><EnsureCampoQuery><InspectCleaning /></EnsureCampoQuery></CampoAppLayout></ProtectedRoute>} />
         <Route path="/inspect/recepcao" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><EnsureCampoQuery><InspectReceiving /></EnsureCampoQuery></CampoAppLayout></ProtectedRoute>} />
-        <Route path="/campo/perito" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Vistoria"><PeritoCampo /></CampoAppLayout></ProtectedRoute>} />
-        <Route path="/campo/perito/:inspectionId" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Vistoria"><PeritoCampoVistoria /></CampoAppLayout></ProtectedRoute>} />
+        <Route path="/campo/perito" element={<ProtectedRoute module="perito" allowNoWorkspace><CampoAppLayout moduleName="FKT Vistoria"><PeritoCampo /></CampoAppLayout></ProtectedRoute>} />
+        <Route path="/campo/perito/:inspectionId" element={<ProtectedRoute module="perito" allowNoWorkspace><CampoAppLayout moduleName="FKT Vistoria"><PeritoCampoVistoria /></CampoAppLayout></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/campo" replace />} />
       </Routes>
     </Suspense>
