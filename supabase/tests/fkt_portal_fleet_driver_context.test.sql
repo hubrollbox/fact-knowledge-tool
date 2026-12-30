@@ -513,8 +513,8 @@ SELECT ok(
 );
 SELECT is(
   (SELECT count(*)::integer FROM public.fleet_portal_my_notifications()),
-  4,
-  'O motorista recebe notificações de uma tarefa, dois checklists e uma resposta de ocorrência'
+  5,
+  'O motorista recebe notificações de uma tarefa, dois checklists, uma resposta de ocorrência e uma instrução'
 );
 SELECT ok(
   EXISTS (
