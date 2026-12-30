@@ -110,6 +110,45 @@ A navegação apresenta as áreas transversais e os módulos activos no workspac
 
 A acção global **Criar** reúne as operações gerais do Core e acrescenta as operações dos módulos activos, organizadas por áreas temáticas. Inclui também operações gerais de gestão da equipa, como convidar um utilizador e atribuir-lhe o perfil disponível. As opções especializadas só aparecem quando o módulo correspondente está activo; a execução continua sujeita às permissões do utilizador. Se uma opção não aparecer, confirme o módulo activo e as permissões atribuídas. Desactivar um módulo não significa apagar os registos que já lhe pertencem.
 
+
+## FKT Portal — acesso externo
+
+O FKT Portal destina-se a pessoas externas à organização que lhes concede acesso. Os colaboradores e membros internos utilizam o FKT Escritório ou o FKT Campo com o seu perfil interno; não devem receber convites de Portal para o mesmo workspace.
+
+### Aceitar um convite
+
+1. Abra a ligação de convite recebida.
+2. Inicie sessão ou crie uma conta FKT com o endereço de email para o qual o convite foi emitido.
+3. Confirme o endereço de email, quando solicitado.
+4. Na página «Aceitar convite do FKT Portal», confirme a conta apresentada e escolha «Aceitar convite».
+5. Depois da aceitação, o Portal apresenta as organizações e os contextos externos que lhe foram autorizados.
+
+A ligação é de utilização única e tem validade limitada. Se estiver autenticado com outro endereço, termine a sessão e entre com a conta correspondente ao convite. Aceitar o convite estabelece a relação externa, mas não concede por si só acesso a viaturas, documentos ou operações de módulos.
+
+### Portal do Motorista — FKT Frotas
+
+O primeiro contexto do Portal é o Portal do Motorista. A gestão da organização tem de convidar a pessoa externa e atribuir-lhe depois uma afectação/viatura concreta. O motorista só vê as viaturas e os contextos que lhe foram concedidos.
+
+No contexto autorizado, o motorista pode:
+- consultar os dados operacionais básicos da viatura atribuída;
+- comunicar ocorrências (avaria, acidente, manutenção, documentação ou outro) e consultar o estado e a resposta da gestão;
+- consultar tarefas publicadas para a sua afectação e confirmar a recepção;
+- responder a checklists atribuídos;
+- consultar instruções e confirmar a leitura, com nota opcional;
+- consultar notificações dos seus contextos e marcá-las como lidas.
+
+O motorista não tem acesso à frota geral, contratos, Tesouraria, dados económicos ou registos de outros motoristas. O carregamento de fotografias/evidências e a publicação de documentos do Cofre ainda não estão disponíveis no Portal.
+
+### Gestão de acessos externos
+
+O titular do workspace gere as relações externas em «Definições» > «FKT Portal»: pode criar convites, consultar convites e relações activas, revogar convites pendentes e revogar relações externas com motivo. A ligação do convite deve ser partilhada directamente com a pessoa convidada; não a publique nem a encaminhe para terceiros.
+
+A gestão Fleet atribui o acesso do motorista a uma afectação concreta na área «Portal» do módulo Frotas. A relação externa e a concessão Fleet são controlos separados: aceitar um convite não atribui automaticamente uma viatura.
+
+A revogação bloqueia as operações futuras e invalida as concessões associadas à organização. O histórico é preservado. Se a mesma identidade tiver acesso a outra organização, a revogação numa organização não elimina os acessos válidos na outra.
+
+**Limite de disponibilidade:** a documentação descreve o código actualmente integrado. As migrations do Portal ainda não foram aplicadas à Supabase oficial e a validação runtime com contas reais continua pendente. Não utilizar o Portal com dados reais até essa validação e disponibilização serem confirmadas.
+
 ## FKT Core
 
 O painel Hoje do Core reúne o acompanhamento de prazos, o resumo financeiro e os resumos de projectos e assuntos. Em ecrãs largos, a contagem decrescente e o resumo financeiro partilham a mesma linha; em ecrãs estreitos, os blocos ficam empilhados. Os estados de carregamento, ausência de dados e erro são apresentados separadamente; quando existe erro, utilize a opção de nova tentativa apresentada no próprio bloco.
