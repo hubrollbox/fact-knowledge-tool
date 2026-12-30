@@ -49,7 +49,7 @@ VALUES
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(13);
+SELECT plan(17);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
@@ -173,6 +173,32 @@ SELECT is(
 );
 RESET ROLE;
 
+SELECT ok(
+  to_regclass('private.fleet_driver_portal_incidents') IS NOT NULL
+  AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_incidents','SELECT'),
+  'As ocorrências ficam numa tabela privada sem leitura directa pelo motorista'
+);
+SELECT is(
+  public.fleet_portal_report_incident(
+    'e1180000-0000-4000-8000-000000000001',
+    'avaria',
+    'Luz de aviso acesa no painel da viatura'
+  ) IS NOT NULL,
+  true,
+  'O motorista consegue comunicar uma ocorrência na viatura autorizada'
+);
+SELECT throws_ok(
+  $q$SELECT public.fleet_portal_report_incident(
+    'e1180000-0000-4000-8000-000000000002',
+    'avaria',
+    'Tentativa de comunicar sobre outra viatura'
+  )$q$,
+  '42501',
+  'Não tem autorização activa para comunicar sobre esta viatura',
+  'O motorista não consegue comunicar ocorrências sobre viaturas de terceiros'
+);
+
+
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims',jsonb_build_object(
@@ -220,6 +246,18 @@ SELECT is(
   'A revogação retira o contexto na consulta seguinte sem depender de logout'
 );
 RESET ROLE;
+
+SELECT throws_ok(
+  $q$SELECT public.fleet_portal_report_incident(
+    'e1180000-0000-4000-8000-000000000001',
+    'avaria',
+    'Nova tentativa após revogação de acesso'
+  )$q$,
+  '42501',
+  'Não tem autorização activa para comunicar sobre esta viatura',
+  'A revogação bloqueia imediatamente novas ocorrências'
+);
+
 
 SELECT ok(
   EXISTS (
