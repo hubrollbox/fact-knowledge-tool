@@ -12435,6 +12435,37 @@ export type Database = {
         Args: { _grant_id: string; _reason: string }
         Returns: boolean
       }
+      fkt_portal_list_memberships: {
+        Args: { _workspace_id: string }
+        Returns: { user_id: string; email: string; accepted_at: string }[]
+      }
+      fleet_portal_driver_assignment_options: {
+        Args: { _workspace_id: string }
+        Returns: {
+          assignment_id: string
+          person_entity_id: string
+          person_name: string
+          vehicle_name: string
+          registration_number: string | null
+          starts_at: string
+          ends_at: string | null
+        }[]
+      }
+      fleet_portal_list_driver_access: {
+        Args: { _workspace_id: string }
+        Returns: {
+          grant_id: string
+          user_id: string
+          email: string
+          person_name: string
+          assignment_id: string
+          vehicle_name: string
+          registration_number: string | null
+          status: string
+          granted_at: string
+          revoked_at: string | null
+        }[]
+      }
       save_core_task_projects: { Args: { p_workspace_id: string; p_task_id: string; p_project_ids?: string[] }; Returns: undefined }
       fkt_workspace_active_modules: {
         Args: { _workspace_id: string }
