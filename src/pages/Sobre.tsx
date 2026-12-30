@@ -36,7 +36,7 @@ export default function Sobre() {
           <div className="flex items-start gap-3"><Compass className="mt-1 h-6 w-6 shrink-0 text-primary" /><h2 className="text-xl font-semibold">Missão</h2></div>
           <div className="space-y-4 leading-relaxed text-muted-foreground">
             <p>Ajudar profissionais e organizações a gerir trabalho técnico com contexto, continuidade e evidência. Registos, documentos, tarefas e decisões devem poder ser consultados em relação com o assunto a que dizem respeito.</p>
-            <p>O FKT combina uma base transversal de gestão com aplicações especializadas por actividade. Campo e Escritório são dimensões complementares da mesma plataforma.</p>
+            <p>O FKT combina uma base transversal de gestão com módulos especializados por actividade e duas aplicações instaláveis: FKT Campo, orientada ao trabalho no terreno, e FKT Escritório, orientada à organização e análise. Ambas partilham a mesma identidade, workspace, permissões e dados.</p>
           </div>
         </section>
         <section className="space-y-7">
