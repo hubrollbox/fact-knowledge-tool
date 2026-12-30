@@ -32,6 +32,7 @@ export default function Definicoes() {
   const workspace: SettingsItem[] = [
     { title: "Organização e workspace", description: "Dados e configuração do espaço de trabalho.", href: "/gestao#workspace-organization", icon: Building2, available: true },
     { title: "Equipa e permissões", description: "Gestão de membros e respectivos níveis de acesso.", href: "/gestao#workspace-team", icon: Users, available: true },
+    { title: "FKT Portal", description: "Convidar utilizadores externos e gerir futuros contextos de acesso.", href: "/definicoes/portal", icon: ShieldCheck, available: true },
     { title: "Aplicações e módulos", description: "Consultar e gerir as aplicações disponíveis no workspace.", href: "/gestao#workspace-modules", icon: Blocks, available: true },
     { title: "Subscrições e pagamentos", description: "Consultar o estado e gerir o plano comercial do workspace.", href: "/definicoes/subscricoes", icon: CreditCard, available: true },
   ];
