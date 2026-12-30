@@ -80,7 +80,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
   );
   const pdfPreparation = useMemo(
     () => preparePdfBudgetLines(pdfCandidates, pdfReview, vatRateId, budgetMode, manualSubtotalMode, vatRatesQuery.data ?? []),
-    [pdfCandidates, pdfReview, vatRateId, budgetMode, manualSubtotalMode],
+    [pdfCandidates, pdfReview, vatRateId, budgetMode, manualSubtotalMode, vatRatesQuery.data],
   );
 
   const handleFileChange = async (file?: File) => {
