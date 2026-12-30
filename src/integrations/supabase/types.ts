@@ -12559,6 +12559,24 @@ export type Database = {
         Args: { _checklist_id: string; _reason: string }
         Returns: boolean
       }
+      fleet_portal_my_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          notification_id: string
+          workspace_id: string
+          assignment_id: string
+          source_type: string
+          source_id: string
+          title: string
+          body: string | null
+          created_at: string
+          read_at: string | null
+        }[]
+      }
+      fleet_portal_mark_notification_read: {
+        Args: { _notification_id: string }
+        Returns: boolean
+      }
       fleet_portal_driver_task_options: {
         Args: { _workspace_id: string; _assignment_id: string }
         Returns: { task_id: string; title: string; description: string | null; due_date: string | null; priority: string; status: string }[]
