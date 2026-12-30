@@ -72,7 +72,7 @@ VALUES
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(50);
+SELECT plan(52);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
@@ -373,6 +373,11 @@ SELECT set_config('request.jwt.claims',jsonb_build_object(
   'email','fleet-portal-other@example.test',
   'role','authenticated'
 )::text,true);
+SELECT is(
+  (SELECT count(*)::integer FROM public.fleet_portal_my_instructions()),
+  0,
+  'Outro utilizador externo não consegue enumerar instruções alheias'
+);
 SELECT throws_ok(
   $q$SELECT public.fleet_portal_acknowledge_instruction((SELECT id FROM driver_portal_instruction),NULL)$q$,
   '42501',
@@ -536,6 +541,14 @@ SELECT ok(
       AND vehicle_name='Viatura atribuída'
   ),
   'Cada notificação identifica a organização e a viatura a que pertence'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fleet_portal_my_notifications()
+    WHERE source_type='instruction'
+      AND source_id=(SELECT id FROM driver_portal_instruction)
+  ),
+  'A publicação de uma instrução gera uma notificação contextualizada'
 );
 SELECT is(
   public.fleet_portal_mark_notification_read(
