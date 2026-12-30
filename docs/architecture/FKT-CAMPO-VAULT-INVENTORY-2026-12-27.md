@@ -182,3 +182,36 @@ Não foi identificado um endpoint de preview universal. Os consumidores abrem os
 ### Estado da validação
 
 A documentação dos contratos de leitura/remoção acima está concluída ao nível de código. Permanecem por documentar, origem a origem, os esquemas completos de todos os uploads e os contratos de retenção; permanecem igualmente pendentes os testes autenticados de autorização, isolamento e revogação. Não marcar o Cofre como operacional.
+
+
+## 13. Contratos de upload por origem — leitura do código na main (30/12/2026)
+
+Todos os endpoints abaixo são `POST multipart/form-data`, exigem `Authorization: Bearer <sessão>`, validam o utilizador com `auth.getUser` e verificam `fkt_account_access_status`. Antes de promover o ficheiro para o bucket final, invocam `scanWithAntimalware`; a ausência de URL/credenciais do gateway provoca resposta HTTP 503. Os campos listados são os nomes aceites pelo parser actual, não uma API genérica.
+
+| Origem / endpoint | Campos multipart aceites (inclui obrigatórios) | Limite de ficheiro | Autorização contextual |
+|---|---|---:|---|
+| Works — `upload-works-document` | `file`, `obra_id`; opcionais `existing_document_id`, `titulo`, `categoria`, `entidade_origem`, `identificador`, `codigo_desenho`, `data_documento`, `notas`, `revisao`, `visita_id`, `ocorrencia_id` | 25 MiB | RPC `fkt_vault_can_upload_works_document`; registo, início/fim/falha de análise e conclusão via RPCs do Cofre. |
+| Works — `upload-works-photo` | `file`; opcionais `photo_id`, `action_id`, `visita_id`, `ocorrencia_id`, `idempotency_key`, `legenda`, `capturada_em`, `latitude`, `longitude` | 20 MiB | RPC `fkt_vault_can_upload_works_photo`; o contexto deve corresponder a visita, ocorrência ou acção autorizada. |
+| Works — `upload-works-action-attachment` | `acao_id`, `file` | 25 MiB | Verificação da acção e autorização Works; registo e ciclo de análise no Cofre. |
+| Inspect — `upload-inspect-record-evidence` | `record_kind`, `record_id`, `file` | 10 MiB | `inspect_can_upload_record_evidence` ou `inspect_can_upload_audit_evidence`, consoante o tipo de registo. Tipos aceites no código: `monitoring`, `cleaning`, `receipt`, `receipt_item`, `audit`. |
+| Perito — `upload-perito-evidence` | `workspace_id`, `observation_id`, `file`; opcionais `caption`, `captured_at` | 10 MiB | RPC `fkt_vault_can_upload_perito_evidence` para workspace e observação. |
+| Lex — `upload-lex-document` | `workspace_id`, `process_id`, `file`; opcionais `nome`, `categoria`, `data_documento`, `notas` | 20 MiB | RPC `fkt_vault_can_upload_lex_document` para workspace e processo. |
+| Finanças — `upload-finance-document` | `workspace_id`, `record_type`, `record_id`, `file` | 10 MiB | RPC `fkt_vault_can_upload_finance_document` para tipo de registo e identificador. |
+| Dossiers legado — `upload-dossier-document` | `dossier_id`, `titulo`, `file`; opcionais `tipo`, `data_documento`, `entidade_origem`, `localizacao`, `descricao` | 10 MiB | Verificação de acesso ao dossier pelo utilizador; contrato legado, distinto de Lex e Cofre. |
+| Suporte — `upload-support-attachment` | `ticket_id`, `file` | 10 MiB | Confirma titularidade/acesso ao ticket pelo utilizador autenticado. |
+
+### Tipos de ficheiro e integridade
+
+- Os handlers não confiam apenas na extensão ou no MIME declarado: verificam assinaturas/estrutura do conteúdo antes da análise antimalware. As listas de formatos variam por origem; não existe uma lista universal.
+- Works documentos e anexos de acção incluem validações adicionais para arquivos ZIP/Office (limites de entradas e tamanho descomprimido) no código.
+- Works fotografias e Inspect evidências calculam SHA-256 e confirmam o objecto promovido; outros handlers também mantêm verificações próprias, mas não se deve assumir o mesmo mecanismo em todos sem inspecção específica.
+- O fluxo de upload é: sessão e acesso à conta → autorização contextual → recepção limitada e validação do ficheiro → quarentena → análise antimalware → promoção/registo no bucket final. Os handlers falham fechados quando o scanner não está configurado.
+- A publicação ACTIVE de um endpoint não demonstra que o gateway esteja configurado nem que a operação tenha sido concluída em runtime.
+
+### Retenção e revogação — limite documental
+
+Os handlers de upload descrevem aceitação, autorização, análise e registo; não definem uma política transversal de retenção. Remoção lógica de fotografias Works, limpeza de evidência Perito e remoção de documentos de dossiers têm contratos distintos, descritos nas secções anteriores. Não foi encontrada evidência suficiente para afirmar purga automática transversal nem prazos uniformes. A retenção por origem permanece por decidir/documentar onde não existe política explícita.
+
+### Estado
+
+A documentação dos campos multipart, limites e RPCs de autorização dos nove uploads inventariados fica concluída ao nível do código. Não foram feitos uploads nem alterados dados. Os testes autenticados, a disponibilidade real do scanner e a validação de cada percurso continuam pendentes.
