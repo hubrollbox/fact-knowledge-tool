@@ -275,4 +275,4 @@ O teste `fkt_portal_identity_and_memberships.test.sql` passou de 17 para 19 asse
 - A tabela e os eventos são privados, sem leitura directa pelos papéis da aplicação. Publicação, consulta, confirmação e revogação são feitas por RPC com validação server-side.
 - A publicação gera uma notificação interna no Portal.
 - Migration: `20261230260000_fkt_portal_fleet_instructions.sql`.
-- O teste Fleet passou a 49 asserções, incluindo publicação independente, consulta, confirmação, visibilidade para a gestão, privacidade, isolamento entre motoristas e revogação em cascata. Execução ainda pendente.
+- O teste Fleet passou a 50 asserções, incluindo publicação independente, consulta, confirmação, visibilidade para a gestão, privacidade, isolamento entre motoristas, imutabilidade do histórico e revogação em cascata. Execução ainda pendente.
