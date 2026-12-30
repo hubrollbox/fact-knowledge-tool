@@ -239,7 +239,7 @@ export default function PortalAccessManagement() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Histórico de acessos do Portal</CardTitle>
-          <CardDescription>Registo cronológico de convites e alterações às relações externas. O histórico é apenas de consulta.</CardDescription>
+          <CardDescription>Registo cronológico de convites, relações externas e concessões de acesso às viaturas. O histórico é apenas de consulta.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {accessEvents.isLoading ? (
