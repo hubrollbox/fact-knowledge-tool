@@ -12515,6 +12515,50 @@ export type Database = {
         Args: { _incident_id: string; _status: string; _response?: string | null }
         Returns: boolean
       }
+      fleet_portal_assign_checklist: {
+        Args: { _driver_grant_id: string; _title: string; _description: string; _items: Json }
+        Returns: string
+      }
+      fleet_portal_my_checklists: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          checklist_id: string
+          assignment_id: string
+          vehicle_name: string
+          title: string
+          description: string | null
+          items: Json
+          status: string
+          responses: Json | null
+          notes: string | null
+          created_at: string
+          submitted_at: string | null
+        }[]
+      }
+      fleet_portal_submit_checklist: {
+        Args: { _checklist_id: string; _responses: Json; _notes?: string | null }
+        Returns: boolean
+      }
+      fleet_portal_list_checklists: {
+        Args: { _workspace_id: string }
+        Returns: {
+          checklist_id: string
+          driver_email: string
+          vehicle_name: string
+          title: string
+          description: string | null
+          items: Json
+          status: string
+          responses: Json | null
+          notes: string | null
+          created_at: string
+          submitted_at: string | null
+        }[]
+      }
+      fleet_portal_revoke_checklist: {
+        Args: { _checklist_id: string; _reason: string }
+        Returns: boolean
+      }
       fleet_portal_driver_task_options: {
         Args: { _workspace_id: string; _assignment_id: string }
         Returns: { task_id: string; title: string; description: string | null; due_date: string | null; priority: string; status: string }[]
