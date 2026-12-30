@@ -75,7 +75,27 @@ BEGIN
       USING ERRCODE = '23514';
   END IF;
 
-  IF NEW.espaco_id IS NULL OR NEW.estado IN ('cancelada', 'checkout') THEN
+  IF NEW.espaco_id IS NULL THEN
+    IF TG_OP = 'UPDATE' THEN
+      IF OLD.espaco_id IS NOT NULL THEN
+        RAISE EXCEPTION 'Não é permitido retirar o espaço de uma reserva já associada';
+      END IF;
+    ELSIF EXISTS (
+      SELECT 1
+      FROM public.canil_espacos e
+      JOIN public.canil_instalacoes i
+        ON i.workspace_id = e.workspace_id AND i.id = e.instalacao_id
+      WHERE e.workspace_id = NEW.workspace_id
+        AND e.estado = 'operacional'
+        AND i.activo = true
+    ) THEN
+      RAISE EXCEPTION 'É obrigatório seleccionar um espaço de alojamento quando existem espaços operacionais'
+        USING ERRCODE = '23514';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.estado IN ('cancelada', 'checkout') THEN
     RETURN NEW;
   END IF;
 
