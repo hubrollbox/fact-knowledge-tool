@@ -212,3 +212,17 @@ Testes pgTAP: envio autorizado, tentativa sobre viatura de terceiro, ausência d
 - A revogação da relação bloqueia o acesso transversal e revoga explicitamente as concessões Fleet activas, com eventos de auditoria por concessão. Uma nova relação não recupera automaticamente concessões antigas; o Owner tem de as conceder novamente.
 - Migration: `20261230220000_fkt_portal_membership_revocation_cascades_fleet.sql`.
 - Teste Fleet actualizado para 24 asserções, incluindo revogação em cascata.
+
+
+## 14. Tarefas Core publicadas no Portal — 30/12/2026
+
+- A gestão reutiliza tarefas já existentes em `core_tasks`, limitadas a `related_module='fleet'`; não foi criado um segundo motor de tarefas Fleet.
+- O Owner publica explicitamente uma tarefa para uma concessão de motorista/afectação concreta. A interface mostra a descrição que será partilhada antes da publicação.
+- O motorista consulta apenas as tarefas publicadas para as suas afectações activas e pode confirmar a recepção, acrescentando uma nota opcional.
+- A gestão acompanha as confirmações e pode retirar uma tarefa publicada.
+- Concessões, confirmações e revogações ficam em tabelas privadas; o histórico de tarefas é append-only.
+- A revogação da relação externa invalida também as tarefas publicadas.
+- Migration: `20261230230000_fkt_portal_fleet_task_publication.sql`.
+- Testes pgTAP actualizados para publicação, consulta, confirmação e revogação em cascata.
+
+**Ainda não implementados:** checklists operacionais, anexos/fotografias, documentos Cofre e notificações. Os uploads continuam bloqueados pela política transversal antimalware pendente (#568–#573); não criar um caminho de Storage paralelo.
