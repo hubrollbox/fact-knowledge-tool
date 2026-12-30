@@ -93,7 +93,7 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    let { data: customer, error: customerLookupError } = await admin
+    const { data: customer, error: customerLookupError } = await admin
       .from("fkt_revolut_customers")
       .select("revolut_customer_id, email")
       .eq("workspace_id", workspaceId)
