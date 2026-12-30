@@ -20,6 +20,16 @@ A Tesouraria integra o Core e não é um módulo adicional. O FKT Cofre é o ser
 
 As condições de acesso e a regra de elegibilidade por inactividade constam dos Termos e Condições públicos.
 
+## FKT Portal — acesso externo
+
+O FKT Portal é a experiência transversal para pessoas externas à organização que lhes concede acesso. Existe um portal por organização e uma identidade externa comum; não cria um workspace nem uma membership interna. A mesma identidade pode ser externa numa organização e membro interno noutra, com separação de permissões por workspace.
+
+O primeiro contexto é o **Portal do Motorista**, integrado no FKT Frotas. Mediante convite aceite e concessão explícita para uma afectação activa, o motorista pode consultar a viatura atribuída, comunicar ocorrências e acompanhar respostas, consultar tarefas publicadas e confirmar recepção, responder a checklists, consultar instruções e notificações. Não tem acesso à frota geral, contratos, Tesouraria, dados económicos ou registos de outros motoristas.
+
+Os colaboradores internos continuam a utilizar o FKT Escritório ou o FKT Campo com o seu perfil interno. A aplicação FKT Campo apresenta uma escolha explícita entre entrada interna e externa; as rotas do Portal reutilizam a autenticação e os fluxos existentes, sem criar uma conta interna para o motorista. A abertura automática de ligações de convite por Android App Links/deep links ainda não está configurada, por depender do domínio FKT definitivo.
+
+**Estado e limites:** a implementação de código e os testes automatizados estão no repositório. As migrations do Portal ainda não foram aplicadas à Supabase oficial e o percurso runtime com contas reais continua por validar. O carregamento de fotografias/evidências e a publicação de documentos do Cofre no Portal não estão disponíveis; dependem dos controlos transversais antimalware. Não tratar a presença do código como prova de disponibilidade operacional em produção.
+
 ## Módulos especializados
 
 - [FKT Obras](https://v0-fact-knowledge-tool.vercel.app/modulos/obras) — fiscalização e acompanhamento de obras, visitas, diário, ocorrências, evidências e acções. Estado público: em preparação; sem acesso público aberto.
