@@ -211,7 +211,7 @@ Testes pgTAP: envio autorizado, tentativa sobre viatura de terceiro, ausência d
 - A área Definições → FKT Portal lista também as identidades externas com relação activa e permite revogá-las com motivo.
 - A revogação da relação bloqueia o acesso transversal e revoga explicitamente as concessões Fleet activas, com eventos de auditoria por concessão. Uma nova relação não recupera automaticamente concessões antigas; o Owner tem de as conceder novamente.
 - Migration: `20261230220000_fkt_portal_membership_revocation_cascades_fleet.sql`.
-- Teste Fleet actualizado para 43 asserções, incluindo revogação em cascata; execução pendente.
+- Teste Fleet actualizado para 52 asserções, incluindo revogação em cascata; execução pendente.
 
 
 ## 14. Tarefas Core publicadas no Portal — 30/12/2026
