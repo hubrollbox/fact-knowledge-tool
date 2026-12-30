@@ -1,17 +1,59 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+
 const ALLOWED_ORIGINS = new Set([
   "https://v0-fact-knowledge-tool.vercel.app",
   "http://localhost:5173",
 ]);
 
-const json = (body: unknown, status = 200, origin = "") =>
+const json = (
+  body: unknown,
+  status = 200,
+  origin = "",
+  extraHeaders: Record<string, string> = {},
+) =>
   new Response(JSON.stringify(body), {
     status,
     headers: {
       "Content-Type": "application/json",
       "Access-Control-Allow-Origin": origin,
       "Vary": "Origin",
+      ...extraHeaders,
     },
   });
+
+async function readBodyWithLimit(req: Request, maxBytes: number): Promise<string | null> {
+  if (!req.body) return "";
+
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(body);
+}
 
 function validEmail(value: unknown): value is string {
   return typeof value === "string"
@@ -39,7 +81,10 @@ export async function handleRequest(req: Request): Promise<Response> {
     const contentLength = Number(req.headers.get("Content-Length") ?? "0");
     if (contentLength > 12_000) return json({ error: "Pedido demasiado grande." }, 413, origin);
 
-    const body = await req.json();
+    // Enforce the limit while reading: Content-Length may be absent or forged.
+    const rawBody = await readBodyWithLimit(req, 12_000);
+    if (rawBody === null) return json({ error: "Pedido demasiado grande." }, 413, origin);
+    const body = JSON.parse(rawBody);
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return json({ error: "Pedido inválido." }, 400, origin);
     }
@@ -67,6 +112,42 @@ export async function handleRequest(req: Request): Promise<Response> {
       || organisation.length > 160 || !allowedSubjects.has(subject)
       || message.length < 10 || message.length > 4000) {
       return json({ error: "Verifique os campos do formulário." }, 400, origin);
+    }
+
+    // Supabase's hosted Edge gateway logs CF-Connecting-IP. Use it only as a
+    // best-effort rate-limit key, never as an authentication or authorization claim.
+    // Local development has no Cloudflare gateway, so it uses one shared loopback bucket.
+    const clientIp = req.headers.get("cf-connecting-ip")?.trim()
+      || (origin === "http://localhost:5173" ? "127.0.0.1" : "");
+    if (!clientIp || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+      console.error("public_contact_rate_limit_not_configured");
+      return json({ error: "O serviço de contacto está temporariamente indisponível." }, 503, origin);
+    }
+
+    const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: rateLimitRows, error: rateLimitError } = await supabaseAdmin.rpc(
+      "fkt_public_contact_rate_limit",
+      { _client_ip: clientIp, _email: email },
+    );
+    const rateLimit = Array.isArray(rateLimitRows) ? rateLimitRows[0] : null;
+    if (rateLimitError || !rateLimit || typeof rateLimit.allowed !== "boolean") {
+      console.error("public_contact_rate_limit_check_failed", {
+        code: typeof rateLimitError?.code === "string" ? rateLimitError.code : "unknown",
+      });
+      return json({ error: "O serviço de contacto está temporariamente indisponível." }, 503, origin);
+    }
+    if (!rateLimit.allowed) {
+      const retryAfter = Number.isInteger(rateLimit.retry_after_seconds)
+        ? Math.max(1, rateLimit.retry_after_seconds)
+        : 900;
+      return json(
+        { error: "Foram recebidos demasiados pedidos. Tente novamente mais tarde." },
+        429,
+        origin,
+        { "Retry-After": String(retryAfter) },
+      );
     }
 
     const resendKey = Deno.env.get("RESEND_API_KEY");

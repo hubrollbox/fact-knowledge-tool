@@ -26,6 +26,42 @@ jobs:
       - name: Verify clean npm install
         id: step_03_verify_clean_npm_install
         run: npm ci
+      - name: Enforce clean dependency security audit
+        run: npm audit --audit-level=low
+      - name: Report dependency audit findings
+        continue-on-error: true
+        run: |
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
+          node - "$RUNNER_TEMP/npm-audit.json" <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          console.log('Dependency vulnerability totals:', JSON.stringify(report.metadata?.vulnerabilities ?? {}));
+          for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+            const advisories = (item.via ?? []).filter(v => typeof v === 'object').map(v => ({
+              title: v.title, url: v.url, range: v.range, source: v.source
+            }));
+            console.log(JSON.stringify({
+              package: name,
+              severity: item.severity,
+              direct: item.isDirect,
+              installed: item.range,
+              fixAvailable: item.fixAvailable,
+              nodes: item.nodes,
+              advisories
+            }));
+          }
+          NODE
+      - name: Preview non-breaking dependency security fixes
+        continue-on-error: true
+        run: |
+          npm audit fix --dry-run > "$RUNNER_TEMP/npm-audit-fix-preview.txt" 2>&1 || true
+          cat "$RUNNER_TEMP/npm-audit-fix-preview.txt"
+          {
+            echo "## npm audit fix --dry-run"
+            echo '```text'
+            cat "$RUNNER_TEMP/npm-audit-fix-preview.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Ensure generated Supabase client has no hardcoded fallback
         id: step_04_ensure_generated_supabase_client_ha
         run: |

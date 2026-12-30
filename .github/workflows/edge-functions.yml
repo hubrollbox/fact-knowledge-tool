@@ -93,3 +93,5 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/confirm-core-subscription/index.ts
       - name: Type-check Core workspace invitations function
         run: deno check --node-modules-dir=auto supabase/functions/core-workspace-invitations/index.ts
+      - name: Type-check public contact function
+        run: deno check --node-modules-dir=auto supabase/functions/fkt-public-contact/index.ts
