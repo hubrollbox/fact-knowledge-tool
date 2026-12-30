@@ -266,7 +266,7 @@ export function AnimalDetail() {
         <TabsContent value="cronologia" className="mt-4 space-y-4">
           <Card><CardContent className="flex flex-wrap items-end gap-3 p-4">
             <div className="min-w-40 flex-1 space-y-1"><Label>Tipo de acontecimento</Label>
-              <Select value={tipoCronologia} onValueChange={setTipoCronologia}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
+              <Select value={tipoCronologia} onValueChange={(value) => setTipoCronologia(value as 'todos' | TipoEventoCronologia)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
                 <SelectItem value="todos">Todos</SelectItem><SelectItem value="identificacao">Identificação</SelectItem><SelectItem value="ninhada">Ninhadas</SelectItem><SelectItem value="estadia">Estadias</SelectItem><SelectItem value="sanitario">Histórico sanitário</SelectItem><SelectItem value="reproducao">Reprodução</SelectItem><SelectItem value="alteracao">Alterações e arquivo</SelectItem>
               </SelectContent></Select>
             </div>
