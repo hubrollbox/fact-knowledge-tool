@@ -32,7 +32,6 @@ function createPopup() {
 describe('openPrivateStorageFile', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.useFakeTimers();
     mocks.from.mockReturnValue({ download: mocks.download });
     vi.stubGlobal('URL', {
       createObjectURL: vi.fn().mockReturnValue('blob:private-document'),
@@ -41,7 +40,6 @@ describe('openPrivateStorageFile', () => {
   });
 
   afterEach(() => {
-    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -60,8 +58,8 @@ describe('openPrivateStorageFile', () => {
     expect(popup.location.replace).toHaveBeenCalledWith('blob:private-document');
     expect(popup.opener).toBeNull();
     expect(popup.close).not.toHaveBeenCalled();
+    expect(popup.addEventListener).toHaveBeenCalledWith('pagehide', expect.any(Function), { once: true });
     expect(mocks.toast).not.toHaveBeenCalled();
-    expect(vi.getTimerCount()).toBe(1);
   });
 
   it('closes the temporary popup and reports a denied Storage download', async () => {

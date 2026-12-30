@@ -21,7 +21,7 @@ describe('public module catalogue', () => {
     const inspect = getModulo('inspect');
 
     expect(inspect).toBeDefined();
-    expect(inspect?.nome).toBe('FKT Inspecção');
+    expect(inspect?.nome).toBe('FKT Inspeção');
     expect(inspect?.availability).toBe('info');
     expect(inspect?.activationStatus).toBe('disabled');
     expect(inspect?.rotaPrincipal).toBeUndefined();
