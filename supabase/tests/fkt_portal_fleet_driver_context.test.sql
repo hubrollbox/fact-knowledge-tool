@@ -173,6 +173,13 @@ SELECT is(
 );
 RESET ROLE;
 
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000002',
+  'email','fleet-portal-driver@example.test',
+  'role','authenticated'
+)::text,true);
 SELECT ok(
   to_regclass('private.fleet_driver_portal_incidents') IS NOT NULL
   AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_incidents','SELECT'),
@@ -247,6 +254,13 @@ SELECT is(
 );
 RESET ROLE;
 
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000002',
+  'email','fleet-portal-driver@example.test',
+  'role','authenticated'
+)::text,true);
 SELECT throws_ok(
   $q$SELECT public.fleet_portal_report_incident(
     'e1180000-0000-4000-8000-000000000001',
@@ -257,6 +271,7 @@ SELECT throws_ok(
   'Não tem autorização activa para comunicar sobre esta viatura',
   'A revogação bloqueia imediatamente novas ocorrências'
 );
+RESET ROLE;
 
 
 SELECT ok(
