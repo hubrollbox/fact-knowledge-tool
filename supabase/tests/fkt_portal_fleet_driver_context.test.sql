@@ -72,7 +72,7 @@ VALUES
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(44);
+SELECT plan(49);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
@@ -702,6 +702,7 @@ SELECT ok(
     SELECT 1 FROM private.fleet_driver_portal_checklist_events
     WHERE checklist_id=(SELECT id FROM driver_portal_checklist WHERE kind='pending')
       AND event_type='revoked'
+  )
   AND EXISTS (
     SELECT 1 FROM private.fleet_driver_portal_instructions
     WHERE id=(SELECT id FROM driver_portal_instruction) AND status='revoked'
