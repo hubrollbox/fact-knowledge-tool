@@ -172,7 +172,16 @@ function InspectPortfolio() {
 
   if (workspaceLoading || roleLoading || organisationQuery.isLoading) return <div className="mx-auto w-full max-w-3xl p-8"><QueryState loading skeletonRows={2}>{null}</QueryState></div>;
   if (!workspace) return <p className="p-8">Não existe um workspace associado a esta conta.</p>;
-  if (!activeModules.includes('inspect')) return <div className="mx-auto max-w-3xl p-8"><h1 className="text-2xl font-semibold">FKT Inspecção</h1><p className="mt-2 text-muted-foreground">A gestão de carteira só está disponível quando o workspace tiver o módulo Inspect activo. Não alterámos o módulo activo desta conta.</p></div>;
+  if (!activeModules.includes('inspect')) return (
+    <DashboardPageContainer>
+      <PageHeader title="FKT Inspecção" description="Carteira de clientes e estabelecimentos" />
+      <Card>
+        <CardContent className="pt-6">
+          <p className="text-sm text-muted-foreground">A gestão de carteira só está disponível quando o workspace tiver o módulo Inspect activo. Não alterámos o módulo activo desta conta.</p>
+        </CardContent>
+      </Card>
+    </DashboardPageContainer>
+  );
   if (organisationQuery.isError) return (
     <div className="mx-auto max-w-3xl p-8">
       <QueryState error="Não foi possível carregar a organização Inspect. Verifica as permissões e a migração da base de dados." onRetry={() => void organisationQuery.refetch()}>{null}</QueryState>
