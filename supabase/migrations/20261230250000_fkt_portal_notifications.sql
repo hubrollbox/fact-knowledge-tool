@@ -84,7 +84,8 @@ AS $function$
   JOIN private.fkt_portal_memberships m
     ON m.workspace_id=n.workspace_id AND m.user_id=n.user_id AND m.status='active'
   JOIN private.fkt_portal_identity_links l
-    ON l.workspace_id=n.workspace_id AND l.user_id=n.user_id AND l.revoked_at IS NULL
+    ON l.workspace_id=n.workspace_id AND l.user_id=n.user_id
+      AND l.person_entity_id=g.person_entity_id AND l.revoked_at IS NULL
   JOIN private.fleet_driver_portal_grants g
     ON g.workspace_id=n.workspace_id AND g.user_id=n.user_id
       AND g.assignment_id=n.assignment_id AND g.status='active'
@@ -102,15 +103,19 @@ AS $function$
     AND (
       (n.source_type='task' AND EXISTS (
         SELECT 1 FROM private.fleet_driver_portal_task_grants tg
-        WHERE tg.id=n.source_id AND tg.status='active'
+        WHERE tg.id=n.source_id AND tg.workspace_id=n.workspace_id
+          AND tg.user_id=n.user_id AND tg.assignment_id=n.assignment_id AND tg.status='active'
       ))
       OR (n.source_type='checklist' AND EXISTS (
         SELECT 1 FROM private.fleet_driver_portal_checklists c
-        WHERE c.id=n.source_id AND c.status IN ('assigned','completed')
+        WHERE c.id=n.source_id AND c.workspace_id=n.workspace_id
+          AND c.user_id=n.user_id AND c.assignment_id=n.assignment_id
+          AND c.status IN ('assigned','completed')
       ))
       OR (n.source_type='incident' AND EXISTS (
         SELECT 1 FROM private.fleet_driver_portal_incidents i
-        WHERE i.id=n.source_id
+        WHERE i.id=n.source_id AND i.workspace_id=n.workspace_id
+          AND i.user_id=n.user_id AND i.assignment_id=n.assignment_id
       ))
     )
   ORDER BY n.created_at DESC;
@@ -137,7 +142,12 @@ BEGIN
           AND g.assignment_id=n.assignment_id AND g.status='active'
       JOIN public.fleet_assignments a
         ON a.id=n.assignment_id AND a.workspace_id=m.workspace_id
-          AND a.person_entity_id=l.person_entity_id AND a.status='active'
+          AND a.person_entity_id=l.person_entity_id AND a.assignment_type='operator'
+          AND a.status='active' AND a.starts_at<=clock_timestamp()
+          AND (a.ends_at IS NULL OR a.ends_at>clock_timestamp())
+      JOIN public.fleet_assets asset
+        ON asset.id=a.asset_id AND asset.workspace_id=a.workspace_id
+          AND asset.asset_type='vehicle' AND asset.status='active'
       JOIN public.workspace_modules wm
         ON wm.workspace_id=m.workspace_id AND wm.module_slug='fleet' AND wm.is_active
       WHERE m.workspace_id=n.workspace_id AND m.user_id=v_user AND m.status='active'
@@ -145,14 +155,18 @@ BEGIN
     AND (
       (n.source_type='task' AND EXISTS (
         SELECT 1 FROM private.fleet_driver_portal_task_grants tg
-        WHERE tg.id=n.source_id AND tg.status='active'
+        WHERE tg.id=n.source_id AND tg.workspace_id=n.workspace_id
+          AND tg.user_id=n.user_id AND tg.assignment_id=n.assignment_id AND tg.status='active'
       ))
       OR (n.source_type='checklist' AND EXISTS (
         SELECT 1 FROM private.fleet_driver_portal_checklists c
-        WHERE c.id=n.source_id AND c.status IN ('assigned','completed')
+        WHERE c.id=n.source_id AND c.workspace_id=n.workspace_id
+          AND c.user_id=n.user_id AND c.assignment_id=n.assignment_id
+          AND c.status IN ('assigned','completed')
       ))
       OR (n.source_type='incident' AND EXISTS (
-        SELECT 1 FROM private.fleet_driver_portal_incidents i WHERE i.id=n.source_id
+        SELECT 1 FROM private.fleet_driver_portal_incidents i WHERE i.id=n.source_id AND i.workspace_id=n.workspace_id
+          AND i.user_id=n.user_id AND i.assignment_id=n.assignment_id
       ))
     );
   RETURN FOUND;
