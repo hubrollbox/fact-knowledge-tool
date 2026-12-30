@@ -2,6 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, History } from 'lucide-react';
 
+type AuditEvent = {
+  id: string; entidade: string; operacao: string; actor_id: string | null; ocorrido_em: string;
+  dados_anteriores: Record<string, unknown> | null; dados_novos: Record<string, unknown> | null;
+};
+
 const CAMPOS: Record<string, string> = {
   titulo: 'Título',
   descricao: 'Descrição',
@@ -78,7 +83,7 @@ export function HistoricoOcorrencia({ ocorrenciaId }: { ocorrenciaId: string }) 
         .order('ocorrido_em', { ascending: false })
         .limit(100);
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []) as AuditEvent[];
     },
   });
 
@@ -96,7 +101,7 @@ export function HistoricoOcorrencia({ ocorrenciaId }: { ocorrenciaId: string }) 
         <p className="text-xs text-muted-foreground">Ainda não existem eventos registados.</p>
       ) : (
         <ol className="space-y-3">
-          {data.map((event: any) => {
+          {data.map(event => {
             const changes = resumo(event.dados_anteriores, event.dados_novos);
             return (
               <li key={event.id} className="border-l-2 border-muted pl-3 space-y-1">
