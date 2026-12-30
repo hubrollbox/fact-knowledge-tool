@@ -163,7 +163,7 @@ export default function PortalAccessManagement() {
           {memberships.isLoading ? (
             <p role="status" className="text-sm text-muted-foreground">A carregar utilizadores externos…</p>
           ) : memberships.error ? (
-            <p role="alert" className="text-sm text-destructive">Não foi possível carregar os utilizadores externos.</p>
+            <div className="space-y-2"><p role="alert" className="text-sm text-destructive">Não foi possível carregar os utilizadores externos.</p><Button size="sm" variant="outline" onClick={() => void memberships.refetch()}>Tentar novamente</Button></div>
           ) : memberships.data?.length ? memberships.data.map((member) => (
             <div key={member.user_id} className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
@@ -193,7 +193,7 @@ export default function PortalAccessManagement() {
           {invitations.isLoading ? (
             <p role="status" className="text-sm text-muted-foreground">A carregar convites…</p>
           ) : invitations.error ? (
-            <p role="alert" className="text-sm text-destructive">Não foi possível carregar os convites.</p>
+            <div className="space-y-2"><p role="alert" className="text-sm text-destructive">Não foi possível carregar os convites.</p><Button size="sm" variant="outline" onClick={() => void invitations.refetch()}>Tentar novamente</Button></div>
           ) : invitations.data?.length ? invitations.data.map((invitation) => (
             <div key={invitation.invitation_id} className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 space-y-1">
