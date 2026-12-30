@@ -327,7 +327,7 @@ export default function PortalHome() {
                                       checklist={{
                                         ...checklist,
                                         items: checklist.items as unknown as Array<{ id: string; label: string; required: boolean }>,
-                                        responses: checklist.responses as Record<string, string> | null,
+                                        responses: checklist.responses as unknown as Record<string, string> | null,
                                       }}
                                       onSubmitted={() => queryClient.invalidateQueries({ queryKey: ['fleet-portal-my-checklists', user?.id] })}
                                     />
