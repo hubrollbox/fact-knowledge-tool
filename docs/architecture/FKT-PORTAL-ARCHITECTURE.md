@@ -276,3 +276,6 @@ O teste `fkt_portal_identity_and_memberships.test.sql` passou de 17 para 19 asse
 - A publicação gera uma notificação interna no Portal.
 - Migration: `20261230260000_fkt_portal_fleet_instructions.sql`.
 - O teste Fleet passou a 52 asserções, incluindo publicação independente, consulta, confirmação, visibilidade para a gestão, privacidade, isolamento entre motoristas, imutabilidade do histórico, notificação da publicação e revogação em cascata. Execução ainda pendente.
+
+
+A experiência do Portal apresenta estados explícitos de carregamento/erro e nova tentativa para instruções, notificações, contextos do motorista, convites e utilizadores externos.
