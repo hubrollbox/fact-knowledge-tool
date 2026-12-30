@@ -305,6 +305,7 @@ A gestão do workspace pode consultar os últimos 100 eventos de convites, rela�
 
 - CI run `52818767792` passou no commit `b41c65c492608da12ab968474efaaa597aee8c22`: build/prerender, typecheck, lint e testes.
 - Supabase Database Tests run `52818767733` executou com sucesso o passo pgTAP para as suites do Portal: Fleet `plan(53)` e identidade/convites `plan(29)`.
-- A melhoria posterior de retry na gestão Fleet está a ser validada no CI run `52819103188`; build e typecheck passaram, lint/testes ainda em curso na última consulta.
+- A melhoria posterior de retry na gestão Fleet passou no CI run `52819103188`: build/prerender, typecheck, lint e testes concluídos com sucesso.
+- Supabase Database Tests run `52819103141` passou no commit `04104671950fc4fbc231a94201ee8a5238a0e028`, com migrations reconstruídas numa base local limpa e pgTAP concluído.
 - O teste runtime com duas contas/organizações continua pendente.
 - As migrations permanecem apenas no repositório; não foram aplicadas à Supabase oficial.
