@@ -49,7 +49,7 @@ VALUES
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(11);
+SELECT plan(12);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
