@@ -28,7 +28,7 @@ VALUES
 CREATE TEMP TABLE portal_invite_result(payload jsonb);
 GRANT SELECT, INSERT ON portal_invite_result TO authenticated;
 
-SELECT plan(22);
+SELECT plan(24);
 
 SELECT ok(
   to_regclass('private.fkt_portal_memberships') IS NOT NULL
@@ -125,6 +125,21 @@ SELECT is(
   public.accept_fkt_portal_invitation((SELECT payload->>'token' FROM portal_invite_result))->>'accepted',
   'true',
   'O destinatário autenticado aceita o convite'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1134000-0000-4000-8000-000000000004',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1134000-0000-4000-8000-000000000004',
+  'email','portal-driver-no-workspace@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT throws_ok(
+  $q$SELECT public.accept_fkt_portal_invitation((SELECT payload->>'token' FROM portal_invite_result))$q$,
+  'P0002',
+  'Este convite já não está disponível',
+  'Um token já aceite não pode ser reutilizado por outra conta'
 );
 RESET ROLE;
 
@@ -258,6 +273,21 @@ SELECT public.create_fkt_portal_invitation(
   'b1134000-0000-4000-8000-000000000001',
   'portal-other@example.test',
   clock_timestamp()+interval '7 days'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1134000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1134000-0000-4000-8000-000000000002',
+  'email','portal-driver@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT throws_ok(
+  $q$SELECT public.accept_fkt_portal_invitation((SELECT payload->>'token' FROM portal_pending_invite))$q$,
+  '42501',
+  'A sessão iniciada não corresponde ao email convidado',
+  'Uma conta com email diferente não consegue aceitar o convite'
 );
 RESET ROLE;
 
