@@ -44,15 +44,14 @@ export function AcaoAnexos({ acaoId, workspaceId, canWrite }: Props) {
     queryKey,
     enabled: !!acaoId && !!workspaceId,
     queryFn: async () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- tabela ainda não consta nos tipos gerados do Supabase.
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('obras_acoes_anexos')
         .select('id, criado_por, created_at, versao:obras_documento_versoes!inner(nome_ficheiro, mime_type, tamanho_bytes, storage_path, created_at)')
         .eq('acao_id', acaoId)
         .order('created_at', { ascending: false });
       if (error) throw error;
 
-      return (data ?? []) as Anexo[];
+      return (data ?? []).map((item) => ({ ...item, versao: Array.isArray(item.versao) ? item.versao[0] : item.versao })).filter((item): item is Anexo => Boolean(item.versao));
     },
   });
 
