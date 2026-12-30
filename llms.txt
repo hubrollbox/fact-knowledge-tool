@@ -6,14 +6,22 @@
 
 FKT é uma plataforma portuguesa de gestão técnica com evidência, orientada para PMEs técnicas, escritórios técnicos e profissionais independentes. Mercado inicial: Portugal. Idioma: português europeu (PT-PT).
 
-Uma conta pode participar em vários espaços de trabalho, trabalhando num espaço activo de cada vez. Campo e Escritório são dimensões transversais da mesma plataforma, não aplicações nem workspaces separados.
+Uma conta pode participar em vários espaços de trabalho, trabalhando num espaço activo de cada vez. FKT Campo (Android) e FKT Escritório (desktop) são duas aplicações instaláveis da mesma plataforma e partilham identidade, workspace, permissões, dados e backend.
 
 ## FKT Core
 
-O FKT Core é gratuito permanentemente e pode ser utilizado sem contratar módulos especializados, nos termos de acesso publicados. A regra de elegibilidade por inactividade só se aplica quando não exista qualquer módulo operacional activo. Nessa situação, o acesso ao FKT Core pode ser bloqueado após 12 meses consecutivos sem uma operação funcional iniciada por um utilizador e concluída com sucesso. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam como actividade para este efeito. Enquanto existir pelo menos um módulo operacional activo, o FKT Core mantém-se acessível. A reactivação de um acesso bloqueado depende exclusivamente do Administrador Global, exige motivo e fica sujeita a registo de auditoria. Inclui gestão de espaços de trabalho, membros, permissões, entidades, catálogo de produtos e serviços, projectos, assuntos, tarefas, agenda, Tesouraria e acompanhamento da actividade.
+O FKT Core é gratuito permanentemente e pode ser utilizado sem contratar módulos especializados, nos termos de acesso publicados. O acesso ao FKT pode ser bloqueado ao nível da conta após 12 meses consecutivos sem uma operação funcional iniciada por um utilizador autorizado e concluída com sucesso, mesmo que existam módulos activos. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam como actividade para este efeito. A reactivação de um acesso bloqueado depende exclusivamente do Administrador Global, exige motivo e fica sujeita a registo de auditoria. Inclui gestão de espaços de trabalho, membros, permissões, entidades, catálogo de produtos e serviços, projectos, assuntos, tarefas, agenda, Tesouraria e acompanhamento da actividade.
 
 - Finance (Tesouraria) é uma área funcional integrada no Core, não um módulo adicional.
 - O FKT Cofre é o serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. A listagem de documentos está disponível para utilizadores autorizados; carregamento, análise antimalware, disponibilização/descarga segura e integração transversal continuam sujeitos a validação.
+
+## FKT Portal — acesso externo
+
+O FKT Portal é uma experiência transversal para utilizadores externos à organização que concede o acesso. Existe um portal por organização e uma identidade externa comum; aceitar um convite não cria membership interna nem concede acesso geral ao workspace. A mesma identidade pode ser externa numa organização e interna noutra, com autorização separada por workspace.
+
+O primeiro contexto é o Portal do Motorista no FKT Frotas. Com convite aceite e concessão para uma afectação activa, o motorista pode consultar a viatura atribuída, comunicar ocorrências e acompanhar respostas, consultar tarefas publicadas, responder a checklists, consultar instruções e notificações. Não tem acesso à frota geral, contratos, Tesouraria, dados económicos ou registos de outros motoristas.
+
+O carregamento de fotografias/evidências e a publicação de documentos do Cofre não estão disponíveis no Portal. A integração de entrada no FKT Campo distingue colaborador e utilizador externo; Android App Links/deep links ainda não estão configurados. As migrations do Portal estão no repositório, mas não foram aplicadas à Supabase oficial e a validação runtime com contas reais continua pendente.
 
 ## Módulos e estado público
 
