@@ -20,7 +20,7 @@ export default function Downloads() {
         <div className="mx-auto max-w-5xl space-y-5">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Aplicações FKT</p>
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Transferências</h1>
-          <p className="max-w-3xl text-lg leading-relaxed text-muted-foreground">Descarregue a aplicação adequada ao seu dispositivo. O FKT Campo e o FKT Escritório utilizam a mesma conta, workspace, permissões e dados.</p>
+          <p className="max-w-3xl text-lg leading-relaxed text-muted-foreground">Descarregue a aplicação adequada ao seu dispositivo. O FKT Campo e o FKT Escritório utilizam a mesma conta, workspace, permissões e dados. O FKT Escritório abre directamente no início de sessão; as páginas institucionais permanecem no site.</p>
           <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
             <p className="font-semibold">Versões de avaliação</p>
             <p className="mt-1 text-muted-foreground">Estas aplicações destinam-se a testes e ainda não são versões finais de produção. Não utilize dados reais ou confidenciais.</p>
@@ -53,7 +53,7 @@ export default function Downloads() {
           <Card>
             <CardHeader><CardTitle>Android</CardTitle></CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-sm text-muted-foreground">APK assinada v1.0.0, publicada em 30/12/2026, para testes de avaliação. A validação funcional em equipamento real está em curso.</p>
+              <p className="text-sm text-muted-foreground">APK assinada v1.0.0, publicada em 30/12/2026. A instalação e o arranque inicial foram confirmados num dispositivo Android; a validação funcional completa e a actualização entre versões continuam em curso.</p>
               <DownloadLink href="https://github.com/hubrollbox/fact-knowledge-tool/releases/download/campo-v1.0.0/fkt-campo-android-release.apk">Descarregar para Android</DownloadLink>
               <div className="space-y-1 rounded-md border border-border p-3 text-sm">
                 <p className="font-medium">Verificação SHA-256 da APK</p>
@@ -69,7 +69,7 @@ export default function Downloads() {
         <div className="mx-auto max-w-5xl space-y-6">
           <h2 className="text-2xl font-bold">Instruções de instalação</h2>
           <div className="grid gap-5 md:grid-cols-2">
-            <Card><CardHeader><CardTitle className="flex items-center gap-2"><Monitor className="h-5 w-5" />Windows</CardTitle></CardHeader><CardContent className="space-y-2 text-sm text-muted-foreground"><ol className="list-decimal space-y-1 pl-5"><li>Descarregue e extraia o ficheiro ZIP.</li><li>Execute o instalador incluído.</li><li>Siga os passos apresentados.</li><li>Abra o FKT Escritório e entre com a sua conta FKT.</li></ol><p>Se o Windows apresentar um aviso de segurança, não force a instalação.</p></CardContent></Card>
+            <Card><CardHeader><CardTitle className="flex items-center gap-2"><Monitor className="h-5 w-5" />Windows</CardTitle></CardHeader><CardContent className="space-y-2 text-sm text-muted-foreground"><ol className="list-decimal space-y-1 pl-5"><li>Descarregue e extraia o ficheiro ZIP.</li><li>Execute o instalador incluído.</li><li>Siga os passos apresentados.</li><li>Abra o FKT Escritório; a aplicação apresenta directamente o ecrã de início de sessão.</li></ol><p>Se o Windows apresentar um aviso de segurança, não force a instalação.</p></CardContent></Card>
             <Card><CardHeader><CardTitle className="flex items-center gap-2"><Apple className="h-5 w-5" />macOS</CardTitle></CardHeader><CardContent className="space-y-2 text-sm text-muted-foreground"><ol className="list-decimal space-y-1 pl-5"><li>Descarregue e extraia o ficheiro ZIP.</li><li>Abra o ficheiro DMG.</li><li>Instale a aplicação conforme indicado.</li><li>Abra o FKT Escritório e entre com a sua conta FKT.</li></ol><p>A assinatura e notarização não estão confirmadas. Não altere as definições de segurança para forçar a abertura.</p></CardContent></Card>
             <Card><CardHeader><CardTitle className="flex items-center gap-2"><Terminal className="h-5 w-5" />Linux</CardTitle></CardHeader><CardContent className="space-y-2 text-sm text-muted-foreground"><ol className="list-decimal space-y-1 pl-5"><li>Descarregue e extraia o ficheiro ZIP.</li><li>Instale o pacote adequado à sua distribuição.</li><li>Se utilizar AppImage, conceda permissão de execução e abra o ficheiro.</li><li>Entre com a sua conta FKT.</li></ol></CardContent></Card>
             <Card><CardHeader><CardTitle className="flex items-center gap-2"><Smartphone className="h-5 w-5" />Android</CardTitle></CardHeader><CardContent className="space-y-2 text-sm text-muted-foreground"><ol className="list-decimal space-y-1 pl-5"><li>Descarregue a APK para o dispositivo.</li><li>Abra o ficheiro APK.</li><li>O Android poderá pedir autorização para instalar aplicações desta origem.</li><li>Não prossiga se não reconhecer a origem ou se surgir um aviso de segurança.</li></ol><p>Esta versão destina-se a testes. Não a utilize com dados reais ou confidenciais.</p></CardContent></Card>
