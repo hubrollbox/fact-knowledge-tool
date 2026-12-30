@@ -61,8 +61,8 @@ export function ApplicationsTab({ processoId }: Props) {
       await fetchAll();
       setDialogOpen(false);
       setForm(emptyForm);
-    } catch (e: any) {
-      setFormError(e?.message || 'Erro ao criar application');
+    } catch (error: unknown) {
+      setFormError(error instanceof Error ? error.message : 'Erro ao criar application');
     } finally {
       setSaving(false);
     }
