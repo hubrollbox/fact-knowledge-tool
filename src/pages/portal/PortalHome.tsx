@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { CarFront, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
-function DriverIncidentForm({ assignmentId }: { assignmentId: string }) {
+function DriverIncidentForm({ assignmentId, onSubmitted }: { assignmentId: string; onSubmitted: () => Promise<void> }) {
   const [category, setCategory] = useState('avaria');
   const [description, setDescription] = useState('');
   const [saving, setSaving] = useState(false);
@@ -27,6 +27,7 @@ function DriverIncidentForm({ assignmentId }: { assignmentId: string }) {
       });
       if (error) throw error;
       setDescription('');
+      await onSubmitted();
       toast.success('Ocorrência enviada à gestão da frota.');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível enviar a ocorrência.');
@@ -55,6 +56,7 @@ function DriverIncidentForm({ assignmentId }: { assignmentId: string }) {
 
 export default function PortalHome() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const organizations = useQuery({
     queryKey: ['fkt-portal-organizations', user?.id],
     enabled: Boolean(user?.id),
@@ -69,6 +71,15 @@ export default function PortalHome() {
     enabled: Boolean(user?.id),
     queryFn: async () => {
       const { data, error } = await supabase.rpc('fleet_portal_my_contexts');
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const driverIncidents = useQuery({
+    queryKey: ['fleet-portal-my-incidents', user?.id],
+    enabled: Boolean(user?.id),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fleet_portal_my_incidents');
       if (error) throw error;
       return data ?? [];
     },
@@ -102,9 +113,9 @@ export default function PortalHome() {
           </p>
         </div>
 
-        {organizations.isLoading || driverContexts.isLoading ? (
+        {organizations.isLoading || driverContexts.isLoading || driverIncidents.isLoading ? (
           <p role="status" className="text-sm text-muted-foreground">A carregar os acessos…</p>
-        ) : organizations.isError || driverContexts.isError ? (
+        ) : organizations.isError || driverContexts.isError || driverIncidents.isError ? (
           <Card>
             <CardContent className="py-6">
               <p role="alert" className="text-sm text-destructive">Não foi possível carregar os seus acessos. Tente novamente.</p>
@@ -144,7 +155,31 @@ export default function PortalHome() {
                               <p className="text-sm text-muted-foreground">
                                 {[vehicle.registration_number, vehicle.make, vehicle.model].filter(Boolean).join(' · ') || 'Viatura atribuída'}
                               </p>
-                              <DriverIncidentForm assignmentId={vehicle.assignment_id} />
+                              <DriverIncidentForm
+                                assignmentId={vehicle.assignment_id}
+                                onSubmitted={() => queryClient.invalidateQueries({ queryKey: ['fleet-portal-my-incidents', user?.id] })}
+                              />
+                              {driverIncidents.data.filter((incident) => incident.assignment_id === vehicle.assignment_id).length > 0 && (
+                                <div className="mt-4 space-y-2 border-t pt-3">
+                                  <p className="text-sm font-medium">Histórico de ocorrências</p>
+                                  {driverIncidents.data.filter((incident) => incident.assignment_id === vehicle.assignment_id).map((incident) => (
+                                    <div key={incident.incident_id} className="space-y-1 rounded-md bg-muted/40 p-3">
+                                      <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <p className="text-sm font-medium">{incident.category}</p>
+                                        <span className="text-xs text-muted-foreground">{incident.status === 'received' ? 'Recebida' : incident.status === 'in_review' ? 'Em análise' : incident.status === 'resolved' ? 'Resolvida' : 'Fechada'}</span>
+                                      </div>
+                                      <p className="whitespace-pre-wrap text-sm">{incident.description}</p>
+                                      {incident.manager_response && (
+                                        <div className="rounded-md border bg-background p-2">
+                                          <p className="text-xs font-medium">Resposta da gestão</p>
+                                          <p className="whitespace-pre-wrap text-sm">{incident.manager_response}</p>
+                                          {incident.responded_at && <p className="mt-1 text-xs text-muted-foreground">{new Date(incident.responded_at).toLocaleString('pt-PT')}</p>}
+                                        </div>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           </div>
                         ))}
