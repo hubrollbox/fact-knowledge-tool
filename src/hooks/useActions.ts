@@ -19,7 +19,7 @@ export function useActions() {
         .order('data', { ascending: true, nullsFirst: false });
       if (error) throw error;
       setActions((data as unknown as Action[]) || []);
-    } catch (e: any) {
+    } catch (error: unknown) {
       toast.error('Erro ao carregar ações');
     } finally {
       setLoading(false);
