@@ -142,7 +142,7 @@ Deno.serve(async (req: Request) => {
     );
     const status = internalStatus(subscription.state);
 
-    let query = admin.from("fkt_workspace_subscriptions")
+    const query = admin.from("fkt_workspace_subscriptions")
       .select("id")
       .eq("revolut_subscription_id", event.subscription_id);
 
