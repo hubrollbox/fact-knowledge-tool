@@ -259,3 +259,8 @@ A cobertura multi-organização foi acrescentada ao teste Fleet, que tem agora 4
 - A revogação numa organização retira imediatamente as respectivas notificações da consulta, preservando notificações de outras organizações autorizadas.
 - Migration: `20261230250000_fkt_portal_notifications.sql`.
 - Testes pgTAP incluem privacidade, geração, leitura e isolamento após revogação. Execução ainda pendente.
+
+
+## 18. Conta externa sem workspace próprio
+
+O teste `fkt_portal_identity_and_memberships.test.sql` passou de 17 para 19 asserções e inclui um utilizador autenticado sem qualquer workspace próprio: aceita o convite e consulta apenas a organização que lhe concedeu acesso. A cobertura está escrita, ainda sem execução CI/BD confirmada.
