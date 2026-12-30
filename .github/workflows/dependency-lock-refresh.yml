@@ -29,13 +29,13 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Regenerate lockfile from declared dependency ranges
+      - name: Regenerate lockfile with npm 11 resolver
         run: |
           rm package-lock.json
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npx --yes npm@11.19.1 install --package-lock-only --ignore-scripts --no-audit --no-fund
 
       - name: Apply non-breaking npm security fixes
-        run: npm audit fix --package-lock-only --ignore-scripts
+        run: npx --yes npm@11.19.1 audit fix --package-lock-only --ignore-scripts
 
       - name: Report remaining dependency advisories
         run: |
