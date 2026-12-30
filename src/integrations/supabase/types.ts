@@ -12402,6 +12402,14 @@ export type Database = {
         Args: { _workspace_id: string; _email: string; _expires_at?: string }
         Returns: Json
       }
+      fkt_portal_list_invitations: {
+        Args: { _workspace_id: string }
+        Returns: { invitation_id: string; email: string; status: string; expires_at: string; created_at: string }[]
+      }
+      fkt_portal_revoke_invitation: {
+        Args: { _invitation_id: string; _reason: string }
+        Returns: boolean
+      }
       accept_fkt_portal_invitation: {
         Args: { _token: string }
         Returns: Json
