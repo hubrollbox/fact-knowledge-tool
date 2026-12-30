@@ -8,7 +8,9 @@ CREATE TABLE private.fleet_driver_portal_checklists (
   title text NOT NULL CHECK (length(btrim(title)) BETWEEN 1 AND 180),
   description text CHECK (description IS NULL OR length(description)<=2000),
   items jsonb NOT NULL CHECK (
-    jsonb_typeof(items)='array' AND jsonb_array_length(items) BETWEEN 1 AND 50
+    CASE WHEN jsonb_typeof(items)='array'
+      THEN jsonb_array_length(items) BETWEEN 1 AND 50
+      ELSE false END
   ),
   status text NOT NULL DEFAULT 'assigned' CHECK (status IN ('assigned','completed','revoked')),
   responses jsonb,
@@ -108,8 +110,9 @@ DECLARE
 BEGIN
   IF v_user IS NULL OR length(btrim(coalesce(_title,''))) NOT BETWEEN 1 AND 180
      OR length(coalesce(_description,''))>2000
-     OR jsonb_typeof(_items) IS DISTINCT FROM 'array'
-     OR jsonb_array_length(_items) NOT BETWEEN 1 AND 50
+     OR CASE WHEN jsonb_typeof(_items)='array'
+          THEN jsonb_array_length(_items) NOT BETWEEN 1 AND 50
+          ELSE true END
      OR EXISTS (
        SELECT 1 FROM jsonb_array_elements(_items) x(value)
        WHERE jsonb_typeof(value)<>'string'
@@ -234,17 +237,17 @@ BEGIN
     RAISE EXCEPTION 'Sem autorização para submeter este checklist' USING ERRCODE='42501';
   END IF;
 
-  IF jsonb_object_length(_responses)<>jsonb_array_length(v_checklist.items)
+  IF (SELECT count(*) FROM jsonb_object_keys(_responses))<>jsonb_array_length(v_checklist.items)
      OR EXISTS (
-       SELECT 1 FROM jsonb_array_elements(v_checklist.items) item
-       WHERE NOT (_responses ? (item->>'id'))
-          OR _responses->>(item->>'id') NOT IN ('ok','issue','na')
+       SELECT 1 FROM jsonb_array_elements(v_checklist.items) AS x(item)
+       WHERE NOT (_responses ? (x.item->>'id'))
+          OR _responses->>(x.item->>'id') NOT IN ('ok','issue','na')
      )
      OR EXISTS (
-       SELECT 1 FROM jsonb_object_keys(_responses) response_key
+       SELECT 1 FROM jsonb_object_keys(_responses) AS x(response_key)
        WHERE NOT EXISTS (
-         SELECT 1 FROM jsonb_array_elements(v_checklist.items) item
-         WHERE item->>'id'=response_key
+         SELECT 1 FROM jsonb_array_elements(v_checklist.items) AS y(item)
+         WHERE y.item->>'id'=x.response_key
        )
      ) THEN
     RAISE EXCEPTION 'É necessário responder a todos os itens do checklist' USING ERRCODE='22023';
