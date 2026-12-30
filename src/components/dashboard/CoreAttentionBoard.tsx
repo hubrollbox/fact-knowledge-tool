@@ -281,13 +281,13 @@ export function CoreAttentionBoard() {
         <Card>
           <CardContent className="space-y-3 p-4">
             {loading ? (
-              <p className="text-sm text-muted-foreground">A carregar pendências dos módulos activos…</p>
+              <p className="text-sm text-muted-foreground" role="status" aria-live="polite" aria-busy="true">A carregar pendências dos módulos activos…</p>
             ) : sortedItems.length === 0 && errors.length === 0 ? (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <CheckCircle2 className="h-4 w-4" />Não há pendências acessíveis neste momento.
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />Não há pendências acessíveis neste momento.
               </div>
             ) : attentionGroups.length === 0 && errors.length > 0 ? (
-              <p className="text-sm text-muted-foreground">Não foi possível obter pendências suficientes para apresentar resultados.</p>
+              <p className="text-sm text-destructive" role="alert" aria-live="assertive">Não foi possível obter pendências suficientes para apresentar resultados.</p>
             ) : attentionGroups.map((group) => (
               <section key={group.key} className="space-y-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
