@@ -24,6 +24,7 @@ export function NovaReserva() {
   const { data: animais, isLoading: animaisLoading, isError: animaisError, refetch: refetchAnimais } = useAnimais();
   const create = useCreateReserva();
   const { data: espacos, isLoading: espacosLoading, isError: espacosError, refetch: refetchEspacos } = useEspacos();
+  const espacosOperacionais = (espacos ?? []).filter((espaco) => espaco.estado === 'operacional' && espaco.instalacao?.activo);
   const [form, setForm] = useState({
     animal_id: '', data_entrada: '', data_saida: '', espaco_id: '', box: '',
     preco_dia: '', instrucoes: '',
@@ -45,7 +46,7 @@ export function NovaReserva() {
       toast({ title: 'Espaços indisponíveis', description: 'Aguarda pelo carregamento ou tenta novamente.', variant: 'destructive' });
       return;
     }
-    if ((espacos?.length ?? 0) > 0 && !form.espaco_id) {
+    if (espacosOperacionais.length > 0 && !form.espaco_id) {
       toast({ title: 'Espaço obrigatório', description: 'Selecciona um espaço de alojamento para esta estadia.', variant: 'destructive' });
       return;
     }
@@ -106,13 +107,13 @@ export function NovaReserva() {
             </div>
             {espacosLoading && <p className="text-sm text-muted-foreground">A carregar espaços de alojamento…</p>}
             {espacosError && <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Não foi possível carregar os espaços.</span><Button type="button" size="sm" variant="outline" onClick={() => void refetchEspacos()}>Tentar novamente</Button></div>}
-            {!espacosLoading && !espacosError && (espacos?.length ?? 0) > 0 ? (
+            {!espacosLoading && !espacosError && espacosOperacionais.length > 0 ? (
               <div>
                 <Label htmlFor="espaco">Espaço de alojamento *</Label>
                 <Select value={form.espaco_id} onValueChange={(v) => set('espaco_id', v)}>
                   <SelectTrigger id="espaco"><SelectValue placeholder="Seleccionar espaço" /></SelectTrigger>
                   <SelectContent>
-                    {espacos?.filter((espaco) => espaco.estado === 'operacional' && espaco.instalacao?.activo).map((espaco) => (
+                    {espacosOperacionais.map((espaco) => (
                       <SelectItem key={espaco.id} value={espaco.id}>{espaco.instalacao?.nome} · {espaco.nome} · capacidade {espaco.capacidade}</SelectItem>
                     ))}
                   </SelectContent>
@@ -122,7 +123,7 @@ export function NovaReserva() {
               <div>
                 <Label htmlFor="box">Box (identificação legada)</Label>
                 <Input id="box" value={form.box} onChange={(e) => set('box', e.target.value)} />
-                <p className="mt-1 text-xs text-muted-foreground">Ainda não existem espaços configurados. Esta reserva ficará sem controlo de capacidade.</p>
+                <p className="mt-1 text-xs text-muted-foreground">Não existem espaços operacionais disponíveis. A reserva ficará identificada pelo campo legado e sem controlo automático de capacidade.</p>
               </div>
             ) : null}
             <div>
@@ -135,7 +136,7 @@ export function NovaReserva() {
             </div>
             <div className="sm:col-span-2 flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => navigate('/canil')}>Cancelar</Button>
-              <Button type="submit" disabled={create.isPending || animaisLoading || animaisError || !animais?.length || espacosLoading || espacosError || ((espacos?.length ?? 0) > 0 && !form.espaco_id)}>
+              <Button type="submit" disabled={create.isPending || animaisLoading || animaisError || !animais?.length || espacosLoading || espacosError || (espacosOperacionais.length > 0 && !form.espaco_id)}>
                 {create.isPending && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
                 Criar reserva
               </Button>
