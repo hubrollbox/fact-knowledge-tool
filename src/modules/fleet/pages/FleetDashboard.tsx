@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CarFront, Plus, Search, UserRound, Link2, CheckCircle2, Download, Pencil, Power, Ban } from 'lucide-react';
+import { CarFront, Plus, Search, UserRound, Link2, CheckCircle2, Download, Pencil, Power, Ban, Users } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
@@ -1722,6 +1722,13 @@ export default function FleetDashboard() {
         title="FKT Frotas"
         description="Activos, pessoas e afectações operacionais num único espaço de trabalho."
       />
+      {canManageFleet && (
+        <div className="flex justify-end">
+          <Button asChild variant="outline" size="sm">
+            <Link to="/fleet/portal"><Users className="mr-2 h-4 w-4" />Portal do Motorista</Link>
+          </Button>
+        </div>
+      )}
 
       <div className="space-y-6">
       {canViewEconomics && activeArea === 'imports' && <section className="space-y-3 rounded-lg border p-4">
