@@ -99,6 +99,7 @@ Deno.serve(async (req: Request) => {
       .eq("workspace_id", workspaceId)
       .maybeSingle();
     if (customerLookupError) throw customerLookupError;
+    let customer = existingCustomer;
 
     if (!customer) {
       const revolutCustomer = await createRevolutCustomer(
