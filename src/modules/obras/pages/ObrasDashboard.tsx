@@ -107,7 +107,7 @@ export function ObrasDashboard() {
             ))}
               </div>
             </QueryState>
-          </>}
+          </>
         </QueryState>
       </section>
     </DashboardPageContainer>
