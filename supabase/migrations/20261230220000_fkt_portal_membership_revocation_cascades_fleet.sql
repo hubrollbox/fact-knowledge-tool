@@ -65,4 +65,24 @@ $function$;
 REVOKE ALL ON FUNCTION public.revoke_fkt_portal_membership(uuid,uuid,text) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.revoke_fkt_portal_membership(uuid,uuid,text) TO authenticated;
 
+
+-- Backfill old revoked memberships so a later invitation cannot reactivate stale Fleet grants.
+WITH revoked_grants AS (
+  UPDATE private.fleet_driver_portal_grants g
+  SET status='revoked',
+      revoked_by=coalesce(m.revoked_by,w.user_id),
+      revoked_at=coalesce(m.revoked_at,clock_timestamp()),
+      revoked_reason=left('Relação externa revogada: '||coalesce(m.revoked_reason,'revogação anterior'),1000)
+  FROM private.fkt_portal_memberships m
+  JOIN public.workspaces w ON w.id=m.workspace_id
+  WHERE m.workspace_id=g.workspace_id AND m.user_id=g.user_id
+    AND m.status='revoked' AND g.status='active'
+  RETURNING g.*
+)
+INSERT INTO private.fleet_driver_portal_events
+  (workspace_id,grant_id,event_type,actor_id,target_user_id,assignment_id,reason)
+SELECT workspace_id,id,'access_revoked',revoked_by,user_id,assignment_id,revoked_reason
+FROM revoked_grants;
+
+
 COMMIT;
