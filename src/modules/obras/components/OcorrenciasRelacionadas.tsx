@@ -40,13 +40,12 @@ export function OcorrenciasRelacionadas({
 }) {
   const [termo, setTermo] = useState('');
   const qc = useQueryClient();
-  const db = supabase as any;
 
   const relations = useQuery({
     queryKey: ['obras-ocorrencias-relacoes', workspaceId, ocorrenciaId],
     enabled: !!workspaceId && !!ocorrenciaId,
     queryFn: async () => {
-      const { data, error } = await db.from('obras_ocorrencias_relacoes')
+      const { data, error } = await supabase.from('obras_ocorrencias_relacoes')
         .select('*').eq('workspace_id', workspaceId)
         .or(`ocorrencia_id.eq.${ocorrenciaId},ocorrencia_relacionada_id.eq.${ocorrenciaId}`)
         .order('created_at', { ascending: false });
@@ -55,7 +54,7 @@ export function OcorrenciasRelacionadas({
         r.ocorrencia_id === ocorrenciaId ? r.ocorrencia_relacionada_id : r.ocorrencia_id
       );
       if (!ids.length) return [];
-      const { data: occurrences, error: occurrenceError } = await db.from('obras_ocorrencias')
+      const { data: occurrences, error: occurrenceError } = await supabase.from('obras_ocorrencias')
         .select('id, obra_id, titulo, descricao, localizacao, tipo, especialidade, gravidade, estado, obras(nome)')
         .eq('workspace_id', workspaceId).in('id', ids);
       if (occurrenceError) throw occurrenceError;
@@ -74,17 +73,17 @@ export function OcorrenciasRelacionadas({
     queryFn: async () => {
       const search = `%${termo.trim()}%`;
       const [titles, descriptions, locations, types, specialties, works] = await Promise.all([
-        db.from('obras_ocorrencias').select('id, obra_id, titulo, descricao, localizacao, tipo, especialidade, gravidade, estado, obras(nome)').eq('workspace_id', workspaceId).ilike('titulo', search).limit(20),
-        db.from('obras_ocorrencias').select('id, obra_id, titulo, descricao, localizacao, tipo, especialidade, gravidade, estado, obras(nome)').eq('workspace_id', workspaceId).ilike('descricao', search).limit(20),
-        db.from('obras_ocorrencias').select('id, obra_id, titulo, descricao, localizacao, tipo, especialidade, gravidade, estado, obras(nome)').eq('workspace_id', workspaceId).ilike('localizacao', search).limit(20),
-        db.from('obras_ocorrencias').select('id, obra_id, titulo, descricao, localizacao, tipo, especialidade, gravidade, estado, obras(nome)').eq('workspace_id', workspaceId).ilike('tipo', search).limit(20),
-        db.from('obras_ocorrencias').select('id, obra_id, titulo, descricao, localizacao, tipo, especialidade, gravidade, estado, obras(nome)').eq('workspace_id', workspaceId).ilike('especialidade', search).limit(20),
-        db.from('obras').select('id').eq('workspace_id', workspaceId).ilike('nome', search).limit(20),
+        supabase.from('obras_ocorrencias').select('id, obra_id, titulo, descricao, localizacao, tipo, especialidade, gravidade, estado, obras(nome)').eq('workspace_id', workspaceId).ilike('titulo', search).limit(20),
+        supabase.from('obras_ocorrencias').select('id, obra_id, titulo, descricao, localizacao, tipo, especialidade, gravidade, estado, obras(nome)').eq('workspace_id', workspaceId).ilike('descricao', search).limit(20),
+        supabase.from('obras_ocorrencias').select('id, obra_id, titulo, descricao, localizacao, tipo, especialidade, gravidade, estado, obras(nome)').eq('workspace_id', workspaceId).ilike('localizacao', search).limit(20),
+        supabase.from('obras_ocorrencias').select('id, obra_id, titulo, descricao, localizacao, tipo, especialidade, gravidade, estado, obras(nome)').eq('workspace_id', workspaceId).ilike('tipo', search).limit(20),
+        supabase.from('obras_ocorrencias').select('id, obra_id, titulo, descricao, localizacao, tipo, especialidade, gravidade, estado, obras(nome)').eq('workspace_id', workspaceId).ilike('especialidade', search).limit(20),
+        supabase.from('obras').select('id').eq('workspace_id', workspaceId).ilike('nome', search).limit(20),
       ]);
       for (const result of [titles, descriptions, locations, types, specialties, works]) if (result.error) throw result.error;
       const workIds = (works.data ?? []).map((w: { id: string }) => w.id);
       const workOccurrences = workIds.length
-        ? await db.from('obras_ocorrencias').select('id, obra_id, titulo, descricao, localizacao, tipo, especialidade, gravidade, estado, obras(nome)').eq('workspace_id', workspaceId).in('obra_id', workIds).limit(20)
+        ? await supabase.from('obras_ocorrencias').select('id, obra_id, titulo, descricao, localizacao, tipo, especialidade, gravidade, estado, obras(nome)').eq('workspace_id', workspaceId).in('obra_id', workIds).limit(20)
         : { data: [], error: null };
       if (workOccurrences.error) throw workOccurrences.error;
       const all = [...(titles.data ?? []), ...(descriptions.data ?? []), ...(locations.data ?? []), ...(types.data ?? []), ...(specialties.data ?? []), ...(workOccurrences.data ?? [])] as Candidate[];
@@ -97,7 +96,7 @@ export function OcorrenciasRelacionadas({
   const add = useMutation({
     mutationFn: async (otherId: string) => {
       const [left, right] = [ocorrenciaId, otherId].sort();
-      const { error } = await db.from('obras_ocorrencias_relacoes').insert({
+      const { error } = await supabase.from('obras_ocorrencias_relacoes').insert({
         workspace_id: workspaceId, ocorrencia_id: left, ocorrencia_relacionada_id: right,
       });
       if (error) throw error;
@@ -112,7 +111,7 @@ export function OcorrenciasRelacionadas({
 
   const remove = useMutation({
     mutationFn: async (relationId: string) => {
-      const { error } = await db.from('obras_ocorrencias_relacoes').delete()
+      const { error } = await supabase.from('obras_ocorrencias_relacoes').delete()
         .eq('id', relationId).eq('workspace_id', workspaceId);
       if (error) throw error;
     },
