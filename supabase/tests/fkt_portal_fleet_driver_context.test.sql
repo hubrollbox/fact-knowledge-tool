@@ -1,0 +1,231 @@
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+BEGIN;
+
+INSERT INTO auth.users (id,aud,role,email,email_confirmed_at,created_at,updated_at)
+VALUES
+ ('a1180000-0000-4000-8000-000000000001','authenticated','authenticated','fleet-portal-owner@example.test',now(),now(),now()),
+ ('a1180000-0000-4000-8000-000000000002','authenticated','authenticated','fleet-portal-driver@example.test',now(),now(),now()),
+ ('a1180000-0000-4000-8000-000000000003','authenticated','authenticated','fleet-portal-other@example.test',now(),now(),now());
+
+UPDATE public.fkt_account_approvals
+SET status='approved',reviewed_at=clock_timestamp(),reviewed_by=user_id,
+    review_note='Aprovação da fixture Fleet Portal'
+WHERE status='pending'
+  AND user_id IN (
+    'a1180000-0000-4000-8000-000000000001',
+    'a1180000-0000-4000-8000-000000000002',
+    'a1180000-0000-4000-8000-000000000003'
+  );
+
+INSERT INTO public.workspaces (id,user_id,modulo,name)
+VALUES
+ ('b1180000-0000-4000-8000-000000000001','a1180000-0000-4000-8000-000000000001','core','Fleet Portal organization'),
+ ('b1180000-0000-4000-8000-000000000002','a1180000-0000-4000-8000-000000000002','core','Driver personal workspace');
+
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_at,activated_by)
+VALUES ('b1180000-0000-4000-8000-000000000001','fleet',true,clock_timestamp(),'a1180000-0000-4000-8000-000000000001');
+
+INSERT INTO public.core_entities (id,workspace_id,entity_type,name,created_by)
+VALUES
+ ('c1180000-0000-4000-8000-000000000001','b1180000-0000-4000-8000-000000000001','person','Motorista autorizado','a1180000-0000-4000-8000-000000000001'),
+ ('c1180000-0000-4000-8000-000000000002','b1180000-0000-4000-8000-000000000001','person','Outro motorista','a1180000-0000-4000-8000-000000000001');
+
+INSERT INTO public.fleet_assets (id,workspace_id,asset_type,display_name,registration_number,status,created_by)
+VALUES
+ ('d1180000-0000-4000-8000-000000000001','b1180000-0000-4000-8000-000000000001','vehicle','Viatura atribuída','AA-00-AA','active','a1180000-0000-4000-8000-000000000001'),
+ ('d1180000-0000-4000-8000-000000000002','b1180000-0000-4000-8000-000000000001','vehicle','Viatura de outro motorista','BB-00-BB','active','a1180000-0000-4000-8000-000000000001');
+
+INSERT INTO public.fleet_assignments
+  (id,workspace_id,asset_id,person_entity_id,assignment_type,starts_at,status,created_by)
+VALUES
+ ('e1180000-0000-4000-8000-000000000001','b1180000-0000-4000-8000-000000000001',
+  'd1180000-0000-4000-8000-000000000001','c1180000-0000-4000-8000-000000000001',
+  'operator',clock_timestamp()-interval '1 day','active','a1180000-0000-4000-8000-000000000001'),
+ ('e1180000-0000-4000-8000-000000000002','b1180000-0000-4000-8000-000000000001',
+  'd1180000-0000-4000-8000-000000000002','c1180000-0000-4000-8000-000000000002',
+  'operator',clock_timestamp()-interval '1 day','active','a1180000-0000-4000-8000-000000000001');
+
+CREATE TEMP TABLE driver_portal_invite(payload jsonb);
+GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
+
+SELECT plan(11);
+
+SELECT ok(
+  to_regclass('private.fkt_portal_identity_links') IS NOT NULL
+  AND to_regclass('private.fleet_driver_portal_grants') IS NOT NULL
+  AND to_regclass('private.fleet_driver_portal_events') IS NOT NULL
+  AND (SELECT relrowsecurity FROM pg_class WHERE oid='private.fleet_driver_portal_grants'::regclass),
+  'A ligação identidade-pessoa e as concessões Fleet são privadas e protegidas por RLS'
+);
+
+SELECT ok(
+  NOT has_table_privilege('anon','private.fkt_portal_identity_links','SELECT')
+  AND NOT has_table_privilege('authenticated','private.fkt_portal_identity_links','SELECT')
+  AND NOT has_table_privilege('service_role','private.fleet_driver_portal_grants','SELECT')
+  AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_grants','SELECT'),
+  'Os papéis da aplicação não consultam directamente as relações ou concessões'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000001',
+  'email','fleet-portal-owner@example.test',
+  'role','authenticated'
+)::text,true);
+INSERT INTO driver_portal_invite(payload)
+SELECT public.create_fkt_portal_invitation(
+  'b1180000-0000-4000-8000-000000000001',
+  'fleet-portal-driver@example.test',
+  clock_timestamp()+interval '7 days'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000002',
+  'email','fleet-portal-driver@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT is(
+  public.accept_fkt_portal_invitation((SELECT payload->>'token' FROM driver_portal_invite))->>'accepted',
+  'true',
+  'O motorista aceita o convite transversal do portal'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000001',
+  'email','fleet-portal-owner@example.test',
+  'role','authenticated'
+)::text,true);
+CREATE TEMP TABLE driver_portal_grant(id uuid);
+GRANT SELECT,INSERT ON driver_portal_grant TO authenticated;
+INSERT INTO driver_portal_grant(id)
+SELECT public.fleet_portal_grant_driver_access(
+  'b1180000-0000-4000-8000-000000000001',
+  'a1180000-0000-4000-8000-000000000002',
+  'c1180000-0000-4000-8000-000000000001',
+  'e1180000-0000-4000-8000-000000000001'
+);
+RESET ROLE;
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM private.fkt_portal_identity_links
+    WHERE workspace_id='b1180000-0000-4000-8000-000000000001'
+      AND user_id='a1180000-0000-4000-8000-000000000002'
+      AND person_entity_id='c1180000-0000-4000-8000-000000000001'
+      AND revoked_at IS NULL
+  )
+  AND EXISTS (
+    SELECT 1 FROM private.fleet_driver_portal_grants
+    WHERE id=(SELECT id FROM driver_portal_grant)
+      AND assignment_id='e1180000-0000-4000-8000-000000000001'
+      AND status='active'
+  ),
+  'O Owner liga explicitamente a identidade à pessoa e à afectação Fleet'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000002',
+  'email','fleet-portal-driver@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT is(
+  (SELECT count(*)::integer FROM public.fleet_portal_my_contexts()),
+  1,
+  'O motorista consulta apenas a viatura da afectação que lhe foi concedida'
+);
+SELECT is(
+  (SELECT registration_number FROM public.fleet_portal_my_contexts() LIMIT 1),
+  'AA-00-AA',
+  'A projecção externa devolve apenas os campos operacionais autorizados da viatura'
+);
+RESET ROLE;
+
+SELECT is(
+  (SELECT count(*)::integer FROM public.workspace_members
+   WHERE workspace_id='b1180000-0000-4000-8000-000000000001'
+     AND user_id='a1180000-0000-4000-8000-000000000002'),
+  0,
+  'O motorista não é adicionado à equipa interna do workspace'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000001',
+  'email','fleet-portal-owner@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT throws_ok(
+  $q$SELECT public.fleet_portal_grant_driver_access(
+    'b1180000-0000-4000-8000-000000000001',
+    'a1180000-0000-4000-8000-000000000002',
+    'c1180000-0000-4000-8000-000000000001',
+    'e1180000-0000-4000-8000-000000000002'
+  )$q$,
+  '23503',
+  'Não existe uma afectação activa de motorista a uma viatura válida',
+  'O sistema rejeita a associação a uma afectação de outra pessoa'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000001',
+  'email','fleet-portal-owner@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT is(
+  public.fleet_portal_revoke_driver_access((SELECT id FROM driver_portal_grant),'Fim da afectação'),
+  true,
+  'O Owner consegue revogar o acesso específico do motorista'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000002',
+  'email','fleet-portal-driver@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT is(
+  (SELECT count(*)::integer FROM public.fleet_portal_my_contexts()),
+  0,
+  'A revogação retira o contexto na consulta seguinte sem depender de logout'
+);
+RESET ROLE;
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM private.fleet_driver_portal_events
+    WHERE grant_id=(SELECT id FROM driver_portal_grant)
+      AND event_type='access_granted'
+  )
+  AND EXISTS (
+    SELECT 1 FROM private.fleet_driver_portal_events
+    WHERE grant_id=(SELECT id FROM driver_portal_grant)
+      AND event_type='access_revoked'
+  ),
+  'A concessão e a revogação ficam registadas no histórico append-only'
+);
+
+SELECT throws_ok(
+  $q$UPDATE private.fleet_driver_portal_events SET reason='alterado' WHERE event_type='access_revoked'$q$,
+  '42501',
+  'O histórico do Portal do Motorista é append-only',
+  'O histórico de acesso do motorista não pode ser alterado'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
