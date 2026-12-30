@@ -72,7 +72,7 @@ VALUES
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(42);
+SELECT plan(43);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
@@ -314,6 +314,23 @@ SELECT is(
   ),
   true,
   'O motorista submete respostas completas ao checklist'
+);
+SELECT throws_ok(
+  $q$SELECT public.fleet_portal_submit_checklist(
+    (SELECT id FROM driver_portal_checklist WHERE kind='pending'),
+    jsonb_build_object(
+      (SELECT x.item->>'id'
+       FROM public.fleet_portal_my_checklists() c
+       CROSS JOIN LATERAL jsonb_array_elements(c.items) AS x(item)
+       WHERE c.checklist_id=(SELECT id FROM driver_portal_checklist WHERE kind='pending')
+       LIMIT 1),
+      'null'::jsonb
+    ),
+    NULL
+  )$q$,
+  '22023',
+  'É necessário responder a todos os itens do checklist',
+  'O motorista não consegue submeter uma resposta nula'
 );
 RESET ROLE;
 
