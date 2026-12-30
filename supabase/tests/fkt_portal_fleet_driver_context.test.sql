@@ -72,7 +72,7 @@ VALUES
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(41);
+SELECT plan(42);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
@@ -649,6 +649,11 @@ SELECT is(
   (SELECT registration_number FROM public.fleet_portal_my_contexts() LIMIT 1),
   'CC-00-CC',
   'Após a revogação, o motorista só mantém a viatura da segunda organização'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.fleet_portal_my_notifications()),
+  0,
+  'As notificações da organização revogada deixam de estar acessíveis sem afectar os outros contextos'
 );
 RESET ROLE;
 
