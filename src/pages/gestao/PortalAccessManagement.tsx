@@ -19,6 +19,15 @@ export default function PortalAccessManagement() {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [revokeReason, setRevokeReason] = useState('Convite cancelado pelo responsável');
+  const memberships = useQuery({
+    queryKey: ['fkt-portal-active-memberships', workspace?.id],
+    enabled: Boolean(workspace?.id),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fkt_portal_list_memberships', { _workspace_id: workspace!.id });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const invitations = useQuery({
     queryKey: ['fkt-portal-invitations', workspace?.id],
     enabled: Boolean(workspace?.id),
@@ -48,7 +57,10 @@ export default function PortalAccessManagement() {
       setInviteUrl(url.toString());
       setExpiresAt(result.expires_at ?? null);
       setEmail('');
-      await queryClient.invalidateQueries({ queryKey: ['fkt-portal-invitations', workspace.id] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['fkt-portal-invitations', workspace.id] }),
+        queryClient.invalidateQueries({ queryKey: ['fkt-portal-active-memberships', workspace.id] }),
+      ]);
     } catch (inviteError) {
       setError(inviteError instanceof Error ? inviteError.message : 'Não foi possível criar o convite.');
     } finally {
@@ -71,6 +83,25 @@ export default function PortalAccessManagement() {
       await queryClient.invalidateQueries({ queryKey: ['fkt-portal-invitations', workspace?.id] });
     } catch (revokeError) {
       setError(revokeError instanceof Error ? revokeError.message : 'Não foi possível revogar o convite.');
+    }
+  };
+
+  const revokeMembership = async (userId: string) => {
+    if (!workspace?.id || revokeReason.trim().length < 3) {
+      setError('Indique um motivo com pelo menos 3 caracteres.');
+      return;
+    }
+    setError(null);
+    try {
+      const { error: revokeError } = await supabase.rpc('revoke_fkt_portal_membership', {
+        _workspace_id: workspace.id,
+        _user_id: userId,
+        _reason: revokeReason.trim(),
+      });
+      if (revokeError) throw revokeError;
+      await queryClient.invalidateQueries({ queryKey: ['fkt-portal-active-memberships', workspace.id] });
+    } catch (revokeError) {
+      setError(revokeError instanceof Error ? revokeError.message : 'Não foi possível revogar o acesso externo.');
     }
   };
 
@@ -120,6 +151,32 @@ export default function PortalAccessManagement() {
           <Button onClick={createInvitation} disabled={submitting || !email.trim()}>
             {submitting ? 'A criar convite…' : 'Criar ligação de convite'}
           </Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Utilizadores externos activos</CardTitle>
+          <CardDescription>Revogar a relação bloqueia os contextos externos da organização, sem eliminar o histórico.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {memberships.isLoading ? (
+            <p role="status" className="text-sm text-muted-foreground">A carregar utilizadores externos…</p>
+          ) : memberships.error ? (
+            <p role="alert" className="text-sm text-destructive">Não foi possível carregar os utilizadores externos.</p>
+          ) : memberships.data?.length ? memberships.data.map((member) => (
+            <div key={member.user_id} className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="break-all font-medium">{member.email}</p>
+                <p className="text-xs text-muted-foreground">Acesso aceite em {new Date(member.accepted_at).toLocaleString('pt-PT')}</p>
+              </div>
+              <Button variant="outline" size="sm" className="shrink-0 text-destructive hover:text-destructive" onClick={() => void revokeMembership(member.user_id)} disabled={revokeReason.trim().length < 3}>
+                <XCircle className="mr-2 h-4 w-4" />Revogar acesso
+              </Button>
+            </div>
+          )) : (
+            <p className="text-sm text-muted-foreground">Ainda não existem utilizadores externos activos.</p>
+          )}
         </CardContent>
       </Card>
 
