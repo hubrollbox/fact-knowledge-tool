@@ -126,23 +126,23 @@ export default function LandingPage() {
         <section className="border-y border-border bg-secondary/30 px-6 py-20 md:py-24">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="mx-auto max-w-3xl space-y-4 text-center">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Dois modos de trabalho. Uma só continuidade.</p>
-              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Campo e Escritório: cada dimensão no seu lugar.</h2>
-              <p className="leading-relaxed text-muted-foreground">O FKT acompanha diferentes momentos do trabalho: recolha de informação no local, organização, análise e acompanhamento no escritório.</p>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">Duas aplicações. Uma só plataforma.</p>
+              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Campo e FKT Escritório: cada aplicação no seu lugar.</h2>
+              <p className="leading-relaxed text-muted-foreground">O FKT disponibiliza duas aplicações instaláveis, ligadas à mesma conta, workspace, permissões e dados: uma orientada ao trabalho no terreno e outra ao trabalho de organização e análise.</p>
             </div>
             <div className="grid gap-5 md:grid-cols-2">
               <article className="rounded-lg border border-border bg-card p-6">
-                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Campo · profissional individual · telemóvel</p>
+                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">FKT Campo · Android · telemóvel</p>
                 <h3 className="text-xl font-semibold">Actuar e recolher informação no local.</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Consulte a informação necessária e registe observações, ocorrências e evidências, de acordo com as capacidades do módulo utilizado.</p>
               </article>
               <article className="rounded-lg border border-border bg-card p-6">
-                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Escritório · processamento e análise</p>
+                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">FKT Escritório · desktop e mobile</p>
                 <h3 className="text-xl font-semibold">Tratar informação, analisar e decidir.</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Organize registos, relacione evidências, desenvolva análises e acompanhe responsabilidades e prazos.</p>
               </article>
             </div>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">Campo e Escritório são modos de trabalho transversais ao FKT Core e aos módulos especializados, não aplicações nem workspaces separados. Cada módulo define as operações adequadas a cada modo. A experiência móvel não significa que todas as operações funcionem offline; essa capacidade depende de implementação e validação específicas.</p>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">FKT Campo e FKT Escritório são aplicações instaláveis da mesma plataforma, não módulos nem workspaces separados. Partilham identidade, workspace, permissões, dados e serviços. Cada módulo disponibiliza as operações adequadas em cada aplicação. A utilização móvel não implica funcionamento offline geral.</p>
           </div>
         </section>
 
