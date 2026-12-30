@@ -286,24 +286,6 @@ CREATE TRIGGER fleet_portal_instruction_notification
 AFTER INSERT ON private.fleet_driver_portal_instructions
 FOR EACH ROW EXECUTE FUNCTION private.notify_fkt_portal_instruction_publication();
 
--- A validação da notificação confirma que a instrução continua activa e pertence ao mesmo contexto.
-CREATE OR REPLACE FUNCTION private.portal_notification_instruction_is_visible(
-  _notification_id uuid,_user_id uuid,_workspace_id uuid,_assignment_id uuid
-)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
-AS $function$
-  SELECT EXISTS (
-    SELECT 1 FROM private.fleet_driver_portal_instructions i
-    WHERE i.id=(SELECT n.source_id FROM private.fkt_portal_notifications n
-      WHERE n.id=_notification_id AND n.user_id=_user_id
-        AND n.workspace_id=_workspace_id AND n.assignment_id=_assignment_id
-        AND n.source_type='instruction')
-      AND i.workspace_id=_workspace_id AND i.user_id=_user_id
-      AND i.assignment_id=_assignment_id AND i.status IN ('active','acknowledged')
-  );
-$function$;
-REVOKE ALL ON FUNCTION private.portal_notification_instruction_is_visible(uuid,uuid,uuid,uuid) FROM PUBLIC,anon,authenticated,service_role;
-
 -- Extend the notification reader with an instruction-specific visibility predicate.
 CREATE OR REPLACE FUNCTION public.fleet_portal_my_notifications()
 RETURNS TABLE(
