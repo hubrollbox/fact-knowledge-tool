@@ -1,9 +1,57 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { CarFront, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from 'sonner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+
+function DriverIncidentForm({ assignmentId }: { assignmentId: string }) {
+  const [category, setCategory] = useState('avaria');
+  const [description, setDescription] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const submit = async () => {
+    if (description.trim().length < 10 || saving) {
+      toast.error('Descreva a ocorrência com pelo menos 10 caracteres.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const { error } = await supabase.rpc('fleet_portal_report_incident', {
+        _assignment_id: assignmentId,
+        _category: category,
+        _description: description.trim(),
+      });
+      if (error) throw error;
+      setDescription('');
+      toast.success('Ocorrência enviada à gestão da frota.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível enviar a ocorrência.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="mt-3 space-y-2 border-t pt-3">
+      <p className="text-sm font-medium">Comunicar ocorrência</p>
+      <select aria-label="Tipo de ocorrência" value={category} onChange={(event) => setCategory(event.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+        <option value="avaria">Avaria</option>
+        <option value="acidente">Acidente</option>
+        <option value="manutencao">Manutenção</option>
+        <option value="documentacao">Documentação</option>
+        <option value="outro">Outro</option>
+      </select>
+      <Textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={5000} placeholder="Descreva o que aconteceu (mínimo 10 caracteres)." />
+      <Button size="sm" onClick={() => void submit()} disabled={saving || description.trim().length < 10}>
+        {saving ? 'A enviar…' : 'Enviar ocorrência'}
+      </Button>
+    </div>
+  );
+}
 
 export default function PortalHome() {
   const { user } = useAuth();
