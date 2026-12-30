@@ -248,3 +248,14 @@ O teste pgTAP Fleet cobre agora a mesma identidade externa com workspace pessoal
 - revogação numa organização sem remover o acesso válido na outra.
 
 O teste passou de 34 para 38 asserções. Esta cobertura está escrita, mas ainda aguarda execução confirmada no workflow Supabase Database Tests.
+
+
+## 17. Notificações internas do FKT Portal
+
+- Caixa de notificações privada por utilizador externo, sem acesso directo à tabela.
+- Eventos automáticos para publicação de tarefas Core, atribuição de checklists e resposta/alteração de estado de ocorrências.
+- O motorista consulta notificações apenas quando mantém membership, identidade, concessão, afectação, viatura e módulo Fleet activos.
+- Marcação como lida é feita por RPC e revalida o mesmo contexto no servidor.
+- A revogação numa organização retira imediatamente as respectivas notificações da consulta, preservando notificações de outras organizações autorizadas.
+- Migration: `20261230250000_fkt_portal_notifications.sql`.
+- Testes pgTAP incluem privacidade, geração, leitura e isolamento após revogação. Execução ainda pendente.
