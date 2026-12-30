@@ -48,8 +48,7 @@ export function AcaoVerificacao({ acaoId, ocorrenciaId, workspaceId, estado, can
     queryKey,
     enabled: !!workspaceId && !!acaoId,
     queryFn: async () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- tabela ainda não consta nos tipos gerados do Supabase.
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('obras_acoes_verificacoes')
         .select('id, resultado, descricao, evidencia, verificado_por, verificado_em')
         .eq('workspace_id', workspaceId)
@@ -65,8 +64,7 @@ export function AcaoVerificacao({ acaoId, ocorrenciaId, workspaceId, estado, can
       if (!user?.id) throw new Error('É necessário iniciar sessão.');
       if (estado !== 'concluida') throw new Error('A acção tem de estar concluída antes da verificação.');
       if (!descricao.trim()) throw new Error('Descreva o que foi verificado.');
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- tabela ainda não consta nos tipos gerados do Supabase.
-      const { error } = await (supabase as any).from('obras_acoes_verificacoes').insert({
+      const { error } = await supabase.from('obras_acoes_verificacoes').insert({
         acao_id: acaoId,
         ocorrencia_id: ocorrenciaId,
         workspace_id: workspaceId,
