@@ -406,6 +406,7 @@ export default function PortalHome() {
                     </div>
                     <p className="text-xs text-muted-foreground">{item.workspace_name} · {item.vehicle_name}</p>
                     {item.body && <p className="text-sm text-muted-foreground">{item.body}</p>}
+                    <p className="text-xs text-muted-foreground">{item.workspace_name} · {item.vehicle_name}</p>
                     <p className="text-xs text-muted-foreground">{new Date(item.created_at).toLocaleString('pt-PT')}</p>
                   </div>
                   {!item.read_at && (
