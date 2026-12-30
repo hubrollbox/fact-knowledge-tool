@@ -28,7 +28,7 @@ VALUES
 CREATE TEMP TABLE portal_invite_result(payload jsonb);
 GRANT SELECT, INSERT ON portal_invite_result TO authenticated;
 
-SELECT plan(19);
+SELECT plan(21);
 
 SELECT ok(
   to_regclass('private.fkt_portal_memberships') IS NOT NULL
@@ -287,6 +287,27 @@ SELECT is(
   'revoked',
   'A revogação do convite fica persistida'
 );
+
+SELECT is(
+  (SELECT count(*)::integer FROM public.fkt_portal_list_access_events('b1134000-0000-4000-8000-000000000001')),
+  5,
+  'O Owner consulta o histórico de convites e relações externas sem acesso directo à tabela privada'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1134000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1134000-0000-4000-8000-000000000002',
+  'email','portal-driver@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT throws_ok(
+  $q$SELECT count(*) FROM public.fkt_portal_list_access_events('b1134000-0000-4000-8000-000000000001')$q$,
+  '42501',
+  'Só o titular do workspace pode consultar o histórico do portal',
+  'O utilizador externo não consulta o histórico administrativo'
+);
+RESET ROLE;
 
 SELECT throws_ok(
   $q$UPDATE private.fkt_portal_events SET reason='alterado' WHERE event_type='membership_revoked'$q$,
