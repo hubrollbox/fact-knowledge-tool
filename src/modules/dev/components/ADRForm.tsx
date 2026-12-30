@@ -51,8 +51,8 @@ export function ADRForm({ projectoId, open, onOpenChange }: Props) {
       toast.success('ADR registado');
       reset();
       onOpenChange(false);
-    } catch (e: any) {
-      toast.error(e.message ?? 'Erro ao guardar');
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'Erro ao guardar');
     }
   };
 
