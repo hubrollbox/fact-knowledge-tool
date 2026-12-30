@@ -57,7 +57,7 @@ export default function Downloads() {
               <DownloadLink href="https://github.com/hubrollbox/fact-knowledge-tool/releases/download/campo-v1.0.0/fkt-campo-android-release.apk">Descarregar para Android</DownloadLink>
               <div className="space-y-1 rounded-md border border-border p-3 text-sm">
                 <p className="font-medium">Verificação SHA-256 da APK</p>
-                <p className="break-all font-mono text-xs text-muted-foreground">b3c986e9298cce8be01027a60efca558a78f73a260d3a7cdab43e3955abf258a</p>
+                <p className="break-all font-mono text-xs text-muted-foreground">O ficheiro SHA-256 é publicado juntamente com a APK na mesma release. Descarregue-o para confirmar a integridade da versão obtida.</p>
                 <a className="font-medium text-primary underline underline-offset-4" href="https://github.com/hubrollbox/fact-knowledge-tool/releases/download/campo-v1.0.0/fkt-campo-android-release.apk.sha256" target="_blank" rel="noreferrer">Descarregar ficheiro SHA-256</a>
               </div>
             </CardContent>
