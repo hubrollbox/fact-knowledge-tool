@@ -9,6 +9,7 @@ import { ActiveModuleDashboardCards } from '@/components/dashboard/ActiveModuleD
 import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { DashboardSectionTitle } from '@/modules/experience/components/DashboardSectionTitle';
+import { QueryState } from '@/components/common/QueryState';
 
 export default function CoreDashboard() {
   const { isLoading, isError, isModulesError } = useModuloActivo();
@@ -25,12 +26,9 @@ export default function CoreDashboard() {
       <ActiveModuleDashboardCards />
       <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
         {isError && !isModulesError ? (
-          <section role="alert" className="col-span-full rounded-lg border border-destructive/40 bg-destructive/5 p-4">
-            <h2 className="font-medium">Não foi possível carregar o espaço de trabalho</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              O dashboard não consegue confirmar os módulos e os dados deste workspace. Verifique a ligação e tente novamente.
-            </p>
-          </section>
+          <div className="col-span-full">
+            <QueryState error="Não foi possível carregar o espaço de trabalho. O dashboard não consegue confirmar os módulos e os dados deste workspace. Verifique a ligação e tente novamente.">{null}</QueryState>
+          </div>
         ) : isLoading ? (
           <div className="col-span-full space-y-3" role="status" aria-label="A carregar o espaço de trabalho" aria-live="polite" aria-busy="true">
             <div aria-hidden="true" className="h-28 animate-pulse rounded-lg bg-muted" />
