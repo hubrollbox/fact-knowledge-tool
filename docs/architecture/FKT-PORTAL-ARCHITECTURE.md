@@ -279,3 +279,18 @@ O teste `fkt_portal_identity_and_memberships.test.sql` passou de 17 para 19 asse
 
 
 A experiência do Portal apresenta estados explícitos de carregamento/erro e nova tentativa para instruções, notificações, contextos do motorista, convites e utilizadores externos.
+
+
+## 20. Matriz de recursos e operações — contexto Fleet
+
+| Recurso | Motorista (concessão válida) | Gestão Fleet autorizada |
+|---|---|---|
+| Viatura/afectação | Consultar apenas a viatura da afectação concedida | Conceder ou revogar acesso à afectação |
+| Ocorrências | Criar e consultar as próprias; ver estado e resposta | Consultar ocorrências do workspace; responder e alterar estado |
+| Tarefas Core Fleet | Consultar publicações da afectação e confirmar recepção com nota opcional | Publicar tarefas existentes para a concessão e retirar publicação |
+| Checklists | Consultar e submeter respostas/observações | Criar, consultar resultados e retirar checklists pendentes |
+| Instruções | Consultar e confirmar leitura com nota opcional | Publicar, acompanhar confirmações e retirar instruções |
+| Notificações | Consultar as próprias e marcar como lidas | Geradas automaticamente pelos eventos autorizados; sem leitura geral das notificações pessoais |
+| Documentos/evidências | Sem acesso nesta implementação | Publicação/upload ainda bloqueados pela política transversal antimalware |
+
+A autorização é específica por organização, identidade externa, concessão, afectação, viatura e módulo activo. A interface não substitui a validação das RPCs. Não existe acesso à frota geral, contratos, Tesouraria, dados económicos ou registos de outros motoristas.
