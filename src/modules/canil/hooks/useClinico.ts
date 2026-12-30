@@ -5,14 +5,14 @@ import { useWorkspaceId } from './useWorkspaceId';
 import type { RegistoClinicoInsert, RegistoClinicoUpdate } from '../types/canil';
 
 function validarRegistoClinico(input: {
-  data_registo: string;
+  data_registo?: string;
   data_proxima?: string | null;
   custo?: number | null;
   estado_acompanhamento?: string | null;
   data_conclusao?: string | null;
 }) {
-  if (!input.data_registo) throw new Error('A data do registo é obrigatória.');
-  if (input.data_proxima && input.data_proxima < input.data_registo) {
+  if (input.data_registo === undefined && input.estado_acompanhamento === undefined) throw new Error('A data do registo é obrigatória.');
+  if (input.data_proxima && input.data_registo !== undefined && input.data_proxima < input.data_registo) {
     throw new Error('A próxima data não pode anteceder a data do registo.');
   }
   if (input.custo != null && (!Number.isFinite(Number(input.custo)) || Number(input.custo) < 0)) {
@@ -24,7 +24,7 @@ function validarRegistoClinico(input: {
   }
   if (estado === 'completed') {
     if (!input.data_conclusao) throw new Error('A data de conclusão é obrigatória.');
-    if (input.data_conclusao < input.data_registo) {
+    if (input.data_registo !== undefined && input.data_conclusao < input.data_registo) {
       throw new Error('A data de conclusão não pode anteceder a data do registo.');
     }
   } else if (input.data_conclusao) {
