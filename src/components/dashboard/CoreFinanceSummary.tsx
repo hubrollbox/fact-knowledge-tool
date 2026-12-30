@@ -201,17 +201,17 @@ export function CoreFinanceSummary() {
       <p className="text-xs text-muted-foreground">A receber e A pagar mostram compromissos abertos e respectivos saldos remanescentes, sem filtro temporal. O período seleccionado abaixo aplica-se apenas aos movimentos de caixa.</p>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {workspaceLoading || financeCapabilityQuery.isLoading || (canViewFinance && financeQuery.isLoading) ? (
-          [0, 1, 2, 3].map(value => <div key={value} className="h-28 animate-pulse rounded-lg bg-muted" />)
+          [0, 1, 2, 3].map(value => <div key={value} aria-hidden="true" className="h-28 animate-pulse rounded-lg bg-muted" />)
         ) : workspaceError ? (
-          <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace activo.</CardContent></Card>
+          <Card role="alert" aria-live="assertive"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace activo.</CardContent></Card>
         ) : !workspaceId ? (
           <Card><CardContent className="p-4 text-sm text-muted-foreground">Seleccione um workspace para consultar os indicadores financeiros.</CardContent></Card>
         ) : financeCapabilityQuery.isError ? (
-          <Card role="alert"><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4"><p className="text-sm text-muted-foreground">Não foi possível confirmar as permissões da Tesouraria.</p><button type="button" className="text-sm font-medium underline" onClick={() => void financeCapabilityQuery.refetch()} disabled={financeCapabilityQuery.isFetching}>Tentar novamente</button></CardContent></Card>
+          <Card role="alert" aria-live="assertive"><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4"><p className="text-sm text-muted-foreground">Não foi possível confirmar as permissões da Tesouraria.</p><button type="button" className="text-sm font-medium underline" onClick={() => void financeCapabilityQuery.refetch()} disabled={financeCapabilityQuery.isFetching}>Tentar novamente</button></CardContent></Card>
         ) : !canViewFinance ? (
           <Card><CardContent className="p-4 text-sm text-muted-foreground">Sem permissão para consultar os indicadores financeiros.</CardContent></Card>
         ) : financeQuery.isError ? (
-          <Card role="alert">
+          <Card role="alert" aria-live="assertive">
             <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
               <p className="text-sm text-muted-foreground">Não foi possível consultar os dados financeiros. Confirme o acesso à Tesouraria.</p>
               <button type="button" className="text-sm font-medium underline" onClick={() => void financeQuery.refetch()} disabled={financeQuery.isFetching}>Tentar novamente</button>
@@ -247,9 +247,9 @@ export function CoreFinanceSummary() {
         <Card>
           <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><ListTodo className="h-4 w-4" />Tarefas Core atrasadas</CardTitle></CardHeader>
           <CardContent className="flex items-center justify-between gap-3">
-            {workspaceLoading || overdueTasksQuery.isLoading ? <span className="text-sm text-muted-foreground">A carregar…</span> : !workspaceId ? <span className="text-sm text-muted-foreground">Sem workspace.</span> : workspaceError || overdueTasksQuery.isError ? (
+            {workspaceLoading || overdueTasksQuery.isLoading ? <span className="text-sm text-muted-foreground" role="status" aria-live="polite">A carregar…</span> : !workspaceId ? <span className="text-sm text-muted-foreground">Sem workspace.</span> : workspaceError || overdueTasksQuery.isError ? (
               <div className="space-y-1">
-                <p className="text-sm text-muted-foreground">Não foi possível confirmar a contagem.</p>
+                <p className="text-sm text-destructive" role="alert" aria-live="assertive">Não foi possível confirmar a contagem.</p>
                 <button type="button" className="text-xs font-medium underline" onClick={() => void overdueTasksQuery.refetch()} disabled={overdueTasksQuery.isFetching}>Tentar novamente</button>
               </div>
             ) : <strong className="text-2xl tabular-nums">{overdueTasksQuery.data}</strong>}
@@ -261,18 +261,18 @@ export function CoreFinanceSummary() {
         <DashboardWidgetHeader title="Movimento líquido do período" icon={<Wallet className="h-4 w-4" />} />
         {workspaceLoading || financeCapabilityQuery.isLoading || (canViewFinance && financeQuery.isLoading) ? (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {[0, 1, 2].map(value => <div key={value} className="h-24 animate-pulse rounded-lg bg-muted" />)}
+            {[0, 1, 2].map(value => <div key={value} aria-hidden="true" className="h-24 animate-pulse rounded-lg bg-muted" />)}
           </div>
         ) : workspaceError ? (
-          <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace activo.</CardContent></Card>
+          <Card role="alert" aria-live="assertive"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace activo.</CardContent></Card>
         ) : !workspaceId ? (
           <Card><CardContent className="p-4 text-sm text-muted-foreground">Seleccione um workspace para consultar os movimentos.</CardContent></Card>
         ) : financeCapabilityQuery.isError ? (
-          <Card role="alert"><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4"><p className="text-sm text-muted-foreground">Não foi possível confirmar as permissões financeiras.</p><button type="button" className="text-sm font-medium underline" onClick={() => void financeCapabilityQuery.refetch()} disabled={financeCapabilityQuery.isFetching}>Tentar novamente</button></CardContent></Card>
+          <Card role="alert" aria-live="assertive"><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4"><p className="text-sm text-muted-foreground">Não foi possível confirmar as permissões financeiras.</p><button type="button" className="text-sm font-medium underline" onClick={() => void financeCapabilityQuery.refetch()} disabled={financeCapabilityQuery.isFetching}>Tentar novamente</button></CardContent></Card>
         ) : !canViewFinance ? (
           <Card><CardContent className="p-4 text-sm text-muted-foreground">Sem permissão para consultar os movimentos financeiros.</CardContent></Card>
         ) : financeQuery.isError ? (
-          <Card role="alert">
+          <Card role="alert" aria-live="assertive">
             <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
               <p className="text-sm text-muted-foreground">Não foi possível calcular os movimentos do período.</p>
               <button type="button" className="text-sm font-medium underline" onClick={() => void financeQuery.refetch()} disabled={financeQuery.isFetching}>Tentar novamente</button>
@@ -312,7 +312,7 @@ export function CoreFinanceSummary() {
             </select>
           </label>
         </div>
-        {workspaceLoading || financeCapabilityQuery.isLoading || (canViewFinance && financeQuery.isLoading) ? <div className="h-64 animate-pulse rounded-lg bg-muted" /> : workspaceError ? <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace activo; o fluxo de caixa não pode ser apresentado.</CardContent></Card> : !workspaceId ? <Card><CardContent className="p-4 text-sm text-muted-foreground">Seleccione um workspace para consultar o fluxo de caixa.</CardContent></Card> : financeCapabilityQuery.isError ? <Card role="alert"><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4"><p className="text-sm text-muted-foreground">Não foi possível confirmar as permissões financeiras.</p><button type="button" className="text-sm font-medium underline" onClick={() => void financeCapabilityQuery.refetch()} disabled={financeCapabilityQuery.isFetching}>Tentar novamente</button></CardContent></Card> : !canViewFinance ? <Card><CardContent className="p-4 text-sm text-muted-foreground">Sem permissão para consultar o fluxo de caixa.</CardContent></Card> : financeQuery.isError ? <Card role="alert"><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4"><p className="text-sm text-muted-foreground">Não foi possível carregar os movimentos financeiros.</p><button type="button" className="text-sm font-medium underline" onClick={() => void financeQuery.refetch()} disabled={financeQuery.isFetching}>Tentar novamente</button></CardContent></Card> : cashflow.length === 0 ? <Card><CardContent className="p-4 text-sm text-muted-foreground">Ainda não existem contas para apresentar o fluxo de caixa.</CardContent></Card> : cashflow.map(series => (
+        {workspaceLoading || financeCapabilityQuery.isLoading || (canViewFinance && financeQuery.isLoading) ? <div aria-hidden="true" className="h-64 animate-pulse rounded-lg bg-muted" /> : workspaceError ? <Card role="alert" aria-live="assertive"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace activo; o fluxo de caixa não pode ser apresentado.</CardContent></Card> : !workspaceId ? <Card><CardContent className="p-4 text-sm text-muted-foreground">Seleccione um workspace para consultar o fluxo de caixa.</CardContent></Card> : financeCapabilityQuery.isError ? <Card role="alert" aria-live="assertive"><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4"><p className="text-sm text-muted-foreground">Não foi possível confirmar as permissões financeiras.</p><button type="button" className="text-sm font-medium underline" onClick={() => void financeCapabilityQuery.refetch()} disabled={financeCapabilityQuery.isFetching}>Tentar novamente</button></CardContent></Card> : !canViewFinance ? <Card><CardContent className="p-4 text-sm text-muted-foreground">Sem permissão para consultar o fluxo de caixa.</CardContent></Card> : financeQuery.isError ? <Card role="alert" aria-live="assertive"><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4"><p className="text-sm text-muted-foreground">Não foi possível carregar os movimentos financeiros.</p><button type="button" className="text-sm font-medium underline" onClick={() => void financeQuery.refetch()} disabled={financeQuery.isFetching}>Tentar novamente</button></CardContent></Card> : cashflow.length === 0 ? <Card><CardContent className="p-4 text-sm text-muted-foreground">Ainda não existem contas para apresentar o fluxo de caixa.</CardContent></Card> : cashflow.map(series => (
           <Card key={series.assetCode}>
             <CardHeader className="pb-1"><CardTitle className="text-sm">{series.assetCode}</CardTitle></CardHeader>
             <CardContent>
