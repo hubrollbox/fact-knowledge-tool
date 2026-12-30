@@ -10,6 +10,8 @@ interface DashboardMetricCardProps {
 }
 
 export function DashboardMetricCard({ title, value, description, icon, loading = false }: DashboardMetricCardProps) {
+  const hasError = !loading && value === '—' && /não foi possível carregar/i.test(description);
+
   return (
     <Card aria-busy={loading} className="h-full min-w-0">
       <CardContent className="flex h-full items-start justify-between gap-3 p-4">
@@ -18,9 +20,15 @@ export function DashboardMetricCard({ title, value, description, icon, loading =
           {loading ? (
             <span role="status" aria-label={`A carregar: ${title}`} className="block h-8 w-16 animate-pulse rounded bg-muted" />
           ) : (
-            <p className="break-words text-xl font-semibold tabular-nums sm:text-2xl" aria-live="polite">{value}</p>
+            <p
+              className={`break-words text-xl font-semibold tabular-nums sm:text-2xl ${hasError ? 'text-destructive' : ''}`}
+              aria-live={hasError ? 'assertive' : 'polite'}
+              role={hasError ? 'alert' : undefined}
+            >
+              {value}
+            </p>
           )}
-          <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
+          <p className={`text-xs leading-relaxed ${hasError ? 'text-destructive' : 'text-muted-foreground'}`}>{description}</p>
         </div>
         <div className="shrink-0 rounded-md bg-muted p-2 text-muted-foreground" aria-hidden="true">{icon}</div>
       </CardContent>
