@@ -152,7 +152,7 @@ export function RelatorioVisita() {
   const acoesQuery = useAcoes(id);
   const { data: acoes, isLoading: acoesLoading } = acoesQuery;
   const ocorrenciasLista = (ocorrencias ?? []) as Ocorrencia[];
-  const acoesLista = (acoes ?? []) as Array<{ id: string; ocorrencia_id: string | null; estado: string }>;
+  const acoesLista = (acoes ?? []) as Array<{ id: string; ocorrencia_id: string | null; estado: string; descricao: string; responsavel: string | null; prazo: string | null }>;
   const idsOcorrenciasRelatorio = ocorrenciasLista.filter((o) => o.visita_id === visita?.id).map((o) => o.id);
   const fotosVisitaQuery = useFotos({ visitaId });
   const { data: fotosVisita, isLoading: fotosLoading } = fotosVisitaQuery;
