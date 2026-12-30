@@ -19,8 +19,6 @@ import type { RegistoClinicoComAnimal, ReservaComAnimal } from '../types/canil';
 
 function useConsultasHoje() {
   const workspaceId = useWorkspaceId();
-  const { canWrite } = useWorkspaceRole();
-  const alterarEstado = useAlterarEstadoReserva();
   return useQuery({
     queryKey: ['canil_consultas_hoje', workspaceId],
     queryFn: async () => {
@@ -61,6 +59,7 @@ export function AgendaDiaria() {
   const { data: alertas, isLoading: alertasLoading, isError: alertasError, refetch: refetchAlertas } = useAlertasCuidados();
   const { data: consultas, isLoading: consultasLoading, isError: consultasError, refetch: refetchConsultas } = useConsultasHoje();
   const { canWrite } = useWorkspaceRole();
+  const alterarEstado = useAlterarEstadoReserva();
   const updateClinico = useUpdateRegistoClinico();
   const hoje = new Date();
   const hojeStr = format(hoje, 'yyyy-MM-dd');
