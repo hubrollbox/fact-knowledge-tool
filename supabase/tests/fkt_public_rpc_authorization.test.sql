@@ -117,7 +117,7 @@ SELECT throws_ok(
              'b1331000-0000-4000-8000-000000000003',
              'Processo sem revisão') $$,
   '23514',
-  'A criação directa de um processo sem revisão de conflitos é rejeitada'
+  'A revisão de conflitos é obrigatória antes de criar um processo.'
 );
 
 -- The Lex subscription is a server-side prerequisite for both owner and editor.
