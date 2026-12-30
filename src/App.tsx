@@ -122,6 +122,7 @@ const ComplianceDashboard = lazy(() => import("./modules/compliance/pages/Compli
 const FleetDashboard = lazy(() => import("./modules/fleet/pages/FleetDashboard"));
 
 const queryClient = new QueryClient();
+const isDesktopApp = import.meta.env.MODE === "desktop";
 
 function ProcessoDetailRoute() {
   const { id } = useParams();
@@ -138,19 +139,19 @@ const App = () => (
           <Sonner />
           <Suspense fallback={<div role="status" aria-live="polite" className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">A carregar…</div>}>
           <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/sobre" element={<Sobre />} />
-            <Route path="/contacto" element={<Contacto />} />
-            <Route path="/downloads" element={<Downloads />} />
+            <Route path="/" element={isDesktopApp ? <Navigate to="/login" replace /> : <LandingPage />} />
+            <Route path="/sobre" element={isDesktopApp ? <Navigate to="/login" replace /> : <Sobre />} />
+            <Route path="/contacto" element={isDesktopApp ? <Navigate to="/login" replace /> : <Contacto />} />
+            <Route path="/downloads" element={isDesktopApp ? <Navigate to="/login" replace /> : <Downloads />} />
 
             <Route path="/login" element={<Login />} />
             <Route path="/convite/aceitar" element={<ProtectedRoute allowNoWorkspace><AceitarConviteWorkspace /></ProtectedRoute>} />
             <Route path="/aceitar-termos" element={<ProtectedRoute allowNoWorkspace><AceitarTermos /></ProtectedRoute>} />
             <Route path="/redefinir-palavra-passe" element={<RedefinirPalavraPasse />} />
-            <Route path="/precos" element={<PrecosUtilizacao />} />
-            <Route path="/precos/programa-fundador" element={<ProgramaFundador />} />
-            <Route path="/como-funciona" element={<ComoFunciona />} />
-            <Route path="/novidades" element={<Novidades />} />
+            <Route path="/precos" element={isDesktopApp ? <Navigate to="/login" replace /> : <PrecosUtilizacao />} />
+            <Route path="/precos/programa-fundador" element={isDesktopApp ? <Navigate to="/login" replace /> : <ProgramaFundador />} />
+            <Route path="/como-funciona" element={isDesktopApp ? <Navigate to="/login" replace /> : <ComoFunciona />} />
+            <Route path="/novidades" element={isDesktopApp ? <Navigate to="/login" replace /> : <Novidades />} />
             <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><AdminRoute><AppLayout><GlobalAdminConsole /></AppLayout></AdminRoute></ProtectedRoute>} />
             <Route path="/campo" element={<ProtectedRoute allowNoWorkspace><CampoEntry /></ProtectedRoute>} />
             <Route path="/campo/hoje" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Campo"><CampoHoje /></CampoAppLayout></ProtectedRoute>} />
@@ -237,16 +238,16 @@ const App = () => (
             <Route path="/obras/:id/visita/:visitaId/relatorio" element={<ProtectedRoute module="obras"><RelatorioVisita /></ProtectedRoute>} />
             <Route path="/obras/:id/ocorrencia/:ocorrenciaId" element={<ProtectedRoute module="obras"><AppLayout><OcorrenciaDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/obras/:id/visita/:visitaId" element={<ProtectedRoute module="obras"><AppLayout><VisitaDetail /></AppLayout></ProtectedRoute>} />
-            <Route path="/aplicacoes" element={<ModulosHub />} />
-            <Route path="/aplicacoes/addons" element={<AddonsCatalog />} />
-            <Route path="/modulos" element={<Navigate to="/aplicacoes" replace />} />
-            <Route path="/modulos/canil" element={<Navigate to="/modulos/vet" replace />} />
-            <Route path="/modulos/:slug" element={<ModuloDetalhe />} />
-            <Route path="/termos" element={<Termos />} />
-            <Route path="/privacidade" element={<Privacidade />} />
-            <Route path="/licenca" element={<Licenca />} />
-            <Route path="/seguranca" element={<Seguranca />} />
-            <Route path="*" element={<NotFound />} />
+            <Route path="/aplicacoes" element={isDesktopApp ? <Navigate to="/login" replace /> : <ModulosHub />} />
+            <Route path="/aplicacoes/addons" element={isDesktopApp ? <Navigate to="/login" replace /> : <AddonsCatalog />} />
+            <Route path="/modulos" element={isDesktopApp ? <Navigate to="/login" replace /> : <Navigate to="/aplicacoes" replace />} />
+            <Route path="/modulos/canil" element={isDesktopApp ? <Navigate to="/login" replace /> : <Navigate to="/modulos/vet" replace />} />
+            <Route path="/modulos/:slug" element={isDesktopApp ? <Navigate to="/login" replace /> : <ModuloDetalhe />} />
+            <Route path="/termos" element={isDesktopApp ? <Navigate to="/login" replace /> : <Termos />} />
+            <Route path="/privacidade" element={isDesktopApp ? <Navigate to="/login" replace /> : <Privacidade />} />
+            <Route path="/licenca" element={isDesktopApp ? <Navigate to="/login" replace /> : <Licenca />} />
+            <Route path="/seguranca" element={isDesktopApp ? <Navigate to="/login" replace /> : <Seguranca />} />
+            <Route path="*" element={isDesktopApp ? <Navigate to="/login" replace /> : <NotFound />} />
           </Routes>
           </Suspense>
         </AuthProvider>
