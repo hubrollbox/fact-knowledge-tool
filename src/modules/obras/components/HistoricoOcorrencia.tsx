@@ -106,7 +106,7 @@ export function HistoricoOcorrencia({ ocorrenciaId }: { ocorrenciaId: string }) 
             return (
               <li key={event.id} className="border-l-2 border-muted pl-3 space-y-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="text-xs font-medium">{OPERACOES[event.operacao] ?? event.operacao} · {ENTIDADES[event.entidade] ?? event.entidade.replaceAll('_', ' ')}</span>
+                  <span className="text-xs font-medium">{OPERACOES[event.operacao] ?? event.operacao} · {ENTIDADES[event.entidade] ?? event.entidade.replace(/_/g, ' ')}</span>
                   <time className="text-[11px] text-muted-foreground">{new Date(event.ocorrido_em).toLocaleString('pt-PT')}</time>
                 </div>
                 {changes.length > 0 && (
