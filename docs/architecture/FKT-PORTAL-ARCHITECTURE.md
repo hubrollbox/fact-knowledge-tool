@@ -1,0 +1,134 @@
+# FKT Portal — arquitectura transversal
+
+**Estado:** decisão de arquitectura aprovada e plano de implementação.  
+**Issue:** #1134  
+**Primeiro contexto:** FKT Frota — Portal do Motorista.
+
+## 1. Decisão
+
+O FKT Portal é uma capacidade transversal do FKT, com **um portal por organização e uma identidade externa comum por pessoa**. Não existem contas, autenticações ou portais independentes por módulo.
+
+A mesma identidade externa pode relacionar-se com várias organizações e utilizar vários contextos de módulos. A navegação apresenta apenas os contextos para os quais existem concessões activas; cada módulo conserva o seu próprio modelo de recursos, operações e autorização.
+
+O portal é uma experiência separada da aplicação interna, mas utiliza a mesma plataforma, autenticação Supabase e backend. Não é um workspace, não altera o workspace activo e não concede membership interna.
+
+## 2. Conceitos e fronteiras
+
+- **Identidade externa:** utilizador autenticado em `auth.users`; a autenticação é comum à plataforma.
+- **Relação de portal:** relação explícita entre identidade externa e organização/workspace. Não é uma linha em `workspace_members`.
+- **Convite:** autorização pendente para estabelecer essa relação; token aleatório, de uso único, persistido apenas como hash, email verificado coincidente e validade limitada.
+- **Contexto:** experiência funcional fornecida por um módulo (por exemplo, Motorista em Frota).
+- **Concessão:** autorização explícita para um recurso e operações específicas. É sempre propriedade do módulo que conhece e valida o recurso.
+- **Revogação:** invalida consultas e mutações seguintes no servidor; a interface não é fonte de autorização.
+
+Não usar um identificador de recurso polimórfico como prova de integridade referencial. Cada módulo deve manter as suas relações tipadas e FKs para os seus próprios recursos.
+
+## 3. Reutilização e não reutilização
+
+Reutilizar:
+- Supabase Auth e identidade autenticada;
+- componentes visuais, infraestrutura de navegação e notificações quando compatíveis;
+- Core Entities para identidade da pessoa, sem duplicar nome/contactos;
+- mecanismos de auditoria existentes quando o contrato e as permissões forem adequados.
+
+Não reutilizar como autorização genérica:
+- `workspace_members` ou `workspace_invites`: são pertença e convites de utilizadores internos;
+- grants Inspect (#172): são limitados a auditorias Inspect e conteúdo publicado;
+- acesso externo Works (#119): é específico de obra/tarefa e permanece autónomo;
+- capacidades Fleet de membros internos: pressupõem membership e não autorizam utilizadores externos.
+
+## 4. Separação de experiência
+
+A rota do portal tem de:
+- validar apenas sessão/autenticação antes de descobrir contextos externos;
+- não chamar `useModuloActivo`, `useWorkspaceRole` nem resolver workspace activo;
+- não passar pelo `ProtectedRoute` interno que exige workspace;
+- carregar os contextos por consultas/RPC autorizadas no servidor;
+- manter links directos sujeitos à mesma autorização que a navegação;
+- suportar contas com e sem workspace próprio sem mudar o workspace activo.
+
+A interface deve ser responsiva e adequada a telemóvel. A experiência interna de gestão de convites/concessões pertence ao workspace e exige permissões internas.
+
+## 5. Modelo de autorização
+
+Princípios obrigatórios:
+1. deny by default e menor privilégio;
+2. organização de origem identificada no servidor;
+3. concessão ligada a recurso tipado do módulo;
+4. operações permitidas enumeradas e validadas no servidor;
+5. dados pessoais e documentos minimizados;
+6. nenhum acesso por associação de nome/email;
+7. isolamento entre organizações, utilizadores e recursos;
+8. revogação revalidada em cada pedido;
+9. histórico append-only de convites, aceitação, concessão, alteração e revogação;
+10. notificações sem conteúdo que o destinatário não esteja autorizado a consultar.
+
+O portal não deve expor directamente tabelas internas se estas contiverem colunas/notas que não possam ser publicadas. Preferir RPCs/projecções com campos permitidos. RLS protege linhas, não oculta colunas.
+
+## 6. Primeiro contexto — Portal do Motorista (FKT Frota)
+
+A relação entre a identidade externa e o condutor é estabelecida explicitamente por um responsável autorizado, através da entidade pessoal Core e de uma afectação Fleet concreta. Não inferir identidade por nome, email, matrícula ou autoria de registos.
+
+Capacidades previstas, concedidas individualmente:
+- consultar viatura(s) actualmente atribuída(s) e campos operacionais publicados;
+- consultar instruções/tarefas destinadas ao motorista;
+- confirmar recepção de instruções;
+- comunicar avaria ou ocorrência;
+- responder a pedidos/checklists;
+- submeter fotografias/evidências apenas nos fluxos autorizados;
+- consultar documentos expressamente publicados para si.
+
+Exclusões por defeito:
+- frota geral e dados de outros motoristas;
+- contratos, dados financeiros, Tesouraria, rentabilidade e importações;
+- dados pessoais/documentos de outros condutores;
+- operações de gestão, aprovação ou edição de registos internos.
+
+Afectações terminadas, suspensas ou revogadas deixam de disponibilizar contexto operacional. O histórico interno permanece preservado.
+
+## 7. Evolução por etapas
+
+### Etapa A — fundação transversal
+- modelo de relação externa por organização sem membership interna;
+- convite de uso único e aceitação autenticada;
+- histórico e revogação;
+- guarda de sessão e layout independentes do workspace;
+- gestão interna de utilizadores e convites.
+
+### Etapa B — ligação Fleet
+- relação explícita identidade externa ↔ entidade pessoal ↔ afectação;
+- grants tipados por afectação e permissões enumeradas;
+- funções/RPCs e RLS para leitura e operações autorizadas;
+- testes negativos de isolamento e revogação.
+
+### Etapa C — experiência do motorista
+- início/resumo do motorista;
+- viatura e afectação activa;
+- instruções e tarefas;
+- comunicação de ocorrências;
+- checklists e evidências;
+- documentos publicados.
+
+### Etapa D — adaptação a outros módulos
+Cada módulo define os seus recursos publicáveis, permissões e operações. A existência do FKT Portal não concede automaticamente acesso externo a qualquer módulo.
+
+## 8. Critérios mínimos antes de disponibilizar
+
+- conta externa sem workspace próprio e com workspace próprio;
+- mesma conta com relações em várias organizações;
+- email verificado e token único/expirável;
+- convite não aceite, expirado, consumido e revogado;
+- revogação enquanto a sessão permanece aberta;
+- tentativa de trocar IDs de workspace, afectação, activo e documento;
+- acesso directo a rota/API/Storage sem grant;
+- isolamento entre dois motoristas e duas organizações;
+- ausência de membership interna criada pelo convite;
+- registos de auditoria sem tokens, URLs assinadas ou conteúdo sensível desnecessário.
+
+## 9. Limites de implementação
+
+- Não aplicar migrations à Supabase oficial sem autorização expressa.
+- Não activar o módulo Frota em workspaces de produção nem criar dados reais de teste.
+- Não tornar o envio de email pago um requisito da fundação; permitir entrega manual segura da ligação de convite. Qualquer integração de email é opcional e sujeita à configuração/custo.
+- Não prometer revogação instantânea de URLs assinadas já emitidas; preferir download autenticado com revalidação quando a revogação imediata for requisito.
+- Não marcar como concluído o que só está documentado ou coberto por testes estruturais.
