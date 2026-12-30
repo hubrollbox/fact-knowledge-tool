@@ -146,8 +146,9 @@ Deno.serve(async (req: Request) => {
       .select("id")
       .eq("revolut_subscription_id", event.subscription_id);
 
-    let { data: localSubscription, error: lookupError } = await query.maybeSingle();
+    const { data: initialLocalSubscription, error: lookupError } = await query.maybeSingle();
     if (lookupError) throw lookupError;
+    let localSubscription = initialLocalSubscription;
 
     if (!localSubscription && typeof event.external_reference === "string") {
       const fallback = await admin.from("fkt_workspace_subscriptions")
