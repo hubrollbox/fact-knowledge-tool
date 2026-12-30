@@ -331,3 +331,14 @@ Foram acrescentadas as suites `src/pages/portal/PortalHome.test.tsx` (estado sem
 - FKT Campo Android release run `52834027741` passou no mesmo commit.
 - Build FKT Escritório desktop instalável run `52834027735` passou no mesmo commit.
 - Estes resultados validam os builds/testes automatizados, não substituem o teste runtime com contas reais nem autorizam aplicar migrations à Supabase oficial.
+
+
+## 25. Entrada no FKT Campo para utilizadores externos — 30/12/2026
+
+- A aplicação Android FKT Campo disponibiliza uma escolha explícita no ecrã inicial: «Sou colaborador» encaminha para \`/campo\`; «Tenho acesso externo» encaminha para \`/portal\`.
+- As rotas \`/portal\` e \`/portal/convite/aceitar\` são carregadas na aplicação Campo e continuam protegidas por \`PortalAuthRoute\`. A rota interna \`/campo\` mantém \`ProtectedRoute\`; não foi criada membership nem perfil interno para o utilizador externo.
+- A experiência do motorista reutiliza o Portal existente e as RPCs Fleet já implementadas; não duplica o contexto nem cria uma segunda aplicação de motorista.
+- A escolha inicial evita inferir o tipo de utilizador pela existência de workspace próprio: uma identidade pode ser interna numa organização e externa noutra.
+- Limite confirmado: esta integração permite abrir o Portal a partir da aplicação instalada. A abertura automática de ligações de convite no APK (Android App Links/deep links) não está configurada, porque ainda não existe domínio FKT confirmado nem ficheiro de associação Android para esse domínio. Os convites continuam a poder ser aceites pelo navegador e o utilizador pode abrir depois o Portal na aplicação.
+- O teste de componente cobre a separação dos dois destinos. CI e Database Tests deste commit ficam sujeitos aos resultados dos workflows.
+
