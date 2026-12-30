@@ -252,6 +252,19 @@ SELECT is(
   2,
   'A gestão atribui checklists configuráveis ao motorista autorizado'
 );
+SELECT ok(
+  public.fleet_portal_publish_instruction(
+    (SELECT id FROM driver_portal_grant),
+    'Procedimento de abastecimento',
+    'Abastecer apenas nos postos autorizados e guardar o comprovativo.'
+  ) IS NOT NULL,
+  'A gestão publica uma instrução independente sem criar tarefa no Core'
+);
+CREATE TEMP TABLE driver_portal_instruction(id uuid);
+INSERT INTO driver_portal_instruction(id)
+SELECT instruction_id
+FROM public.fleet_portal_list_instructions('b1180000-0000-4000-8000-000000000001')
+WHERE title='Procedimento de abastecimento';
 RESET ROLE;
 
 
@@ -332,6 +345,28 @@ SELECT throws_ok(
   'É necessário responder a todos os itens do checklist',
   'O motorista não consegue submeter uma resposta nula'
 );
+SELECT is(
+  (SELECT count(*)::integer FROM public.fleet_portal_my_instructions()),
+  1,
+  'O motorista consulta apenas instruções publicadas para a sua afectação'
+);
+SELECT is(
+  public.fleet_portal_acknowledge_instruction(
+    (SELECT id FROM driver_portal_instruction),
+    'Li e vou cumprir o procedimento.'
+  ),
+  true,
+  'O motorista consegue confirmar a leitura da instrução'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fleet_portal_my_instructions()
+    WHERE instruction_id=(SELECT id FROM driver_portal_instruction)
+      AND status='acknowledged'
+      AND acknowledgement_note='Li e vou cumprir o procedimento.'
+  ),
+  'A confirmação e a nota do motorista ficam registadas'
+);
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
@@ -356,6 +391,15 @@ SELECT ok(
       AND status='completed' AND notes='Verificação concluída sem anomalias.'
   ),
   'A gestão consulta as respostas e o resultado submetido pelo motorista'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fleet_portal_list_instructions('b1180000-0000-4000-8000-000000000001')
+    WHERE instruction_id=(SELECT id FROM driver_portal_instruction)
+      AND status='acknowledged'
+      AND acknowledgement_note='Li e vou cumprir o procedimento.'
+  ),
+  'A gestão acompanha a confirmação da instrução independente'
 );
 RESET ROLE;
 
@@ -397,6 +441,9 @@ SELECT ok(
   AND to_regclass('private.fleet_driver_portal_checklists') IS NOT NULL
   AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_checklists','SELECT')
   AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_checklist_events','SELECT')
+  AND to_regclass('private.fleet_driver_portal_instructions') IS NOT NULL
+  AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_instructions','SELECT')
+  AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_instruction_events','SELECT')
   AND to_regclass('private.fkt_portal_notifications') IS NOT NULL
   AND (SELECT relrowsecurity FROM pg_class WHERE oid='private.fkt_portal_notifications'::regclass)
   AND NOT has_table_privilege('authenticated','private.fkt_portal_notifications','SELECT'),
@@ -655,6 +702,13 @@ SELECT ok(
     SELECT 1 FROM private.fleet_driver_portal_checklist_events
     WHERE checklist_id=(SELECT id FROM driver_portal_checklist WHERE kind='pending')
       AND event_type='revoked'
+  AND EXISTS (
+    SELECT 1 FROM private.fleet_driver_portal_instructions
+    WHERE id=(SELECT id FROM driver_portal_instruction) AND status='revoked'
+  )
+  AND EXISTS (
+    SELECT 1 FROM private.fleet_driver_portal_instruction_events
+    WHERE instruction_id=(SELECT id FROM driver_portal_instruction) AND event_type='revoked'
   ),
   'A revogação externa revoga e audita concessões, tarefas e checklists pendentes'
 );
