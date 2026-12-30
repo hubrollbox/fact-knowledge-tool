@@ -278,7 +278,7 @@ O teste `fkt_portal_identity_and_memberships.test.sql` passou de 17 para 19 asse
 - O teste Fleet passou a 52 asserções, incluindo publicação independente, consulta, confirmação, visibilidade para a gestão, privacidade, isolamento entre motoristas, imutabilidade do histórico, notificação da publicação e revogação em cascata. Execução ainda pendente.
 
 
-A experiência do Portal apresenta estados explícitos de carregamento/erro e nova tentativa para instruções, notificações, contextos do motorista, convites e utilizadores externos.
+A experiência do Portal apresenta estados explícitos de carregamento/erro e nova tentativa para instruções, notificações, contextos do motorista, operações Fleet, convites e utilizadores externos.
 
 
 ## 20. Matriz de recursos e operações — contexto Fleet
