@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { useObrasWorkspace } from './useObrasWorkspace';
-import type { ObraInsert, Visita, VisitaInsert, OcorrenciaInsert, AcaoInsert } from '../types/obras';
+import type { Obra, ObraInsert, Visita, VisitaInsert, OcorrenciaInsert, AcaoInsert } from '../types/obras';
 import { useAuth } from '@/contexts/AuthContext';
 import { criarOperacaoOffline, guardarOperacaoOffline, actualizarRegistoPendenteOffline, isFalhaDeLigacao, listarOperacoesOffline, guardarSnapshotOffline, obterSnapshotOffline, listarSnapshotsOffline, compararCamposOffline } from '../offline/offlineStore';
 
@@ -22,7 +22,7 @@ export function useObras() {
         return data;
       } catch (error) {
         if (!isFalhaDeLigacao(error) || !user?.id) throw error;
-        const snapshot = await obterSnapshotOffline<any[]>(user.id, ws!, '__lista__', 'obra');
+        const snapshot = await obterSnapshotOffline<Obra[]>(user.id, ws!, '__lista__', 'obra');
         if (snapshot === null) throw error;
         return snapshot;
       }
@@ -44,7 +44,7 @@ export function useObra(id?: string) {
         return data;
       } catch (error) {
         if (!isFalhaDeLigacao(error) || !user?.id || !ws) throw error;
-        return await obterSnapshotOffline<any>(user.id, ws, id!, 'obra');
+        return await obterSnapshotOffline<Obra>(user.id, ws, id!, 'obra');
       }
     },
   });
