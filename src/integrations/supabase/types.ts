@@ -12384,6 +12384,10 @@ export type Database = {
       }
     }
     Functions: {
+      fkt_workspace_active_modules: {
+        Args: { _workspace_id: string }
+        Returns: { module_slug: string }[]
+      }
       fkt_fleet_can: {
         Args: { _workspace_id: string; _capability: string }
         Returns: boolean
