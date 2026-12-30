@@ -13,9 +13,12 @@ export function DashboardSectionTitle({
   className,
 }: DashboardSectionTitleProps) {
   const Heading = level === 3 ? 'h3' : 'h2';
+  const hierarchyClass = level === 3
+    ? 'text-xs font-semibold tracking-wide text-muted-foreground'
+    : 'text-sm font-semibold uppercase tracking-wide text-muted-foreground';
 
   return (
-    <Heading className={cn('text-sm font-semibold uppercase tracking-wide text-muted-foreground', className)}>
+    <Heading className={cn(hierarchyClass, className)}>
       {children}
     </Heading>
   );
