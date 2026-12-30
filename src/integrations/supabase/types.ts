@@ -1242,6 +1242,17 @@ export type Database = {
           },
         ]
       }
+      core_task_projects: {
+        Row: { created_at: string; created_by: string; project_id: string; task_id: string; workspace_id: string }
+        Insert: { created_at?: string; created_by?: string; project_id: string; task_id: string; workspace_id: string }
+        Update: { created_at?: string; created_by?: string; project_id?: string; task_id?: string; workspace_id?: string }
+        Relationships: [
+          { foreignKeyName: "core_task_projects_workspace_id_fkey"; columns: ["workspace_id"]; isOneToOne: false; referencedRelation: "workspaces"; referencedColumns: ["id"] },
+          { foreignKeyName: "core_task_projects_task_workspace_fk"; columns: ["task_id", "workspace_id"]; isOneToOne: false; referencedRelation: "core_tasks"; referencedColumns: ["id", "workspace_id"] },
+          { foreignKeyName: "core_task_projects_project_workspace_fk"; columns: ["project_id", "workspace_id"]; isOneToOne: false; referencedRelation: "core_projects"; referencedColumns: ["id", "workspace_id"] }
+        ]
+      }
+
       core_subject_tasks: {
         Row: {
           created_at: string
@@ -12387,6 +12398,7 @@ export type Database = {
       }
     }
     Functions: {
+      save_core_task_projects: { Args: { p_workspace_id: string; p_task_id: string; p_project_ids?: string[] }; Returns: undefined }
       fkt_workspace_active_modules: {
         Args: { _workspace_id: string }
         Returns: { module_slug: string }[]
