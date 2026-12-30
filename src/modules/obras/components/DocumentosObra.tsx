@@ -43,6 +43,8 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
 
   const { data: visitas } = useVisitas(obraId);
   const { data: ocorrencias } = useOcorrencias(obraId);
+  const visitasLista = (visitas ?? []) as Array<{ id: string; data_visita: string; tecnico: string | null }>;
+  const ocorrenciasLista = (ocorrencias ?? []) as Array<{ id: string; titulo: string }>;
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['obras-documentos', workspaceId, obraId],
@@ -215,12 +217,12 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
             <div className="space-y-1"><Label htmlFor="doc-file">Ficheiro *</Label><Input id="doc-file" name="document-file" type="file" accept=".pdf,.docx,.xlsx,.pptx,.txt,.jpg,.jpeg,.png" required /></div>
             <div className="space-y-1"><Label htmlFor="doc-visit">Associar a visita (opcional)</Label>
               <select id="doc-visit" value={visitaId} onChange={(e) => setVisitaId(e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
-                <option value="">Sem associação</option>{(visitas ?? []).map((v) => <option key={v.id} value={v.id}>{new Date(v.data_visita).toLocaleDateString('pt-PT')} · {v.tecnico || 'Visita'}</option>)}
+                <option value="">Sem associação</option>{visitasLista.map((v) => <option key={v.id} value={v.id}>{new Date(v.data_visita).toLocaleDateString('pt-PT')} · {v.tecnico || 'Visita'}</option>)}
               </select>
             </div>
             <div className="space-y-1"><Label htmlFor="doc-occurrence">Associar a ocorrência (opcional)</Label>
               <select id="doc-occurrence" value={ocorrenciaId} onChange={(e) => setOcorrenciaId(e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
-                <option value="">Sem associação</option>{(ocorrencias ?? []).map((o) => <option key={o.id} value={o.id}>{o.titulo}</option>)}
+                <option value="">Sem associação</option>{ocorrenciasLista.map((o) => <option key={o.id} value={o.id}>{o.titulo}</option>)}
               </select>
             </div>
           </div>
