@@ -405,8 +405,7 @@ export default function PortalHome() {
                       {!item.read_at && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">Nova</span>}
                     </div>
                     <p className="text-xs text-muted-foreground">{item.workspace_name} · {item.vehicle_name}</p>
-                    {item.body && <p className="text-sm text-muted-foreground">{item.body}</p>}
-                    <p className="text-xs text-muted-foreground">{item.workspace_name} · {item.vehicle_name}</p>
+                    {item.body && <p className="text-sm text-muted-foreground">{item.body}</p>
                     <p className="text-xs text-muted-foreground">{new Date(item.created_at).toLocaleString('pt-PT')}</p>
                   </div>
                   {!item.read_at && (
