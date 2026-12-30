@@ -146,7 +146,7 @@ Cada módulo define os seus recursos publicáveis, permissões e operações. A 
 
 **Validação:** o workflow Supabase Database Tests do commit `91c20d7936dbb890b553c736ad80dac78ce18699` terminou com sucesso (run `52800614009`). O CI de frontend para o commit de integração das rotas ainda estava em fila na última consulta.
 
-**Ainda não implementado:** grants/contextos específicos por módulo, ligação identidade↔entidade pessoal↔afectação Fleet, experiência funcional do motorista, gestão/listagem/revogação de convites na interface, comunicação, tarefas, documentos e evidências. A fundação de identidade não deve ser apresentada como Portal do Motorista concluído.
+**Estado actualizado:** grants/contextos Fleet, ligação identidade↔entidade pessoal↔afectação, experiência inicial do motorista, gestão de utilizadores/convites, comunicação de ocorrências, publicação de tarefas Core e checklists estão implementados em código. A validação CI/BD/runtime e os contextos adicionais de outros módulos permanecem pendentes. Documentos e evidências dependem dos controlos antimalware do Core.
 
 A migration permanece apenas no repositório. Não foi aplicada à Supabase oficial.
 
@@ -161,7 +161,7 @@ Foi acrescentada uma primeira capacidade específica do módulo Frota:
 - revogação por Owner e histórico append-only;
 - gestão interna em `/fleet/portal`, ligada ao dashboard Fleet.
 
-**Limite deliberado desta primeira fatia:** é apenas leitura da viatura atribuída. Ainda não existem tarefas/instruções do motorista, confirmações, comunicação de avarias, checklists, documentos partilhados ou upload de evidências. Estes fluxos exigem permissões e operações próprias, não devem ser simulados com acesso geral às tabelas Fleet.
+**Registo histórico:** a primeira fatia do Portal expôs apenas a leitura da viatura atribuída. As secções posteriores deste documento registam a implementação de tarefas Core publicadas, confirmações, comunicação de ocorrências e checklists. Documentos e evidências continuam bloqueados até existir o fluxo transversal seguro do Cofre.
 
 
 **Código Fleet integrado em `main` (validação CI pendente):**
@@ -186,7 +186,7 @@ Migration: `20261230190000_fkt_fleet_portal_incidents.sql`.
 Frontend: formulário no início do FKT Portal e lista de ocorrências em `/fleet/portal`.
 Testes pgTAP: envio autorizado, tentativa sobre viatura de terceiro, ausência de leitura directa e bloqueio após revogação.
 
-**Limites:** ainda não há resposta da gestão ao motorista, mudança de estado, anexos/fotografias, notificações push/email ou checklists. Não declarar o fluxo completo de comunicação enquanto essas operações não existirem.
+**Limites actuais:** resposta da gestão e estados já estão implementados; continuam pendentes anexos/fotografias e notificações push/email. Os checklists estão descritos na secção 15.
 
 
 ## 13. Gestão de convites e ciclo de ocorrências — 30/12/2026
@@ -225,7 +225,7 @@ Testes pgTAP: envio autorizado, tentativa sobre viatura de terceiro, ausência d
 - Migration: `20261230230000_fkt_portal_fleet_task_publication.sql`.
 - Testes pgTAP actualizados para publicação, consulta, confirmação e revogação em cascata.
 
-**Ainda não implementados:** checklists operacionais, anexos/fotografias, documentos Cofre e notificações. Os uploads continuam bloqueados pela política transversal antimalware pendente (#568–#573); não criar um caminho de Storage paralelo.
+**Ainda não implementados:** anexos/fotografias, documentos Cofre e notificações. Os uploads continuam bloqueados pela política transversal antimalware pendente (#568–#573); não criar um caminho de Storage paralelo.
 
 
 ## 15. Checklists operacionais do motorista — 30/12/2026
