@@ -28,6 +28,7 @@ type AttachmentOption = { id: string; label: string };
 
 export function FormResponses({ obraId, visitaId, occurrenceId, canWrite }: { obraId: string; visitaId: string; occurrenceId?: string; canWrite: boolean }) {
   const workspaceId = useObrasWorkspace();
+  const db = supabase as any;
   const queryClient = useQueryClient();
   const [drafts, setDrafts] = useState<Record<string, Record<string, unknown>>>({});
 
