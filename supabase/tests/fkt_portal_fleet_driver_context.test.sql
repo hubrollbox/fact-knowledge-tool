@@ -58,7 +58,7 @@ VALUES
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(30);
+SELECT plan(34);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
@@ -112,6 +112,8 @@ SELECT set_config('request.jwt.claims',jsonb_build_object(
   'email','fleet-portal-owner@example.test',
   'role','authenticated'
 )::text,true);
+CREATE TEMP TABLE driver_portal_checklist(id uuid,kind text);
+GRANT SELECT,INSERT ON driver_portal_checklist TO authenticated;
 CREATE TEMP TABLE driver_portal_task_grant(id uuid);
 GRANT SELECT,INSERT ON driver_portal_task_grant TO authenticated;
 CREATE TEMP TABLE driver_portal_incident(id uuid);
@@ -169,6 +171,25 @@ SELECT is(
   1,
   'A gestão publica explicitamente uma tarefa Core para o motorista autorizado'
 );
+INSERT INTO driver_portal_checklist(id,kind)
+SELECT public.fleet_portal_assign_checklist(
+  (SELECT id FROM driver_portal_grant),
+  'Verificação antes da deslocação',
+  'Confirmar as condições básicas da viatura.',
+  '["Pneus e rodas em condições","Luzes e sinalização funcionais"]'::jsonb
+), 'submitted';
+INSERT INTO driver_portal_checklist(id,kind)
+SELECT public.fleet_portal_assign_checklist(
+  (SELECT id FROM driver_portal_grant),
+  'Verificação pendente',
+  'Checklist adicional para teste de revogação.',
+  '["Documentos da viatura presentes"]'::jsonb
+), 'pending';
+SELECT is(
+  (SELECT count(*)::integer FROM driver_portal_checklist),
+  2,
+  'A gestão atribui checklists configuráveis ao motorista autorizado'
+);
 RESET ROLE;
 
 
@@ -208,6 +229,25 @@ SELECT ok(
   ),
   'A confirmação e a nota do motorista ficam visíveis no seu histórico'
 );
+SELECT is(
+  (SELECT count(*)::integer FROM public.fleet_portal_my_checklists()),
+  2,
+  'O motorista consulta apenas os checklists publicados para a sua afectação'
+);
+SELECT is(
+  public.fleet_portal_submit_checklist(
+    (SELECT id FROM driver_portal_checklist WHERE kind='submitted'),
+    (
+      SELECT jsonb_object_agg(x.item->>'id','ok')
+      FROM public.fleet_portal_my_checklists() c
+      CROSS JOIN LATERAL jsonb_array_elements(c.items) AS x(item)
+      WHERE c.checklist_id=(SELECT id FROM driver_portal_checklist WHERE kind='submitted')
+    ),
+    'Verificação concluída sem anomalias.'
+  ),
+  true,
+  'O motorista submete respostas completas ao checklist'
+);
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
@@ -224,6 +264,14 @@ SELECT ok(
       AND acknowledged_at IS NOT NULL
   ),
   'A gestão consegue acompanhar a confirmação de recepção da tarefa'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fleet_portal_list_checklists('b1180000-0000-4000-8000-000000000001')
+    WHERE checklist_id=(SELECT id FROM driver_portal_checklist WHERE kind='submitted')
+      AND status='completed' AND notes='Verificação concluída sem anomalias.'
+  ),
+  'A gestão consulta as respostas e o resultado submetido pelo motorista'
 );
 RESET ROLE;
 
@@ -478,8 +526,18 @@ SELECT ok(
     SELECT 1 FROM private.fleet_driver_portal_task_events
     WHERE grant_id=(SELECT id FROM driver_portal_task_grant)
       AND event_type='revoked'
+  )
+  AND EXISTS (
+    SELECT 1 FROM private.fleet_driver_portal_checklists
+    WHERE id=(SELECT id FROM driver_portal_checklist WHERE kind='pending')
+      AND status='revoked'
+  )
+  AND EXISTS (
+    SELECT 1 FROM private.fleet_driver_portal_checklist_events
+    WHERE checklist_id=(SELECT id FROM driver_portal_checklist WHERE kind='pending')
+      AND event_type='revoked'
   ),
-  'A revogação externa revoga e audita concessões Fleet e tarefas publicadas'
+  'A revogação externa revoga e audita concessões, tarefas e checklists pendentes'
 );
 
 SELECT * FROM finish();
