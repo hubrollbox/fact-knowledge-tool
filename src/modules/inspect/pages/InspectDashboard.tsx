@@ -170,8 +170,18 @@ function InspectPortfolio() {
     if (error) throw error;
   });
 
-  if (workspaceLoading || roleLoading || organisationQuery.isLoading) return <div className="mx-auto w-full max-w-3xl p-8"><QueryState loading skeletonRows={2}>{null}</QueryState></div>;
-  if (!workspace) return <p className="p-8">Não existe um workspace associado a esta conta.</p>;
+  if (workspaceLoading || roleLoading || organisationQuery.isLoading) return (
+    <DashboardPageContainer>
+      <PageHeader title="FKT Inspecção" description="Carteira de clientes e estabelecimentos" />
+      <QueryState loading skeletonRows={2}>{null}</QueryState>
+    </DashboardPageContainer>
+  );
+  if (!workspace) return (
+    <DashboardPageContainer>
+      <PageHeader title="FKT Inspecção" description="Carteira de clientes e estabelecimentos" />
+      <Card><CardContent className="pt-6"><p className="text-sm text-muted-foreground">Não existe um workspace associado a esta conta.</p></CardContent></Card>
+    </DashboardPageContainer>
+  );
   if (!activeModules.includes('inspect')) return (
     <DashboardPageContainer>
       <PageHeader title="FKT Inspecção" description="Carteira de clientes e estabelecimentos" />
@@ -183,20 +193,22 @@ function InspectPortfolio() {
     </DashboardPageContainer>
   );
   if (organisationQuery.isError) return (
-    <div className="mx-auto max-w-3xl p-8">
+    <DashboardPageContainer>
+      <PageHeader title="FKT Inspecção" description="Carteira de clientes e estabelecimentos" />
       <QueryState error="Não foi possível carregar a organização Inspect. Verifica as permissões e a migração da base de dados." onRetry={() => void organisationQuery.refetch()}>{null}</QueryState>
-    </div>
+    </DashboardPageContainer>
   );
 
   if (clientsQuery.isError || establishmentsQuery.isError || relationsQuery.isError) {
     return (
-      <div className="mx-auto max-w-3xl p-8">
+      <DashboardPageContainer>
+        <PageHeader title="FKT Inspecção" description="Carteira de clientes e estabelecimentos" />
         <QueryState error="Não foi possível carregar a carteira Inspect. Verifica as permissões e a migração da base de dados." onRetry={() => void Promise.all([
           clientsQuery.refetch(),
           establishmentsQuery.refetch(),
           relationsQuery.refetch(),
         ])}>{null}</QueryState>
-      </div>
+      </DashboardPageContainer>
     );
   }
 
