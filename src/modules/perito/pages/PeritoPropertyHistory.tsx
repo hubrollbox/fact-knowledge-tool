@@ -459,7 +459,7 @@ export function PeritoPropertyHistory() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {item.kind === 'inspection' && <Button asChild variant="outline" size="sm"><Link to={'/perito/processo/' + item.caseId + '/vistoria/' + item.id}>Abrir vistoria</Link></Button>}
-                    {item.kind === 'report' && <Button asChild variant="outline" size="sm"><Link to={'/perito/processo/' + item.caseId + '#perito-report-' + ('reportId' in item ? item.reportId : item.id)}>Abrir relatório</Link></Button>}
+                    {item.kind === 'report' && <Button asChild variant="outline" size="sm"><Link to={'/perito/processo/' + item.caseId + '#perito-report-' + item.reportId}>Abrir relatório</Link></Button>}
                     <Button asChild variant="ghost" size="sm"><Link to={'/perito/processo/' + item.caseId}>Abrir processo</Link></Button>
                   </div>
                 </CardContent></Card>;
