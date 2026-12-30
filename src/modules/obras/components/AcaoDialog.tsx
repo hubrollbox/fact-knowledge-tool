@@ -15,7 +15,7 @@ export function AcaoDialog({ obraId, ocorrencias, visitas = [], ocorrenciaId, vi
   const [f, setF] = useState(vazio);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await criar.mutateAsync({ obra_id: obraId, descricao: f.descricao.trim(), responsavel: f.responsavel || null, prazo: f.prazo || null, ocorrencia_id: f.ocorrencia_id === 'none' ? null : f.ocorrencia_id, visita_id: f.visita_id === 'none' ? null : f.visita_id, prioridade: f.prioridade } as any);
+    await criar.mutateAsync({ obra_id: obraId, descricao: f.descricao.trim(), responsavel: f.responsavel || null, prazo: f.prazo || null, ocorrencia_id: f.ocorrencia_id === 'none' ? null : f.ocorrencia_id, visita_id: f.visita_id === 'none' ? null : f.visita_id, prioridade: f.prioridade });
     setF(vazio); setOpen(false);
   };
   return (
