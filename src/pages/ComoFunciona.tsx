@@ -9,7 +9,7 @@ import { setPublicPageMetadata } from '@/lib/seo';
 
 const steps = [
   { number: '01', icon: ClipboardList, title: 'Registar', description: 'Registe actividades, observações, ocorrências e tarefas no contexto do trabalho a que pertencem.' },
-  { number: '02', icon: FolderKanban, title: 'Organizar', description: 'Relacione a informação com entidades, projectos, assuntos e responsáveis, de acordo com as ferramentas disponíveis.' },
+  { number: '02', icon: FolderKanban, title: 'Organizar', description: 'Relacione informação com entidades, projectos e assuntos; associe opcionalmente cada tarefa a um ou vários projectos.' },
   { number: '03', icon: FileCheck2, title: 'Reunir evidência', description: 'Associe documentos, fotografias e outros registos para preservar o contexto e o histórico.' },
   { number: '04', icon: Scale, title: 'Analisar e decidir', description: 'Consulte o que foi registado, acompanhe tarefas e use a informação reunida como apoio à decisão profissional.' },
 ];
