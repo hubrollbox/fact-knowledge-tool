@@ -589,3 +589,38 @@ Esta secção prevalece sobre notas históricas anteriores que indiquem que não
 - A APK Campo permanece identificada como experimental/debug.
 - O site FKT é o ponto público de descoberta. Nesta fase, os botões encaminham para os artefactos temporários do GitHub Actions; a distribuição permanente alojada no site continua pendente.
 - Não anunciar macOS nem APK Campo de produção enquanto não existirem artefactos e validação correspondentes.
+
+
+---
+
+## 18. Estado actual das aplicações instaláveis — 30-12-2026
+
+Esta secção substitui as decisões e estados históricos das secções 15 a 17 sempre que exista conflito. Os registos anteriores mantêm-se como histórico, não como estado actual.
+
+### FKT Campo — Android
+
+- Release publicada: [`campo-v1.0.0`](https://github.com/hubrollbox/fact-knowledge-tool/releases/tag/campo-v1.0.0).
+- APK: [`fkt-campo-android-release.apk`](https://github.com/hubrollbox/fact-knowledge-tool/releases/download/campo-v1.0.0/fkt-campo-android-release.apk).
+- Hash: [`fkt-campo-android-release.apk.sha256`](https://github.com/hubrollbox/fact-knowledge-tool/releases/download/campo-v1.0.0/fkt-campo-android-release.apk.sha256).
+- A instalação e o arranque inicial foram confirmados pelo utilizador num dispositivo Android. A validação funcional completa e a actualização entre versões continuam por concluir.
+
+### FKT Escritório — Windows, macOS e Linux
+
+- Release publicada: [`desktop-evaluation`](https://github.com/hubrollbox/fact-knowledge-tool/releases/tag/desktop-evaluation).
+- Windows: [`fkt-escritorio-windows.zip`](https://github.com/hubrollbox/fact-knowledge-tool/releases/download/desktop-evaluation/fkt-escritorio-windows.zip).
+- macOS: [`fkt-escritorio-macos.zip`](https://github.com/hubrollbox/fact-knowledge-tool/releases/download/desktop-evaluation/fkt-escritorio-macos.zip).
+- Linux: [`fkt-escritorio-linux.zip`](https://github.com/hubrollbox/fact-knowledge-tool/releases/download/desktop-evaluation/fkt-escritorio-linux.zip).
+- Manifesto de integridade: [`FKT-ESCRITORIO-SHA256SUMS.txt`](https://github.com/hubrollbox/fact-knowledge-tool/releases/download/desktop-evaluation/FKT-ESCRITORIO-SHA256SUMS.txt).
+- O arranque do build Desktop encaminha directamente para `/login`; as páginas institucionais públicas não são incluídas no build instalado. A instalação e o arranque inicial em Windows foram confirmados pelo utilizador. Os pacotes macOS/Linux estão publicados, mas a instalação nesses sistemas não está confirmada.
+
+### Página pública de transferências
+
+A página oficial é [`/downloads`](https://v0-fact-knowledge-tool.vercel.app/downloads). Os links directos da página apontam para os artefactos acima e para os respectivos ficheiros de checksum. Os ficheiros são alojados nas releases GitHub, não directamente no domínio FKT.
+
+### Limites que se mantêm
+
+- Os pacotes continuam identificados como versões de avaliação.
+- A validação funcional completa, o processo de actualização e a instalação nos três sistemas Desktop não estão confirmados.
+- A assinatura/notarização Desktop não está confirmada.
+- Não existe modo offline geral novo anunciado por estas alterações.
+- A existência de artefactos publicados não equivale a aprovação para utilização com dados reais ou confidenciais.
