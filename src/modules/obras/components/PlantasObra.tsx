@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- Supabase marker table types are regenerated in the follow-up schema sync; PDF.js render proxy types are loaded dynamically. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -36,9 +35,8 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
     queryKey: ['works-drawing-markers', workspaceId, obraId],
     enabled: !!workspaceId && !!obraId,
     queryFn: async () => {
-      const client = supabase as any;
       const [documents, versions, occurrences, markers] = await Promise.all([
-        client.from('obras_documentos').select('id,titulo,categoria,codigo_desenho').eq('workspace_id', workspaceId).eq('obra_id', obraId).eq('categoria', 'desenho_tecnico').order('created_at', { ascending: false }),
+        supabase.from('obras_documentos').select('id,titulo,categoria,codigo_desenho').eq('workspace_id', workspaceId).eq('obra_id', obraId).eq('categoria', 'desenho_tecnico').order('created_at', { ascending: false }),
         client.from('obras_documento_versoes').select('id,documento_id,numero_versao,revisao,nome_ficheiro,mime_type,storage_path,created_at').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('numero_versao', { ascending: false }),
         client.from('obras_ocorrencias').select('id,titulo,estado').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('created_at', { ascending: false }),
         client.from('obras_planta_marcacoes').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId),
@@ -78,6 +76,7 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
   useEffect(() => {
     let cancelled = false;
     let renderTask: { cancel: () => void } | undefined;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- PDF.js page proxy is supplied by its dynamically loaded runtime.
     let pdfDocument: { getPage: (page: number) => Promise<any>; numPages: number; destroy: () => Promise<void> } | undefined;
     let nextImageUrl = '';
     const canvas = canvasRef.current;
@@ -109,6 +108,7 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
           canvas.width = Math.ceil(viewport.width);
           canvas.height = Math.ceil(viewport.height);
           renderTask = page.render({ canvasContext: context, viewport });
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- PDF.js render task is dynamically loaded.
           await (renderTask as any).promise;
           if (cancelled) return;
         } else if (selectedVersion.mime_type.startsWith('image/')) {
@@ -142,7 +142,7 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
 
   const saveMarker = async (geometry: 'ponto' | 'area', x: number, y: number, width?: number, height?: number) => {
     if (!canWrite || !selectedVersion || !occurrenceId) return;
-    const { error } = await (supabase as any).from('obras_planta_marcacoes').insert({
+    const { error } = await supabase.from('obras_planta_marcacoes').insert({
       workspace_id: workspaceId,
       obra_id: obraId,
       documento_versao_id: selectedVersion.id,
@@ -217,7 +217,7 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
   };
 
   const removeMarker = async (markerId: string) => {
-    const { error } = await (supabase as any).from('obras_planta_marcacoes').delete().eq('id', markerId).eq('workspace_id', workspaceId).eq('obra_id', obraId);
+    const { error } = await supabase.from('obras_planta_marcacoes').delete().eq('id', markerId).eq('workspace_id', workspaceId).eq('obra_id', obraId);
     if (error) {
       toast({ title: 'Não foi possível remover a marcação', description: error.message, variant: 'destructive' });
       return;
