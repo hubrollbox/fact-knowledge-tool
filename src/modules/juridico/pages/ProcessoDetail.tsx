@@ -323,7 +323,7 @@ function PrazosTab({ prazos, processoId }: { prazos: Prazo[]; processoId: string
     setDataLimite(prazo.data_limite);
     setAntecedencia(String(prazo.antecedencia_alerta));
     setNotas(prazo.notas ?? '');
-    setOrigemTipo(prazo.origem_tipo ?? 'manual');
+    setOrigemTipo(prazo.origem_tipo === 'calculo_externo' ? 'calculo_externo' : 'manual');
     setDataInicioContagem(prazo.data_inicio_contagem ?? '');
     setRegraContagem(prazo.regra_contagem ?? 'dias_corridos');
     setFundamentoLegal(prazo.fundamento_legal ?? '');

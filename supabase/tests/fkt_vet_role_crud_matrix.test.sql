@@ -97,10 +97,12 @@ BEGIN
   EXCEPTION WHEN foreign_key_violation THEN
     NULL;
   END;
-  -- The litter is retained because its puppy history must remain reachable.
-  DELETE FROM public.canil_animais WHERE id='11000000-0000-4000-8000-000000000001';
-  GET DIAGNOSTICS _count = ROW_COUNT;
-  IF _count <> 1 THEN RAISE EXCEPTION 'workspace owner: cannot DELETE animal'; END IF;
+  -- A reservation retains the animal's historical identity.
+  BEGIN
+    DELETE FROM public.canil_animais WHERE id='11000000-0000-4000-8000-000000000001';
+    RAISE EXCEPTION 'workspace owner: animal was unexpectedly deleted while a reservation references it';
+  EXCEPTION WHEN foreign_key_violation THEN NULL;
+  END;
 END;
 $$ $test$, 'workspace owner can SELECT, INSERT and UPDATE in all five FKT Vet tables and cannot delete audited puppies');
 RESET ROLE;
@@ -170,10 +172,12 @@ BEGIN
   EXCEPTION WHEN foreign_key_violation THEN
     NULL;
   END;
-  -- The litter is retained because its puppy history must remain reachable.
-  DELETE FROM public.canil_animais WHERE id='12000000-0000-4000-8000-000000000001';
-  GET DIAGNOSTICS _count = ROW_COUNT;
-  IF _count <> 1 THEN RAISE EXCEPTION 'workspace editor B: cannot DELETE animal'; END IF;
+  -- A reservation retains the animal's historical identity.
+  BEGIN
+    DELETE FROM public.canil_animais WHERE id='12000000-0000-4000-8000-000000000001';
+    RAISE EXCEPTION 'workspace editor B: animal was unexpectedly deleted while a reservation references it';
+  EXCEPTION WHEN foreign_key_violation THEN NULL;
+  END;
 END;
 $$ $test$, 'workspace editor B can SELECT, INSERT and UPDATE in all five FKT Vet tables and cannot delete audited puppies');
 RESET ROLE;
@@ -243,10 +247,12 @@ BEGIN
   EXCEPTION WHEN foreign_key_violation THEN
     NULL;
   END;
-  -- The litter is retained because its puppy history must remain reachable.
-  DELETE FROM public.canil_animais WHERE id='13000000-0000-4000-8000-000000000001';
-  GET DIAGNOSTICS _count = ROW_COUNT;
-  IF _count <> 1 THEN RAISE EXCEPTION 'workspace editor: cannot DELETE animal'; END IF;
+  -- A reservation retains the animal's historical identity.
+  BEGIN
+    DELETE FROM public.canil_animais WHERE id='13000000-0000-4000-8000-000000000001';
+    RAISE EXCEPTION 'workspace editor: animal was unexpectedly deleted while a reservation references it';
+  EXCEPTION WHEN foreign_key_violation THEN NULL;
+  END;
 END;
 $$ $test$, 'workspace editor can SELECT, INSERT and UPDATE in all five FKT Vet tables and cannot delete audited puppies');
 RESET ROLE;

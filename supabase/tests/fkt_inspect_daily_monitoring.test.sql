@@ -256,7 +256,8 @@ SELECT set_config(
 -- then restore the assigned staff JWT for the RPC authorization assertions.
 RESET ROLE;
 UPDATE public.inspect_monitoring_tasks
-SET due_until=clock_timestamp()-interval '1 minute'
+SET scheduled_for=clock_timestamp()-interval '2 minutes',
+    due_until=clock_timestamp()-interval '1 minute'
 WHERE id=current_setting('test.monitoring_overdue_task_id')::uuid;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000005',true);

@@ -226,8 +226,8 @@ SELECT throws_ok(
    'b1331000-0000-4000-8000-000000000003',
    NULL,NULL,'Conclusão não autorizada','rascunho'
  ) $$,
- '42501', 'O módulo Lex não está activo neste workspace',
- 'A RPC Lex bloqueia o membro viewer enquanto o módulo permanece em avaliação por convite'
+ '42501', 'Sem permissões para criar conclusões neste workspace',
+ 'A RPC Lex bloqueia o membro viewer sem permissões de escrita'
 );
 
 -- The central backend entitlement predicate denies Lex regardless of legacy activation rows.

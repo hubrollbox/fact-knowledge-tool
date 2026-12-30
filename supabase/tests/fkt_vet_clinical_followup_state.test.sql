@@ -34,7 +34,7 @@ VALUES ('c7100000-0000-4000-8000-000000000001','b7100000-0000-4000-8000-00000000
 INSERT INTO public.canil_registos_clinicos
   (id, workspace_id, animal_id, tipo, data_registo, data_proxima)
 VALUES
-  ('e7100000-0000-4000-8000-000000000001','b7100000-0000-4000-8000-000000000001','c7100000-0000-4000-8000-000000000001','vacina',current_date,current_date - 2);
+  ('e7100000-0000-4000-8000-000000000001','b7100000-0000-4000-8000-000000000001','c7100000-0000-4000-8000-000000000001','vacina',current_date - 5,current_date - 2);
 
 SELECT is(
   (SELECT estado_acompanhamento FROM public.canil_registos_clinicos WHERE id='e7100000-0000-4000-8000-000000000001'),

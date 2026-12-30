@@ -4,20 +4,24 @@ SET search_path TO extensions, public;
 BEGIN;
 
 INSERT INTO auth.users (id,aud,role,email,created_at,updated_at) VALUES
- ('a2900000-0000-4000-8000-000000000001','authenticated','authenticated','lex-identity-owner@example.test',now(),now());
+ ('a2900000-0000-4000-8000-000000000001','authenticated','authenticated','lex-identity-owner@example.test',now(),now()),
+ ('a2900000-0000-4000-8000-000000000002','authenticated','authenticated','lex-identity-other-owner@example.test',now(),now());
 
 UPDATE public.fkt_account_approvals
    SET status='approved',reviewed_at=clock_timestamp(),reviewed_by=user_id,
        review_note='Aprovação da fixture de teste'
- WHERE status='pending' AND user_id='a2900000-0000-4000-8000-000000000001';
+ WHERE status='pending' AND user_id IN (
+   'a2900000-0000-4000-8000-000000000001',
+   'a2900000-0000-4000-8000-000000000002'
+ );
 
 INSERT INTO public.workspaces (id,user_id,modulo,name) VALUES
  ('b2900000-0000-4000-8000-000000000001','a2900000-0000-4000-8000-000000000001','juridico','Lex identity active'),
- ('b2900000-0000-4000-8000-000000000002','a2900000-0000-4000-8000-000000000001','juridico','Lex identity inactive');
+ ('b2900000-0000-4000-8000-000000000002','a2900000-0000-4000-8000-000000000002','juridico','Lex identity inactive');
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role) VALUES
  ('b2900000-0000-4000-8000-000000000001','a2900000-0000-4000-8000-000000000001','owner'),
- ('b2900000-0000-4000-8000-000000000002','a2900000-0000-4000-8000-000000000001','owner')
+ ('b2900000-0000-4000-8000-000000000002','a2900000-0000-4000-8000-000000000002','owner')
 ON CONFLICT (workspace_id,user_id) DO NOTHING;
 
 -- The controlled Lex activation predicate requires both an active module row

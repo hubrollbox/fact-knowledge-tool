@@ -52,7 +52,7 @@ SELECT ok(
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a2816000-0000-4000-8000-000000000001',true);
 SELECT results_eq(
-  $ SELECT module_slug FROM public.fkt_workspace_active_modules('b2816000-0000-4000-8000-000000000001') $,
+  $q$ SELECT module_slug FROM public.fkt_workspace_active_modules('b2816000-0000-4000-8000-000000000001') $q$,
   ARRAY['juridico'],
   'The client module list exposes Lex after an explicit controlled activation'
 );
@@ -86,7 +86,7 @@ SELECT ok(
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a2816000-0000-4000-8000-000000000001',true);
 SELECT is_empty(
-  $ SELECT module_slug FROM public.fkt_workspace_active_modules('b2816000-0000-4000-8000-000000000001') $,
+  $q$ SELECT module_slug FROM public.fkt_workspace_active_modules('b2816000-0000-4000-8000-000000000001') $q$,
   'The client module list excludes historical Lex activation without a controlled marker'
 );
 RESET ROLE;
