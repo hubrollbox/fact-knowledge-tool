@@ -9,6 +9,8 @@ import { toast } from '@/hooks/use-toast';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { CampoAppLayout } from '@/core/campo/CampoShell';
 import CampoAndroidHome from './CampoAndroidHome';
+import CampoAccessChoice from './CampoAccessChoice';
+import { PortalAuthRoute } from '@/components/portal/PortalAuthRoute';
 
 const Login = lazy(() => import('@/pages/Login'));
 const AceitarTermos = lazy(() => import('@/pages/AceitarTermos'));
@@ -21,6 +23,8 @@ const InspectCleaning = lazy(() => import('@/modules/inspect/pages/InspectCleani
 const InspectReceiving = lazy(() => import('@/modules/inspect/pages/InspectReceiving'));
 const PeritoCampo = lazy(() => import('@/modules/perito/pages/PeritoCampo').then((module) => ({ default: module.PeritoCampo })));
 const PeritoCampoVistoria = lazy(() => import('@/modules/perito/pages/PeritoCampo').then((module) => ({ default: module.PeritoCampoVistoria })));
+const PortalHome = lazy(() => import('@/pages/portal/PortalHome'));
+const PortalAcceptInvitation = lazy(() => import('@/pages/portal/PortalAcceptInvitation'));
 
 function EnsureCampoQuery({ children }: { children: ReactNode }) {
   const location = useLocation();
@@ -88,7 +92,9 @@ function CampoRoutes() {
         <Route path="/aceitar-termos" element={<AceitarTermos />} />
         <Route path="/redefinir-palavra-passe" element={<RedefinirPalavraPasse />} />
         <Route path="/ajuda-suporte" element={<AjudaSuporte />} />
-        <Route path="/" element={<Navigate to="/campo" replace />} />
+        <Route path="/" element={<CampoAccessChoice />} />
+        <Route path="/portal" element={<PortalAuthRoute><PortalHome /></PortalAuthRoute>} />
+        <Route path="/portal/convite/aceitar" element={<PortalAuthRoute><PortalAcceptInvitation /></PortalAuthRoute>} />
         <Route path="/campo" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Campo"><CampoAndroidHome /></CampoAppLayout></ProtectedRoute>} />
         <Route path="/campo/hoje" element={<Navigate to="/campo" replace />} />
         <Route path="/obras/campo" element={<ProtectedRoute module="obras"><CampoAppLayout moduleName="FKT Obras"><WorksCampo /></CampoAppLayout></ProtectedRoute>} />
