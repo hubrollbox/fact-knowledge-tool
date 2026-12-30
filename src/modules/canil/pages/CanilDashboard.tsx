@@ -106,23 +106,15 @@ export function CanilDashboard() {
           <div className="space-y-6">
             {mostrarActivos && activosFiltrados.length > 0 && (
               <div>
-                <h3 className="mb-3 font-medium">Activos ({activosFiltrados.length})</h3>
+                <DashboardSectionTitle level={3} className="mb-3">Activos ({activosFiltrados.length})</DashboardSectionTitle>
                 {grelhaAnimais(activosFiltrados)}
               </div>
             )}
             {mostrarArquivados && arquivadosFiltrados.length > 0 && (
               <div>
-                <h3 className="mb-2 font-medium">Arquivados ({arquivadosFiltrados.length})</h3>
+                <DashboardSectionTitle level={3} className="mb-2">Arquivados ({arquivadosFiltrados.length})</DashboardSectionTitle>
                 <p className="mb-3 text-sm text-muted-foreground">Os registos foram preservados. Abra a ficha para restaurar um animal.</p>
                 {grelhaAnimais(arquivadosFiltrados)}
-              </div>
-            )}
-            {semResultados && (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <Dog className="mb-3 h-10 w-10 text-muted-foreground/40" />
-                <p className="text-sm text-muted-foreground">
-                  {termo ? 'Não foram encontrados animais para esta pesquisa.' : 'Não existem animais neste estado.'}
-                </p>
               </div>
             )}
           </div>
