@@ -42,7 +42,7 @@ O procedimento de cópia de segurança actualmente documentado é manual e ainda
 
 O FKT disponibiliza duas aplicações instaláveis com funções distintas, mantendo uma única plataforma, identidade e backend:
 
-- **FKT Campo:** aplicação Android dedicada aos fluxos de trabalho no terreno. A release assinada [FKT Campo v1.0.0](https://github.com/hubrollbox/fact-knowledge-tool/releases/tag/campo-v1.0.0) está publicada para avaliação. APK: `fkt-campo-android-release.apk`. SHA-256: `0341b779a9c7976ed94fe199c97b38b793d4cf927d0445d92ea394bc9a525b3d`.
+- **FKT Campo:** aplicação Android dedicada aos fluxos de trabalho no terreno. A release assinada [FKT Campo v1.0.0](https://github.com/hubrollbox/fact-knowledge-tool/releases/tag/campo-v1.0.0) está publicada para avaliação. APK: `fkt-campo-android-release.apk`. SHA-256: consultar o ficheiro de checksum incluído na própria release.
 - **FKT Escritório:** aplicação desktop baseada em Tauri 2 para Windows, macOS e Linux. Os três pacotes de avaliação estão publicados na [release Desktop](https://github.com/hubrollbox/fact-knowledge-tool/releases/tag/desktop-evaluation). A versão web continua disponível e utiliza a mesma plataforma.
 - **Distribuição:** a página oficial [Transferências](https://v0-fact-knowledge-tool.vercel.app/downloads) é o ponto de descoberta dos pacotes. As releases do GitHub alojam os ficheiros nesta fase; não afirmar que os instaladores estão alojados directamente no domínio FKT.
 - **Estado:** os artefactos foram gerados e publicados, mas a instalação, actualização, arranque e utilização funcional em equipamentos reais ainda não estão validados. São versões de avaliação, não versões finais aprovadas para produção.
