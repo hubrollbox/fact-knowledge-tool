@@ -8,13 +8,19 @@ const ALLOWED_ORIGINS = new Set([
   "http://localhost:5173",
 ]);
 
-const json = (body: unknown, status = 200, origin = "") =>
+const json = (
+  body: unknown,
+  status = 200,
+  origin = "",
+  extraHeaders: Record<string, string> = {},
+) =>
   new Response(JSON.stringify(body), {
     status,
     headers: {
       "Content-Type": "application/json",
       "Access-Control-Allow-Origin": origin,
       "Vary": "Origin",
+      ...extraHeaders,
     },
   });
 
