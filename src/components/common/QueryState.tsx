@@ -27,7 +27,7 @@ export function QueryState({
 }: QueryStateProps) {
   if (loading) {
     return (
-      <div className="space-y-3">
+      <div className="space-y-3" aria-live="polite" aria-busy="true">
         {Array.from({ length: skeletonRows }).map((_, i) => (
           <Skeleton key={i} className="h-20 w-full" />
         ))}
@@ -37,13 +37,13 @@ export function QueryState({
 
   if (error) {
     return (
-      <Alert variant="destructive">
+      <Alert variant="destructive" role="alert">
         <AlertCircle className="h-4 w-4" />
         <AlertTitle>Erro</AlertTitle>
-        <AlertDescription className="flex items-center justify-between gap-3">
-          <span>{error}</span>
+        <AlertDescription className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <span className="min-w-0 break-words">{error}</span>
           {onRetry && (
-            <Button size="sm" variant="outline" onClick={onRetry}>
+            <Button className="w-full shrink-0 sm:w-auto" size="sm" variant="outline" onClick={onRetry}>
               Tentar novamente
             </Button>
           )}
@@ -54,9 +54,9 @@ export function QueryState({
 
   if (empty) {
     return (
-      <div className="text-center py-16 border-2 border-dashed border-border rounded-lg">
-        <Inbox className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-        <p className="text-muted-foreground">{emptyMessage}</p>
+      <div className="rounded-lg border-2 border-dashed border-border px-4 py-10 text-center sm:px-6 sm:py-16">
+        <Inbox className="mx-auto mb-4 h-10 w-10 text-muted-foreground sm:h-12 sm:w-12" />
+        <p className="text-sm text-muted-foreground sm:text-base">{emptyMessage}</p>
         {emptyAction && <div className="mt-4">{emptyAction}</div>}
       </div>
     );
