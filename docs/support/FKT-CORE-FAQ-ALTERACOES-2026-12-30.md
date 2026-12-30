@@ -20,6 +20,34 @@ O resumo de projectos no painel Hoje apresenta as tarefas associadas por estado:
 
 Não. A aplicação desktop abre directamente no ecrã de início de sessão. As páginas institucionais, informação comercial e conteúdos públicos continuam disponíveis no site FKT.
 
+## FKT Portal — acesso externo
+
+### O que é o FKT Portal?
+
+O FKT Portal é a experiência transversal de acesso externo do FKT. Existe um portal por organização e uma identidade externa comum. Não cria workspace nem membership interna; o acesso a recursos depende de concessões específicas dos módulos, validadas no servidor.
+
+### Quem deve utilizar o FKT Portal?
+
+O Portal destina-se a pessoas externas à organização que concede o acesso, como motoristas externos. Colaboradores/membros internos utilizam o FKT Escritório ou o FKT Campo com o seu perfil interno. A mesma identidade pode ser externa numa organização e interna noutra.
+
+### Como aceito um convite?
+
+A pessoa abre a ligação de utilização única, inicia sessão ou cria uma conta com o endereço convidado, confirma o email e aceita o convite. A aceitação cria a relação externa, mas não atribui automaticamente uma viatura ou acesso geral à organização.
+
+### O que pode fazer um motorista no Portal?
+
+Com uma concessão activa para uma afectação, pode consultar a viatura atribuída, comunicar ocorrências e acompanhar respostas, consultar tarefas publicadas e confirmar recepção, responder a checklists, consultar instruções e notificações. Não acede à frota geral, contratos, Tesouraria, dados económicos ou registos de outros motoristas.
+
+### O motorista pode carregar fotografias ou documentos?
+
+Ainda não. Fotografias/evidências e documentos do Cofre não estão disponíveis no Portal enquanto os controlos antimalware transversais não estiverem concluídos.
+
+### Como é retirado o acesso?
+
+O titular pode revogar a relação externa com motivo. A revogação invalida os acessos e concessões dessa organização; o histórico é preservado. Uma relação nova não recupera automaticamente concessões Fleet anteriores.
+
+**Estado de publicação:** as respostas públicas estão preparadas na migration `20261230300000_fkt_portal_public_faq.sql`, com teste pgTAP correspondente. A migration ainda não foi aplicada à Supabase oficial. Não marcar as respostas como publicadas na base de dados nem actualizar `reviewed_at` antes da aplicação e validação efectiva.
+
 ## Condições de publicação
 
 - Confirmar os percursos na versão efectivamente publicada.
