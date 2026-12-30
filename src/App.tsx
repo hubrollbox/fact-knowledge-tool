@@ -9,6 +9,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useParams, useNavigate } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
+import { PortalAuthRoute } from "@/components/portal/PortalAuthRoute";
 import { AdminRoute } from "@/components/layout/AdminRoute";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CampoAppLayout } from "@/core/campo/CampoShell";
@@ -23,6 +24,8 @@ const ComoFunciona = lazy(() => import("./pages/ComoFunciona"));
 const ProgramaFundador = lazy(() => import("./pages/ProgramaFundador"));
 const Novidades = lazy(() => import("./pages/Novidades"));
 const Login = lazy(() => import("./pages/Login"));
+const PortalHome = lazy(() => import("./pages/portal/PortalHome"));
+const PortalAcceptInvitation = lazy(() => import("./pages/portal/PortalAcceptInvitation"));
 const AceitarTermos = lazy(() => import("./pages/AceitarTermos"));
 const RedefinirPalavraPasse = lazy(() => import("./pages/RedefinirPalavraPasse"));
 const CoreDashboard = lazy(() => import("./pages/CoreDashboard"));
@@ -145,6 +148,8 @@ const App = () => (
             <Route path="/downloads" element={isDesktopApp ? <Navigate to="/login" replace /> : <Downloads />} />
 
             <Route path="/login" element={<Login />} />
+            <Route path="/portal" element={<PortalAuthRoute><PortalHome /></PortalAuthRoute>} />
+            <Route path="/portal/convite/aceitar" element={<PortalAuthRoute><PortalAcceptInvitation /></PortalAuthRoute>} />
             <Route path="/convite/aceitar" element={<ProtectedRoute allowNoWorkspace><AceitarConviteWorkspace /></ProtectedRoute>} />
             <Route path="/aceitar-termos" element={<ProtectedRoute allowNoWorkspace><AceitarTermos /></ProtectedRoute>} />
             <Route path="/redefinir-palavra-passe" element={<RedefinirPalavraPasse />} />
