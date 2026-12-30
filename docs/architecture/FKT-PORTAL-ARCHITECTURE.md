@@ -294,3 +294,8 @@ A experiência do Portal apresenta estados explícitos de carregamento/erro e no
 | Documentos/evidências | Sem acesso nesta implementação | Publicação/upload ainda bloqueados pela política transversal antimalware |
 
 A autorização é específica por organização, identidade externa, concessão, afectação, viatura e módulo activo. A interface não substitui a validação das RPCs. Não existe acesso à frota geral, contratos, Tesouraria, dados económicos ou registos de outros motoristas.
+
+
+## 21. Histórico administrativo de acessos
+
+A gestão do workspace pode consultar os últimos 100 eventos de convites e relações externas através de `fkt_portal_list_access_events`. A RPC limita a consulta ao Owner do workspace, valida o limite (1–200) e devolve apenas tipo de evento, endereço associado, actor, motivo e data. A tabela de eventos continua privada e append-only; não há leitura directa nem exposição de tokens.
