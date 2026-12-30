@@ -545,7 +545,7 @@ export default function FleetPortalDrivers() {
             <p role="alert" className="text-sm text-destructive">Não foi possível carregar os checklists.</p>
           ) : checklists.data?.length ? checklists.data.map((checklist) => {
             const items = checklist.items as unknown as Array<{ id: string; label: string; required: boolean }>;
-            const responses = checklist.responses as Record<string, string> | null;
+            const responses = checklist.responses as unknown as Record<string, string> | null;
             return (
               <div key={checklist.checklist_id} className="space-y-2 rounded-md border p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
