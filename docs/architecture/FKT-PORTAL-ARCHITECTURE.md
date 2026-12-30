@@ -309,3 +309,8 @@ A gestão do workspace pode consultar os últimos 100 eventos de convites, rela�
 - Supabase Database Tests run `52819103141` passou no commit `04104671950fc4fbc231a94201ee8a5238a0e028`, com migrations reconstruídas numa base local limpa e pgTAP concluído.
 - O teste runtime com duas contas/organizações continua pendente.
 - As migrations permanecem apenas no repositório; não foram aplicadas à Supabase oficial.
+
+
+### Testes de interface do Portal
+
+Foi acrescentada a suite `src/pages/portal/PortalHome.test.tsx` para cobrir o estado sem acessos e a apresentação de organizações, viaturas e notificações devolvidas pelas RPCs do utilizador autenticado. O resultado de CI desta alteração está pendente; estes testes não substituem o ensaio runtime com duas contas reais.
