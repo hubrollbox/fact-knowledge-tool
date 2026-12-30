@@ -72,7 +72,7 @@ VALUES
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(49);
+SELECT plan(50);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
@@ -367,6 +367,18 @@ SELECT ok(
   ),
   'A confirmação e a nota do motorista ficam registadas'
 );
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000003',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000003',
+  'email','fleet-portal-other@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT throws_ok(
+  $q$SELECT public.fleet_portal_acknowledge_instruction((SELECT id FROM driver_portal_instruction),NULL)$q$,
+  '42501',
+  'Sem autorização para confirmar esta instrução',
+  'Outro utilizador externo não consegue confirmar uma instrução alheia'
+);
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
@@ -444,6 +456,7 @@ SELECT ok(
   AND to_regclass('private.fleet_driver_portal_instructions') IS NOT NULL
   AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_instructions','SELECT')
   AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_instruction_events','SELECT')
+  AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_instruction_events','UPDATE')
   AND to_regclass('private.fkt_portal_notifications') IS NOT NULL
   AND (SELECT relrowsecurity FROM pg_class WHERE oid='private.fkt_portal_notifications'::regclass)
   AND NOT has_table_privilege('authenticated','private.fkt_portal_notifications','SELECT'),
