@@ -66,7 +66,7 @@ BEGIN
       SET status='revoked',revoked_by=NEW.revoked_by,revoked_at=clock_timestamp(),
           revoked_reason=left('Acesso do motorista revogado: '||coalesce(NEW.revoked_reason,'sem motivo'),1000)
       WHERE workspace_id=NEW.workspace_id AND user_id=NEW.user_id
-        AND assignment_id=NEW.assignment_id AND status='active'
+        AND assignment_id=NEW.assignment_id AND status IN ('active','acknowledged')
       RETURNING *
     LOOP
       INSERT INTO private.fleet_driver_portal_instruction_events
