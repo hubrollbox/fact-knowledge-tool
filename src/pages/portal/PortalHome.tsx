@@ -495,7 +495,7 @@ export default function PortalHome() {
                               )}
                               {driverTasks.data.filter((task) => task.assignment_id === vehicle.assignment_id).length > 0 && (
                                 <div className="mt-4 space-y-2 border-t pt-3">
-                                  <p className="text-sm font-medium">Tarefas e instruções</p>
+                                  <p className="text-sm font-medium">Tarefas</p>
                                   {driverTasks.data.filter((task) => task.assignment_id === vehicle.assignment_id).map((task) => (
                                     <DriverTaskCard
                                       key={task.grant_id}
