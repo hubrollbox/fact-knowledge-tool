@@ -13,6 +13,7 @@ type Version = { id: string; documento_id: string; numero_versao: number; revisa
 type Occurrence = { id: string; titulo: string; estado: string };
 type Marker = { id: string; documento_versao_id: string; ocorrencia_id: string; pagina: number; tipo_geometria: 'ponto' | 'area'; x: number; y: number; largura: number | null; altura: number | null; etiqueta: string | null };
 const BUCKET = 'obras-documentos';
+const client = supabase as any;
 const EMPTY_VERSIONS: Version[] = [];
 
 export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
