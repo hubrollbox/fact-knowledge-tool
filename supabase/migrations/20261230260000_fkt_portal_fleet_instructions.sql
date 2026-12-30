@@ -101,6 +101,10 @@ BEGIN
     WHERE w.id=v_grant.workspace_id AND w.user_id=v_user
   ) OR NOT private.fleet_has_capability(v_grant.workspace_id,'manage_fleet')
     OR NOT EXISTS (
+      SELECT 1 FROM public.workspace_modules wm
+      WHERE wm.workspace_id=v_grant.workspace_id AND wm.module_slug='fleet' AND wm.is_active
+    )
+    OR NOT EXISTS (
       SELECT 1 FROM private.fkt_portal_memberships m
       JOIN private.fkt_portal_identity_links l
         ON l.workspace_id=m.workspace_id AND l.user_id=m.user_id
@@ -141,7 +145,11 @@ DECLARE v_user uuid:=auth.uid();
 BEGIN
   IF v_user IS NULL OR NOT EXISTS (
     SELECT 1 FROM public.workspaces w WHERE w.id=_workspace_id AND w.user_id=v_user
-  ) OR NOT private.fleet_has_capability(_workspace_id,'manage_fleet') THEN
+  ) OR NOT private.fleet_has_capability(_workspace_id,'manage_fleet')
+    OR NOT EXISTS (
+      SELECT 1 FROM public.workspace_modules wm
+      WHERE wm.workspace_id=_workspace_id AND wm.module_slug='fleet' AND wm.is_active
+    ) THEN
     RAISE EXCEPTION 'Sem autorização para consultar instruções do Portal' USING ERRCODE='42501';
   END IF;
   RETURN QUERY
