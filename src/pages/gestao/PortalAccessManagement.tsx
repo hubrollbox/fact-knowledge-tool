@@ -177,8 +177,8 @@ export default function PortalAccessManagement() {
                 <p className="break-all font-medium">{member.email}</p>
                 <p className="text-xs text-muted-foreground">Acesso aceite em {new Date(member.accepted_at).toLocaleString('pt-PT')}</p>
               </div>
-              <Button variant="outline" size="sm" className="shrink-0 text-destructive hover:text-destructive" onClick={() => void revokeMembership(member.user_id)} disabled={revokeReason.trim().length < 3}>
-                <XCircle className="mr-2 h-4 w-4" />Revogar acesso
+              <Button variant="outline" size="sm" className="shrink-0 text-destructive hover:text-destructive" onClick={() => void revokeMembership(member.user_id)} disabled={Boolean(revokingTarget) || revokeReason.trim().length < 3}>
+                <XCircle className="mr-2 h-4 w-4" />{revokingTarget === `membership:${member.user_id}` ? "A revogar…" : "Revogar acesso"}
               </Button>
             </div>
           )) : (
@@ -213,8 +213,8 @@ export default function PortalAccessManagement() {
                 </div>
               </div>
               {invitation.status === 'pending' && new Date(invitation.expires_at).getTime() > Date.now() && (
-                <Button variant="outline" size="sm" className="shrink-0 text-destructive hover:text-destructive" onClick={() => void revokeInvitation(invitation.invitation_id)} disabled={revokeReason.trim().length < 3}>
-                  <XCircle className="mr-2 h-4 w-4" />Revogar convite
+                <Button variant="outline" size="sm" className="shrink-0 text-destructive hover:text-destructive" onClick={() => void revokeInvitation(invitation.invitation_id)} disabled={Boolean(revokingTarget) || revokeReason.trim().length < 3}>
+                  <XCircle className="mr-2 h-4 w-4" />{revokingTarget === `invitation:${invitation.invitation_id}` ? "A revogar…" : "Revogar convite"}
                 </Button>
               )}
             </div>
