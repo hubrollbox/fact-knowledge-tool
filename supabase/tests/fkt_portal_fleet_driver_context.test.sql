@@ -49,7 +49,7 @@ VALUES
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(21);
+SELECT plan(24);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
@@ -355,6 +355,48 @@ SELECT throws_ok(
   '42501',
   'O histórico do Portal do Motorista é append-only',
   'O histórico de acesso do motorista não pode ser alterado'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000001',
+  'email','fleet-portal-owner@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT ok(
+  public.fleet_portal_grant_driver_access(
+    'b1180000-0000-4000-8000-000000000001',
+    'a1180000-0000-4000-8000-000000000002',
+    'c1180000-0000-4000-8000-000000000001',
+    'e1180000-0000-4000-8000-000000000001'
+  ) IS NOT NULL,
+  'O Owner consegue reatribuir explicitamente o acesso após revogação anterior'
+);
+SELECT is(
+  public.revoke_fkt_portal_membership(
+    'b1180000-0000-4000-8000-000000000001',
+    'a1180000-0000-4000-8000-000000000002',
+    'Fim da relação externa'
+  ),
+  true,
+  'A gestão consegue revogar a relação externa completa'
+);
+RESET ROLE;
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM private.fleet_driver_portal_grants
+    WHERE id=(SELECT id FROM driver_portal_grant)
+      AND status='revoked'
+  )
+  AND EXISTS (
+    SELECT 1 FROM private.fleet_driver_portal_events
+    WHERE grant_id=(SELECT id FROM driver_portal_grant)
+      AND event_type='access_revoked'
+      AND reason LIKE 'Relação externa revogada:%'
+  ),
+  'A revogação da relação externa revoga também as concessões Fleet e audita a operação'
 );
 
 SELECT * FROM finish();
