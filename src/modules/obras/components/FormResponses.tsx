@@ -13,8 +13,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle2, ClipboardList, Loader2, Save } from 'lucide-react';
 import type { FormDefinition, FormField } from '../hooks/useFormTemplates';
-
-const db = supabase as any;
 type FormResponse = {
   id: string;
   formulario_id: string;
@@ -37,7 +35,7 @@ export function FormResponses({ obraId, visitaId, occurrenceId, canWrite }: { ob
     queryKey: ['obras-formularios-activos', workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
-      const { data, error } = await db.from('obras_formularios')
+      const { data, error } = await supabase.from('obras_formularios')
         .select('id,nome,descricao,tipo').eq('workspace_id', workspaceId).eq('estado', 'activo').order('nome');
       if (error) throw error;
       return (data ?? []) as Template[];
@@ -62,7 +60,7 @@ export function FormResponses({ obraId, visitaId, occurrenceId, canWrite }: { ob
       query = occurrenceId ? query.eq('ocorrencia_id', occurrenceId) : query.eq('visita_id', visitaId);
       const { data, error } = await query.order('capturada_em', { ascending: false });
       if (error) throw error;
-      return (data ?? []).map((photo: any) => ({ id: photo.id, label: photo.legenda || new Date(photo.capturada_em).toLocaleString('pt-PT') })) as AttachmentOption[];
+      return (data ?? []).map((photo) => ({ id: photo.id, label: photo.legenda || new Date(photo.capturada_em).toLocaleString('pt-PT') })) as AttachmentOption[];
     },
   });
   const documentsQuery = useQuery({
@@ -73,11 +71,11 @@ export function FormResponses({ obraId, visitaId, occurrenceId, canWrite }: { ob
       query = occurrenceId ? query.eq('ocorrencia_id', occurrenceId) : query.eq('visita_id', visitaId);
       const { data: links, error: linksError } = await query;
       if (linksError) throw linksError;
-      const ids = [...new Set((links ?? []).map((link: any) => link.documento_id))];
+      const ids = [...new Set((links ?? []).map((link) => link.documento_id))];
       if (!ids.length) return [] as AttachmentOption[];
       const { data, error } = await db.from('obras_documentos').select('id,titulo').in('id', ids);
       if (error) throw error;
-      return (data ?? []).map((doc: any) => ({ id: doc.id, label: doc.titulo })) as AttachmentOption[];
+      return (data ?? []).map((doc) => ({ id: doc.id, label: doc.titulo })) as AttachmentOption[];
     },
   });
 
@@ -98,7 +96,7 @@ export function FormResponses({ obraId, visitaId, occurrenceId, canWrite }: { ob
   };
   const createResponse = useMutation({
     mutationFn: async (templateId: string) => {
-      const { data, error } = await db.rpc('criar_obras_formulario_resposta', {
+      const { data, error } = await supabase.rpc('criar_obras_formulario_resposta', {
         p_formulario_id: templateId, p_obra_id: obraId, p_visita_id: visitaId, p_ocorrencia_id: occurrenceId ?? null,
       });
       if (error) throw error;
