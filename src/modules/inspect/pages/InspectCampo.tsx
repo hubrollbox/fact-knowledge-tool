@@ -1,17 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import { CampoHeader } from '@/core/campo/CampoHeader';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
-import { inspectDb } from '@/modules/inspect/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ClipboardCheck, Loader2 } from 'lucide-react';
 
-// Supabase client is narrowed here because this module's generated Inspect schema is not yet fully typed.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = inspectDb as any;
 type Task = {
   id: string;
   establishment_id: string;
@@ -30,7 +27,7 @@ export default function InspectCampo() {
     queryFn: async () => {
       // RLS on inspect_monitoring_tasks limits this result to tasks the
       // authenticated user is authorised to read (including active assignment).
-      const { data, error } = await db.from('inspect_monitoring_tasks')
+      const { data, error } = await supabase.from('inspect_monitoring_tasks')
         .select('id,establishment_id,scheduled_for,due_until,status,instruction_snapshot')
         .in('status', ['pending', 'missed'])
         .gte('scheduled_for', new Date(Date.now() - 14 * 86400000).toISOString())
@@ -48,7 +45,7 @@ export default function InspectCampo() {
     queryFn: async () => {
       // RLS restricts cleaning tasks to active managers/responsibles or users
       // with an active assignment to the corresponding cleaning plan.
-      const { data, error } = await db.from('inspect_cleaning_tasks')
+      const { data, error } = await supabase.from('inspect_cleaning_tasks')
         .select('id,establishment_id,scheduled_for,due_until,status,instruction_snapshot')
         .in('status', ['pending', 'missed'])
         .gte('scheduled_for', new Date(Date.now() - 14 * 86400000).toISOString())
@@ -69,7 +66,7 @@ export default function InspectCampo() {
     queryKey: ['inspect-campo-establishments', workspace?.id, establishmentIds.join(',')],
     enabled: establishmentIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await db.from('inspect_establishments')
+      const { data, error } = await supabase.from('inspect_establishments')
         .select('id,display_name').in('id', establishmentIds);
       if (error) throw error;
       return data as { id: string; display_name: string }[];
