@@ -10,6 +10,16 @@ import './relatorio-visita.css';
 import { formatDiaryAuthor } from '../utils/formatDiaryAuthor';
 import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 
+type ReportPhoto = {
+  id: string; visita_id: string | null; ocorrencia_id: string | null; storage_path: string;
+  legenda: string | null; capturada_em: string; latitude: number | null; longitude: number | null; url: string | null;
+};
+type ReportDocumentVersion = { id: string; numero_versao: number; nome_ficheiro: string; storage_path: string | null };
+type ReportDocument = {
+  id: string; titulo: string; categoria: string | null; entidade_origem: string | null;
+  identificador: string | null; visitaIds: string[]; versions: ReportDocumentVersion[];
+};
+
 const TIPOS: Record<string, string> = {
   diario: 'Diário de obra',
   visita: 'Visita',
@@ -86,7 +96,7 @@ export function RelatorioDiario() {
       }
       const photosWithUrls = photoDownloads.map(({ photo, url }) => ({ ...photo, url }));
       const documentIds = [...new Set(links.map((link) => link.documento_id))];
-      if (!documentIds.length) return { photos: photosWithUrls, documents: [] as any[] };
+      if (!documentIds.length) return { photos: photosWithUrls as ReportPhoto[], documents: [] as ReportDocument[] };
       const [documentsResult, versionsResult] = await Promise.all([
         supabase.from('obras_documentos').select('id,titulo,categoria,entidade_origem,identificador').in('id', documentIds),
         supabase.from('obras_documento_versoes').select('id,documento_id,numero_versao,nome_ficheiro,storage_path,created_at')
@@ -96,8 +106,8 @@ export function RelatorioDiario() {
       if (versionsResult.error) throw versionsResult.error;
       const versionsWithUrls = versionsResult.data ?? [];
       return {
-        photos: photosWithUrls,
-        documents: (documentsResult.data ?? []).map((document) => ({
+        photos: photosWithUrls as ReportPhoto[],
+        documents: (documentsResult.data ?? []).map((document): ReportDocument => ({
           ...document,
           visitaIds: [...new Set(links.filter((link) => link.documento_id === document.id).map((link) => link.visita_id ?? (occurrences ?? []).find((item) => item.id === link.ocorrencia_id)?.visita_id).filter(Boolean))],
           versions: versionsWithUrls.filter((version) => version.documento_id === document.id),
@@ -107,15 +117,15 @@ export function RelatorioDiario() {
   });
   const { data: anexos = { photos: [], documents: [] }, isLoading: anexosLoading, isError: anexosError } = anexosQuery;
   useEffect(() => {
-    const urls = anexos.photos.map((photo: any) => photo.url).filter((url: unknown): url is string => typeof url === 'string');
+    const urls = anexos.photos.map(photo => photo.url).filter((url: unknown): url is string => typeof url === 'string');
     return () => urls.forEach((url) => URL.revokeObjectURL(url));
   }, [anexos.photos]);
 
   const anexosPorVisita = useMemo(() => Object.fromEntries(visitaIds.map((visitaId) => [
     visitaId,
     {
-      photos: anexos.photos.filter((photo: any) => photo.visita_id === visitaId),
-      documents: anexos.documents.filter((document: any) => document.visitaIds.includes(visitaId)),
+      photos: anexos.photos.filter(photo => photo.visita_id === visitaId),
+      documents: anexos.documents.filter(document => document.visitaIds.includes(visitaId)),
     },
   ])), [anexos, visitaIds]);
 
@@ -177,8 +187,8 @@ export function RelatorioDiario() {
               <div><dt>Autoria</dt><dd>{formatDiaryAuthor(row.created_by, row.created_by_name)}</dd></div>
             </dl>
             {campos.map(([label, value]) => <div className="report-notes" key={label}><span>{label}</span><p>{value || 'Não registado.'}</p></div>)}
-            {anexosPorVisita[registo.id]?.photos.length > 0 && <div className="report-notes"><span>Registo fotográfico</span><div className="report-photo-grid">{anexosPorVisita[registo.id].photos.map((photo: any) => <figure className="report-photo" key={photo.id}>{photo.url ? <img src={photo.url} alt={photo.legenda || 'Fotografia da obra'} /> : <div className="report-photo-missing">Imagem indisponível</div>}<figcaption>{photo.legenda && <strong>{photo.legenda}<br /></strong>}{photo.capturada_em ? new Date(photo.capturada_em).toLocaleString('pt-PT') : 'Data/hora não registada'}{photo.latitude != null && <><br />Coordenadas: {photo.latitude.toFixed(5)}, {photo.longitude?.toFixed(5)}</>}</figcaption></figure>)}</div></div>}
-            {anexosPorVisita[registo.id]?.documents.length > 0 && <div className="report-notes"><span>Documentos associados</span><ul className="space-y-2">{anexosPorVisita[registo.id].documents.map((document: any) => <li key={document.id}><strong>{document.titulo}</strong><p>{[document.categoria, document.entidade_origem, document.identificador].filter(Boolean).join(' · ')}</p>{document.versions.map((version: any) => <p key={version.id}>V{version.numero_versao} · {version.nome_ficheiro}{version.storage_path && <> · <button type="button" onClick={() => void openPrivateStorageFile('obras-documentos', version.storage_path)}>Abrir documento</button></>}</p>)}</li>)}</ul></div>}
+            {anexosPorVisita[registo.id]?.photos.length > 0 && <div className="report-notes"><span>Registo fotográfico</span><div className="report-photo-grid">{anexosPorVisita[registo.id].photos.map(photo => <figure className="report-photo" key={photo.id}>{photo.url ? <img src={photo.url} alt={photo.legenda || 'Fotografia da obra'} /> : <div className="report-photo-missing">Imagem indisponível</div>}<figcaption>{photo.legenda && <strong>{photo.legenda}<br /></strong>}{photo.capturada_em ? new Date(photo.capturada_em).toLocaleString('pt-PT') : 'Data/hora não registada'}{photo.latitude != null && <><br />Coordenadas: {photo.latitude.toFixed(5)}, {photo.longitude?.toFixed(5)}</>}</figcaption></figure>)}</div></div>}
+            {anexosPorVisita[registo.id]?.documents.length > 0 && <div className="report-notes"><span>Documentos associados</span><ul className="space-y-2">{anexosPorVisita[registo.id].documents.map(document => <li key={document.id}><strong>{document.titulo}</strong><p>{[document.categoria, document.entidade_origem, document.identificador].filter(Boolean).join(' · ')}</p>{document.versions.map(version => <p key={version.id}>V{version.numero_versao} · {version.nome_ficheiro}{version.storage_path && <> · <button type="button" onClick={() => void openPrivateStorageFile('obras-documentos', version.storage_path)}>Abrir documento</button></>}</p>)}</li>)}</ul></div>}
           </article>;
         })}
       </section>
