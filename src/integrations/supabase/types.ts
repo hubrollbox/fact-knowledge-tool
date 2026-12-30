@@ -12565,6 +12565,8 @@ export type Database = {
           notification_id: string
           workspace_id: string
           assignment_id: string
+          workspace_name: string
+          vehicle_name: string
           source_type: string
           source_id: string
           title: string
