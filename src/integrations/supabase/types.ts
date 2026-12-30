@@ -12406,6 +12406,10 @@ export type Database = {
         Args: { _workspace_id: string }
         Returns: { invitation_id: string; email: string; status: string; expires_at: string; created_at: string }[]
       }
+      fkt_portal_list_access_events: {
+        Args: { _workspace_id: string; _limit?: number }
+        Returns: { event_id: string; event_type: string; email: string | null; actor_email: string | null; reason: string | null; created_at: string }[]
+      }
       fkt_portal_revoke_invitation: {
         Args: { _invitation_id: string; _reason: string }
         Returns: boolean
