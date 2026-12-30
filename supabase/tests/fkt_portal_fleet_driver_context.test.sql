@@ -72,7 +72,7 @@ VALUES
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(36);
+SELECT plan(38);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
@@ -611,6 +611,25 @@ SELECT ok(
   ),
   'A revogação externa revoga e audita concessões, tarefas e checklists pendentes'
 );
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000002',
+  'email','fleet-portal-driver@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT is(
+  (SELECT count(*)::integer FROM public.fleet_portal_my_contexts()),
+  1,
+  'Revogar a relação numa organização não remove o acesso válido noutra organização'
+);
+SELECT is(
+  (SELECT registration_number FROM public.fleet_portal_my_contexts() LIMIT 1),
+  'CC-00-CC',
+  'Após a revogação, o motorista só mantém a viatura da segunda organização'
+);
+RESET ROLE;
 
 SELECT * FROM finish();
 ROLLBACK;
