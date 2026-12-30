@@ -138,7 +138,7 @@ export function useOcorrencia(obraId?: string, ocorrenciaId?: string) {
       if (!user?.id || !ws) return null;
       const pending = await listarOperacoesOffline(user.id, ws);
       const item = pending.find((op) => op.entity === 'ocorrencia' && op.payload.id === ocorrenciaId);
-      if (item) return item.payload as any;
+      if (item) return item.payload as unknown as Ocorrencia;
       // A successful online "not found" is authoritative; never resurrect a cached row.
       if (onlineReadSucceeded) return null;
       const cached = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'ocorrencias');
@@ -193,7 +193,7 @@ export function useVisita(id?: string) {
       if (!user?.id || !ws) return null;
       const pending = await listarOperacoesOffline(user.id, ws);
       const item = pending.find((op) => op.entity === 'visita' && op.payload.id === id);
-      if (item) return item.payload as any;
+      if (item) return item.payload as unknown as Visita;
       // A successful online "not found" is authoritative; never resurrect a cached row.
       if (onlineReadSucceeded) return null;
       const snapshots = await listarSnapshotsOffline(user.id, ws);
