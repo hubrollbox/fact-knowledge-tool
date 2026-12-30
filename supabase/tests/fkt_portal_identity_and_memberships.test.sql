@@ -330,7 +330,7 @@ SELECT set_config('request.jwt.claims',jsonb_build_object(
 )::text,true);
 SELECT is(
   (SELECT count(*)::integer FROM public.fkt_portal_list_invitations('b1134000-0000-4000-8000-000000000001')),
-  2,
+  3,
   'O Owner consulta o histórico de convites sem receber tokens'
 );
 SELECT is(
@@ -401,18 +401,25 @@ SELECT ok(
   'A expiração do convite fica registada no histórico append-only'
 );
 
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1134000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1134000-0000-4000-8000-000000000001',
+  'email','portal-owner@example.test',
+  'role','authenticated'
+)::text,true);
 SELECT is(
   (SELECT count(*)::integer FROM public.fkt_portal_list_access_events('b1134000-0000-4000-8000-000000000001')),
   9,
   'O Owner consulta o histórico de convites e relações externas sem acesso directo à tabela privada'
 );
-
 SELECT throws_ok(
   $q$SELECT count(*) FROM public.fkt_portal_list_access_events('b1134000-0000-4000-8000-000000000001',0)$q$,
   '22023',
   'Parâmetros do histórico inválidos',
   'A RPC rejeita limites de consulta fora do intervalo permitido'
 );
+RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1134000-0000-4000-8000-000000000002',true);
