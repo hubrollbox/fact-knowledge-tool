@@ -1,7 +1,7 @@
 import { CoreRecordReader } from '@/components/core/CoreRecordReader';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Check, Circle, Plus, Trash2 } from 'lucide-react';
+import { Check, Circle, Plus, Trash2, FolderKanban } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
@@ -24,6 +24,8 @@ type CoreTask = {
   created_at: string;
   assigned_to: string | null;
 };
+
+type CoreProject = { id: string; name: string };
 
 type CoreAssignee = {
   user_id: string;
@@ -61,6 +63,10 @@ export function CorePlanner() {
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const [tasks, setTasks] = useState<CoreTask[]>([]);
   const [assignees, setAssignees] = useState<CoreAssignee[]>([]);
+  const [projects, setProjects] = useState<CoreProject[]>([]);
+  const [selectedProjectIds, setSelectedProjectIds] = useState<string[]>([]);
+  const [editingProjectsFor, setEditingProjectsFor] = useState<string | null>(null);
+  const [taskProjectIds, setTaskProjectIds] = useState<Record<string, string[]>>({});
   const [assignedTo, setAssignedTo] = useState('unassigned');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -97,6 +103,8 @@ export function CorePlanner() {
     setLoading(true);
     setLoadError(null);
     setAssignees([]);
+    setProjects([]);
+    setTaskProjectIds({});
     setAssignedTo('unassigned');
     try {
       const { data, error } = await supabase
@@ -109,6 +117,20 @@ export function CorePlanner() {
       if (requestId !== loadRequestId.current) return;
       if (error) throw error;
       setTasks((data as CoreTask[] | null) ?? []);
+      const [assigneeResult, projectResult, linksResult] = await Promise.all([
+        supabase.rpc('fkt_core_task_assignees', { _workspace_id: workspace.id }),
+        supabase.from('core_projects').select('id,name').eq('workspace_id', workspace.id).not('status', 'in', '(completed,archived)').order('name'),
+        supabase.from('core_task_projects').select('task_id,project_id').eq('workspace_id', workspace.id),
+      ]);
+      if (assigneeResult.error) throw assigneeResult.error;
+      if (projectResult.error) throw projectResult.error;
+      if (linksResult.error) throw linksResult.error;
+      setAssignees((assigneeResult.data ?? []) as CoreAssignee[]);
+      setProjects(projectResult.data ?? []);
+      const projectLinks: Record<string, string[]> = {};
+      (linksResult.data ?? []).forEach(link => { (projectLinks[link.task_id] ??= []).push(link.project_id); });
+      setTaskProjectIds(projectLinks);
+      /* legacy assignment query removed */
       const { data: assigneeData, error: assigneeError } = await supabase.rpc('fkt_core_task_assignees', {
         _workspace_id: workspace.id,
       });
@@ -138,16 +160,35 @@ export function CorePlanner() {
         due_date: dueDate || null,
         priority,
         assigned_to: assignedTo === 'unassigned' ? null : assignedTo,
-      });
+      }).select('id').single();
       if (error) throw error;
+      if (selectedProjectIds.length) {
+        const { error: linksError } = await supabase.rpc('save_core_task_projects', {
+          p_workspace_id: workspaceId, p_task_id: data.id, p_project_ids: selectedProjectIds,
+        });
+        if (linksError) throw linksError;
+      }
       toast({ title: 'Tarefa criada' });
       if (activeWorkspaceId.current === workspaceId) {
-        setTitle(''); setDescription(''); setDueDate(''); setPriority('normal'); setAssignedTo('unassigned'); setFormOpen(false);
+        setTitle(''); setDescription(''); setDueDate(''); setPriority('normal'); setAssignedTo('unassigned'); setSelectedProjectIds([]); setFormOpen(false);
         await loadTasks();
       }
     } catch (error) {
       toast({ title: 'Não foi possível criar a tarefa', description: error instanceof Error ? error.message : 'Tente novamente.', variant: 'destructive' });
     } finally { setSaving(false); }
+  };
+
+  const saveTaskProjects = async (task: CoreTask) => {
+    if (!workspace?.id || !canWrite) return;
+    const { error } = await supabase.rpc('save_core_task_projects', {
+      p_workspace_id: workspace.id, p_task_id: task.id, p_project_ids: taskProjectIds[task.id] ?? [],
+    });
+    if (error) {
+      toast({ title: 'Não foi possível guardar os projectos da tarefa', description: error.message, variant: 'destructive' });
+      return;
+    }
+    setEditingProjectsFor(null);
+    toast({ title: 'Projectos da tarefa actualizados' });
   };
 
   const toggleTask = async (task: CoreTask, checked: boolean) => {
@@ -266,6 +307,7 @@ export function CorePlanner() {
               </Select>
             </div>
           </div>
+          {projects.length > 0 && <fieldset className="space-y-2"><legend className="text-sm font-medium">Projectos associados (opcional)</legend><div className="grid gap-2 sm:grid-cols-2">{projects.map(project => <label key={project.id} className="flex items-center gap-2 text-sm"><Checkbox checked={selectedProjectIds.includes(project.id)} onCheckedChange={checked => setSelectedProjectIds(current => checked === true ? [...current, project.id] : current.filter(id => id !== project.id))} />{project.name}</label>)}</div></fieldset>}
           <div className="flex justify-end">
             <Button onClick={createTask} disabled={!title.trim() || saving}><Plus className="mr-2 h-4 w-4" />Adicionar tarefa</Button>
           </div>
@@ -305,7 +347,15 @@ export function CorePlanner() {
                   )}
                 </div>
               </div>
-              <CoreRecordReader recordType="task" recordId={task.id} title={task.title} />
+              <div className="w-full text-xs text-muted-foreground">
+                <span>Projectos: {(taskProjectIds[task.id] ?? []).map(id => projects.find(project => project.id === id)?.name).filter(Boolean).join(', ') || 'Sem projecto associado'}</span>
+                {canWrite && <Button variant="ghost" size="sm" className="ml-1 h-7" onClick={() => setEditingProjectsFor(editingProjectsFor === task.id ? null : task.id)}><FolderKanban className="mr-1 h-3 w-3" />Associar projectos</Button>}
+                {editingProjectsFor === task.id && <div className="mt-2 space-y-2 rounded-md border p-3">
+                  {projects.length === 0 ? <p>Não existem projectos disponíveis.</p> : projects.map(project => <label key={project.id} className="flex items-center gap-2"><Checkbox checked={(taskProjectIds[task.id] ?? []).includes(project.id)} onCheckedChange={checked => setTaskProjectIds(current => ({ ...current, [task.id]: checked === true ? [...(current[task.id] ?? []), project.id] : (current[task.id] ?? []).filter(id => id !== project.id) }))} />{project.name}</label>)}
+                  <div className="flex justify-end"><Button size="sm" onClick={() => void saveTaskProjects(task)}>Guardar associações</Button></div>
+                </div>}
+              </div>
+                            <CoreRecordReader recordType="task" recordId={task.id} title={task.title} />
               {canWrite && (
                 <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
                   <Select value={task.assigned_to ?? 'unassigned'} onValueChange={value => void assignTask(task, value)}>
