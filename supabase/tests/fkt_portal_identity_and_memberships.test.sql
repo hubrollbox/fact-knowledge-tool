@@ -28,7 +28,7 @@ VALUES
 CREATE TEMP TABLE portal_invite_result(payload jsonb);
 GRANT SELECT, INSERT ON portal_invite_result TO authenticated;
 
-SELECT plan(21);
+SELECT plan(22);
 
 SELECT ok(
   to_regclass('private.fkt_portal_memberships') IS NOT NULL
@@ -57,6 +57,8 @@ SELECT ok(
   AND has_function_privilege('authenticated','public.revoke_fkt_portal_membership(uuid,uuid,text)','EXECUTE')
   AND has_function_privilege('authenticated','public.fkt_portal_list_invitations(uuid)','EXECUTE')
   AND has_function_privilege('authenticated','public.fkt_portal_revoke_invitation(uuid,text)','EXECUTE')
+  AND has_function_privilege('authenticated','public.fkt_portal_list_access_events(uuid,integer)','EXECUTE')
+  AND NOT has_function_privilege('anon','public.fkt_portal_list_access_events(uuid,integer)','EXECUTE')
   AND NOT has_function_privilege('anon','public.create_fkt_portal_invitation(uuid,text,timestamp with time zone)','EXECUTE')
   AND NOT has_function_privilege('anon','public.accept_fkt_portal_invitation(text)','EXECUTE'),
   'As RPCs do portal só são executáveis por sessões autenticadas'
@@ -292,6 +294,13 @@ SELECT is(
   (SELECT count(*)::integer FROM public.fkt_portal_list_access_events('b1134000-0000-4000-8000-000000000001')),
   7,
   'O Owner consulta o histórico de convites e relações externas sem acesso directo à tabela privada'
+);
+
+SELECT throws_ok(
+  $q$SELECT count(*) FROM public.fkt_portal_list_access_events('b1134000-0000-4000-8000-000000000001',0)$q$,
+  '22023',
+  'Parâmetros do histórico inválidos',
+  'A RPC rejeita limites de consulta fora do intervalo permitido'
 );
 
 SET LOCAL ROLE authenticated;
