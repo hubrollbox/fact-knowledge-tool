@@ -11934,6 +11934,7 @@ export type Database = {
           created_at: string
           updated_at: string
           user_id: string
+          work_mode: 'field' | 'office'
           workspace_id: string
         }
         ComputedFields: never
@@ -11942,6 +11943,7 @@ export type Database = {
           created_at?: string
           updated_at?: string
           user_id: string
+          work_mode?: 'field' | 'office'
           workspace_id: string
         }
         Update: {
@@ -11949,6 +11951,7 @@ export type Database = {
           created_at?: string
           updated_at?: string
           user_id?: string
+          work_mode?: 'field' | 'office'
           workspace_id?: string
         }
         Relationships: [
