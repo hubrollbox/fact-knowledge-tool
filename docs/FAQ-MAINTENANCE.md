@@ -598,3 +598,20 @@ Foram identificadas alterações recentes na navegação autenticada e na criaç
 O README, o manual de utilizador e a arquitectura de navegação foram alinhados com estes comportamentos observados no código. Esta actualização documental **não comprova a publicação de novas FAQ na base de dados**. A migration de distribuição das aplicações já consta da base de dados, mas as respostas que descrevem os artefactos continuam sujeitas ao estado e à validade indicados no próprio conteúdo. As três novas FAQ de navegação foram aplicadas à base de dados como rascunhos: `is_published = false` e `reviewed_at = NULL`. A migration aplicada ficou registada com a versão `20261229034307`; o ficheiro no repositório usa o mesmo identificador temporal. Não publicar nem preencher `reviewed_at` antes da validação visual dos percursos na versão publicada.
 
 Antes de publicar novas respostas sobre estes percursos, validar o comportamento na aplicação publicada. Enquanto a implantação de produção não incluir as alterações recentes, não apresentar o novo comportamento como já disponível para todos os utilizadores. Não actualizar `reviewed_at` sem essa validação.
+
+
+## Revisão de alterações implementadas — 30-12-2026
+
+Foram revistas as alterações recentes do FKT Core, dos dashboards e das aplicações instaláveis. A documentação funcional deve reflectir apenas os percursos confirmados no código e os limites de validação abaixo:
+
+- **Tarefas e projectos:** a tarefa pode ter zero, um ou vários projectos associados. A relação é muitos-para-muitos, opcional e independente da relação com assuntos. O dashboard conta tarefas através da relação directa tarefa-projecto.
+- **Painel Hoje:** o cabeçalho descritivo foi removido; a contagem decrescente e o resumo financeiro partilham a grelha em ecrãs largos. Os dashboards Core e módulos apresentam estados distintos de carregamento, vazio e erro; os erros com consulta repetível oferecem nova tentativa.
+- **Navegação e criação:** Tarefas estão agrupadas em Agenda. A acção global «Criar» reúne operações Core e opções dos módulos activos, condicionadas pelas permissões; as opções estão organizadas por grupos temáticos e incluem operações gerais de equipa disponíveis ao utilizador.
+- **FKT Escritório:** o build desktop abre directamente em `/login` e não inclui páginas institucionais públicas. A versão web mantém as páginas públicas.
+- **Transferências:** a página `/downloads` aponta para os artefactos publicados nas releases `campo-v1.0.0` e `desktop-evaluation`, incluindo os ficheiros SHA-256. Os nomes e URLs dos artefactos foram confirmados nas releases do GitHub em 30-12-2026.
+
+### FAQ pública — estado de publicação
+
+A migration `20261229034307_add_core_navigation_and_global_create_faq_drafts.sql` contém três respostas sobre localização das Tarefas e criação global, mas mantém-nas deliberadamente em rascunho (`is_published = false`, `reviewed_at = NULL`). A existência da migration não comprova que tenha sido aplicada à base de dados nem que as respostas estejam publicadas. Não as apresentar como FAQ pública até validar o percurso na versão publicada e confirmar a publicação pelo Administrador Global.
+
+A associação opcional entre tarefas e projectos é uma alteração funcional nova. A FAQ correspondente deve ser preparada como rascunho e só publicada depois de validado o percurso na aplicação. Não actualizar `reviewed_at` sem essa verificação.
