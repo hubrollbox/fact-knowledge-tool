@@ -20,7 +20,7 @@ export function useRelatoriosEmitidos(visitaId?: string) {
     queryKey: ['obras_relatorios_emitidos', visitaId],
     enabled: !!visitaId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('obras_relatorios_emitidos')
         .select('id, workspace_id, obra_id, visita_id, numero_versao, relatorio_anterior_id, estado, emitido_em, emitido_por, snapshot')
         .eq('visita_id', visitaId!)
