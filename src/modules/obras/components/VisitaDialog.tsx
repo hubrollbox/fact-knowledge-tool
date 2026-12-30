@@ -37,7 +37,7 @@ export function VisitaDialog({ obraId }: { obraId: string }) {
       tipo_registo: f.tipo_registo, trabalhos_executados: f.trabalhos_executados || null,
       equipa_intervenientes: f.equipa_intervenientes || null, equipamentos: f.equipamentos || null,
       materiais: f.materiais || null, condicionantes: f.condicionantes || null, atrasos: f.atrasos || null,
-    } as any);
+    });
     setOpen(false);
     nav(`/obras/${obraId}/visita/${v.id}`);
   };
