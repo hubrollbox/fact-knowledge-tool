@@ -299,13 +299,14 @@ REVOKE ALL ON FUNCTION private.portal_notification_instruction_is_visible(uuid,u
 -- Extend the notification reader with an instruction-specific visibility predicate.
 CREATE OR REPLACE FUNCTION public.fleet_portal_my_notifications()
 RETURNS TABLE(
-  notification_id uuid,workspace_id uuid,assignment_id uuid,source_type text,
-  source_id uuid,title text,body text,created_at timestamptz,read_at timestamptz
+  notification_id uuid,workspace_id uuid,assignment_id uuid,workspace_name text,
+  vehicle_name text,source_type text,source_id uuid,title text,body text,
+  created_at timestamptz,read_at timestamptz
 )
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $function$
-  SELECT n.id,n.workspace_id,n.assignment_id,n.source_type,n.source_id,
-    n.title,n.body,n.created_at,n.read_at
+  SELECT n.id,n.workspace_id,n.assignment_id,w.name::text,asset.display_name::text,
+    n.source_type,n.source_id,n.title,n.body,n.created_at,n.read_at
   FROM private.fkt_portal_notifications n
   JOIN private.fkt_portal_memberships m
     ON m.workspace_id=n.workspace_id AND m.user_id=n.user_id AND m.status='active'
@@ -325,6 +326,7 @@ AS $function$
       AND asset.asset_type='vehicle' AND asset.status='active'
   JOIN public.workspace_modules wm
     ON wm.workspace_id=n.workspace_id AND wm.module_slug='fleet' AND wm.is_active
+  JOIN public.workspaces w ON w.id=n.workspace_id
   WHERE n.user_id=auth.uid()
     AND (
       (n.source_type='task' AND EXISTS (
