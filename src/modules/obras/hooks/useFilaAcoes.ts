@@ -30,10 +30,10 @@ export function useFilaAcoes() {
     enabled: !!workspaceId && !!user,
     queryFn: async () => {
       // Alertas gerados ao consultar a fila, sem depender de um serviço cron externo.
-      const { error: alertError } = await (supabase as any).rpc('sincronizar_alertas_obras_acoes');
+      const { error: alertError } = await supabase.rpc('sincronizar_alertas_obras_acoes');
       if (alertError) throw alertError;
 
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('obras_acoes')
         .select('*, obras(nome), obras_ocorrencias(id, titulo, estado)')
         .eq('workspace_id', workspaceId!)
@@ -41,8 +41,8 @@ export function useFilaAcoes() {
         .order('created_at', { ascending: false });
       if (error) throw error;
       const rows = data ?? [];
-      const occurrenceIds: string[] = [...new Set<string>(rows.map((a: any) => a.ocorrencia_id as string | null).filter((id): id is string => Boolean(id)))];
-      let analyses: any[] = [];
+      const occurrenceIds: string[] = [...new Set<string>(rows.map((a) => a.ocorrencia_id).filter((id): id is string => Boolean(id)))];
+      let analyses: { ocorrencia_id: string; interpretacao: string | null; conclusao: string | null; recomendacao: string | null }[] = [];
       if (occurrenceIds.length) {
         const result = await supabase.from('obras_ocorrencia_analises')
           .select('ocorrencia_id, interpretacao, conclusao, recomendacao')
@@ -51,7 +51,7 @@ export function useFilaAcoes() {
         analyses = result.data ?? [];
       }
       const byOccurrence = new Map(analyses.map((a) => [a.ocorrencia_id, a]));
-      return rows.map((a: any) => ({ ...a, analise: byOccurrence.get(a.ocorrencia_id) ?? null })) as AcaoFila[];
+      return rows.map((a) => ({ ...a, analise: byOccurrence.get(a.ocorrencia_id) ?? null })) as AcaoFila[];
     },
   });
 }
@@ -84,7 +84,7 @@ export function useAtribuirAcao() {
     mutationFn: async ({ id, responsavel_user_id, responsavel }: {
       id: string; responsavel_user_id: string | null; responsavel: string | null;
     }) => {
-      const { error } = await (supabase as any).from('obras_acoes')
+      const { error } = await supabase.from('obras_acoes')
         .update({ responsavel_user_id, responsavel }).eq('workspace_id', workspaceId!).eq('id', id);
       if (error) throw error;
     },
