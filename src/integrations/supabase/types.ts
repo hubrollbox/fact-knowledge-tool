@@ -8699,6 +8699,60 @@ export type Database = {
           },
         ]
       }
+      obras_planta_marcacoes: {
+        Row: {
+          id: string
+          workspace_id: string
+          obra_id: string
+          documento_versao_id: string
+          ocorrencia_id: string
+          tipo_geometria: string
+          x: number
+          y: number
+          largura: number | null
+          altura: number | null
+          etiqueta: string | null
+          created_by: string
+          created_at: string
+          updated_at: string
+          pagina: number
+        }
+        Insert: {
+          id?: string
+          workspace_id: string
+          obra_id: string
+          documento_versao_id: string
+          ocorrencia_id: string
+          tipo_geometria?: string
+          x: number
+          y: number
+          largura?: number | null
+          altura?: number | null
+          etiqueta?: string | null
+          created_by?: string
+          created_at?: string
+          updated_at?: string
+          pagina?: number
+        }
+        Update: {
+          id?: string
+          workspace_id?: string
+          obra_id?: string
+          documento_versao_id?: string
+          ocorrencia_id?: string
+          tipo_geometria?: string
+          x?: number
+          y?: number
+          largura?: number | null
+          altura?: number | null
+          etiqueta?: string | null
+          created_by?: string
+          created_at?: string
+          updated_at?: string
+          pagina?: number
+        }
+        Relationships: []
+      }
       obras_documentos: {
         Row: {
           categoria: string
