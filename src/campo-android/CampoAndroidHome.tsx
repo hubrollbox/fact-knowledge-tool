@@ -12,6 +12,7 @@ export default function CampoAndroidHome() {
   const queryClient = useQueryClient();
   const { activeModules, isLoading, isError, error } = useModuloActivo();
   const obrasActive = activeModules.includes('obras');
+  const peritoActive = activeModules.includes('perito');
   const retryContext = () => Promise.all([
     queryClient.invalidateQueries({ queryKey: ['fkt-account-access'] }),
     queryClient.invalidateQueries({ queryKey: ['fkt-global-admin'] }),
@@ -22,7 +23,7 @@ export default function CampoAndroidHome() {
   ]);
   const peritoAssignments = useQuery({
     queryKey: ['campo-android-perito-assignment', user?.id],
-    enabled: !!user?.id,
+    enabled: !!user?.id && peritoActive,
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
@@ -46,7 +47,7 @@ export default function CampoAndroidHome() {
     },
   });
 
-  if (isLoading || (obrasActive && obrasAssignments.isLoading) || peritoAssignments.isLoading) {
+  if (isLoading || (obrasActive && obrasAssignments.isLoading) || (peritoActive && peritoAssignments.isLoading)) {
     return <main className="flex min-h-[60vh] items-center justify-center px-4 text-sm text-muted-foreground">A carregar o trabalho disponível…</main>;
   }
 
@@ -89,7 +90,7 @@ export default function CampoAndroidHome() {
         </Link>
       ) : null}
 
-      {peritoAssignments.isError ? (
+      {peritoActive && peritoAssignments.isError ? (
         <Card><CardContent className="flex flex-col items-start gap-3 py-4">
           <p role="alert" className="text-sm text-destructive">Não foi possível confirmar as vistorias atribuídas. Esta área não será apresentada como disponível.</p>
           <Button type="button" size="sm" variant="outline" disabled={peritoAssignments.isFetching} onClick={() => void peritoAssignments.refetch()}>
@@ -97,7 +98,7 @@ export default function CampoAndroidHome() {
             {peritoAssignments.isFetching ? 'A tentar novamente…' : 'Tentar novamente'}
           </Button>
         </CardContent></Card>
-      ) : (peritoAssignments.data?.length ?? 0) > 0 ? (
+      ) : peritoActive && (peritoAssignments.data?.length ?? 0) > 0 ? (
         <Link to="/campo/perito" className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Card className="transition-colors hover:border-primary/50">
             <CardContent className="flex items-center gap-3 p-4">
