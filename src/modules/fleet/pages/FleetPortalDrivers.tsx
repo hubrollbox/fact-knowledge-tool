@@ -33,14 +33,6 @@ function IncidentManagerCard({ incident, onSaved }: {
   const [status, setStatus] = useState(incident.status);
   const [response, setResponse] = useState(incident.manager_response ?? '');
   const [saving, setSaving] = useState(false);
-  const [taskDriverGrantId, setTaskDriverGrantId] = useState('');
-  const [taskId, setTaskId] = useState('');
-  const [taskRevokeReason, setTaskRevokeReason] = useState('Tarefa retirada do Portal');
-  const [checklistDriverGrantId, setChecklistDriverGrantId] = useState('');
-  const [checklistTitle, setChecklistTitle] = useState('');
-  const [checklistDescription, setChecklistDescription] = useState('');
-  const [checklistItems, setChecklistItems] = useState('');
-  const [checklistRevokeReason, setChecklistRevokeReason] = useState('Checklist retirado do Portal');
 
   const save = async () => {
     if (saving || (response.trim().length > 0 && response.trim().length < 3)) return;
@@ -106,6 +98,14 @@ export default function FleetPortalDrivers() {
   const [assignmentId, setAssignmentId] = useState('');
   const [revokeReason, setRevokeReason] = useState('Afectação terminada');
   const [saving, setSaving] = useState(false);
+  const [taskDriverGrantId, setTaskDriverGrantId] = useState('');
+  const [taskId, setTaskId] = useState('');
+  const [taskRevokeReason, setTaskRevokeReason] = useState('Tarefa retirada do Portal');
+  const [checklistDriverGrantId, setChecklistDriverGrantId] = useState('');
+  const [checklistTitle, setChecklistTitle] = useState('');
+  const [checklistDescription, setChecklistDescription] = useState('');
+  const [checklistItems, setChecklistItems] = useState('');
+  const [checklistRevokeReason, setChecklistRevokeReason] = useState('Checklist retirado do Portal');
 
   const memberships = useQuery({
     queryKey: ['fkt-portal-memberships', workspace?.id],
