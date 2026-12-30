@@ -8,6 +8,88 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
+function DriverChecklistCard({ checklist, onSubmitted }: {
+  checklist: {
+    checklist_id: string;
+    title: string;
+    description: string | null;
+    items: Array<{ id: string; label: string; required: boolean }>;
+    status: string;
+    responses: Record<string, string> | null;
+    notes: string | null;
+    submitted_at: string | null;
+  };
+  onSubmitted: () => Promise<void>;
+}) {
+  const [responses, setResponses] = useState<Record<string, string>>({});
+  const [notes, setNotes] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const submit = async () => {
+    if (saving || checklist.items.some((item) => !responses[item.id])) {
+      toast.error('Responda a todos os itens antes de submeter.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const { error } = await supabase.rpc('fleet_portal_submit_checklist', {
+        _checklist_id: checklist.checklist_id,
+        _responses: responses,
+        _notes: notes.trim() || null,
+      });
+      if (error) throw error;
+      await onSubmitted();
+      toast.success('Checklist submetido à gestão da frota.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível submeter o checklist.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-3 rounded-md border p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-medium">{checklist.title}</p>
+        <span className="text-xs text-muted-foreground">{checklist.status === 'completed' ? 'Submetido' : 'Por preencher'}</span>
+      </div>
+      {checklist.description && <p className="text-sm text-muted-foreground">{checklist.description}</p>}
+      {checklist.status === 'completed' ? (
+        <div className="space-y-1">
+          {checklist.items.map((item) => (
+            <p key={item.id} className="text-sm">{item.label}: {checklist.responses?.[item.id] === 'ok' ? 'Conforme' : checklist.responses?.[item.id] === 'issue' ? 'Com anomalia' : 'Não aplicável'}</p>
+          ))}
+          {checklist.notes && <p className="border-t pt-2 text-sm">Observações: {checklist.notes}</p>}
+          {checklist.submitted_at && <p className="text-xs text-muted-foreground">Submetido em {new Date(checklist.submitted_at).toLocaleString('pt-PT')}</p>}
+        </div>
+      ) : (
+        <>
+          {checklist.items.map((item) => (
+            <div key={item.id} className="grid gap-2 sm:grid-cols-[1fr_150px] sm:items-center">
+              <Label>{item.label}</Label>
+              <select
+                aria-label={item.label}
+                value={responses[item.id] ?? ''}
+                onChange={(event) => setResponses((current) => ({ ...current, [item.id]: event.target.value }))}
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              >
+                <option value="">Seleccionar</option>
+                <option value="ok">Conforme</option>
+                <option value="issue">Com anomalia</option>
+                <option value="na">Não aplicável</option>
+              </select>
+            </div>
+          ))}
+          <Textarea value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={2000} placeholder="Observações (opcional)." />
+          <Button size="sm" onClick={() => void submit()} disabled={saving || checklist.items.some((item) => !responses[item.id])}>
+            {saving ? 'A submeter…' : 'Submeter checklist'}
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
+
 function DriverTaskCard({ task, onAcknowledged }: {
   task: {
     grant_id: string;
@@ -155,6 +237,15 @@ export default function PortalHome() {
       return data ?? [];
     },
   });
+  const driverChecklists = useQuery({
+    queryKey: ['fleet-portal-my-checklists', user?.id],
+    enabled: Boolean(user?.id),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fleet_portal_my_checklists');
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
   const signOut = async () => {
     await supabase.auth.signOut();
@@ -184,13 +275,13 @@ export default function PortalHome() {
           </p>
         </div>
 
-        {organizations.isLoading || driverContexts.isLoading || driverIncidents.isLoading || driverTasks.isLoading ? (
+        {organizations.isLoading || driverContexts.isLoading || driverIncidents.isLoading || driverTasks.isLoading || driverChecklists.isLoading ? (
           <p role="status" className="text-sm text-muted-foreground">A carregar os acessos…</p>
-        ) : organizations.isError || driverContexts.isError || driverIncidents.isError || driverTasks.isError ? (
+        ) : organizations.isError || driverContexts.isError || driverIncidents.isError || driverTasks.isError || driverChecklists.isError ? (
           <Card>
             <CardContent className="py-6">
               <p role="alert" className="text-sm text-destructive">Não foi possível carregar os seus acessos. Tente novamente.</p>
-              <Button className="mt-3" variant="outline" onClick={() => { void organizations.refetch(); void driverContexts.refetch(); void driverIncidents.refetch(); void driverTasks.refetch(); }}>Tentar novamente</Button>
+              <Button className="mt-3" variant="outline" onClick={() => { void organizations.refetch(); void driverContexts.refetch(); void driverIncidents.refetch(); void driverTasks.refetch(); void driverChecklists.refetch(); }}>Tentar novamente</Button>
             </CardContent>
           </Card>
         ) : organizations.data.length === 0 ? (
@@ -226,6 +317,22 @@ export default function PortalHome() {
                               <p className="text-sm text-muted-foreground">
                                 {[vehicle.registration_number, vehicle.make, vehicle.model].filter(Boolean).join(' · ') || 'Viatura atribuída'}
                               </p>
+                              {driverChecklists.data.filter((checklist) => checklist.assignment_id === vehicle.assignment_id).length > 0 && (
+                                <div className="mt-4 space-y-2 border-t pt-3">
+                                  <p className="text-sm font-medium">Checklists</p>
+                                  {driverChecklists.data.filter((checklist) => checklist.assignment_id === vehicle.assignment_id).map((checklist) => (
+                                    <DriverChecklistCard
+                                      key={checklist.checklist_id}
+                                      checklist={{
+                                        ...checklist,
+                                        items: checklist.items as unknown as Array<{ id: string; label: string; required: boolean }>,
+                                        responses: checklist.responses as Record<string, string> | null,
+                                      }}
+                                      onSubmitted={() => queryClient.invalidateQueries({ queryKey: ['fleet-portal-my-checklists', user?.id] })}
+                                    />
+                                  ))}
+                                </div>
+                              )}
                               {driverTasks.data.filter((task) => task.assignment_id === vehicle.assignment_id).length > 0 && (
                                 <div className="mt-4 space-y-2 border-t pt-3">
                                   <p className="text-sm font-medium">Tarefas e instruções</p>
