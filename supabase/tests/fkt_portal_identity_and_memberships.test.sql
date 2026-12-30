@@ -28,7 +28,7 @@ VALUES
 CREATE TEMP TABLE portal_invite_result(payload jsonb);
 GRANT SELECT, INSERT ON portal_invite_result TO authenticated;
 
-SELECT plan(25);
+SELECT plan(28);
 
 SELECT ok(
   to_regclass('private.fkt_portal_memberships') IS NOT NULL
@@ -335,9 +335,60 @@ SELECT is(
   'A revogação do convite fica persistida'
 );
 
+CREATE TEMP TABLE portal_expired_invite(payload jsonb);
+GRANT SELECT,INSERT ON portal_expired_invite TO authenticated;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1134000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1134000-0000-4000-8000-000000000001',
+  'email','portal-owner@example.test',
+  'role','authenticated'
+)::text,true);
+INSERT INTO portal_expired_invite(payload)
+SELECT public.create_fkt_portal_invitation(
+  'b1134000-0000-4000-8000-000000000001',
+  'portal-other@example.test',
+  clock_timestamp()+interval '7 days'
+);
+RESET ROLE;
+
+UPDATE private.fkt_portal_invitations
+SET expires_at=clock_timestamp()-interval '1 minute'
+WHERE id=(SELECT (payload->>'invitation_id')::uuid FROM portal_expired_invite);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1134000-0000-4000-8000-000000000003',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1134000-0000-4000-8000-000000000003',
+  'email','portal-other@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT is(
+  public.accept_fkt_portal_invitation((SELECT payload->>'token' FROM portal_expired_invite))->>'expired',
+  'true',
+  'Um convite expirado não pode ser aceite'
+);
+RESET ROLE;
+
+SELECT is(
+  (SELECT status FROM private.fkt_portal_invitations
+   WHERE id=(SELECT (payload->>'invitation_id')::uuid FROM portal_expired_invite)),
+  'expired',
+  'A tentativa de aceitação marca o convite como expirado'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM private.fkt_portal_events
+    WHERE invitation_id=(SELECT (payload->>'invitation_id')::uuid FROM portal_expired_invite)
+      AND event_type='invitation_expired'
+  ),
+  'A expiração do convite fica registada no histórico append-only'
+);
+
 SELECT is(
   (SELECT count(*)::integer FROM public.fkt_portal_list_access_events('b1134000-0000-4000-8000-000000000001')),
-  7,
+  9,
   'O Owner consulta o histórico de convites e relações externas sem acesso directo à tabela privada'
 );
 
