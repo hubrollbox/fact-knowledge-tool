@@ -19,16 +19,19 @@ export function DashboardMetricCard({ title, value, description, icon, loading =
           <p className="text-sm leading-snug text-muted-foreground">{title}</p>
           {loading ? (
             <span role="status" aria-label={`A carregar: ${title}`} className="block h-8 w-16 animate-pulse rounded bg-muted" />
+          ) : hasError ? (
+            <div role="alert" aria-live="assertive" className="space-y-1">
+              <p className="break-words text-xl font-semibold tabular-nums text-destructive sm:text-2xl">{value}</p>
+              <p className="text-xs leading-relaxed text-destructive">{description}</p>
+            </div>
           ) : (
-            <p
-              className={`break-words text-xl font-semibold tabular-nums sm:text-2xl ${hasError ? 'text-destructive' : ''}`}
-              aria-live={hasError ? 'assertive' : 'polite'}
-              role={hasError ? 'alert' : undefined}
-            >
-              {value}
-            </p>
+            <>
+              <p className="break-words text-xl font-semibold tabular-nums sm:text-2xl" aria-live="polite">
+                {value}
+              </p>
+              <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
+            </>
           )}
-          <p className={`text-xs leading-relaxed ${hasError ? 'text-destructive' : 'text-muted-foreground'}`}>{description}</p>
         </div>
         <div className="shrink-0 rounded-md bg-muted p-2 text-muted-foreground" aria-hidden="true">{icon}</div>
       </CardContent>
