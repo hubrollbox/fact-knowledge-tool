@@ -279,7 +279,7 @@ export default function CoreProductServiceCatalogPage() {
       item.currency_code,
       item.is_active ? 'Sim' : 'Não',
     ]);
-    const csv = '\\uFEFF' + [headers, ...rows].map(row => row.map(escapeCsv).join(';')).join('\\r\\n');
+    const csv = '\uFEFF' + [headers, ...rows].map(row => row.map(escapeCsv).join(';')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
@@ -294,10 +294,10 @@ export default function CoreProductServiceCatalogPage() {
 
 
   const parseCatalogCsv = (source: string): string[][] => {
-    const input = source.replace(/^\\uFEFF/, '');
+    const input = source.replace(/^\uFEFF/, '');
     // O catálogo exporta CSV separado por ponto e vírgula; também aceitamos CSV com vírgulas.
     // A escolha pelo cabeçalho preserva vírgulas que pertencem a campos entre aspas.
-    const header = input.split(/\\r\\n|\\n|\\r/, 1)[0] ?? '';
+    const header = input.split(/\r\n|\n|\r/, 1)[0] ?? '';
     const semicolons = (header.match(/;/g) ?? []).length;
     const commas = (header.match(/,/g) ?? []).length;
     const delimiter = semicolons >= commas ? ';' : ',';
@@ -309,8 +309,8 @@ export default function CoreProductServiceCatalogPage() {
         else if (char === '"') quoted = false; else cell += char;
       } else if (char === '"' && cell.length === 0) quoted = true;
       else if (char === delimiter) { row.push(cell); cell = ''; }
-      else if (char === '\\n' || char === '\\r') {
-        if (char === '\\r' && input[i + 1] === '\\n') i += 1;
+      else if (char === '\n' || char === '\r') {
+        if (char === '\r' && input[i + 1] === '\n') i += 1;
         row.push(cell); cell = ''; if (row.some(v => v.trim())) rows.push(row); row = [];
       } else cell += char;
     }
@@ -341,7 +341,7 @@ export default function CoreProductServiceCatalogPage() {
         if (categoryName && !categories.some(v=>v.is_active && v.name.toLocaleLowerCase('pt-PT')===categoryName.toLocaleLowerCase('pt-PT') && (v.applies_to==='both'||v.applies_to===itemType))) errors.push(`Linha ${row}: categoria "${categoryName}" inexistente ou incompatível.`);
         if (reference) { const key=reference.toLocaleLowerCase('pt-PT'); if(refs.has(key)||items.some(v=>v.reference?.toLocaleLowerCase('pt-PT')===key)) errors.push(`Linha ${row}: referência duplicada "${reference}".`); refs.add(key); }
         if (barcode) { const key=barcode.toLocaleLowerCase('pt-PT'); if(bars.has(key)||items.some(v=>v.barcode?.toLocaleLowerCase('pt-PT')===key)) errors.push(`Linha ${row}: código de barras duplicado "${barcode}".`); bars.add(key); }
-        const price=priceText ? Number(priceText.replace(/\\s/g,'').replace(',','.')) : null;
+        const price=priceText ? Number(priceText.replace(/\s/g,'').replace(',','.')) : null;
         if(priceText && (!Number.isFinite(price)||price!<0||!currencies.some(v=>v.code===currency))) errors.push(`Linha ${row}: preço ou moeda inválidos.`);
         if(!priceText && currency) errors.push(`Linha ${row}: moeda sem preço-base.`);
         if(!['Sim','Não'].includes(active)) errors.push(`Linha ${row}: estado inválido.`);
@@ -356,7 +356,7 @@ export default function CoreProductServiceCatalogPage() {
       const payload=importRows.map(({values})=>{
         const [type,name,reference,barcode,description,categoryName,unitName,priceText,currency,active]=values.map(v=>v.trim());
         const itemType:ItemType=type==='Produto'?'product':'service';
-        const price=priceText?Number(priceText.replace(/\\s/g,'').replace(',','.')):null;
+        const price=priceText?Number(priceText.replace(/\s/g,'').replace(',','.')):null;
         return {workspace_id:workspace.id,created_by:user.id,item_type:itemType,name,reference:reference||null,barcode:barcode||null,description:description||null,
           category_id:categories.find(v=>v.is_active&&v.name.toLocaleLowerCase('pt-PT')===categoryName.toLocaleLowerCase('pt-PT')&&(v.applies_to==='both'||v.applies_to===itemType))?.id??null,
           unit_id:units.find(v=>v.is_active&&v.name.toLocaleLowerCase('pt-PT')===unitName.toLocaleLowerCase('pt-PT'))!.id,
