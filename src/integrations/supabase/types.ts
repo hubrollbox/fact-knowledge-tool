@@ -12398,6 +12398,22 @@ export type Database = {
       }
     }
     Functions: {
+      create_fkt_portal_invitation: {
+        Args: { _workspace_id: string; _email: string; _expires_at?: string }
+        Returns: Json
+      }
+      accept_fkt_portal_invitation: {
+        Args: { _token: string }
+        Returns: Json
+      }
+      list_fkt_portal_organizations: {
+        Args: Record<PropertyKey, never>
+        Returns: { workspace_id: string; workspace_name: string }[]
+      }
+      revoke_fkt_portal_membership: {
+        Args: { _workspace_id: string; _user_id: string; _reason: string }
+        Returns: boolean
+      }
       save_core_task_projects: { Args: { p_workspace_id: string; p_task_id: string; p_project_ids?: string[] }; Returns: undefined }
       fkt_workspace_active_modules: {
         Args: { _workspace_id: string }
