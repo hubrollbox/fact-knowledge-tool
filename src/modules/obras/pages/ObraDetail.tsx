@@ -53,9 +53,9 @@ export function ObraDetail() {
   const visitasQuery = useVisitas(id);
   const ocorrenciasQuery = useOcorrencias(id);
   const acoesQuery = useAcoes(id);
-  const visitas = visitasQuery.data;
-  const ocorrencias = ocorrenciasQuery.data;
-  const acoes = acoesQuery.data;
+  const visitas = visitasQuery.data as any[] | undefined;
+  const ocorrencias = ocorrenciasQuery.data as any[] | undefined;
+  const acoes = acoesQuery.data as any[] | undefined;
   const { canWrite } = useWorkspaceRole();
   const upd = useActualizarEstado();
   const [dataDesde, setDataDesde] = useState('');
