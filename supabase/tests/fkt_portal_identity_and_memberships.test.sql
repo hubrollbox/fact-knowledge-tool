@@ -126,14 +126,6 @@ SELECT is(
 );
 RESET ROLE;
 
-  EXISTS (
-    SELECT 1 FROM private.fkt_portal_memberships
-    WHERE workspace_id='b1134000-0000-4000-8000-000000000001'
-      AND user_id='a1134000-0000-4000-8000-000000000002'
-      AND status='active'
-  ),
-  'A aceitação cria uma relação externa activa'
-);
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1134000-0000-4000-8000-000000000004',true);
 SELECT set_config('request.jwt.claims',jsonb_build_object(
@@ -146,11 +138,10 @@ SELECT is(
   'true',
   'Um utilizador sem workspace próprio consegue aceitar o convite do Portal'
 );
-SELECT is(
-  (SELECT count(*)::integer FROM public.workspaces WHERE user_id='a1134000-0000-4000-8000-000000000004')
-  + (SELECT count(*)::integer FROM public.list_fkt_portal_organizations()
-     WHERE workspace_id='b1134000-0000-4000-8000-000000000001'),
-  1,
+SELECT ok(
+  (SELECT count(*)::integer FROM public.workspaces WHERE user_id='a1134000-0000-4000-8000-000000000004')=0
+  AND (SELECT count(*)::integer FROM public.list_fkt_portal_organizations()
+       WHERE workspace_id='b1134000-0000-4000-8000-000000000001')=1,
   'O utilizador sem workspace próprio vê apenas a organização que lhe concedeu acesso'
 );
 RESET ROLE;
