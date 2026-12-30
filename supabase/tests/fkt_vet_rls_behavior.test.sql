@@ -310,7 +310,7 @@ BEGIN
       'c0000000-0000-4000-8000-000000000003'
     );
     RAISE EXCEPTION 'Cross-workspace parent/litter reference unexpectedly succeeded';
-  EXCEPTION WHEN foreign_key_violation THEN
+  EXCEPTION WHEN check_violation OR foreign_key_violation THEN
     _caught := true;
   END;
   IF NOT _caught THEN RAISE EXCEPTION 'Cross-workspace parent/litter reference was not rejected'; END IF;
