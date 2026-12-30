@@ -266,7 +266,8 @@ export default function FleetPortalDrivers() {
 
   const assignChecklist = async () => {
     const items = checklistItems.split('\n').map((item) => item.trim()).filter(Boolean);
-    if (checklistSaving || !checklistDriverGrantId || checklistTitle.trim().length < 1 || items.length < 1 || items.length > 50) {
+    if (checklistSaving) return;
+    if (!checklistDriverGrantId || checklistTitle.trim().length < 1 || items.length < 1 || items.length > 50) {
       toast.error('Seleccione um motorista, indique o título e escreva entre 1 e 50 itens (um por linha).');
       return;
     }
@@ -332,7 +333,8 @@ export default function FleetPortalDrivers() {
   };
 
   const revokeChecklist = async (checklistId: string) => {
-    if (checklistSaving || checklistRevokeReason.trim().length < 3) {
+    if (checklistSaving) return;
+    if (checklistRevokeReason.trim().length < 3) {
       toast.error('Indique um motivo com pelo menos 3 caracteres.');
       return;
     }
@@ -657,7 +659,7 @@ export default function FleetPortalDrivers() {
             <Textarea id="portal-checklist-items" value={checklistItems} onChange={(event) => setChecklistItems(event.target.value)} rows={5} placeholder={'Pneus e rodas em condições\nLuzes e sinalização funcionais\nDocumentos da viatura presentes'} />
           </div>
           <Button onClick={() => void assignChecklist()} disabled={checklistSaving || !checklistDriverGrantId || !checklistTitle.trim() || !checklistItems.trim()}>
-            Atribuir checklist
+            {checklistSaving ? 'A guardar…' : 'Atribuir checklist'}
           </Button>
           <div className="space-y-2 border-t pt-3">
             <Label htmlFor="portal-checklist-revoke-reason">Motivo para retirar um checklist</Label>
@@ -691,7 +693,7 @@ export default function FleetPortalDrivers() {
                 )}
                 {checklist.status === 'assigned' && (
                   <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={() => void revokeChecklist(checklist.checklist_id)} disabled={checklistSaving || checklistRevokeReason.trim().length < 3}>
-                    <XCircle className="mr-2 h-4 w-4" />Retirar checklist
+                    <XCircle className="mr-2 h-4 w-4" />{checklistSaving ? 'A retirar…' : 'Retirar checklist'}
                   </Button>
                 )}
               </div>
