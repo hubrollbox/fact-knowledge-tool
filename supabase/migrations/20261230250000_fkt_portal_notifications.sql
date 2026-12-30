@@ -8,7 +8,7 @@ CREATE TABLE private.fkt_portal_notifications (
   source_type text NOT NULL CHECK (source_type IN ('task','checklist','incident')),
   source_id uuid NOT NULL,
   title text NOT NULL CHECK (length(btrim(title)) BETWEEN 1 AND 180),
-  body text CHECK (body IS NULL OR length(body)<=2000),
+  body text CHECK (body IS NULL OR length(body)<=5000),
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   read_at timestamptz
 );
