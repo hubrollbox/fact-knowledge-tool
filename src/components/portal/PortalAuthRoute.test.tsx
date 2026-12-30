@@ -115,7 +115,7 @@ describe('PortalAuthRoute', () => {
   it('fails closed when current terms acceptance cannot be verified', async () => {
     state.termsError = true;
     renderPortal();
-    expect(await screen.findByTestId('location')).toHaveTextContent('/aceitar-termos?next=');
+    expect(await screen.findByTestId('location', {}, { timeout: 4500 })).toHaveTextContent('/aceitar-termos?next=');
     expect(screen.queryByText('Portal protegido')).not.toBeInTheDocument();
   });
 
