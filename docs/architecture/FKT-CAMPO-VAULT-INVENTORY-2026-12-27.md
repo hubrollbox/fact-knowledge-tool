@@ -152,3 +152,33 @@ Leitura dos consumidores e funções na `main`:
 - `upload-works-photo`, `download-works-photo`, `upload-lex-document` e `download-inspect-audit-evidence` também têm `verify_jwt=false`; os códigos consultados validam explicitamente a sessão. Não classificar a opção da plataforma, isoladamente, como falha de autenticação.
 - O estado ACTIVE confirma publicação, não disponibilidade funcional do carregamento: o percurso antimalware continua sem ligação ponta a ponta comprovada e os carregamentos mantêm comportamento fail-closed quando o gateway/scanner não está configurado.
 - Não foram executados testes autenticados nesta verificação. A checklist da issue #1108 mantém-se inalterada.
+
+
+## 12. Contratos de leitura e remoção confirmados no código — 30/12/2026
+
+Esta secção descreve os contratos observados nos handlers da `main`. Não representa ensaio com sessão real nem validação de todas as origens.
+
+| Operação/origem | Pedido | Autorização no servidor | Resposta e limites observados |
+|---|---|---|---|
+| Cofre — listar documentos | `POST fkt-vault-read`, JSON `{ action: "list", workspace_id }` | JWT validado com `auth.getUser`; estado de acesso da conta; RPC `fkt_vault_list_owner_documents` com actor e workspace | JSON com metadados; `no-store`; 403 sem autorização. |
+| Cofre — descarregar versão | `POST fkt-vault-read`, JSON `{ action: "download", workspace_id, document_id, version_id }` | JWT/conta; RPC `fkt_vault_resolve_owner_download_integrity`; validação de versão, workspace e autorização; auditoria obrigatória após verificar o ficheiro | Bytes como anexo; compara dimensão e SHA-256 com checksum e hash da análise; falha 409 se integridade divergir; `private, no-store`; sem URL assinada. |
+| Inspect — evidência operacional | `POST download-inspect-record-evidence`, JSON `{ evidence_id }` | JWT validado; SELECT de `inspect_record_evidence` com JWT do utilizador, sujeito a RLS de conta, entitlement, organização e papel | Bytes com MIME guardado nos metadados; compara dimensão; `private, no-store`; sem URL assinada. Não foi observado checksum SHA-256 neste handler. |
+| Works — fotografia | `POST download-works-photo`, JSON `{ photo_id }` | JWT validado; SELECT de `obras_fotos` com JWT do utilizador e `removed_at IS NULL`, sujeito a RLS de conta, módulo, workspace e leitura | Bytes inline; aceita JPEG/PNG/WebP; `private, no-store`; sem URL assinada. |
+| Dossiers legado — remoção | `POST delete-dossier-document`, JSON `{ document_id }` | JWT e estado da conta; SELECT do documento e do dossier com JWT do utilizador; confirma `dossiers.user_id` igual ao actor antes da operação administrativa | Remove objecto Storage e registo; devolve `{ success: true }`; não é um contrato transversal de remoção do Cofre. |
+
+### Limites que não devem ser confundidos
+
+- O Cofre comum acima é um contrato de listagem/download para Owner, não um endpoint genérico de upload nem uma API universal para todos os módulos.
+- As funções Inspect e Works recebem identificadores de registos, não paths Storage fornecidos pelo cliente. A autorização é reavaliada por consulta com o JWT do utilizador antes do download administrativo.
+- A remoção de dossiers legados é específica desse modelo e da titularidade do dossier; não pode ser reutilizada para apagar evidência Inspect, fotografias Works ou versões do Cofre.
+- A leitura directa autenticada com RLS em `PlantasObra.tsx` permanece um fluxo separado; não foi demonstrado motivo para a substituir por outro endpoint.
+- Os handlers analisados não definem, por si só, prazos de retenção ou purga. A retenção física e a remoção lógica continuam dependentes das regras específicas de cada origem e de decisão/política documentada.
+- Uploads Inspect e Works continuam a exigir o gateway antimalware. Se a configuração do scanner não estiver presente, o handler responde HTTP 503 antes de aceitar o ficheiro; não contornar este bloqueio.
+
+### Preview
+
+Não foi identificado um endpoint de preview universal. Os consumidores abrem os bytes devolvidos pelos contratos de leitura acima ou usam leitura autenticada com RLS nos fluxos legados documentados. A pré-visualização deve respeitar o mesmo gate de autorização do download e não deve criar URLs públicas ou reutilizáveis. A confirmação de cada consumidor visual permanece por fazer.
+
+### Estado da validação
+
+A documentação dos contratos de leitura/remoção acima está concluída ao nível de código. Permanecem por documentar, origem a origem, os esquemas completos de todos os uploads e os contratos de retenção; permanecem igualmente pendentes os testes autenticados de autorização, isolamento e revogação. Não marcar o Cofre como operacional.
