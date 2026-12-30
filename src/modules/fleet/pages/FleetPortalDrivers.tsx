@@ -410,7 +410,7 @@ export default function FleetPortalDrivers() {
           {taskId && taskOptions.data?.find((task) => task.task_id === taskId)?.description && (
             <div className="rounded-md bg-muted/40 p-3">
               <p className="text-xs font-medium">Descrição que será partilhada com o motorista</p>
-              <p className="mt-1 whitespace-pre-wrap text-sm">{taskOptions.data.find((task) => task.task_id === taskId)?.description}</p>
+              <p className="mt-1 whitespace-pre-wrap text-sm">{taskOptions.data?.find((task) => task.task_id === taskId)?.description}</p>
             </div>
           )}
           <Button onClick={() => void publishTask()} disabled={!selectedTaskDriverGrant || !taskId}>
