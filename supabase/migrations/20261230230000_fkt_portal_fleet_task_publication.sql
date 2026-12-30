@@ -113,6 +113,15 @@ BEGIN
        WHERE w.id=v_driver_grant.workspace_id AND w.user_id=v_user
      )
      OR NOT EXISTS (
+       SELECT 1 FROM private.fkt_portal_memberships m
+       JOIN private.fkt_portal_identity_links l
+         ON l.workspace_id=m.workspace_id AND l.user_id=m.user_id
+         AND l.revoked_at IS NULL
+       WHERE m.workspace_id=v_driver_grant.workspace_id
+         AND m.user_id=v_driver_grant.user_id AND m.status='active'
+         AND l.person_entity_id=v_driver_grant.person_entity_id
+     )
+     OR NOT EXISTS (
        SELECT 1 FROM public.fleet_assignments a
        JOIN public.fleet_assets asset
          ON asset.id=a.asset_id AND asset.workspace_id=a.workspace_id
@@ -328,7 +337,12 @@ BEGIN
       AND fg.assignment_id=v_grant.assignment_id AND fg.status='active'
     JOIN public.fleet_assignments a
       ON a.id=v_grant.assignment_id AND a.workspace_id=m.workspace_id
-      AND a.person_entity_id=l.person_entity_id AND a.status='active'
+      AND a.person_entity_id=l.person_entity_id AND a.assignment_type='operator'
+      AND a.status='active' AND a.starts_at<=clock_timestamp()
+      AND (a.ends_at IS NULL OR a.ends_at>clock_timestamp())
+    JOIN public.fleet_assets asset
+      ON asset.id=a.asset_id AND asset.workspace_id=a.workspace_id
+      AND asset.asset_type='vehicle' AND asset.status='active'
     JOIN public.workspace_modules wm
       ON wm.workspace_id=m.workspace_id AND wm.module_slug='fleet' AND wm.is_active
     WHERE m.workspace_id=v_grant.workspace_id AND m.user_id=v_user AND m.status='active'
