@@ -198,6 +198,8 @@ $function$;
 
 CREATE OR REPLACE FUNCTION public.fleet_portal_my_contexts()
 RETURNS TABLE(
+  workspace_id uuid,
+  workspace_name text,
   assignment_id uuid,
   asset_id uuid,
   vehicle_name text,
@@ -212,7 +214,7 @@ STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
-  SELECT a.id,a.asset_id,asset.display_name,asset.registration_number,asset.make,asset.model,a.starts_at,a.ends_at
+  SELECT g.workspace_id,w.name::text,a.id,a.asset_id,asset.display_name,asset.registration_number,asset.make,asset.model,a.starts_at,a.ends_at
   FROM private.fleet_driver_portal_grants g
   JOIN private.fkt_portal_memberships m
     ON m.workspace_id=g.workspace_id AND m.user_id=g.user_id AND m.status='active'
@@ -226,6 +228,7 @@ AS $function$
     ON asset.id=a.asset_id AND asset.workspace_id=a.workspace_id
   JOIN public.workspace_modules wm
     ON wm.workspace_id=g.workspace_id AND wm.module_slug='fleet' AND wm.is_active
+  JOIN public.workspaces w ON w.id=g.workspace_id
   WHERE g.user_id=auth.uid()
     AND g.status='active'
     AND a.assignment_type='operator'
