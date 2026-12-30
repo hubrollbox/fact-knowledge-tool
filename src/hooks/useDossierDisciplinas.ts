@@ -23,7 +23,7 @@ export function useDossierDisciplinas(dossierId: string | undefined) {
         .select('id, disciplina:disciplinas(id, nome, descricao)')
         .eq('dossier_id', dossierId);
       if (error) throw error;
-      return (data || []).flatMap((r: any) =>
+      return (data || []).flatMap(r =>
         r.disciplina ? [{ link_id: r.id, id: r.disciplina.id, nome: r.disciplina.nome, descricao: r.disciplina.descricao }] : []
       );
     },
