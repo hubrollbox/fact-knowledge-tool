@@ -42,10 +42,11 @@ export function RelatorioDiario() {
   const { data: obra, isLoading: obraLoading } = useObra(id);
   const visitasQuery = useVisitas(id);
   const { data: visitas = [], isLoading: visitasLoading, isError } = visitasQuery;
+  const visitasLista = visitas as Array<{ id: string; data_visita: string; hora_inicio: string | null; tecnico: string | null; condicoes_meteo: string | null; notas: string | null }>;
 
-  const registos = useMemo(() => visitas.filter((item) =>
+  const registos = useMemo(() => visitasLista.filter((item) =>
     (!desde || item.data_visita >= desde) && (!ate || item.data_visita <= ate),
-  ).sort((a, b) => a.data_visita.localeCompare(b.data_visita) || (a.hora_inicio ?? '').localeCompare(b.hora_inicio ?? '')), [visitas, desde, ate]);
+  ).sort((a, b) => a.data_visita.localeCompare(b.data_visita) || (a.hora_inicio ?? '').localeCompare(b.hora_inicio ?? '')), [visitasLista, desde, ate]);
 
   const visitaIds = useMemo(() => registos.map((item) => item.id), [registos]);
   const db = supabase as any;
