@@ -155,8 +155,7 @@ export function PeritoReportsSection({ caseId }: { caseId: string }) {
     queryKey: ['perito-reports', workspace?.id, caseId],
     enabled: !!workspace?.id && !!caseId,
     queryFn: async () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito tables are not yet represented in generated Supabase types.
-      const { data, error } = await (supabase as any).from('perito_reports')
+      const { data, error } = await supabase.from('perito_reports')
         .select('id,title,status,created_at').eq('workspace_id', workspace!.id)
         .eq('case_id', caseId).order('created_at', { ascending: false });
       if (error) throw error;
@@ -169,8 +168,7 @@ export function PeritoReportsSection({ caseId }: { caseId: string }) {
     enabled: !!workspace?.id && !!reportsQuery.data?.length,
     queryFn: async () => {
       const ids = (reportsQuery.data ?? []).map((r) => r.id);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito tables are not yet represented in generated Supabase types.
-      const { data, error } = await (supabase as any).from('perito_report_versions')
+      const { data, error } = await supabase.from('perito_report_versions')
         .select('id,report_id,version_number,status,issued_at,created_at,content_snapshot')
         .eq('workspace_id', workspace!.id).in('report_id', ids).order('version_number', { ascending: false });
       if (error) throw error;
