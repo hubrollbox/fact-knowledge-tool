@@ -29,6 +29,25 @@ describe('preparePdfBudgetLines', () => {
     expect(prepared.lines[0].modo_iva_origem).toBe('com_iva');
   });
 
+  it('accepts a per-line VAT override without requiring a global default', () => {
+    const candidates = parsePdfBudgetRows([['Pintura 2 un 15,00 30,00']]);
+
+    const prepared = preparePdfBudgetLines(
+      candidates,
+      { 1: { included: true, descricao: 'Pintura', taxaIvaId: 'vat-reduced' } },
+      '',
+      'sem_iva',
+      '',
+      [{ id: 'vat-reduced', taxa: 6 }],
+    );
+
+    expect(prepared.errors).toEqual([]);
+    expect(prepared.lines[0]).toMatchObject({
+      taxa_iva_id: 'vat-reduced',
+      taxa_iva_origem: 6,
+    });
+  });
+
   it('blocks selected unstructured text instead of inventing a line', () => {
     const candidates = parsePdfBudgetRows([['Observação sem valores']]);
 
