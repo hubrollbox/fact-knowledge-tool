@@ -25,7 +25,7 @@ O utilizador trabalha num único espaço de trabalho, que pode ter vários módu
 
 ### Campo e Escritório
 
-Campo e Escritório são dimensões transversais da plataforma FKT, não módulos, contas ou espaços de trabalho independentes.
+Campo e Escritório são experiências transversais da plataforma FKT, não módulos, contas ou espaços de trabalho independentes. São distribuídas em duas aplicações instaláveis — FKT Campo (Android) e FKT Escritório (desktop) — que partilham a mesma identidade, workspace, permissões, dados e backend.
 
 - **Campo:** recolher informação, fotografias, documentos e evidências no terreno.
 - **Escritório:** organizar, analisar, validar e produzir resultados.
