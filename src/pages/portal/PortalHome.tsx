@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { CarFront, LogOut, ShieldCheck } from 'lucide-react';
+import { Bell, CarFront, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -248,6 +248,28 @@ export default function PortalHome() {
     },
   });
 
+  const notifications = useQuery({
+    queryKey: ['fleet-portal-my-notifications', user?.id],
+    enabled: Boolean(user?.id),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fleet_portal_my_notifications');
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const markNotificationRead = async (notificationId: string) => {
+    try {
+      const { error } = await supabase.rpc('fleet_portal_mark_notification_read', {
+        _notification_id: notificationId,
+      });
+      if (error) throw error;
+      await notifications.refetch();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível actualizar a notificação.');
+    }
+  };
+
   const signOut = async () => {
     await supabase.auth.signOut();
     window.location.assign('/login');
@@ -276,13 +298,48 @@ export default function PortalHome() {
           </p>
         </div>
 
-        {organizations.isLoading || driverContexts.isLoading || driverIncidents.isLoading || driverTasks.isLoading || driverChecklists.isLoading ? (
+
+        {!notifications.isLoading && !notifications.isError && notifications.data.length > 0 && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Bell className="h-5 w-5 text-muted-foreground" />
+                <CardTitle className="text-base">Notificações</CardTitle>
+                <span className="text-xs text-muted-foreground">
+                  {notifications.data.filter((item) => !item.read_at).length} por ler
+                </span>
+              </div>
+              <CardDescription>Actualizações de tarefas, checklists e ocorrências dos seus contextos autorizados.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {notifications.data.map((item) => (
+                <div key={item.notification_id} className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm font-medium">{item.title}</p>
+                      {!item.read_at && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">Nova</span>}
+                    </div>
+                    {item.body && <p className="text-sm text-muted-foreground">{item.body}</p>}
+                    <p className="text-xs text-muted-foreground">{new Date(item.created_at).toLocaleString('pt-PT')}</p>
+                  </div>
+                  {!item.read_at && (
+                    <Button size="sm" variant="outline" className="shrink-0" onClick={() => void markNotificationRead(item.notification_id)}>
+                      Marcar como lida
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
+
+        {organizations.isLoading || driverContexts.isLoading || driverIncidents.isLoading || driverTasks.isLoading || driverChecklists.isLoading || notifications.isLoading ? (
           <p role="status" className="text-sm text-muted-foreground">A carregar os acessos…</p>
-        ) : organizations.isError || driverContexts.isError || driverIncidents.isError || driverTasks.isError || driverChecklists.isError ? (
+        ) : organizations.isError || driverContexts.isError || driverIncidents.isError || driverTasks.isError || driverChecklists.isError || notifications.isError ? (
           <Card>
             <CardContent className="py-6">
               <p role="alert" className="text-sm text-destructive">Não foi possível carregar os seus acessos. Tente novamente.</p>
-              <Button className="mt-3" variant="outline" onClick={() => { void organizations.refetch(); void driverContexts.refetch(); void driverIncidents.refetch(); void driverTasks.refetch(); void driverChecklists.refetch(); }}>Tentar novamente</Button>
+              <Button className="mt-3" variant="outline" onClick={() => { void organizations.refetch(); void driverContexts.refetch(); void driverIncidents.refetch(); void driverTasks.refetch(); void driverChecklists.refetch(); void notifications.refetch(); }}>Tentar novamente</Button>
             </CardContent>
           </Card>
         ) : organizations.data.length === 0 ? (
