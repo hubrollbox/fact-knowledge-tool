@@ -405,6 +405,7 @@ export default function FleetPortalDrivers() {
 
   const loading = memberships.isLoading || assignments.isLoading || grants.isLoading;
   const queryError = memberships.error || assignments.error || grants.error;
+  const operationalQueryError = taskOptions.error || publishedTasks.error || checklists.error || instructions.error || incidents.error;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -412,6 +413,15 @@ export default function FleetPortalDrivers() {
         <h1 className="text-2xl font-semibold tracking-tight">Portal do Motorista</h1>
         <p className="text-sm text-muted-foreground">Associe uma identidade externa a uma pessoa e a uma afectação Fleet activa. O motorista só verá a viatura explicitamente autorizada.</p>
       </div>
+
+      {operationalQueryError && (
+        <Card>
+          <CardContent className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p role="alert" className="text-sm text-destructive">Não foi possível carregar todos os dados operacionais do Portal.</p>
+            <Button size="sm" variant="outline" onClick={() => void refresh()}>Tentar novamente</Button>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
