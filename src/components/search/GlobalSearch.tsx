@@ -110,7 +110,7 @@ export function GlobalSearch() {
     queryKey: ['fkt-global-search', debounced, module, recordType, workspaceId, obraId, dateFrom, dateTo, status, activeModules],
     enabled: open && debounced.length >= 2,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc('fkt_global_search', {
+      const { data, error } = await supabase.rpc('fkt_global_search', {
         p_query: debounced,
         p_module: module || null,
         p_record_type: recordType || null,
@@ -122,7 +122,7 @@ export function GlobalSearch() {
         p_limit: 50,
       });
       if (error) throw error;
-      return ((data ?? []) as SearchResult[]).filter((result) => result.module !== 'dev' && (result.module === 'core' || (result.module === 'works' && activeModules.includes('obras')) || (result.module === 'lex' && activeModules.includes('juridico')) || (result.module === 'vet' && activeModules.includes('canil'))));
+      return (data ?? []).filter((result) => result.module !== 'dev' && (result.module === 'core' || (result.module === 'works' && activeModules.includes('obras')) || (result.module === 'lex' && activeModules.includes('juridico')) || (result.module === 'vet' && activeModules.includes('canil'))));
     },
   });
 
