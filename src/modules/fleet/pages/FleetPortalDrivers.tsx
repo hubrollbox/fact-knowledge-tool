@@ -36,6 +36,11 @@ function IncidentManagerCard({ incident, onSaved }: {
   const [taskDriverGrantId, setTaskDriverGrantId] = useState('');
   const [taskId, setTaskId] = useState('');
   const [taskRevokeReason, setTaskRevokeReason] = useState('Tarefa retirada do Portal');
+  const [checklistDriverGrantId, setChecklistDriverGrantId] = useState('');
+  const [checklistTitle, setChecklistTitle] = useState('');
+  const [checklistDescription, setChecklistDescription] = useState('');
+  const [checklistItems, setChecklistItems] = useState('');
+  const [checklistRevokeReason, setChecklistRevokeReason] = useState('Checklist retirado do Portal');
 
   const save = async () => {
     if (saving || (response.trim().length > 0 && response.trim().length < 3)) return;
@@ -164,6 +169,17 @@ export default function FleetPortalDrivers() {
     },
   });
 
+  const checklists = useQuery({
+    queryKey: ['fleet-portal-checklists', workspace?.id],
+    enabled: Boolean(workspace?.id),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fleet_portal_list_checklists', {
+        _workspace_id: workspace!.id,
+      });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const incidents = useQuery({
     queryKey: ['fleet-portal-incidents', workspace?.id],
     enabled: Boolean(workspace?.id),
@@ -189,6 +205,7 @@ export default function FleetPortalDrivers() {
       queryClient.invalidateQueries({ queryKey: ['fleet-portal-incidents', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-portal-published-tasks', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-portal-task-options', workspace?.id] }),
+      queryClient.invalidateQueries({ queryKey: ['fleet-portal-checklists', workspace?.id] }),
     ]);
   };
 
@@ -226,6 +243,48 @@ export default function FleetPortalDrivers() {
       await refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível publicar a tarefa.');
+    }
+  };
+
+  const assignChecklist = async () => {
+    const items = checklistItems.split('\n').map((item) => item.trim()).filter(Boolean);
+    if (!checklistDriverGrantId || checklistTitle.trim().length < 1 || items.length < 1 || items.length > 50) {
+      toast.error('Seleccione um motorista, indique o título e escreva entre 1 e 50 itens (um por linha).');
+      return;
+    }
+    try {
+      const { error } = await supabase.rpc('fleet_portal_assign_checklist', {
+        _driver_grant_id: checklistDriverGrantId,
+        _title: checklistTitle.trim(),
+        _description: checklistDescription.trim(),
+        _items: items,
+      });
+      if (error) throw error;
+      toast.success('Checklist atribuído ao motorista.');
+      setChecklistTitle('');
+      setChecklistDescription('');
+      setChecklistItems('');
+      await refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível atribuir o checklist.');
+    }
+  };
+
+  const revokeChecklist = async (checklistId: string) => {
+    if (checklistRevokeReason.trim().length < 3) {
+      toast.error('Indique um motivo com pelo menos 3 caracteres.');
+      return;
+    }
+    try {
+      const { error } = await supabase.rpc('fleet_portal_revoke_checklist', {
+        _checklist_id: checklistId,
+        _reason: checklistRevokeReason.trim(),
+      });
+      if (error) throw error;
+      toast.success('Checklist retirado do Portal.');
+      await refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível retirar o checklist.');
     }
   };
 
@@ -440,6 +499,81 @@ export default function FleetPortalDrivers() {
             </div>
           )) : (
             <p className="text-sm text-muted-foreground">Ainda não foram publicadas tarefas para motoristas.</p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Checklists do motorista</CardTitle>
+          <CardDescription>Crie um checklist operacional para uma afectação. Escreva um item por linha; o motorista terá de responder a cada item.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label>Motorista e viatura</Label>
+            <Select value={checklistDriverGrantId} onValueChange={setChecklistDriverGrantId}>
+              <SelectTrigger><SelectValue placeholder="Seleccionar acesso activo" /></SelectTrigger>
+              <SelectContent>
+                {(grants.data ?? []).filter((grant) => grant.status === 'active').map((grant) => (
+                  <SelectItem key={grant.grant_id} value={grant.grant_id}>{grant.person_name} — {grant.vehicle_name} ({grant.email})</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="portal-checklist-title">Título</Label>
+            <Input id="portal-checklist-title" value={checklistTitle} onChange={(event) => setChecklistTitle(event.target.value)} maxLength={180} placeholder="Verificação antes da deslocação" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="portal-checklist-description">Instruções (opcional)</Label>
+            <Textarea id="portal-checklist-description" value={checklistDescription} onChange={(event) => setChecklistDescription(event.target.value)} maxLength={2000} placeholder="Indicações para o preenchimento." />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="portal-checklist-items">Itens — um por linha</Label>
+            <Textarea id="portal-checklist-items" value={checklistItems} onChange={(event) => setChecklistItems(event.target.value)} rows={5} placeholder={'Pneus e rodas em condições\nLuzes e sinalização funcionais\nDocumentos da viatura presentes'} />
+          </div>
+          <Button onClick={() => void assignChecklist()} disabled={!checklistDriverGrantId || !checklistTitle.trim() || !checklistItems.trim()}>
+            Atribuir checklist
+          </Button>
+          <div className="space-y-2 border-t pt-3">
+            <Label htmlFor="portal-checklist-revoke-reason">Motivo para retirar um checklist</Label>
+            <Input id="portal-checklist-revoke-reason" value={checklistRevokeReason} onChange={(event) => setChecklistRevokeReason(event.target.value)} maxLength={1000} />
+          </div>
+          {checklists.isLoading ? (
+            <p role="status" className="text-sm text-muted-foreground">A carregar checklists…</p>
+          ) : checklists.error ? (
+            <p role="alert" className="text-sm text-destructive">Não foi possível carregar os checklists.</p>
+          ) : checklists.data?.length ? checklists.data.map((checklist) => {
+            const items = checklist.items as unknown as Array<{ id: string; label: string; required: boolean }>;
+            const responses = checklist.responses as Record<string, string> | null;
+            return (
+              <div key={checklist.checklist_id} className="space-y-2 rounded-md border p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-medium">{checklist.title}</p>
+                  <Badge variant={checklist.status === 'completed' ? 'secondary' : checklist.status === 'assigned' ? 'default' : 'outline'}>
+                    {checklist.status === 'completed' ? 'Submetido' : checklist.status === 'assigned' ? 'Por preencher' : 'Revogado'}
+                  </Badge>
+                </div>
+                <p className="text-xs text-muted-foreground">{checklist.driver_email} · {checklist.vehicle_name}</p>
+                {checklist.description && <p className="text-sm">{checklist.description}</p>}
+                {checklist.status === 'completed' && (
+                  <div className="space-y-1 rounded-md bg-muted/40 p-2">
+                    {items.map((item) => (
+                      <p key={item.id} className="text-sm">{item.label}: {responses?.[item.id] === 'ok' ? 'Conforme' : responses?.[item.id] === 'issue' ? 'Com anomalia' : 'Não aplicável'}</p>
+                    ))}
+                    {checklist.notes && <p className="border-t pt-1 text-sm">Observações: {checklist.notes}</p>}
+                    {checklist.submitted_at && <p className="text-xs text-muted-foreground">Submetido em {new Date(checklist.submitted_at).toLocaleString('pt-PT')}</p>}
+                  </div>
+                )}
+                {checklist.status === 'assigned' && (
+                  <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={() => void revokeChecklist(checklist.checklist_id)} disabled={checklistRevokeReason.trim().length < 3}>
+                    <XCircle className="mr-2 h-4 w-4" />Retirar checklist
+                  </Button>
+                )}
+              </div>
+            );
+          }) : (
+            <p className="text-sm text-muted-foreground">Ainda não foram atribuídos checklists.</p>
           )}
         </CardContent>
       </Card>
