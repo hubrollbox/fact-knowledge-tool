@@ -82,9 +82,11 @@ export function ObrasDashboard() {
               </div>
               <Badge variant="outline">{obrasFiltradas.length} de {obras.length} {obras.length === 1 ? 'obra' : 'obras'}</Badge>
             </div>
-            {obrasFiltradas.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">Não foram encontradas obras para esta pesquisa.</p>
-            ) : (
+            <QueryState
+              empty={obrasFiltradas.length === 0}
+              emptyMessage="Não foram encontradas obras para esta pesquisa."
+              skeletonRows={0}
+            >
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {obrasFiltradas.map((o) => (
               <Link key={o.id} to={`/obras/${o.id}`}>
@@ -104,7 +106,7 @@ export function ObrasDashboard() {
               </Link>
             ))}
               </div>
-            )}
+            </QueryState>
           </>}
         </QueryState>
       </section>
