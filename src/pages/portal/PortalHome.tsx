@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { LogOut, ShieldCheck } from 'lucide-react';
+import { CarFront, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,15 @@ export default function PortalHome() {
     enabled: Boolean(user?.id),
     queryFn: async () => {
       const { data, error } = await supabase.rpc('list_fkt_portal_organizations');
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const driverContexts = useQuery({
+    queryKey: ['fleet-portal-my-contexts', user?.id],
+    enabled: Boolean(user?.id),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fleet_portal_my_contexts');
       if (error) throw error;
       return data ?? [];
     },
@@ -45,13 +54,13 @@ export default function PortalHome() {
           </p>
         </div>
 
-        {organizations.isLoading ? (
+        {organizations.isLoading || driverContexts.isLoading ? (
           <p role="status" className="text-sm text-muted-foreground">A carregar os acessos…</p>
-        ) : organizations.isError ? (
+        ) : organizations.isError || driverContexts.isError ? (
           <Card>
             <CardContent className="py-6">
               <p role="alert" className="text-sm text-destructive">Não foi possível carregar os seus acessos. Tente novamente.</p>
-              <Button className="mt-3" variant="outline" onClick={() => void organizations.refetch()}>Tentar novamente</Button>
+              <Button className="mt-3" variant="outline" onClick={() => { void organizations.refetch(); void driverContexts.refetch(); }}>Tentar novamente</Button>
             </CardContent>
           </Card>
         ) : organizations.data.length === 0 ? (
@@ -65,22 +74,39 @@ export default function PortalHome() {
           </Card>
         ) : (
           <div className="grid gap-3">
-            {organizations.data.map((organization) => (
-              <Card key={organization.workspace_id}>
-                <CardHeader className="flex flex-row items-start gap-3 space-y-0">
-                  <ShieldCheck className="mt-1 h-5 w-5 text-muted-foreground" />
-                  <div className="min-w-0">
-                    <CardTitle className="text-base">{organization.workspace_name}</CardTitle>
-                    <CardDescription>Relação externa activa</CardDescription>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground">
-                    Ainda não existem contextos de módulos publicados nesta organização.
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
+            {organizations.data.map((organization) => {
+              const vehicles = driverContexts.data.filter((item) => item.workspace_id === organization.workspace_id);
+              return (
+                <Card key={organization.workspace_id}>
+                  <CardHeader className="flex flex-row items-start gap-3 space-y-0">
+                    <ShieldCheck className="mt-1 h-5 w-5 text-muted-foreground" />
+                    <div className="min-w-0">
+                      <CardTitle className="text-base">{organization.workspace_name}</CardTitle>
+                      <CardDescription>Relação externa activa</CardDescription>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    {vehicles.length > 0 ? (
+                      <div className="space-y-2">
+                        {vehicles.map((vehicle) => (
+                          <div key={vehicle.assignment_id} className="flex items-start gap-3 rounded-md border p-3">
+                            <CarFront className="mt-0.5 h-5 w-5 text-muted-foreground" />
+                            <div className="min-w-0">
+                              <p className="font-medium">{vehicle.vehicle_name}</p>
+                              <p className="text-sm text-muted-foreground">
+                                {[vehicle.registration_number, vehicle.make, vehicle.model].filter(Boolean).join(' · ') || 'Viatura atribuída'}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">Ainda não existem contextos de módulos autorizados nesta organização.</p>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         )}
       </section>
