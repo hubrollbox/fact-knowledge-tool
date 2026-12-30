@@ -32,9 +32,9 @@ export default function CoreDashboard() {
             </p>
           </section>
         ) : isLoading ? (
-          <div className="col-span-full space-y-3" aria-label="A carregar o espaço de trabalho">
-            <div className="h-28 animate-pulse rounded-lg bg-muted" />
-            <div className="h-40 animate-pulse rounded-lg bg-muted" />
+          <div className="col-span-full space-y-3" role="status" aria-label="A carregar o espaço de trabalho" aria-live="polite" aria-busy="true">
+            <div aria-hidden="true" className="h-28 animate-pulse rounded-lg bg-muted" />
+            <div aria-hidden="true" className="h-40 animate-pulse rounded-lg bg-muted" />
           </div>
         ) : (
           <>
