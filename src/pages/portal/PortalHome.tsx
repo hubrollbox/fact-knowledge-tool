@@ -478,10 +478,10 @@ export default function PortalHome() {
                                 </div>
                               )}
 
-                              {driverInstructions.data.filter((instruction) => instruction.assignment_id === vehicle.assignment_id).length > 0 && (
+                              {(driverInstructions.data ?? []).filter((instruction) => instruction.assignment_id === vehicle.assignment_id).length > 0 && (
                                 <div className="mt-4 space-y-2 border-t pt-3">
                                   <p className="text-sm font-medium">Instruções</p>
-                                  {driverInstructions.data.filter((instruction) => instruction.assignment_id === vehicle.assignment_id).map((instruction) => (
+                                  {(driverInstructions.data ?? []).filter((instruction) => instruction.assignment_id === vehicle.assignment_id).map((instruction) => (
                                     <DriverInstructionCard
                                       key={instruction.instruction_id}
                                       instruction={instruction}
