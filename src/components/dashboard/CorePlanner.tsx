@@ -130,12 +130,6 @@ export function CorePlanner() {
       const projectLinks: Record<string, string[]> = {};
       (linksResult.data ?? []).forEach(link => { (projectLinks[link.task_id] ??= []).push(link.project_id); });
       setTaskProjectIds(projectLinks);
-      /* legacy assignment query removed */
-      const { data: assigneeData, error: assigneeError } = await supabase.rpc('fkt_core_task_assignees', {
-        _workspace_id: workspace.id,
-      });
-      if (assigneeError) throw assigneeError;
-      setAssignees((assigneeData ?? []) as CoreAssignee[]);
     } catch (error) {
       if (requestId !== loadRequestId.current) return;
       setLoadError(error instanceof Error ? error.message : 'Ocorreu um erro inesperado.');
@@ -153,7 +147,7 @@ export function CorePlanner() {
     const workspaceId = workspace.id;
     setSaving(true);
     try {
-      const { error } = await supabase.from('core_tasks').insert({
+      const { data, error } = await supabase.from('core_tasks').insert({
         workspace_id: workspaceId,
         title: title.trim(),
         description: description.trim() || null,
@@ -162,6 +156,7 @@ export function CorePlanner() {
         assigned_to: assignedTo === 'unassigned' ? null : assignedTo,
       }).select('id').single();
       if (error) throw error;
+      if (!data) throw new Error('A tarefa foi criada sem devolver o identificador.');
       if (selectedProjectIds.length) {
         const { error: linksError } = await supabase.rpc('save_core_task_projects', {
           p_workspace_id: workspaceId, p_task_id: data.id, p_project_ids: selectedProjectIds,
