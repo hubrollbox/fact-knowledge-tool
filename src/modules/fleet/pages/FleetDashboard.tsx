@@ -1896,9 +1896,9 @@ export default function FleetDashboard() {
       {activeArea === 'overview' && <>
       <DashboardMetricGrid ariaLabel="Indicadores do FKT Frotas" columns={3}>
 
-        <DashboardMetricCard title="Activos" value={assetsQuery.isError ? '—' : assets.length} description="Registados no workspace" icon={<CarFront className="h-5 w-5" />} loading={assetsQuery.isLoading} />
-        <DashboardMetricCard title="Em operação" value={assetsQuery.isError ? '—' : assets.filter(item => item.status === 'active').length} description="Activos com estado activo" icon={<Badge className="h-5 w-5 rounded-full p-0" />} loading={assetsQuery.isLoading} />
-        <DashboardMetricCard title="Afectações activas" value={assignmentsQuery.isError ? '—' : activeAssignments.length} description="Pessoa e activo associados" icon={<UserRound className="h-5 w-5" />} loading={assignmentsQuery.isLoading} />
+        <DashboardMetricCard title="Activos" value={assetsQuery.isError ? '—' : assets.length} description={assetsQuery.isError ? 'Não foi possível carregar' : 'Registados no workspace'} icon={<CarFront className="h-5 w-5" />} loading={assetsQuery.isLoading} />
+        <DashboardMetricCard title="Em operação" value={assetsQuery.isError ? '—' : assets.filter(item => item.status === 'active').length} description={assetsQuery.isError ? 'Não foi possível carregar' : 'Activos com estado activo'} icon={<Badge className="h-5 w-5 rounded-full p-0" />} loading={assetsQuery.isLoading} />
+        <DashboardMetricCard title="Afectações activas" value={assignmentsQuery.isError ? '—' : activeAssignments.length} description={assignmentsQuery.isError ? 'Não foi possível carregar' : 'Pessoa e activo associados'} icon={<UserRound className="h-5 w-5" />} loading={assignmentsQuery.isLoading} />
       </DashboardMetricGrid>
       </>}
 
