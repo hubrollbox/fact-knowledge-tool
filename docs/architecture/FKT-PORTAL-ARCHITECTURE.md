@@ -149,3 +149,16 @@ Cada módulo define os seus recursos publicáveis, permissões e operações. A 
 **Ainda não implementado:** grants/contextos específicos por módulo, ligação identidade↔entidade pessoal↔afectação Fleet, experiência funcional do motorista, gestão/listagem/revogação de convites na interface, comunicação, tarefas, documentos e evidências. A fundação de identidade não deve ser apresentada como Portal do Motorista concluído.
 
 A migration permanece apenas no repositório. Não foi aplicada à Supabase oficial.
+
+
+## 11. Primeiro contexto Fleet — implementação inicial
+
+Foi acrescentada uma primeira capacidade específica do módulo Frota:
+- ligação explícita entre identidade externa, entidade Core do tipo pessoa e afectação Fleet;
+- concessão apenas para afectação activa do tipo `operator` a activo do tipo `vehicle`;
+- integridade referencial composta impede ligar a identidade a uma afectação de outra pessoa ou organização;
+- consulta externa devolve apenas a viatura atribuída e campos operacionais básicos;
+- revogação por Owner e histórico append-only;
+- gestão interna em `/fleet/portal`, ligada ao dashboard Fleet.
+
+**Limite deliberado desta primeira fatia:** é apenas leitura da viatura atribuída. Ainda não existem tarefas/instruções do motorista, confirmações, comunicação de avarias, checklists, documentos partilhados ou upload de evidências. Estes fluxos exigem permissões e operações próprias, não devem ser simulados com acesso geral às tabelas Fleet.
