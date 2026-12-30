@@ -1,9 +1,9 @@
 name: Refresh dependency security lockfile
 
 on:
-  push:
-    branches:
-      - audit/fkt-public-product-repo-2026-12-28
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
     paths:
       - "package.json"
       - "package-lock.json"
@@ -14,13 +14,13 @@ permissions:
 
 jobs:
   refresh:
-    if: github.repository == 'hubrollbox/fact-knowledge-tool' && github.event.head_commit.message != '[security] update npm dependency lockfile'
+    if: github.repository == 'hubrollbox/fact-knowledge-tool' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Checkout PR branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.event.pull_request.head.ref }}
           persist-credentials: true
 
       - name: Setup Node.js
@@ -64,4 +64,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "[security] update npm dependency lockfile"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
