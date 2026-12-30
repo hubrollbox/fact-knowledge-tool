@@ -46,7 +46,7 @@ BEGIN
   FOR v_grant IN
     UPDATE private.fleet_driver_portal_grants
     SET status='revoked',revoked_by=v_actor,revoked_at=clock_timestamp(),
-        revoked_reason='Relação externa revogada: '||btrim(_reason)
+        revoked_reason=left('Relação externa revogada: '||btrim(_reason),1000)
     WHERE workspace_id=_workspace_id AND user_id=_user_id AND status='active'
     RETURNING *
   LOOP
