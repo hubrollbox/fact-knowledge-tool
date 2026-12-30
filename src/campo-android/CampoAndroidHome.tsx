@@ -2,10 +2,6 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-
-// Perito schema is not yet included in generated Supabase types.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const peritoDb = supabase as any;
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -22,7 +18,7 @@ export default function CampoAndroidHome() {
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
     queryFn: async () => {
-      const { data, error } = await peritoDb.from('perito_inspections')
+      const { data, error } = await supabase.from('perito_inspections')
         .select('id').eq('lead_technician_id', user!.id).limit(1);
       if (error) throw error;
       return data ?? [];
