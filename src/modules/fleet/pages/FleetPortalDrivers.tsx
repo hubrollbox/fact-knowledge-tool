@@ -106,6 +106,10 @@ export default function FleetPortalDrivers() {
   const [checklistDescription, setChecklistDescription] = useState('');
   const [checklistItems, setChecklistItems] = useState('');
   const [checklistRevokeReason, setChecklistRevokeReason] = useState('Checklist retirado do Portal');
+  const [instructionDriverGrantId, setInstructionDriverGrantId] = useState('');
+  const [instructionTitle, setInstructionTitle] = useState('');
+  const [instructionBody, setInstructionBody] = useState('');
+  const [instructionRevokeReason, setInstructionRevokeReason] = useState('Instrução retirada ou substituída');
   const [checklistSaving, setChecklistSaving] = useState(false);
 
   const memberships = useQuery({
@@ -181,6 +185,18 @@ export default function FleetPortalDrivers() {
       return data ?? [];
     },
   });
+
+  const instructions = useQuery({
+    queryKey: ['fleet-portal-instructions', workspace?.id],
+    enabled: Boolean(workspace?.id),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fleet_portal_list_instructions', {
+        _workspace_id: workspace!.id,
+      });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const incidents = useQuery({
     queryKey: ['fleet-portal-incidents', workspace?.id],
     enabled: Boolean(workspace?.id),
@@ -207,6 +223,7 @@ export default function FleetPortalDrivers() {
       queryClient.invalidateQueries({ queryKey: ['fleet-portal-published-tasks', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-portal-task-options', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-portal-checklists', workspace?.id] }),
+      queryClient.invalidateQueries({ queryKey: ['fleet-portal-instructions', workspace?.id] }),
     ]);
   };
 
@@ -271,6 +288,46 @@ export default function FleetPortalDrivers() {
       toast.error(error instanceof Error ? error.message : 'Não foi possível atribuir o checklist.');
     } finally {
       setChecklistSaving(false);
+    }
+  };
+
+
+  const publishInstruction = async () => {
+    if (!instructionDriverGrantId || instructionTitle.trim().length < 1 || instructionBody.trim().length < 1) {
+      toast.error('Seleccione um motorista e preencha o título e o conteúdo da instrução.');
+      return;
+    }
+    try {
+      const { error } = await supabase.rpc('fleet_portal_publish_instruction', {
+        _driver_grant_id: instructionDriverGrantId,
+        _title: instructionTitle.trim(),
+        _body: instructionBody.trim(),
+      });
+      if (error) throw error;
+      toast.success('Instrução publicada no Portal do Motorista.');
+      setInstructionTitle('');
+      setInstructionBody('');
+      await refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível publicar a instrução.');
+    }
+  };
+
+  const revokeInstruction = async (instructionId: string) => {
+    if (instructionRevokeReason.trim().length < 3) {
+      toast.error('Indique um motivo com pelo menos 3 caracteres.');
+      return;
+    }
+    try {
+      const { error } = await supabase.rpc('fleet_portal_revoke_instruction', {
+        _instruction_id: instructionId,
+        _reason: instructionRevokeReason.trim(),
+      });
+      if (error) throw error;
+      toast.success('Instrução retirada do Portal.');
+      await refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível retirar a instrução.');
     }
   };
 
@@ -506,6 +563,66 @@ export default function FleetPortalDrivers() {
             </div>
           )) : (
             <p className="text-sm text-muted-foreground">Ainda não foram publicadas tarefas para motoristas.</p>
+          )}
+        </CardContent>
+      </Card>
+
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Instruções independentes</CardTitle>
+          <CardDescription>Publique orientações directamente para uma afectação, sem criar uma tarefa no Core. O motorista pode confirmar a leitura e deixar uma nota.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label>Motorista e viatura</Label>
+            <Select value={instructionDriverGrantId} onValueChange={setInstructionDriverGrantId}>
+              <SelectTrigger><SelectValue placeholder="Seleccionar acesso activo" /></SelectTrigger>
+              <SelectContent>
+                {(grants.data ?? []).filter((grant) => grant.status === 'active').map((grant) => (
+                  <SelectItem key={grant.grant_id} value={grant.grant_id}>{grant.person_name} — {grant.vehicle_name} ({grant.email})</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="portal-instruction-title">Título</Label>
+            <Input id="portal-instruction-title" value={instructionTitle} onChange={(event) => setInstructionTitle(event.target.value)} maxLength={180} placeholder="Procedimento para abastecimento" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="portal-instruction-body">Instrução</Label>
+            <Textarea id="portal-instruction-body" value={instructionBody} onChange={(event) => setInstructionBody(event.target.value)} maxLength={5000} rows={5} placeholder="Escreva a orientação que o motorista deve seguir." />
+          </div>
+          <Button onClick={() => void publishInstruction()} disabled={!instructionDriverGrantId || !instructionTitle.trim() || !instructionBody.trim()}>
+            Publicar instrução
+          </Button>
+          <div className="space-y-2 border-t pt-3">
+            <Label htmlFor="portal-instruction-revoke-reason">Motivo para retirar uma instrução</Label>
+            <Input id="portal-instruction-revoke-reason" value={instructionRevokeReason} onChange={(event) => setInstructionRevokeReason(event.target.value)} maxLength={1000} />
+          </div>
+          {instructions.isLoading ? (
+            <p role="status" className="text-sm text-muted-foreground">A carregar instruções…</p>
+          ) : instructions.error ? (
+            <p role="alert" className="text-sm text-destructive">Não foi possível carregar as instruções.</p>
+          ) : instructions.data?.length ? instructions.data.map((instruction) => (
+            <div key={instruction.instruction_id} className="space-y-2 rounded-md border p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-medium">{instruction.title}</p>
+                <Badge variant={instruction.status === 'acknowledged' ? 'secondary' : instruction.status === 'active' ? 'default' : 'outline'}>
+                  {instruction.status === 'acknowledged' ? 'Confirmada' : instruction.status === 'active' ? 'Por confirmar' : 'Retirada'}
+                </Badge>
+              </div>
+              <p className="text-xs text-muted-foreground">{instruction.driver_email} · {instruction.vehicle_name} · {new Date(instruction.published_at).toLocaleString('pt-PT')}</p>
+              <p className="whitespace-pre-wrap text-sm">{instruction.body}</p>
+              {instruction.acknowledged_at && <p className="text-xs text-muted-foreground">Confirmada em {new Date(instruction.acknowledged_at).toLocaleString('pt-PT')} {instruction.acknowledgement_note ? '· ' + instruction.acknowledgement_note : ''}</p>}
+              {instruction.status === 'active' && (
+                <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={() => void revokeInstruction(instruction.instruction_id)} disabled={instructionRevokeReason.trim().length < 3}>
+                  <XCircle className="mr-2 h-4 w-4" />Retirar instrução
+                </Button>
+              )}
+            </div>
+          )) : (
+            <p className="text-sm text-muted-foreground">Ainda não foram publicadas instruções independentes.</p>
           )}
         </CardContent>
       </Card>
