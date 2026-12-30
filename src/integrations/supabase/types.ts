@@ -12421,6 +12421,8 @@ export type Database = {
       fleet_portal_my_contexts: {
         Args: Record<PropertyKey, never>
         Returns: {
+          workspace_id: string
+          workspace_name: string
           assignment_id: string
           asset_id: string
           vehicle_name: string
