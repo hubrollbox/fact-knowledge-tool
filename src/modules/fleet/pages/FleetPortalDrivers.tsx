@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CarFront, Link2, ShieldCheck, UserRound, XCircle } from 'lucide-react';
+import { CarFront, Link2, ShieldCheck, XCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { Button } from '@/components/ui/button';
