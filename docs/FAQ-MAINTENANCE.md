@@ -614,4 +614,4 @@ Foram revistas as alterações recentes do FKT Core, dos dashboards e das aplica
 
 A migration `20261229034307_add_core_navigation_and_global_create_faq_drafts.sql` contém três respostas sobre localização das Tarefas e criação global, mas mantém-nas deliberadamente em rascunho (`is_published = false`, `reviewed_at = NULL`). A existência da migration não comprova que tenha sido aplicada à base de dados nem que as respostas estejam publicadas. Não as apresentar como FAQ pública até validar o percurso na versão publicada e confirmar a publicação pelo Administrador Global.
 
-A associação opcional entre tarefas e projectos é uma alteração funcional nova. A FAQ correspondente deve ser preparada como rascunho e só publicada depois de validado o percurso na aplicação. Não actualizar `reviewed_at` sem essa verificação.
+A associação opcional entre tarefas e projectos é uma alteração funcional nova. A proposta está registada em [FKT Core — propostas de actualização de FAQ](support/FKT-CORE-FAQ-ALTERACOES-2026-12-30.md) e permanece em rascunho. Só pode ser publicada depois de validado o percurso na aplicação. Não actualizar `reviewed_at` sem essa verificação.
