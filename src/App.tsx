@@ -61,6 +61,7 @@ const Arquivo = lazy(() => import("./pages/gestao/Arquivo"));
 const Relatorios = lazy(() => import("./pages/gestao/Relatorios"));
 const Perfil = lazy(() => import("./pages/gestao/Perfil"));
 const Definicoes = lazy(() => import("./pages/gestao/Definicoes"));
+const PortalAccessManagement = lazy(() => import("./pages/gestao/PortalAccessManagement"));
 const Subscricoes = lazy(() => import("./pages/gestao/Subscricoes"));
 const Tesouraria = lazy(() => import("./pages/gestao/Tesouraria"));
 
@@ -190,6 +191,7 @@ const App = () => (
             <Route path="/gestao/utilizadores-demo" element={<ProtectedRoute allowNoWorkspace><AdminRoute><DemoUsers /></AdminRoute></ProtectedRoute>} />
             <Route path="/gestao/perfil" element={<ProtectedRoute><Perfil /></ProtectedRoute>} />
             <Route path="/definicoes" element={<ProtectedRoute><AppLayout><Definicoes /></AppLayout></ProtectedRoute>} />
+            <Route path="/definicoes/portal" element={<ProtectedRoute requireWorkspaceOwner><AppLayout><PortalAccessManagement /></AppLayout></ProtectedRoute>} />
             <Route path="/definicoes/subscricoes" element={<ProtectedRoute><AppLayout><Subscricoes /></AppLayout></ProtectedRoute>} />
             <Route path="/ajuda-suporte" element={<AjudaSuporte />} />
             <Route path="/ajuda" element={<Navigate to="/ajuda-suporte" replace />} />
