@@ -12480,6 +12480,41 @@ export type Database = {
           created_at: string
         }[]
       }
+      fleet_portal_list_incident_details: {
+        Args: { _workspace_id: string }
+        Returns: {
+          incident_id: string
+          driver_name: string
+          driver_email: string
+          vehicle_name: string
+          registration_number: string | null
+          category: string
+          description: string
+          occurred_at: string
+          status: string
+          created_at: string
+          manager_response: string | null
+          responded_at: string | null
+        }[]
+      }
+      fleet_portal_my_incidents: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          incident_id: string
+          assignment_id: string
+          category: string
+          description: string
+          occurred_at: string
+          status: string
+          manager_response: string | null
+          responded_at: string | null
+          created_at: string
+        }[]
+      }
+      fleet_portal_update_incident: {
+        Args: { _incident_id: string; _status: string; _response?: string | null }
+        Returns: boolean
+      }
       fleet_portal_list_driver_access: {
         Args: { _workspace_id: string }
         Returns: {
