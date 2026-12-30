@@ -109,16 +109,19 @@ DECLARE
   v_id uuid;
 BEGIN
   IF v_user IS NULL OR length(btrim(coalesce(_title,''))) NOT BETWEEN 1 AND 180
-     OR length(coalesce(_description,''))>2000
-     OR CASE WHEN jsonb_typeof(_items)='array'
-          THEN jsonb_array_length(_items) NOT BETWEEN 1 AND 50
-          ELSE true END
+     OR length(coalesce(_description,''))>2000 THEN
+    RAISE EXCEPTION 'Título ou descrição do checklist inválidos' USING ERRCODE='22023';
+  END IF;
+  IF jsonb_typeof(_items) IS DISTINCT FROM 'array' THEN
+    RAISE EXCEPTION 'Os itens do checklist têm de ser uma lista' USING ERRCODE='22023';
+  END IF;
+  IF jsonb_array_length(_items) NOT BETWEEN 1 AND 50
      OR EXISTS (
        SELECT 1 FROM jsonb_array_elements(_items) x(value)
        WHERE jsonb_typeof(value)<>'string'
           OR length(btrim(value #>> '{}')) NOT BETWEEN 1 AND 250
      ) THEN
-    RAISE EXCEPTION 'Título, descrição ou itens do checklist inválidos' USING ERRCODE='22023';
+    RAISE EXCEPTION 'O checklist deve conter entre 1 e 50 itens válidos' USING ERRCODE='22023';
   END IF;
 
   SELECT * INTO v_grant FROM private.fleet_driver_portal_grants
