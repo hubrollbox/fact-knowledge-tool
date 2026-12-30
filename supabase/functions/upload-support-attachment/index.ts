@@ -14,7 +14,7 @@ function detectMime(b:Uint8Array,n:string):string|null{
  if((ext==="jpg"||ext==="jpeg")&&b.length>=4&&b[0]===255&&b[1]===216&&b[2]===255&&b.at(-2)===255&&b.at(-1)===217)return "image/jpeg";
  if(ext==="png"&&b.length>=45&&b[0]===137&&b[1]===80&&b[2]===78&&b[3]===71&&new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(12,false)===0x49484452&&new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(b.length-8,false)===0x49454e44)return "image/png";
  if(ext==="webp"&&b.length>=16&&new TextDecoder().decode(b.subarray(0,4))==="RIFF"&&new TextDecoder().decode(b.subarray(8,12))==="WEBP")return "image/webp";
- if(ext==="txt"){try{const text=new TextDecoder("utf-8",{fatal:true}).decode(b);if(!text.includes("\u0000"))return "text/plain";}catch{}}
+ if(ext==="txt"){try{const text=new TextDecoder("utf-8",{fatal:true}).decode(b);if(!text.includes("\u0000"))return "text/plain";}catch{return null;}}
  return null;
 }
 async function readLimited(req:Request):Promise<Uint8Array>{
