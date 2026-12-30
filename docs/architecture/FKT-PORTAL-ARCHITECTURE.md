@@ -186,7 +186,7 @@ Migration: `20261230190000_fkt_fleet_portal_incidents.sql`.
 Frontend: formulário no início do FKT Portal e lista de ocorrências em `/fleet/portal`.
 Testes pgTAP: envio autorizado, tentativa sobre viatura de terceiro, ausência de leitura directa e bloqueio após revogação.
 
-**Limites actuais:** resposta da gestão e estados já estão implementados; continuam pendentes anexos/fotografias e notificações push/email. Os checklists estão descritos na secção 15.
+**Limites actuais:** resposta da gestão e estados já estão implementados; a caixa in-app está descrita na secção 17. Continuam pendentes anexos/fotografias e notificações externas push/email. Os checklists estão descritos na secção 15.
 
 
 ## 13. Gestão de convites e ciclo de ocorrências — 30/12/2026
@@ -211,7 +211,7 @@ Testes pgTAP: envio autorizado, tentativa sobre viatura de terceiro, ausência d
 - A área Definições → FKT Portal lista também as identidades externas com relação activa e permite revogá-las com motivo.
 - A revogação da relação bloqueia o acesso transversal e revoga explicitamente as concessões Fleet activas, com eventos de auditoria por concessão. Uma nova relação não recupera automaticamente concessões antigas; o Owner tem de as conceder novamente.
 - Migration: `20261230220000_fkt_portal_membership_revocation_cascades_fleet.sql`.
-- Teste Fleet actualizado para 24 asserções, incluindo revogação em cascata.
+- Teste Fleet actualizado para 43 asserções, incluindo revogação em cascata; execução pendente.
 
 
 ## 14. Tarefas Core publicadas no Portal — 30/12/2026
@@ -225,7 +225,7 @@ Testes pgTAP: envio autorizado, tentativa sobre viatura de terceiro, ausência d
 - Migration: `20261230230000_fkt_portal_fleet_task_publication.sql`.
 - Testes pgTAP actualizados para publicação, consulta, confirmação e revogação em cascata.
 
-**Ainda não implementados:** anexos/fotografias, documentos Cofre e notificações. Os uploads continuam bloqueados pela política transversal antimalware pendente (#568–#573); não criar um caminho de Storage paralelo.
+**Ainda não implementados:** anexos/fotografias e documentos Cofre. A caixa de notificações in-app foi acrescentada na secção 17; notificações externas push/email continuam fora desta implementação. Os uploads continuam bloqueados pela política transversal antimalware pendente (#568–#573); não criar um caminho de Storage paralelo.
 
 
 ## 15. Checklists operacionais do motorista — 30/12/2026
@@ -237,7 +237,7 @@ Testes pgTAP: envio autorizado, tentativa sobre viatura de terceiro, ausência d
 - Migration: `20261230240000_fkt_portal_fleet_checklists.sql`.
 - Testes pgTAP incluem atribuição, consulta, submissão e revogação em cascata.
 
-**Limites:** ainda não existe anexação de fotografias/evidências, documentos publicados do Cofre ou notificações. Os uploads continuam bloqueados pelos controlos antimalware pendentes em #568–#573.
+**Limites:** ainda não existe anexação de fotografias/evidências nem publicação de documentos do Cofre. A caixa de notificações in-app está descrita na secção 17. Os uploads continuam bloqueados pelos controlos antimalware pendentes em #568–#573.
 
 
 ## 16. Isolamento multi-organização — cobertura acrescentada
