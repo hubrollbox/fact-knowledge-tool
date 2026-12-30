@@ -28,7 +28,7 @@ export default function Downloads() {
         </div>
       </section>
 
-      <section className="border-y border-border bg-secondary/20 px-6 py-14">
+      <section id="fkt-escritorio" className="border-y border-border bg-secondary/20 px-6 py-14">
         <div className="mx-auto max-w-5xl space-y-6">
           <div className="flex items-center gap-3"><Monitor className="h-7 w-7 text-primary" /><div><h2 className="text-2xl font-bold">FKT Escritório</h2><p className="text-sm text-muted-foreground">Aplicação para Windows, macOS e Linux.</p></div></div>
           <Card>
@@ -47,7 +47,7 @@ export default function Downloads() {
         </div>
       </section>
 
-      <section className="px-6 py-14">
+      <section id="fkt-campo" className="px-6 py-14">
         <div className="mx-auto max-w-5xl space-y-6">
           <div className="flex items-center gap-3"><Smartphone className="h-7 w-7 text-primary" /><div><h2 className="text-2xl font-bold">FKT Campo</h2><p className="text-sm text-muted-foreground">Aplicação Android para utilização no terreno.</p></div></div>
           <Card>
