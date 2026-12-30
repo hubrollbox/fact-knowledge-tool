@@ -8,6 +8,68 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
+function DriverTaskCard({ task, onAcknowledged }: {
+  task: {
+    grant_id: string;
+    title: string;
+    description: string | null;
+    due_date: string | null;
+    priority: string;
+    task_status: string;
+    acknowledged_at: string | null;
+    acknowledgement_note: string | null;
+  };
+  onAcknowledged: () => Promise<void>;
+}) {
+  const [note, setNote] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const acknowledge = async () => {
+    if (saving || task.acknowledged_at) return;
+    setSaving(true);
+    try {
+      const { error } = await supabase.rpc('fleet_portal_acknowledge_task', {
+        _grant_id: task.grant_id,
+        _note: note.trim() || null,
+      });
+      if (error) throw error;
+      await onAcknowledged();
+      toast.success('Recepção da tarefa confirmada.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível confirmar a recepção.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2 rounded-md border p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-medium">{task.title}</p>
+        <span className="text-xs text-muted-foreground">{task.acknowledged_at ? 'Recebida' : 'Por confirmar'}</span>
+      </div>
+      {task.description && <p className="whitespace-pre-wrap text-sm">{task.description}</p>}
+      <p className="text-xs text-muted-foreground">
+        Prioridade: {task.priority === 'high' ? 'Alta' : task.priority === 'low' ? 'Baixa' : 'Normal'}
+        {task.due_date ? ` · Prazo: ${new Date(task.due_date + 'T00:00:00').toLocaleDateString('pt-PT')}` : ''}
+      </p>
+      {task.acknowledged_at ? (
+        <div className="rounded-md bg-muted/40 p-2">
+          <p className="text-xs text-muted-foreground">Recepção confirmada em {new Date(task.acknowledged_at).toLocaleString('pt-PT')}</p>
+          {task.acknowledgement_note && <p className="mt-1 whitespace-pre-wrap text-sm">{task.acknowledgement_note}</p>}
+        </div>
+      ) : (
+        <>
+          <Textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={2000} placeholder="Observação opcional ao confirmar a recepção." />
+          <Button size="sm" onClick={() => void acknowledge()} disabled={saving}>
+            {saving ? 'A confirmar…' : 'Confirmar recepção'}
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
+
 function DriverIncidentForm({ assignmentId, onSubmitted }: { assignmentId: string; onSubmitted: () => Promise<void> }) {
   const [category, setCategory] = useState('avaria');
   const [description, setDescription] = useState('');
@@ -84,6 +146,15 @@ export default function PortalHome() {
       return data ?? [];
     },
   });
+  const driverTasks = useQuery({
+    queryKey: ['fleet-portal-my-tasks', user?.id],
+    enabled: Boolean(user?.id),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fleet_portal_my_tasks');
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
   const signOut = async () => {
     await supabase.auth.signOut();
@@ -113,13 +184,13 @@ export default function PortalHome() {
           </p>
         </div>
 
-        {organizations.isLoading || driverContexts.isLoading || driverIncidents.isLoading ? (
+        {organizations.isLoading || driverContexts.isLoading || driverIncidents.isLoading || driverTasks.isLoading ? (
           <p role="status" className="text-sm text-muted-foreground">A carregar os acessos…</p>
-        ) : organizations.isError || driverContexts.isError || driverIncidents.isError ? (
+        ) : organizations.isError || driverContexts.isError || driverIncidents.isError || driverTasks.isError ? (
           <Card>
             <CardContent className="py-6">
               <p role="alert" className="text-sm text-destructive">Não foi possível carregar os seus acessos. Tente novamente.</p>
-              <Button className="mt-3" variant="outline" onClick={() => { void organizations.refetch(); void driverContexts.refetch(); void driverIncidents.refetch(); }}>Tentar novamente</Button>
+              <Button className="mt-3" variant="outline" onClick={() => { void organizations.refetch(); void driverContexts.refetch(); void driverIncidents.refetch(); void driverTasks.refetch(); }}>Tentar novamente</Button>
             </CardContent>
           </Card>
         ) : organizations.data.length === 0 ? (
@@ -155,6 +226,18 @@ export default function PortalHome() {
                               <p className="text-sm text-muted-foreground">
                                 {[vehicle.registration_number, vehicle.make, vehicle.model].filter(Boolean).join(' · ') || 'Viatura atribuída'}
                               </p>
+                              {driverTasks.data.filter((task) => task.assignment_id === vehicle.assignment_id).length > 0 && (
+                                <div className="mt-4 space-y-2 border-t pt-3">
+                                  <p className="text-sm font-medium">Tarefas e instruções</p>
+                                  {driverTasks.data.filter((task) => task.assignment_id === vehicle.assignment_id).map((task) => (
+                                    <DriverTaskCard
+                                      key={task.grant_id}
+                                      task={task}
+                                      onAcknowledged={() => queryClient.invalidateQueries({ queryKey: ['fleet-portal-my-tasks', user?.id] })}
+                                    />
+                                  ))}
+                                </div>
+                              )}
                               <DriverIncidentForm
                                 assignmentId={vehicle.assignment_id}
                                 onSubmitted={() => queryClient.invalidateQueries({ queryKey: ['fleet-portal-my-incidents', user?.id] })}
