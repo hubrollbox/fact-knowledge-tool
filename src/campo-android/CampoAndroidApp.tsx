@@ -28,8 +28,10 @@ const PortalAcceptInvitation = lazy(() => import('@/pages/portal/PortalAcceptInv
 
 function EnsureCampoQuery({ children }: { children: ReactNode }) {
   const location = useLocation();
-  if (new URLSearchParams(location.search).get('campo') !== '1') {
-    return <Navigate to={{ pathname: location.pathname, search: '?campo=1' }} replace />;
+  const search = new URLSearchParams(location.search);
+  if (search.get('campo') !== '1') {
+    search.set('campo', '1');
+    return <Navigate to={{ pathname: location.pathname, search: `?${search.toString()}` }} replace />;
   }
   return <>{children}</>;
 }
