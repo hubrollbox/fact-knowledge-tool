@@ -6,9 +6,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { supabase } from '@/integrations/supabase/client';
 
-// Perito schema is not yet included in generated Supabase types.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const peritoDb = supabase as any;
 
 const destinations = [
   { slug: 'obras', title: 'Obras', description: 'Acções de obra atribuídas', href: '/obras/campo', icon: HardHat },
@@ -32,7 +29,7 @@ export default function CampoHoje() {
     queryKey: ['campo-hoje-perito-assignment', user?.id],
     enabled: !!user?.id && !isLoading,
     queryFn: async () => {
-      const { data, error } = await peritoDb.from('perito_inspections')
+      const { data, error } = await supabase.from('perito_inspections')
         .select('id')
         .eq('lead_technician_id', user!.id)
         .limit(1);
