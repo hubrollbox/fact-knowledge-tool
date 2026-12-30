@@ -12330,6 +12330,10 @@ export type Database = {
       }
     }
     Functions: {
+      fkt_fleet_can: {
+        Args: { _workspace_id: string; _capability: string }
+        Returns: boolean
+      }
       fkt_finance_settle_item: {
         Args: { _workspace_id: string; _item_id: string; _account_id: string; _amount: number; _transaction_date: string; _description?: string | null }
         Returns: string
