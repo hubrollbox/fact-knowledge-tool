@@ -162,3 +162,11 @@ Foi acrescentada uma primeira capacidade específica do módulo Frota:
 - gestão interna em `/fleet/portal`, ligada ao dashboard Fleet.
 
 **Limite deliberado desta primeira fatia:** é apenas leitura da viatura atribuída. Ainda não existem tarefas/instruções do motorista, confirmações, comunicação de avarias, checklists, documentos partilhados ou upload de evidências. Estes fluxos exigem permissões e operações próprias, não devem ser simulados com acesso geral às tabelas Fleet.
+
+
+**Código Fleet integrado em `main` (validação CI pendente):**
+- Migration `20261230180000_fkt_portal_fleet_driver_context.sql`: ligação identidade↔entidade pessoa↔afectação, grants específicos, projecção de viaturas, listagem de gestão e revogação.
+- Interface interna `/fleet/portal`, ligada ao dashboard Fleet, para conceder e revogar acesso a uma afectação.
+- O início do FKT Portal apresenta as viaturas atribuídas, agrupadas por organização.
+- Testes pgTAP em `supabase/tests/fkt_portal_fleet_driver_context.test.sql` cobrem isolamento por afectação, rejeição de associação a outra pessoa, ausência de membership interna e revogação.
+- Os workflows CI e Supabase Database Tests do commit mais recente ainda se encontram em fila; não assinalar esta fatia como validada até terminarem.
