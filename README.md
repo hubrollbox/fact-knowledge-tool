@@ -6,13 +6,15 @@ O FKT é uma plataforma portuguesa de gestão técnica com evidência, orientada
 
 A plataforma combina o FKT Core, serviços transversais e módulos especializados. Uma conta pode participar em vários espaços de trabalho, trabalhando num espaço activo de cada vez. Os módulos especializados partilham a base comum, mas mantêm os seus próprios processos, dados e permissões.
 
-A navegação autenticada organiza o trabalho transversal e apresenta apenas os módulos activos no workspace. A Agenda agrupa a entrada para Tarefas; a área «Criar» reúne operações gerais do Core e acrescenta operações dos módulos activos, respeitando as permissões do utilizador. Os painéis do Core podem apresentar indicadores operacionais agregados quando existe integração implementada; os registos especializados continuam a pertencer aos respectivos módulos.
+A navegação autenticada organiza o trabalho transversal e apresenta apenas os módulos activos no workspace. A Agenda agrupa a entrada para Tarefas; a área «Criar» reúne operações gerais do Core e acrescenta operações dos módulos activos, respeitando as permissões do utilizador. Os painéis do Core apresentam estados explícitos de carregamento, ausência de dados e erro, com nova tentativa quando aplicável. Os registos especializados continuam a pertencer aos respectivos módulos.
 
 O FKT não é uma ferramenta de fact-checking, um ERP genérico, um software de manutenção nem uma plataforma de detecção de desinformação.
 
 ## FKT Core
 
 O FKT Core é a base funcional da plataforma e pode ser utilizado gratuitamente, sem período experimental ou prazo automático de conversão para pagamento. Inclui a gestão transversal de espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda e acompanhamento da actividade.
+
+As tarefas podem ser associadas opcionalmente a um ou vários projectos, e um projecto pode reunir várias tarefas. A associação é independente da relação de uma tarefa com um assunto. O resumo de projectos no dashboard apresenta contagens de tarefas associadas, por estado (por concluir, atrasadas e concluídas); os registos continuam a ser mantidos na área de origem.
 
 A Tesouraria integra o Core e não é um módulo adicional. O FKT Cofre é o serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. A listagem de documentos do Cofre está disponível no Core para utilizadores autorizados. Os percursos de carregamento, análise antimalware, disponibilização/descarga segura e integração transversal continuam sujeitos a validação; não existe verificação universal de todos os ficheiros. A capacidade de armazenamento será definida por plano, com possibilidade de contratação de capacidade adicional através de addons; os limites e preços ainda não estão aprovados.
 
@@ -43,9 +45,9 @@ O procedimento de cópia de segurança actualmente documentado é manual e ainda
 O FKT disponibiliza duas aplicações instaláveis com funções distintas, mantendo uma única plataforma, identidade e backend:
 
 - **FKT Campo:** aplicação Android dedicada aos fluxos de trabalho no terreno. A release assinada [FKT Campo v1.0.0](https://github.com/hubrollbox/fact-knowledge-tool/releases/tag/campo-v1.0.0) está publicada para avaliação. APK: `fkt-campo-android-release.apk`. SHA-256: consultar o ficheiro de checksum incluído na própria release.
-- **FKT Escritório:** aplicação desktop baseada em Tauri 2 para Windows, macOS e Linux. Os três pacotes de avaliação estão publicados na [release Desktop](https://github.com/hubrollbox/fact-knowledge-tool/releases/tag/desktop-evaluation). A versão web continua disponível e utiliza a mesma plataforma.
+- **FKT Escritório:** aplicação desktop baseada em Tauri 2 para Windows, macOS e Linux. Os três pacotes de avaliação estão publicados na [release Desktop](https://github.com/hubrollbox/fact-knowledge-tool/releases/tag/desktop-evaluation). A aplicação abre directamente no início de sessão; as páginas institucionais públicas não integram a aplicação instalada. A versão web continua disponível e utiliza a mesma plataforma.
 - **Distribuição:** a página oficial [Transferências](https://v0-fact-knowledge-tool.vercel.app/downloads) é o ponto de descoberta dos pacotes. As releases do GitHub alojam os ficheiros nesta fase; não afirmar que os instaladores estão alojados directamente no domínio FKT.
-- **Estado:** os artefactos foram gerados e publicados, mas a instalação, actualização, arranque e utilização funcional em equipamentos reais ainda não estão validados. São versões de avaliação, não versões finais aprovadas para produção.
+- **Estado:** a instalação e o arranque inicial do FKT Campo em Android e do FKT Escritório em Windows foram confirmados pelo utilizador. A actualização entre versões, a validação funcional completa e os testes dos pacotes macOS/Linux continuam por concluir. São versões de avaliação, não versões finais aprovadas para produção.
 - **Segurança:** a APK Android está assinada e a assinatura foi verificada no workflow de release. A assinatura/notarização dos pacotes Desktop não está confirmada.
 - **Offline:** não incluído nesta primeira fase.
 
