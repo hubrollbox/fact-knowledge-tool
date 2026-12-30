@@ -49,7 +49,7 @@ VALUES
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
@@ -157,6 +157,21 @@ SELECT is(
   0,
   'O motorista não é adicionado à equipa interna do workspace'
 );
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000002',
+  'email','fleet-portal-driver@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT is(
+  (SELECT count(*)::integer FROM public.fleet_assets
+   WHERE workspace_id='b1180000-0000-4000-8000-000000000001'),
+  0,
+  'O motorista não consegue consultar directamente a tabela interna de activos'
+);
+RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000001',true);
