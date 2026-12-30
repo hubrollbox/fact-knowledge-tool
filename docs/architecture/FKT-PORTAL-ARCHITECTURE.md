@@ -132,3 +132,20 @@ Cada módulo define os seus recursos publicáveis, permissões e operações. A 
 - Não tornar o envio de email pago um requisito da fundação; permitir entrega manual segura da ligação de convite. Qualquer integração de email é opcional e sujeita à configuração/custo.
 - Não prometer revogação instantânea de URLs assinadas já emitidas; preferir download autenticado com revalidação quando a revogação imediata for requisito.
 - Não marcar como concluído o que só está documentado ou coberto por testes estruturais.
+
+
+## 10. Estado de implementação — 30/12/2026
+
+**Integrado na `main`:**
+- Migration `20261230170000_fkt_portal_identity_and_memberships.sql`: relações externas, convites, eventos append-only e RPCs de criação, aceitação, consulta e revogação.
+- As tabelas ficam no schema privado, sem privilégios directos de leitura/escrita para os papéis da aplicação.
+- O convite devolve uma ligação de uso único; o token em claro só é apresentado na criação e apenas o hash é persistido.
+- A aceitação confirma a sessão e consulta `auth.users.email_confirmed_at`; cria uma relação privada e não insere em `workspace_members`.
+- Rotas `/portal` e `/portal/convite/aceitar` usam uma guarda de autenticação sem resolver workspace activo.
+- Definições do workspace incluem a criação inicial de convites com partilha manual da ligação.
+
+**Validação:** o workflow Supabase Database Tests do commit `91c20d7936dbb890b553c736ad80dac78ce18699` terminou com sucesso (run `52800614009`). O CI de frontend para o commit de integração das rotas ainda estava em fila na última consulta.
+
+**Ainda não implementado:** grants/contextos específicos por módulo, ligação identidade↔entidade pessoal↔afectação Fleet, experiência funcional do motorista, gestão/listagem/revogação de convites na interface, comunicação, tarefas, documentos e evidências. A fundação de identidade não deve ser apresentada como Portal do Motorista concluído.
+
+A migration permanece apenas no repositório. Não foi aplicada à Supabase oficial.
