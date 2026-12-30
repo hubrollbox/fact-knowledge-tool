@@ -86,9 +86,11 @@ BEGIN
   DELETE FROM public.canil_registos_clinicos WHERE id='11000000-0000-4000-8000-000000000004';
   GET DIAGNOSTICS _count = ROW_COUNT;
   IF _count <> 1 THEN RAISE EXCEPTION 'workspace owner: cannot DELETE clinical record'; END IF;
-  DELETE FROM public.canil_reservas WHERE id='11000000-0000-4000-8000-000000000005';
-  GET DIAGNOSTICS _count = ROW_COUNT;
-  IF _count <> 1 THEN RAISE EXCEPTION 'workspace owner: cannot DELETE reservation'; END IF;
+  BEGIN
+    DELETE FROM public.canil_reservas WHERE id='11000000-0000-4000-8000-000000000005';
+    RAISE EXCEPTION 'workspace owner: audited reservation was unexpectedly deleted';
+  EXCEPTION WHEN foreign_key_violation THEN NULL;
+  END;
   BEGIN
     DELETE FROM public.canil_cachorros WHERE id='11000000-0000-4000-8000-000000000003';
     RAISE EXCEPTION 'workspace owner: historical puppy was unexpectedly deleted';
@@ -157,9 +159,11 @@ BEGIN
   DELETE FROM public.canil_registos_clinicos WHERE id='12000000-0000-4000-8000-000000000004';
   GET DIAGNOSTICS _count = ROW_COUNT;
   IF _count <> 1 THEN RAISE EXCEPTION 'workspace editor B: cannot DELETE clinical record'; END IF;
-  DELETE FROM public.canil_reservas WHERE id='12000000-0000-4000-8000-000000000005';
-  GET DIAGNOSTICS _count = ROW_COUNT;
-  IF _count <> 1 THEN RAISE EXCEPTION 'workspace editor B: cannot DELETE reservation'; END IF;
+  BEGIN
+    DELETE FROM public.canil_reservas WHERE id='12000000-0000-4000-8000-000000000005';
+    RAISE EXCEPTION 'workspace editor B: audited reservation was unexpectedly deleted';
+  EXCEPTION WHEN foreign_key_violation THEN NULL;
+  END;
   BEGIN
     DELETE FROM public.canil_cachorros WHERE id='12000000-0000-4000-8000-000000000003';
     RAISE EXCEPTION 'workspace editor B: historical puppy was unexpectedly deleted';
@@ -228,9 +232,11 @@ BEGIN
   DELETE FROM public.canil_registos_clinicos WHERE id='13000000-0000-4000-8000-000000000004';
   GET DIAGNOSTICS _count = ROW_COUNT;
   IF _count <> 1 THEN RAISE EXCEPTION 'workspace editor: cannot DELETE clinical record'; END IF;
-  DELETE FROM public.canil_reservas WHERE id='13000000-0000-4000-8000-000000000005';
-  GET DIAGNOSTICS _count = ROW_COUNT;
-  IF _count <> 1 THEN RAISE EXCEPTION 'workspace editor: cannot DELETE reservation'; END IF;
+  BEGIN
+    DELETE FROM public.canil_reservas WHERE id='13000000-0000-4000-8000-000000000005';
+    RAISE EXCEPTION 'workspace editor: audited reservation was unexpectedly deleted';
+  EXCEPTION WHEN foreign_key_violation THEN NULL;
+  END;
   BEGIN
     DELETE FROM public.canil_cachorros WHERE id='13000000-0000-4000-8000-000000000003';
     RAISE EXCEPTION 'workspace editor: historical puppy was unexpectedly deleted';
