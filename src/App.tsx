@@ -124,6 +124,7 @@ const PeritoCampo = lazy(() => import("./modules/perito/pages/PeritoCampo").then
 const PeritoCampoVistoria = lazy(() => import("./modules/perito/pages/PeritoCampo").then((module) => ({ default: module.PeritoCampoVistoria })));
 const ComplianceDashboard = lazy(() => import("./modules/compliance/pages/ComplianceDashboard"));
 const FleetDashboard = lazy(() => import("./modules/fleet/pages/FleetDashboard"));
+const FleetPortalDrivers = lazy(() => import("./modules/fleet/pages/FleetPortalDrivers"));
 
 const queryClient = new QueryClient();
 const isDesktopApp = import.meta.env.MODE === "desktop";
@@ -213,6 +214,7 @@ const App = () => (
             <Route path="/perito/imoveis/:propertyId" element={<ProtectedRoute module="perito"><AppLayout><PeritoPropertyHistory /></AppLayout></ProtectedRoute>} />
             <Route path="/compliance" element={<ProtectedRoute module="compliance"><AppLayout><ComplianceDashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/fleet" element={<ProtectedRoute module="fleet"><AppLayout><FleetDashboard /></AppLayout></ProtectedRoute>} />
+            <Route path="/fleet/portal" element={<ProtectedRoute module="fleet" requireWorkspaceOwner><AppLayout><FleetPortalDrivers /></AppLayout></ProtectedRoute>} />
             <Route path="/fleet/:area" element={<ProtectedRoute module="fleet"><AppLayout><FleetDashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/perito/processo/:id" element={<ProtectedRoute module="perito"><AppLayout><PeritoCaseDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/perito/processo/:id/vistoria/:inspectionId" element={<ProtectedRoute module="perito"><AppLayout><PeritoInspectionDetail /></AppLayout></ProtectedRoute>} />
