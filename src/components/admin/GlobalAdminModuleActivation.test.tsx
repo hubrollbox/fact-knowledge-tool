@@ -51,7 +51,7 @@ describe('GlobalAdminModuleActivation', () => {
 
   it('allows Global Admin to activate Lex for a controlled workspace test', () => {
     const { onActivate } = renderActivation('juridico');
-    expect(screen.getByText(/workspaces seleccionados para testes/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/workspaces seleccionados para testes/i).length).toBeGreaterThan(0);
     const activateButton = screen.getByRole('button', { name: 'Activar módulo' });
     expect(activateButton).toBeEnabled();
     fireEvent.click(activateButton);

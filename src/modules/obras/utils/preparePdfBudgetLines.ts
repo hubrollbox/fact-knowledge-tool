@@ -74,19 +74,16 @@ export function preparePdfBudgetLines(
       warnings.push(`Linha PDF ${candidate.sourceRow}: ${candidate.reasons.join(' ')}`);
     }
 
-    if (!selectedVatRate || taxaIvaPercent === undefined || !Number.isFinite(taxaIvaPercent) || taxaIvaPercent < 0 || taxaIvaPercent > 100) {
-      errors.push(`Linha PDF ${candidate.sourceRow}: seleccione uma taxa de IVA válida para esta linha.`);
-      return;
-    }
-
     const modoIvaOrigem = isGlobalLine ? globalSubtotalMode : budgetMode;
     if (!modoIvaOrigem) {
       errors.push(`Linha PDF ${candidate.sourceRow}: indique se o subtotal da verba global inclui ou exclui IVA.`);
     }
     if (!vatRateId) {
       errors.push('Seleccione uma taxa de IVA vigente antes de preparar as linhas PDF.');
+    } else if (!selectedVatRate || taxaIvaPercent === undefined || !Number.isFinite(taxaIvaPercent) || taxaIvaPercent < 0 || taxaIvaPercent > 100) {
+      errors.push(`Linha PDF ${candidate.sourceRow}: seleccione uma taxa de IVA válida para esta linha.`);
     }
-    if (!modoIvaOrigem || !vatRateId) {
+    if (!modoIvaOrigem || !vatRateId || !selectedVatRate || taxaIvaPercent === undefined || !Number.isFinite(taxaIvaPercent) || taxaIvaPercent < 0 || taxaIvaPercent > 100) {
       return;
     }
 

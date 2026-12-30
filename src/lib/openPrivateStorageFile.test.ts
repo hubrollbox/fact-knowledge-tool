@@ -23,6 +23,7 @@ import { openPrivateStorageFile } from './openPrivateStorageFile';
 function createPopup() {
   return {
     location: { replace: vi.fn() },
+    addEventListener: vi.fn(),
     opener: window,
     close: vi.fn(),
   } as unknown as Window;

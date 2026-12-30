@@ -38,6 +38,14 @@ SELECT ok(
   'A legacy activation audit without the controlled-test marker does not grant Lex access'
 );
 
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a2816000-0000-4000-8000-000000000001',true);
+SELECT is_empty(
+  $q$ SELECT module_slug FROM public.fkt_workspace_active_modules('b2816000-0000-4000-8000-000000000001') $q$,
+  'The client module list excludes historical Lex activation without a controlled marker'
+);
+RESET ROLE;
+
 INSERT INTO public.fkt_global_admin_module_audit
   (workspace_id,module_slug,action,actor_user_id,note)
 VALUES
@@ -82,14 +90,6 @@ SELECT ok(
     pg_get_functiondef('public.fkt_workspace_active_modules(uuid)'::regprocedure)) > 0,
   'The client module list checks workspace membership and effective module entitlement'
 );
-
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a2816000-0000-4000-8000-000000000001',true);
-SELECT is_empty(
-  $q$ SELECT module_slug FROM public.fkt_workspace_active_modules('b2816000-0000-4000-8000-000000000001') $q$,
-  'The client module list excludes historical Lex activation without a controlled marker'
-);
-RESET ROLE;
 
 SELECT ok(
   position('workspace_module_is_active' IN

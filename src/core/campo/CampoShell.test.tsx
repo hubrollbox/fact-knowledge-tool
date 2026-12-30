@@ -17,7 +17,9 @@ describe('CampoShell', () => {
     expect(screen.getByText('FKT Obras')).toBeInTheDocument();
     expect(screen.getByText('Obra Norte')).toBeInTheDocument();
     expect(screen.getByText('Conteúdo operacional')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ajuda' })).toHaveAttribute('href', '/ajuda-suporte');
+    const helpLinks = screen.getAllByRole('link', { name: 'Ajuda' });
+    expect(helpLinks).toHaveLength(2);
+    helpLinks.forEach((link) => expect(link).toHaveAttribute('href', '/ajuda-suporte'));
   });
 
   it('requests session termination from the shared action', () => {
