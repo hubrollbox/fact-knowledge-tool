@@ -26,6 +26,20 @@ VALUES
 INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_at,activated_by)
 VALUES ('b1180000-0000-4000-8000-000000000001','fleet',true,clock_timestamp(),'a1180000-0000-4000-8000-000000000001');
 
+INSERT INTO public.workspaces (id,user_id,modulo,name)
+VALUES ('b1180000-0000-4000-8000-000000000003','a1180000-0000-4000-8000-000000000003','core','Second Fleet Portal organization');
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_at,activated_by)
+VALUES ('b1180000-0000-4000-8000-000000000003','fleet',true,clock_timestamp(),'a1180000-0000-4000-8000-000000000003');
+INSERT INTO public.core_entities (id,workspace_id,entity_type,name,created_by)
+VALUES ('c1180000-0000-4000-8000-000000000003','b1180000-0000-4000-8000-000000000003','person','Motorista da segunda organização','a1180000-0000-4000-8000-000000000003');
+INSERT INTO public.fleet_assets (id,workspace_id,asset_type,display_name,registration_number,status,created_by)
+VALUES ('d1180000-0000-4000-8000-000000000003','b1180000-0000-4000-8000-000000000003','vehicle','Viatura da segunda organização','CC-00-CC','active','a1180000-0000-4000-8000-000000000003');
+INSERT INTO public.fleet_assignments
+  (id,workspace_id,asset_id,person_entity_id,assignment_type,starts_at,status,created_by)
+VALUES ('e1180000-0000-4000-8000-000000000003','b1180000-0000-4000-8000-000000000003',
+  'd1180000-0000-4000-8000-000000000003','c1180000-0000-4000-8000-000000000003',
+  'operator',clock_timestamp()-interval '1 day','active','a1180000-0000-4000-8000-000000000003');
+
 INSERT INTO public.core_entities (id,workspace_id,entity_type,name,created_by)
 VALUES
  ('c1180000-0000-4000-8000-000000000001','b1180000-0000-4000-8000-000000000001','person','Motorista autorizado','a1180000-0000-4000-8000-000000000001'),
@@ -58,7 +72,7 @@ VALUES
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(34);
+SELECT plan(36);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
@@ -105,6 +119,36 @@ SELECT is(
 );
 RESET ROLE;
 
+CREATE TEMP TABLE second_org_invite(payload jsonb);
+GRANT SELECT,INSERT ON second_org_invite TO authenticated;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000003',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000003',
+  'email','fleet-portal-other@example.test',
+  'role','authenticated'
+)::text,true);
+INSERT INTO second_org_invite(payload)
+SELECT public.create_fkt_portal_invitation(
+  'b1180000-0000-4000-8000-000000000003',
+  'fleet-portal-driver@example.test',
+  clock_timestamp()+interval '7 days'
+);
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000002',
+  'email','fleet-portal-driver@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT is(
+  public.accept_fkt_portal_invitation((SELECT payload->>'token' FROM second_org_invite))->>'accepted',
+  'true',
+  'A mesma identidade externa aceita um convite de uma segunda organização'
+);
+RESET ROLE;
+
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims',jsonb_build_object(
@@ -127,6 +171,24 @@ SELECT public.fleet_portal_grant_driver_access(
   'a1180000-0000-4000-8000-000000000002',
   'c1180000-0000-4000-8000-000000000001',
   'e1180000-0000-4000-8000-000000000001'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000003',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000003',
+  'email','fleet-portal-other@example.test',
+  'role','authenticated'
+)::text,true);
+CREATE TEMP TABLE second_org_grant(id uuid);
+GRANT SELECT,INSERT ON second_org_grant TO authenticated;
+INSERT INTO second_org_grant(id)
+SELECT public.fleet_portal_grant_driver_access(
+  'b1180000-0000-4000-8000-000000000003',
+  'a1180000-0000-4000-8000-000000000002',
+  'c1180000-0000-4000-8000-000000000003',
+  'e1180000-0000-4000-8000-000000000003'
 );
 RESET ROLE;
 
@@ -202,8 +264,13 @@ SELECT set_config('request.jwt.claims',jsonb_build_object(
 )::text,true);
 SELECT is(
   (SELECT count(*)::integer FROM public.fleet_portal_my_contexts()),
-  1,
-  'O motorista consulta apenas a viatura da afectação que lhe foi concedida'
+  2,
+  'A mesma identidade consulta contextos autorizados em duas organizações sem misturar os dados'
+);
+SELECT is(
+  (SELECT count(DISTINCT workspace_id)::integer FROM public.fleet_portal_my_contexts()),
+  2,
+  'Os contextos externos mantêm a separação por organização'
 );
 SELECT is(
   (SELECT registration_number FROM public.fleet_portal_my_contexts() LIMIT 1),
