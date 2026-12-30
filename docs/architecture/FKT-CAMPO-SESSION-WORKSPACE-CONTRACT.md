@@ -50,9 +50,11 @@ A resolução de workspace falha fechada quando a consulta necessária falha: a 
 - Sucesso de escrita: só comunicar depois de a operação remota devolver confirmação sem erro.
 - Erro de rede: não apresentar a operação como gravada. Operações offline só podem ser consideradas pendentes/sincronizadas segundo o contrato específico do domínio e a confirmação do servidor.
 
-## 6. Limites da POC Android
+## 6. Aplicação FKT Campo e limites de validação
 
-A entrada Android usa `AuthProvider`, `ProtectedRoute`, Supabase e os hooks comuns. A POC está delimitada ao piloto Inspect. Não se considera demonstrado, apenas por existir este código, o comportamento em dispositivo real para sessão expirada, revogação, alternância de workspace, isolamento entre workspaces ou envio de evidências.
+A aplicação Android usa `AuthProvider`, Supabase e os componentes comuns. O ecrã inicial permite escolher explicitamente «Sou colaborador» (`/campo`) ou «Tenho acesso externo» (`/portal`). A rota interna `/campo` continua protegida por `ProtectedRoute`; as rotas `/portal` e `/portal/convite/aceitar` usam `PortalAuthRoute` e não resolvem workspace activo nem criam membership interna. Esta escolha explícita é necessária porque a mesma identidade pode ser interna numa organização e externa noutra.
+
+A integração de rotas e o teste de componente estão no código. Isto não comprova, por si só, a validação runtime com contas reais, o funcionamento de App Links/deep links ou a disponibilidade das migrations na Supabase oficial. Não existe domínio FKT confirmado para configurar a associação Android.
 
 ## 7. Validação ainda necessária
 
@@ -63,7 +65,22 @@ A entrada Android usa `AuthProvider`, `ProtectedRoute`, Supabase e os hooks comu
 - [ ] Erro de rede durante escrita sem falso estado de sucesso.
 - [ ] Confirmar que nenhum fluxo Android de anexos/evidências é activado sem contrato próprio validado.
 
-## 8. Referências de implementação
+## 8. FKT Portal — contrato externo
+
+- O Portal é uma experiência separada da aplicação interna, com identidade Supabase comum e relações externas por workspace.
+- Convites externos não criam linhas em `workspace_members`. A criação e aceitação validam no servidor que o destinatário não é titular nem membro interno do workspace.
+- A relação externa e as concessões Fleet são separadas. A aceitação do convite não concede acesso a viaturas ou operações; o acesso ao motorista depende de concessão para uma afectação concreta.
+- As RPCs do Portal revalidam a relação, concessão, afectação e estado do recurso. A interface e a navegação não são fronteiras de segurança.
+- A revogação da relação externa invalida as concessões Fleet associadas nessa organização; os acessos válidos noutras organizações mantêm-se.
+- O primeiro contexto é o Portal do Motorista: viatura atribuída, ocorrências, tarefas publicadas, checklists, instruções e notificações.
+- Uploads de fotografias/evidências e publicação de documentos do Cofre não estão disponíveis no Portal enquanto os controlos antimalware transversais não estiverem concluídos.
+- App Links/deep links Android não estão configurados. Os convites podem ser aceites no navegador; a aplicação Campo permite depois entrar no Portal através da escolha «Tenho acesso externo».
+
+## 9. Estado de disponibilização e validação
+
+As migrations do Portal permanecem no repositório e não foram aplicadas à Supabase oficial. Os testes pgTAP/CI anteriores cobrem os contratos e fluxos automatizados, mas não substituem o teste runtime com contas reais em duas ou mais organizações. A implementação não deve ser apresentada como produção validada antes desses passos.
+
+## 10. Referências de implementação
 
 - `src/integrations/supabase/client.ts`
 - `src/contexts/AuthContext.tsx`
