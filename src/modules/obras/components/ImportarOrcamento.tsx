@@ -12,7 +12,9 @@ import { parsePdfBudgetRows, type PdfBudgetCandidate } from '../utils/parsePdfBu
 import { preparePdfBudgetLines } from '../utils/preparePdfBudgetLines';
 import { validateImportedBudgetRows } from '../utils/validateImportedBudgetRows';
 
-const db = supabase as any;
+const db = supabase as unknown as {
+  rpc: (name: string, args: Record<string, unknown>) => PromiseLike<{ data: string | null; error: Error | null }>;
+};
 const BUCKET = 'obras-documentos';
 const MAX_SIZE = 25 * 1024 * 1024;
 const FORMATS = {
