@@ -377,4 +377,24 @@ GRANT EXECUTE ON FUNCTION public.fleet_portal_revoke_task(uuid,text) TO authenti
 GRANT EXECUTE ON FUNCTION public.fleet_portal_my_tasks() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.fleet_portal_acknowledge_task(uuid,text) TO authenticated;
 
+
+-- Backfill task grants for memberships revoked before this migration.
+WITH revoked_task_grants AS (
+  UPDATE private.fleet_driver_portal_task_grants tg
+  SET status='revoked',
+      revoked_by=coalesce(m.revoked_by,w.user_id),
+      revoked_at=coalesce(m.revoked_at,clock_timestamp()),
+      revoked_reason=left('Relação externa revogada: '||coalesce(m.revoked_reason,'revogação anterior'),1000)
+  FROM private.fkt_portal_memberships m
+  JOIN public.workspaces w ON w.id=m.workspace_id
+  WHERE m.workspace_id=tg.workspace_id AND m.user_id=tg.user_id
+    AND m.status='revoked' AND tg.status='active'
+  RETURNING tg.*
+)
+INSERT INTO private.fleet_driver_portal_task_events
+  (grant_id,workspace_id,actor_id,event_type,reason)
+SELECT id,workspace_id,revoked_by,'revoked',revoked_reason
+FROM revoked_task_grants;
+
+
 COMMIT;
