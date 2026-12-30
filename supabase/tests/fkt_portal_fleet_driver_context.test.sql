@@ -46,10 +46,19 @@ VALUES
   'd1180000-0000-4000-8000-000000000002','c1180000-0000-4000-8000-000000000002',
   'operator',clock_timestamp()-interval '1 day','active','a1180000-0000-4000-8000-000000000001');
 
+INSERT INTO public.core_tasks
+  (id,workspace_id,title,description,due_date,priority,status,created_by,related_module,related_record_id)
+VALUES
+ ('f1180000-0000-4000-8000-000000000001','b1180000-0000-4000-8000-000000000001',
+  'Verificar pressão dos pneus','Confirmar a pressão dos quatro pneus antes da próxima deslocação.',
+  current_date+7,'high','open','a1180000-0000-4000-8000-000000000001','fleet',
+  'd1180000-0000-4000-8000-000000000001');
+
+
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(24);
+SELECT plan(30);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
@@ -103,6 +112,8 @@ SELECT set_config('request.jwt.claims',jsonb_build_object(
   'email','fleet-portal-owner@example.test',
   'role','authenticated'
 )::text,true);
+CREATE TEMP TABLE driver_portal_task_grant(id uuid);
+GRANT SELECT,INSERT ON driver_portal_task_grant TO authenticated;
 CREATE TEMP TABLE driver_portal_incident(id uuid);
 GRANT SELECT,INSERT ON driver_portal_incident TO authenticated;
 
@@ -133,6 +144,33 @@ SELECT ok(
   ),
   'O Owner liga explicitamente a identidade à pessoa e à afectação Fleet'
 );
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000001',
+  'email','fleet-portal-owner@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT is(
+  (SELECT count(*)::integer FROM public.fleet_portal_driver_task_options(
+    'b1180000-0000-4000-8000-000000000001',
+    'e1180000-0000-4000-8000-000000000001'
+  )),
+  1,
+  'A gestão só recebe tarefas Fleet abertas disponíveis para publicação'
+);
+INSERT INTO driver_portal_task_grant(id)
+SELECT public.fleet_portal_publish_task(
+  (SELECT id FROM driver_portal_grant),
+  'f1180000-0000-4000-8000-000000000001'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM driver_portal_task_grant),
+  1,
+  'A gestão publica explicitamente uma tarefa Core para o motorista autorizado'
+);
+RESET ROLE;
+
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000002',true);
@@ -150,6 +188,42 @@ SELECT is(
   (SELECT registration_number FROM public.fleet_portal_my_contexts() LIMIT 1),
   'AA-00-AA',
   'A projecção externa devolve apenas os campos operacionais autorizados da viatura'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.fleet_portal_my_tasks()),
+  1,
+  'O motorista consulta apenas as tarefas publicadas para a sua afectação'
+);
+SELECT is(
+  public.fleet_portal_acknowledge_task((SELECT id FROM driver_portal_task_grant),'Recebido; vou verificar antes da próxima deslocação.'),
+  true,
+  'O motorista consegue confirmar a recepção da tarefa'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fleet_portal_my_tasks()
+    WHERE grant_id=(SELECT id FROM driver_portal_task_grant)
+      AND acknowledged_at IS NOT NULL
+      AND acknowledgement_note='Recebido; vou verificar antes da próxima deslocação.'
+  ),
+  'A confirmação e a nota do motorista ficam visíveis no seu histórico'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000001',
+  'email','fleet-portal-owner@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fleet_portal_list_published_tasks('b1180000-0000-4000-8000-000000000001')
+    WHERE grant_id=(SELECT id FROM driver_portal_task_grant)
+      AND acknowledged_at IS NOT NULL
+  ),
+  'A gestão consegue acompanhar a confirmação de recepção da tarefa'
 );
 RESET ROLE;
 
