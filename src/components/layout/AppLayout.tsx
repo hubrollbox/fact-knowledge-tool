@@ -133,8 +133,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     queryKey: ['fleet-capability', workspace?.id, 'manage_fleet', 'global-create'],
     enabled: !!workspace?.id && activeModules.includes('fleet') && canWrite,
     queryFn: async () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Fleet capability RPC is not represented in the generated client types.
-      const { data, error } = await (supabase as any).rpc('fkt_fleet_can', {
+      const { data, error } = await supabase.rpc('fkt_fleet_can', {
         _workspace_id: workspace!.id,
         _capability: 'manage_fleet',
       });
