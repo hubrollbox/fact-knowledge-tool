@@ -1,8 +1,8 @@
 # FKT Portal — arquitectura transversal
 
-**Estado:** decisão de arquitectura aprovada e plano de implementação.  
+**Estado:** decisão de arquitectura aprovada; implementação integrada na `main`, com validação runtime e disponibilização Supabase ainda pendentes.  
 **Issue:** #1134  
-**Primeiro contexto:** FKT Frota — Portal do Motorista.
+**Primeiro contexto:** FKT Frotas — Portal do Motorista.
 
 ## 1. Decisão
 
