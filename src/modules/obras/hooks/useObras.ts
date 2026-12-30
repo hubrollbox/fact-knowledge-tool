@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { useObrasWorkspace } from './useObrasWorkspace';
-import type { Obra, ObraInsert, Visita, VisitaInsert, OcorrenciaInsert, AcaoInsert } from '../types/obras';
+import type { Obra, ObraInsert, Visita, VisitaInsert, Ocorrencia, OcorrenciaInsert, Acao, AcaoInsert } from '../types/obras';
 import { useAuth } from '@/contexts/AuthContext';
 import { criarOperacaoOffline, guardarOperacaoOffline, actualizarRegistoPendenteOffline, isFalhaDeLigacao, listarOperacoesOffline, guardarSnapshotOffline, obterSnapshotOffline, listarSnapshotsOffline, compararCamposOffline } from '../offline/offlineStore';
 
@@ -84,7 +84,7 @@ export function useOcorrencias(obraId?: string) {
   const ws = useObrasWorkspace();
   const { user } = useAuth();
   return useQuery({ queryKey: ['obras_ocorrencias', ws, obraId], enabled: !!obraId && !!ws, queryFn: async () => {
-    let remote: any[] = [];
+    let remote: Ocorrencia[] = [];
     if (navigator.onLine) {
       try {
         const { data, error } = await supabase.from('obras_ocorrencias').select('*').eq('workspace_id', ws!).eq('obra_id', obraId!).order('created_at', { ascending: false });
@@ -94,7 +94,7 @@ export function useOcorrencias(obraId?: string) {
       } catch (error) {
         if (!isFalhaDeLigacao(error)) throw error;
         if (user?.id && ws) {
-          const snapshot = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'ocorrencias');
+          const snapshot = await obterSnapshotOffline<Ocorrencia[]>(user.id, ws, obraId!, 'ocorrencias');
           if (snapshot === null) throw new Error('Sem ligação: não existe uma cópia local das ocorrências desta obra.');
           remote = snapshot;
         } else throw error;
@@ -159,7 +159,7 @@ export function useAcoes(obraId?: string) {
     } catch (error) {
       if (!isFalhaDeLigacao(error)) throw error;
       if (!user?.id || !ws) throw error;
-      const snapshot = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'acoes');
+      const snapshot = await obterSnapshotOffline<Acao[]>(user.id, ws, obraId!, 'acoes');
       if (snapshot === null) throw new Error('Sem ligação: não existe uma cópia local das acções desta obra.');
       return snapshot;
     }
