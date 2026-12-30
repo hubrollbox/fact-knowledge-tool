@@ -10,7 +10,86 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
+
+function IncidentManagerCard({ incident, onSaved }: {
+  incident: {
+    incident_id: string;
+    driver_name: string;
+    driver_email: string;
+    vehicle_name: string;
+    registration_number: string | null;
+    category: string;
+    description: string;
+    occurred_at: string;
+    status: string;
+    created_at: string;
+    manager_response: string | null;
+    responded_at: string | null;
+  };
+  onSaved: () => Promise<void>;
+}) {
+  const [status, setStatus] = useState(incident.status);
+  const [response, setResponse] = useState(incident.manager_response ?? '');
+  const [saving, setSaving] = useState(false);
+
+  const save = async () => {
+    if (saving || (response.trim().length > 0 && response.trim().length < 3)) return;
+    setSaving(true);
+    try {
+      const { error } = await supabase.rpc('fleet_portal_update_incident', {
+        _incident_id: incident.incident_id,
+        _status: status,
+        _response: response.trim() || null,
+      });
+      if (error) throw error;
+      toast.success('Ocorrência actualizada.');
+      await onSaved();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível actualizar a ocorrência.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-3 rounded-lg border p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-medium">{incident.driver_name} · {incident.vehicle_name}</p>
+        <Badge variant={incident.status === 'resolved' || incident.status === 'closed' ? 'secondary' : 'default'}>
+          {incident.status === 'received' ? 'Recebida' : incident.status === 'in_review' ? 'Em análise' : incident.status === 'resolved' ? 'Resolvida' : 'Fechada'}
+        </Badge>
+      </div>
+      <p className="text-sm text-muted-foreground">{incident.driver_email}{incident.registration_number ? ` · ${incident.registration_number}` : ''}</p>
+      <p className="text-sm font-medium">{incident.category}</p>
+      <p className="whitespace-pre-wrap text-sm">{incident.description}</p>
+      <p className="text-xs text-muted-foreground">Ocorrido em {new Date(incident.occurred_at).toLocaleString('pt-PT')} · Recebido em {new Date(incident.created_at).toLocaleString('pt-PT')}</p>
+      <div className="grid gap-3 sm:grid-cols-[180px_1fr]">
+        <div className="space-y-1">
+          <Label>Estado</Label>
+          <Select value={status} onValueChange={setStatus}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="received">Recebida</SelectItem>
+              <SelectItem value="in_review">Em análise</SelectItem>
+              <SelectItem value="resolved">Resolvida</SelectItem>
+              <SelectItem value="closed">Fechada</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1">
+          <Label>Resposta ao motorista</Label>
+          <Textarea value={response} onChange={(event) => setResponse(event.target.value)} maxLength={5000} placeholder="Escreva uma resposta que ficará visível no Portal do Motorista." />
+        </div>
+      </div>
+      {incident.responded_at && <p className="text-xs text-muted-foreground">Última resposta: {new Date(incident.responded_at).toLocaleString('pt-PT')}</p>}
+      <Button size="sm" onClick={() => void save()} disabled={saving || (response.trim().length > 0 && response.trim().length < 3)}>
+        {saving ? 'A guardar…' : 'Guardar actualização'}
+      </Button>
+    </div>
+  );
+}
 
 export default function FleetPortalDrivers() {
   const { workspace } = useModuloActivo();
@@ -58,7 +137,7 @@ export default function FleetPortalDrivers() {
     queryKey: ['fleet-portal-incidents', workspace?.id],
     enabled: Boolean(workspace?.id),
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('fleet_portal_list_incidents', {
+      const { data, error } = await supabase.rpc('fleet_portal_list_incident_details', {
         _workspace_id: workspace!.id,
       });
       if (error) throw error;
@@ -238,15 +317,7 @@ export default function FleetPortalDrivers() {
           ) : incidents.error ? (
             <p role="alert" className="text-sm text-destructive">Não foi possível carregar as ocorrências.</p>
           ) : incidents.data?.length ? incidents.data.map((incident) => (
-            <div key={incident.incident_id} className="space-y-1 rounded-lg border p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-medium">{incident.driver_name} · {incident.vehicle_name}</p>
-                <Badge variant="secondary">{incident.category}</Badge>
-              </div>
-              <p className="text-sm text-muted-foreground">{incident.driver_email}{incident.registration_number ? ` · ${incident.registration_number}` : ''}</p>
-              <p className="whitespace-pre-wrap text-sm">{incident.description}</p>
-              <p className="text-xs text-muted-foreground">Ocorrido em {new Date(incident.occurred_at).toLocaleString('pt-PT')} · Recebido em {new Date(incident.created_at).toLocaleString('pt-PT')}</p>
-            </div>
+            <IncidentManagerCard key={incident.incident_id} incident={incident} onSaved={refresh} />
           )) : (
             <p className="text-sm text-muted-foreground">Ainda não foram comunicadas ocorrências.</p>
           )}
