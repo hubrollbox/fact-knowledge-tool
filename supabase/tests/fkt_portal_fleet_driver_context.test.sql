@@ -711,7 +711,7 @@ SELECT ok(
     SELECT 1 FROM private.fleet_driver_portal_instruction_events
     WHERE instruction_id=(SELECT id FROM driver_portal_instruction) AND event_type='revoked'
   ),
-  'A revogação externa revoga e audita concessões, tarefas e checklists pendentes'
+  'A revogação externa revoga e audita concessões, tarefas, checklists e instruções'
 );
 
 SET LOCAL ROLE authenticated;
