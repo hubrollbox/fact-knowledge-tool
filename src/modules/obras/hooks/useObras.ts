@@ -70,7 +70,7 @@ export function useVisitas(obraId?: string) {
         } else throw error;
       }
     } else if (user?.id && ws) {
-      const snapshot = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'visitas');
+      const snapshot = await obterSnapshotOffline<Visita[]>(user.id, ws, obraId!, 'visitas');
       if (snapshot === null) throw new Error('Sem ligação: não existe uma cópia local do diário desta obra.');
       remote = snapshot;
     } else throw new Error('Sem sessão válida para consultar o diário offline.');
@@ -100,7 +100,7 @@ export function useOcorrencias(obraId?: string) {
         } else throw error;
       }
     } else if (user?.id && ws) {
-      const snapshot = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'ocorrencias');
+      const snapshot = await obterSnapshotOffline<Ocorrencia[]>(user.id, ws, obraId!, 'ocorrencias');
       if (snapshot === null) throw new Error('Sem ligação: não existe uma cópia local das ocorrências desta obra.');
       remote = snapshot;
     } else throw new Error('Sem sessão válida para consultar ocorrências offline.');
@@ -126,7 +126,7 @@ export function useOcorrencia(obraId?: string, ocorrenciaId?: string) {
           onlineReadSucceeded = true;
           if (data) {
             if (user?.id && ws) {
-              const rows = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'ocorrencias') ?? [];
+              const rows = await obterSnapshotOffline<Ocorrencia[]>(user.id, ws, obraId!, 'ocorrencias') ?? [];
               await guardarSnapshotOffline({ userId: user.id, workspaceId: ws, obraId: obraId!, entity: 'ocorrencias', data: [...rows.filter((row) => row.id !== data.id), data] }).catch(() => undefined);
             }
             return data;
@@ -181,7 +181,7 @@ export function useVisita(id?: string) {
           onlineReadSucceeded = true;
           if (data) {
             if (user?.id && ws) {
-              const rows = await obterSnapshotOffline<any[]>(user.id, ws, data.obra_id, 'visitas') ?? [];
+              const rows = await obterSnapshotOffline<Visita[]>(user.id, ws, data.obra_id, 'visitas') ?? [];
               await guardarSnapshotOffline({ userId: user.id, workspaceId: ws, obraId: data.obra_id, entity: 'visitas', data: [...rows.filter((row) => row.id !== data.id), data] }).catch(() => undefined);
             }
             return data;
@@ -198,7 +198,7 @@ export function useVisita(id?: string) {
       if (onlineReadSucceeded) return null;
       const snapshots = await listarSnapshotsOffline(user.id, ws);
       for (const snapshot of snapshots.filter((item) => item.entity === 'visitas')) {
-        const row = (snapshot.data as any[])?.find((entry) => entry.id === id);
+        const row = (snapshot.data as Visita[])?.find((entry) => entry.id === id);
         if (row) return row;
       }
       return null;
@@ -278,7 +278,7 @@ export function useEditarRegistoOffline(entity: EntidadeEditavel) {
       const table = entity === 'visita' ? 'obras_visitas' : 'obras_ocorrencias';
       const snapshotEntity = entity === 'visita' ? 'visitas' : 'ocorrencias';
       let base: Record<string, unknown> | undefined;
-      const cached = await obterSnapshotOffline<any[]>(user.id, ws, obraId, snapshotEntity);
+      const cached = await entity === 'visita' ? await obterSnapshotOffline<Visita[]>(user.id, ws, obraId, snapshotEntity) : await obterSnapshotOffline<Ocorrencia[]>(user.id, ws, obraId, snapshotEntity);
       base = cached?.find((row) => row.id === id);
       const pendingBeforeEdit = (await listarOperacoesOffline(user.id, ws)).find((operation) => operation.id === id && operation.entity === entity);
       if (pendingBeforeEdit?.operationType === 'create') {
@@ -347,8 +347,8 @@ export function useActualizarEstado() {
         const ws = workspaceId;
         if (!ws) throw new Error('Sem espaço de trabalho.');
         const snapshots = await listarSnapshotsOffline(user.id, ws);
-        const snapshot = snapshots.find((item) => item.entity === 'ocorrencias' && (item.data as any[])?.some((row) => row.id === id));
-        const base = (snapshot?.data as any[])?.find((row) => row.id === id);
+        const snapshot = snapshots.find((item) => item.entity === 'ocorrencias' && (item.data as Ocorrencia[])?.some((row) => row.id === id));
+        const base = (snapshot?.data as Ocorrencia[])?.find((row) => row.id === id);
         if (!navigator.onLine) {
           if (!base) throw new Error('Abra a ocorrência enquanto está online antes de alterar o estado offline.');
           await actualizarRegistoPendenteOffline({ id, userId: user.id, workspaceId: ws, entity: 'ocorrencia', payload: { estado, id, workspace_id: ws }, basePayload: base });
