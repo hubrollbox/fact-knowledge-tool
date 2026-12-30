@@ -12608,6 +12608,47 @@ export type Database = {
         Args: { _grant_id: string; _reason: string }
         Returns: boolean
       }
+      fleet_portal_publish_instruction: {
+        Args: { _driver_grant_id: string; _title: string; _body: string }
+        Returns: string
+      }
+      fleet_portal_list_instructions: {
+        Args: { _workspace_id: string }
+        Returns: {
+          instruction_id: string
+          user_id: string
+          driver_email: string
+          vehicle_name: string
+          title: string
+          body: string
+          status: string
+          published_at: string
+          acknowledged_at: string | null
+          acknowledgement_note: string | null
+        }[]
+      }
+      fleet_portal_my_instructions: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          instruction_id: string
+          workspace_id: string
+          assignment_id: string
+          title: string
+          body: string
+          status: string
+          published_at: string
+          acknowledged_at: string | null
+          acknowledgement_note: string | null
+        }[]
+      }
+      fleet_portal_acknowledge_instruction: {
+        Args: { _instruction_id: string; _note?: string | null }
+        Returns: boolean
+      }
+      fleet_portal_revoke_instruction: {
+        Args: { _instruction_id: string; _reason: string }
+        Returns: boolean
+      }
       fleet_portal_my_tasks: {
         Args: Record<PropertyKey, never>
         Returns: {
