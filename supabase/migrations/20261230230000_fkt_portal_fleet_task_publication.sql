@@ -111,6 +111,17 @@ BEGIN
      OR NOT EXISTS (
        SELECT 1 FROM public.workspaces w
        WHERE w.id=v_driver_grant.workspace_id AND w.user_id=v_user
+     )
+     OR NOT EXISTS (
+       SELECT 1 FROM public.fleet_assignments a
+       JOIN public.fleet_assets asset
+         ON asset.id=a.asset_id AND asset.workspace_id=a.workspace_id
+       WHERE a.id=v_driver_grant.assignment_id
+         AND a.workspace_id=v_driver_grant.workspace_id
+         AND a.assignment_type='operator' AND a.status='active'
+         AND a.starts_at<=clock_timestamp()
+         AND (a.ends_at IS NULL OR a.ends_at>clock_timestamp())
+         AND asset.asset_type='vehicle' AND asset.status='active'
      ) THEN
     RAISE EXCEPTION 'Sem autorização ou concessão de motorista inválida' USING ERRCODE='42501';
   END IF;
