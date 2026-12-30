@@ -469,8 +469,17 @@ SELECT ok(
     WHERE grant_id=(SELECT id FROM driver_portal_grant)
       AND event_type='access_revoked'
       AND reason LIKE 'Relação externa revogada:%'
+  )
+  AND EXISTS (
+    SELECT 1 FROM private.fleet_driver_portal_task_grants
+    WHERE id=(SELECT id FROM driver_portal_task_grant) AND status='revoked'
+  )
+  AND EXISTS (
+    SELECT 1 FROM private.fleet_driver_portal_task_events
+    WHERE grant_id=(SELECT id FROM driver_portal_task_grant)
+      AND event_type='revoked'
   ),
-  'A revogação da relação externa revoga também as concessões Fleet e audita a operação'
+  'A revogação externa revoga e audita concessões Fleet e tarefas publicadas'
 );
 
 SELECT * FROM finish();
