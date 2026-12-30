@@ -64,19 +64,24 @@ export function JuridicoDashboard() {
         <DashboardMetricCard title="Resultados da pesquisa" value={processosError ? '—' : processosFiltrados.length} description="Processos correspondentes ao filtro" icon={<FileText className="h-5 w-5" />} loading={isLoading} />
       </DashboardMetricGrid>
 
-      {prazosError ? (
-        <section role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
-          <p className="text-sm text-destructive">Não foi possível carregar os prazos urgentes. A lista de prazos pode estar incompleta.</p>
-          <Button variant="outline" size="sm" onClick={() => void refetchPrazos()}>Tentar novamente</Button>
-        </section>
-      ) : prazosUrgentes && prazosUrgentes.length > 0 ? (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-4">
-          <div className="flex items-center gap-3">
-            <PrazosBadge prazos={prazosUrgentes} />
-            <span className="text-sm text-muted-foreground">nos próximos 7 dias</span>
+      <section aria-label="Prazos urgentes" className="space-y-3">
+        <DashboardSectionTitle>Prazos urgentes</DashboardSectionTitle>
+        <QueryState
+          loading={prazosLoading}
+          error={prazosError ? 'Não foi possível carregar os prazos urgentes. A lista pode estar incompleta.' : null}
+          empty={!prazosLoading && !prazosError && !prazosUrgentes?.length}
+          emptyMessage="Não existem prazos urgentes nos próximos 7 dias."
+          onRetry={() => void refetchPrazos()}
+          skeletonRows={1}
+        >
+          <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-4">
+            <div className="flex items-center gap-3">
+              <PrazosBadge prazos={prazosUrgentes ?? []} />
+              <span className="text-sm text-muted-foreground">nos próximos 7 dias</span>
+            </div>
           </div>
-        </div>
-      ) : null}
+        </QueryState>
+      </section>
 
       <section aria-label="Consulta de processos" className="space-y-3">
         <DashboardSectionTitle>Consulta de processos</DashboardSectionTitle>
