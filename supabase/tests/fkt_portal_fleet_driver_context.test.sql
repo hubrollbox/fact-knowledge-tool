@@ -72,7 +72,7 @@ VALUES
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(52);
+SELECT plan(53);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
@@ -666,6 +666,26 @@ SELECT ok(
   ),
   'A concessão e a revogação ficam registadas no histórico append-only'
 );
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000001',
+  'email','fleet-portal-owner@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fkt_portal_list_access_events('b1180000-0000-4000-8000-000000000001')
+    WHERE event_type='access_granted' AND email='fleet-portal-driver@example.test'
+  )
+  AND EXISTS (
+    SELECT 1 FROM public.fkt_portal_list_access_events('b1180000-0000-4000-8000-000000000001')
+    WHERE event_type='access_revoked' AND email='fleet-portal-driver@example.test'
+  ),
+  'O histórico administrativo agrega concessão e revogação da viatura ao histórico de convites'
+);
+RESET ROLE;
 
 SELECT throws_ok(
   $q$UPDATE private.fleet_driver_portal_events SET reason='alterado' WHERE event_type='access_revoked'$q$,
