@@ -68,7 +68,7 @@ SET search_path = pg_catalog, public
 AS $$
 DECLARE
   _capacidade integer;
-  _ocupacao integer;
+  _ocupacao_maxima integer;
 BEGIN
   IF NEW.data_saida <= NEW.data_entrada THEN
     RAISE EXCEPTION 'A data de saída tem de ser posterior à data de entrada'
@@ -116,18 +116,39 @@ BEGIN
       USING ERRCODE = '23503';
   END IF;
 
-  SELECT count(*)::integer INTO _ocupacao
-  FROM public.canil_reservas r
-  WHERE r.workspace_id = NEW.workspace_id
-    AND r.espaco_id = NEW.espaco_id
-    AND r.estado NOT IN ('cancelada', 'checkout')
-    AND r.data_entrada < NEW.data_saida
-    AND r.data_saida > NEW.data_entrada
-    AND r.id IS DISTINCT FROM NEW.id;
+  WITH eventos AS (
+    SELECT GREATEST(r.data_entrada, NEW.data_entrada) AS data, 1 AS delta
+    FROM public.canil_reservas r
+    WHERE r.workspace_id = NEW.workspace_id
+      AND r.espaco_id = NEW.espaco_id
+      AND r.estado NOT IN ('cancelada', 'checkout')
+      AND r.data_entrada < NEW.data_saida
+      AND r.data_saida > NEW.data_entrada
+      AND r.id IS DISTINCT FROM NEW.id
+    UNION ALL
+    SELECT LEAST(r.data_saida, NEW.data_saida) AS data, -1 AS delta
+    FROM public.canil_reservas r
+    WHERE r.workspace_id = NEW.workspace_id
+      AND r.espaco_id = NEW.espaco_id
+      AND r.estado NOT IN ('cancelada', 'checkout')
+      AND r.data_entrada < NEW.data_saida
+      AND r.data_saida > NEW.data_entrada
+      AND r.id IS DISTINCT FROM NEW.id
+  ), por_data AS (
+    SELECT data, sum(delta) AS delta
+    FROM eventos
+    GROUP BY data
+  ), ocupacao AS (
+    SELECT sum(delta) OVER (ORDER BY data ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS total
+    FROM por_data
+  )
+  SELECT COALESCE(max(total), 0)::integer
+    INTO _ocupacao_maxima
+  FROM ocupacao;
 
-  IF _ocupacao >= _capacidade THEN
-    RAISE EXCEPTION 'O espaço não tem capacidade disponível para o período seleccionado (capacidade: %, ocupação: %)',
-      _capacidade, _ocupacao
+  IF _ocupacao_maxima >= _capacidade THEN
+    RAISE EXCEPTION 'O espaço não tem capacidade disponível para o período seleccionado (capacidade: %, ocupação máxima: %)',
+      _capacidade, _ocupacao_maxima
       USING ERRCODE = '23514';
   END IF;
 
