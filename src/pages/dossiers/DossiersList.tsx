@@ -52,12 +52,12 @@ export default function DossiersList() {
         ]);
         const c: Record<string, { factos: number; documentos: number }> = {};
         ids.forEach((id) => { c[id] = { factos: 0, documentos: 0 }; });
-        (fRes.data || []).forEach((f: any) => { if (c[f.dossier_id]) c[f.dossier_id].factos++; });
-        (docRes.data || []).forEach((d: any) => { if (c[d.dossier_id]) c[d.dossier_id].documentos++; });
+        (fRes.data || []).forEach(f => { if (c[f.dossier_id]) c[f.dossier_id].factos++; });
+        (docRes.data || []).forEach(d => { if (c[d.dossier_id]) c[d.dossier_id].documentos++; });
         setCounts(c);
       }
-    } catch (e: any) {
-      setError(e?.message ?? 'Erro ao carregar dossiers');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Erro ao carregar dossiers');
     } finally {
       setLoading(false);
     }
