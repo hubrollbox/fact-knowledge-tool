@@ -3,7 +3,7 @@ import type { MeasurementData } from './useMeasurements';
 
 export const contractLine = (extra: Partial<Tables<'obras_orcamento_linhas'>> = {}): Tables<'obras_orcamento_linhas'> => ({
   id: 'line-1', workspace_id: 'workspace-1', obra_id: 'obra-1', orcamento_versao_id: 'version-1', ordem: 1, descricao: 'Pintura de paredes', tipo_linha: 'quantidade', quantidade: 100, unidade: 'm²', preco_unitario: 12,
-  base_tributavel: 1000, total_com_iva: 1230, taxa_iva: 23, valor_iva: 230, valor_antes_desconto: 1200, valor_desconto: 200, desconto_tipo: 'valor', desconto_valor: 200, valor_global: null, referencia: '1.1', rubrica: 'Acabamentos', modo_preco: 'sem_iva', taxa_iva_id: null, created_at: '2026-12-01', created_by: 'contractor', ...extra,
+  base_tributavel: 1000, total_com_iva: 1230, taxa_iva: 23, valor_iva: 230, valor_antes_desconto: 1200, valor_desconto: 200, desconto_tipo: 'valor', desconto_valor: 200, valor_global: null, referencia: '1.1', rubrica: 'Acabamentos', modo_preco: 'sem_iva', taxa_iva_id: null, catalog_item_id: null, created_at: '2026-12-01', created_by: 'contractor', ...extra,
 });
 export const measurement = (extra: Partial<Tables<'obras_medicoes'>> = {}): Tables<'obras_medicoes'> => ({
   id: 'measurement-1', workspace_id: 'workspace-1', obra_id: 'obra-1', orcamento_id: 'budget-1', versao_contratual_id: 'version-1', periodo_inicio: '2026-11-01', periodo_fim: '2026-11-30', data_medicao: '2026-11-30', estado: 'aprovada', observacao: null, observacao_decisao: null, created_by: 'contractor', created_at: '2026-11-30', updated_at: '2026-11-30', submetida_por: 'contractor', submetida_em: '2026-11-30', decidida_por: 'fiscal', decidida_em: '2026-11-30', ...extra,
