@@ -290,7 +290,7 @@ SELECT is(
 
 SELECT is(
   (SELECT count(*)::integer FROM public.fkt_portal_list_access_events('b1134000-0000-4000-8000-000000000001')),
-  5,
+  7,
   'O Owner consulta o histórico de convites e relações externas sem acesso directo à tabela privada'
 );
 
