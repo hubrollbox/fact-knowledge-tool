@@ -38,7 +38,7 @@ export function QueryState({
   if (error) {
     return (
       <Alert variant="destructive" role="alert">
-        <AlertCircle className="h-4 w-4" />
+        <AlertCircle aria-hidden="true" className="h-4 w-4" />
         <AlertTitle>Erro</AlertTitle>
         <AlertDescription className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <span className="min-w-0 break-words">{error}</span>
@@ -55,7 +55,7 @@ export function QueryState({
   if (empty) {
     return (
       <div role="status" aria-live="polite" className="rounded-lg border-2 border-dashed border-border px-4 py-10 text-center sm:px-6 sm:py-16">
-        <Inbox className="mx-auto mb-4 h-10 w-10 text-muted-foreground sm:h-12 sm:w-12" />
+        <Inbox aria-hidden="true" className="mx-auto mb-4 h-10 w-10 text-muted-foreground sm:h-12 sm:w-12" />
         <p className="text-sm text-muted-foreground sm:text-base">{emptyMessage}</p>
         {emptyAction && <div className="mt-4">{emptyAction}</div>}
       </div>
