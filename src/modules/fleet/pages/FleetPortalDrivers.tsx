@@ -407,6 +407,12 @@ export default function FleetPortalDrivers() {
           {selectedTaskDriverGrant && taskOptions.data?.length === 0 && !taskOptions.isLoading && (
             <p className="text-sm text-muted-foreground">Não existem tarefas Fleet abertas ou em curso disponíveis para publicação.</p>
           )}
+          {taskId && taskOptions.data?.find((task) => task.task_id === taskId)?.description && (
+            <div className="rounded-md bg-muted/40 p-3">
+              <p className="text-xs font-medium">Descrição que será partilhada com o motorista</p>
+              <p className="mt-1 whitespace-pre-wrap text-sm">{taskOptions.data.find((task) => task.task_id === taskId)?.description}</p>
+            </div>
+          )}
           <Button onClick={() => void publishTask()} disabled={!selectedTaskDriverGrant || !taskId}>
             Publicar tarefa no Portal
           </Button>
