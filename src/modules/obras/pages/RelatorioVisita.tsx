@@ -151,7 +151,9 @@ export function RelatorioVisita() {
   const { data: ocorrencias, isLoading: ocorrenciasLoading } = ocorrenciasQuery;
   const acoesQuery = useAcoes(id);
   const { data: acoes, isLoading: acoesLoading } = acoesQuery;
-  const idsOcorrenciasRelatorio = (ocorrencias ?? []).filter((o) => o.visita_id === visita?.id).map((o) => o.id);
+  const ocorrenciasLista = (ocorrencias ?? []) as Ocorrencia[];
+  const acoesLista = (acoes ?? []) as Array<{ id: string; ocorrencia_id: string | null; estado: string }>;
+  const idsOcorrenciasRelatorio = ocorrenciasLista.filter((o) => o.visita_id === visita?.id).map((o) => o.id);
   const fotosVisitaQuery = useFotos({ visitaId });
   const { data: fotosVisita, isLoading: fotosLoading } = fotosVisitaQuery;
   const fotosOcorrenciasQuery = useFotos({ ocorrenciaIds: idsOcorrenciasRelatorio });
@@ -221,9 +223,9 @@ export function RelatorioVisita() {
     return <div className="p-8 space-y-3"><p className="text-sm text-muted-foreground">Não foi possível localizar esta visita e a respectiva obra.</p><Button asChild variant="outline"><Link to={id ? `/obras/${id}` : '/obras'}>Voltar</Link></Button></div>;
   }
 
-  const ocorrenciasVisita = (ocorrencias ?? []).filter((o) => o.visita_id === visita.id);
+  const ocorrenciasVisita = ocorrenciasLista.filter((o) => o.visita_id === visita.id);
   const idsOcorrencias = new Set(ocorrenciasVisita.map((o) => o.id));
-  const acoesVisita = (acoes ?? []).filter((a) => a.ocorrencia_id && idsOcorrencias.has(a.ocorrencia_id));
+  const acoesVisita = acoesLista.filter((a) => a.ocorrencia_id && idsOcorrencias.has(a.ocorrencia_id));
   const acoesPendentes = acoesVisita.filter((a) => a.estado !== 'concluida');
   const gravidades = ['critica', 'alta', 'media', 'baixa'] as const;
   const podeEmitir = !!user && !consultaComErro && !analisesLoading && !fotosLoading && !fotosOcorrenciasLoading && !formulariosLoading && !documentosFormularioLoading;
