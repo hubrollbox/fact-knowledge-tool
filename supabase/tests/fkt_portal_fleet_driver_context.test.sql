@@ -72,7 +72,7 @@ VALUES
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(38);
+SELECT plan(41);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
@@ -379,7 +379,9 @@ SELECT ok(
   AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_task_grants','SELECT')
   AND to_regclass('private.fleet_driver_portal_checklists') IS NOT NULL
   AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_checklists','SELECT')
-  AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_checklist_events','SELECT'),
+  AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_checklist_events','SELECT')
+  AND to_regclass('private.fkt_portal_notifications') IS NOT NULL
+  AND NOT has_table_privilege('authenticated','private.fkt_portal_notifications','SELECT'),
   'Ocorrências, tarefas e checklists ficam em tabelas privadas sem leitura directa'
 );
 INSERT INTO driver_portal_incident(id)
@@ -443,6 +445,25 @@ SELECT ok(
       AND manager_response='Recebemos a ocorrência e estamos a analisar.'
   ),
   'O motorista consulta a resposta e o estado actualizado no seu portal'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.fleet_portal_my_notifications()),
+  4,
+  'O motorista recebe notificações de uma tarefa, dois checklists e uma resposta de ocorrência'
+);
+SELECT is(
+  public.fleet_portal_mark_notification_read(
+    (SELECT notification_id FROM public.fleet_portal_my_notifications() ORDER BY created_at LIMIT 1)
+  ),
+  true,
+  'O motorista consegue marcar como lida uma notificação do seu contexto autorizado'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fleet_portal_my_notifications()
+    WHERE read_at IS NOT NULL
+  ),
+  'O estado de leitura da notificação fica persistido'
 );
 RESET ROLE;
 
