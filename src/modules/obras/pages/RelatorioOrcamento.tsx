@@ -31,7 +31,16 @@ function numberPt(value: number | string | null | undefined, digits = 4) {
   return new Intl.NumberFormat('pt-PT', { maximumFractionDigits: digits }).format(Number(value));
 }
 
-function getVatBreakdown(lines: any[]) {
+type BudgetLine = {
+  id: string; descricao: string; referencia: string | null; rubrica: string | null;
+  tipo_linha: string; quantidade: number | null; unidade: string | null;
+  preco_unitario: number | null; valor_global: number | null;
+  desconto_tipo: string | null; desconto_valor: number | null;
+  taxa_iva: number | null; base_tributavel: number | null;
+  valor_iva: number | null; total_com_iva: number | null;
+};
+
+function getVatBreakdown(lines: BudgetLine[]) {
   const totals = new Map<number, { base: number; vat: number; gross: number }>();
   for (const line of lines ?? []) {
     const rate = Number(line.taxa_iva ?? 0);
@@ -84,7 +93,7 @@ export function RelatorioOrcamento() {
       ]);
       if (linesError) throw linesError;
       if (approvalsError) throw approvalsError;
-      return { budget, version, lines: lines ?? [], approval: approvals?.[0] ?? null };
+      return { budget, version, lines: (lines ?? []) as BudgetLine[], approval: approvals?.[0] ?? null };
     },
   });
 
@@ -153,7 +162,7 @@ export function RelatorioOrcamento() {
           <table className="report-table">
             <thead><tr><th>Descrição</th><th>Quantidade / unidade</th><th>Preço / verba</th><th>Desconto</th><th>IVA</th><th>Base</th><th>Valor IVA</th><th>Total</th></tr></thead>
             <tbody>
-              {lines.map((line: any) => (
+              {lines.map(line => (
                 <tr key={line.id}>
                   <td><strong>{line.descricao}</strong>{line.referencia && <small className="block">{line.referencia}</small>}{line.rubrica && <small className="block">{line.rubrica}</small>}</td>
                   <td>{line.tipo_linha === 'quantidade' ? numberPt(line.quantidade) + ' ' + (line.unidade ?? '') : 'Verba global'}</td>
