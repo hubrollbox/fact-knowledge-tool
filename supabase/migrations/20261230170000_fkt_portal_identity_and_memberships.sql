@@ -168,10 +168,10 @@ BEGIN
     RAISE EXCEPTION 'Já existe um convite pendente para este endereço' USING ERRCODE = '23505';
   END IF;
 
-  v_token := rtrim(translate(encode(gen_random_bytes(32),'base64'),'+/','-_'),'=');
+  v_token := rtrim(translate(encode(extensions.gen_random_bytes(32),'base64'),'+/','-_'),'=');
   INSERT INTO private.fkt_portal_invitations
     (workspace_id,normalized_email,token_hash,expires_at,invited_by)
-  VALUES (_workspace_id,v_email,encode(public.digest(v_token,'sha256'),'hex'),_expires_at,v_actor)
+  VALUES (_workspace_id,v_email,encode(extensions.digest(convert_to(v_token,'UTF8'),'sha256'),'hex'),_expires_at,v_actor)
   RETURNING id INTO v_invitation_id;
 
   INSERT INTO private.fkt_portal_events
@@ -195,7 +195,7 @@ AS $function$
 DECLARE
   v_actor uuid := auth.uid();
   v_email text := lower(btrim(coalesce(auth.jwt()->>'email','')));
-  v_email_verified boolean := coalesce((auth.jwt()->>'email_verified')::boolean,false);
+  v_confirmed_email text;
   v_invite private.fkt_portal_invitations%ROWTYPE;
   v_membership private.fkt_portal_memberships%ROWTYPE;
   v_hash text;
@@ -204,7 +204,7 @@ BEGIN
      OR _token IS NULL OR length(_token) < 40 OR length(_token) > 60 THEN
     RAISE EXCEPTION 'É necessária uma sessão autenticada com email confirmado e um convite válido' USING ERRCODE = '42501';
   END IF;
-  v_hash := encode(public.digest(_token,'sha256'),'hex');
+  v_hash := encode(extensions.digest(convert_to(_token,'UTF8'),'sha256'),'hex');
 
   SELECT * INTO v_invite
   FROM private.fkt_portal_invitations
