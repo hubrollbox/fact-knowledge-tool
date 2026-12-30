@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -9,8 +9,15 @@ import { HardHat, Loader2, ScanSearch, ShieldCheck } from 'lucide-react';
 
 export default function CampoAndroidHome() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const { activeModules, isLoading, isError, error } = useModuloActivo();
   const obrasActive = activeModules.includes('obras');
+  const retryContext = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['workspace-context'] }),
+    queryClient.invalidateQueries({ queryKey: ['workspace-modules'] }),
+    queryClient.invalidateQueries({ queryKey: ['workspace-module-preference'] }),
+    queryClient.invalidateQueries({ queryKey: ['workspace-work-mode'] }),
+  ]);
   const peritoAssignments = useQuery({
     queryKey: ['campo-android-perito-assignment', user?.id],
     enabled: !!user?.id,
@@ -42,7 +49,7 @@ export default function CampoAndroidHome() {
   }
 
   if (isError) {
-    return <main role="alert" className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center gap-3 px-4 text-center"><p className="font-medium">Não foi possível carregar o contexto do Campo.</p><p className="text-sm text-muted-foreground">{error instanceof Error ? error.message : 'Verifique a ligação e tente novamente.'}</p><button type="button" className="text-sm font-medium underline" onClick={() => window.location.reload()}>Tentar novamente</button></main>;
+    return <main role="alert" className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center gap-3 px-4 text-center"><p className="font-medium">Não foi possível carregar o contexto do Campo.</p><p className="text-sm text-muted-foreground">{error instanceof Error ? error.message : 'Verifique a ligação e tente novamente.'}</p><Button type="button" size="sm" variant="outline" onClick={() => void retryContext()}>Tentar novamente</Button></main>;
   }
 
   return (
