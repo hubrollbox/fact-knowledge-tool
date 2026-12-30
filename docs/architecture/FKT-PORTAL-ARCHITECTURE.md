@@ -187,3 +187,21 @@ Frontend: formulário no início do FKT Portal e lista de ocorrências em `/flee
 Testes pgTAP: envio autorizado, tentativa sobre viatura de terceiro, ausência de leitura directa e bloqueio após revogação.
 
 **Limites:** ainda não há resposta da gestão ao motorista, mudança de estado, anexos/fotografias, notificações push/email ou checklists. Não declarar o fluxo completo de comunicação enquanto essas operações não existirem.
+
+
+## 13. Gestão de convites e ciclo de ocorrências — 30/12/2026
+
+**Gestão de convites**
+- A área Definições → FKT Portal apresenta a lista de convites da organização, o endereço, estado e validade.
+- Convites pendentes podem ser revogados pelo titular do workspace, com motivo obrigatório; a revogação fica registada no histórico append-only.
+- A listagem não devolve tokens nem permite recuperar a ligação original. Convites aceites não são revogados como convites; a relação externa é revogada separadamente.
+- Migration: `20261230200000_fkt_portal_invitation_management.sql`.
+
+**Resposta a ocorrências**
+- A gestão pode alterar o estado da ocorrência (recebida, em análise, resolvida ou fechada) e responder ao motorista.
+- A resposta e o estado ficam registados; o motorista consulta o histórico e as respostas na sua área do Portal.
+- As alterações são feitas por RPC com verificação de Owner/capacidade Fleet; os eventos de estado/resposta ficam numa tabela privada append-only.
+- Migration: `20261230210000_fkt_portal_incident_responses.sql`.
+- Testes pgTAP acrescentados para consulta pela gestão, resposta, actualização de estado e visibilidade pelo motorista.
+
+**Validação ainda necessária:** execução real de CI, typecheck/build e Supabase Database Tests; teste runtime com duas contas e duas organizações. Nenhuma migration foi aplicada à Supabase oficial.
