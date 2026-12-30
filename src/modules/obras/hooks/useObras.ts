@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { useObrasWorkspace } from './useObrasWorkspace';
-import type { ObraInsert, VisitaInsert, OcorrenciaInsert, AcaoInsert } from '../types/obras';
+import type { ObraInsert, Visita, VisitaInsert, OcorrenciaInsert, AcaoInsert } from '../types/obras';
 import { useAuth } from '@/contexts/AuthContext';
 import { criarOperacaoOffline, guardarOperacaoOffline, actualizarRegistoPendenteOffline, isFalhaDeLigacao, listarOperacoesOffline, guardarSnapshotOffline, obterSnapshotOffline, listarSnapshotsOffline, compararCamposOffline } from '../offline/offlineStore';
 
@@ -54,7 +54,7 @@ export function useVisitas(obraId?: string) {
   const ws = useObrasWorkspace();
   const { user } = useAuth();
   return useQuery({ queryKey: ['obras_visitas', ws, obraId], enabled: !!obraId && !!ws, queryFn: async () => {
-    let remote: any[] = [];
+    let remote: Visita[] = [];
     if (navigator.onLine) {
       try {
         const { data, error } = await supabase.from('obras_visitas').select('*').eq('workspace_id', ws!).eq('obra_id', obraId!).order('data_visita', { ascending: false });
@@ -64,7 +64,7 @@ export function useVisitas(obraId?: string) {
       } catch (error) {
         if (!isFalhaDeLigacao(error)) throw error;
         if (user?.id && ws) {
-          const snapshot = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'visitas');
+          const snapshot = await obterSnapshotOffline<Visita[]>(user.id, ws, obraId!, 'visitas');
           if (snapshot === null) throw new Error('Sem ligação: não existe uma cópia local do diário desta obra.');
           remote = snapshot;
         } else throw error;
