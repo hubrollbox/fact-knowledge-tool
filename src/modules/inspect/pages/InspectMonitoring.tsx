@@ -79,8 +79,10 @@ function MonitoringWorkspace() {
     queryKey: ['inspect-monitoring-membership', establishmentId, user?.id],
     enabled: !!organisationId && !!user?.id,
     queryFn: async () => {
-      const { data, error } = await db.from('inspect_establishment_memberships').select('role,valid_until')
-        .eq('establishment_id', establishmentId).eq('user_id', user!.id).is('valid_until', null);
+      const { data, error } = await db.from('inspect_establishment_memberships').select('role,status,valid_from,valid_until')
+        .eq('establishment_id', establishmentId).eq('user_id', user!.id)
+        .eq('status', 'active').lte('valid_from', new Date().toISOString())
+        .or('valid_until.is.null,valid_until.gt.' + new Date().toISOString());
       if (error) throw error;
       return data as Row[];
     },
