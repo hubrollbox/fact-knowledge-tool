@@ -57,6 +57,37 @@ CREATE TRIGGER fleet_driver_portal_task_events_append_only
 BEFORE UPDATE OR DELETE ON private.fleet_driver_portal_task_events
 FOR EACH ROW EXECUTE FUNCTION private.prevent_fleet_driver_portal_task_event_mutation();
 
+CREATE OR REPLACE FUNCTION private.revoke_fleet_driver_portal_tasks_on_access_revocation()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE v_task_grant private.fleet_driver_portal_task_grants%ROWTYPE;
+BEGIN
+  IF NEW.status='revoked' AND OLD.status<>'revoked' THEN
+    FOR v_task_grant IN
+      UPDATE private.fleet_driver_portal_task_grants
+      SET status='revoked',revoked_by=NEW.revoked_by,revoked_at=clock_timestamp(),
+          revoked_reason=left('Acesso do motorista revogado: '||coalesce(NEW.revoked_reason,'sem motivo'),1000)
+      WHERE workspace_id=NEW.workspace_id AND user_id=NEW.user_id
+        AND assignment_id=NEW.assignment_id AND status='active'
+      RETURNING *
+    LOOP
+      INSERT INTO private.fleet_driver_portal_task_events
+        (grant_id,workspace_id,actor_id,event_type,reason)
+      VALUES (v_task_grant.id,NEW.workspace_id,coalesce(NEW.revoked_by,NEW.granted_by),
+        'revoked',v_task_grant.revoked_reason);
+    END LOOP;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+REVOKE ALL ON FUNCTION private.revoke_fleet_driver_portal_tasks_on_access_revocation() FROM PUBLIC,anon,authenticated,service_role;
+CREATE TRIGGER fleet_driver_portal_tasks_access_revocation
+AFTER UPDATE OF status ON private.fleet_driver_portal_grants
+FOR EACH ROW EXECUTE FUNCTION private.revoke_fleet_driver_portal_tasks_on_access_revocation();
+
 CREATE OR REPLACE FUNCTION public.fleet_portal_driver_task_options(_workspace_id uuid,_assignment_id uuid)
 RETURNS TABLE(task_id uuid,title text,description text,due_date date,priority text,status text)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
