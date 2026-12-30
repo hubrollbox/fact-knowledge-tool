@@ -23,7 +23,7 @@ export function RecepcaoObra({ obraId, workspaceId, canWrite }: Props) {
     queryKey: ['obras-recepcao', obraId],
     queryFn: async () => {
       const [r, o, a, d] = await Promise.all([
-        (supabase as any).from('obras_recepcoes').select('*').eq('obra_id', obraId).maybeSingle(),
+        supabase.from('obras_recepcoes').select('*').eq('obra_id', obraId).maybeSingle(),
         supabase.from('obras_ocorrencias').select('id,titulo,estado').eq('obra_id', obraId).neq('estado', 'resolvida'),
         supabase.from('obras_acoes').select('id,descricao,estado').eq('obra_id', obraId).not('estado', 'in', '("concluida","cancelada")'),
         supabase.from('obras_documentos').select('id,titulo,categoria').eq('obra_id', obraId).order('created_at', { ascending: false }),
@@ -33,7 +33,8 @@ export function RecepcaoObra({ obraId, workspaceId, canWrite }: Props) {
         ...(o.data ?? []).map(x => ({ id: 'ocorrencia:' + x.id, origem: 'ocorrencia' as const, origem_id: x.id, titulo: x.titulo, estado_origem: x.estado, decisao: '' as const, justificacao: '' })),
         ...(a.data ?? []).map(x => ({ id: 'acao:' + x.id, origem: 'acao' as const, origem_id: x.id, titulo: x.descricao, estado_origem: x.estado, decisao: '' as const, justificacao: '' })),
       ];
-      const saved = new Map<string, Pendencia>((r.data?.pendencias ?? []).map((x: Pendencia) => [x.id, x]));
+      const savedItems = Array.isArray(r.data?.pendencias) ? r.data.pendencias as unknown as Pendencia[] : [];
+      const saved = new Map<string, Pendencia>(savedItems.map((x) => [x.id, x]));
       const activeIds = new Set(current.map((x) => x.id));
       const merged = current.map((x) => ({ ...x, ...(saved.get(x.id) ?? {}) }));
       const historical = [...saved.values()].filter((x) => !activeIds.has(x.id));
