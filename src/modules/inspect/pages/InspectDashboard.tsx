@@ -245,7 +245,7 @@ function InspectPortfolio() {
         <DashboardMetricCard title="Relações activas" value={relations.filter(relation => !relation.valid_until).length} description="Associações cliente / estabelecimento em vigor" icon={<Link2 className="h-5 w-5" />} loading={loading} />
       </DashboardMetricGrid>
       {!canWrite && <div role="status" className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">Acesso de consulta: não tens permissões para criar, editar ou terminar associações nesta carteira.</div>}
-      {loading ? <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div> : (
+      <QueryState loading={loading} skeletonRows={3}>
         <>
           <Tabs defaultValue="clients" className="w-full">
             <TabsList className="grid w-full grid-cols-3">
@@ -291,9 +291,8 @@ function InspectPortfolio() {
               </CardContent></Card>
             </TabsContent>
           </Tabs>
-          
         </>
-      )}
+      </QueryState>
     </DashboardPageContainer>
   );
 }
