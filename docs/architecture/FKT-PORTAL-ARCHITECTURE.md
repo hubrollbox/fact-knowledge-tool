@@ -146,7 +146,7 @@ Cada módulo define os seus recursos publicáveis, permissões e operações. A 
 
 **Validação:** o workflow Supabase Database Tests do commit `91c20d7936dbb890b553c736ad80dac78ce18699` terminou com sucesso (run `52800614009`). O CI de frontend para o commit de integração das rotas ainda estava em fila na última consulta.
 
-**Estado actualizado:** grants/contextos Fleet, ligação identidade↔entidade pessoal↔afectação, experiência inicial do motorista, gestão de utilizadores/convites, comunicação de ocorrências, publicação de tarefas Core e checklists estão implementados em código. A validação CI/BD/runtime e os contextos adicionais de outros módulos permanecem pendentes. Documentos e evidências dependem dos controlos antimalware do Core.
+**Estado actualizado:** grants/contextos Fleet, ligação identidade↔entidade pessoal↔afectação, experiência inicial do motorista, gestão de utilizadores/convites, comunicação de ocorrências, publicação de tarefas Core, checklists e instruções independentes estão implementados em código. A validação CI/BD/runtime e os contextos adicionais de outros módulos permanecem pendentes. Documentos e evidências dependem dos controlos antimalware do Core.
 
 A migration permanece apenas no repositório. Não foi aplicada à Supabase oficial.
 
@@ -270,7 +270,7 @@ O teste `fkt_portal_identity_and_memberships.test.sql` passou de 17 para 19 asse
 
 - A gestão publica uma instrução directamente para uma concessão/afectação, sem criar uma tarefa Core.
 - Cada instrução tem título, corpo, estado, autor/data de publicação e confirmação de leitura opcional com nota do motorista.
-- A gestão consulta o conteúdo e a confirmação; pode retirar instruções ainda activas com motivo.
+- A gestão consulta o conteúdo e a confirmação; pode retirar instruções activas ou já confirmadas com motivo.
 - A revogação da concessão do motorista retira automaticamente as instruções activas e já confirmadas; o evento é registado num histórico append-only.
 - A tabela e os eventos são privados, sem leitura directa pelos papéis da aplicação. Publicação, consulta, confirmação e revogação são feitas por RPC com validação server-side.
 - A publicação gera uma notificação interna no Portal.
