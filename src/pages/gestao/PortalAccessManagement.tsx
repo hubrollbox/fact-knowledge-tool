@@ -38,6 +38,18 @@ export default function PortalAccessManagement() {
       return data ?? [];
     },
   });
+  const accessEvents = useQuery({
+    queryKey: ['fkt-portal-access-events', workspace?.id],
+    enabled: Boolean(workspace?.id),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fkt_portal_list_access_events', {
+        _workspace_id: workspace!.id,
+        _limit: 100,
+      });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
   const createInvitation = async () => {
     if (!workspace?.id || !email.trim()) return;
@@ -220,6 +232,42 @@ export default function PortalAccessManagement() {
             </div>
           )) : (
             <p className="text-sm text-muted-foreground">Ainda não existem convites para esta organização.</p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Histórico de acessos do Portal</CardTitle>
+          <CardDescription>Registo cronológico de convites e alterações às relações externas. O histórico é apenas de consulta.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {accessEvents.isLoading ? (
+            <p role="status" className="text-sm text-muted-foreground">A carregar histórico…</p>
+          ) : accessEvents.error ? (
+            <div className="space-y-2">
+              <p role="alert" className="text-sm text-destructive">Não foi possível carregar o histórico de acessos.</p>
+              <Button size="sm" variant="outline" onClick={() => void accessEvents.refetch()}>Tentar novamente</Button>
+            </div>
+          ) : accessEvents.data?.length ? accessEvents.data.map((event) => (
+            <div key={event.event_id} className="flex flex-col gap-1 border-b pb-3 last:border-0 last:pb-0">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-medium">{({
+                  invitation_created: 'Convite criado',
+                  invitation_accepted: 'Convite aceite',
+                  invitation_revoked: 'Convite revogado',
+                  invitation_expired: 'Convite expirado',
+                  membership_reactivated: 'Acesso reactivado',
+                  membership_revoked: 'Acesso revogado',
+                } as Record<string, string>)[event.event_type] ?? 'Alteração de acesso'}</p>
+                <span className="text-xs text-muted-foreground">{new Date(event.created_at).toLocaleString('pt-PT')}</span>
+              </div>
+              {event.email && <p className="text-sm text-muted-foreground">{event.email}</p>}
+              {event.actor_email && <p className="text-xs text-muted-foreground">Por {event.actor_email}</p>}
+              {event.reason && <p className="text-xs text-muted-foreground">Motivo: {event.reason}</p>}
+            </div>
+          )) : (
+            <p className="text-sm text-muted-foreground">Ainda não existem alterações de acesso registadas.</p>
           )}
         </CardContent>
       </Card>
