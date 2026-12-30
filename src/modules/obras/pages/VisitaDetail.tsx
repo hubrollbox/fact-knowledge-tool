@@ -26,7 +26,7 @@ export function VisitaDetail() {
   if (isLoading) return <QueryState loading skeletonRows={3}>{null}</QueryState>;
   if (obraQuery.isError || visitaQuery.isError) return <div role="alert" className="space-y-3"><p className="text-sm text-destructive">Não foi possível carregar a obra ou a visita. Não é possível confirmar que o registo não existe.</p><div className="flex gap-2">{obraQuery.isError && <Button type="button" variant="outline" onClick={() => void obraQuery.refetch()} disabled={obraQuery.isFetching}>Repetir obra</Button>}{visitaQuery.isError && <Button type="button" variant="outline" onClick={() => void visitaQuery.refetch()} disabled={visitaQuery.isFetching}>Repetir visita</Button>}</div></div>;
   if (!visita) return <p className="text-sm text-muted-foreground">Visita não encontrada.</p>;
-  const daVisita = (ocorrencias ?? []).filter((o) => o.visita_id === visita.id);
+  const daVisita = ((ocorrencias ?? []) as import('../types/obras').Ocorrencia[]).filter((o) => o.visita_id === visita.id);
 
   return (
     <div className="space-y-5">
