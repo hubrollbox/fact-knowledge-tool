@@ -26,7 +26,7 @@ VALUES
 CREATE TEMP TABLE portal_invite_result(payload jsonb);
 GRANT SELECT, INSERT ON portal_invite_result TO authenticated;
 
-SELECT plan(14);
+SELECT plan(17);
 
 SELECT ok(
   to_regclass('private.fkt_portal_memberships') IS NOT NULL
@@ -53,6 +53,8 @@ SELECT ok(
   AND has_function_privilege('authenticated','public.accept_fkt_portal_invitation(text)','EXECUTE')
   AND has_function_privilege('authenticated','public.list_fkt_portal_organizations()','EXECUTE')
   AND has_function_privilege('authenticated','public.revoke_fkt_portal_membership(uuid,uuid,text)','EXECUTE')
+  AND has_function_privilege('authenticated','public.fkt_portal_list_invitations(uuid)','EXECUTE')
+  AND has_function_privilege('authenticated','public.fkt_portal_revoke_invitation(uuid,text)','EXECUTE')
   AND NOT has_function_privilege('anon','public.create_fkt_portal_invitation(uuid,text,timestamp with time zone)','EXECUTE')
   AND NOT has_function_privilege('anon','public.accept_fkt_portal_invitation(text)','EXECUTE'),
   'As RPCs do portal só são executáveis por sessões autenticadas'
@@ -198,6 +200,53 @@ SELECT ok(
       AND target_user_id='a1134000-0000-4000-8000-000000000002'
   ),
   'Criação, aceitação e revogação ficam registadas no histórico'
+);
+
+CREATE TEMP TABLE portal_pending_invite(payload jsonb);
+GRANT SELECT, INSERT ON portal_pending_invite TO authenticated;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1134000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1134000-0000-4000-8000-000000000001',
+  'email','portal-owner@example.test',
+  'role','authenticated'
+)::text,true);
+INSERT INTO portal_pending_invite(payload)
+SELECT public.create_fkt_portal_invitation(
+  'b1134000-0000-4000-8000-000000000001',
+  'portal-other@example.test',
+  clock_timestamp()+interval '7 days'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1134000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1134000-0000-4000-8000-000000000001',
+  'email','portal-owner@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT is(
+  (SELECT count(*)::integer FROM public.fkt_portal_list_invitations('b1134000-0000-4000-8000-000000000001')),
+  2,
+  'O Owner consulta o histórico de convites sem receber tokens'
+);
+SELECT is(
+  public.fkt_portal_revoke_invitation(
+    (SELECT (payload->>'invitation_id')::uuid FROM portal_pending_invite),
+    'Convite cancelado'
+  ),
+  true,
+  'O Owner consegue revogar um convite pendente'
+);
+RESET ROLE;
+
+SELECT is(
+  (SELECT status FROM private.fkt_portal_invitations
+   WHERE id=(SELECT (payload->>'invitation_id')::uuid FROM portal_pending_invite)),
+  'revoked',
+  'A revogação do convite fica persistida'
 );
 
 SELECT throws_ok(
