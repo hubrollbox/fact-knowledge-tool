@@ -259,6 +259,9 @@ export default function PortalAccessManagement() {
                   invitation_expired: 'Convite expirado',
                   membership_reactivated: 'Acesso reactivado',
                   membership_revoked: 'Acesso revogado',
+                  access_granted: 'Acesso à viatura concedido',
+                  access_reactivated: 'Acesso à viatura reactivado',
+                  access_revoked: 'Acesso à viatura revogado',
                 } as Record<string, string>)[event.event_type] ?? 'Alteração de acesso'}</p>
                 <span className="text-xs text-muted-foreground">{new Date(event.created_at).toLocaleString('pt-PT')}</span>
               </div>
