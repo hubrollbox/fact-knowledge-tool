@@ -181,7 +181,7 @@ BEGIN
 
   RETURN v_budget_id;
 END;
-$function$
+$function$;
 CREATE OR REPLACE FUNCTION private.works_save_budget_version(p_workspace_id uuid, p_obra_id uuid, p_orcamento_id uuid, p_titulo text, p_entidade_proponente text, p_modo_preco text, p_taxa_iva_predefinida_id uuid, p_linhas jsonb)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -522,7 +522,7 @@ BEGIN
 
   RETURN v_version_id;
 END;
-$function$
+$function$;
 CREATE OR REPLACE FUNCTION private.works_budget_change_is_material(p_before jsonb, p_after jsonb)
  RETURNS boolean
  LANGUAGE sql
@@ -551,5 +551,5 @@ AS $function$
       FROM jsonb_array_elements(COALESCE(p_after->'linhas', '[]'::jsonb))
         WITH ORDINALITY AS new_lines(item, ord)
     ), '[]'::jsonb);
-$function$
+$function$;
 COMMIT;
