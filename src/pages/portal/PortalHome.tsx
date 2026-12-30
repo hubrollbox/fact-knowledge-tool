@@ -368,15 +368,6 @@ export default function PortalHome() {
         </div>
 
 
-        {driverInstructions.isError && (
-          <Card>
-            <CardContent className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-muted-foreground">As instruções estão temporariamente indisponíveis. Os restantes acessos continuam disponíveis.</p>
-              <Button size="sm" variant="outline" onClick={() => void driverInstructions.refetch()}>Tentar novamente</Button>
-            </CardContent>
-          </Card>
-        )}
-
         {notifications.isError ? (
           <Card>
             <CardContent className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -419,13 +410,13 @@ export default function PortalHome() {
           </Card>
         )}
 
-        {organizations.isLoading || driverContexts.isLoading || driverIncidents.isLoading || driverTasks.isLoading || driverChecklists.isLoading ? (
+        {organizations.isLoading || driverContexts.isLoading || driverIncidents.isLoading || driverTasks.isLoading || driverChecklists.isLoading || driverInstructions.isLoading ? (
           <p role="status" className="text-sm text-muted-foreground">A carregar os acessos…</p>
-        ) : organizations.isError || driverContexts.isError || driverIncidents.isError || driverTasks.isError || driverChecklists.isError ? (
+        ) : organizations.isError || driverContexts.isError || driverIncidents.isError || driverTasks.isError || driverChecklists.isError || driverInstructions.isError ? (
           <Card>
             <CardContent className="py-6">
               <p role="alert" className="text-sm text-destructive">Não foi possível carregar os seus acessos. Tente novamente.</p>
-              <Button className="mt-3" variant="outline" onClick={() => { void organizations.refetch(); void driverContexts.refetch(); void driverIncidents.refetch(); void driverTasks.refetch(); void driverChecklists.refetch(); }}>Tentar novamente</Button>
+              <Button className="mt-3" variant="outline" onClick={() => { void organizations.refetch(); void driverContexts.refetch(); void driverIncidents.refetch(); void driverTasks.refetch(); void driverChecklists.refetch(); void driverInstructions.refetch(); }}>Tentar novamente</Button>
             </CardContent>
           </Card>
         ) : organizations.data.length === 0 ? (
