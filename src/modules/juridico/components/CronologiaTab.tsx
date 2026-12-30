@@ -90,7 +90,7 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
       linksByFact.set(link.facto_id, [...(linksByFact.get(link.facto_id) ?? []), link.questao_id]);
     });
 
-    const factos: TimelineItem[] = (factosQuery.data ?? []).map((item: any) => ({
+    const factos: TimelineItem[] = (factosQuery.data ?? []).map(item => ({
       id: `facto-${item.id}`, date: item.data_facto ?? item.created_at,
       dateLabel: item.data_facto ? `Data do acontecimento · Registado em ${formatTimelineDate(item.created_at)}` : 'Data de registo — acontecimento sem data indicada',
       kind: 'facto', title: item.descricao, detail: item.origem, status: item.estado,
@@ -99,18 +99,18 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
       relatedDocumentIds: documentsByFact.get(item.id) ?? [],
       relatedSourceIds: [...new Set((linksByFact.get(item.id) ?? []).flatMap(questionId => sourcesByQuestion.get(questionId) ?? []))],
     }));
-    const documentos: TimelineItem[] = (documentosQuery.data ?? []).map((item: any) => ({
+    const documentos: TimelineItem[] = (documentosQuery.data ?? []).map(item => ({
       id: `documento-${item.id}`, date: item.data_documento ?? item.created_at,
       dateLabel: item.data_documento ? `Data do documento · Registado em ${formatTimelineDate(item.created_at)}` : 'Data de registo — data documental não indicada',
       kind: 'documento', title: item.nome, detail: item.categoria,
       status: item.versao ? `Versão ${item.versao}` : null,
       relatedFactIds: factsByDocument.get(item.id) ?? [],
     }));
-    const prazos: TimelineItem[] = (prazosQuery.data ?? []).map((item: any) => ({
+    const prazos: TimelineItem[] = (prazosQuery.data ?? []).map(item => ({
       id: `prazo-${item.id}`, date: item.data_limite, dateLabel: 'Data-limite',
       kind: 'prazo', title: item.descricao, detail: item.notas, status: item.estado,
     }));
-    const revisoes: TimelineItem[] = (eventosQuery.data ?? []).map((item: any) => ({
+    const revisoes: TimelineItem[] = (eventosQuery.data ?? []).map(item => ({
       id: `revisao-${item.id}`, date: item.created_at, dateLabel: 'Data do registo de auditoria',
       kind: 'revisao', title: `Conclusão: ${item.evento.replace(/_/g, ' ')}`, detail: item.notas, status: item.estado_novo,
     }));
