@@ -293,7 +293,7 @@ export default function ComplianceDashboard() {
         <Button type="button" role="tab" aria-selected={activeSection === 'organisation'} variant={activeSection === 'organisation' ? 'default' : 'outline'} onClick={() => setActiveSection('organisation')}>Organização</Button>
       </div>
       {activeSection === 'organisation' && <Card>
-        <CardHeader><DashboardSectionTitle level={3} className="flex items-center gap-2 text-lg font-semibold normal-case tracking-normal text-foreground"><Building2 className="h-5 w-5" /> Perfil da organização</DashboardSectionTitle></CardHeader>
+        <CardHeader><DashboardSectionTitle level={3} className="flex items-center gap-2"><Building2 className="h-5 w-5" /> Perfil da organização</DashboardSectionTitle></CardHeader>
         <CardContent>
           <form className="grid gap-4 md:grid-cols-2" onSubmit={(event) => { event.preventDefault(); saveProfile.mutate(); }}>
             <div className="space-y-2"><Label htmlFor="compliance-legal-name">Denominação social</Label><Input id="compliance-legal-name" value={profile.legal_name} onChange={(e) => setProfile({ ...profile, legal_name: e.target.value })} maxLength={200} required disabled={!canWrite} /></div>
@@ -310,7 +310,7 @@ export default function ComplianceDashboard() {
 
       {activeSection === 'treatments' && !formOpen && <div className="space-y-6">
         <Card>
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3"><DashboardSectionTitle level={3} className="flex items-center gap-2 text-lg font-semibold normal-case tracking-normal text-foreground"><FileText className="h-5 w-5" /> Actividades de tratamento</DashboardSectionTitle><Button type="button" size="sm" variant="outline" onClick={() => exportTreatments(treatments)} disabled={treatments.length === 0}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></CardHeader>
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3"><DashboardSectionTitle level={3} className="flex items-center gap-2"><FileText className="h-5 w-5" /> Actividades de tratamento</DashboardSectionTitle><Button type="button" size="sm" variant="outline" onClick={() => exportTreatments(treatments)} disabled={treatments.length === 0}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></CardHeader>
           <CardContent className="space-y-4">
             {treatments.length === 0 ? <QueryState empty emptyMessage="Ainda não existem actividades registadas.">{null}</QueryState> : (
               <div className="divide-y">
@@ -343,7 +343,7 @@ export default function ComplianceDashboard() {
             </CardContent>
           </Card>
           <Card>
-            <CardHeader><DashboardSectionTitle level={3} className="flex items-center gap-2 text-lg font-semibold normal-case tracking-normal text-foreground"><History className="h-5 w-5" /> Histórico de revisões</DashboardSectionTitle></CardHeader>
+            <CardHeader><DashboardSectionTitle level={3} className="flex items-center gap-2"><History className="h-5 w-5" /> Histórico de revisões</DashboardSectionTitle></CardHeader>
             <CardContent className="space-y-3">
               <QueryState loading={revisionsQuery.isLoading} error={revisionsQuery.isError ? 'Não foi possível carregar o histórico.' : null} empty={!revisionsQuery.isLoading && !revisionsQuery.isError && (revisionsQuery.data ?? []).length === 0} emptyMessage="Sem revisões registadas." onRetry={() => void revisionsQuery.refetch()} skeletonRows={2}>
                 <ol className="space-y-3">{revisionsQuery.data?.map((revision) => <li key={revision.id} className="border-l-2 pl-3">
