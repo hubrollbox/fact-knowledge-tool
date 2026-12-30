@@ -20,7 +20,7 @@ describe('preparePdfBudgetLines', () => {
     const candidates = parsePdfBudgetRows([['Taxa montagem 125,50']]);
 
     const withoutVat = preparePdfBudgetLines(candidates, { 1: { included: true, descricao: 'Taxa montagem' } }, '', 'sem_iva', '', []);
-    expect(withoutVat.errors).toContain('Seleccione uma taxa de IVA vigente antes de preparar as linhas PDF.');
+    expect(withoutVat.errors).toContain('Linha PDF 1: seleccione uma taxa de IVA para esta linha ou uma taxa predefinida.');
     expect(withoutVat.errors.some((message) => message.includes('indique se o subtotal da verba global inclui ou exclui IVA'))).toBe(true);
 
     const prepared = preparePdfBudgetLines(candidates, { 1: { included: true, descricao: 'Taxa montagem' } }, 'vat-reduced', 'sem_iva', 'com_iva', [{ id: 'vat-reduced', taxa: 6 }]);
