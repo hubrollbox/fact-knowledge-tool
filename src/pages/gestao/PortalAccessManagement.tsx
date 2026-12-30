@@ -19,6 +19,7 @@ export default function PortalAccessManagement() {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [revokeReason, setRevokeReason] = useState('Convite cancelado pelo responsável');
+  const [revokingTarget, setRevokingTarget] = useState<string | null>(null);
   const memberships = useQuery({
     queryKey: ['fkt-portal-active-memberships', workspace?.id],
     enabled: Boolean(workspace?.id),
@@ -69,10 +70,11 @@ export default function PortalAccessManagement() {
   };
 
   const revokeInvitation = async (invitationId: string) => {
-    if (revokeReason.trim().length < 3) {
-      setError('Indique um motivo com pelo menos 3 caracteres.');
+    if (revokingTarget || revokeReason.trim().length < 3) {
+      if (revokeReason.trim().length < 3) setError('Indique um motivo com pelo menos 3 caracteres.');
       return;
     }
+    setRevokingTarget(`invitation:${invitationId}`);
     setError(null);
     try {
       const { error: revokeError } = await supabase.rpc('fkt_portal_revoke_invitation', {
@@ -83,14 +85,17 @@ export default function PortalAccessManagement() {
       await queryClient.invalidateQueries({ queryKey: ['fkt-portal-invitations', workspace?.id] });
     } catch (revokeError) {
       setError(revokeError instanceof Error ? revokeError.message : 'Não foi possível revogar o convite.');
+    } finally {
+      setRevokingTarget(null);
     }
   };
 
   const revokeMembership = async (userId: string) => {
-    if (!workspace?.id || revokeReason.trim().length < 3) {
-      setError('Indique um motivo com pelo menos 3 caracteres.');
+    if (revokingTarget || !workspace?.id || revokeReason.trim().length < 3) {
+      if (revokeReason.trim().length < 3) setError('Indique um motivo com pelo menos 3 caracteres.');
       return;
     }
+    setRevokingTarget(`membership:${userId}`);
     setError(null);
     try {
       const { error: revokeError } = await supabase.rpc('revoke_fkt_portal_membership', {
@@ -102,6 +107,8 @@ export default function PortalAccessManagement() {
       await queryClient.invalidateQueries({ queryKey: ['fkt-portal-active-memberships', workspace.id] });
     } catch (revokeError) {
       setError(revokeError instanceof Error ? revokeError.message : 'Não foi possível revogar o acesso externo.');
+    } finally {
+      setRevokingTarget(null);
     }
   };
 
