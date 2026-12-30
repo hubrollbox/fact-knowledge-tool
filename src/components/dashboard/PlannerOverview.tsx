@@ -102,7 +102,7 @@ export function PlannerOverview() {
             </Button>
             <Link to={`/dossiers/${action.dossier_id}`} className="flex-1 min-w-0 flex items-center gap-2">
               <span className="text-xs text-muted-foreground font-medium shrink-0">
-                {(action.dossier as any)?.titulo || '—'}
+                {action.dossier?.titulo || '—'}
               </span>
               <Minus className="h-3 w-3 text-muted-foreground shrink-0" />
               <span className="text-sm text-foreground truncate">{action.titulo}</span>
