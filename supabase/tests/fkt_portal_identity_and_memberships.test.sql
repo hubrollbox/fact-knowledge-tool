@@ -28,7 +28,7 @@ VALUES
 CREATE TEMP TABLE portal_invite_result(payload jsonb);
 GRANT SELECT, INSERT ON portal_invite_result TO authenticated;
 
-SELECT plan(28);
+SELECT plan(29);
 
 SELECT ok(
   to_regclass('private.fkt_portal_memberships') IS NOT NULL
@@ -140,6 +140,21 @@ SELECT ok(
   AND (SELECT count(*)::integer FROM public.list_fkt_portal_organizations()
        WHERE workspace_id='b1134000-0000-4000-8000-000000000001')=1,
   'Uma conta com workspace próprio mantém-no separado do contexto externo concedido'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1134000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1134000-0000-4000-8000-000000000001',
+  'email','portal-owner@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT throws_ok(
+  $q$SELECT public.create_fkt_portal_invitation('b1134000-0000-4000-8000-000000000001','portal-driver@example.test')$q$,
+  '23505',
+  'Já existe um acesso externo activo para este endereço',
+  'A gestão não cria convites duplicados para uma relação externa activa'
 );
 RESET ROLE;
 
