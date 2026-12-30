@@ -93,57 +93,45 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.fleet_portal_publish_task(_assignment_id uuid,_task_id uuid)
+CREATE OR REPLACE FUNCTION public.fleet_portal_publish_task(_driver_grant_id uuid,_task_id uuid)
 RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $function$
 DECLARE
   v_user uuid:=auth.uid();
-  v_assignment public.fleet_assignments%ROWTYPE;
+  v_driver_grant private.fleet_driver_portal_grants%ROWTYPE;
   v_task public.core_tasks%ROWTYPE;
-  v_grant private.fleet_driver_portal_task_grants%ROWTYPE;
   v_id uuid;
 BEGIN
-  SELECT * INTO v_assignment FROM public.fleet_assignments
-  WHERE id=_assignment_id FOR SHARE;
-  IF NOT FOUND OR v_user IS NULL OR v_assignment.status<>'active'
-     OR v_assignment.assignment_type<>'operator'
-     OR v_assignment.starts_at>clock_timestamp()
-     OR (v_assignment.ends_at IS NOT NULL AND v_assignment.ends_at<=clock_timestamp())
-     OR NOT private.fleet_has_capability(v_assignment.workspace_id,'manage_fleet')
-     OR NOT EXISTS (SELECT 1 FROM public.workspaces w WHERE w.id=v_assignment.workspace_id AND w.user_id=v_user) THEN
-    RAISE EXCEPTION 'Sem autorização ou afectação inválida' USING ERRCODE='42501';
+  SELECT * INTO v_driver_grant FROM private.fleet_driver_portal_grants
+  WHERE id=_driver_grant_id AND status='active'
+  FOR SHARE;
+  IF NOT FOUND OR v_user IS NULL
+     OR NOT private.fleet_has_capability(v_driver_grant.workspace_id,'manage_fleet')
+     OR NOT EXISTS (
+       SELECT 1 FROM public.workspaces w
+       WHERE w.id=v_driver_grant.workspace_id AND w.user_id=v_user
+     ) THEN
+    RAISE EXCEPTION 'Sem autorização ou concessão de motorista inválida' USING ERRCODE='42501';
   END IF;
   SELECT * INTO v_task FROM public.core_tasks
-  WHERE id=_task_id AND workspace_id=v_assignment.workspace_id
+  WHERE id=_task_id AND workspace_id=v_driver_grant.workspace_id
     AND related_module='fleet' AND status IN ('open','in_progress');
   IF NOT FOUND THEN RAISE EXCEPTION 'Tarefa Fleet não encontrada ou não publicável' USING ERRCODE='P0002'; END IF;
-  IF NOT EXISTS (
-    SELECT 1 FROM private.fkt_portal_memberships m
-    JOIN private.fkt_portal_identity_links l
-      ON l.workspace_id=m.workspace_id AND l.user_id=m.user_id AND l.revoked_at IS NULL
-    JOIN private.fleet_driver_portal_grants g
-      ON g.workspace_id=m.workspace_id AND g.user_id=m.user_id
-      AND g.assignment_id=_assignment_id AND g.status='active'
-    WHERE m.workspace_id=v_assignment.workspace_id
-      AND m.user_id=g.user_id AND m.status='active'
-      AND l.person_entity_id=v_assignment.person_entity_id
-  ) THEN
-    RAISE EXCEPTION 'O motorista não tem uma concessão activa para esta afectação' USING ERRCODE='42501';
-  END IF;
 
   INSERT INTO private.fleet_driver_portal_task_grants
     (workspace_id,user_id,assignment_id,task_id,granted_by,status,revoked_by,revoked_at,revoked_reason)
-  SELECT v_assignment.workspace_id,g.user_id,_assignment_id,_task_id,v_user,'active',NULL,NULL,NULL
-  FROM private.fleet_driver_portal_grants g
-  WHERE g.workspace_id=v_assignment.workspace_id AND g.assignment_id=_assignment_id AND g.status='active'
+  VALUES (
+    v_driver_grant.workspace_id,v_driver_grant.user_id,v_driver_grant.assignment_id,
+    _task_id,v_user,'active',NULL,NULL,NULL
+  )
   ON CONFLICT (workspace_id,user_id,assignment_id,task_id) DO UPDATE
     SET status='active',granted_by=EXCLUDED.granted_by,granted_at=clock_timestamp(),
         revoked_by=NULL,revoked_at=NULL,revoked_reason=NULL
   RETURNING id INTO v_id;
 
   INSERT INTO private.fleet_driver_portal_task_events(grant_id,workspace_id,actor_id,event_type)
-  VALUES (v_id,v_assignment.workspace_id,v_user,'published');
+  VALUES (v_id,v_driver_grant.workspace_id,v_user,'published');
   RETURN v_id;
 END;
 $function$;
@@ -202,6 +190,77 @@ BEGIN
   RETURN true;
 END;
 $function$;
+
+-- A revogação da relação externa também invalida todas as tarefas publicadas.
+CREATE OR REPLACE FUNCTION public.revoke_fkt_portal_membership(
+  _workspace_id uuid,
+  _user_id uuid,
+  _reason text
+)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_actor uuid:=auth.uid();
+  v_owner uuid;
+  v_membership private.fkt_portal_memberships%ROWTYPE;
+  v_grant private.fleet_driver_portal_grants%ROWTYPE;
+  v_task_grant private.fleet_driver_portal_task_grants%ROWTYPE;
+BEGIN
+  IF v_actor IS NULL OR _workspace_id IS NULL OR _user_id IS NULL
+     OR length(btrim(coalesce(_reason,''))) NOT BETWEEN 3 AND 1000 THEN
+    RAISE EXCEPTION 'Parâmetros de revogação inválidos' USING ERRCODE='22023';
+  END IF;
+  SELECT user_id INTO v_owner FROM public.workspaces WHERE id=_workspace_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Workspace não encontrado' USING ERRCODE='P0002'; END IF;
+  IF v_actor<>v_owner THEN
+    RAISE EXCEPTION 'Só o titular do workspace pode revogar acessos ao portal' USING ERRCODE='42501';
+  END IF;
+  SELECT * INTO v_membership FROM private.fkt_portal_memberships
+  WHERE workspace_id=_workspace_id AND user_id=_user_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Acesso ao portal não encontrado' USING ERRCODE='P0002'; END IF;
+  IF v_membership.status='revoked' THEN RETURN true; END IF;
+
+  UPDATE private.fkt_portal_memberships
+  SET status='revoked',revoked_at=clock_timestamp(),revoked_by=v_actor,
+      revoked_reason=btrim(_reason),updated_at=clock_timestamp()
+  WHERE id=v_membership.id;
+  INSERT INTO private.fkt_portal_events
+    (workspace_id,membership_id,event_type,actor_id,target_user_id,reason)
+  VALUES (_workspace_id,v_membership.id,'membership_revoked',v_actor,_user_id,btrim(_reason));
+
+  FOR v_grant IN
+    UPDATE private.fleet_driver_portal_grants
+    SET status='revoked',revoked_by=v_actor,revoked_at=clock_timestamp(),
+        revoked_reason=left('Relação externa revogada: '||btrim(_reason),1000)
+    WHERE workspace_id=_workspace_id AND user_id=_user_id AND status='active'
+    RETURNING *
+  LOOP
+    INSERT INTO private.fleet_driver_portal_events
+      (workspace_id,grant_id,event_type,actor_id,target_user_id,assignment_id,reason)
+    VALUES (_workspace_id,v_grant.id,'access_revoked',v_actor,_user_id,
+      v_grant.assignment_id,left('Relação externa revogada: '||btrim(_reason),1000));
+  END LOOP;
+
+  FOR v_task_grant IN
+    UPDATE private.fleet_driver_portal_task_grants
+    SET status='revoked',revoked_by=v_actor,revoked_at=clock_timestamp(),
+        revoked_reason=left('Relação externa revogada: '||btrim(_reason),1000)
+    WHERE workspace_id=_workspace_id AND user_id=_user_id AND status='active'
+    RETURNING *
+  LOOP
+    INSERT INTO private.fleet_driver_portal_task_events
+      (grant_id,workspace_id,actor_id,event_type,reason)
+    VALUES (v_task_grant.id,_workspace_id,v_actor,'revoked',
+      left('Relação externa revogada: '||btrim(_reason),1000));
+  END LOOP;
+  RETURN true;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.revoke_fkt_portal_membership(uuid,uuid,text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.revoke_fkt_portal_membership(uuid,uuid,text) TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.fleet_portal_my_tasks()
 RETURNS TABLE(
