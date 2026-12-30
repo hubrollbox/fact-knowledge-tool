@@ -398,6 +398,7 @@ SELECT ok(
   AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_checklists','SELECT')
   AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_checklist_events','SELECT')
   AND to_regclass('private.fkt_portal_notifications') IS NOT NULL
+  AND (SELECT relrowsecurity FROM pg_class WHERE oid='private.fkt_portal_notifications'::regclass)
   AND NOT has_table_privilege('authenticated','private.fkt_portal_notifications','SELECT'),
   'Ocorrências, tarefas e checklists ficam em tabelas privadas sem leitura directa'
 );
