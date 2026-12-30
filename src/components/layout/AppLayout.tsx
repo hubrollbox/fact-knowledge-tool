@@ -4,7 +4,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare, Building2, FolderKanban,
   Dog, Calendar, HardHat, CircleHelp, ListChecks, ClipboardCheck,
-  MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight, Wallet, CarFront, Archive, Plus, Package, ListTodo, BookOpen
+  MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight, Wallet, CarFront, Archive, Plus, Package, ListTodo, BookOpen, FileText
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -41,6 +41,7 @@ const tasksItem: NavigationItem = { label: 'Tarefas', href: '/tarefas', icon: Ch
 const informationItems: NavigationItem[] = [
   { label: 'Entidades', href: '/entidades', icon: Building2, exact: true },
   { label: 'Produtos e serviços', href: '/produtos-servicos', icon: Package, exact: true },
+  { label: 'Cofre', href: '/cofre', icon: Archive, exact: true },
 ];
 
 const organizationItems: NavigationItem[] = [
@@ -48,12 +49,9 @@ const organizationItems: NavigationItem[] = [
   { label: 'Assuntos', href: '/assuntos', icon: ClipboardList, exact: true },
 ];
 
-const archiveItems: NavigationItem[] = [
-  { label: 'Cofre', href: '/cofre', icon: Archive, exact: true },
-];
-
 const financeItems: NavigationItem[] = [
   { label: 'Tesouraria', href: '/finance', icon: Wallet, exact: true },
+  { label: 'Relatórios', href: '/gestao/relatorios', icon: FileText, exact: true },
 ];
 
 const moduleNavigation: Record<string, { primary: NavigationItem; links: NavigationItem[] }> = {
@@ -202,7 +200,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     return Array.from(groups.entries()).map(([label, items]) => ({ label, items }));
   }, [moduleCreateItems]);
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
-  const allSecondaryItems = [...workItems, tasksItem, ...informationItems, ...organizationItems, ...archiveItems, ...financeItems, ...allModuleItems, ...globalAdminItems];
+  const allSecondaryItems = [...workItems, tasksItem, ...informationItems, ...organizationItems, ...financeItems, ...allModuleItems, ...globalAdminItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
   const [openModules, setOpenModules] = useState<string[]>([]);
   const toggleModule = (slug: string) => setOpenModules(current =>
@@ -216,7 +214,6 @@ export function AppLayout({ children }: AppLayoutProps) {
     if (workItems.some(item => itemIsActive(path, item)) || itemIsActive(path, tasksItem)) groups.push('work');
     if (informationItems.some(item => itemIsActive(path, item))) groups.push('information');
     if (organizationItems.some(item => itemIsActive(path, item))) groups.push('organization');
-    if (archiveItems.some(item => itemIsActive(path, item))) groups.push('archive');
     if (financeItems.some(item => itemIsActive(path, item))) groups.push('finance');
 
     const activeModule = moduleGroups.find(group =>
@@ -349,7 +346,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             <DropdownMenuItem onSelect={() => navigate('/assuntos#novo-assunto')}><BookOpen className="mr-2 h-4 w-4" />Assunto</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => navigate('/dashboard#nova-contagem')}><CalendarDays className="mr-2 h-4 w-4" />Contagem decrescente</DropdownMenuItem>
           </section>
-          {hasOwnerAccess && <section className="min-w-0 space-y-1" aria-label="Organização e perfis">
+          {hasOwnerAccess && <section className="min-w-0 space-y-1" aria-label="Trabalho e perfis">
             <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Organização e perfis</p>
             <DropdownMenuItem onSelect={() => navigate('/gestao#workspace-team')}><UserCircle className="mr-2 h-4 w-4" />Convidar utilizador / atribuir perfil</DropdownMenuItem>
           </section>}
@@ -403,15 +400,16 @@ export function AppLayout({ children }: AppLayoutProps) {
               </Button>}
             </div>
             {openModules.includes("work") && !sidebarCollapsed && <div className="ml-4 space-y-1 border-l border-sidebar-border pl-3"><DesktopLink item={tasksItem} /></div>}
-            <div className="flex w-full min-w-0 flex-1 flex-row items-center gap-1"><NavLink to={informationItems[0].href} title="Dados de base" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"><Building2 className="h-4 w-4 shrink-0" />{!sidebarCollapsed && <span className="truncate">Dados de base</span>}</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("information")} aria-expanded={openModules.includes("information")} aria-label="Expandir ou recolher Dados de base" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("information") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
+            <div className="flex w-full min-w-0 flex-1 flex-row items-center gap-1"><NavLink to={informationItems[0].href} title="Registos" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"><Building2 className="h-4 w-4 shrink-0" />{!sidebarCollapsed && <span className="truncate">Dados de base</span>}</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("information")} aria-expanded={openModules.includes("information")} aria-label="Expandir ou recolher Dados de base" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("information") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
             {openModules.includes("information") && informationItems.map(item => <DesktopLink key={item.href} item={item} />)}
             <div className="flex w-full min-w-0 flex-1 flex-row items-center gap-1"><NavLink to={organizationItems[0].href} title="Organização" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"><FolderKanban className="h-4 w-4 shrink-0" />{!sidebarCollapsed && <span className="truncate">Organização</span>}</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("organization")} aria-expanded={openModules.includes("organization")} aria-label="Expandir ou recolher Organização" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("organization") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
             {openModules.includes("organization") && organizationItems.map(item => <DesktopLink key={item.href} item={item} />)}
-            {[...archiveItems, ...financeItems].map(item => <DesktopLink key={item.href} item={item} />)}
+            {financeItems.map(item => <DesktopLink key={item.href} item={item} />)}
           </section>
           {moduleGroups.length > 0 && (
             <>
               <div className="my-3 border-t border-sidebar-border" />
+              {!sidebarCollapsed && <p className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Módulos</p>}
               {moduleGroups.map(group => {
                 const expanded = openModules.includes(group.slug);
                 const active = itemIsActive(location.pathname, group.primary) || group.links.some(item => itemIsActive(location.pathname, item));
@@ -452,6 +450,10 @@ export function AppLayout({ children }: AppLayoutProps) {
               {globalAdminItems.map(item => <DesktopLink key={item.href} item={item} />)}
             </section>
           )}
+          <section aria-label="Configurações e ajuda" className="mt-3 space-y-1 border-t border-sidebar-border pt-3">
+            <DesktopLink item={{ label: 'Configurações', href: '/definicoes', icon: Settings, exact: true }} />
+            <DesktopLink item={{ label: 'Ajuda', href: '/ajuda-suporte', icon: CircleHelp, exact: true }} />
+          </section>
         </nav>
 
         <div className="space-y-1 border-t border-sidebar-border p-3">
@@ -519,7 +521,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <item.icon className="h-4 w-4" />{item.label}
               </NavLink>
             ))}
-            {[...archiveItems, ...financeItems].map(item => (
+            {financeItems.map(item => (
               <NavLink key={item.href} to={item.href} end={item.exact}
                 className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
                 <item.icon className="h-4 w-4" />{item.label}
@@ -527,7 +529,8 @@ export function AppLayout({ children }: AppLayoutProps) {
             ))}
           </section>
           {moduleGroups.length > 0 && (
-            <section aria-label="Aplicações activas" className="space-y-1 border-t border-border pt-3">
+            <section aria-label="Módulos activos" className="space-y-1 border-t border-border pt-3">
+              <p className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Módulos</p>
               {moduleGroups.map(group => {
                     const expanded = openModules.includes(group.slug);
                     const active = itemIsActive(location.pathname, group.primary) || group.links.some(item => itemIsActive(location.pathname, item));
@@ -565,6 +568,10 @@ export function AppLayout({ children }: AppLayoutProps) {
               ))}
             </section>
           )}
+          <section aria-label="Configurações e ajuda" className="space-y-1 border-t border-border pt-3">
+            <NavLink to="/definicoes" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><Settings className="h-4 w-4" />Configurações</NavLink>
+            <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><CircleHelp className="h-4 w-4" />Ajuda</NavLink>
+          </section>
         </nav>
       </aside>
 
