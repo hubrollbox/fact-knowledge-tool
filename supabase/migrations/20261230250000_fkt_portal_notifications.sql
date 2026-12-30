@@ -83,12 +83,12 @@ AS $function$
   FROM private.fkt_portal_notifications n
   JOIN private.fkt_portal_memberships m
     ON m.workspace_id=n.workspace_id AND m.user_id=n.user_id AND m.status='active'
-  JOIN private.fkt_portal_identity_links l
-    ON l.workspace_id=n.workspace_id AND l.user_id=n.user_id
-      AND l.person_entity_id=g.person_entity_id AND l.revoked_at IS NULL
   JOIN private.fleet_driver_portal_grants g
     ON g.workspace_id=n.workspace_id AND g.user_id=n.user_id
       AND g.assignment_id=n.assignment_id AND g.status='active'
+  JOIN private.fkt_portal_identity_links l
+    ON l.workspace_id=n.workspace_id AND l.user_id=n.user_id
+      AND l.person_entity_id=g.person_entity_id AND l.revoked_at IS NULL
   JOIN public.fleet_assignments a
     ON a.id=n.assignment_id AND a.workspace_id=n.workspace_id
       AND a.person_entity_id=l.person_entity_id AND a.assignment_type='operator'
