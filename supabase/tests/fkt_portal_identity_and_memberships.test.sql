@@ -6,7 +6,8 @@ INSERT INTO auth.users (id,aud,role,email,email_confirmed_at,created_at,updated_
 VALUES
  ('a1134000-0000-4000-8000-000000000001','authenticated','authenticated','portal-owner@example.test',now(),now(),now()),
  ('a1134000-0000-4000-8000-000000000002','authenticated','authenticated','portal-driver@example.test',now(),now(),now()),
- ('a1134000-0000-4000-8000-000000000003','authenticated','authenticated','portal-other@example.test',now(),now(),now());
+ ('a1134000-0000-4000-8000-000000000003','authenticated','authenticated','portal-other@example.test',now(),now(),now()),
+ ('a1134000-0000-4000-8000-000000000004','authenticated','authenticated','portal-driver-no-workspace@example.test',now(),now(),now());
 
 UPDATE public.fkt_account_approvals
 SET status='approved',reviewed_at=clock_timestamp(),reviewed_by=user_id,
@@ -15,7 +16,8 @@ WHERE status='pending'
   AND user_id IN (
     'a1134000-0000-4000-8000-000000000001',
     'a1134000-0000-4000-8000-000000000002',
-    'a1134000-0000-4000-8000-000000000003'
+    'a1134000-0000-4000-8000-000000000003',
+    'a1134000-0000-4000-8000-000000000004'
   );
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
@@ -26,7 +28,7 @@ VALUES
 CREATE TEMP TABLE portal_invite_result(payload jsonb);
 GRANT SELECT, INSERT ON portal_invite_result TO authenticated;
 
-SELECT plan(17);
+SELECT plan(19);
 
 SELECT ok(
   to_regclass('private.fkt_portal_memberships') IS NOT NULL
@@ -75,6 +77,23 @@ SELECT public.create_fkt_portal_invitation(
 );
 RESET ROLE;
 
+CREATE TEMP TABLE portal_invite_no_workspace(payload jsonb);
+GRANT SELECT,INSERT ON portal_invite_no_workspace TO authenticated;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1134000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1134000-0000-4000-8000-000000000001',
+  'email','portal-owner@example.test',
+  'role','authenticated'
+)::text,true);
+INSERT INTO portal_invite_no_workspace(payload)
+SELECT public.create_fkt_portal_invitation(
+  'b1134000-0000-4000-8000-000000000001',
+  'portal-driver-no-workspace@example.test',
+  clock_timestamp()+interval '7 days'
+);
+RESET ROLE;
+
 SELECT ok(
   (SELECT length(payload->>'token') BETWEEN 40 AND 60 FROM portal_invite_result)
   AND (SELECT payload ? 'invitation_id' AND payload ? 'expires_at' FROM portal_invite_result),
@@ -104,6 +123,35 @@ SELECT is(
   public.accept_fkt_portal_invitation((SELECT payload->>'token' FROM portal_invite_result))->>'accepted',
   'true',
   'O destinatário autenticado aceita o convite'
+);
+RESET ROLE;
+
+  EXISTS (
+    SELECT 1 FROM private.fkt_portal_memberships
+    WHERE workspace_id='b1134000-0000-4000-8000-000000000001'
+      AND user_id='a1134000-0000-4000-8000-000000000002'
+      AND status='active'
+  ),
+  'A aceitação cria uma relação externa activa'
+);
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1134000-0000-4000-8000-000000000004',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1134000-0000-4000-8000-000000000004',
+  'email','portal-driver-no-workspace@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT is(
+  public.accept_fkt_portal_invitation((SELECT payload->>'token' FROM portal_invite_no_workspace))->>'accepted',
+  'true',
+  'Um utilizador sem workspace próprio consegue aceitar o convite do Portal'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.workspaces WHERE user_id='a1134000-0000-4000-8000-000000000004')
+  + (SELECT count(*)::integer FROM public.list_fkt_portal_organizations()
+     WHERE workspace_id='b1134000-0000-4000-8000-000000000001'),
+  1,
+  'O utilizador sem workspace próprio vê apenas a organização que lhe concedeu acesso'
 );
 RESET ROLE;
 
