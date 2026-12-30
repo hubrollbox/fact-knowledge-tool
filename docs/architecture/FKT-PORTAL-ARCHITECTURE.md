@@ -226,3 +226,15 @@ Testes pgTAP: envio autorizado, tentativa sobre viatura de terceiro, ausência d
 - Testes pgTAP actualizados para publicação, consulta, confirmação e revogação em cascata.
 
 **Ainda não implementados:** checklists operacionais, anexos/fotografias, documentos Cofre e notificações. Os uploads continuam bloqueados pela política transversal antimalware pendente (#568–#573); não criar um caminho de Storage paralelo.
+
+
+## 15. Checklists operacionais do motorista — 30/12/2026
+
+- A gestão pode criar um checklist específico para uma concessão/afectação, com título, instruções e 1–50 itens configuráveis.
+- O motorista responde a cada item com «Conforme», «Com anomalia» ou «Não aplicável» e pode acrescentar observações.
+- A gestão consulta as respostas e a data de submissão. Checklists submetidos ficam preservados; checklists pendentes são revogados automaticamente quando o acesso do motorista à afectação é revogado.
+- Os registos e eventos ficam em tabelas privadas; o histórico é append-only.
+- Migration: `20261230240000_fkt_portal_fleet_checklists.sql`.
+- Testes pgTAP incluem atribuição, consulta, submissão e revogação em cascata.
+
+**Limites:** ainda não existe anexação de fotografias/evidências, documentos publicados do Cofre ou notificações. Os uploads continuam bloqueados pelos controlos antimalware pendentes em #568–#573.
