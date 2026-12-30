@@ -11,6 +11,7 @@ import { CampoAppLayout } from '@/core/campo/CampoShell';
 import CampoAndroidHome from './CampoAndroidHome';
 import CampoAccessChoice from './CampoAccessChoice';
 import { PortalAuthRoute } from '@/components/portal/PortalAuthRoute';
+import { getCampoRedirectSearch } from './campoAndroidNavigation';
 
 const Login = lazy(() => import('@/pages/Login'));
 const AceitarTermos = lazy(() => import('@/pages/AceitarTermos'));
@@ -28,10 +29,9 @@ const PortalAcceptInvitation = lazy(() => import('@/pages/portal/PortalAcceptInv
 
 function EnsureCampoQuery({ children }: { children: ReactNode }) {
   const location = useLocation();
-  const search = new URLSearchParams(location.search);
-  if (search.get('campo') !== '1') {
-    search.set('campo', '1');
-    return <Navigate to={{ pathname: location.pathname, search: `?${search.toString()}` }} replace />;
+  const search = getCampoRedirectSearch(location.search);
+  if (search) {
+    return <Navigate to={{ pathname: location.pathname, search }} replace />;
   }
   return <>{children}</>;
 }
