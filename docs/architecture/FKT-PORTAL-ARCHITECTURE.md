@@ -314,3 +314,20 @@ A gestão do workspace pode consultar os últimos 100 eventos de convites, rela�
 ### Testes de interface do Portal
 
 Foram acrescentadas as suites `src/pages/portal/PortalHome.test.tsx` (estado sem acessos e apresentação de organizações, viaturas e notificações) e `src/components/portal/PortalAuthRoute.test.tsx` (autenticação, estado de acesso à conta, aceitação dos termos e preservação do destino nos redireccionamentos). A suite PortalHome passou no CI run `52821718940`; a validação da nova suite PortalAuthRoute está pendente. Estes testes não substituem o ensaio runtime com duas contas reais.
+
+
+## 23. Fronteira entre utilizadores externos e colaboradores — 30/12/2026
+
+- O FKT Portal destina-se exclusivamente a utilizadores externos à organização que concede o acesso.
+- Colaboradores/membros internos usam o seu perfil interno e entram no FKT Escritório ou FKT Campo. Não recebem convites nem relações de Portal para o mesmo workspace.
+- A mesma identidade Supabase pode continuar a ser externa a uma organização e interna noutra; a separação é avaliada por workspace, sem criar uma segunda conta.
+- A regra já está aplicada nas RPCs: a criação do convite rejeita emails que pertençam ao titular ou a um membro de \`workspace_members\`; a aceitação volta a validar o \`user_id\` contra \`workspace_members\` e o titular do workspace. Assim, a regra não depende da interface.
+- O Portal web mantém a sua rota e guarda próprias (\`/portal\`, \`PortalAuthRoute\`); a rota Campo (\`/campo\`) continua protegida pela guarda interna. A aplicação FKT Campo ainda não funciona como cliente externo do Portal. Reutilizá-la para motoristas externos exige uma entrada/guarda externa própria, sem criar perfil interno nem abrir o workspace. Até essa adaptação existir, o motorista externo usa a experiência web responsiva do Portal.
+
+## 24. Validação da guarda e dos builds — 30/12/2026
+
+- CI run \`52834027690\` passou no commit \`cab35a1e24ab210e5b7c1fe495b00303b0143a09\`, incluindo os testes de aceitação de convite e \`PortalAuthRoute\`.
+- Supabase Database Tests run \`52834027815\` passou no mesmo commit; não houve alteração de migrations.
+- FKT Campo Android release run \`52834027741\` passou no mesmo commit.
+- Build FKT Escritório desktop instalável run \`52834027735\` passou no mesmo commit.
+- Estes resultados validam os builds/testes automatizados, não substituem o teste runtime com contas reais nem autorizam aplicar migrations à Supabase oficial.
