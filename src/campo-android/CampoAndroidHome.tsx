@@ -13,6 +13,8 @@ export default function CampoAndroidHome() {
   const { activeModules, isLoading, isError, error } = useModuloActivo();
   const obrasActive = activeModules.includes('obras');
   const retryContext = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['fkt-account-access'] }),
+    queryClient.invalidateQueries({ queryKey: ['fkt-global-admin'] }),
     queryClient.invalidateQueries({ queryKey: ['workspace-context'] }),
     queryClient.invalidateQueries({ queryKey: ['workspace-modules'] }),
     queryClient.invalidateQueries({ queryKey: ['workspace-module-preference'] }),
