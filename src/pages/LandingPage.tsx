@@ -158,15 +158,17 @@ export default function LandingPage() {
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">Desktop</p>
                 <h3 className="mt-2 text-xl font-semibold">FKT Escritório</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Aplicação para organizar, consultar, analisar e acompanhar o trabalho num ecrã de maior dimensão.</p>
+                <Button asChild size="sm" variant="outline" className="mt-4"><Link to="/downloads#fkt-escritorio">Descarregar FKT Escritório <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
               </article>
               <article className="rounded-lg border border-border bg-card p-6">
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">Android</p>
                 <h3 className="mt-2 text-xl font-semibold">FKT Campo</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Aplicação móvel para apoiar o registo e a recolha de informação no terreno. Nesta fase, a utilização é online; não está prometido funcionamento offline geral.</p>
+                <Button asChild size="sm" variant="outline" className="mt-4"><Link to="/downloads#fkt-campo">Descarregar FKT Campo <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
               </article>
             </div>
             <div className="text-center">
-              <Button asChild><Link to="/downloads">Consultar downloads e instruções <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <Button asChild variant="link"><Link to="/downloads">Ver todas as transferências e instruções <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
               <p className="mt-3 text-xs text-muted-foreground">As versões disponíveis destinam-se a avaliação e não devem ser utilizadas com dados reais ou confidenciais.</p>
             </div>
           </div>
