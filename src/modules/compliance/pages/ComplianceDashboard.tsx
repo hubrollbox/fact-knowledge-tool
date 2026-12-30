@@ -264,14 +264,20 @@ export default function ComplianceDashboard() {
   const selected = treatments.find((item) => item.id === selectedId);
 
   if (profileQuery.isLoading || treatmentsQuery.isLoading || roleLoading) {
-    return <div className="mx-auto w-full max-w-3xl py-8"><QueryState loading skeletonRows={3}>{null}</QueryState></div>;
+    return (
+      <DashboardPageContainer>
+        <PageHeader title="FKT Conformidade" description="Perfil organizacional e registo de actividades de tratamento." />
+        <QueryState loading skeletonRows={3}>{null}</QueryState>
+      </DashboardPageContainer>
+    );
   }
   if (profileQuery.isError || treatmentsQuery.isError) {
     const loadError = getComplianceLoadError([profileQuery.error, treatmentsQuery.error]);
     return (
-      <div className="mx-auto w-full max-w-3xl py-8">
+      <DashboardPageContainer>
+        <PageHeader title="FKT Conformidade" description="Perfil organizacional e registo de actividades de tratamento." />
         <QueryState error={`${loadError.title} ${loadError.message}`} onRetry={() => void Promise.all([profileQuery.refetch(), treatmentsQuery.refetch()])}>{null}</QueryState>
-      </div>
+      </DashboardPageContainer>
     );
   }
 
