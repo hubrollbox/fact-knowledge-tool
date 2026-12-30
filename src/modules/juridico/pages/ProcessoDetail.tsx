@@ -304,7 +304,7 @@ function PrazosTab({ prazos, processoId }: { prazos: Prazo[]; processoId: string
   const [dataLimite, setDataLimite] = useState('');
   const [antecedencia, setAntecedencia] = useState('5');
   const [notas, setNotas] = useState('');
-  const [origemTipo, setOrigemTipo] = useState<string>('manual');
+  const [origemTipo, setOrigemTipo] = useState<'manual' | 'calculo_externo'>('manual');
   const [dataInicioContagem, setDataInicioContagem] = useState('');
   const [regraContagem, setRegraContagem] = useState('dias_corridos');
   const [fundamentoLegal, setFundamentoLegal] = useState('');

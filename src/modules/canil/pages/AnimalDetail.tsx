@@ -27,7 +27,7 @@ import { useNinhadasDoAnimal } from '../hooks/useNinhadas';
 import { useReservasDoAnimal } from '../hooks/useReservasDoAnimal';
 import { useHistoricoLongitudinal } from '../hooks/useHistoricoLongitudinal';
 import { useEventosReprodutivosDoAnimal } from '../hooks/useEventosReprodutivos';
-import { filtrarEventosCronologia, ordenarEventosCronologia, type EventoCronologia } from '../lib/cronologia';
+import { filtrarEventosCronologia, ordenarEventosCronologia, type EventoCronologia, type TipoEventoCronologia } from '../lib/cronologia';
 import { RegistoClinicoForm } from '../components/RegistoClinicoForm';
 import { toast } from '@/hooks/use-toast';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
