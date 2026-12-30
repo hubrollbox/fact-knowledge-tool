@@ -472,7 +472,12 @@ export default function FleetPortalDrivers() {
           {assignments.data?.length === 0 && !assignments.isLoading && (
             <p className="text-sm text-muted-foreground">Não existem afectações activas de motorista a viaturas neste momento.</p>
           )}
-          {queryError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os dados de gestão do portal.</p>}
+          {queryError && (
+            <div className="space-y-2">
+              <p role="alert" className="text-sm text-destructive">Não foi possível carregar os dados de gestão do portal.</p>
+              <Button size="sm" variant="outline" onClick={() => void Promise.all([memberships.refetch(), assignments.refetch(), grants.refetch()])}>Tentar novamente</Button>
+            </div>
+          )}
           <Button onClick={grantAccess} disabled={saving || !userId || !selectedAssignment || loading}>
             <ShieldCheck className="mr-2 h-4 w-4" />{saving ? 'A conceder…' : 'Conceder acesso à viatura'}
           </Button>
