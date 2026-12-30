@@ -200,10 +200,14 @@ DECLARE
   v_membership private.fkt_portal_memberships%ROWTYPE;
   v_hash text;
 BEGIN
-  IF v_actor IS NULL OR NOT v_email_verified OR v_email=''
+  SELECT lower(btrim(u.email)) INTO v_confirmed_email
+  FROM auth.users u
+  WHERE u.id=v_actor AND u.email_confirmed_at IS NOT NULL;
+  IF v_actor IS NULL OR v_confirmed_email IS NULL OR v_email=''
      OR _token IS NULL OR length(_token) < 40 OR length(_token) > 60 THEN
     RAISE EXCEPTION 'É necessária uma sessão autenticada com email confirmado e um convite válido' USING ERRCODE = '42501';
   END IF;
+  v_email := v_confirmed_email;
   v_hash := encode(extensions.digest(convert_to(_token,'UTF8'),'sha256'),'hex');
 
   SELECT * INTO v_invite
