@@ -110,6 +110,7 @@ export default function FleetPortalDrivers() {
   const [instructionTitle, setInstructionTitle] = useState('');
   const [instructionBody, setInstructionBody] = useState('');
   const [instructionRevokeReason, setInstructionRevokeReason] = useState('Instrução retirada ou substituída');
+  const [instructionSaving, setInstructionSaving] = useState(false);
   const [checklistSaving, setChecklistSaving] = useState(false);
 
   const memberships = useQuery({
@@ -294,10 +295,12 @@ export default function FleetPortalDrivers() {
 
 
   const publishInstruction = async () => {
+    if (instructionSaving) return;
     if (!instructionDriverGrantId || instructionTitle.trim().length < 1 || instructionBody.trim().length < 1) {
       toast.error('Seleccione um motorista e preencha o título e o conteúdo da instrução.');
       return;
     }
+    setInstructionSaving(true);
     try {
       const { error } = await supabase.rpc('fleet_portal_publish_instruction', {
         _driver_grant_id: instructionDriverGrantId,
@@ -311,14 +314,18 @@ export default function FleetPortalDrivers() {
       await refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível publicar a instrução.');
+    } finally {
+      setInstructionSaving(false);
     }
   };
 
   const revokeInstruction = async (instructionId: string) => {
+    if (instructionSaving) return;
     if (instructionRevokeReason.trim().length < 3) {
       toast.error('Indique um motivo com pelo menos 3 caracteres.');
       return;
     }
+    setInstructionSaving(true);
     try {
       const { error } = await supabase.rpc('fleet_portal_revoke_instruction', {
         _instruction_id: instructionId,
@@ -329,6 +336,8 @@ export default function FleetPortalDrivers() {
       await refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível retirar a instrução.');
+    } finally {
+      setInstructionSaving(false);
     }
   };
 
@@ -595,8 +604,8 @@ export default function FleetPortalDrivers() {
             <Label htmlFor="portal-instruction-body">Instrução</Label>
             <Textarea id="portal-instruction-body" value={instructionBody} onChange={(event) => setInstructionBody(event.target.value)} maxLength={5000} rows={5} placeholder="Escreva a orientação que o motorista deve seguir." />
           </div>
-          <Button onClick={() => void publishInstruction()} disabled={!instructionDriverGrantId || !instructionTitle.trim() || !instructionBody.trim()}>
-            Publicar instrução
+          <Button onClick={() => void publishInstruction()} disabled={instructionSaving || !instructionDriverGrantId || !instructionTitle.trim() || !instructionBody.trim()}>
+            {instructionSaving ? 'A publicar…' : 'Publicar instrução'}
           </Button>
           <div className="space-y-2 border-t pt-3">
             <Label htmlFor="portal-instruction-revoke-reason">Motivo para retirar uma instrução</Label>
@@ -617,9 +626,9 @@ export default function FleetPortalDrivers() {
               <p className="text-xs text-muted-foreground">{instruction.driver_email} · {instruction.vehicle_name} · {new Date(instruction.published_at).toLocaleString('pt-PT')}</p>
               <p className="whitespace-pre-wrap text-sm">{instruction.body}</p>
               {instruction.acknowledged_at && <p className="text-xs text-muted-foreground">Confirmada em {new Date(instruction.acknowledged_at).toLocaleString('pt-PT')} {instruction.acknowledgement_note ? '· ' + instruction.acknowledgement_note : ''}</p>}
-              {instruction.status === 'active' && (
-                <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={() => void revokeInstruction(instruction.instruction_id)} disabled={instructionRevokeReason.trim().length < 3}>
-                  <XCircle className="mr-2 h-4 w-4" />Retirar instrução
+              {instruction.status !== 'revoked' && (
+                <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={() => void revokeInstruction(instruction.instruction_id)} disabled={instructionSaving || instructionRevokeReason.trim().length < 3}>
+                  <XCircle className="mr-2 h-4 w-4" />{instructionSaving ? 'A retirar…' : 'Retirar instrução'}
                 </Button>
               )}
             </div>
