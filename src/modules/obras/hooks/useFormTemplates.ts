@@ -21,6 +21,8 @@ export type FormTemplate = {
   updated_at: string;
 };
 
+const db = supabase as any;
+
 const emptyDefinition: FormDefinition = { sections: [{ id: crypto.randomUUID(), title: 'Secção 1', fields: [] }] };
 
 export function useFormTemplates() {
@@ -32,7 +34,7 @@ export function useFormTemplates() {
       const { data, error } = await supabase.from('obras_formularios').select('*')
         .eq('workspace_id', workspaceId).order('updated_at', { ascending: false });
       if (error) throw error;
-      return (data ?? []) as FormTemplate[];
+      return (data ?? []) as unknown as FormTemplate[];
     },
   });
 }
@@ -51,7 +53,7 @@ export function useFormTemplate(id?: string) {
         if (versionError) throw versionError;
         data.draft_definicao = version.definicao;
       }
-      return data as FormTemplate;
+      return data as unknown as FormTemplate;
     },
   });
 }
