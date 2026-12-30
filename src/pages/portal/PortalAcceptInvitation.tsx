@@ -31,6 +31,7 @@ export default function PortalAcceptInvitation() {
       if (result?.accepted !== true) {
         throw new Error(result?.expired ? 'Este convite expirou.' : 'Não foi possível aceitar este convite.');
       }
+      window.history.replaceState({}, document.title, '/portal/convite/aceitar');
       setAccepted(true);
       window.setTimeout(() => navigate('/portal', { replace: true }), 900);
     } catch (acceptError) {
