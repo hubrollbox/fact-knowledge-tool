@@ -1,6 +1,7 @@
 import { QueryState } from '@/components/common/QueryState';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useProcesso, useUpdateProcesso } from '../hooks/useProcessos';
+import type { Processo, Prazo } from '../types/juridico';
 import { PartesTab, DocumentosTab, FactosTab, QuestoesTab, FontesTab, AplicacoesTab, ConclusoesTab } from '../components/FIRACSections';
 import { CronologiaTab } from '../components/CronologiaTab';
 import { ActosProcessuaisTab } from '../components/ActosProcessuaisTab';
@@ -151,7 +152,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
 
 /* ─── Sub-components ─── */
 
-function ResumoTab({ processo, onUpdate }: { processo: any; onUpdate: any }) {
+function ResumoTab({ processo, onUpdate }: { processo: Processo; onUpdate: ReturnType<typeof useUpdateProcesso> }) {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({
     referencia: processo.referencia ?? '',
@@ -237,7 +238,7 @@ function ResumoTab({ processo, onUpdate }: { processo: any; onUpdate: any }) {
   );
 }
 
-function AnaliseTab({ processo, onUpdate }: { processo: any; onUpdate: any }) {
+function AnaliseTab({ processo, onUpdate }: { processo: Processo; onUpdate: ReturnType<typeof useUpdateProcesso> }) {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({
     contexto: processo.contexto ?? '',
@@ -284,7 +285,7 @@ function AnaliseTab({ processo, onUpdate }: { processo: any; onUpdate: any }) {
                 rows={4}
               />
             ) : (
-              <p className="whitespace-pre-wrap text-sm">{(processo as any)[key] || '—'}</p>
+              <p className="whitespace-pre-wrap text-sm">{processo[key] || '—'}</p>
             )}
           </div>
         ))}
@@ -293,7 +294,7 @@ function AnaliseTab({ processo, onUpdate }: { processo: any; onUpdate: any }) {
   );
 }
 
-function PrazosTab({ prazos, processoId }: { prazos: any[]; processoId: string }) {
+function PrazosTab({ prazos, processoId }: { prazos: Prazo[]; processoId: string }) {
   const create = useCreatePrazo(processoId);
   const update = useUpdatePrazo(processoId);
   const remove = useDeletePrazo(processoId);
@@ -316,7 +317,7 @@ function PrazosTab({ prazos, processoId }: { prazos: any[]; processoId: string }
     setDescricao(''); setDataLimite(''); setAntecedencia('5'); setNotas(''); setOrigemTipo('manual'); setDataInicioContagem(''); setRegraContagem('dias_corridos'); setFundamentoLegal(''); setDataLimiteProposta(''); setNotasCalculo(''); setResponsavelId('none'); setEditingId(null);
   };
 
-  const startEdit = (prazo: any) => {
+  const startEdit = (prazo: Prazo) => {
     setEditingId(prazo.id);
     setDescricao(prazo.descricao);
     setDataLimite(prazo.data_limite);
