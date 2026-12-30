@@ -146,7 +146,7 @@ Cada módulo define os seus recursos publicáveis, permissões e operações. A 
 
 **Validação:** o workflow Supabase Database Tests do commit `91c20d7936dbb890b553c736ad80dac78ce18699` terminou com sucesso (run `52800614009`). O CI de frontend para o commit de integração das rotas ainda estava em fila na última consulta.
 
-**Estado actualizado:** grants/contextos Fleet, ligação identidade↔entidade pessoal↔afectação, experiência inicial do motorista, gestão de utilizadores/convites, comunicação de ocorrências, publicação de tarefas Core, checklists e instruções independentes estão implementados em código. A validação CI/BD/runtime e os contextos adicionais de outros módulos permanecem pendentes. Documentos e evidências dependem dos controlos antimalware do Core.
+**Estado actualizado:** grants/contextos Fleet, ligação identidade↔entidade pessoal↔afectação, experiência do motorista, gestão de utilizadores/convites, ocorrências, tarefas Core, checklists, instruções, notificações e histórico administrativo estão implementados em código. CI (build, typecheck, lint e testes) e pgTAP das suites Portal passaram; teste runtime com contas reais, documentos/fotografias e contextos de outros módulos permanecem pendentes. Documentos e evidências dependem dos controlos antimalware do Core.
 
 A migration permanece apenas no repositório. Não foi aplicada à Supabase oficial.
 
@@ -164,12 +164,12 @@ Foi acrescentada uma primeira capacidade específica do módulo Frota:
 **Registo histórico:** a primeira fatia do Portal expôs apenas a leitura da viatura atribuída. As secções posteriores deste documento registam a implementação de tarefas Core publicadas, confirmações, comunicação de ocorrências e checklists. Documentos e evidências continuam bloqueados até existir o fluxo transversal seguro do Cofre.
 
 
-**Código Fleet integrado em `main` (validação CI pendente):**
+**Código Fleet integrado em `main` (CI e pgTAP aprovados):**
 - Migration `20261230180000_fkt_portal_fleet_driver_context.sql`: ligação identidade↔entidade pessoa↔afectação, grants específicos, projecção de viaturas, listagem de gestão e revogação.
 - Interface interna `/fleet/portal`, ligada ao dashboard Fleet, para conceder e revogar acesso a uma afectação.
 - O início do FKT Portal apresenta as viaturas atribuídas, agrupadas por organização.
 - Testes pgTAP em `supabase/tests/fkt_portal_fleet_driver_context.test.sql` cobrem isolamento por afectação, rejeição de associação a outra pessoa, ausência de membership interna e revogação.
-- Os workflows CI e Supabase Database Tests do commit mais recente ainda se encontram em fila; não assinalar esta fatia como validada até terminarem.
+- CI run `52818767792` e Database Tests run `52818767733` passaram para esta fatia; o pgTAP Fleet contém 53 asserções e o teste de identidade/convites 29.
 
 
 ## 12. Comunicação de ocorrências — primeira operação do motorista
@@ -204,14 +204,14 @@ Testes pgTAP: envio autorizado, tentativa sobre viatura de terceiro, ausência d
 - Migration: `20261230210000_fkt_portal_incident_responses.sql`.
 - Testes pgTAP acrescentados para consulta pela gestão, resposta, actualização de estado e visibilidade pelo motorista.
 
-**Validação ainda necessária:** execução real de CI, typecheck/build e Supabase Database Tests; teste runtime com duas contas e duas organizações. Nenhuma migration foi aplicada à Supabase oficial.
+**Validação restante:** teste runtime com duas contas e duas organizações. CI, build, typecheck, lint e pgTAP passaram nos runs `52818767792` e `52818767733`. Nenhuma migration foi aplicada à Supabase oficial.
 
 
 **Gestão de relações externas**
 - A área Definições → FKT Portal lista também as identidades externas com relação activa e permite revogá-las com motivo.
 - A revogação da relação bloqueia o acesso transversal e revoga explicitamente as concessões Fleet activas, com eventos de auditoria por concessão. Uma nova relação não recupera automaticamente concessões antigas; o Owner tem de as conceder novamente.
 - Migration: `20261230220000_fkt_portal_membership_revocation_cascades_fleet.sql`.
-- Teste Fleet actualizado para 52 asserções, incluindo revogação em cascata; execução pendente.
+- Teste Fleet actualizado para 53 asserções; pgTAP passou no run `52818767733`, incluindo revogação em cascata.
 
 
 ## 14. Tarefas Core publicadas no Portal — 30/12/2026
@@ -247,7 +247,7 @@ O teste pgTAP Fleet cobre agora a mesma identidade externa com workspace pessoal
 - consulta dos dois contextos autorizados, com identificação de workspace;
 - revogação numa organização sem remover o acesso válido na outra.
 
-A cobertura multi-organização foi acrescentada ao teste Fleet, que tem agora 52 asserções no total, incluindo isolamento multi-organização, notificações contextualizadas por organização/viatura e rejeição de respostas nulas em checklists. A execução aguarda confirmação no workflow Supabase Database Tests.
+A cobertura multi-organização está incluída no teste Fleet, agora com 53 asserções, incluindo isolamento entre organizações, notificações contextualizadas por organização/viatura e rejeição de respostas nulas em checklists. pgTAP passou no run `52818767733`.
 
 
 ## 17. Notificações internas do FKT Portal
@@ -258,12 +258,12 @@ A cobertura multi-organização foi acrescentada ao teste Fleet, que tem agora 5
 - Marcação como lida é feita por RPC e revalida o mesmo contexto no servidor.
 - A revogação numa organização retira imediatamente as respectivas notificações da consulta, preservando notificações de outras organizações autorizadas.
 - Migration: `20261230250000_fkt_portal_notifications.sql`.
-- Testes pgTAP incluem privacidade, geração, leitura e isolamento após revogação. Execução ainda pendente.
+- Testes pgTAP incluem privacidade, geração, leitura e isolamento após revogação. Execução aprovada no run `52818767733`.
 
 
 ## 18. Conta externa sem workspace próprio
 
-O teste `fkt_portal_identity_and_memberships.test.sql` passou de 17 para 19 asserções e inclui um utilizador autenticado sem qualquer workspace próprio: aceita o convite e consulta apenas a organização que lhe concedeu acesso. A cobertura está escrita, ainda sem execução CI/BD confirmada.
+O teste `fkt_portal_identity_and_memberships.test.sql` tem 29 asserções e inclui utilizadores com e sem workspace próprio, email confirmado correspondente, token de uso único, expiração, revogação e histórico administrativo. pgTAP passou no run `52818767733`.
 
 
 ## 19. Instruções independentes do motorista
@@ -275,7 +275,7 @@ O teste `fkt_portal_identity_and_memberships.test.sql` passou de 17 para 19 asse
 - A tabela e os eventos são privados, sem leitura directa pelos papéis da aplicação. Publicação, consulta, confirmação e revogação são feitas por RPC com validação server-side.
 - A publicação gera uma notificação interna no Portal.
 - Migration: `20261230260000_fkt_portal_fleet_instructions.sql`.
-- O teste Fleet passou a 52 asserções, incluindo publicação independente, consulta, confirmação, visibilidade para a gestão, privacidade, isolamento entre motoristas, imutabilidade do histórico, notificação da publicação e revogação em cascata. Execução ainda pendente.
+- O teste Fleet tem 53 asserções, incluindo publicação independente, consulta, confirmação, visibilidade para a gestão, privacidade, isolamento entre motoristas, imutabilidade do histórico, notificação da publicação, revogação em cascata e consulta administrativa das concessões Fleet. pgTAP passou no run `52818767733`.
 
 
 A experiência do Portal apresenta estados explícitos de carregamento/erro e nova tentativa para instruções, notificações, contextos do motorista, operações Fleet, convites e utilizadores externos.
@@ -299,3 +299,12 @@ A autorização é específica por organização, identidade externa, concessão
 ## 21. Histórico administrativo de acessos
 
 A gestão do workspace pode consultar os últimos 100 eventos de convites, relações externas e concessões/revogações de acesso Fleet através de `fkt_portal_list_access_events`. A RPC limita a consulta ao Owner do workspace, valida o limite (1–200) e devolve apenas tipo de evento, endereço associado, actor, motivo e data. Os testes de identidade também verificam email confirmado correspondente, rejeição de email diferente, token de uso único, expiração e auditoria da expiração. A criação de convites rejeita agora endereços que já tenham uma relação externa activa, mantendo a possibilidade de reactivar relações revogadas mediante novo convite. A RPC agrega `private.fkt_portal_events` e `private.fleet_driver_portal_events`. Ambas as tabelas continuam privadas e append-only; não há leitura directa nem exposição de tokens. A interface identifica separadamente concessões, reativações e revogações de acesso à viatura.
+
+
+## 22. Validação técnica — 30/12/2026
+
+- CI run `52818767792` passou no commit `b41c65c492608da12ab968474efaaa597aee8c22`: build/prerender, typecheck, lint e testes.
+- Supabase Database Tests run `52818767733` executou com sucesso o passo pgTAP para as suites do Portal: Fleet `plan(53)` e identidade/convites `plan(29)`.
+- A melhoria posterior de retry na gestão Fleet está a ser validada no CI run `52819103188`; build e typecheck passaram, lint/testes ainda em curso na última consulta.
+- O teste runtime com duas contas/organizações continua pendente.
+- As migrations permanecem apenas no repositório; não foram aplicadas à Supabase oficial.
