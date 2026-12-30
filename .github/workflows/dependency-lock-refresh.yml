@@ -1,0 +1,67 @@
+name: Refresh dependency security lockfile
+
+on:
+  push:
+    branches:
+      - audit/fkt-public-product-repo-2026-12-28
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/dependency-lock-refresh.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    if: github.repository == 'hubrollbox/fact-knowledge-tool' && github.event.head_commit.message != '[security] update npm dependency lockfile'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Regenerate lockfile without running package scripts
+        run: npm install --package-lock-only --ignore-scripts
+
+      - name: Apply non-breaking npm security fixes
+        run: npm audit fix --package-lock-only --ignore-scripts
+
+      - name: Report remaining dependency advisories
+        run: |
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
+          node - "$RUNNER_TEMP/npm-audit.json" <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          console.log('Dependency vulnerability totals:', JSON.stringify(report.metadata?.vulnerabilities ?? {}));
+          for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+            console.log(JSON.stringify({
+              package: name,
+              severity: item.severity,
+              direct: item.isDirect,
+              installed: item.range,
+              fixAvailable: item.fixAvailable,
+              nodes: item.nodes
+            }));
+          }
+          NODE
+
+      - name: Commit refreshed lockfile
+        run: |
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "No lockfile changes were needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "[security] update npm dependency lockfile"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
