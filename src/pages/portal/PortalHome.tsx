@@ -153,6 +153,65 @@ function DriverTaskCard({ task, onAcknowledged }: {
   );
 }
 
+
+function DriverInstructionCard({ instruction, onAcknowledged }: {
+  instruction: {
+    instruction_id: string;
+    title: string;
+    body: string;
+    status: string;
+    published_at: string;
+    acknowledged_at: string | null;
+    acknowledgement_note: string | null;
+  };
+  onAcknowledged: () => Promise<void>;
+}) {
+  const [note, setNote] = useState(instruction.acknowledgement_note ?? '');
+  const [saving, setSaving] = useState(false);
+
+  const acknowledge = async () => {
+    if (saving || instruction.status !== 'active') return;
+    setSaving(true);
+    try {
+      const { error } = await supabase.rpc('fleet_portal_acknowledge_instruction', {
+        _instruction_id: instruction.instruction_id,
+        _note: note.trim() || null,
+      });
+      if (error) throw error;
+      await onAcknowledged();
+      toast.success('Leitura da instrução confirmada.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível confirmar a instrução.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2 rounded-md border p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-medium">{instruction.title}</p>
+        <span className="text-xs text-muted-foreground">{instruction.acknowledged_at ? 'Leitura confirmada' : 'Por confirmar'}</span>
+      </div>
+      <p className="whitespace-pre-wrap text-sm">{instruction.body}</p>
+      <p className="text-xs text-muted-foreground">Publicada em {new Date(instruction.published_at).toLocaleString('pt-PT')}</p>
+      {instruction.acknowledged_at ? (
+        <div className="rounded-md bg-muted/40 p-2">
+          <p className="text-xs text-muted-foreground">Confirmada em {new Date(instruction.acknowledged_at).toLocaleString('pt-PT')}</p>
+          {instruction.acknowledgement_note && <p className="mt-1 whitespace-pre-wrap text-sm">{instruction.acknowledgement_note}</p>}
+        </div>
+      ) : (
+        <>
+          <Textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={2000} placeholder="Nota opcional ao confirmar a leitura." />
+          <Button size="sm" onClick={() => void acknowledge()} disabled={saving}>
+            {saving ? 'A confirmar…' : 'Confirmar leitura'}
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
+
 function DriverIncidentForm({ assignmentId, onSubmitted }: { assignmentId: string; onSubmitted: () => Promise<void> }) {
   const [category, setCategory] = useState('avaria');
   const [description, setDescription] = useState('');
@@ -243,6 +302,16 @@ export default function PortalHome() {
     enabled: Boolean(user?.id),
     queryFn: async () => {
       const { data, error } = await supabase.rpc('fleet_portal_my_checklists');
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const driverInstructions = useQuery({
+    queryKey: ['fleet-portal-my-instructions', user?.id],
+    enabled: Boolean(user?.id),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fleet_portal_my_instructions');
       if (error) throw error;
       return data ?? [];
     },
@@ -341,13 +410,13 @@ export default function PortalHome() {
           </Card>
         )}
 
-        {organizations.isLoading || driverContexts.isLoading || driverIncidents.isLoading || driverTasks.isLoading || driverChecklists.isLoading ? (
+        {organizations.isLoading || driverContexts.isLoading || driverIncidents.isLoading || driverTasks.isLoading || driverChecklists.isLoading || driverInstructions.isLoading ? (
           <p role="status" className="text-sm text-muted-foreground">A carregar os acessos…</p>
-        ) : organizations.isError || driverContexts.isError || driverIncidents.isError || driverTasks.isError || driverChecklists.isError ? (
+        ) : organizations.isError || driverContexts.isError || driverIncidents.isError || driverTasks.isError || driverChecklists.isError || driverInstructions.isError ? (
           <Card>
             <CardContent className="py-6">
               <p role="alert" className="text-sm text-destructive">Não foi possível carregar os seus acessos. Tente novamente.</p>
-              <Button className="mt-3" variant="outline" onClick={() => { void organizations.refetch(); void driverContexts.refetch(); void driverIncidents.refetch(); void driverTasks.refetch(); void driverChecklists.refetch();  }}>Tentar novamente</Button>
+              <Button className="mt-3" variant="outline" onClick={() => { void organizations.refetch(); void driverContexts.refetch(); void driverIncidents.refetch(); void driverTasks.refetch(); void driverChecklists.refetch(); void driverInstructions.refetch(); }}>Tentar novamente</Button>
             </CardContent>
           </Card>
         ) : organizations.data.length === 0 ? (
@@ -395,6 +464,22 @@ export default function PortalHome() {
                                         responses: checklist.responses as unknown as Record<string, string> | null,
                                       }}
                                       onSubmitted={() => queryClient.invalidateQueries({ queryKey: ['fleet-portal-my-checklists', user?.id] })}
+                                    />
+                                  ))}
+                                </div>
+                              )}
+
+                              {driverInstructions.data.filter((instruction) => instruction.assignment_id === vehicle.assignment_id).length > 0 && (
+                                <div className="mt-4 space-y-2 border-t pt-3">
+                                  <p className="text-sm font-medium">Instruções</p>
+                                  {driverInstructions.data.filter((instruction) => instruction.assignment_id === vehicle.assignment_id).map((instruction) => (
+                                    <DriverInstructionCard
+                                      key={instruction.instruction_id}
+                                      instruction={instruction}
+                                      onAcknowledged={() => Promise.all([
+                                        queryClient.invalidateQueries({ queryKey: ['fleet-portal-my-instructions', user?.id] }),
+                                        queryClient.invalidateQueries({ queryKey: ['fleet-portal-my-notifications', user?.id] }),
+                                      ]).then(() => undefined)}
                                     />
                                   ))}
                                 </div>
