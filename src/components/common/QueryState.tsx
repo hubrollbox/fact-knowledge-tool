@@ -27,9 +27,9 @@ export function QueryState({
 }: QueryStateProps) {
   if (loading) {
     return (
-      <div className="space-y-3" aria-live="polite" aria-busy="true">
+      <div className="space-y-3" role="status" aria-label="A carregar" aria-live="polite" aria-busy="true">
         {Array.from({ length: skeletonRows }).map((_, i) => (
-          <Skeleton key={i} className="h-20 w-full" />
+          <Skeleton key={i} aria-hidden="true" className="h-20 w-full" />
         ))}
       </div>
     );
@@ -54,7 +54,7 @@ export function QueryState({
 
   if (empty) {
     return (
-      <div className="rounded-lg border-2 border-dashed border-border px-4 py-10 text-center sm:px-6 sm:py-16">
+      <div role="status" aria-live="polite" className="rounded-lg border-2 border-dashed border-border px-4 py-10 text-center sm:px-6 sm:py-16">
         <Inbox className="mx-auto mb-4 h-10 w-10 text-muted-foreground sm:h-12 sm:w-12" />
         <p className="text-sm text-muted-foreground sm:text-base">{emptyMessage}</p>
         {emptyAction && <div className="mt-4">{emptyAction}</div>}
