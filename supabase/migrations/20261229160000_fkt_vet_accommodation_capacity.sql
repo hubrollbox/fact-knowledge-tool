@@ -151,12 +151,12 @@ CREATE OR REPLACE FUNCTION public.canil_set_accommodation_updated_at()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pg_catalog, public
-AS $
+AS $$
 BEGIN
   NEW.updated_at := now();
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER canil_instalacoes_updated_at
 BEFORE UPDATE ON public.canil_instalacoes
@@ -170,7 +170,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = pg_catalog, public
-AS $
+AS $$
 DECLARE
   _ocupacao_maxima integer;
 BEGIN
@@ -210,7 +210,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER canil_espacos_capacity_guard
 BEFORE UPDATE OF capacidade ON public.canil_espacos
