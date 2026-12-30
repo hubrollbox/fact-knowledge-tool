@@ -238,3 +238,13 @@ Testes pgTAP: envio autorizado, tentativa sobre viatura de terceiro, ausência d
 - Testes pgTAP incluem atribuição, consulta, submissão e revogação em cascata.
 
 **Limites:** ainda não existe anexação de fotografias/evidências, documentos publicados do Cofre ou notificações. Os uploads continuam bloqueados pelos controlos antimalware pendentes em #568–#573.
+
+
+## 16. Isolamento multi-organização — cobertura acrescentada
+
+O teste pgTAP Fleet cobre agora a mesma identidade externa com workspace pessoal próprio e concessões em duas organizações diferentes. Verifica:
+- aceitação de convites independentes para as duas organizações;
+- consulta dos dois contextos autorizados, com identificação de workspace;
+- revogação numa organização sem remover o acesso válido na outra.
+
+O teste passou de 34 para 38 asserções. Esta cobertura está escrita, mas ainda aguarda execução confirmada no workflow Supabase Database Tests.
