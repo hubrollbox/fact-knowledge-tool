@@ -49,7 +49,7 @@ BEGIN
   SELECT u.id INTO v_existing_user
   FROM auth.users u
   WHERE lower(btrim(u.email))=v_email
-    AND EXISTS (SELECT 1 FROM auth.identities i WHERE i.user_id=u.id)
+    AND u.email_confirmed_at IS NOT NULL
   LIMIT 1;
 
   IF v_existing_user IS NOT NULL AND EXISTS (
