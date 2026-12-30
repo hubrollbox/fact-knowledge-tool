@@ -49,7 +49,7 @@ VALUES
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(17);
+SELECT plan(21);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
@@ -103,6 +103,9 @@ SELECT set_config('request.jwt.claims',jsonb_build_object(
   'email','fleet-portal-owner@example.test',
   'role','authenticated'
 )::text,true);
+CREATE TEMP TABLE driver_portal_incident(id uuid);
+GRANT SELECT,INSERT ON driver_portal_incident TO authenticated;
+
 CREATE TEMP TABLE driver_portal_grant(id uuid);
 GRANT SELECT,INSERT ON driver_portal_grant TO authenticated;
 INSERT INTO driver_portal_grant(id)
@@ -185,13 +188,15 @@ SELECT ok(
   AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_incidents','SELECT'),
   'As ocorrências ficam numa tabela privada sem leitura directa pelo motorista'
 );
+INSERT INTO driver_portal_incident(id)
+SELECT public.fleet_portal_report_incident(
+  'e1180000-0000-4000-8000-000000000001',
+  'avaria',
+  'Luz de aviso acesa no painel da viatura'
+);
 SELECT is(
-  public.fleet_portal_report_incident(
-    'e1180000-0000-4000-8000-000000000001',
-    'avaria',
-    'Luz de aviso acesa no painel da viatura'
-  ) IS NOT NULL,
-  true,
+  (SELECT count(*)::integer FROM driver_portal_incident),
+  1,
   'O motorista consegue comunicar uma ocorrência na viatura autorizada'
 );
 SELECT throws_ok(
@@ -205,6 +210,63 @@ SELECT throws_ok(
   'O motorista não consegue comunicar ocorrências sobre viaturas de terceiros'
 );
 
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000001',
+  'email','fleet-portal-owner@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT is(
+  (SELECT count(*)::integer FROM public.fleet_portal_list_incident_details('b1180000-0000-4000-8000-000000000001')),
+  1,
+  'A gestão consulta os detalhes da ocorrência comunicada'
+);
+SELECT is(
+  public.fleet_portal_update_incident(
+    (SELECT id FROM driver_portal_incident),
+    'in_review',
+    'Recebemos a ocorrência e estamos a analisar.'
+  ),
+  true,
+  'A gestão altera o estado e responde ao motorista'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object(
+  'sub','a1180000-0000-4000-8000-000000000002',
+  'email','fleet-portal-driver@example.test',
+  'role','authenticated'
+)::text,true);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fleet_portal_my_incidents()
+    WHERE incident_id=(SELECT id FROM driver_portal_incident)
+      AND status='in_review'
+      AND manager_response='Recebemos a ocorrência e estamos a analisar.'
+  ),
+  'O motorista consulta a resposta e o estado actualizado no seu portal'
+);
+RESET ROLE;
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM private.fleet_driver_portal_incident_events
+    WHERE incident_id=(SELECT id FROM driver_portal_incident)
+      AND event_type='status_changed'
+      AND previous_status='received' AND new_status='in_review'
+  )
+  AND EXISTS (
+    SELECT 1 FROM private.fleet_driver_portal_incident_events
+    WHERE incident_id=(SELECT id FROM driver_portal_incident)
+      AND event_type='manager_responded'
+      AND response='Recebemos a ocorrência e estamos a analisar.'
+  ),
+  'As alterações de estado e respostas ficam registadas no histórico append-only'
+);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1180000-0000-4000-8000-000000000001',true);
