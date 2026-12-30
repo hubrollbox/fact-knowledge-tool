@@ -33,6 +33,9 @@ function IncidentManagerCard({ incident, onSaved }: {
   const [status, setStatus] = useState(incident.status);
   const [response, setResponse] = useState(incident.manager_response ?? '');
   const [saving, setSaving] = useState(false);
+  const [taskDriverGrantId, setTaskDriverGrantId] = useState('');
+  const [taskId, setTaskId] = useState('');
+  const [taskRevokeReason, setTaskRevokeReason] = useState('Tarefa retirada do Portal');
 
   const save = async () => {
     if (saving || (response.trim().length > 0 && response.trim().length < 3)) return;
@@ -133,6 +136,34 @@ export default function FleetPortalDrivers() {
     },
   });
 
+  const selectedTaskDriverGrant = useMemo(
+    () => grants.data?.find((grant) => grant.grant_id === taskDriverGrantId && grant.status === 'active'),
+    [grants.data, taskDriverGrantId],
+  );
+  const taskOptions = useQuery({
+    queryKey: ['fleet-portal-task-options', workspace?.id, selectedTaskDriverGrant?.assignment_id],
+    enabled: Boolean(workspace?.id && selectedTaskDriverGrant?.assignment_id),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fleet_portal_driver_task_options', {
+        _workspace_id: workspace!.id,
+        _assignment_id: selectedTaskDriverGrant!.assignment_id,
+      });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const publishedTasks = useQuery({
+    queryKey: ['fleet-portal-published-tasks', workspace?.id],
+    enabled: Boolean(workspace?.id),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fleet_portal_list_published_tasks', {
+        _workspace_id: workspace!.id,
+      });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
   const incidents = useQuery({
     queryKey: ['fleet-portal-incidents', workspace?.id],
     enabled: Boolean(workspace?.id),
@@ -156,6 +187,8 @@ export default function FleetPortalDrivers() {
       queryClient.invalidateQueries({ queryKey: ['fleet-portal-driver-options', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-portal-driver-access', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-portal-incidents', workspace?.id] }),
+      queryClient.invalidateQueries({ queryKey: ['fleet-portal-published-tasks', workspace?.id] }),
+      queryClient.invalidateQueries({ queryKey: ['fleet-portal-task-options', workspace?.id] }),
     ]);
   };
 
@@ -177,6 +210,40 @@ export default function FleetPortalDrivers() {
       toast.error(error instanceof Error ? error.message : 'Não foi possível conceder o acesso.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const publishTask = async () => {
+    if (!selectedTaskDriverGrant || !taskId) return;
+    try {
+      const { error } = await supabase.rpc('fleet_portal_publish_task', {
+        _driver_grant_id: selectedTaskDriverGrant.grant_id,
+        _task_id: taskId,
+      });
+      if (error) throw error;
+      toast.success('Tarefa publicada no Portal do Motorista.');
+      setTaskId('');
+      await refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível publicar a tarefa.');
+    }
+  };
+
+  const revokeTask = async (grantId: string) => {
+    if (taskRevokeReason.trim().length < 3) {
+      toast.error('Indique um motivo com pelo menos 3 caracteres.');
+      return;
+    }
+    try {
+      const { error } = await supabase.rpc('fleet_portal_revoke_task', {
+        _grant_id: grantId,
+        _reason: taskRevokeReason.trim(),
+      });
+      if (error) throw error;
+      toast.success('Tarefa retirada do Portal do Motorista.');
+      await refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível retirar a tarefa.');
     }
   };
 
@@ -306,6 +373,71 @@ export default function FleetPortalDrivers() {
         </CardContent>
       </Card>
       
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Tarefas do Core publicadas no Portal</CardTitle>
+          <CardDescription>Publique tarefas Fleet já existentes no FKT Core Planner. A publicação é específica para o motorista e para a afectação seleccionada.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-3 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label>Motorista e viatura</Label>
+              <Select value={taskDriverGrantId} onValueChange={(value) => { setTaskDriverGrantId(value); setTaskId(''); }}>
+                <SelectTrigger><SelectValue placeholder="Seleccionar acesso activo" /></SelectTrigger>
+                <SelectContent>
+                  {(grants.data ?? []).filter((grant) => grant.status === 'active').map((grant) => (
+                    <SelectItem key={grant.grant_id} value={grant.grant_id}>{grant.person_name} — {grant.vehicle_name} ({grant.email})</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Tarefa Fleet</Label>
+              <Select value={taskId} onValueChange={setTaskId} disabled={!selectedTaskDriverGrant || taskOptions.isLoading}>
+                <SelectTrigger><SelectValue placeholder={taskOptions.isLoading ? "A carregar tarefas…" : "Seleccionar tarefa"} /></SelectTrigger>
+                <SelectContent>
+                  {(taskOptions.data ?? []).map((task) => (
+                    <SelectItem key={task.task_id} value={task.task_id}>{task.title}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          {taskOptions.error && <p role="alert" className="text-sm text-destructive">Não foi possível carregar as tarefas Fleet.</p>}
+          {selectedTaskDriverGrant && taskOptions.data?.length === 0 && !taskOptions.isLoading && (
+            <p className="text-sm text-muted-foreground">Não existem tarefas Fleet abertas ou em curso disponíveis para publicação.</p>
+          )}
+          <Button onClick={() => void publishTask()} disabled={!selectedTaskDriverGrant || !taskId}>
+            Publicar tarefa no Portal
+          </Button>
+          <div className="space-y-2 border-t pt-3">
+            <Label htmlFor="portal-task-revoke-reason">Motivo para retirar uma tarefa</Label>
+            <Input id="portal-task-revoke-reason" value={taskRevokeReason} onChange={(event) => setTaskRevokeReason(event.target.value)} maxLength={1000} />
+          </div>
+          {publishedTasks.isLoading ? (
+            <p role="status" className="text-sm text-muted-foreground">A carregar tarefas publicadas…</p>
+          ) : publishedTasks.error ? (
+            <p role="alert" className="text-sm text-destructive">Não foi possível carregar as tarefas publicadas.</p>
+          ) : publishedTasks.data?.length ? publishedTasks.data.map((task) => (
+            <div key={task.grant_id} className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 space-y-1">
+                <p className="font-medium">{task.title}</p>
+                <p className="text-xs text-muted-foreground">{task.driver_email} · {task.vehicle_name}</p>
+                <p className="text-xs text-muted-foreground">{task.grant_status === 'revoked' ? 'Retirada' : task.acknowledged_at ? `Recebida em ${new Date(task.acknowledged_at).toLocaleString('pt-PT')}` : 'A aguardar confirmação do motorista'}</p>
+                {task.acknowledgement_note && <p className="text-sm">{task.acknowledgement_note}</p>}
+              </div>
+              {task.grant_status === 'active' && (
+                <Button variant="outline" size="sm" className="shrink-0 text-destructive hover:text-destructive" onClick={() => void revokeTask(task.grant_id)} disabled={taskRevokeReason.trim().length < 3}>
+                  <XCircle className="mr-2 h-4 w-4" />Retirar
+                </Button>
+              )}
+            </div>
+          )) : (
+            <p className="text-sm text-muted-foreground">Ainda não foram publicadas tarefas para motoristas.</p>
+          )}
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Ocorrências comunicadas pelos motoristas</CardTitle>
