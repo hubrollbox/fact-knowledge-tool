@@ -70,6 +70,7 @@
     "vaul": "^0.9.9"
   },
   "devDependencies": {
+    "@swc/core-linux-x64-gnu": "1.16.32",
     "@electric-sql/pglite": "^0.6.1",
     "@eslint/js": "^9.32.0",
     "@lovable.dev/vite-plugin-dev-server-bridge": "^1.0.2",
