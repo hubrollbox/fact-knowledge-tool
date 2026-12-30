@@ -33,7 +33,7 @@ export function CoreProjectsSubjectsSummary() {
     queryKey: ['core-dashboard-projects-subjects', workspaceId],
     enabled: !!workspaceId && !workspaceError,
     queryFn: async () => {
-      const [projectsResult, subjectsResult, subjectTasksResult] = await Promise.all([
+      const [projectsResult, subjectsResult, subjectTasksResult, projectTasksResult] = await Promise.all([
         supabase.from('core_projects')
           .select('id,name,status,due_date')
           .eq('workspace_id', workspaceId!)
@@ -49,12 +49,17 @@ export function CoreProjectsSubjectsSummary() {
         supabase.from('core_subject_tasks')
           .select('subject_id,task_id')
           .eq('workspace_id', workspaceId!),
+        supabase.from('core_task_projects')
+          .select('project_id,task_id')
+          .eq('workspace_id', workspaceId!),
       ]);
       if (projectsResult.error) throw projectsResult.error;
       if (subjectsResult.error) throw subjectsResult.error;
       if (subjectTasksResult.error) throw subjectTasksResult.error;
+      if (projectTasksResult.error) throw projectTasksResult.error;
       const subjectTaskLinks = subjectTasksResult.data ?? [];
-      const linkedTaskIds = [...new Set(subjectTaskLinks.map(link => link.task_id))];
+      const projectTaskLinks = projectTasksResult.data ?? [];
+      const linkedTaskIds = [...new Set([...subjectTaskLinks.map(link => link.task_id), ...projectTaskLinks.map(link => link.task_id)])];
       const linkedTasksResult = linkedTaskIds.length > 0
         ? await supabase.from('core_tasks').select('id,status,due_date').eq('workspace_id', workspaceId!).in('id', linkedTaskIds)
         : { data: [], error: null };
@@ -73,10 +78,22 @@ export function CoreProjectsSubjectsSummary() {
         counts[link.subject_id] = current;
         return counts;
       }, {});
+      const taskCountsByProject = projectTaskLinks.reduce<Record<string, { pending: number; completed: number; overdue: number }>>((counts, link) => {
+        const current = counts[link.project_id] ?? { pending: 0, completed: 0, overdue: 0 };
+        const task = taskById.get(link.task_id);
+        if (task?.status === 'done') current.completed += 1;
+        else if (task?.status === 'open' || task?.status === 'in_progress') {
+          current.pending += 1;
+          if (task.due_date && task.due_date < todayKey) current.overdue += 1;
+        }
+        counts[link.project_id] = current;
+        return counts;
+      }, {});
       return {
         projects: (projectsResult.data ?? []) as Project[],
         subjects: (subjectsResult.data ?? []) as Subject[],
         taskCountsBySubject,
+        taskCountsByProject,
       };
     },
     staleTime: 30_000,
@@ -120,7 +137,7 @@ export function CoreProjectsSubjectsSummary() {
                   <p className="text-xs text-muted-foreground">
                     {projectStatus[project.status] ?? project.status}
                     {project.due_date ? ' · Previsto: ' + formatDate(project.due_date) : ''}
-                    {isPastDue(project.due_date) ? ' · Prazo ultrapassado' : ''}
+                    {isPastDue(project.due_date) ? ' · Prazo ultrapassado' : ''}{' · ' + (query.data.taskCountsByProject[project.id]?.pending ?? 0) + ' tarefas por concluir · ' + (query.data.taskCountsByProject[project.id]?.overdue ?? 0) + ' atrasadas · ' + (query.data.taskCountsByProject[project.id]?.completed ?? 0) + ' concluídas'}
                   </p>
                 </div>
               ))}
