@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BookOpen, FolderKanban } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DashboardWidgetHeader } from '@/components/dashboard/DashboardWidgetHeader';
+import { QueryState } from '@/components/common/QueryState';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -103,23 +104,13 @@ export function CoreProjectsSubjectsSummary() {
     <section className="col-span-full space-y-3" aria-label="Projectos e assuntos">
       <DashboardWidgetHeader title="Projectos e assuntos" icon={<FolderKanban className="h-4 w-4" />} />
       {workspaceLoading || query.isLoading ? (
-        <div className="grid gap-3 md:grid-cols-2">
-          <div className="h-40 animate-pulse rounded-lg bg-muted" />
-          <div className="h-40 animate-pulse rounded-lg bg-muted" />
-        </div>
+        <QueryState loading skeletonRows={2}>{null}</QueryState>
       ) : workspaceError ? (
-        <Card role="alert"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível confirmar o workspace activo.</CardContent></Card>
+        <QueryState error="Não foi possível confirmar o workspace activo.">{null}</QueryState>
       ) : !workspaceId ? (
-        <Card><CardContent className="p-4 text-sm text-muted-foreground">Sem workspace seleccionado.</CardContent></Card>
+        <QueryState empty emptyMessage="Sem workspace seleccionado.">{null}</QueryState>
       ) : query.isError ? (
-        <Card role="alert">
-          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <p className="text-sm text-muted-foreground">Não foi possível carregar projectos e assuntos. Confirme as permissões de acesso.</p>
-            <button type="button" className="text-sm font-medium underline" onClick={() => void query.refetch()} disabled={query.isFetching}>
-              Tentar novamente
-            </button>
-          </CardContent>
-        </Card>
+        <QueryState error="Não foi possível carregar projectos e assuntos. Confirme as permissões de acesso." onRetry={() => void query.refetch()}>{null}</QueryState>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           <Card>
