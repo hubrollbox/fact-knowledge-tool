@@ -313,4 +313,4 @@ A gestão do workspace pode consultar os últimos 100 eventos de convites, rela�
 
 ### Testes de interface do Portal
 
-Foi acrescentada a suite `src/pages/portal/PortalHome.test.tsx` para cobrir o estado sem acessos e a apresentação de organizações, viaturas e notificações devolvidas pelas RPCs do utilizador autenticado. O resultado de CI desta alteração está pendente; estes testes não substituem o ensaio runtime com duas contas reais.
+Foram acrescentadas as suites `src/pages/portal/PortalHome.test.tsx` (estado sem acessos e apresentação de organizações, viaturas e notificações) e `src/components/portal/PortalAuthRoute.test.tsx` (autenticação, estado de acesso à conta, aceitação dos termos e preservação do destino nos redireccionamentos). A suite PortalHome passou no CI run `52821718940`; a validação da nova suite PortalAuthRoute está pendente. Estes testes não substituem o ensaio runtime com duas contas reais.
