@@ -311,7 +311,7 @@ export function CorePlanner() {
       )}
 
       {loadError && !loading && !workspaceLoading ? (
-        <QueryState error={`Não foi possível carregar as tarefas. ${loadError}`} onRetry={() => void loadTasks()} />
+        <QueryState error={`Não foi possível carregar as tarefas. ${loadError}`} onRetry={() => void loadTasks()}>{null}</QueryState>
       ) : loading || workspaceLoading || roleLoading ? (
         <QueryState loading skeletonRows={1}>{null}</QueryState>
       ) : tasks.length === 0 ? (
