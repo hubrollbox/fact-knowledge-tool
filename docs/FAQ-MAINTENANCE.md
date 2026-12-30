@@ -15,7 +15,18 @@ As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição d
 
 A ordem pública do catálogo deve seguir a nomenclatura aprovada: Obras, Inspecção, Vistoria, Jurídico, Veterinária, Conformidade e Frotas. O catálogo público é uma lista própria; não deve ser inferido da lista interna usada pelos selectors da aplicação.
 
-**Campo e Escritório** são modos de trabalho da mesma aplicação e devem ser documentados transversalmente, sem os apresentar como módulos ou produtos separados.
+**FKT Campo e FKT Escritório** são duas aplicações instaláveis da mesma plataforma, com alvos e experiências distintos. Partilham identidade, workspace, permissões, dados e backend; não são módulos nem contas independentes.
+
+### FKT Portal — regras editoriais
+
+- O FKT Portal destina-se exclusivamente a utilizadores externos à organização que concede o acesso. Colaboradores/membros internos usam FKT Escritório ou FKT Campo com o perfil interno.
+- Existe um Portal por organização e uma identidade externa comum; não criar contas, autenticações ou portais independentes por módulo.
+- A mesma identidade pode ser externa numa organização e interna noutra. A separação e autorização são avaliadas por workspace.
+- Aceitar convite cria uma relação externa, não uma membership interna nem acesso geral ao workspace. Os acessos a recursos dependem de concessões específicas do módulo, validadas no servidor.
+- O primeiro contexto é o Portal do Motorista no FKT Frotas. Documentar apenas operações efectivamente implementadas: viatura atribuída, ocorrências, tarefas publicadas, checklists, instruções e notificações.
+- Não anunciar carregamento de fotografias/evidências ou publicação de documentos do Cofre no Portal; estes fluxos continuam bloqueados pelos controlos antimalware.
+- Não afirmar que o Portal está operacional na Supabase oficial enquanto as migrations não forem aplicadas e o runtime com contas reais não for validado.
+- A entrada no FKT Campo distingue explicitamente colaborador interno e utilizador externo. Android App Links/deep links ficam por documentar como disponíveis até existir domínio confirmado e associação Android configurada.
 
 ### Papéis e permissões — nomenclatura vinculativa
 
