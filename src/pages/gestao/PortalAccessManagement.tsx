@@ -122,7 +122,7 @@ export default function PortalAccessManagement() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">FKT Portal</h1>
-        <p className="text-sm text-muted-foreground">Convide pessoas externas para, mais tarde, lhes atribuir contextos e permissões específicos dos módulos.</p>
+        <p className="text-sm text-muted-foreground">Convide pessoas externas e, depois, atribua-lhes contextos e permissões específicos dos módulos.</p>
       </div>
 
       <Card>
