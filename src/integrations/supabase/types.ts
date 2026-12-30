@@ -12515,6 +12515,55 @@ export type Database = {
         Args: { _incident_id: string; _status: string; _response?: string | null }
         Returns: boolean
       }
+      fleet_portal_driver_task_options: {
+        Args: { _workspace_id: string; _assignment_id: string }
+        Returns: { task_id: string; title: string; description: string | null; due_date: string | null; priority: string; status: string }[]
+      }
+      fleet_portal_publish_task: {
+        Args: { _driver_grant_id: string; _task_id: string }
+        Returns: string
+      }
+      fleet_portal_list_published_tasks: {
+        Args: { _workspace_id: string }
+        Returns: {
+          grant_id: string
+          task_id: string
+          driver_email: string
+          vehicle_name: string
+          title: string
+          description: string | null
+          due_date: string | null
+          priority: string
+          task_status: string
+          grant_status: string
+          acknowledged_at: string | null
+          acknowledgement_note: string | null
+        }[]
+      }
+      fleet_portal_revoke_task: {
+        Args: { _grant_id: string; _reason: string }
+        Returns: boolean
+      }
+      fleet_portal_my_tasks: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          grant_id: string
+          assignment_id: string
+          vehicle_name: string
+          task_id: string
+          title: string
+          description: string | null
+          due_date: string | null
+          priority: string
+          task_status: string
+          acknowledged_at: string | null
+          acknowledgement_note: string | null
+        }[]
+      }
+      fleet_portal_acknowledge_task: {
+        Args: { _grant_id: string; _note?: string | null }
+        Returns: boolean
+      }
       fleet_portal_list_driver_access: {
         Args: { _workspace_id: string }
         Returns: {
