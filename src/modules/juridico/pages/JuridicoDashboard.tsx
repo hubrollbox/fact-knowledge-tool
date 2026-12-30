@@ -99,9 +99,10 @@ export function JuridicoDashboard() {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar título, tipo ou tribunal" aria-label="Pesquisar processos" className="pl-9" />
             </div>
-            {processosFiltrados.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">Não foram encontrados processos para esta pesquisa.</p>
-            ) : (
+            <QueryState
+              empty={processosFiltrados.length === 0}
+              emptyMessage="Não foram encontrados processos para esta pesquisa."
+            >
               <div className="grid gap-4 sm:grid-cols-2">
                 {processosFiltrados.map((processo) => {
                   const prazo = prazosUrgentes?.find((item) => item.processo_id === processo.id);
@@ -114,7 +115,7 @@ export function JuridicoDashboard() {
                   );
                 })}
               </div>
-            )}
+            </QueryState>
           </>}
         </QueryState>
       </section>
