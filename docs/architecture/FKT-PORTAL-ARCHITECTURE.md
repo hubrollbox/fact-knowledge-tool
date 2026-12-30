@@ -271,7 +271,7 @@ O teste `fkt_portal_identity_and_memberships.test.sql` passou de 17 para 19 asse
 - A gestão publica uma instrução directamente para uma concessão/afectação, sem criar uma tarefa Core.
 - Cada instrução tem título, corpo, estado, autor/data de publicação e confirmação de leitura opcional com nota do motorista.
 - A gestão consulta o conteúdo e a confirmação; pode retirar instruções ainda activas com motivo.
-- A revogação da concessão do motorista retira automaticamente as instruções activas; o evento é registado num histórico append-only.
+- A revogação da concessão do motorista retira automaticamente as instruções activas e já confirmadas; o evento é registado num histórico append-only.
 - A tabela e os eventos são privados, sem leitura directa pelos papéis da aplicação. Publicação, consulta, confirmação e revogação são feitas por RPC com validação server-side.
 - A publicação gera uma notificação interna no Portal.
 - Migration: `20261230260000_fkt_portal_fleet_instructions.sql`.
