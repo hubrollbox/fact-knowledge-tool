@@ -24,8 +24,9 @@ VALUES
  ('b1134000-0000-4000-8000-000000000002','a1134000-0000-4000-8000-000000000002','core','Workspace próprio motorista');
 
 CREATE TEMP TABLE portal_invite_result(payload jsonb);
+GRANT SELECT, INSERT ON portal_invite_result TO authenticated;
 
-SELECT plan(13);
+SELECT plan(14);
 
 SELECT ok(
   to_regclass('private.fkt_portal_memberships') IS NOT NULL
