@@ -244,7 +244,7 @@ BEGIN
      OR EXISTS (
        SELECT 1 FROM jsonb_array_elements(v_checklist.items) AS x(item)
        WHERE NOT (_responses ? (x.item->>'id'))
-          OR _responses->>(x.item->>'id') NOT IN ('ok','issue','na')
+          OR coalesce(_responses->>(x.item->>'id'),'') NOT IN ('ok','issue','na')
      )
      OR EXISTS (
        SELECT 1 FROM jsonb_object_keys(_responses) AS x(response_key)
