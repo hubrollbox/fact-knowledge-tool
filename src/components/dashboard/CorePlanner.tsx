@@ -1,3 +1,4 @@
+import { QueryState } from '@/components/common/QueryState';
 import { CoreRecordReader } from '@/components/core/CoreRecordReader';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -310,12 +311,9 @@ export function CorePlanner() {
       )}
 
       {loadError && !loading && !workspaceLoading ? (
-        <Card role="alert"><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
-          <p className="text-sm text-destructive">Não foi possível carregar as tarefas. {loadError}</p>
-          <Button variant="outline" size="sm" onClick={() => void loadTasks()}>Tentar novamente</Button>
-        </CardContent></Card>
+        <QueryState error={`Não foi possível carregar as tarefas. ${loadError}`} onRetry={() => void loadTasks()} />
       ) : loading || workspaceLoading || roleLoading ? (
-        <div className="h-24 animate-pulse rounded-lg bg-muted" />
+        <QueryState loading skeletonRows={1}>{null}</QueryState>
       ) : tasks.length === 0 ? (
         <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Ainda não existem tarefas neste workspace.</CardContent></Card>
       ) : (
