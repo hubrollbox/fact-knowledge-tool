@@ -247,7 +247,7 @@ O teste pgTAP Fleet cobre agora a mesma identidade externa com workspace pessoal
 - consulta dos dois contextos autorizados, com identificação de workspace;
 - revogação numa organização sem remover o acesso válido na outra.
 
-A cobertura multi-organização foi acrescentada ao teste Fleet, que tem agora 50 asserções no total, incluindo isolamento multi-organização, notificações contextualizadas por organização/viatura e rejeição de respostas nulas em checklists. A execução aguarda confirmação no workflow Supabase Database Tests.
+A cobertura multi-organização foi acrescentada ao teste Fleet, que tem agora 52 asserções no total, incluindo isolamento multi-organização, notificações contextualizadas por organização/viatura e rejeição de respostas nulas em checklists. A execução aguarda confirmação no workflow Supabase Database Tests.
 
 
 ## 17. Notificações internas do FKT Portal
