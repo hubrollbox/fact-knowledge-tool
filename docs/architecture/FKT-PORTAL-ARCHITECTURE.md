@@ -253,7 +253,7 @@ A cobertura multi-organização foi acrescentada ao teste Fleet, que tem agora 4
 ## 17. Notificações internas do FKT Portal
 
 - Caixa de notificações privada por utilizador externo, sem acesso directo à tabela.
-- Eventos automáticos para publicação de tarefas Core, atribuição de checklists e resposta/alteração de estado de ocorrências.
+- Eventos automáticos para publicação de tarefas Core, atribuição de checklists, resposta/alteração de estado de ocorrências e publicação de instruções independentes.
 - O motorista consulta notificações apenas quando mantém membership, identidade, concessão, afectação, viatura e módulo Fleet activos. Cada item identifica a organização e a viatura de origem.
 - Marcação como lida é feita por RPC e revalida o mesmo contexto no servidor.
 - A revogação numa organização retira imediatamente as respectivas notificações da consulta, preservando notificações de outras organizações autorizadas.
