@@ -53,8 +53,8 @@ export function NovoProjecto() {
       });
       toast({ title: 'Projecto criado' });
       navigate(`/dev/projecto/${created.id}`);
-    } catch (err: any) {
-      toast({ title: 'Erro', description: err.message, variant: 'destructive' });
+    } catch (error: unknown) {
+      toast({ title: 'Erro', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
     }
   };
 
