@@ -63,7 +63,7 @@ export function PeritoInspectionDetail() {
     queryKey: ['perito-inspection', workspace?.id, caseId, inspectionId],
     enabled: !!workspace?.id && !!caseId && !!inspectionId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('perito_inspections')
+      const { data, error } = await (supabase as any).from('perito_inspections')
         .select('id, case_id, property_id, inspection_type, status, scheduled_at, performed_at, methodology, limitations, created_at')
         .eq('workspace_id', workspace!.id).eq('case_id', caseId!).eq('id', inspectionId!).maybeSingle();
       if (error) throw error;
