@@ -57,7 +57,12 @@ AS $function$
 DECLARE v_body text;
 BEGIN
   IF NEW.status IS DISTINCT FROM OLD.status OR NEW.manager_response IS DISTINCT FROM OLD.manager_response THEN
-    v_body := coalesce(nullif(btrim(NEW.manager_response),''),'Estado da ocorrência actualizado: '||NEW.status);
+    v_body := coalesce(nullif(btrim(NEW.manager_response),''),CASE NEW.status
+      WHEN 'received' THEN 'A ocorrência foi recebida.'
+      WHEN 'in_review' THEN 'A ocorrência está em análise.'
+      WHEN 'resolved' THEN 'A ocorrência foi resolvida.'
+      WHEN 'closed' THEN 'A ocorrência foi encerrada.'
+      ELSE 'A ocorrência foi actualizada.' END);
     INSERT INTO private.fkt_portal_notifications
       (workspace_id,user_id,assignment_id,source_type,source_id,title,body)
     VALUES (NEW.workspace_id,NEW.user_id,NEW.assignment_id,'incident',NEW.id,
@@ -100,7 +105,12 @@ INSERT INTO private.fkt_portal_notifications
   (workspace_id,user_id,assignment_id,source_type,source_id,title,body,created_at)
 SELECT i.workspace_id,i.user_id,i.assignment_id,'incident',i.id,
   'Actualização de ocorrência',
-  coalesce(nullif(btrim(i.manager_response),''),'Estado da ocorrência actualizado: '||i.status),
+  coalesce(nullif(btrim(i.manager_response),''),CASE i.status
+    WHEN 'received' THEN 'A ocorrência foi recebida.'
+    WHEN 'in_review' THEN 'A ocorrência está em análise.'
+    WHEN 'resolved' THEN 'A ocorrência foi resolvida.'
+    WHEN 'closed' THEN 'A ocorrência foi encerrada.'
+    ELSE 'A ocorrência foi actualizada.' END),
   i.updated_at
 FROM private.fleet_driver_portal_incidents i
 WHERE (i.status<>'received' OR i.manager_response IS NOT NULL)
