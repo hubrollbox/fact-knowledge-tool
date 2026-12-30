@@ -276,11 +276,123 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.fkt_portal_list_memberships(_workspace_id uuid)
+RETURNS TABLE(user_id uuid,email text,accepted_at timestamptz)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_actor uuid := auth.uid();
+  v_owner uuid;
+BEGIN
+  SELECT w.user_id INTO v_owner FROM public.workspaces w WHERE w.id=_workspace_id;
+  IF v_actor IS NULL OR v_owner IS NULL OR v_actor<>v_owner THEN
+    RAISE EXCEPTION 'Só o titular do workspace pode consultar os utilizadores externos' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT m.user_id,u.email::text,m.accepted_at
+  FROM private.fkt_portal_memberships m
+  JOIN auth.users u ON u.id=m.user_id
+  WHERE m.workspace_id=_workspace_id AND m.status='active'
+  ORDER BY lower(u.email);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.fleet_portal_driver_assignment_options(_workspace_id uuid)
+RETURNS TABLE(
+  assignment_id uuid,
+  person_entity_id uuid,
+  person_name text,
+  vehicle_name text,
+  registration_number text,
+  starts_at timestamptz,
+  ends_at timestamptz
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_actor uuid := auth.uid();
+  v_owner uuid;
+BEGIN
+  SELECT w.user_id INTO v_owner FROM public.workspaces w WHERE w.id=_workspace_id;
+  IF v_actor IS NULL OR v_owner IS NULL OR v_actor<>v_owner
+     OR NOT private.fleet_has_capability(_workspace_id,'manage_fleet') THEN
+    RAISE EXCEPTION 'Só o Owner com acesso activo ao FKT Frota pode consultar as afectações' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT a.id,a.person_entity_id,e.name::text,asset.display_name::text,
+    asset.registration_number::text,a.starts_at,a.ends_at
+  FROM public.fleet_assignments a
+  JOIN public.core_entities e
+    ON e.id=a.person_entity_id AND e.workspace_id=a.workspace_id AND e.entity_type='person'
+  JOIN public.fleet_assets asset
+    ON asset.id=a.asset_id AND asset.workspace_id=a.workspace_id
+  WHERE a.workspace_id=_workspace_id
+    AND a.assignment_type='operator'
+    AND a.status='active'
+    AND a.starts_at<=clock_timestamp()
+    AND (a.ends_at IS NULL OR a.ends_at>clock_timestamp())
+    AND asset.asset_type='vehicle'
+    AND asset.status='active'
+  ORDER BY e.name,asset.display_name;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.fleet_portal_list_driver_access(_workspace_id uuid)
+RETURNS TABLE(
+  grant_id uuid,
+  user_id uuid,
+  email text,
+  person_name text,
+  assignment_id uuid,
+  vehicle_name text,
+  registration_number text,
+  status text,
+  granted_at timestamptz,
+  revoked_at timestamptz
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_actor uuid := auth.uid();
+  v_owner uuid;
+BEGIN
+  SELECT w.user_id INTO v_owner FROM public.workspaces w WHERE w.id=_workspace_id;
+  IF v_actor IS NULL OR v_owner IS NULL OR v_actor<>v_owner THEN
+    RAISE EXCEPTION 'Só o titular do workspace pode consultar os acessos de motoristas' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT g.id,g.user_id,u.email::text,e.name::text,g.assignment_id,
+    asset.display_name::text,asset.registration_number::text,g.status,g.granted_at,g.revoked_at
+  FROM private.fleet_driver_portal_grants g
+  JOIN auth.users u ON u.id=g.user_id
+  JOIN public.core_entities e
+    ON e.id=g.person_entity_id AND e.workspace_id=g.workspace_id
+  JOIN public.fleet_assignments a
+    ON a.id=g.assignment_id AND a.workspace_id=g.workspace_id
+  JOIN public.fleet_assets asset
+    ON asset.id=a.asset_id AND asset.workspace_id=a.workspace_id
+  WHERE g.workspace_id=_workspace_id
+  ORDER BY g.granted_at DESC;
+END;
+$function$;
+
 REVOKE ALL ON FUNCTION public.fleet_portal_grant_driver_access(uuid,uuid,uuid,uuid) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.fleet_portal_my_contexts() FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.fleet_portal_revoke_driver_access(uuid,text) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.fkt_portal_list_memberships(uuid) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.fleet_portal_driver_assignment_options(uuid) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.fleet_portal_list_driver_access(uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.fleet_portal_grant_driver_access(uuid,uuid,uuid,uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.fleet_portal_my_contexts() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.fleet_portal_revoke_driver_access(uuid,text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fkt_portal_list_memberships(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fleet_portal_driver_assignment_options(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fleet_portal_list_driver_access(uuid) TO authenticated;
 
 COMMIT;
