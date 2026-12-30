@@ -71,6 +71,44 @@ CREATE TRIGGER fleet_portal_incident_notification
 AFTER UPDATE OF status,manager_response ON private.fleet_driver_portal_incidents
 FOR EACH ROW EXECUTE FUNCTION private.notify_fkt_portal_incident_update();
 
+-- Preserve visibility of portal work that existed before this inbox migration.
+INSERT INTO private.fkt_portal_notifications
+  (workspace_id,user_id,assignment_id,source_type,source_id,title,body,created_at)
+SELECT tg.workspace_id,tg.user_id,tg.assignment_id,'task',tg.id,
+  'Nova tarefa publicada',coalesce(nullif(btrim(t.title),''),'Foi publicada uma tarefa para a sua afectação.'),
+  tg.granted_at
+FROM private.fleet_driver_portal_task_grants tg
+JOIN public.core_tasks t ON t.id=tg.task_id AND t.workspace_id=tg.workspace_id
+WHERE tg.status='active'
+  AND NOT EXISTS (
+    SELECT 1 FROM private.fkt_portal_notifications n
+    WHERE n.source_type='task' AND n.source_id=tg.id
+  );
+
+INSERT INTO private.fkt_portal_notifications
+  (workspace_id,user_id,assignment_id,source_type,source_id,title,body,created_at)
+SELECT c.workspace_id,c.user_id,c.assignment_id,'checklist',c.id,
+  'Novo checklist atribuído',c.title,c.created_at
+FROM private.fleet_driver_portal_checklists c
+WHERE c.status IN ('assigned','completed')
+  AND NOT EXISTS (
+    SELECT 1 FROM private.fkt_portal_notifications n
+    WHERE n.source_type='checklist' AND n.source_id=c.id
+  );
+
+INSERT INTO private.fkt_portal_notifications
+  (workspace_id,user_id,assignment_id,source_type,source_id,title,body,created_at)
+SELECT i.workspace_id,i.user_id,i.assignment_id,'incident',i.id,
+  'Actualização de ocorrência',
+  coalesce(nullif(btrim(i.manager_response),''),'Estado da ocorrência actualizado: '||i.status),
+  i.updated_at
+FROM private.fleet_driver_portal_incidents i
+WHERE (i.status<>'received' OR i.manager_response IS NOT NULL)
+  AND NOT EXISTS (
+    SELECT 1 FROM private.fkt_portal_notifications n
+    WHERE n.source_type='incident' AND n.source_id=i.id
+  );
+
 CREATE OR REPLACE FUNCTION public.fleet_portal_my_notifications()
 RETURNS TABLE(
   notification_id uuid,workspace_id uuid,assignment_id uuid,source_type text,
