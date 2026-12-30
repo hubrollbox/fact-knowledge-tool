@@ -1774,7 +1774,7 @@ export default function FleetDashboard() {
               </div>}
             </div>;
           })}</div>
-        </QueryState>}
+        </QueryState>
       </section>}
       {activeArea === 'overview' && <>
       <section aria-label="Percurso de demonstração do FKT Frotas" className="rounded-lg border p-4 space-y-3">
