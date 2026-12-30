@@ -459,7 +459,10 @@ SELECT ok(
   AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_checklists','SELECT')
   AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_checklist_events','SELECT')
   AND to_regclass('private.fleet_driver_portal_instructions') IS NOT NULL
+  AND (SELECT relrowsecurity FROM pg_class WHERE oid='private.fleet_driver_portal_instructions'::regclass)
   AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_instructions','SELECT')
+  AND to_regclass('private.fleet_driver_portal_instruction_events') IS NOT NULL
+  AND (SELECT relrowsecurity FROM pg_class WHERE oid='private.fleet_driver_portal_instruction_events'::regclass)
   AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_instruction_events','SELECT')
   AND NOT has_table_privilege('authenticated','private.fleet_driver_portal_instruction_events','UPDATE')
   AND to_regclass('private.fkt_portal_notifications') IS NOT NULL
