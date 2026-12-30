@@ -72,7 +72,7 @@ VALUES
 CREATE TEMP TABLE driver_portal_invite(payload jsonb);
 GRANT SELECT,INSERT ON driver_portal_invite TO authenticated;
 
-SELECT plan(43);
+SELECT plan(44);
 
 SELECT ok(
   to_regclass('private.fkt_portal_identity_links') IS NOT NULL
@@ -468,6 +468,14 @@ SELECT is(
   (SELECT count(*)::integer FROM public.fleet_portal_my_notifications()),
   4,
   'O motorista recebe notificações de uma tarefa, dois checklists e uma resposta de ocorrência'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fleet_portal_my_notifications()
+    WHERE workspace_name='Fleet Portal organization'
+      AND vehicle_name='Viatura atribuída'
+  ),
+  'Cada notificação identifica a organização e a viatura a que pertence'
 );
 SELECT is(
   public.fleet_portal_mark_notification_read(
