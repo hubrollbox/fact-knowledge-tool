@@ -12453,6 +12453,25 @@ export type Database = {
           ends_at: string | null
         }[]
       }
+      fleet_portal_report_incident: {
+        Args: { _assignment_id: string; _category: string; _description: string; _occurred_at?: string | null }
+        Returns: string
+      }
+      fleet_portal_list_incidents: {
+        Args: { _workspace_id: string }
+        Returns: {
+          incident_id: string
+          driver_name: string
+          driver_email: string
+          vehicle_name: string
+          registration_number: string | null
+          category: string
+          description: string
+          occurred_at: string
+          status: string
+          created_at: string
+        }[]
+      }
       fleet_portal_list_driver_access: {
         Args: { _workspace_id: string }
         Returns: {
