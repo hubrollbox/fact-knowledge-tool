@@ -16,6 +16,7 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { toast } from 'sonner';
 import type { Database } from '@/integrations/supabase/types';
+import { parseDelimitedCsv } from '@/modules/core/utils/parseDelimitedCsv';
 
 type Item = Database['public']['Tables']['core_catalog_items']['Row'];
 type Unit = Database['public']['Tables']['core_units']['Row'];
@@ -293,36 +294,11 @@ export default function CoreProductServiceCatalogPage() {
   };
 
 
-  const parseCatalogCsv = (source: string): string[][] => {
-    const input = source.replace(/^\uFEFF/, '');
-    // O catálogo exporta CSV separado por ponto e vírgula; também aceitamos CSV com vírgulas.
-    // A escolha pelo cabeçalho preserva vírgulas que pertencem a campos entre aspas.
-    const header = input.split(/\r\n|\n|\r/, 1)[0] ?? '';
-    const semicolons = (header.match(/;/g) ?? []).length;
-    const commas = (header.match(/,/g) ?? []).length;
-    const delimiter = semicolons >= commas ? ';' : ',';
-    const rows: string[][] = []; let row: string[] = []; let cell = ''; let quoted = false;
-    for (let i = 0; i < input.length; i += 1) {
-      const char = input[i];
-      if (quoted) {
-        if (char === '"' && input[i + 1] === '"') { cell += '"'; i += 1; }
-        else if (char === '"') quoted = false; else cell += char;
-      } else if (char === '"' && cell.length === 0) quoted = true;
-      else if (char === delimiter) { row.push(cell); cell = ''; }
-      else if (char === '\n' || char === '\r') {
-        if (char === '\r' && input[i + 1] === '\n') i += 1;
-        row.push(cell); cell = ''; if (row.some(v => v.trim())) rows.push(row); row = [];
-      } else cell += char;
-    }
-    if (quoted) throw new Error('O CSV contém uma aspa não fechada.');
-    if (cell.length || row.length) { row.push(cell); if (row.some(v => v.trim())) rows.push(row); }
-    return rows;
-  };
   const readCatalogCsv = async (file: File) => {
     setImportRows([]); setImportErrors([]);
     if (file.size > 5 * 1024 * 1024) { setImportErrors(['O ficheiro excede 5 MB.']); return; }
     try {
-      const parsed = parseCatalogCsv(await file.text());
+      const parsed = parseDelimitedCsv(await file.text());
       const expected = ['tipo','designação','referência','código de barras','descrição','categoria','unidade','preço-base','moeda','activo'];
       const headers = (parsed[0] ?? []).map(v => v.trim().toLocaleLowerCase('pt-PT'));
       if (headers.length !== expected.length || expected.some((v,i) => headers[i] !== v)) {
