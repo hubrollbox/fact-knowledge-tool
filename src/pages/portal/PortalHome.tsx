@@ -119,7 +119,7 @@ export default function PortalHome() {
           <Card>
             <CardContent className="py-6">
               <p role="alert" className="text-sm text-destructive">Não foi possível carregar os seus acessos. Tente novamente.</p>
-              <Button className="mt-3" variant="outline" onClick={() => { void organizations.refetch(); void driverContexts.refetch(); }}>Tentar novamente</Button>
+              <Button className="mt-3" variant="outline" onClick={() => { void organizations.refetch(); void driverContexts.refetch(); void driverIncidents.refetch(); }}>Tentar novamente</Button>
             </CardContent>
           </Card>
         ) : organizations.data.length === 0 ? (
