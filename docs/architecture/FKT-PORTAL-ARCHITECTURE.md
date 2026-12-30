@@ -205,3 +205,10 @@ Testes pgTAP: envio autorizado, tentativa sobre viatura de terceiro, ausência d
 - Testes pgTAP acrescentados para consulta pela gestão, resposta, actualização de estado e visibilidade pelo motorista.
 
 **Validação ainda necessária:** execução real de CI, typecheck/build e Supabase Database Tests; teste runtime com duas contas e duas organizações. Nenhuma migration foi aplicada à Supabase oficial.
+
+
+**Gestão de relações externas**
+- A área Definições → FKT Portal lista também as identidades externas com relação activa e permite revogá-las com motivo.
+- A revogação da relação bloqueia o acesso transversal e revoga explicitamente as concessões Fleet activas, com eventos de auditoria por concessão. Uma nova relação não recupera automaticamente concessões antigas; o Owner tem de as conceder novamente.
+- Migration: `20261230220000_fkt_portal_membership_revocation_cascades_fleet.sql`.
+- Teste Fleet actualizado para 24 asserções, incluindo revogação em cascata.
