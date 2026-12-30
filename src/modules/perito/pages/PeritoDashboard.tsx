@@ -176,40 +176,42 @@ export function PeritoDashboard() {
           <Badge variant="outline">{cases.length} {cases.length === 1 ? 'processo' : 'processos'}</Badge>
         </div>
 
-      {casesQuery.isLoading ? <QueryState loading skeletonRows={4}>{null}</QueryState> :
-        casesQuery.isError ? <QueryState error="Não foi possível carregar os processos. Verifique o acesso ao workspace." onRetry={() => void casesQuery.refetch()}>{null}</QueryState> :
-        cases.length === 0 ? (
-          <Card><CardContent className="flex flex-col items-center py-12 text-center">
-            <BriefcaseBusiness className="mb-3 h-10 w-10 text-muted-foreground/50" />
-            <p className="font-medium">{search || statusFilter !== 'all' ? 'Não foram encontrados processos' : 'Ainda não existem processos'}</p>
-            <p className="mt-1 max-w-md text-sm text-muted-foreground">{search || statusFilter !== 'all' ? 'Altere a pesquisa ou o estado seleccionado.' : 'Crie o primeiro processo para iniciar o registo de uma peritagem.'}</p>
-            {!search && statusFilter === 'all' && canWrite && <Button className="mt-4" onClick={() => setDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Criar primeiro processo</Button>}
-          </CardContent></Card>
-        ) : (
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {cases.map((item) => (
-              <Link key={item.id} to={`/perito/processo/${item.id}`} className="block">
-                <Card className="h-full transition-colors hover:border-primary/50">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-xs font-medium text-muted-foreground">{item.reference}</p>
-                        <CardTitle className="mt-1 line-clamp-2 text-base">{item.title}</CardTitle>
-                      </div>
-                      <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <QueryState
+        loading={casesQuery.isLoading}
+        error={casesQuery.isError ? 'Não foi possível carregar os processos. Verifique o acesso ao workspace.' : null}
+        empty={!casesQuery.isLoading && !casesQuery.isError && cases.length === 0}
+        emptyMessage={search || statusFilter !== 'all'
+          ? 'Não foram encontrados processos. Altere a pesquisa ou o estado seleccionado.'
+          : 'Ainda não existem processos. Crie o primeiro processo para iniciar o registo de uma peritagem.'}
+        emptyAction={!search && statusFilter === 'all' && canWrite
+          ? <Button onClick={() => setDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Criar primeiro processo</Button>
+          : null}
+        onRetry={() => void casesQuery.refetch()}
+        skeletonRows={4}
+      >
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {cases.map((item) => (
+            <Link key={item.id} to={`/perito/processo/${item.id}`} className="block">
+              <Card className="h-full transition-colors hover:border-primary/50">
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-muted-foreground">{item.reference}</p>
+                      <CardTitle className="mt-1 line-clamp-2 text-base">{item.title}</CardTitle>
                     </div>
-                  </CardHeader>
-                  <CardContent className="space-y-2 text-sm text-muted-foreground">
-                    <Badge variant="outline">{statusLabels[item.status] ?? item.status}</Badge>
-                    {item.scope && <p className="line-clamp-2">{item.scope}</p>}
-                    {item.due_at && <p className="flex items-center gap-2"><CalendarClock className="h-4 w-4" />Prazo: {new Date(item.due_at).toLocaleDateString('pt-PT')}</p>}
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        )
-      }
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm text-muted-foreground">
+                  <Badge variant="outline">{statusLabels[item.status] ?? item.status}</Badge>
+                  {item.scope && <p className="line-clamp-2">{item.scope}</p>}
+                  {item.due_at && <p className="flex items-center gap-2"><CalendarClock className="h-4 w-4" />Prazo: {new Date(item.due_at).toLocaleDateString('pt-PT')}</p>}
+                </CardContent>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      </QueryState>
       </section>
 
       <Dialog open={dialogOpen && canWrite} onOpenChange={(open) => setDialogOpen(open && canWrite)}>
