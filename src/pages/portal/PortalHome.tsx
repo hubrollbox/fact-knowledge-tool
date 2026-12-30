@@ -375,7 +375,9 @@ export default function PortalHome() {
               <Button size="sm" variant="outline" onClick={() => void notifications.refetch()}>Tentar novamente</Button>
             </CardContent>
           </Card>
-        ) : !notifications.isLoading && notifications.data.length > 0 && (
+        ) : notifications.isLoading ? (
+          <p role="status" className="text-sm text-muted-foreground">A carregar notificações…</p>
+        ) : notifications.data.length > 0 && (
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2">
@@ -385,7 +387,7 @@ export default function PortalHome() {
                   {notifications.data.filter((item) => !item.read_at).length} por ler
                 </span>
               </div>
-              <CardDescription>Actualizações de tarefas, checklists e ocorrências dos seus contextos autorizados.</CardDescription>
+              <CardDescription>Actualizações de tarefas, instruções, checklists e ocorrências dos seus contextos autorizados.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               {notifications.data.map((item) => (
