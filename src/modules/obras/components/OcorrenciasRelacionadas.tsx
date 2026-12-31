@@ -130,7 +130,7 @@ export function OcorrenciasRelacionadas({
         <p className="text-sm text-muted-foreground">Estas ligações são confirmadas manualmente. Uma relação entre ocorrências não significa que tenham a mesma causa técnica.</p>
       </div>
       {relations.isLoading ? <div className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A carregar relações…</div> :
-        relations.isError ? <p className="text-sm text-destructive">Não foi possível carregar as relações.</p> :
+        relations.isError ? <div className="flex flex-wrap items-center gap-2 text-sm" role="alert"><span className="text-destructive">Não foi possível carregar as relações.</span><Button type="button" size="sm" variant="outline" onClick={() => void relations.refetch()}>Tentar novamente</Button></div> :
         !relations.data?.length ? <p className="text-sm text-muted-foreground">Ainda não existem ocorrências relacionadas.</p> :
         <ul className="space-y-2">
           {relations.data.map((item: { relation: RelationRow; occurrence: Candidate }) => (
@@ -154,7 +154,7 @@ export function OcorrenciasRelacionadas({
           </div>
           {termo.trim().length > 0 && termo.trim().length < 2 && <p className="text-xs text-muted-foreground">Introduza pelo menos dois caracteres.</p>}
           {candidates.isFetching && <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" />A pesquisar…</p>}
-          {candidates.isError && <p className="text-xs text-destructive">Não foi possível pesquisar ocorrências.</p>}
+          {candidates.isError && <div className="flex flex-wrap items-center gap-2 text-xs" role="alert"><span className="text-destructive">Não foi possível pesquisar ocorrências.</span><Button type="button" size="sm" variant="outline" onClick={() => void candidates.refetch()}>Repetir pesquisa</Button></div>}
           {!!candidates.data?.length && (
             <ul className="space-y-2">
               {candidates.data.filter((o: Candidate) => !linkedIds.has(o.id)).map((o: Candidate) => (
