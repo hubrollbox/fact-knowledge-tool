@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Camera, ClipboardList, Loader2, MapPin, Plus, Ruler, Play, CheckCircle2, XCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -168,12 +169,14 @@ const statusLabels: Record<string, string> = {
 
 export function PeritoCampo() {
   const { user } = useAuth();
+  const { workspace } = useModuloActivo();
   const inspectionsQuery = useQuery({
-    queryKey: ['perito-field-assigned-inspections', user?.id],
-    enabled: !!user?.id,
+    queryKey: ['perito-field-assigned-inspections', workspace?.id, user?.id],
+    enabled: !!workspace?.id && !!user?.id,
     queryFn: async () => {
       const { data, error } = await db.from('perito_inspections')
         .select('id,workspace_id,case_id,property_id,inspection_type,status,scheduled_at,performed_at')
+        .eq('workspace_id', workspace!.id)
         .eq('lead_technician_id', user!.id)
         .order('scheduled_at', { ascending: true, nullsFirst: false });
       if (error) throw error;
@@ -246,12 +249,14 @@ export function PeritoCampoVistoria() {
   const queryClient = useQueryClient();
   const { inspectionId } = useParams<{ inspectionId: string }>();
   const { user } = useAuth();
+  const { workspace } = useModuloActivo();
   const inspectionQuery = useQuery({
-    queryKey: ['perito-field-inspection', user?.id, inspectionId],
-    enabled: !!user?.id && !!inspectionId,
+    queryKey: ['perito-field-inspection', workspace?.id, user?.id, inspectionId],
+    enabled: !!workspace?.id && !!user?.id && !!inspectionId,
     queryFn: async () => {
       const { data, error } = await db.from('perito_inspections')
         .select('id,workspace_id,case_id,property_id,inspection_type,status,scheduled_at,performed_at,methodology,limitations')
+        .eq('workspace_id', workspace!.id)
         .eq('id', inspectionId!)
         .maybeSingle();
       if (error) throw error;
@@ -369,8 +374,8 @@ export function PeritoCampoVistoria() {
     },
     onSuccess: async () => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['perito-field-inspection', user?.id, inspectionId] }),
-        queryClient.invalidateQueries({ queryKey: ['perito-field-assigned-inspections', user?.id] }),
+        queryClient.invalidateQueries({ queryKey: ['perito-field-inspection', workspace?.id, user?.id, inspectionId] }),
+        queryClient.invalidateQueries({ queryKey: ['perito-field-assigned-inspections', workspace?.id, user?.id] }),
         queryClient.invalidateQueries({ queryKey: ['perito-field-inspection-status-events', inspection?.workspace_id, inspectionId] }),
       ]);
       toast.success('Estado da vistoria actualizado.');
