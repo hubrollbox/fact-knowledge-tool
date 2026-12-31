@@ -9,6 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { inspectDb } from '../types';
 import { InspectRecordEvidenceList } from '../components/InspectRecordEvidenceList';
 import { downloadOperationalCsv } from '../utils/exportOperationalCsv';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -201,12 +202,11 @@ function CleaningWorkspace() {
     queryKey: ['inspect-cleaning-events', establishmentId, (recordsQuery.data ?? []).map((r: Row) => r.id).join(',')],
     enabled: (recordsQuery.data ?? []).length > 0,
     queryFn: async () => {
-      const { data, error } = await db.from('inspect_cleaning_record_events').select('*')
+      return fetchAllPages<Row>((from, to) => db.from('inspect_cleaning_record_events').select('*')
         .eq('establishment_id', establishmentId)
         .in('cleaning_record_id', (recordsQuery.data ?? []).map((r: Row) => r.id))
-        .order('occurred_at', { ascending: false });
-      if (error) throw error;
-      return data as Row[];
+        .order('occurred_at', { ascending: false }).order('id')
+        .range(from, to));
     },
   });
 
