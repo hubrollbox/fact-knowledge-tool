@@ -16,10 +16,10 @@ SELECT ok(NOT has_table_privilege('anon','public.inspect_nonconformity_evidence'
  'anon não tem acesso');
 
 SELECT ok(has_table_privilege('authenticated','public.inspect_nonconformity_evidence','SELECT')
- AND has_any_column_privilege('authenticated','public.inspect_nonconformity_evidence','INSERT')
+ AND NOT has_any_column_privilege('authenticated','public.inspect_nonconformity_evidence','INSERT')
  AND NOT has_table_privilege('authenticated','public.inspect_nonconformity_evidence','UPDATE')
  AND NOT has_table_privilege('authenticated','public.inspect_nonconformity_evidence','DELETE'),
- 'authenticated só lê e cria ligações');
+ 'authenticated só lê; escrita exclusivamente via RPC');
 
 SELECT ok(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_nonconformity_evidence'::regclass AND conname='inspect_nonconformity_evidence_nc_scope_fk' AND contype='f'),
  'FK composta para NC');
