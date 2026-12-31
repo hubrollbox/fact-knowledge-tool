@@ -179,8 +179,8 @@ export function ConclusoesTab({ processoId }: Props) {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="conclusao-pontos frageis">Pontos Frágeis</Label>
-                <Textarea id="conclusao-pontos frageis" value={form.pontos_frageis} onChange={e => setForm(f => ({ ...f, pontos_frageis: e.target.value }))} placeholder="Aspectos que podem enfraquecer esta conclusão..." rows={2} />
+                <Label htmlFor="conclusao-pontos-frageis">Pontos Frágeis</Label>
+                <Textarea id="conclusao-pontos-frageis" value={form.pontos_frageis} onChange={e => setForm(f => ({ ...f, pontos_frageis: e.target.value }))} placeholder="Aspectos que podem enfraquecer esta conclusão..." rows={2} />
               </div>
             </div>
           )}
