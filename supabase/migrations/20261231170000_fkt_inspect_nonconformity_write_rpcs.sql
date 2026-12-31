@@ -110,6 +110,9 @@ GRANT EXECUTE ON FUNCTION public.inspect_link_nonconformity_evidence(uuid,text,u
 GRANT EXECUTE ON FUNCTION public.inspect_create_nonconformity_action(uuid,text,text,text,uuid,timestamptz) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.inspect_complete_nonconformity_action(uuid,text) TO authenticated;
 
-REVOKE INSERT,UPDATE,DELETE ON public.inspect_nonconformity_evidence FROM authenticated;
-REVOKE INSERT,UPDATE,DELETE ON public.inspect_nonconformity_actions FROM authenticated;
+REVOKE ALL PRIVILEGES ON TABLE public.inspect_nonconformity_evidence FROM authenticated;
+REVOKE INSERT,UPDATE,DELETE ON TABLE public.inspect_nonconformity_actions FROM authenticated;
+REVOKE INSERT (inspect_organisation_id,establishment_id,nonconformity_id,action_type,title,description,responsible_user_id,due_at)
+  ON public.inspect_nonconformity_actions FROM authenticated;
+REVOKE UPDATE (status,completion_note) ON public.inspect_nonconformity_actions FROM authenticated;
 GRANT SELECT ON public.inspect_nonconformity_evidence,public.inspect_nonconformity_actions TO authenticated;
