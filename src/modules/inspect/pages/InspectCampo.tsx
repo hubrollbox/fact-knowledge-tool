@@ -107,8 +107,8 @@ export default function InspectCampo() {
         description="Monitorizações e tarefas de higienização pendentes ou atrasadas. A lista depende das permissões e atribuições validadas pelo servidor."
       />
       <div className="flex justify-end">
-        <Button type="button" variant="outline" size="sm" onClick={() => { void Promise.all([tasksQuery.refetch(), cleaningQuery.refetch()]); }} disabled={tasksQuery.isFetching || cleaningQuery.isFetching}>
-          <RefreshCw className={`mr-2 h-4 w-4 ${tasksQuery.isFetching || cleaningQuery.isFetching ? 'animate-spin' : ''}`} />
+        <Button type="button" variant="outline" size="sm" onClick={() => { void Promise.all([tasksQuery.refetch(), cleaningQuery.refetch(), establishmentsQuery.refetch()]); }} disabled={tasksQuery.isFetching || cleaningQuery.isFetching || establishmentsQuery.isFetching}>
+          <RefreshCw className={`mr-2 h-4 w-4 ${tasksQuery.isFetching || cleaningQuery.isFetching || establishmentsQuery.isFetching ? 'animate-spin' : ''}`} />
           Actualizar tarefas
         </Button>
       </div>
