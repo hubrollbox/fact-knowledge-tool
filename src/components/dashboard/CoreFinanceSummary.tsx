@@ -43,6 +43,20 @@ function todayKey() {
   return localDateKey(new Date());
 }
 
+async function fetchAllPages<T>(
+  fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+): Promise<T[]> {
+  const pageSize = 1000;
+  const rows: T[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await fetchPage(from, from + pageSize - 1);
+    if (error) throw error;
+    const page = data ?? [];
+    rows.push(...page);
+    if (page.length < pageSize) return rows;
+  }
+}
+
 function formatAmount(value: number, asset: string) {
   try {
     return new Intl.NumberFormat('pt-PT', {
@@ -94,31 +108,27 @@ export function CoreFinanceSummary() {
     queryKey: ['core-dashboard-finance-summary', workspaceId],
     enabled: !!workspaceId && !workspaceError && canViewFinance,
     queryFn: async () => {
-      const [accountsResult, itemsResult, allocationsResult, transactionsResult] = await Promise.all([
-        supabase.from('finance_accounts')
+      const [accounts, items, allocations, transactions] = await Promise.all([
+        fetchAllPages<Account>((from, to) => supabase.from('finance_accounts')
           .select('id,asset_code,opening_balance,opening_balance_date')
-          .eq('workspace_id', workspaceId!),
-        supabase.from('finance_items')
+          .eq('workspace_id', workspaceId!)
+          .range(from, to)),
+        fetchAllPages<Item>((from, to) => supabase.from('finance_items')
           .select('id,item_type,amount,asset_code')
           .eq('workspace_id', workspaceId!)
-          .eq('status', 'open'),
-        supabase.from('finance_allocations')
+          .eq('status', 'open')
+          .range(from, to)),
+        fetchAllPages<Allocation>((from, to) => supabase.from('finance_allocations')
           .select('item_id,amount')
-          .eq('workspace_id', workspaceId!),
-        supabase.from('finance_transactions')
+          .eq('workspace_id', workspaceId!)
+          .range(from, to)),
+        fetchAllPages<Transaction>((from, to) => supabase.from('finance_transactions')
           .select('account_id,transaction_type,transaction_date,amount,asset_code')
-          .eq('workspace_id', workspaceId!),
+          .eq('workspace_id', workspaceId!)
+          .range(from, to)),
       ]);
 
-      const error = accountsResult.error || itemsResult.error || allocationsResult.error || transactionsResult.error;
-      if (error) throw error;
-
-      return {
-        accounts: (accountsResult.data ?? []) as Account[],
-        items: (itemsResult.data ?? []) as Item[],
-        allocations: (allocationsResult.data ?? []) as Allocation[],
-        transactions: (transactionsResult.data ?? []) as Transaction[],
-      };
+      return { accounts, items, allocations, transactions };
     },
     staleTime: 30_000,
   });
