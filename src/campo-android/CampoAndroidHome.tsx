@@ -10,7 +10,7 @@ import { HardHat, Loader2, ScanSearch, ShieldCheck } from 'lucide-react';
 export default function CampoAndroidHome() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const { activeModules, isLoading, isError, error } = useModuloActivo();
+  const { workspace, activeModules, isLoading, isError, error } = useModuloActivo();
   const obrasActive = activeModules.includes('obras');
   const peritoActive = activeModules.includes('perito');
   const retryContext = () => Promise.all([
@@ -22,8 +22,8 @@ export default function CampoAndroidHome() {
     queryClient.invalidateQueries({ queryKey: ['workspace-work-mode'] }),
   ]);
   const peritoAssignments = useQuery({
-    queryKey: ['campo-android-perito-assignment', user?.id],
-    enabled: !!user?.id && peritoActive,
+    queryKey: ['campo-android-perito-assignment', workspace?.id, user?.id],
+    enabled: !!workspace?.id && !!user?.id && peritoActive,
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
@@ -35,8 +35,8 @@ export default function CampoAndroidHome() {
     },
   });
   const obrasAssignments = useQuery({
-    queryKey: ['campo-android-obras-assignment', user?.id],
-    enabled: !!user?.id && obrasActive,
+    queryKey: ['campo-android-obras-assignment', workspace?.id, user?.id],
+    enabled: !!workspace?.id && !!user?.id && obrasActive,
     refetchInterval: 30 * 1000,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
