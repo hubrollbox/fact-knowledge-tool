@@ -43,6 +43,7 @@ export function Ocupacao() {
   const [nomeInstalacao, setNomeInstalacao] = useState('');
   const [descricaoInstalacao, setDescricaoInstalacao] = useState('');
   const [instalacaoId, setInstalacaoId] = useState('');
+  const [filtroInstalacaoId, setFiltroInstalacaoId] = useState('todas');
   const [nomeEspaco, setNomeEspaco] = useState('');
   const [capacidadeEspaco, setCapacidadeEspaco] = useState('1');
   const [historicoReservaId, setHistoricoReservaId] = useState<string | undefined>();
@@ -116,6 +117,10 @@ export function Ocupacao() {
       toast({ title: 'Não foi possível alterar a capacidade', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
     }
   };
+
+  const gruposFiltrados = grupos.filter((grupo) => filtroInstalacaoId === 'todas' || grupo.key.startsWith('espaco:') && (espacos ?? []).some((espaco) => espaco.id === grupo.key.slice('espaco:'.length) && espaco.instalacao_id === filtroInstalacaoId));
+  const reservasVisiveis = gruposFiltrados.reduce((total, grupo) => total + grupo.items.length, 0);
+  const espacosVisiveis = filtroInstalacaoId === 'todas' ? (espacos?.length ?? 0) : (espacos ?? []).filter((espaco) => espaco.instalacao_id === filtroInstalacaoId).length;
 
   const invalidRange = !desde || !ate || desde > ate;
 
@@ -197,6 +202,7 @@ export function Ocupacao() {
       </Card>
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 p-4">
+          <div className="min-w-48 space-y-1"><Label htmlFor="ocupacao-instalacao">Instalação</Label><Select value={filtroInstalacaoId} onValueChange={setFiltroInstalacaoId}><SelectTrigger id="ocupacao-instalacao"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todas">Todas as instalações</SelectItem>{(instalacoes ?? []).map((instalacao) => <SelectItem key={instalacao.id} value={instalacao.id}>{instalacao.nome}</SelectItem>)}</SelectContent></Select></div>
           <div className="space-y-1"><Label htmlFor="ocupacao-desde">Desde</Label><Input id="ocupacao-desde" type="date" max={ate || undefined} value={desde} onChange={(e) => setDesde(e.target.value)} /></div>
           <div className="space-y-1"><Label htmlFor="ocupacao-ate">Até</Label><Input id="ocupacao-ate" type="date" min={desde || undefined} value={ate} onChange={(e) => setAte(e.target.value)} /></div>
           <Button variant="outline" onClick={() => { setDesde(today()); setAte(inThirtyDays()); }}><CalendarRange className="mr-2 h-4 w-4" />Próximos 30 dias</Button>
@@ -207,8 +213,8 @@ export function Ocupacao() {
       </Card>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Reservas no período</div><div className="mt-1 text-2xl font-semibold tabular-nums">{reservas.length}</div></CardContent></Card>
-        <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Espaços configurados</div><div className="mt-1 text-2xl font-semibold tabular-nums">{espacos?.length ?? 0}</div></CardContent></Card>
+        <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Reservas no período</div><div className="mt-1 text-2xl font-semibold tabular-nums">{reservasVisiveis}</div></CardContent></Card>
+        <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Espaços configurados</div><div className="mt-1 text-2xl font-semibold tabular-nums">{espacosVisiveis}</div></CardContent></Card>
         <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Possíveis sobreposições</div><div className="mt-1 text-2xl font-semibold tabular-nums">{grupos.reduce((total, g) => total + g.conflitos.length, 0)}</div></CardContent></Card>
       </div>
 
@@ -216,7 +222,7 @@ export function Ocupacao() {
         : isError ? <Card><CardContent className="flex flex-wrap items-center justify-between gap-3 p-5"><p className="text-sm text-destructive">Não foi possível carregar as reservas deste período.</p><Button variant="outline" onClick={() => void refetch()}>Tentar novamente</Button></CardContent></Card>
         : invalidRange ? null
         : !reservas.length ? <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">Não existem reservas neste período.</CardContent></Card>
-        : <div className="space-y-4">{grupos.map((grupo) => (
+        : <div className="space-y-4">{gruposFiltrados.map((grupo) => (
           <Card key={grupo.key}>
             <CardHeader className="pb-3"><CardTitle className="flex items-center justify-between gap-3 text-base"><span className="flex items-center gap-2"><Home className="h-4 w-4" />{grupo.box}</span><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{grupo.items.length} {grupo.items.length === 1 ? 'reserva' : 'reservas'}</Badge>{grupo.capacidade !== null && <Badge variant={grupo.ocupacaoMaxima > grupo.capacidade ? 'destructive' : 'secondary'}>Pico {grupo.ocupacaoMaxima}/{grupo.capacidade}</Badge>}</div></CardTitle></CardHeader>
             <CardContent className="space-y-2">
