@@ -316,12 +316,11 @@ function NonconformityWorkspace() {
   const linkEvidence = () => void run(async()=>{
     if(!selected || !org || !evidenceId) throw new Error('Selecciona uma evidência.');
     const [evidenceKind,id]=evidenceId.split(':');
-    const {error}=await db.from('inspect_nonconformity_evidence').insert({
-      inspect_organisation_id:org.id,establishment_id:selected.establishment_id,
-      nonconformity_id:selected.id,
-      source_kind:evidenceKind==='audit'?'audit_evidence':'operational_evidence',
-      audit_evidence_id:evidenceKind==='audit'?id:null,
-      record_evidence_id:evidenceKind==='operational'?id:null,
+    const {error}=await db.rpc('inspect_link_nonconformity_evidence',{
+      _nonconformity_id:selected.id,
+      _source_kind:evidenceKind==='audit'?'audit_evidence':'operational_evidence',
+      _evidence_id:id,
+      _link_note:null,
     });
     if(error) throw error;
     setEvidenceId('');
@@ -330,21 +329,19 @@ function NonconformityWorkspace() {
     event.preventDefault();
     void run(async()=>{
       if(!selected || !org || !responsibleId) throw new Error('Selecciona o responsável.');
-      const {error}=await db.from('inspect_nonconformity_actions').insert({
-        inspect_organisation_id:org.id,establishment_id:selected.establishment_id,
-        nonconformity_id:selected.id,action_type:actionType,title:actionTitle.trim(),
-        description:actionDescription.trim(),responsible_user_id:responsibleId,
-        due_at:actionDueAt?new Date(actionDueAt).toISOString():null,
+      const {error}=await db.rpc('inspect_create_nonconformity_action',{
+        _nonconformity_id:selected.id,_action_type:actionType,_title:actionTitle.trim(),
+        _description:actionDescription.trim(),_responsible_user_id:responsibleId,
+        _due_at:actionDueAt?new Date(actionDueAt).toISOString():null,
       });
       if(error) throw error;
       setActionTitle('');setActionDescription('');setResponsibleId('');setActionDueAt('');
     },'Acção atribuída');
   };
   const completeAction = (action:Row) => void run(async()=>{
-    const {error}=await db.from('inspect_nonconformity_actions').update({
-      status:'completed',completion_note:completionNote.trim(),
-    }).eq('id',action.id).eq('inspect_organisation_id',org!.id)
-      .eq('establishment_id',selected!.establishment_id).eq('nonconformity_id',selected!.id);
+    const {error}=await db.rpc('inspect_complete_nonconformity_action',{
+      _action_id:action.id,_completion_note:completionNote.trim(),
+    });
     if(error) throw error;
     setCompletionNote('');
   },'Execução registada; falta verificar a eficácia');
