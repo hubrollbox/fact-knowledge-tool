@@ -12,7 +12,7 @@ export function useReservasPeriodo(desde: string, ate: string) {
         .from('canil_reservas')
         .select('*, animal:canil_animais(id, nome, raca), espaco:canil_espacos(id, nome, capacidade, estado, instalacao:canil_instalacoes(id, nome))')
         .eq('workspace_id', workspaceId!)
-        .not('estado', 'in', '(cancelada,checkout)')
+        .neq('estado', 'cancelada')
         .lte('data_entrada', ate)
         .gt('data_saida', desde)
         .order('box', { ascending: true })
