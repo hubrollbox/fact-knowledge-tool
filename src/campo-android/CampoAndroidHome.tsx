@@ -29,7 +29,7 @@ export default function CampoAndroidHome() {
     refetchOnReconnect: true,
     queryFn: async () => {
       const { data, error } = await supabase.from('perito_inspections')
-        .select('id').eq('lead_technician_id', user!.id).limit(1);
+        .select('id').eq('workspace_id', workspace!.id).eq('lead_technician_id', user!.id).limit(1);
       if (error) throw error;
       return data ?? [];
     },
