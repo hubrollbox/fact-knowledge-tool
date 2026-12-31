@@ -7,7 +7,7 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ClipboardCheck, Loader2 } from 'lucide-react';
+import { ClipboardCheck, Loader2, RefreshCw } from 'lucide-react';
 
 type Task = {
   id: string;
@@ -106,6 +106,12 @@ export default function InspectCampo() {
         title="Tarefas atribuídas"
         description="Monitorizações e tarefas de higienização pendentes ou atrasadas. A lista depende das permissões e atribuições validadas pelo servidor."
       />
+      <div className="flex justify-end">
+        <Button type="button" variant="outline" size="sm" onClick={() => { void Promise.all([tasksQuery.refetch(), cleaningQuery.refetch()]); }} disabled={tasksQuery.isFetching || cleaningQuery.isFetching}>
+          <RefreshCw className={`mr-2 h-4 w-4 ${tasksQuery.isFetching || cleaningQuery.isFetching ? 'animate-spin' : ''}`} />
+          Actualizar tarefas
+        </Button>
+      </div>
       <Card>
         <CardContent className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div><p className="font-semibold">Recepção alimentar</p><p className="text-sm text-muted-foreground">Registar entregas, avaliar artigos e anexar evidências.</p></div>
