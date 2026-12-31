@@ -270,8 +270,8 @@ export function AnimalDetail() {
                 <SelectItem value="todos">Todos</SelectItem><SelectItem value="identificacao">Identificação</SelectItem><SelectItem value="ninhada">Ninhadas</SelectItem><SelectItem value="estadia">Estadias</SelectItem><SelectItem value="sanitario">Histórico sanitário</SelectItem><SelectItem value="reproducao">Reprodução</SelectItem><SelectItem value="alteracao">Alterações e arquivo</SelectItem>
               </SelectContent></Select>
             </div>
-            <div className="space-y-1"><Label htmlFor="cronologia-desde">Desde</Label><Input id="cronologia-desde" type="date" value={dataDesde} onChange={(e) => setDataDesde(e.target.value)} /></div>
-            <div className="space-y-1"><Label htmlFor="cronologia-ate">Até</Label><Input id="cronologia-ate" type="date" value={dataAte} onChange={(e) => setDataAte(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="cronologia-desde">Desde</Label><Input id="cronologia-desde" type="date" max={dataAte || undefined} value={dataDesde} onChange={(e) => setDataDesde(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="cronologia-ate">Até</Label><Input id="cronologia-ate" type="date" min={dataDesde || undefined} value={dataAte} onChange={(e) => setDataAte(e.target.value)} /></div>
             {(tipoCronologia !== "todos" || dataDesde || dataAte) && <Button variant="ghost" size="sm" onClick={() => { setTipoCronologia("todos"); setDataDesde(""); setDataAte(""); }}>Limpar filtros</Button>}
           </CardContent></Card>
           {(reservasLoading || ninhadasLoading || registosLoading || historicoLoading || reproducaoLoading) && <p className="text-sm text-muted-foreground">A carregar acontecimentos…</p>}
@@ -344,8 +344,8 @@ export function AnimalDetail() {
                 {Array.from(new Set((registos ?? []).map((registo) => registo.tipo).filter(Boolean))).sort().map((tipo) => <SelectItem key={tipo} value={tipo}>{tipo}</SelectItem>)}
               </SelectContent></Select>
             </div>
-            <div className="space-y-1"><Label htmlFor="clinico-desde">Desde</Label><Input id="clinico-desde" type="date" value={dataClinicoDesde} onChange={(e) => setDataClinicoDesde(e.target.value)} /></div>
-            <div className="space-y-1"><Label htmlFor="clinico-ate">Até</Label><Input id="clinico-ate" type="date" value={dataClinicoAte} onChange={(e) => setDataClinicoAte(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="clinico-desde">Desde</Label><Input id="clinico-desde" type="date" max={dataClinicoAte || undefined} value={dataClinicoDesde} onChange={(e) => setDataClinicoDesde(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="clinico-ate">Até</Label><Input id="clinico-ate" type="date" min={dataClinicoDesde || undefined} value={dataClinicoAte} onChange={(e) => setDataClinicoAte(e.target.value)} /></div>
             {(tipoClinico !== 'todos' || dataClinicoDesde || dataClinicoAte) && <Button variant="ghost" size="sm" onClick={() => { setTipoClinico('todos'); setDataClinicoDesde(''); setDataClinicoAte(''); }}>Limpar filtros</Button>}
           </CardContent></Card>
           {registosError ? (
