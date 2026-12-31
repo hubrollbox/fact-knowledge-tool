@@ -30,6 +30,7 @@ export function ClientesConflitosCard() {
   const [contacto, setContacto] = useState('');
   const [email, setEmail] = useState('');
   const [termo, setTermo] = useState('');
+  const [termoPesquisado, setTermoPesquisado] = useState('');
   const [duplicateAcknowledged, setDuplicateAcknowledged] = useState(false);
   const [reviewDecision, setReviewDecision] = useState<'sem_correspondencia' | 'revisto_sem_impedimento' | 'impedimento' | ''>('');
   const [reviewNote, setReviewNote] = useState('');
@@ -82,6 +83,9 @@ export function ClientesConflitosCard() {
     e.preventDefault();
     try {
       const results = await search.mutateAsync(termo);
+      setTermoPesquisado(termo.trim());
+      setReviewDecision('');
+      setReviewNote('');
       toast.success(`${results.length} correspondência(s) potencial(is). A decisão exige revisão humana.`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível pesquisar conflitos');
@@ -89,10 +93,10 @@ export function ClientesConflitosCard() {
   }
 
   async function guardarRevisao() {
-    if (!search.data || !termo.trim() || !reviewDecision) return;
+    if (!search.data || !termoPesquisado || !reviewDecision) return;
     try {
       await saveReview.mutateAsync({
-        termo,
+        termo: termoPesquisado,
         resultados: search.data,
         decisao: reviewDecision,
         nota: reviewNote,
