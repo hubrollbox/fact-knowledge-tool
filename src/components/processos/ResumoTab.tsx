@@ -53,7 +53,7 @@ export function ResumoTab({ processoId, processo, onNavigateTab }: ResumoTabProp
         { data: issuesForConc, error: issuesForConcError },
         { count: docsCount, error: docsCountError },
         { data: docs, error: docsError },
-        { data: factos, error: factosError },
+        { data: factos, error: recentFactosError },
       ] = await Promise.all([
         supabase.from('factos').select('*', { count: 'exact', head: true }).eq('dossier_id', processoId),
         supabase.from('issues').select('*', { count: 'exact', head: true }).eq('dossier_id', processoId),
@@ -65,7 +65,7 @@ export function ResumoTab({ processoId, processo, onNavigateTab }: ResumoTabProp
         supabase.from('factos').select('id, descricao, data_facto, created_at').eq('dossier_id', processoId).order('data_facto', { ascending: false, nullsFirst: false }).limit(5),
       ]);
 
-      const queryErrors = [factosError, issuesError, rulesError, appsError, issuesForConcError, docsCountError, docsError, factosError];
+      const queryErrors = [factosError, issuesError, rulesError, appsError, issuesForConcError, docsCountError, docsError, recentFactosError];
       if (queryErrors.some(Boolean)) toast.error('Não foi possível carregar todos os dados do resumo jurídico. Actualize a página e tente novamente.');
 
       let concCount = 0;
