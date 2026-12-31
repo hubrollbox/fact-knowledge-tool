@@ -307,15 +307,15 @@ function HACCPPlanEditor() {
       <div className="grid gap-3 md:grid-cols-2">
         {(editFields[table] ?? []).map(field => (
           <div key={field.key} className={field.kind === 'long' ? 'md:col-span-2' : ''}>
-            <Label>{field.label}</Label>
+            <Label htmlFor={`haccp-edit-${table}-${row.id}-${field.key}`}>{field.label}</Label>
             {field.kind === 'select' ? (
               <Select value={String(editing.values[field.key] ?? '')} onValueChange={value => setEditing(current => current ? { ...current, values: { ...current.values, [field.key]: value } } : current)}>
-                <SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{(field.options ?? []).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent>
+                <SelectTrigger id={`haccp-edit-${table}-${row.id}-${field.key}`}><SelectValue /></SelectTrigger><SelectContent>{(field.options ?? []).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent>
               </Select>
             ) : field.kind === 'long' ? (
-              <Textarea value={String(editing.values[field.key] ?? '')} onChange={event => setEditing(current => current ? { ...current, values: { ...current.values, [field.key]: event.target.value } } : current)} maxLength={2000} />
+              <Textarea id={`haccp-edit-${table}-${row.id}-${field.key}`} value={String(editing.values[field.key] ?? '')} onChange={event => setEditing(current => current ? { ...current, values: { ...current.values, [field.key]: event.target.value } } : current)} maxLength={2000} />
             ) : (
-              <Input type={field.kind === 'number' ? 'number' : 'text'} step={field.kind === 'number' ? '0.0001' : undefined} value={String(editing.values[field.key] ?? '')} onChange={event => setEditing(current => current ? { ...current, values: { ...current.values, [field.key]: event.target.value } } : current)} />
+              <Input id={`haccp-edit-${table}-${row.id}-${field.key}`} type={field.kind === 'number' ? 'number' : 'text'} step={field.kind === 'number' ? '0.0001' : undefined} value={String(editing.values[field.key] ?? '')} onChange={event => setEditing(current => current ? { ...current, values: { ...current.values, [field.key]: event.target.value } } : current)} />
             )}
           </div>
         ))}
@@ -396,9 +396,9 @@ function HACCPPlanEditor() {
           <div className="space-y-2">{plans.map(p => <button key={p.id} type="button" onClick={() => { setPlanId(p.id); setVersionId(''); }} className={`w-full rounded-md border p-3 text-left ${planId === p.id ? 'border-primary bg-muted/50' : 'hover:bg-muted/30'}`}><span className="block font-medium">{p.title}</span><span className="text-xs text-muted-foreground">{p.plan_code} · {p.status}</span></button>)}{plans.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem planos neste estabelecimento.</p>}</div>
           {canEdit && (
           <form onSubmit={createPlan} className="space-y-2 border-b pb-4">
-            <Label>Código do plano</Label><Input value={planCode} onChange={e => setPlanCode(e.target.value)} maxLength={40} required />
-            <Label>Designação</Label><Input value={planTitle} onChange={e => setPlanTitle(e.target.value)} minLength={2} maxLength={180} required />
-            <Label>Âmbito e actividade</Label><Textarea value={planScope} onChange={e => setPlanScope(e.target.value)} maxLength={3000} />
+            <Label htmlFor="haccp-plan-code">Código do plano</Label><Input id="haccp-plan-code" value={planCode} onChange={e => setPlanCode(e.target.value)} maxLength={40} required />
+            <Label htmlFor="haccp-plan-title">Designação</Label><Input id="haccp-plan-title" value={planTitle} onChange={e => setPlanTitle(e.target.value)} minLength={2} maxLength={180} required />
+            <Label htmlFor="haccp-plan-scope">Âmbito e actividade</Label><Textarea id="haccp-plan-scope" value={planScope} onChange={e => setPlanScope(e.target.value)} maxLength={3000} />
             <Button type="submit" disabled={busy || planCode.trim().length < 1 || planTitle.trim().length < 2}><Plus className="mr-1 h-4 w-4" />Criar plano e versão 1</Button>
           </form>
           )}
