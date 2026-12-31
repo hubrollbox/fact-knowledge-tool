@@ -450,10 +450,6 @@ export function AppLayout({ children }: AppLayoutProps) {
               {globalAdminItems.map(item => <DesktopLink key={item.href} item={item} />)}
             </section>
           )}
-          <section aria-label="Configurações e ajuda" className="mt-3 space-y-1 border-t border-sidebar-border pt-3">
-            <DesktopLink item={{ label: 'Configurações', href: '/definicoes', icon: Settings, exact: true }} />
-            <DesktopLink item={{ label: 'Ajuda', href: '/ajuda-suporte', icon: CircleHelp, exact: true }} />
-          </section>
         </nav>
 
         <div className="space-y-1 border-t border-sidebar-border p-3">
@@ -568,10 +564,6 @@ export function AppLayout({ children }: AppLayoutProps) {
               ))}
             </section>
           )}
-          <section aria-label="Configurações e ajuda" className="space-y-1 border-t border-border pt-3">
-            <NavLink to="/definicoes" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><Settings className="h-4 w-4" />Configurações</NavLink>
-            <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><CircleHelp className="h-4 w-4" />Ajuda</NavLink>
-          </section>
         </nav>
       </aside>
 
