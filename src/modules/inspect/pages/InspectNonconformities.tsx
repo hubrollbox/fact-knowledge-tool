@@ -175,9 +175,11 @@ function NonconformityWorkspace() {
     queryKey: ['inspect-nc-memberships',org?.id,selectedEstablishment],
     enabled: !!org && !!selectedEstablishment,
     queryFn: async () => {
+      const now = new Date().toISOString();
       const { data, error } = await db.from('inspect_establishment_memberships')
-        .select('user_id,role').eq('inspect_organisation_id',org!.id)
-        .eq('establishment_id',selectedEstablishment).is('valid_until',null)
+        .select('user_id,role,status,valid_from,valid_until').eq('inspect_organisation_id',org!.id)
+        .eq('establishment_id',selectedEstablishment).eq('status','active')
+        .lte('valid_from',now).or('valid_until.is.null,valid_until.gt.' + now)
         .in('role',['manager','haccp_responsible','staff']);
       if (error) throw error;
       return data as Row[];
