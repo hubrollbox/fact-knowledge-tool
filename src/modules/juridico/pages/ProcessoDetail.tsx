@@ -392,14 +392,14 @@ function PrazosTab({ prazos, processoId }: { prazos: Prazo[]; processoId: string
         <form onSubmit={save} className="space-y-3 rounded-md border p-3">
           <p className="text-sm font-medium">{editingId ? 'Editar prazo' : 'Registar prazo'}</p>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1"><Label>Descrição</Label><Input required value={descricao} onChange={e => setDescricao(e.target.value)} placeholder="Ex.: Entrega de articulado" /></div>
-            <div className="space-y-1"><Label>Data-limite em acompanhamento</Label><Input required type="date" value={dataLimite} onChange={e => setDataLimite(e.target.value)} /></div>
-            <div className="space-y-1"><Label>Antecedência do alerta (dias)</Label><Input type="number" min="0" value={antecedencia} onChange={e => setAntecedencia(e.target.value)} /></div>
-            <div className="space-y-1"><Label>Notas / origem do prazo</Label><Input value={notas} onChange={e => setNotas(e.target.value)} placeholder="Indicar a notificação ou fonte" /></div>
+            <div className="space-y-1"><Label htmlFor="prazo-descricao">Descrição</Label><Input id="prazo-descricao" required value={descricao} onChange={e => setDescricao(e.target.value)} placeholder="Ex.: Entrega de articulado" /></div>
+            <div className="space-y-1"><Label htmlFor="prazo-data-limite">Data-limite em acompanhamento</Label><Input id="prazo-data-limite" required type="date" value={dataLimite} onChange={e => setDataLimite(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="prazo-antecedencia">Antecedência do alerta (dias)</Label><Input id="prazo-antecedencia" type="number" min="0" value={antecedencia} onChange={e => setAntecedencia(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="prazo-notas">Notas / origem do prazo</Label><Input id="prazo-notas" value={notas} onChange={e => setNotas(e.target.value)} placeholder="Indicar a notificação ou fonte" /></div>
             <div className="space-y-1">
-              <Label>Responsável pelo prazo</Label>
+              <Label htmlFor="prazo-responsavel">Responsável pelo prazo</Label>
               <Select value={responsavelId} onValueChange={setResponsavelId}>
-                <SelectTrigger><SelectValue placeholder="Seleccionar responsável" /></SelectTrigger>
+                <SelectTrigger id="prazo-responsavel"><SelectValue placeholder="Seleccionar responsável" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Sem responsável</SelectItem>
                   {membros.map(m => <SelectItem key={m.user_id} value={m.user_id}>Membro {m.user_id.slice(0, 8)} · {m.role}</SelectItem>)}
@@ -408,9 +408,9 @@ function PrazosTab({ prazos, processoId }: { prazos: Prazo[]; processoId: string
               <p className="text-xs text-muted-foreground">Os alertas pessoais são enviados ao responsável atribuído.</p>
             </div>
             <div className="space-y-1">
-              <Label>Origem da data</Label>
+              <Label htmlFor="prazo-origem">Origem da data</Label>
               <Select value={origemTipo} onValueChange={(v: 'manual' | 'calculo_externo') => setOrigemTipo(v)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="prazo-origem"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="manual">Introduzida manualmente</SelectItem>
                   <SelectItem value="calculo_externo">Cálculo externo / proposta</SelectItem>
@@ -418,11 +418,11 @@ function PrazosTab({ prazos, processoId }: { prazos: Prazo[]; processoId: string
               </Select>
             </div>
             {origemTipo === 'calculo_externo' && <>
-              <div className="space-y-1"><Label>Início da contagem</Label><Input type="date" required value={dataInicioContagem} onChange={e => setDataInicioContagem(e.target.value)} /></div>
+              <div className="space-y-1"><Label htmlFor="prazo-inicio-contagem">Início da contagem</Label><Input id="prazo-inicio-contagem" type="date" required value={dataInicioContagem} onChange={e => setDataInicioContagem(e.target.value)} /></div>
               <div className="space-y-1">
-                <Label>Regra de contagem indicada</Label>
+                <Label htmlFor="prazo-regra-contagem">Regra de contagem indicada</Label>
                 <Select value={regraContagem} onValueChange={setRegraContagem}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="prazo-regra-contagem"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="dias_corridos">Dias corridos</SelectItem>
                     <SelectItem value="dias_uteis">Dias úteis</SelectItem>
@@ -432,9 +432,9 @@ function PrazosTab({ prazos, processoId }: { prazos: Prazo[]; processoId: string
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-1"><Label>Data-limite proposta</Label><Input type="date" required value={dataLimiteProposta} onChange={e => setDataLimiteProposta(e.target.value)} /></div>
-              <div className="space-y-1"><Label>Fundamento legal / fonte</Label><Input required value={fundamentoLegal} onChange={e => setFundamentoLegal(e.target.value)} placeholder="Norma, artigo e versão consultada" /></div>
-              <div className="space-y-1 sm:col-span-2"><Label>Notas do cálculo e suspensões consideradas</Label><Textarea rows={2} value={notasCalculo} onChange={e => setNotasCalculo(e.target.value)} /></div>
+              <div className="space-y-1"><Label htmlFor="prazo-data-proposta">Data-limite proposta</Label><Input id="prazo-data-proposta" type="date" required value={dataLimiteProposta} onChange={e => setDataLimiteProposta(e.target.value)} /></div>
+              <div className="space-y-1"><Label htmlFor="prazo-fundamento">Fundamento legal / fonte</Label><Input id="prazo-fundamento" required value={fundamentoLegal} onChange={e => setFundamentoLegal(e.target.value)} placeholder="Norma, artigo e versão consultada" /></div>
+              <div className="space-y-1 sm:col-span-2"><Label htmlFor="prazo-notas-calculo">Notas do cálculo e suspensões consideradas</Label><Textarea id="prazo-notas-calculo" rows={2} value={notasCalculo} onChange={e => setNotasCalculo(e.target.value)} /></div>
               <p className="text-xs text-muted-foreground sm:col-span-2">A aplicação não calcula nem valida o prazo. A data proposta só substitui a data em acompanhamento depois de confirmação humana.</p>
             </>}
           </div>
