@@ -54,6 +54,9 @@ export function Reproducao() {
   const eventoEmEdicao = eventos?.find((evento) => evento.id === editingId);
   const females = (animais ?? []).filter((animal) => animal.sexo === 'femea' && (animal.activo || animal.id === eventoEmEdicao?.animal_id));
   const males = (animais ?? []).filter((animal) => animal.sexo === 'macho' && (animal.activo || animal.id === eventoEmEdicao?.parceiro_animal_id));
+  const eventosComDataPrevista = (eventos ?? [])
+    .filter((event) => event.data_prevista)
+    .sort((a, b) => (a.data_prevista ?? '').localeCompare(b.data_prevista ?? ''));
 
   const set = (key: keyof EventForm, value: string) => setForm((current) => ({ ...current, [key]: value }));
   const reset = () => { setForm(emptyForm()); setEditingId(null); };
@@ -135,6 +138,22 @@ export function Reproducao() {
           </form>
         </CardContent></Card>
       )}
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">Datas previstas registadas</h2>
+        {!eventosComDataPrevista.length ? (
+          <Card><CardContent className="py-5 text-sm text-muted-foreground">Não existem datas previstas associadas aos acontecimentos registados.</CardContent></Card>
+        ) : (
+          <div className="space-y-2">{eventosComDataPrevista.map((event) => (
+            <Card key={event.id}><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <div className="min-w-0"><div className="font-medium">{eventLabel(event.tipo)} · {event.animal?.nome ?? 'Animal indisponível'}{event.parceiro?.nome ? ` × ${event.parceiro.nome}` : ''}</div>
+                <p className="text-xs text-muted-foreground">Estimativa registada · {dateLabel(event.data_prevista)}</p>
+              </div>
+              <Button size="sm" variant="outline" onClick={() => startEdit(event)}>Consultar / corrigir</Button>
+            </CardContent></Card>
+          ))}</div>
+        )}
+        <p className="text-xs text-muted-foreground">Estas datas são estimativas introduzidas no registo. Não confirmam gestação, parto ou qualquer resultado clínico.</p>
+      </section>
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Histórico reprodutivo</h2>
         {isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> : isError ? <Card><CardContent className="flex flex-wrap items-center justify-between gap-3 p-5"><p className="text-sm text-destructive">Não foi possível carregar os acontecimentos reprodutivos.</p><Button variant="outline" onClick={() => void refetch()}>Tentar novamente</Button></CardContent></Card> : !eventos?.length ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Ainda não existem acontecimentos reprodutivos registados.</CardContent></Card> : <div className="space-y-3">{eventos.map((event) => <Card key={event.id}><CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0 space-y-1"><div className="font-medium">{eventLabel(event.tipo)} · {dateLabel(event.data_evento)}</div><p className="text-sm text-muted-foreground">{event.animal?.nome ?? 'Animal indisponível'}{event.parceiro?.nome ? ` × ${event.parceiro.nome}` : ''}</p>{event.data_prevista && <p className="text-xs text-muted-foreground">Data prevista (estimativa): {dateLabel(event.data_prevista)}</p>}{event.observacoes && <p className="whitespace-pre-wrap text-sm">{event.observacoes}</p>}</div><div className="flex shrink-0 flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => setHistoryId(event.id)}>Histórico</Button>{canWrite && <Button size="sm" variant="outline" onClick={() => startEdit(event)}>Corrigir</Button>}</div></CardContent></Card>)}</div>}
