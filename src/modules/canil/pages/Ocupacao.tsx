@@ -54,6 +54,7 @@ export function Ocupacao() {
 
   const grupos = useMemo(() => {
     const map = new Map<string, ReservaOcupacao[]>();
+    (espacos ?? []).forEach((espaco) => map.set(`espaco:${espaco.id}`, []));
     reservas.forEach((reserva) => {
       const key = reserva.espaco_id ? `espaco:${reserva.espaco_id}` : reserva.box?.trim() ? `legado:${reserva.box.trim()}` : '__sem_box__';
       map.set(key, [...(map.get(key) ?? []), reserva]);
@@ -80,13 +81,13 @@ export function Ocupacao() {
           }
         });
       });
-      const espaco = items.find((item) => item.espaco)?.espaco ?? null;
+      const espaco = (espacos ?? []).find((item) => key === `espaco:${item.id}`) ?? items.find((item) => item.espaco)?.espaco ?? null;
       const label = espaco
         ? `${espaco.instalacao?.nome ?? 'Instalação'} · ${espaco.nome}`
         : key === '__sem_box__' ? 'Sem espaço atribuído' : key.replace('legado:', '');
       return { key, box: label, items, conflitos: [...conflitos], capacidade: espaco?.capacidade ?? null, ocupacaoMaxima };
     });
-  }, [reservas]);
+  }, [reservas, espacos]);
 
   const alternarInstalacao = async (id: string, activo: boolean) => {
     try {
@@ -207,7 +208,7 @@ export function Ocupacao() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Reservas no período</div><div className="mt-1 text-2xl font-semibold tabular-nums">{reservas.length}</div></CardContent></Card>
-        <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Espaços configurados</div><div className="mt-1 text-2xl font-semibold tabular-nums">{grupos.filter((g) => g.capacidade !== null).length}</div></CardContent></Card>
+        <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Espaços configurados</div><div className="mt-1 text-2xl font-semibold tabular-nums">{espacos?.length ?? 0}</div></CardContent></Card>
         <Card><CardContent className="p-4"><div className="text-sm text-muted-foreground">Possíveis sobreposições</div><div className="mt-1 text-2xl font-semibold tabular-nums">{grupos.reduce((total, g) => total + g.conflitos.length, 0)}</div></CardContent></Card>
       </div>
 
@@ -219,6 +220,7 @@ export function Ocupacao() {
           <Card key={grupo.key}>
             <CardHeader className="pb-3"><CardTitle className="flex items-center justify-between gap-3 text-base"><span className="flex items-center gap-2"><Home className="h-4 w-4" />{grupo.box}</span><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{grupo.items.length} {grupo.items.length === 1 ? 'reserva' : 'reservas'}</Badge>{grupo.capacidade !== null && <Badge variant={grupo.ocupacaoMaxima > grupo.capacidade ? 'destructive' : 'secondary'}>Pico {grupo.ocupacaoMaxima}/{grupo.capacidade}</Badge>}</div></CardTitle></CardHeader>
             <CardContent className="space-y-2">
+              {grupo.items.length === 0 && <p className="text-sm text-muted-foreground">Sem reservas neste período.</p>}
               {grupo.items.map((reserva) => {
                 const conflito = grupo.conflitos.includes(reserva.id);
                 return <div key={reserva.id} className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
