@@ -152,7 +152,9 @@ function CleaningWorkspace() {
     enabled: !!organisationId && canManage,
     queryFn: async () => {
       const { data, error } = await db.from('inspect_cleaning_assignments').select('*')
-        .eq('establishment_id', establishmentId).is('valid_until', null);
+        .eq('establishment_id', establishmentId)
+        .lte('valid_from', new Date().toISOString())
+        .or('valid_until.is.null,valid_until.gt.' + new Date().toISOString());
       if (error) throw error;
       return data as Row[];
     },
