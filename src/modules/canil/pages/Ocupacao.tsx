@@ -73,9 +73,9 @@ export function Ocupacao() {
       });
       const conflitos = new Set<string>();
       items.forEach((item, index) => {
-        if (item.estado === 'cancelada' || item.estado === 'checkout') return;
+        if (item.estado === 'cancelada') return;
         items.slice(0, index).forEach((other) => {
-          if (other.estado === 'cancelada' || other.estado === 'checkout') return;
+          if (other.estado === 'cancelada') return;
           if (item.data_entrada < other.data_saida && item.data_saida > other.data_entrada) {
             conflitos.add(item.id);
             conflitos.add(other.id);
