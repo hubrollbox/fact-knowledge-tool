@@ -140,7 +140,9 @@ function CleaningWorkspace() {
     enabled: !!organisationId && isManager,
     queryFn: async () => {
       const { data, error } = await db.from('inspect_establishment_memberships').select('user_id,role')
-        .eq('establishment_id', establishmentId).eq('role','staff').is('valid_until', null).order('role');
+        .eq('establishment_id', establishmentId).eq('role', 'staff').eq('status', 'active')
+        .lte('valid_from', new Date().toISOString())
+        .or('valid_until.is.null,valid_until.gt.' + new Date().toISOString()).order('role');
       if (error) throw error;
       return data as Row[];
     },
