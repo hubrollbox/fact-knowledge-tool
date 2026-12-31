@@ -8,7 +8,7 @@ import { DashboardWidgetHeader } from '@/components/dashboard/DashboardWidgetHea
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { supabase } from '@/integrations/supabase/client';
 import { sumOutstandingByType } from '@/pages/gestao/financeCalculations';
-import { fetchAllPages } from '@/components/dashboard/financePagination';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 
 type FinanceCapabilityClient = {
   rpc: (fn: 'fkt_finance_can', args: { _workspace_id: string; _capability: 'view_finance' }) =>
