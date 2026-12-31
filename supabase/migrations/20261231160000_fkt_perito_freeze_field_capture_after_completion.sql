@@ -11,6 +11,7 @@ AS $function$
 DECLARE
   _actor uuid := (SELECT auth.uid());
   _observation_id uuid;
+  _inspection_status text;
 BEGIN
   IF _actor IS NULL OR NOT (
     private.workspace_can_write(_workspace_id)
@@ -19,10 +20,11 @@ BEGIN
     RAISE EXCEPTION 'A vistoria não está atribuída a esta conta' USING ERRCODE = '42501';
   END IF;
 
-  IF NOT EXISTS (
-    SELECT 1 FROM public.perito_inspections i
-    WHERE i.id = _inspection_id AND i.workspace_id = _workspace_id AND i.status = 'in_progress'
-  ) THEN
+  SELECT i.status INTO _inspection_status
+  FROM public.perito_inspections i
+  WHERE i.id = _inspection_id AND i.workspace_id = _workspace_id
+  FOR UPDATE;
+  IF _inspection_status IS DISTINCT FROM 'in_progress' THEN
     RAISE EXCEPTION 'Só é possível registar observações numa vistoria em curso' USING ERRCODE = '55000';
   END IF;
 
@@ -56,6 +58,7 @@ AS $function$
 DECLARE
   _actor uuid := (SELECT auth.uid());
   _measurement_id uuid;
+  _inspection_status text;
 BEGIN
   IF _actor IS NULL OR NOT (
     private.workspace_can_write(_workspace_id)
@@ -64,11 +67,12 @@ BEGIN
     RAISE EXCEPTION 'A observação não pertence a uma vistoria atribuída a esta conta' USING ERRCODE = '42501';
   END IF;
 
-  IF NOT EXISTS (
-    SELECT 1 FROM public.perito_observations o
-    JOIN public.perito_inspections i ON i.id = o.inspection_id AND i.workspace_id = o.workspace_id
-    WHERE o.id = _observation_id AND o.workspace_id = _workspace_id AND i.status = 'in_progress'
-  ) THEN
+  SELECT i.status INTO _inspection_status
+  FROM public.perito_observations o
+  JOIN public.perito_inspections i ON i.id = o.inspection_id AND i.workspace_id = o.workspace_id
+  WHERE o.id = _observation_id AND o.workspace_id = _workspace_id
+  FOR UPDATE OF i;
+  IF _inspection_status IS DISTINCT FROM 'in_progress' THEN
     RAISE EXCEPTION 'Só é possível registar medições numa vistoria em curso' USING ERRCODE = '55000';
   END IF;
 
@@ -100,6 +104,7 @@ DECLARE
   _actor uuid := (SELECT auth.uid());
   _evidence_id uuid;
   _path record;
+  _inspection_status text;
 BEGIN
   IF _actor IS NULL OR NOT (
     private.workspace_can_write(_workspace_id)
@@ -108,11 +113,12 @@ BEGIN
     RAISE EXCEPTION 'A observação não pertence a uma vistoria atribuída a esta conta' USING ERRCODE = '42501';
   END IF;
 
-  IF NOT EXISTS (
-    SELECT 1 FROM public.perito_observations o
-    JOIN public.perito_inspections i ON i.id = o.inspection_id AND i.workspace_id = o.workspace_id
-    WHERE o.id = _observation_id AND o.workspace_id = _workspace_id AND i.status = 'in_progress'
-  ) THEN
+  SELECT i.status INTO _inspection_status
+  FROM public.perito_observations o
+  JOIN public.perito_inspections i ON i.id = o.inspection_id AND i.workspace_id = o.workspace_id
+  WHERE o.id = _observation_id AND o.workspace_id = _workspace_id
+  FOR UPDATE OF i;
+  IF _inspection_status IS DISTINCT FROM 'in_progress' THEN
     RAISE EXCEPTION 'Só é possível anexar evidência a uma vistoria em curso' USING ERRCODE = '55000';
   END IF;
 
