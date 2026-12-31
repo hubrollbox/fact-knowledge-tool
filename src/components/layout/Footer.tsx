@@ -10,6 +10,7 @@ export function Footer() {
         </p>
         <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2" aria-label="Navegação institucional">
           <Link to="/ajuda-suporte" className="hover:text-foreground transition-colors">Ajuda e Suporte</Link>
+          <Link to="/portal-info" className="hover:text-foreground transition-colors">FKT Portal</Link>
           <Link to="/contacto" className="hover:text-foreground transition-colors">Contacto</Link>
           <Link to="/seguranca" className="hover:text-foreground transition-colors">Segurança</Link>
           <Link to="/termos" className="hover:text-foreground transition-colors">
