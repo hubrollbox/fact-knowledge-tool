@@ -439,16 +439,20 @@ export function PeritoCampoVistoria() {
             <CardContent className="space-y-3">
               {observation.description && <p className="whitespace-pre-wrap text-sm">{observation.description}</p>}
               {measurements.filter(item => item.observation_id === observation.id).map(item => <div key={item.id} className="rounded-md border p-3 text-sm"><p className="font-medium">Medição · {item.metric}</p><p>{item.measured_value} {item.unit}</p></div>)}
-              <FieldMeasurementForm
-                workspaceId={inspection.workspace_id}
-                observationId={observation.id}
-                onCreated={() => { void queryClient.invalidateQueries({ queryKey: ['perito-field-measurements', inspection.workspace_id, observationIds.join(',')] }); }}
-              />
-              <FieldEvidenceUpload
-                workspaceId={inspection.workspace_id}
-                observationId={observation.id}
-                onUploaded={() => { void queryClient.invalidateQueries({ queryKey: ['perito-field-evidence', inspection.workspace_id, observationIds.join(',')] }); }}
-              />
+              {inspection.status === 'in_progress' && (
+                <>
+                  <FieldMeasurementForm
+                    workspaceId={inspection.workspace_id}
+                    observationId={observation.id}
+                    onCreated={() => { void queryClient.invalidateQueries({ queryKey: ['perito-field-measurements', inspection.workspace_id, observationIds.join(',')] }); }}
+                  />
+                  <FieldEvidenceUpload
+                    workspaceId={inspection.workspace_id}
+                    observationId={observation.id}
+                    onUploaded={() => { void queryClient.invalidateQueries({ queryKey: ['perito-field-evidence', inspection.workspace_id, observationIds.join(',')] }); }}
+                  />
+                </>
+              )}
               {analyses.filter(item => item.observation_id === observation.id).map(item => <div key={item.id} className="rounded-md border p-3 text-sm"><p className="font-medium">{item.entry_type}</p><p className="whitespace-pre-wrap">{item.content}</p>{item.rationale && <p className="mt-1 text-muted-foreground">Fundamentação: {item.rationale}</p>}{item.limitations && <p className="mt-1 text-muted-foreground">Limitações: {item.limitations}</p>}</div>)}
               {evidence.filter(item => item.observation_id === observation.id).map(item => <button key={item.id} type="button" onClick={() => { void openPrivateStorageFile('fkt-perito-evidence', item.storage_path); }} className="block w-full text-left text-sm text-primary underline-offset-4 hover:underline">{item.media_type.startsWith('image/') ? 'Abrir fotografia' : 'Abrir documento'} · {item.caption ?? item.media_type}</button>)}
             </CardContent>
