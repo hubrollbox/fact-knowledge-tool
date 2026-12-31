@@ -142,7 +142,6 @@ export function ClientesConflitosCard() {
                 ))}
               </div>
             )}
-          </div>
           <div className="mt-3 space-y-2 border-t pt-3">
             <p className="text-sm font-medium">Registar decisão da revisão humana</p>
             <p className="text-xs text-muted-foreground">A pesquisa, os resultados encontrados e a decisão ficam associados ao utilizador e à data do registo. A decisão não constitui, por si só, um parecer jurídico.</p>
@@ -157,6 +156,7 @@ export function ClientesConflitosCard() {
             </div>
             <div className="space-y-1"><Label htmlFor="lex-conflito-nota">Nota da revisão (opcional)</Label><Input id="lex-conflito-nota" value={reviewNote} onChange={event => setReviewNote(event.target.value)} maxLength={2000} /></div>
             <div className="flex justify-end"><Button type="button" size="sm" onClick={() => void guardarRevisao()} disabled={!reviewDecision || saveReview.isPending}>{saveReview.isPending ? 'A registar…' : 'Guardar revisão'}</Button></div>
+          </div>
           </div>
         )}
         <div>
