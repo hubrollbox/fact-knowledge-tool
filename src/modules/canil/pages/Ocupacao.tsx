@@ -153,7 +153,7 @@ export function Ocupacao() {
                 toast({ title: 'Não foi possível criar o espaço', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
               }
             }}>
-              <div className="space-y-1"><Label>Instalação</Label><Select value={instalacaoId} onValueChange={setInstalacaoId} disabled={instalacoesLoading || instalacoesError || !instalacoes?.length}><SelectTrigger><SelectValue placeholder="Seleccionar instalação" /></SelectTrigger><SelectContent>{instalacoes?.filter((item) => item.activo).map((item) => <SelectItem key={item.id} value={item.id}>{item.nome}</SelectItem>)}</SelectContent></Select></div>
+              <div className="space-y-1"><Label htmlFor="espaco-instalacao">Instalação</Label><Select value={instalacaoId} onValueChange={setInstalacaoId} disabled={instalacoesLoading || instalacoesError || !instalacoes?.length}><SelectTrigger id="espaco-instalacao"><SelectValue placeholder="Seleccionar instalação" /></SelectTrigger><SelectContent>{instalacoes?.filter((item) => item.activo).map((item) => <SelectItem key={item.id} value={item.id}>{item.nome}</SelectItem>)}</SelectContent></Select></div>
               <div className="space-y-1"><Label htmlFor="espaco-nome">Nome do espaço</Label><Input id="espaco-nome" value={nomeEspaco} onChange={(event) => setNomeEspaco(event.target.value)} required /></div>
               <div className="space-y-1"><Label htmlFor="espaco-capacidade">Capacidade (animais em simultâneo)</Label><Input id="espaco-capacidade" type="number" min="1" step="1" value={capacidadeEspaco} onChange={(event) => setCapacidadeEspaco(event.target.value)} required /></div>
               <Button type="submit" disabled={createEspaco.isPending || !instalacaoId || !nomeEspaco.trim() || !Number.isInteger(Number(capacidadeEspaco)) || Number(capacidadeEspaco) < 1}>Criar espaço</Button>
@@ -189,8 +189,8 @@ export function Ocupacao() {
       </Card>
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 p-4">
-          <div className="space-y-1"><Label htmlFor="ocupacao-desde">Desde</Label><Input id="ocupacao-desde" type="date" value={desde} onChange={(e) => setDesde(e.target.value)} /></div>
-          <div className="space-y-1"><Label htmlFor="ocupacao-ate">Até</Label><Input id="ocupacao-ate" type="date" value={ate} onChange={(e) => setAte(e.target.value)} /></div>
+          <div className="space-y-1"><Label htmlFor="ocupacao-desde">Desde</Label><Input id="ocupacao-desde" type="date" max={ate || undefined} value={desde} onChange={(e) => setDesde(e.target.value)} /></div>
+          <div className="space-y-1"><Label htmlFor="ocupacao-ate">Até</Label><Input id="ocupacao-ate" type="date" min={desde || undefined} value={ate} onChange={(e) => setAte(e.target.value)} /></div>
           <Button variant="outline" onClick={() => { setDesde(today()); setAte(inThirtyDays()); }}><CalendarRange className="mr-2 h-4 w-4" />Próximos 30 dias</Button>
           <div className="flex-1" />
           <Button onClick={() => navigate('/canil/reserva/nova')}><Plus className="mr-2 h-4 w-4" />Nova reserva</Button>
