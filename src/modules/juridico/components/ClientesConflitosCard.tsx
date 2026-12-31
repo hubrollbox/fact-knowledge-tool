@@ -16,7 +16,7 @@ function normalizarIdentidade(value: string) {
 
 export function ClientesConflitosCard() {
   const navigate = useNavigate();
-  const { data: clientes = [], isLoading } = useClientesLex();
+  const { data: clientes = [], isLoading, isError: clientesError, refetch: refetchClientes } = useClientesLex();
   const create = useCreateClienteLex();
   const update = useUpdateClienteLex();
   const search = usePesquisarConflitosLex();
@@ -126,7 +126,12 @@ export function ClientesConflitosCard() {
         )}
         <div>
           <p className="mb-2 text-sm font-medium">Clientes registados ({clientes.length})</p>
-          {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : clientes.length === 0 ? (
+          {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : clientesError ? (
+            <div className="flex flex-wrap items-center gap-2 text-sm" role="alert">
+              <span className="text-destructive">Não foi possível carregar o cadastro de clientes.</span>
+              <Button type="button" size="sm" variant="outline" onClick={() => void refetchClientes()}>Tentar novamente</Button>
+            </div>
+          ) : clientes.length === 0 ? (
             <p className="text-sm text-muted-foreground">Ainda não existem clientes no cadastro deste workspace.</p>
           ) : (
             <div className="grid gap-2 sm:grid-cols-2">
