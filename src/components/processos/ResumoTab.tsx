@@ -3,6 +3,7 @@ import { FileText, BookOpen, ArrowRightLeft, CheckCircle2, Clock, User, AlignLef
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 import { formatarData } from '@/lib/utils-fkt';
 import type { Dossier } from '@/types';
 
@@ -45,14 +46,14 @@ export function ResumoTab({ processoId, processo, onNavigateTab }: ResumoTabProp
     const fetchData = async () => {
       setLoading(true);
       const [
-        { count: factosCount },
-        { count: issuesCount },
-        { count: rulesCount },
-        { count: appsCount },
-        { data: issuesForConc },
-        { count: docsCount },
-        { data: docs },
-        { data: factos },
+        { count: factosCount, error: factosError },
+        { count: issuesCount, error: issuesError },
+        { count: rulesCount, error: rulesError },
+        { count: appsCount, error: appsError },
+        { data: issuesForConc, error: issuesForConcError },
+        { count: docsCount, error: docsCountError },
+        { data: docs, error: docsError },
+        { data: factos, error: factosError },
       ] = await Promise.all([
         supabase.from('factos').select('*', { count: 'exact', head: true }).eq('dossier_id', processoId),
         supabase.from('issues').select('*', { count: 'exact', head: true }).eq('dossier_id', processoId),
@@ -64,11 +65,15 @@ export function ResumoTab({ processoId, processo, onNavigateTab }: ResumoTabProp
         supabase.from('factos').select('id, descricao, data_facto, created_at').eq('dossier_id', processoId).order('data_facto', { ascending: false, nullsFirst: false }).limit(5),
       ]);
 
+      const queryErrors = [factosError, issuesError, rulesError, appsError, issuesForConcError, docsCountError, docsError, factosError];
+      if (queryErrors.some(Boolean)) toast.error('Não foi possível carregar todos os dados do resumo jurídico. Actualize a página e tente novamente.');
+
       let concCount = 0;
       if (issuesForConc && issuesForConc.length > 0) {
         const issueIds = issuesForConc.map(i => i.id);
-        const { count } = await supabase.from('conclusoes').select('*', { count: 'exact', head: true }).in('issue_id', issueIds);
-        concCount = count || 0;
+        const { count, error: conclusoesError } = await supabase.from('conclusoes').select('*', { count: 'exact', head: true }).in('issue_id', issueIds);
+        if (conclusoesError) toast.error('Não foi possível carregar a contagem de conclusões.');
+        else concCount = count || 0;
       }
 
       setCounts({
