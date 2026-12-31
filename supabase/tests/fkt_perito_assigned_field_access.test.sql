@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(22);
+SELECT plan(25);
 
 SELECT ok(
   to_regprocedure('private.perito_user_can_read_inspection(uuid,uuid)') IS NOT NULL
@@ -74,10 +74,10 @@ VALUES
  ('b6900000-0000-4000-8000-000000000001','c6900000-0000-4000-8000-000000000001','d6900000-0000-4000-8000-000000000001'),
  ('b6900000-0000-4000-8000-000000000001','c6900000-0000-4000-8000-000000000002','d6900000-0000-4000-8000-000000000002');
 
-INSERT INTO public.perito_inspections (id,workspace_id,case_id,lead_technician_id,created_by)
+INSERT INTO public.perito_inspections (id,workspace_id,case_id,lead_technician_id,status,created_by)
 VALUES
- ('e6900000-0000-4000-8000-000000000001','b6900000-0000-4000-8000-000000000001','c6900000-0000-4000-8000-000000000001',NULL,'a6900000-0000-4000-8000-000000000001'),
- ('e6900000-0000-4000-8000-000000000002','b6900000-0000-4000-8000-000000000001','c6900000-0000-4000-8000-000000000002',NULL,'a6900000-0000-4000-8000-000000000001');
+ ('e6900000-0000-4000-8000-000000000001','b6900000-0000-4000-8000-000000000001','c6900000-0000-4000-8000-000000000001',NULL,'in_progress','a6900000-0000-4000-8000-000000000001'),
+ ('e6900000-0000-4000-8000-000000000002','b6900000-0000-4000-8000-000000000001','c6900000-0000-4000-8000-000000000002',NULL,'planned','a6900000-0000-4000-8000-000000000001');
 
 INSERT INTO public.perito_observations (id,workspace_id,inspection_id,title,description,created_by)
 VALUES
@@ -184,6 +184,42 @@ SELECT lives_ok(
   'Largura', 1.8, 'mm', 'Medição directa', 'Fissurómetro', now()
  )$test$,
  'Assigned technician can create a measurement on an assigned observation'
+);
+
+RESET ROLE;
+UPDATE public.perito_inspections SET status = 'completed'
+WHERE id = 'e6900000-0000-4000-8000-000000000001';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a6900000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims','{"sub":"a6900000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+
+SELECT throws_ok(
+ $test$SELECT public.perito_field_create_observation(
+  'b6900000-0000-4000-8000-000000000001',
+  'e6900000-0000-4000-8000-000000000001',
+  'Após conclusão', 'Não deve ser permitido acrescentar observações.'
+ )$test$,
+ '55000', NULL,
+ 'Assigned technician cannot add observations after inspection completion'
+);
+
+SELECT throws_ok(
+ $test$SELECT public.perito_field_create_measurement(
+  'b6900000-0000-4000-8000-000000000001',
+  'f6900000-0000-4000-8000-000000000001',
+  'Largura', 2.1, 'mm'
+ )$test$,
+ '55000', NULL,
+ 'Assigned technician cannot add measurements after inspection completion'
+);
+
+SELECT is(
+ public.fkt_vault_can_upload_perito_evidence(
+  'b6900000-0000-4000-8000-000000000001',
+  'f6900000-0000-4000-8000-000000000001'
+ ),
+ false,
+ 'Evidence upload preflight rejects completed inspections'
 );
 
 SELECT throws_ok(
