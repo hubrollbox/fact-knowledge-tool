@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions,public;
 
 BEGIN;
-SELECT plan(35);
+SELECT plan(36);
 
 SELECT has_table('public','inspect_nonconformity_actions','Tabela de acções correctivas existe');
 SELECT has_table('public','inspect_nonconformity_verifications','Tabela de verificações de eficácia existe');
@@ -21,9 +21,9 @@ SELECT ok(NOT has_table_privilege('anon','public.inspect_nonconformity_actions',
  'anon não tem acesso');
 
 SELECT ok(has_table_privilege('authenticated','public.inspect_nonconformity_actions','SELECT')
- AND has_any_column_privilege('authenticated','public.inspect_nonconformity_actions','INSERT')
- AND has_any_column_privilege('authenticated','public.inspect_nonconformity_actions','UPDATE'),
- 'authenticated tem apenas operações previstas sobre acções');
+ AND NOT has_any_column_privilege('authenticated','public.inspect_nonconformity_actions','INSERT')
+ AND NOT has_any_column_privilege('authenticated','public.inspect_nonconformity_actions','UPDATE'),
+ 'authenticated só lê; escrita de acções exclusivamente via RPC');
 
 SELECT ok(NOT has_table_privilege('authenticated','public.inspect_nonconformity_actions','DELETE'),
  'não existe DELETE directo de acções');
@@ -124,6 +124,13 @@ SELECT ok((SELECT prosecdef FROM pg_proc WHERE oid='private.inspect_record_nonco
 SELECT ok((SELECT prosecdef FROM pg_proc WHERE oid='private.inspect_record_nonconformity_verification_event()'::regprocedure)
  AND (SELECT proconfig @> ARRAY['search_path=""'] FROM pg_proc WHERE oid='private.inspect_record_nonconformity_verification_event()'::regprocedure),
  'trigger de histórico de eficácia usa search_path vazio');
+
+SELECT ok(
+ has_function_privilege('authenticated','public.inspect_create_nonconformity_action(uuid,text,text,text,uuid,timestamp with time zone)','EXECUTE')
+ AND has_function_privilege('authenticated','public.inspect_complete_nonconformity_action(uuid,text)','EXECUTE')
+ AND NOT has_function_privilege('anon','public.inspect_create_nonconformity_action(uuid,text,text,text,uuid,timestamp with time zone)','EXECUTE'),
+ 'atribuição e conclusão apenas por RPC autenticada'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
