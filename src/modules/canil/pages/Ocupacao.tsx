@@ -61,7 +61,7 @@ export function Ocupacao() {
     });
     return [...map.entries()].map(([key, items]) => {
       const eventos = items
-        .filter((item) => item.estado !== 'cancelada' && item.estado !== 'checkout')
+        .filter((item) => item.estado !== 'cancelada')
         .flatMap((item) => [{ data: item.data_entrada, delta: 1 }, { data: item.data_saida, delta: -1 }])
         .sort((a, b) => a.data.localeCompare(b.data) || a.delta - b.delta);
       let ocupacao = 0;
