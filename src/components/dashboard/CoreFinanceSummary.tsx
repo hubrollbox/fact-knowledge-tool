@@ -8,6 +8,7 @@ import { DashboardWidgetHeader } from '@/components/dashboard/DashboardWidgetHea
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { supabase } from '@/integrations/supabase/client';
 import { sumOutstandingByType } from '@/pages/gestao/financeCalculations';
+import { fetchAllPages } from '@/components/dashboard/financePagination';
 
 type FinanceCapabilityClient = {
   rpc: (fn: 'fkt_finance_can', args: { _workspace_id: string; _capability: 'view_finance' }) =>
@@ -43,19 +44,6 @@ function todayKey() {
   return localDateKey(new Date());
 }
 
-async function fetchAllPages<T>(
-  fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
-): Promise<T[]> {
-  const pageSize = 1000;
-  const rows: T[] = [];
-  for (let from = 0; ; from += pageSize) {
-    const { data, error } = await fetchPage(from, from + pageSize - 1);
-    if (error) throw error;
-    const page = data ?? [];
-    rows.push(...page);
-    if (page.length < pageSize) return rows;
-  }
-}
 
 function formatAmount(value: number, asset: string) {
   try {
@@ -112,19 +100,23 @@ export function CoreFinanceSummary() {
         fetchAllPages<Account>((from, to) => supabase.from('finance_accounts')
           .select('id,asset_code,opening_balance,opening_balance_date')
           .eq('workspace_id', workspaceId!)
+          .order('id', { ascending: true })
           .range(from, to)),
         fetchAllPages<Item>((from, to) => supabase.from('finance_items')
           .select('id,item_type,amount,asset_code')
           .eq('workspace_id', workspaceId!)
           .eq('status', 'open')
+          .order('id', { ascending: true })
           .range(from, to)),
         fetchAllPages<Allocation>((from, to) => supabase.from('finance_allocations')
-          .select('item_id,amount')
+          .select('id,item_id,amount')
           .eq('workspace_id', workspaceId!)
+          .order('id', { ascending: true })
           .range(from, to)),
         fetchAllPages<Transaction>((from, to) => supabase.from('finance_transactions')
-          .select('account_id,transaction_type,transaction_date,amount,asset_code')
+          .select('id,account_id,transaction_type,transaction_date,amount,asset_code')
           .eq('workspace_id', workspaceId!)
+          .order('id', { ascending: true })
           .range(from, to)),
       ]);
 
