@@ -422,11 +422,15 @@ export function PeritoCampoVistoria() {
         {technicianQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar…</p> : technicianQuery.isError ? <div className="flex items-center gap-2"><p className="text-sm text-destructive">Não foi possível carregar o responsável.</p><Button size="sm" variant="outline" onClick={() => void technicianQuery.refetch()}>Tentar novamente</Button></div> : <p className="text-sm font-medium">{technicianQuery.data ?? 'Sem técnico atribuído'}</p>}
       </CardContent></Card>
       {inspection.property_id && <Card><CardContent className="flex items-start gap-3 py-4"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" /><div><p className="text-xs text-muted-foreground">Imóvel da vistoria</p><p className="font-medium">{propertyQuery.data?.address ?? 'Imóvel associado'}</p><p className="text-xs text-muted-foreground">{[propertyQuery.data?.postal_code, propertyQuery.data?.locality].filter(Boolean).join(' · ')}</p></div></CardContent></Card>}
-      <FieldObservationForm
-        workspaceId={inspection.workspace_id}
-        inspectionId={inspection.id}
-        onCreated={() => { void queryClient.invalidateQueries({ queryKey: ['perito-field-observations', inspection.workspace_id, inspectionId] }); }}
-      />
+      {inspection.status === 'in_progress' ? (
+        <FieldObservationForm
+          workspaceId={inspection.workspace_id}
+          inspectionId={inspection.id}
+          onCreated={() => { void queryClient.invalidateQueries({ queryKey: ['perito-field-observations', inspection.workspace_id, inspectionId] }); }}
+        />
+      ) : (
+        <Card><CardContent className="py-3 text-sm text-muted-foreground">A vistoria não está em curso. O registo de novas observações, medições e evidências está encerrado; o histórico permanece disponível para consulta.</CardContent></Card>
+      )}
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Observações e evidências</h2>
         {(observationsQuery.data ?? []).length === 0 ? <Card><CardContent className="py-5 text-sm text-muted-foreground">Ainda não existem observações registadas.</CardContent></Card> : (observationsQuery.data ?? []).map(observation => (
