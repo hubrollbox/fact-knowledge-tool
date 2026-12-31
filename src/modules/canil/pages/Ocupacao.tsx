@@ -69,15 +69,22 @@ export function Ocupacao() {
         ocupacao += evento.delta;
         ocupacaoMaxima = Math.max(ocupacaoMaxima, ocupacao);
       });
-      const conflitos = items.filter((item, index) => item.estado !== 'cancelada' && item.estado !== 'checkout' && items.slice(0, index).some((other) =>
-        other.estado !== 'cancelada' && other.estado !== 'checkout' &&
-        item.data_entrada < other.data_saida && item.data_saida > other.data_entrada
-      )).map((item) => item.id);
+      const conflitos = new Set<string>();
+      items.forEach((item, index) => {
+        if (item.estado === 'cancelada' || item.estado === 'checkout') return;
+        items.slice(0, index).forEach((other) => {
+          if (other.estado === 'cancelada' || other.estado === 'checkout') return;
+          if (item.data_entrada < other.data_saida && item.data_saida > other.data_entrada) {
+            conflitos.add(item.id);
+            conflitos.add(other.id);
+          }
+        });
+      });
       const espaco = items.find((item) => item.espaco)?.espaco ?? null;
       const label = espaco
         ? `${espaco.instalacao?.nome ?? 'Instalação'} · ${espaco.nome}`
         : key === '__sem_box__' ? 'Sem espaço atribuído' : key.replace('legado:', '');
-      return { key, box: label, items, conflitos, capacidade: espaco?.capacidade ?? null, ocupacaoMaxima };
+      return { key, box: label, items, conflitos: [...conflitos], capacidade: espaco?.capacidade ?? null, ocupacaoMaxima };
     });
   }, [reservas]);
 
