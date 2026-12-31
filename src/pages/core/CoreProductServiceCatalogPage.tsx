@@ -243,8 +243,8 @@ export default function CoreProductServiceCatalogPage() {
       const result = table === 'core_units'
         ? await supabase.from('core_units').update(payload).eq('id', id).eq('workspace_id', workspace.id).select('id').single()
         : table === 'core_catalog_categories'
-          ? await supabase.from('core_catalog_categories').update(payload).eq('id', id).eq('workspace_id', workspace.id)
-          : await supabase.from('core_tax_profiles').update(payload).eq('id', id).eq('workspace_id', workspace.id);
+          ? await supabase.from('core_catalog_categories').update(payload).eq('id', id).eq('workspace_id', workspace.id).select('id').single()
+          : await supabase.from('core_tax_profiles').update(payload).eq('id', id).eq('workspace_id', workspace.id).select('id').single();
       if (result.error) toast.error('Não foi possível alterar o estado: ' + result.error.message);
       else await load();
     } catch {
