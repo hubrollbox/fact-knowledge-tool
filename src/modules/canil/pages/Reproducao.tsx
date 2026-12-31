@@ -60,6 +60,17 @@ export function Reproducao() {
   const eventosComDataPrevista = (eventos ?? [])
     .filter((event) => event.data_prevista)
     .sort((a, b) => (a.data_prevista ?? '').localeCompare(b.data_prevista ?? ''));
+  const hoje = format(new Date(), 'yyyy-MM-dd');
+  const tiposDeAcompanhamento = new Set(['gestacao_confirmada', 'nao_gestante', 'acompanhamento_terminado']);
+  const alertasEstimativasUltrapassadas = eventosComDataPrevista.filter((event) =>
+    !!event.data_prevista &&
+    event.data_prevista < hoje &&
+    !(eventos ?? []).some((seguimento) =>
+      seguimento.animal_id === event.animal_id &&
+      tiposDeAcompanhamento.has(seguimento.tipo) &&
+      seguimento.data_evento >= event.data_prevista!
+    )
+  );
 
   const set = (key: keyof EventForm, value: string) => setForm((current) => ({ ...current, [key]: value }));
   const reset = () => { setForm(emptyForm()); setEditingId(null); };
@@ -140,6 +151,20 @@ export function Reproducao() {
             <div className="sm:col-span-2 flex justify-end gap-2">{editingId && <Button type="button" variant="outline" onClick={reset}>Cancelar edição</Button>}<Button type="submit" disabled={animaisLoading || animaisError || create.isPending || update.isPending || !form.data_evento || !form.animal_id || (form.tipo === 'acasalamento' && !form.parceiro_animal_id)}>{editingId ? 'Guardar correcção' : 'Registar acontecimento'}</Button></div>
           </form>
         </CardContent></Card>
+      )}
+      {alertasEstimativasUltrapassadas.length > 0 && (
+        <section className="space-y-3" aria-labelledby="repro-alertas-estimativas">
+          <h2 id="repro-alertas-estimativas" className="text-lg font-semibold">Estimativas que exigem revisão</h2>
+          <Card><CardContent className="space-y-3 p-4">
+            <p className="text-sm text-muted-foreground">A data prevista já passou e não existe um acontecimento posterior de acompanhamento registado para o animal. Confirme o estado e actualize o registo; a data, por si só, não confirma qualquer resultado.</p>
+            {alertasEstimativasUltrapassadas.map((event) => (
+              <div key={event.id} className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+                <div className="min-w-0"><p className="font-medium">{event.animal?.nome ?? 'Animal indisponível'} · {eventLabel(event.tipo)}</p><p className="text-xs text-muted-foreground">Data prevista ultrapassada: {dateLabel(event.data_prevista)}</p></div>
+                {canWrite && <Button size="sm" variant="outline" onClick={() => startEdit(event)}>Rever registo</Button>}
+              </div>
+            ))}
+          </CardContent></Card>
+        </section>
       )}
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Datas previstas registadas</h2>
