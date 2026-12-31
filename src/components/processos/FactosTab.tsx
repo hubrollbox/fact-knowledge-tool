@@ -222,13 +222,14 @@ export function FactosTab({ processoId, labels }: Props) {
                   </div>
 
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(f)}>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Editar facto: ${f.descricao}`} onClick={() => openEdit(f)}>
                       <Pencil className="h-3 w-3" />
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
                       className="h-7 w-7 text-destructive hover:text-destructive"
+                      aria-label={`Eliminar facto: ${f.descricao}`}
                       onClick={() => handleDelete(f.id)}
                     >
                       <Trash2 className="h-3 w-3" />
@@ -249,8 +250,9 @@ export function FactosTab({ processoId, labels }: Props) {
 
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label>{l.descricaoLabel}</Label>
+              <Label htmlFor="facto-descricao">{l.descricaoLabel}</Label>
               <Textarea
+                id="facto-descricao"
                 value={form.descricao}
                 onChange={(e) => setForm((f) => ({ ...f, descricao: e.target.value }))}
                 placeholder={l.descricaoPlaceholder}
@@ -261,8 +263,9 @@ export function FactosTab({ processoId, labels }: Props) {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Data</Label>
+                <Label htmlFor="facto-data">Data</Label>
                 <Input
+                  id="facto-data"
                   type="date"
                   value={form.data_facto}
                   onChange={(e) => setForm((f) => ({ ...f, data_facto: e.target.value }))}
@@ -270,14 +273,14 @@ export function FactosTab({ processoId, labels }: Props) {
               </div>
 
               <div className="space-y-2">
-                <Label>Certeza</Label>
+                <Label htmlFor="facto-certeza">Certeza</Label>
                 <Select
                   value={form.grau_certeza}
                   onValueChange={(v) =>
                     setForm((f) => ({ ...f, grau_certeza: v as GrauCerteza }))
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="facto-certeza">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -292,8 +295,9 @@ export function FactosTab({ processoId, labels }: Props) {
             </div>
 
             <div className="space-y-2">
-              <Label>Observações</Label>
+              <Label htmlFor="facto-observacoes">Observações</Label>
               <Textarea
+                id="facto-observacoes"
                 value={form.observacoes}
                 onChange={(e) =>
                   setForm((f) => ({ ...f, observacoes: e.target.value }))
