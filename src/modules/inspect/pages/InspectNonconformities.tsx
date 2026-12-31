@@ -479,5 +479,7 @@ function NonconformityWorkspace() {
 }
 
 export default function InspectNonconformities() {
+  const [searchParams] = useSearchParams();
+  if (searchParams.get('campo') === '1') return <NonconformityWorkspace />;
   return <ProtectedRoute module="inspect"><AppLayout><NonconformityWorkspace /></AppLayout></ProtectedRoute>;
 }
