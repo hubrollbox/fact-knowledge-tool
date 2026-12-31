@@ -148,7 +148,7 @@ export default function CoreProductServiceCatalogPage() {
         default_tax_profile_id: form.default_tax_profile_id || null,
       };
       const result = editing
-        ? await supabase.from('core_catalog_items').update(payload).eq('id', editing).eq('workspace_id', workspace.id)
+        ? await supabase.from('core_catalog_items').update(payload).eq('id', editing).eq('workspace_id', workspace.id).select('id').single()
         : await supabase.from('core_catalog_items').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
       if (result.error) {
         toast.error('Não foi possível guardar: ' + result.error.message);
