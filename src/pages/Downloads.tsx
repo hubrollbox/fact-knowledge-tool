@@ -54,6 +54,17 @@ export default function Downloads() {
             <CardHeader><CardTitle>Android</CardTitle></CardHeader>
             <CardContent className="space-y-3">
               <p className="text-sm text-muted-foreground">APK assinada v1.0.0, publicada em 30/12/2026. A instalação e o arranque inicial foram confirmados num dispositivo Android; a validação funcional completa e a actualização entre versões continuam em curso.</p>
+              <div className="space-y-2 rounded-md border border-border p-3 text-sm">
+                <p className="font-medium">Requisitos mínimos</p>
+                <p className="text-muted-foreground">Android 8.0 ou posterior (API 26+), com Android System WebView/Chrome actualizado. O suporte mínimo corresponde à versão Capacitor 9.2.1 usada no workflow de compilação.</p>
+                <p className="font-medium">Novidades da versão 1.0.0 — avaliação</p>
+                <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+                  <li>Primeira versão instalável do FKT Campo, com interface e navegação próprias para utilização móvel.</li>
+                  <li>Utiliza a conta, o workspace e as permissões da plataforma FKT; as funcionalidades disponíveis dependem dos módulos activos e dos acessos atribuídos.</li>
+                  <li>Não inclui modo offline.</li>
+                  <li>O envio de ficheiros, fotografias e evidências permanece indisponível enquanto o controlo antimalware transversal não estiver validado.</li>
+                </ul>
+              </div>
               <DownloadLink href="https://github.com/hubrollbox/fact-knowledge-tool/releases/download/campo-v1.0.0/fkt-campo-android-release.apk">Descarregar para Android</DownloadLink>
               <div className="space-y-1 rounded-md border border-border p-3 text-sm">
                 <p className="font-medium">Verificação SHA-256 da APK</p>
