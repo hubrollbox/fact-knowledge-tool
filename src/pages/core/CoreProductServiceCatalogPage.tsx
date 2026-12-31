@@ -172,7 +172,7 @@ export default function CoreProductServiceCatalogPage() {
   const toggleItem = async (item: Item) => {
     if (!workspace?.id || !canWrite) return;
     try {
-      const { error } = await supabase.from('core_catalog_items').update({ is_active: !item.is_active }).eq('id', item.id).eq('workspace_id', workspace.id);
+      const { error } = await supabase.from('core_catalog_items').update({ is_active: !item.is_active }).eq('id', item.id).eq('workspace_id', workspace.id).select('id').single();
       if (error) toast.error('Não foi possível alterar o estado: ' + error.message);
       else { toast.success(item.is_active ? 'Artigo desactivado.' : 'Artigo activado.'); await load(); }
     } catch {
@@ -187,7 +187,7 @@ export default function CoreProductServiceCatalogPage() {
     try {
       const payload = { code: unitForm.code.trim().toLowerCase(), name: unitForm.name.trim(), dimension: unitForm.dimension.trim() || null };
       const result = editingUnit
-        ? await supabase.from('core_units').update(payload).eq('id', editingUnit).eq('workspace_id', workspace.id)
+        ? await supabase.from('core_units').update(payload).eq('id', editingUnit).eq('workspace_id', workspace.id).select('id').single()
         : await supabase.from('core_units').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
       if (result.error) toast.error('Não foi possível guardar a unidade: ' + result.error.message);
       else { setUnitForm(blankUnit); setEditingUnit(null); toast.success(editingUnit ? 'Unidade actualizada.' : 'Unidade criada.'); await load(); }
@@ -205,7 +205,7 @@ export default function CoreProductServiceCatalogPage() {
     try {
       const payload = { name: categoryForm.name.trim(), applies_to: categoryForm.applies_to };
       const result = editingCategory
-        ? await supabase.from('core_catalog_categories').update(payload).eq('id', editingCategory).eq('workspace_id', workspace.id)
+        ? await supabase.from('core_catalog_categories').update(payload).eq('id', editingCategory).eq('workspace_id', workspace.id).select('id').single()
         : await supabase.from('core_catalog_categories').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
       if (result.error) toast.error('Não foi possível guardar a categoria: ' + result.error.message);
       else { setCategoryForm(blankCategory); setEditingCategory(null); toast.success(editingCategory ? 'Categoria actualizada.' : 'Categoria criada.'); await load(); }
@@ -225,7 +225,7 @@ export default function CoreProductServiceCatalogPage() {
     try {
       const payload = { code: taxForm.code.trim().toUpperCase(), name: taxForm.name.trim(), country_code: taxForm.country_code.trim().toUpperCase(), region: taxForm.region.trim() || null, treatment: taxForm.treatment, rate };
       const result = editingTax
-        ? await supabase.from('core_tax_profiles').update(payload).eq('id', editingTax).eq('workspace_id', workspace.id)
+        ? await supabase.from('core_tax_profiles').update(payload).eq('id', editingTax).eq('workspace_id', workspace.id).select('id').single()
         : await supabase.from('core_tax_profiles').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
       if (result.error) toast.error('Não foi possível guardar o perfil fiscal: ' + result.error.message);
       else { setTaxForm(blankTax); setEditingTax(null); toast.success(editingTax ? 'Perfil fiscal actualizado.' : 'Perfil fiscal criado.'); await load(); }
@@ -241,7 +241,7 @@ export default function CoreProductServiceCatalogPage() {
     try {
       const payload = { is_active: !active };
       const result = table === 'core_units'
-        ? await supabase.from('core_units').update(payload).eq('id', id).eq('workspace_id', workspace.id)
+        ? await supabase.from('core_units').update(payload).eq('id', id).eq('workspace_id', workspace.id).select('id').single()
         : table === 'core_catalog_categories'
           ? await supabase.from('core_catalog_categories').update(payload).eq('id', id).eq('workspace_id', workspace.id)
           : await supabase.from('core_tax_profiles').update(payload).eq('id', id).eq('workspace_id', workspace.id);
