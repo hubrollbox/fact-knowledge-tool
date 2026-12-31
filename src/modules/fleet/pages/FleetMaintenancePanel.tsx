@@ -210,7 +210,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
       const dueDescription = [
         'Manutenção Fleet: ' + assetLabel,
         plan.due_date ? 'Data prevista: ' + new Date(plan.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : '',
-        plan.due_odometer !== null ? 'Odómetro previsto: ' + Number(plan.due_odometer).toLocaleString('pt-PT') + ' km' : '',
+        plan.due_odometer !== null ? 'Leitura de contador prevista: ' + Number(plan.due_odometer).toLocaleString('pt-PT') : '',
         plan.notes?.trim() || '',
       ].filter(Boolean).join('\n');
       const { error } = await coreTasksDb.from('core_tasks').insert({
@@ -325,8 +325,8 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
             <CalendarClock className="h-4 w-4 text-muted-foreground" />
             <div className="min-w-0 flex-1">
               <p className="font-medium">{plan.title}</p>
-              <p className="text-sm text-muted-foreground">{assetName(plan.asset_id)}{plan.due_date ? ' · Data: ' + new Date(plan.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : ''}{plan.due_odometer !== null ? ' · Limite: ' + plan.due_odometer.toLocaleString('pt-PT') + ' km' : ''}</p>
-              {plan.due_odometer !== null && <p className="mt-1 text-xs text-muted-foreground">{latestReading ? 'Última leitura: ' + Number(latestReading.odometer_reading).toLocaleString('pt-PT') + ' km · ' + new Date(latestReading.occurred_at).toLocaleDateString('pt-PT') + (Number(latestReading.odometer_reading) >= Number(plan.due_odometer) ? ' · Limite atingido' : ' · Faltam ' + (Number(plan.due_odometer) - Number(latestReading.odometer_reading)).toLocaleString('pt-PT') + ' km') : 'Sem leitura de odómetro registada.'}</p>}
+              <p className="text-sm text-muted-foreground">{assetName(plan.asset_id)}{plan.due_date ? ' · Data: ' + new Date(plan.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : ''}{plan.due_odometer !== null ? ' · Limite do contador: ' + plan.due_odometer.toLocaleString('pt-PT') : ''}</p>
+              {plan.due_odometer !== null && <p className="mt-1 text-xs text-muted-foreground">{latestReading ? 'Última leitura do contador: ' + Number(latestReading.odometer_reading).toLocaleString('pt-PT') + ' · ' + new Date(latestReading.occurred_at).toLocaleDateString('pt-PT') + (Number(latestReading.odometer_reading) >= Number(plan.due_odometer) ? ' · Limite atingido' : ' · Faltam ' + (Number(plan.due_odometer) - Number(latestReading.odometer_reading)).toLocaleString('pt-PT') + ' unidades') : 'Sem leitura de contador registada.'}</p>}
               {overdue && <p className="mt-1 text-xs font-medium text-destructive">Motivo: {overdueReasons}.</p>}
               {odometerQuery.isError && plan.due_odometer !== null && <p className="mt-1 text-xs text-destructive">Não foi possível verificar o odómetro.</p>}
               {plan.notes && <p className="mt-1 text-xs text-muted-foreground">{plan.notes}</p>}
@@ -350,9 +350,9 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
             <div className="space-y-1"><Label htmlFor="fleet-maintenance-title">Intervenção</Label><Input id="fleet-maintenance-title" value={title} onChange={event => setTitle(event.target.value)} maxLength={180} placeholder="Ex.: revisão periódica" /></div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1"><Label htmlFor="fleet-maintenance-date">Data prevista</Label><Input id="fleet-maintenance-date" type="date" value={dueDate} onChange={event => setDueDate(event.target.value)} /></div>
-              <div className="space-y-1"><Label htmlFor="fleet-maintenance-odometer">Odómetro previsto</Label><Input id="fleet-maintenance-odometer" inputMode="decimal" value={dueOdometer} onChange={event => setDueOdometer(event.target.value)} placeholder="Opcional" /></div>
+              <div className="space-y-1"><Label htmlFor="fleet-maintenance-odometer">Leitura prevista do contador</Label><Input id="fleet-maintenance-odometer" inputMode="decimal" value={dueOdometer} onChange={event => setDueOdometer(event.target.value)} placeholder="Opcional" /></div>
             </div>
-            <p className="text-xs text-muted-foreground">Pode definir uma data, um valor de odómetro ou ambos. Se usar ambos, o plano fica associado aos dois critérios.</p>
+            <p className="text-xs text-muted-foreground">Pode definir uma data, uma leitura do contador ou ambos. A unidade deve corresponder ao contador utilizado pelo activo (por exemplo, quilómetros ou horas de funcionamento).</p>
             <div className="space-y-1"><Label htmlFor="fleet-maintenance-notes">Notas</Label><Textarea id="fleet-maintenance-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={2000} /></div>
           </div>
           <DialogFooter><Button variant="outline" onClick={() => { setDialogOpen(false); setEditingPlan(null); setAssetId(''); setTitle(''); setDueDate(''); setDueOdometer(''); setNotes(''); }}>Fechar</Button><Button onClick={() => void (editingPlan ? savePlanChanges() : createPlan())} disabled={!assetId || !title.trim() || (!dueDate && !dueOdometer.trim())}>{editingPlan ? 'Guardar alterações' : 'Agendar'}</Button></DialogFooter>
