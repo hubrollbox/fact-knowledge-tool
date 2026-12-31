@@ -32,7 +32,7 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
   const [areaStart, setAreaStart] = useState<{ x: number; y: number } | null>(null);
   const [draftArea, setDraftArea] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['works-drawing-markers', workspaceId, obraId],
     enabled: !!workspaceId && !!obraId,
     queryFn: async () => {
@@ -227,6 +227,7 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
   };
 
   if (isLoading) return <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A carregar plantas…</div>;
+  if (isError) return <div className="flex flex-wrap items-center gap-2 text-sm" role="alert"><span className="text-destructive">Não foi possível carregar as plantas e respectivas marcações.</span><Button type="button" size="sm" variant="outline" onClick={() => void refetch()}>Tentar novamente</Button></div>;
   if (!documents.length) return <p className="text-sm text-muted-foreground">Ainda não existem desenhos técnicos arquivados nesta obra. Arquive primeiro um PDF ou uma imagem na secção Documentos.</p>;
 
   return (
