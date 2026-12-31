@@ -239,7 +239,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
       if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     };
-    const headers = ['Activo', 'Intervenção', 'Data prevista', 'Odómetro previsto', 'Última leitura registada', 'Estado', 'Concluída em', 'Notas'];
+    const headers = ['Activo', 'Intervenção', 'Data prevista', 'Leitura prevista do contador', 'Última leitura registada', 'Estado', 'Concluída em', 'Notas'];
     const rows = visiblePlans.map(plan => [
       assetName(plan.asset_id), plan.title, plan.due_date, plan.due_odometer,
       latestOdometerByAsset.get(plan.asset_id)?.odometer_reading ?? null,
