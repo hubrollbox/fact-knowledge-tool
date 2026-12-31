@@ -33,7 +33,7 @@ function localDateTimeValue() {
 function InspectReceivingWorkspace() {
   const [searchParams] = useSearchParams();
   const fieldMode = searchParams.get('campo') === '1';
-  const { workspace, activeModules } = useModuloActivo();
+  const { workspace, activeModules, isLoading: contextLoading, isError: contextError, isModulesError, error: contextErrorDetails, refetchModules } = useModuloActivo();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [establishmentId, setEstablishmentId] = useState('');
@@ -301,6 +301,10 @@ function InspectReceivingWorkspace() {
     window.print();
     setShowPrintReport(false);
   }, [showPrintReport, pageQueriesLoading, failedQueries.length, currentReceipt]);
+
+  if (contextLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
+
+  if (contextError) return <div className="mx-auto max-w-2xl p-6"><Card role="alert"><CardHeader><CardTitle>Não foi possível confirmar o acesso ao Inspect</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">{contextErrorDetails instanceof Error ? contextErrorDetails.message : 'Confirme a ligação e tente novamente.'}</p><Button type="button" variant="outline" onClick={() => { if (isModulesError) void refetchModules(); else window.location.reload(); }}>Tentar novamente</Button></CardContent></Card></div>;
 
   if (failedQueries.length > 0) return <div className="mx-auto max-w-2xl p-6"><Card role="alert"><CardHeader><CardTitle>Não foi possível carregar a recepção</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">Uma ou mais consultas falharam. Os dados em falta não serão apresentados como listas vazias e a impressão fica bloqueada até recuperar.</p><Button type="button" onClick={() => void retryFailedQueries()} disabled={pageQueriesLoading}><RefreshCw className="mr-2 h-4 w-4" />Tentar novamente</Button></CardContent></Card></div>;
 
