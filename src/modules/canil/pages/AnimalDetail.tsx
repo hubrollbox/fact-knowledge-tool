@@ -338,8 +338,8 @@ export function AnimalDetail() {
             </div>
           )}
           <Card><CardContent className="flex flex-wrap items-end gap-3 p-4">
-            <div className="min-w-40 flex-1 space-y-1"><Label>Tipo de registo</Label>
-              <Select value={tipoClinico} onValueChange={setTipoClinico}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
+            <div className="min-w-40 flex-1 space-y-1"><Label htmlFor="clinico-tipo">Tipo de registo</Label>
+              <Select value={tipoClinico} onValueChange={setTipoClinico}><SelectTrigger id="clinico-tipo"><SelectValue /></SelectTrigger><SelectContent>
                 <SelectItem value="todos">Todos os tipos</SelectItem>
                 {Array.from(new Set((registos ?? []).map((registo) => registo.tipo).filter(Boolean))).sort().map((tipo) => <SelectItem key={tipo} value={tipo}>{tipo}</SelectItem>)}
               </SelectContent></Select>
