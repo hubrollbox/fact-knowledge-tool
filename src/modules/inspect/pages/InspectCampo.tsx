@@ -124,7 +124,7 @@ export default function InspectCampo() {
     return <main className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Inspect Campo indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">O módulo Inspect não está activo nesta sessão.</p></CardContent></Card></main>;
   }
   if (tasksQuery.isError || cleaningQuery.isError || establishmentsQuery.isError || plansQuery.isError) {
-    return <main className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Não foi possível carregar as tarefas</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">A consulta foi recusada ou ocorreu um erro. Confirme a ligação e as atribuições activas no estabelecimento.</p><Button variant="outline" className="mt-3" disabled={tasksQuery.isFetching || cleaningQuery.isFetching || establishmentsQuery.isFetching || plansQuery.isFetching} onClick={() => { void Promise.all([tasksQuery.refetch(), cleaningQuery.refetch(), establishmentsQuery.refetch(), plansQuery.refetch()]); }}>{tasksQuery.isFetching || cleaningQuery.isFetching || establishmentsQuery.isFetching ? "A tentar novamente…" : "Tentar novamente"}</Button></CardContent></Card></main>;
+    return <main className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Não foi possível carregar as tarefas</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">A consulta foi recusada ou ocorreu um erro. Confirme a ligação e as atribuições activas no estabelecimento.</p><Button variant="outline" className="mt-3" disabled={tasksQuery.isFetching || cleaningQuery.isFetching || establishmentsQuery.isFetching || plansQuery.isFetching} onClick={() => { void Promise.all([tasksQuery.refetch(), cleaningQuery.refetch(), establishmentsQuery.refetch(), plansQuery.refetch()]); }}>{tasksQuery.isFetching || cleaningQuery.isFetching || establishmentsQuery.isFetching || plansQuery.isFetching ? "A tentar novamente…" : "Tentar novamente"}</Button></CardContent></Card></main>;
   }
 
   return (
@@ -135,7 +135,7 @@ export default function InspectCampo() {
         description="Monitorizações e tarefas de higienização pendentes ou atrasadas. A lista depende das permissões e atribuições validadas pelo servidor."
       />
       <div className="flex justify-end">
-        <Button type="button" variant="outline" size="sm" onClick={() => { void Promise.all([tasksQuery.refetch(), cleaningQuery.refetch(), establishmentsQuery.refetch()]); }} disabled={tasksQuery.isFetching || cleaningQuery.isFetching || establishmentsQuery.isFetching}>
+        <Button type="button" variant="outline" size="sm" onClick={() => { void Promise.all([tasksQuery.refetch(), cleaningQuery.refetch(), establishmentsQuery.refetch(), plansQuery.refetch()]); }} disabled={tasksQuery.isFetching || cleaningQuery.isFetching || establishmentsQuery.isFetching || plansQuery.isFetching}>
           <RefreshCw className={`mr-2 h-4 w-4 ${tasksQuery.isFetching || cleaningQuery.isFetching || establishmentsQuery.isFetching ? 'animate-spin' : ''}`} />
           Actualizar tarefas
         </Button>
