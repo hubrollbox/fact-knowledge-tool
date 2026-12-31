@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import type { Database } from '@/integrations/supabase/types';
 
 export type CoreCatalogItem = Database['public']['Tables']['core_catalog_items']['Row'];
@@ -58,22 +59,16 @@ export function useCoreCatalog(options: { activeOnly?: boolean } = {}) {
     enabled: Boolean(workspaceId),
     queryFn: async (): Promise<CoreCatalogData> => {
       if (!workspaceId) throw new Error('Workspace não disponível.');
-      const [itemsResult, unitsResult, categoriesResult, taxProfilesResult] = await Promise.all([
-        supabase.from('core_catalog_items').select('*').eq('workspace_id', workspaceId).order('name'),
-        supabase.from('core_units').select('*').eq('workspace_id', workspaceId).order('name'),
-        supabase.from('core_catalog_categories').select('*').eq('workspace_id', workspaceId).order('name'),
-        supabase.from('core_tax_profiles').select('*').eq('workspace_id', workspaceId).order('name'),
+      const [items, units, categories, taxProfiles] = await Promise.all([
+        fetchAllPages<CoreCatalogItem>((from, to) => supabase.from('core_catalog_items')
+          .select('*').eq('workspace_id', workspaceId).order('name').order('id').range(from, to)),
+        fetchAllPages<CoreCatalogUnit>((from, to) => supabase.from('core_units')
+          .select('*').eq('workspace_id', workspaceId).order('name').order('id').range(from, to)),
+        fetchAllPages<CoreCatalogCategory>((from, to) => supabase.from('core_catalog_categories')
+          .select('*').eq('workspace_id', workspaceId).order('name').order('id').range(from, to)),
+        fetchAllPages<CoreCatalogTaxProfile>((from, to) => supabase.from('core_tax_profiles')
+          .select('*').eq('workspace_id', workspaceId).order('name').order('id').range(from, to)),
       ]);
-
-      if (itemsResult.error) throw itemsResult.error;
-      if (unitsResult.error) throw unitsResult.error;
-      if (categoriesResult.error) throw categoriesResult.error;
-      if (taxProfilesResult.error) throw taxProfilesResult.error;
-
-      const items = itemsResult.data ?? [];
-      const units = unitsResult.data ?? [];
-      const categories = categoriesResult.data ?? [];
-      const taxProfiles = taxProfilesResult.data ?? [];
 
       return activeOnly
         ? {
