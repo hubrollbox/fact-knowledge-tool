@@ -18,6 +18,14 @@ type Task = {
   instruction_snapshot: Record<string, unknown> | null;
 };
 
+type AuthorisedPlan = {
+  id: string;
+  establishment_id: string;
+  plan_code: string;
+  title: string;
+  status: string;
+};
+
 export default function InspectCampo() {
   const { user } = useAuth();
   const { workspace, activeModules, isLoading: contextLoading, isError: contextError, isModulesError, error: contextErrorDetails, refetchModules } = useModuloActivo();
@@ -73,8 +81,28 @@ export default function InspectCampo() {
     },
   });
   const names = new Map((establishmentsQuery.data ?? []).map(item => [item.id, item.display_name]));
+  // Scope plan lookup to establishments surfaced by authorised tasks; RLS on
+  // the plan tables remains the final authority for each returned plan.
+  const plansQuery = useQuery({
+    queryKey: ['inspect-campo-authorised-plans', workspace?.id, user?.id, establishmentIds.join(',')],
+    enabled: establishmentIds.length > 0 && !establishmentsQuery.isLoading && !establishmentsQuery.isError,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('inspect_food_safety_plans')
+        .select('id,establishment_id,plan_code,title,status')
+        .in('establishment_id', establishmentIds)
+        .order('title');
+      if (error) throw error;
+      return (data ?? []) as AuthorisedPlan[];
+    },
+  });
+  const plansByEstablishment = new Map<string, AuthorisedPlan[]>();
+  for (const plan of plansQuery.data ?? []) {
+    const existing = plansByEstablishment.get(plan.establishment_id) ?? [];
+    existing.push(plan);
+    plansByEstablishment.set(plan.establishment_id, existing);
+  }
 
-  if (contextLoading || tasksQuery.isLoading || cleaningQuery.isLoading || establishmentsQuery.isLoading) {
+  if (contextLoading || tasksQuery.isLoading || cleaningQuery.isLoading || establishmentsQuery.isLoading || plansQuery.isLoading) {
     return <main className="flex min-h-screen items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></main>;
   }
   if (contextError) {
@@ -95,8 +123,8 @@ export default function InspectCampo() {
   if (!activeModules.includes('inspect')) {
     return <main className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Inspect Campo indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">O módulo Inspect não está activo nesta sessão.</p></CardContent></Card></main>;
   }
-  if (tasksQuery.isError || cleaningQuery.isError || establishmentsQuery.isError) {
-    return <main className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Não foi possível carregar as tarefas</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">A consulta foi recusada ou ocorreu um erro. Confirme a ligação e as atribuições activas no estabelecimento.</p><Button variant="outline" className="mt-3" disabled={tasksQuery.isFetching || cleaningQuery.isFetching || establishmentsQuery.isFetching} onClick={() => { void Promise.all([tasksQuery.refetch(), cleaningQuery.refetch(), establishmentsQuery.refetch()]); }}>{tasksQuery.isFetching || cleaningQuery.isFetching || establishmentsQuery.isFetching ? "A tentar novamente…" : "Tentar novamente"}</Button></CardContent></Card></main>;
+  if (tasksQuery.isError || cleaningQuery.isError || establishmentsQuery.isError || plansQuery.isError) {
+    return <main className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Não foi possível carregar as tarefas</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">A consulta foi recusada ou ocorreu um erro. Confirme a ligação e as atribuições activas no estabelecimento.</p><Button variant="outline" className="mt-3" disabled={tasksQuery.isFetching || cleaningQuery.isFetching || establishmentsQuery.isFetching || plansQuery.isFetching} onClick={() => { void Promise.all([tasksQuery.refetch(), cleaningQuery.refetch(), establishmentsQuery.refetch(), plansQuery.refetch()]); }}>{tasksQuery.isFetching || cleaningQuery.isFetching || establishmentsQuery.isFetching ? "A tentar novamente…" : "Tentar novamente"}</Button></CardContent></Card></main>;
   }
 
   return (
@@ -124,6 +152,29 @@ export default function InspectCampo() {
           <Button asChild variant="outline" className="min-h-11 w-full sm:w-auto"><Link to="/inspect/nao-conformidades?campo=1">Abrir não conformidades</Link></Button>
         </CardContent>
       </Card>
+      {establishmentIds.length > 0 && (
+        <Card>
+          <CardHeader><CardTitle>Estabelecimentos e planos autorizados</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            {(establishmentsQuery.data ?? []).map(establishment => {
+              const plans = plansByEstablishment.get(establishment.id) ?? [];
+              return (
+                <div key={establishment.id} className="space-y-1 border-b pb-3 last:border-0 last:pb-0">
+                  <p className="font-medium">{establishment.display_name}</p>
+                  {plans.length === 0
+                    ? <p className="text-sm text-muted-foreground">Não existem planos HACCP acessíveis para este estabelecimento.</p>
+                    : plans.map(plan => (
+                      <div key={plan.id} className="flex flex-wrap items-center gap-2 text-sm">
+                        <span>{plan.plan_code} · {plan.title}</span>
+                        <Badge variant={plan.status === 'active' ? 'secondary' : 'outline'}>{plan.status === 'active' ? 'Activo' : plan.status === 'suspended' ? 'Suspenso' : plan.status === 'archived' ? 'Arquivado' : 'Rascunho'}</Badge>
+                      </div>
+                    ))}
+                </div>
+              );
+            })}
+          </CardContent>
+        </Card>
+      )}
       {allTasks.length === 0 ? (
         <Card><CardContent className="py-8 text-center"><ClipboardCheck className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-medium">Sem tarefas atribuídas neste período</p><p className="mt-1 text-sm text-muted-foreground">As tarefas de monitorização e higienização aparecem aqui quando forem atribuídas e geradas no estabelecimento.</p></CardContent></Card>
       ) : allTasks.map(task => {
