@@ -78,6 +78,7 @@ export function AnimalDetail() {
   const [dataDesde, setDataDesde] = useState('');
   const [dataAte, setDataAte] = useState('');
   const [tipoClinico, setTipoClinico] = useState('todos');
+  const [estadoClinico, setEstadoClinico] = useState('todos');
   const [dataClinicoDesde, setDataClinicoDesde] = useState('');
   const [dataClinicoAte, setDataClinicoAte] = useState('');
   const [eventoSelecionado, setEventoSelecionado] = useState<string | null>(null);
@@ -160,10 +161,11 @@ export function AnimalDetail() {
   const eventosFiltrados = filtrarEventosCronologia(eventos, tipoCronologia, dataDesde, dataAte);
   const registosClinicosFiltrados = useMemo(() => (registos ?? []).filter((registo) => {
     if (tipoClinico !== 'todos' && registo.tipo !== tipoClinico) return false;
+    if (estadoClinico !== 'todos' && (registo.estado_acompanhamento || 'pending') !== estadoClinico) return false;
     if (dataClinicoDesde && registo.data_registo < dataClinicoDesde) return false;
     if (dataClinicoAte && registo.data_registo > dataClinicoAte) return false;
     return true;
-  }), [registos, tipoClinico, dataClinicoDesde, dataClinicoAte]);
+  }), [registos, tipoClinico, estadoClinico, dataClinicoDesde, dataClinicoAte]);
   const cronologiaError = reservasError || ninhadasError || registosError || historicoError || reproducaoError;
   const retryCronologia = () => void Promise.all([refetchReservas(), refetchNinhadas(), refetchRegistos(), refetchHistorico(), refetchReproducao()]);
 
@@ -344,9 +346,17 @@ export function AnimalDetail() {
                 {Array.from(new Set((registos ?? []).map((registo) => registo.tipo).filter(Boolean))).sort().map((tipo) => <SelectItem key={tipo} value={tipo}>{tipo}</SelectItem>)}
               </SelectContent></Select>
             </div>
+            <div className="min-w-40 flex-1 space-y-1"><Label htmlFor="clinico-estado">Estado do acompanhamento</Label>
+              <Select value={estadoClinico} onValueChange={setEstadoClinico}><SelectTrigger id="clinico-estado"><SelectValue /></SelectTrigger><SelectContent>
+                <SelectItem value="todos">Todos os estados</SelectItem>
+                <SelectItem value="pending">Pendente</SelectItem>
+                <SelectItem value="completed">Concluído</SelectItem>
+                <SelectItem value="cancelled">Cancelado</SelectItem>
+              </SelectContent></Select>
+            </div>
             <div className="space-y-1"><Label htmlFor="clinico-desde">Desde</Label><Input id="clinico-desde" type="date" max={dataClinicoAte || undefined} value={dataClinicoDesde} onChange={(e) => setDataClinicoDesde(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="clinico-ate">Até</Label><Input id="clinico-ate" type="date" min={dataClinicoDesde || undefined} value={dataClinicoAte} onChange={(e) => setDataClinicoAte(e.target.value)} /></div>
-            {(tipoClinico !== 'todos' || dataClinicoDesde || dataClinicoAte) && <Button variant="ghost" size="sm" onClick={() => { setTipoClinico('todos'); setDataClinicoDesde(''); setDataClinicoAte(''); }}>Limpar filtros</Button>}
+            {(tipoClinico !== 'todos' || estadoClinico !== 'todos' || dataClinicoDesde || dataClinicoAte) && <Button variant="ghost" size="sm" onClick={() => { setTipoClinico('todos'); setEstadoClinico('todos'); setDataClinicoDesde(''); setDataClinicoAte(''); }}>Limpar filtros</Button>}
           </CardContent></Card>
           {registosError ? (
             <div className="space-y-2"><p className="text-sm text-destructive">Não foi possível carregar o historial clínico.</p><Button variant="outline" size="sm" onClick={() => void refetchRegistos()}>Tentar novamente</Button></div>
