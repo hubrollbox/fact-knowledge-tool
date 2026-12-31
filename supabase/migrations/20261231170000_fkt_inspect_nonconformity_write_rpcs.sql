@@ -115,4 +115,27 @@ REVOKE INSERT,UPDATE,DELETE ON TABLE public.inspect_nonconformity_actions FROM a
 REVOKE INSERT (inspect_organisation_id,establishment_id,nonconformity_id,action_type,title,description,responsible_user_id,due_at)
   ON public.inspect_nonconformity_actions FROM authenticated;
 REVOKE UPDATE (status,completion_note) ON public.inspect_nonconformity_actions FROM authenticated;
+
+-- Remove any legacy column-level INSERT/UPDATE grants as well as table grants.
+DO $block$
+DECLARE
+  _table text;
+  _columns text;
+BEGIN
+  FOREACH _table IN ARRAY ARRAY['inspect_nonconformity_evidence','inspect_nonconformity_actions'] LOOP
+    SELECT string_agg(format('%I',attname),',')
+      INTO _columns
+      FROM pg_attribute
+      WHERE attrelid=format('public.%I',_table)::regclass
+        AND attnum>0 AND NOT attisdropped;
+    IF _columns IS NOT NULL THEN
+      EXECUTE format(
+        'REVOKE INSERT (%1$s), UPDATE (%1$s) ON TABLE public.%2$I FROM authenticated',
+        _columns,_table
+      );
+    END IF;
+  END LOOP;
+END;
+$block$;
+
 GRANT SELECT ON public.inspect_nonconformity_evidence,public.inspect_nonconformity_actions TO authenticated;
