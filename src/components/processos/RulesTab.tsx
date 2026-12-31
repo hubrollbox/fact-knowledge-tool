@@ -105,10 +105,10 @@ export function RulesTab({ processoId }: Props) {
                   )}
                 </div>
                 <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(rule)}>
+                  <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Editar norma ${rule.referencia}`} onClick={() => openEdit(rule)}>
                     <Pencil className="h-3 w-3" />
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => handleDelete(rule.id)}>
+                  <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" aria-label={`Eliminar norma ${rule.referencia}`} onClick={() => handleDelete(rule.id)}>
                     <Trash2 className="h-3 w-3" />
                   </Button>
                 </div>
@@ -123,26 +123,26 @@ export function RulesTab({ processoId }: Props) {
           <DialogHeader><DialogTitle>{editing ? 'Editar Norma' : 'Nova Norma'}</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label>Referência *</Label>
-              <Input value={form.referencia} onChange={e => setForm(f => ({ ...f, referencia: e.target.value }))} placeholder="Ex: Art. 483º CC" />
+              <Label htmlFor="rule-referencia">Referência *</Label>
+              <Input id="rule-referencia" value={form.referencia} onChange={e => setForm(f => ({ ...f, referencia: e.target.value }))} placeholder="Ex: Art. 483º CC" />
             </div>
             <div className="space-y-2">
-              <Label>Texto da norma *</Label>
-              <Textarea value={form.texto} onChange={e => setForm(f => ({ ...f, texto: e.target.value }))} placeholder="Transcrição ou resumo da norma..." rows={4} />
+              <Label htmlFor="rule-texto">Texto da norma *</Label>
+              <Textarea id="rule-texto" value={form.texto} onChange={e => setForm(f => ({ ...f, texto: e.target.value }))} placeholder="Transcrição ou resumo da norma..." rows={4} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Vigência início</Label>
-                <Input type="date" value={form.vigencia_inicio} onChange={e => setForm(f => ({ ...f, vigencia_inicio: e.target.value }))} />
+                <Label htmlFor="rule-vigencia-inicio">Vigência início</Label>
+                <Input id="rule-vigencia-inicio" type="date" max={form.vigencia_fim || undefined} value={form.vigencia_inicio} onChange={e => setForm(f => ({ ...f, vigencia_inicio: e.target.value }))} />
               </div>
               <div className="space-y-2">
-                <Label>Vigência fim</Label>
-                <Input type="date" value={form.vigencia_fim} onChange={e => setForm(f => ({ ...f, vigencia_fim: e.target.value }))} />
+                <Label htmlFor="rule-vigencia-fim">Vigência fim</Label>
+                <Input id="rule-vigencia-fim" type="date" min={form.vigencia_inicio || undefined} value={form.vigencia_fim} onChange={e => setForm(f => ({ ...f, vigencia_fim: e.target.value }))} />
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Fonte</Label>
-              <Input value={form.fonte} onChange={e => setForm(f => ({ ...f, fonte: e.target.value }))} placeholder="Ex: Código Civil, DR Série I..." />
+              <Label htmlFor="rule-fonte">Fonte</Label>
+              <Input id="rule-fonte" value={form.fonte} onChange={e => setForm(f => ({ ...f, fonte: e.target.value }))} placeholder="Ex: Código Civil, DR Série I..." />
             </div>
           </div>
           <DialogFooter>
