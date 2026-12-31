@@ -136,7 +136,7 @@ export function ApplicationsTab({ processoId }: Props) {
                       </div>
                     )}
                   </div>
-                  <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive opacity-0 group-hover:opacity-100 shrink-0" onClick={() => handleDelete(app.id)}>
+                  <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive opacity-0 group-hover:opacity-100 shrink-0" aria-label={`Eliminar argumento: ${app.argumento.slice(0, 80)}`} onClick={() => handleDelete(app.id)}>
                     <Trash2 className="h-3 w-3" />
                   </Button>
                 </div>
@@ -151,27 +151,27 @@ export function ApplicationsTab({ processoId }: Props) {
           <DialogHeader><DialogTitle>Nova Application</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label>Issue *</Label>
+              <Label htmlFor="application-issue">Issue *</Label>
               <Select value={form.issue_id} onValueChange={v => setForm(f => ({ ...f, issue_id: v }))}>
-                <SelectTrigger><SelectValue placeholder="Seleccionar issue..." /></SelectTrigger>
+                <SelectTrigger id="application-issue"><SelectValue placeholder="Seleccionar issue..." /></SelectTrigger>
                 <SelectContent>
                   {issues.map(i => <SelectItem key={i.id} value={i.id}>{i.descricao}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Norma (Rule) *</Label>
+              <Label htmlFor="application-rule">Norma (Rule) *</Label>
               <Select value={form.rule_id} onValueChange={v => setForm(f => ({ ...f, rule_id: v }))}>
-                <SelectTrigger><SelectValue placeholder="Seleccionar norma..." /></SelectTrigger>
+                <SelectTrigger id="application-rule"><SelectValue placeholder="Seleccionar norma..." /></SelectTrigger>
                 <SelectContent>
                   {rules.map(r => <SelectItem key={r.id} value={r.id}>{r.referencia}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Tipo</Label>
+              <Label htmlFor="application-tipo">Tipo</Label>
               <Select value={form.tipo} onValueChange={v => setForm(f => ({ ...f, tipo: v as ApplicationTipo }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="application-tipo"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="pro">Pró (suporta)</SelectItem>
                   <SelectItem value="contra">Contra (refuta)</SelectItem>
@@ -179,8 +179,8 @@ export function ApplicationsTab({ processoId }: Props) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Argumento *</Label>
-              <Textarea value={form.argumento} onChange={e => setForm(f => ({ ...f, argumento: e.target.value }))} placeholder="Descreva o argumento jurídico..." rows={3} />
+              <Label htmlFor="application-argumento">Argumento *</Label>
+              <Textarea id="application-argumento" value={form.argumento} onChange={e => setForm(f => ({ ...f, argumento: e.target.value }))} placeholder="Descreva o argumento jurídico..." rows={3} />
             </div>
             <div className="space-y-2">
               <Label>Factos envolvidos * (mín. 1)</Label>
