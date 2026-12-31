@@ -221,7 +221,7 @@ export function Ocupacao() {
       {isLoading ? <Card><CardContent className="p-6 text-sm text-muted-foreground">A carregar ocupação…</CardContent></Card>
         : isError ? <Card><CardContent className="flex flex-wrap items-center justify-between gap-3 p-5"><p className="text-sm text-destructive">Não foi possível carregar as reservas deste período.</p><Button variant="outline" onClick={() => void refetch()}>Tentar novamente</Button></CardContent></Card>
         : invalidRange ? null
-        : !reservasVisiveis ? <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">{filtroInstalacaoId === 'todas' ? 'Não existem reservas neste período.' : 'Não existem reservas nesta instalação durante o período seleccionado.'}</CardContent></Card>
+        : !reservasVisiveis && !espacosVisiveis ? <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">{filtroInstalacaoId === 'todas' ? 'Não existem reservas nem espaços configurados neste período.' : 'Esta instalação não tem espaços configurados nem reservas no período seleccionado.'}</CardContent></Card>
         : <div className="space-y-4">{gruposFiltrados.map((grupo) => (
           <Card key={grupo.key}>
             <CardHeader className="pb-3"><CardTitle className="flex items-center justify-between gap-3 text-base"><span className="flex items-center gap-2"><Home className="h-4 w-4" />{grupo.box}</span><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{grupo.items.length} {grupo.items.length === 1 ? 'reserva' : 'reservas'}</Badge>{grupo.capacidade !== null && <Badge variant={grupo.ocupacaoMaxima > grupo.capacidade ? 'destructive' : 'secondary'}>Pico {grupo.ocupacaoMaxima}/{grupo.capacidade}</Badge>}</div></CardTitle></CardHeader>
