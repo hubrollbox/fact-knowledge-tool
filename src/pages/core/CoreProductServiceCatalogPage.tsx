@@ -332,17 +332,28 @@ export default function CoreProductServiceCatalogPage() {
       const payload=importRows.map(({values})=>{
         const [type,name,reference,barcode,description,categoryName,unitName,priceText,currency,active]=values.map(v=>v.trim());
         const itemType:ItemType=type==='Produto'?'product':'service';
-        const price=priceText?Number(priceText.replace(/\s/g,'').replace(',','.')):null;
+        const price=priceText?Number(priceText.replace(/\\s/g,'').replace(',','.')):null;
+        const unit=units.find(v=>v.is_active&&v.name.toLocaleLowerCase('pt-PT')===unitName.toLocaleLowerCase('pt-PT'));
+        if(!unit) throw new Error(`A unidade "${unitName}" deixou de estar disponível. Volte a validar o ficheiro.`);
+        const category=categoryName?categories.find(v=>v.is_active&&v.name.toLocaleLowerCase('pt-PT')===categoryName.toLocaleLowerCase('pt-PT')&&(v.applies_to==='both'||v.applies_to===itemType)):undefined;
+        if(categoryName&&!category) throw new Error(`A categoria "${categoryName}" deixou de estar disponível ou já não é compatível.`);
         return {workspace_id:workspace.id,created_by:user.id,item_type:itemType,name,reference:reference||null,barcode:barcode||null,description:description||null,
-          category_id:categories.find(v=>v.is_active&&v.name.toLocaleLowerCase('pt-PT')===categoryName.toLocaleLowerCase('pt-PT')&&(v.applies_to==='both'||v.applies_to===itemType))?.id??null,
-          unit_id:units.find(v=>v.is_active&&v.name.toLocaleLowerCase('pt-PT')===unitName.toLocaleLowerCase('pt-PT'))!.id,
-          base_price:price,currency_code:price===null?null:currency,is_active:active==='Sim'};
+          category_id:category?.id??null,unit_id:unit.id,base_price:price,currency_code:price===null?null:currency,is_active:active==='Sim'};
       });
       const {error}=await supabase.from('core_catalog_items').insert(payload);
       if(error) throw error;
-      toast.success(`${payload.length} artigos importados.`); setImportOpen(false); setImportRows([]); setImportErrors([]); await load();
-    } catch(error) { toast.error('Não foi possível importar: '+(error instanceof Error?error.message:'erro inesperado.')); }
-    finally { setImporting(false); }
+      setImportOpen(false); setImportRows([]); setImportErrors([]);
+      toast.success(`${payload.length} artigos importados.`);
+      try {
+        await load();
+      } catch {
+        toast.error('Os artigos foram importados, mas a lista não foi actualizada. Actualize a página para consultar os registos.');
+      }
+    } catch(error) {
+      toast.error('Não foi possível importar: '+(error instanceof Error?error.message:'erro inesperado.'));
+    } finally {
+      setImporting(false);
+    }
   };
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
