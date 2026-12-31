@@ -67,6 +67,7 @@ export function useCreateRegistoClinico() {
     },
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ['canil_clinico', workspaceId, data.animal_id] });
+      qc.invalidateQueries({ queryKey: ['canil_historico_longitudinal', workspaceId, data.animal_id] });
       qc.invalidateQueries({ queryKey: ['canil_alertas_vacinas'] });
     },
   });
