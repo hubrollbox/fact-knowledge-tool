@@ -161,7 +161,7 @@ export function DocumentosTab({ processoId }: Props) {
                   </a>
                 )}
               </div>
-              <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive opacity-0 group-hover:opacity-100 shrink-0" onClick={() => handleDelete(doc)}>
+              <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive opacity-0 group-hover:opacity-100 shrink-0" aria-label={`Eliminar documento: ${doc.titulo}`} onClick={() => handleDelete(doc)}>
                 <Trash2 className="h-3 w-3" />
               </Button>
             </div>
@@ -174,25 +174,25 @@ export function DocumentosTab({ processoId }: Props) {
           <DialogHeader><DialogTitle>Novo Documento</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label>Título *</Label>
-              <Input value={form.titulo} onChange={e => setForm(f => ({ ...f, titulo: e.target.value }))} placeholder="Ex: Contrato de Arrendamento" />
+              <Label htmlFor="documento-titulo">Título *</Label>
+              <Input id="documento-titulo" value={form.titulo} onChange={e => setForm(f => ({ ...f, titulo: e.target.value }))} placeholder="Ex: Contrato de Arrendamento" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Tipo</Label>
-                <Input value={form.tipo} onChange={e => setForm(f => ({ ...f, tipo: e.target.value }))} placeholder="Ex: PDF, Imagem..." />
+                <Label htmlFor="documento-tipo">Tipo</Label>
+                <Input id="documento-tipo" value={form.tipo} onChange={e => setForm(f => ({ ...f, tipo: e.target.value }))} placeholder="Ex: PDF, Imagem..." />
               </div>
               <div className="space-y-2">
-                <Label>Data do Documento</Label>
-                <Input type="date" value={form.data_documento} onChange={e => setForm(f => ({ ...f, data_documento: e.target.value }))} />
+                <Label htmlFor="documento-data">Data do Documento</Label>
+                <Input id="documento-data" type="date" value={form.data_documento} onChange={e => setForm(f => ({ ...f, data_documento: e.target.value }))} />
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Entidade de Origem</Label>
-              <Input value={form.entidade_origem} onChange={e => setForm(f => ({ ...f, entidade_origem: e.target.value }))} placeholder="Ex: Tribunal, Notário..." />
+              <Label htmlFor="documento-origem">Entidade de Origem</Label>
+              <Input id="documento-origem" value={form.entidade_origem} onChange={e => setForm(f => ({ ...f, entidade_origem: e.target.value }))} placeholder="Ex: Tribunal, Notário..." />
             </div>
             <div className="space-y-2">
-              <Label>Upload de Ficheiro</Label>
+              <Label htmlFor="file-upload">Upload de Ficheiro</Label>
               <div className="border-2 border-dashed border-border rounded-lg p-4 text-center">
                 <Upload className="h-6 w-6 text-muted-foreground mx-auto mb-2" />
                 <input type="file" id="file-upload" className="hidden" onChange={e => setFile(e.target.files?.[0] || null)} accept=".pdf,.png,.jpg,.jpeg,.webp" />
@@ -203,12 +203,12 @@ export function DocumentosTab({ processoId }: Props) {
               </div>
             </div>
             <div className="space-y-2">
-              <Label>URL / Localização</Label>
-              <Input value={form.localizacao} onChange={e => setForm(f => ({ ...f, localizacao: e.target.value }))} placeholder="https://..." />
+              <Label htmlFor="documento-localizacao">URL / Localização</Label>
+              <Input id="documento-localizacao" value={form.localizacao} onChange={e => setForm(f => ({ ...f, localizacao: e.target.value }))} placeholder="https://..." />
             </div>
             <div className="space-y-2">
-              <Label>Descrição</Label>
-              <Textarea value={form.descricao} onChange={e => setForm(f => ({ ...f, descricao: e.target.value }))} placeholder="Descrição do documento..." rows={2} />
+              <Label htmlFor="documento-descricao">Descrição</Label>
+              <Textarea id="documento-descricao" value={form.descricao} onChange={e => setForm(f => ({ ...f, descricao: e.target.value }))} placeholder="Descrição do documento..." rows={2} />
             </div>
           </div>
           <DialogFooter>
