@@ -189,9 +189,9 @@ export function ClientesConflitosCard() {
         <DialogContent>
           <DialogHeader><DialogTitle>Novo cliente</DialogTitle></DialogHeader>
           <form onSubmit={save} className="space-y-3">
-            <div className="space-y-1"><Label htmlFor="lex-cliente-nome">Nome *</Label><Input id="lex-cliente-nome" required value={nome} onChange={e => setNome(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="lex-cliente-nome">Nome *</Label><Input id="lex-cliente-nome" required value={nome} onChange={e => { setNome(e.target.value); setDuplicateAcknowledged(false); }} /></div>
             <div className="space-y-1"><Label htmlFor="lex-cliente-tipo">Tipo de entidade *</Label><select id="lex-cliente-tipo" value={entityType} onChange={e => setEntityType(e.target.value as 'person' | 'organization' | '')} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"><option value="" disabled>Seleccione o tipo</option><option value="organization">Organização</option><option value="person">Pessoa</option></select></div>
-            <div className="space-y-1"><Label htmlFor="lex-cliente-nif">NIF</Label><Input id="lex-cliente-nif" value={nif} onChange={e => setNif(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="lex-cliente-nif">NIF</Label><Input id="lex-cliente-nif" value={nif} onChange={e => { setNif(e.target.value); setDuplicateAcknowledged(false); }} /></div>
             <div className="space-y-1"><Label htmlFor="lex-cliente-contacto">Contacto</Label><Input id="lex-cliente-contacto" value={contacto} onChange={e => setContacto(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="lex-cliente-email">E-mail</Label><Input id="lex-cliente-email" type="email" value={email} onChange={e => setEmail(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="lex-cliente-notas">Notas</Label><Input id="lex-cliente-notas" value={notas} onChange={e => setNotas(e.target.value)} /></div>
