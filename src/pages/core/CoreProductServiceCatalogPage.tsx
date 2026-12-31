@@ -17,6 +17,7 @@ import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { toast } from 'sonner';
 import type { Database } from '@/integrations/supabase/types';
 import { parseDelimitedCsv } from '@/modules/core/utils/parseDelimitedCsv';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 
 type Item = Database['public']['Tables']['core_catalog_items']['Row'];
 type Unit = Database['public']['Tables']['core_units']['Row'];
@@ -82,21 +83,24 @@ export default function CoreProductServiceCatalogPage() {
     setLoading(true);
     setLoadError(null);
     try {
-      const [a, b, c, d, e] = await Promise.all([
-        supabase.from('core_catalog_items').select('*').eq('workspace_id', id).order('name'),
-        supabase.from('core_units').select('*').eq('workspace_id', id).order('name'),
-        supabase.from('core_catalog_categories').select('*').eq('workspace_id', id).order('name'),
-        supabase.from('core_tax_profiles').select('*').eq('workspace_id', id).order('name'),
-        supabase.from('finance_assets').select('code,is_active,asset_type').eq('is_active', true).eq('asset_type', 'fiat').order('code'),
+      const [loadedItems, loadedUnits, loadedCategories, loadedProfiles, loadedCurrencies] = await Promise.all([
+        fetchAllPages<Item>((from, to) => supabase.from('core_catalog_items')
+          .select('*').eq('workspace_id', id).order('name').order('id').range(from, to)),
+        fetchAllPages<Unit>((from, to) => supabase.from('core_units')
+          .select('*').eq('workspace_id', id).order('name').order('id').range(from, to)),
+        fetchAllPages<Category>((from, to) => supabase.from('core_catalog_categories')
+          .select('*').eq('workspace_id', id).order('name').order('id').range(from, to)),
+        fetchAllPages<TaxProfile>((from, to) => supabase.from('core_tax_profiles')
+          .select('*').eq('workspace_id', id).order('name').order('id').range(from, to)),
+        fetchAllPages<Currency>((from, to) => supabase.from('finance_assets')
+          .select('code,is_active,asset_type').eq('is_active', true).eq('asset_type', 'fiat').order('code').order('id').range(from, to)),
       ]);
       if (request !== loadRequest.current || activeWorkspace.current !== id) return false;
-      const failed = [a, b, c, d, e].find(result => result.error);
-      if (failed?.error) throw failed.error;
-      setItems(a.data ?? []);
-      setUnits(b.data ?? []);
-      setCategories(c.data ?? []);
-      setProfiles(d.data ?? []);
-      setCurrencies(e.data ?? []);
+      setItems(loadedItems);
+      setUnits(loadedUnits);
+      setCategories(loadedCategories);
+      setProfiles(loadedProfiles);
+      setCurrencies(loadedCurrencies);
       return true;
     } catch (error) {
       if (request !== loadRequest.current || activeWorkspace.current !== id) return false;
