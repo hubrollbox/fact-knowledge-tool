@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions,public;
 
 BEGIN;
-SELECT plan(20);
+SELECT plan(21);
 
 SELECT has_table('public','inspect_nonconformity_evidence','Tabela de ligações NC/evidência existe');
 
@@ -79,6 +79,12 @@ SELECT ok(EXISTS(
    AND policyname='inspect_evidencias_read_linked'
  ),
  'Storage continua dependente da autorização da evidência de origem');
+
+SELECT ok(
+ has_function_privilege('authenticated','public.inspect_link_nonconformity_evidence(uuid,text,uuid,text)','EXECUTE')
+ AND NOT has_function_privilege('anon','public.inspect_link_nonconformity_evidence(uuid,text,uuid,text)','EXECUTE'),
+ 'associação de evidência exclusivamente por RPC autenticada'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
