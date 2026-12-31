@@ -68,7 +68,7 @@ export function OcorrenciasRelacionadas({
   });
 
   const candidates = useQuery({
-    queryKey: ['obras-ocorrencias-pesquisa', workspaceId, termo],
+    queryKey: ['obras-ocorrencias-pesquisa', workspaceId, ocorrenciaId, termo],
     enabled: canWrite && termo.trim().length >= 2,
     queryFn: async () => {
       const search = `%${termo.trim()}%`;
