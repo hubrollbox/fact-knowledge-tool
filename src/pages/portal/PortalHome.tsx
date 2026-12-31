@@ -340,8 +340,13 @@ export default function PortalHome() {
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
-    window.location.assign('/login');
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      window.location.assign('/login');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível terminar a sessão. Tente novamente.');
+    }
   };
 
   return (
