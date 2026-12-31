@@ -30,8 +30,9 @@ export function ConclusoesTab({ processoId }: Props) {
 
     if (issuesList.length > 0) {
       const issueIds = issuesList.map(i => i.id);
-      const { data: concData } = await supabase.from('conclusoes').select('*').in('issue_id', issueIds);
-      setConclusoes((concData as Conclusao[]) || []);
+      const { data: concData, error: cErr } = await supabase.from('conclusoes').select('*').in('issue_id', issueIds);
+      if (cErr) { toast.error('Erro ao carregar conclusões'); setConclusoes([]); }
+      else setConclusoes((concData as Conclusao[]) || []);
     } else {
       setConclusoes([]);
     }
@@ -132,10 +133,10 @@ export function ConclusoesTab({ processoId }: Props) {
                           )}
                         </div>
                         <div className="flex gap-1">
-                          <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => openEdit(issue, conclusao)}>
+                          <Button variant="ghost" size="sm" className="h-7 text-xs" aria-label={`Editar conclusão de ${issue.descricao}`} onClick={() => openEdit(issue, conclusao)}>
                             <Pencil className="h-3 w-3 mr-1" />Editar
                           </Button>
-                          <Button variant="ghost" size="sm" className="h-7 text-xs text-destructive hover:text-destructive" onClick={() => handleDelete(conclusao.id)}>
+                          <Button variant="ghost" size="sm" className="h-7 text-xs text-destructive hover:text-destructive" aria-label={`Eliminar conclusão de ${issue.descricao}`} onClick={() => handleDelete(conclusao.id)}>
                             <Trash2 className="h-3 w-3 mr-1" />Eliminar
                           </Button>
                         </div>
@@ -165,21 +166,21 @@ export function ConclusoesTab({ processoId }: Props) {
                 <p className="text-sm text-foreground">{selectedIssue.descricao}</p>
               </div>
               <div className="space-y-2">
-                <Label>Resultado / Conclusão *</Label>
-                <Textarea value={form.resultado} onChange={e => setForm(f => ({ ...f, resultado: e.target.value }))} placeholder="Conclusão sobre esta issue..." rows={4} />
+                <Label htmlFor="conclusao-resultado">Resultado / Conclusão *</Label>
+                <Textarea id="conclusao-resultado" value={form.resultado} onChange={e => setForm(f => ({ ...f, resultado: e.target.value }))} placeholder="Conclusão sobre esta issue..." rows={4} />
               </div>
               <div className="space-y-2">
-                <Label>Grau de Confiança</Label>
+                <Label htmlFor="conclusao-grau-confianca">Grau de Confiança</Label>
                 <Select value={form.grau_confianca} onValueChange={v => setForm(f => ({ ...f, grau_confianca: v as GrauCerteza }))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="conclusao-grau-confianca"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {Object.entries(CERTEZA_LABELS).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Pontos Frágeis</Label>
-                <Textarea value={form.pontos_frageis} onChange={e => setForm(f => ({ ...f, pontos_frageis: e.target.value }))} placeholder="Aspectos que podem enfraquecer esta conclusão..." rows={2} />
+                <Label htmlFor="conclusao-pontos frageis">Pontos Frágeis</Label>
+                <Textarea id="conclusao-pontos frageis" value={form.pontos_frageis} onChange={e => setForm(f => ({ ...f, pontos_frageis: e.target.value }))} placeholder="Aspectos que podem enfraquecer esta conclusão..." rows={2} />
               </div>
             </div>
           )}
