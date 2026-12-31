@@ -132,7 +132,7 @@ export function CoreFinanceSummary() {
     return assets.map(assetCode => {
       const assetAccounts = accounts.filter(account => account.asset_code === assetCode);
       const assetItems = items.filter(item => item.asset_code === assetCode);
-      const balance = assetAccounts.reduce((total, account) => {
+      const balance = assetAccounts.length === 0 ? null : assetAccounts.reduce((total, account) => {
         const movementTotal = transactions
           .filter(tx => tx.account_id === account.id &&
             tx.transaction_date >= account.opening_balance_date &&
@@ -240,7 +240,7 @@ export function CoreFinanceSummary() {
             <Card>
               <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><Wallet className="h-4 w-4" />Saldo calculado</CardTitle></CardHeader>
               <CardContent className="space-y-1">
-                {summary.map(row => <div key={row.assetCode} className="flex justify-between gap-2 text-sm"><span className="text-muted-foreground">{row.assetCode}</span><strong className="tabular-nums">{formatAmount(row.balance, row.assetCode)}</strong></div>)}
+                {summary.map(row => <div key={row.assetCode} className="flex justify-between gap-2 text-sm"><span className="text-muted-foreground">{row.assetCode}</span><strong className="tabular-nums">{row.balance === null ? '—' : formatAmount(row.balance, row.assetCode)}</strong></div>)}
                 <Link to="/finance" className="inline-block pt-2 text-xs font-medium underline underline-offset-4">Abrir Tesouraria</Link>
               </CardContent>
             </Card>
