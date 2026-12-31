@@ -24,7 +24,7 @@ export function IssuesTab({ processoId }: Props) {
 
   const fetch = async () => {
     const { data, error } = await supabase.from('issues').select('*').eq('dossier_id', processoId).order('created_at', { ascending: true });
-    if (error) { toast.error('Erro ao carregar issues'); }
+    if (error) { toast.error('Erro ao carregar issues'); setLoading(false); return; }
     setIssues((data as Issue[]) || []);
     setLoading(false);
   };
@@ -108,10 +108,10 @@ export function IssuesTab({ processoId }: Props) {
                 </div>
               </div>
               <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(issue)}>
+                <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Editar issue ${issue.descricao}`} onClick={() => openEdit(issue)}>
                   <Pencil className="h-3 w-3" />
                 </Button>
-                <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => handleDelete(issue.id)}>
+                <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" aria-label={`Eliminar issue ${issue.descricao}`} onClick={() => handleDelete(issue.id)}>
                   <Trash2 className="h-3 w-3" />
                 </Button>
               </div>
@@ -125,23 +125,23 @@ export function IssuesTab({ processoId }: Props) {
           <DialogHeader><DialogTitle>{editing ? 'Editar Issue' : 'Nova Issue'}</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label>Descrição *</Label>
-              <Textarea value={form.descricao} onChange={e => setForm(f => ({ ...f, descricao: e.target.value }))} placeholder="Qual é a questão jurídica ou factual a resolver?" rows={3} />
+              <Label htmlFor="issue-descricao">Descrição *</Label>
+              <Textarea id="issue-descricao" value={form.descricao} onChange={e => setForm(f => ({ ...f, descricao: e.target.value }))} placeholder="Qual é a questão jurídica ou factual a resolver?" rows={3} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Prioridade</Label>
+                <Label htmlFor="issue-prioridade">Prioridade</Label>
                 <Select value={form.prioridade} onValueChange={v => setForm(f => ({ ...f, prioridade: v as IssuePrioridade }))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="issue-prioridade"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {Object.entries(PRIORIDADE_LABELS).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Estado</Label>
+                <Label htmlFor="issue-estado">Estado</Label>
                 <Select value={form.estado} onValueChange={v => setForm(f => ({ ...f, estado: v as IssueEstado }))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="issue-estado"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="aberta">Aberta</SelectItem>
                     <SelectItem value="resolvida">Resolvida</SelectItem>
