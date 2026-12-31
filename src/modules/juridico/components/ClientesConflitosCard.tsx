@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Search, UserRoundPlus, Users, Loader2, ExternalLink, Pencil } from 'lucide-react';
-import { useClientesLex, useCreateClienteLex, useUpdateClienteLex, usePesquisarConflitosLex } from '../hooks/useClientesLex';
+import { useClientesLex, useCreateClienteLex, useUpdateClienteLex, usePesquisarConflitosLex, useCreateConflitoReviewLex } from '../hooks/useClientesLex';
 
 function normalizarIdentidade(value: string) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-PT').replace(/[^a-z0-9]/g, '');
@@ -20,6 +20,7 @@ export function ClientesConflitosCard() {
   const create = useCreateClienteLex();
   const update = useUpdateClienteLex();
   const search = usePesquisarConflitosLex();
+  const saveReview = useCreateConflitoReviewLex();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<(typeof clientes)[number] | null>(null);
   const [notas, setNotas] = useState('');
@@ -30,6 +31,8 @@ export function ClientesConflitosCard() {
   const [email, setEmail] = useState('');
   const [termo, setTermo] = useState('');
   const [duplicateAcknowledged, setDuplicateAcknowledged] = useState(false);
+  const [reviewDecision, setReviewDecision] = useState<'sem_correspondencia' | 'revisto_sem_impedimento' | 'impedimento' | ''>('');
+  const [reviewNote, setReviewNote] = useState('');
   const normalizedName = normalizarIdentidade(nome);
   const normalizedNif = normalizarIdentidade(nif);
   const possibleDuplicates = clientes.filter(cliente => {
@@ -85,6 +88,23 @@ export function ClientesConflitosCard() {
     }
   }
 
+  async function guardarRevisao() {
+    if (!search.data || !termo.trim() || !reviewDecision) return;
+    try {
+      await saveReview.mutateAsync({
+        termo,
+        resultados: search.data,
+        decisao: reviewDecision,
+        nota: reviewNote,
+      });
+      toast.success('Revisão de conflitos registada no histórico');
+      setReviewDecision('');
+      setReviewNote('');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível registar a revisão');
+    }
+  }
+
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
@@ -122,6 +142,21 @@ export function ClientesConflitosCard() {
                 ))}
               </div>
             )}
+          </div>
+          <div className="mt-3 space-y-2 border-t pt-3">
+            <p className="text-sm font-medium">Registar decisão da revisão humana</p>
+            <p className="text-xs text-muted-foreground">A pesquisa, os resultados encontrados e a decisão ficam associados ao utilizador e à data do registo. A decisão não constitui, por si só, um parecer jurídico.</p>
+            <div className="space-y-1">
+              <Label htmlFor="lex-conflito-decisao">Resultado da revisão</Label>
+              <select id="lex-conflito-decisao" value={reviewDecision} onChange={event => setReviewDecision(event.target.value as typeof reviewDecision)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                <option value="">Seleccione uma decisão</option>
+                {search.data.length === 0
+                  ? <option value="sem_correspondencia">Sem correspondências</option>
+                  : <><option value="revisto_sem_impedimento">Correspondências revistas — sem impedimento identificado</option><option value="impedimento">Impedimento identificado — requer tratamento</option></>}
+              </select>
+            </div>
+            <div className="space-y-1"><Label htmlFor="lex-conflito-nota">Nota da revisão (opcional)</Label><Input id="lex-conflito-nota" value={reviewNote} onChange={event => setReviewNote(event.target.value)} maxLength={2000} /></div>
+            <div className="flex justify-end"><Button type="button" size="sm" onClick={() => void guardarRevisao()} disabled={!reviewDecision || saveReview.isPending}>{saveReview.isPending ? 'A registar…' : 'Guardar revisão'}</Button></div>
           </div>
         )}
         <div>
