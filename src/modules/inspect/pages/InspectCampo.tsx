@@ -112,6 +112,12 @@ export default function InspectCampo() {
           <Button asChild variant="outline" className="min-h-11 w-full sm:w-auto"><Link to="/inspect/recepcao?campo=1">Abrir recepção</Link></Button>
         </CardContent>
       </Card>
+      <Card>
+        <CardContent className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div><p className="font-semibold">Não conformidades e desvios</p><p className="text-sm text-muted-foreground">Consultar desvios registados e acompanhar as acções correctivas autorizadas.</p></div>
+          <Button asChild variant="outline" className="min-h-11 w-full sm:w-auto"><Link to="/inspect/nao-conformidades?campo=1">Abrir não conformidades</Link></Button>
+        </CardContent>
+      </Card>
       {allTasks.length === 0 ? (
         <Card><CardContent className="py-8 text-center"><ClipboardCheck className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-medium">Sem tarefas atribuídas neste período</p><p className="mt-1 text-sm text-muted-foreground">As tarefas de monitorização e higienização aparecem aqui quando forem atribuídas e geradas no estabelecimento.</p></CardContent></Card>
       ) : allTasks.map(task => {
