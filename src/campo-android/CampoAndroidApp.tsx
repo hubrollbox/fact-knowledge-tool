@@ -22,6 +22,7 @@ const InspectCampo = lazy(() => import('@/modules/inspect/pages/InspectCampo'));
 const InspectMonitoring = lazy(() => import('@/modules/inspect/pages/InspectMonitoring'));
 const InspectCleaning = lazy(() => import('@/modules/inspect/pages/InspectCleaning'));
 const InspectReceiving = lazy(() => import('@/modules/inspect/pages/InspectReceiving'));
+const InspectNonconformities = lazy(() => import('@/modules/inspect/pages/InspectNonconformities'));
 const PeritoCampo = lazy(() => import('@/modules/perito/pages/PeritoCampo').then((module) => ({ default: module.PeritoCampo })));
 const PeritoCampoVistoria = lazy(() => import('@/modules/perito/pages/PeritoCampo').then((module) => ({ default: module.PeritoCampoVistoria })));
 const PortalHome = lazy(() => import('@/pages/portal/PortalHome'));
@@ -105,6 +106,7 @@ function CampoRoutes() {
         <Route path="/inspect/estabelecimento/:establishmentId/controlos" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><EnsureCampoQuery><InspectMonitoring /></EnsureCampoQuery></CampoAppLayout></ProtectedRoute>} />
         <Route path="/inspect/estabelecimento/:establishmentId/higienizacao" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><EnsureCampoQuery><InspectCleaning /></EnsureCampoQuery></CampoAppLayout></ProtectedRoute>} />
         <Route path="/inspect/recepcao" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><EnsureCampoQuery><InspectReceiving /></EnsureCampoQuery></CampoAppLayout></ProtectedRoute>} />
+        <Route path="/inspect/nao-conformidades" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspecção"><InspectNonconformities /></CampoAppLayout></ProtectedRoute>} />
         <Route path="/campo/perito" element={<ProtectedRoute module="perito"><CampoAppLayout moduleName="FKT Vistoria"><PeritoCampo /></CampoAppLayout></ProtectedRoute>} />
         <Route path="/campo/perito/:inspectionId" element={<ProtectedRoute module="perito"><CampoAppLayout moduleName="FKT Vistoria"><PeritoCampoVistoria /></CampoAppLayout></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/campo" replace />} />
