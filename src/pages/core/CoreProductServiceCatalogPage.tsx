@@ -72,12 +72,12 @@ export default function CoreProductServiceCatalogPage() {
   const activeWorkspace = useRef(workspace?.id);
   activeWorkspace.current = workspace?.id;
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (): Promise<boolean> => {
     const id = workspace?.id;
     const request = ++loadRequest.current;
     if (!id) {
       setItems([]); setUnits([]); setCategories([]); setProfiles([]); setCurrencies([]);
-      setLoadError(null); setLoading(false); return;
+      setLoadError(null); setLoading(false); return false;
     }
     setLoading(true);
     setLoadError(null);
@@ -89,7 +89,7 @@ export default function CoreProductServiceCatalogPage() {
         supabase.from('core_tax_profiles').select('*').eq('workspace_id', id).order('name'),
         supabase.from('finance_assets').select('code,is_active,asset_type').eq('is_active', true).eq('asset_type', 'fiat').order('code'),
       ]);
-      if (request !== loadRequest.current || activeWorkspace.current !== id) return;
+      if (request !== loadRequest.current || activeWorkspace.current !== id) return false;
       const failed = [a, b, c, d, e].find(result => result.error);
       if (failed?.error) throw failed.error;
       setItems(a.data ?? []);
@@ -97,9 +97,11 @@ export default function CoreProductServiceCatalogPage() {
       setCategories(c.data ?? []);
       setProfiles(d.data ?? []);
       setCurrencies(e.data ?? []);
+      return true;
     } catch (error) {
-      if (request !== loadRequest.current || activeWorkspace.current !== id) return;
+      if (request !== loadRequest.current || activeWorkspace.current !== id) return false;
       setLoadError(error instanceof Error ? error.message : 'Ocorreu um erro inesperado.');
+      return false;
     } finally {
       if (request === loadRequest.current && activeWorkspace.current === id) setLoading(false);
     }
@@ -344,11 +346,8 @@ export default function CoreProductServiceCatalogPage() {
       if(error) throw error;
       setImportOpen(false); setImportRows([]); setImportErrors([]);
       toast.success(`${payload.length} artigos importados.`);
-      try {
-        await load();
-      } catch {
-        toast.error('Os artigos foram importados, mas a lista não foi actualizada. Actualize a página para consultar os registos.');
-      }
+      const refreshed = await load();
+      if (!refreshed) toast.error('Os artigos foram importados, mas a lista não foi actualizada. Actualize a página para consultar os registos.');
     } catch(error) {
       toast.error('Não foi possível importar: '+(error instanceof Error?error.message:'erro inesperado.'));
     } finally {
