@@ -45,6 +45,7 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const AjudaSuporte = lazy(() => import("./pages/AjudaSuporte"));
 const Contacto = lazy(() => import("./pages/Contacto"));
 const Downloads = lazy(() => import("./pages/Downloads"));
+const PortalPublico = lazy(() => import("./pages/PortalPublico"));
 
 const DossiersList = lazy(() => import("./pages/dossiers/DossiersList"));
 const DossierNovo = lazy(() => import("./pages/dossiers/DossierNovo"));
@@ -148,6 +149,7 @@ const App = () => (
             <Route path="/sobre" element={isDesktopApp ? <Navigate to="/login" replace /> : <Sobre />} />
             <Route path="/contacto" element={isDesktopApp ? <Navigate to="/login" replace /> : <Contacto />} />
             <Route path="/downloads" element={isDesktopApp ? <Navigate to="/login" replace /> : <Downloads />} />
+            <Route path="/portal-info" element={isDesktopApp ? <Navigate to="/login" replace /> : <PortalPublico />} />
 
             <Route path="/login" element={<Login />} />
             <Route path="/portal" element={<PortalAuthRoute><PortalHome /></PortalAuthRoute>} />
