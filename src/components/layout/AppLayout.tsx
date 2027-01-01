@@ -56,7 +56,6 @@ const financeLinks: NavigationItem[] = [
   { label: 'Banco e documentos', href: '/finance?tab=banco', icon: Landmark, exact: true },
 ];
 const reportsItem: NavigationItem = { label: 'Relatórios', href: '/relatorios', icon: FileText, exact: true };
-const financeItems = [financePrimary, ...financeLinks, reportsItem];
 
 const moduleNavigation: Record<string, { primary: NavigationItem; links: NavigationItem[] }> = {
   obras: {
@@ -291,7 +290,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   }, [dark]);
 
   const linkClass = (item: NavigationItem, compact = false) => ({ isActive }: { isActive: boolean }) => {
-    const active = isActive || itemIsActive(location.pathname, item, location.search);
+    const active = item.href.startsWith('/finance?tab=') ? itemIsActive(location.pathname, item, location.search) : isActive || itemIsActive(location.pathname, item, location.search);
     return cn(
       'flex items-center rounded-md text-sm font-medium transition-colors',
       compact ? 'min-h-11 flex-col justify-center gap-1 px-1 text-[11px]' : 'gap-3 px-3 py-2.5',
@@ -541,7 +540,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               </Button>
             </div>
             {openModules.includes('finance') && <div className="ml-4 space-y-1 border-l border-border pl-3">
-              {financeLinks.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item, location.search) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
+              {financeLinks.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', (item.href.startsWith('/finance?tab=') ? itemIsActive(location.pathname, item, location.search) : isActive || itemIsActive(location.pathname, item, location.search)) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
             </div>}
             <NavLink to={reportsItem.href} end={reportsItem.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, reportsItem, location.search) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><reportsItem.icon className="h-4 w-4" />{reportsItem.label}</NavLink>
           </section>
