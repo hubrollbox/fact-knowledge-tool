@@ -15,6 +15,7 @@ import { ObrasReportsQuery } from './ObrasReportsQuery';
 import { InspectReportsQuery } from './InspectReportsQuery';
 import { FleetReportsQuery } from './FleetReportsQuery';
 import { ComplianceReportsQuery } from './ComplianceReportsQuery';
+import { CanilReportsQuery } from './CanilReportsQuery';
 
 type ReportSource = 'entities' | 'receivables' | 'payables' | 'catalog';
 type Entity = { id: string; name: string; entity_type: string; email: string | null; phone: string | null; tax_id: string | null; address: string | null };
@@ -269,6 +270,7 @@ export default function Relatorios() {
           {activeModules.includes('inspect') && <InspectReportsQuery />}
           {activeModules.includes('fleet') && <FleetReportsQuery />}
           {activeModules.includes('compliance') && <ComplianceReportsQuery />}
+          {activeModules.includes('canil') && <CanilReportsQuery />}
           {activeModules.includes('perito') && <PeritoReportsQuery />}
 
           <section className="reports-no-print space-y-3">
