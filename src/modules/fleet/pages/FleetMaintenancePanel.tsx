@@ -11,8 +11,9 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { QueryState } from '@/components/common/QueryState';
 import { toast } from 'sonner';
+import { buildFleetMaintenanceCsv } from '../lib/buildFleetMaintenanceCsv';
 
-type AssetOption = { id: string; display_name: string };
+type AssetOption = { id: string; display_name: string; counter_unit: string | null };
 type MaintenancePlan = {
   id: string;
   asset_id: string;
@@ -207,10 +208,11 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
         return;
       }
       const assetLabel = assetName(plan.asset_id);
+      const counterUnit = assets.find(asset => asset.id === plan.asset_id)?.counter_unit?.trim();
       const dueDescription = [
         'Manutenção Fleet: ' + assetLabel,
         plan.due_date ? 'Data prevista: ' + new Date(plan.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : '',
-        plan.due_odometer !== null ? 'Leitura de contador prevista: ' + Number(plan.due_odometer).toLocaleString('pt-PT') : '',
+        plan.due_odometer !== null ? 'Leitura de contador prevista: ' + Number(plan.due_odometer).toLocaleString('pt-PT') + (counterUnit ? ' ' + counterUnit : '') : '',
         plan.notes?.trim() || '',
       ].filter(Boolean).join('\n');
       const { error } = await coreTasksDb.from('core_tasks').insert({
@@ -234,19 +236,9 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
 
   const exportPlans = () => {
     if (!canExport || plansQuery.isLoading || plansQuery.isError || visiblePlans.length === 0) return;
-    const cell = (value: string | number | null | undefined) => {
-      let text = value == null ? '' : String(value);
-      if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
-      return '"' + text.replace(/"/g, '""') + '"';
-    };
-    const headers = ['Activo', 'Intervenção', 'Data prevista', 'Leitura prevista do contador', 'Última leitura registada', 'Estado', 'Concluída em', 'Notas'];
-    const rows = visiblePlans.map(plan => [
-      assetName(plan.asset_id), plan.title, plan.due_date, plan.due_odometer,
-      latestOdometerByAsset.get(plan.asset_id)?.odometer_reading ?? null,
-      plan.status === 'planned' ? 'Planeada' : plan.status === 'completed' ? 'Concluída' : 'Cancelada',
-      plan.completed_at ? new Date(plan.completed_at).toLocaleString('pt-PT') : '', plan.notes,
-    ]);
-    const csv = '\uFEFF' + [headers, ...rows].map(row => row.map(cell).join(';')).join('\r\n');
+    const assetsById = new Map(assets.map(asset => [asset.id, { display_name: asset.display_name, counter_unit: asset.counter_unit }]));
+    const latestReadingsByAsset = new Map(Array.from(latestOdometerByAsset.entries()).map(([id, reading]) => [id, reading.odometer_reading]));
+    const csv = buildFleetMaintenanceCsv(visiblePlans, assetsById, latestReadingsByAsset);
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     const link = document.createElement('a');
     link.href = url;
@@ -317,6 +309,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
         {visiblePlans.length === 0 ? <p className="rounded-lg border border-dashed p-5 text-center text-sm text-muted-foreground">Não existem manutenções que correspondam à pesquisa e ao filtro seleccionados.</p> :
         <div className="space-y-2">{visiblePlans.map(plan => {
           const latestReading = latestOdometerByAsset.get(plan.asset_id);
+          const counterUnit = assets.find(asset => asset.id === plan.asset_id)?.counter_unit?.trim();
           const dateOverdue = plan.due_date !== null && plan.due_date < today;
           const odometerReached = plan.due_odometer !== null && latestReading !== undefined && Number(latestReading.odometer_reading) >= Number(plan.due_odometer);
           const overdue = plan.status === 'planned' && (dateOverdue || odometerReached);
@@ -325,8 +318,8 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
             <CalendarClock className="h-4 w-4 text-muted-foreground" />
             <div className="min-w-0 flex-1">
               <p className="font-medium">{plan.title}</p>
-              <p className="text-sm text-muted-foreground">{assetName(plan.asset_id)}{plan.due_date ? ' · Data: ' + new Date(plan.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : ''}{plan.due_odometer !== null ? ' · Limite do contador: ' + plan.due_odometer.toLocaleString('pt-PT') : ''}</p>
-              {plan.due_odometer !== null && <p className="mt-1 text-xs text-muted-foreground">{latestReading ? 'Última leitura do contador: ' + Number(latestReading.odometer_reading).toLocaleString('pt-PT') + ' · ' + new Date(latestReading.occurred_at).toLocaleDateString('pt-PT') + (Number(latestReading.odometer_reading) >= Number(plan.due_odometer) ? ' · Limite atingido' : ' · Faltam ' + (Number(plan.due_odometer) - Number(latestReading.odometer_reading)).toLocaleString('pt-PT') + ' unidades') : 'Sem leitura de contador registada.'}</p>}
+              <p className="text-sm text-muted-foreground">{assetName(plan.asset_id)}{plan.due_date ? ' · Data: ' + new Date(plan.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : ''}{plan.due_odometer !== null ? ' · Limite do contador: ' + plan.due_odometer.toLocaleString('pt-PT') + (counterUnit ? ' ' + counterUnit : ' (unidade não definida)') : ''}</p>
+              {plan.due_odometer !== null && <p className="mt-1 text-xs text-muted-foreground">{latestReading ? 'Última leitura do contador: ' + Number(latestReading.odometer_reading).toLocaleString('pt-PT') + (counterUnit ? ' ' + counterUnit : '') + ' · ' + new Date(latestReading.occurred_at).toLocaleDateString('pt-PT') + (Number(latestReading.odometer_reading) >= Number(plan.due_odometer) ? ' · Limite atingido' : ' · Faltam ' + (Number(plan.due_odometer) - Number(latestReading.odometer_reading)).toLocaleString('pt-PT') + ' unidades') : 'Sem leitura de contador registada.'}</p>}
               {overdue && <p className="mt-1 text-xs font-medium text-destructive">Motivo: {overdueReasons}.</p>}
               {odometerQuery.isError && plan.due_odometer !== null && <p className="mt-1 text-xs text-destructive">Não foi possível verificar o odómetro.</p>}
               {plan.notes && <p className="mt-1 text-xs text-muted-foreground">{plan.notes}</p>}
