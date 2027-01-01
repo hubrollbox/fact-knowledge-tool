@@ -284,8 +284,8 @@ export const modulos: Modulo[] = [
     nome: 'FKT Frotas',
     descricao: 'Gestão de activos, pessoas, afectações, contratos, eventos e manutenção de frotas',
     icone: 'CarFront',
-    publicStatus: 'controlled-pilot',
-    availability: 'request',
+    publicStatus: 'available',
+    availability: 'available',
     activationStatus: 'enabled',
     tagline: 'Activos, operação e resultados ligados por evidência.',
     problemas: [
