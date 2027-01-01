@@ -40,38 +40,30 @@ function PeritoInspectionComparison({ inspections, workspaceId }: { inspections:
     queryKey: ['perito-property-inspection-comparison', workspaceId, ...selectedIds],
     enabled: selectedIds.length === 2 && leftId !== rightId,
     queryFn: async () => {
-      const [observationsResult, areasResult] = await Promise.all([
-        (supabase as any).from('perito_observations')
+      const [observations, areas] = await Promise.all([
+        fetchAllPages<ComparisonObservation>((from, to) => (supabase as any).from('perito_observations')
           .select('id,inspection_id,area_id,title,description,anomaly_type,severity,observed_at')
           .eq('workspace_id', workspaceId).in('inspection_id', selectedIds)
-          .order('observed_at', { ascending: false }),
-        (supabase as any).from('perito_inspection_areas')
+          .order('observed_at', { ascending: false }).order('id').range(from, to)),
+        fetchAllPages<ComparisonArea>((from, to) => (supabase as any).from('perito_inspection_areas')
           .select('id,inspection_id,name')
-          .eq('workspace_id', workspaceId).in('inspection_id', selectedIds),
+          .eq('workspace_id', workspaceId).in('inspection_id', selectedIds)
+          .order('id').range(from, to)),
       ]);
-      if (observationsResult.error) throw observationsResult.error;
-      if (areasResult.error) throw areasResult.error;
-      const observationIds = (observationsResult.data ?? []).map((item: ComparisonObservation) => item.id);
-      const measurementsResult = observationIds.length
-        ? await (supabase as any).from('perito_measurements')
-            .select('id,observation_id,metric,measured_value,unit,method,instrument,measured_at')
-            .eq('workspace_id', workspaceId).in('observation_id', observationIds)
-            .order('measured_at', { ascending: false })
-        : { data: [], error: null };
-      if (measurementsResult.error) throw measurementsResult.error;
-      const analysisResult = observationIds.length
-        ? await (supabase as any).from('perito_analysis_entries')
-            .select('id,observation_id,entry_type,content,rationale,limitations,created_at')
-            .eq('workspace_id', workspaceId).in('observation_id', observationIds)
-            .order('created_at', { ascending: true })
-        : { data: [], error: null };
-      if (analysisResult.error) throw analysisResult.error;
-      return {
-        observations: (observationsResult.data ?? []) as ComparisonObservation[],
-        areas: (areasResult.data ?? []) as ComparisonArea[],
-        measurements: (measurementsResult.data ?? []) as ComparisonMeasurement[],
-        analysisEntries: (analysisResult.data ?? []) as ComparisonAnalysisEntry[],
-      };
+      const observationIds = observations.map((item) => item.id);
+      const [measurements, analysisEntries] = observationIds.length
+        ? await Promise.all([
+            fetchAllPages<ComparisonMeasurement>((from, to) => (supabase as any).from('perito_measurements')
+              .select('id,observation_id,metric,measured_value,unit,method,instrument,measured_at')
+              .eq('workspace_id', workspaceId).in('observation_id', observationIds)
+              .order('measured_at', { ascending: false }).order('id').range(from, to)),
+            fetchAllPages<ComparisonAnalysisEntry>((from, to) => (supabase as any).from('perito_analysis_entries')
+              .select('id,observation_id,entry_type,content,rationale,limitations,created_at')
+              .eq('workspace_id', workspaceId).in('observation_id', observationIds)
+              .order('created_at', { ascending: true }).order('id').range(from, to)),
+          ])
+        : [[], []] as [ComparisonMeasurement[], ComparisonAnalysisEntry[]];
+      return { observations, areas, measurements, analysisEntries };
     },
   });
   const areaNames = new Map((comparisonQuery.data?.areas ?? []).map((area) => [area.id, area.name]));
