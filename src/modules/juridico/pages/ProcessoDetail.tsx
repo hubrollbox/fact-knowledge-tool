@@ -6,6 +6,9 @@ import { PartesTab, DocumentosTab, FactosTab, QuestoesTab, FontesTab, Aplicacoes
 import { CronologiaTab } from '../components/CronologiaTab';
 import { ActosProcessuaisTab } from '../components/ActosProcessuaisTab';
 import { usePrazos, useCreatePrazo, useUpdatePrazo, useDeletePrazo, useConfirmarCalculoPrazo } from '../hooks/usePrazos';
+import { usePartes, useFactos, useQuestoes, useFontes, useAplicacoes, useConclusoes } from '../hooks/useFIRAC';
+import { useDocumentos } from '../hooks/useDocumentos';
+import { useActosProcessuais } from '../hooks/useActosProcessuais';
 import { useMembrosFilaAcoes } from '@/modules/obras/hooks/useFilaAcoes';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -132,7 +135,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
 
         {/* Tab Resumo */}
         <TabsContent value="resumo">
-          <ResumoTab processo={processo} onUpdate={update} />
+          <ResumoTab processo={processo} onUpdate={update} processoId={processoId} prazos={prazos ?? []} onNavigate={navigateTo} />
         </TabsContent>
 
         <TabsContent value="cronologia"><CronologiaTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>
@@ -164,7 +167,27 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
 
 /* ─── Sub-components ─── */
 
-function ResumoTab({ processo, onUpdate }: { processo: Processo; onUpdate: ReturnType<typeof useUpdateProcesso> }) {
+function ResumoTab({
+  processo,
+  onUpdate,
+  processoId,
+  prazos,
+  onNavigate,
+}: {
+  processo: Processo;
+  onUpdate: ReturnType<typeof useUpdateProcesso>;
+  processoId: string;
+  prazos: Prazo[];
+  onNavigate: (tab: string, anchor: string) => void;
+}) {
+  const { data: partes = [], isLoading: loadingPartes, isError: errorPartes } = usePartes(processoId);
+  const { data: documentos = [], isLoading: loadingDocumentos, isError: errorDocumentos } = useDocumentos(processoId);
+  const { data: factos = [], isLoading: loadingFactos, isError: errorFactos } = useFactos(processoId);
+  const { data: questoes = [], isLoading: loadingQuestoes, isError: errorQuestoes } = useQuestoes(processoId);
+  const { data: fontes = [], isLoading: loadingFontes, isError: errorFontes } = useFontes(processoId);
+  const { data: aplicacoes = [], isLoading: loadingAplicacoes, isError: errorAplicacoes } = useAplicacoes(processoId);
+  const { data: conclusoes = [], isLoading: loadingConclusoes, isError: errorConclusoes } = useConclusoes(processoId);
+  const { data: actos = [], isLoading: loadingActos, isError: errorActos } = useActosProcessuais(processoId);
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({
     referencia: processo.referencia ?? '',
@@ -173,6 +196,20 @@ function ResumoTab({ processo, onUpdate }: { processo: Processo; onUpdate: Retur
     tribunal: processo.tribunal ?? '',
     estado: processo.estado,
   });
+
+  const loading = [loadingPartes, loadingDocumentos, loadingFactos, loadingQuestoes, loadingFontes, loadingAplicacoes, loadingConclusoes, loadingActos].some(Boolean);
+  const hasError = [errorPartes, errorDocumentos, errorFactos, errorQuestoes, errorFontes, errorAplicacoes, errorConclusoes, errorActos].some(Boolean);
+  const metricas = [
+    { label: 'Partes e intervenientes', count: partes.length, tab: 'partes' },
+    { label: 'Documentos e evidências', count: documentos.length, tab: 'documentos' },
+    { label: 'Factos e inferências', count: factos.length, tab: 'factos' },
+    { label: 'Questões jurídicas', count: questoes.length, tab: 'questoes' },
+    { label: 'Fontes', count: fontes.length, tab: 'fontes' },
+    { label: 'Aplicações do direito', count: aplicacoes.length, tab: 'analise' },
+    { label: 'Conclusões', count: conclusoes.length, tab: 'conclusoes' },
+    { label: 'Actos processuais', count: actos.length, tab: 'actos' },
+    { label: 'Prazos em acompanhamento', count: prazos.filter(prazo => prazo.estado === 'pendente').length, tab: 'prazos' },
+  ];
 
   const save = async () => {
     try {
@@ -185,68 +222,102 @@ function ResumoTab({ processo, onUpdate }: { processo: Processo; onUpdate: Retur
   };
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="text-base">Dados do Dossier</CardTitle>
-        <Button variant="outline" size="sm" onClick={() => editing ? save() : setEditing(true)}>
-          {editing ? 'Guardar' : 'Editar'}
-        </Button>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label>Referência interna</Label>
-            {editing ? (
-              <Input value={form.referencia} onChange={(e) => setForm({ ...form, referencia: e.target.value })} />
-            ) : (
-              <p className="text-sm">{processo.referencia || '—'}</p>
-            )}
+    <div className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Visão geral do dossier</CardTitle>
+          <p className="text-sm text-muted-foreground">Aceda aos intervenientes, documentos, factos, análise jurídica e acompanhamento operacional a partir deste espaço de trabalho.</p>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {metricas.map(metrica => (
+              <button
+                key={metrica.tab}
+                type="button"
+                onClick={() => onNavigate(metrica.tab, '')}
+                className="flex items-center justify-between gap-3 rounded-md border p-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={`Abrir ${metrica.label}`}
+              >
+                <span className="text-sm text-muted-foreground">{metrica.label}</span>
+                <span className="text-xl font-semibold tabular-nums">{loading ? '—' : hasError ? '—' : metrica.count}</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => onNavigate('cronologia', '')}
+              className="flex items-center justify-between gap-3 rounded-md border p-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="text-sm text-muted-foreground">Cronologia e verificações</span>
+              <Calendar className="h-5 w-5 text-muted-foreground" />
+            </button>
           </div>
-          <div className="space-y-1.5">
-            <Label>Número do processo</Label>
-            {editing ? (
-              <Input value={form.numero_processo} onChange={(e) => setForm({ ...form, numero_processo: e.target.value })} />
-            ) : (
-              <p className="text-sm">{processo.numero_processo || '—'}</p>
-            )}
+          {hasError && <p role="status" className="text-xs text-muted-foreground">Não foi possível carregar todos os indicadores. Consulte os separadores para identificar o elemento com erro.</p>}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-base">Dados do Dossier</CardTitle>
+          <Button variant="outline" size="sm" onClick={() => editing ? save() : setEditing(true)}>
+            {editing ? 'Guardar' : 'Editar'}
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label>Referência interna</Label>
+              {editing ? (
+                <Input value={form.referencia} onChange={(e) => setForm({ ...form, referencia: e.target.value })} />
+              ) : (
+                <p className="text-sm">{processo.referencia || '—'}</p>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <Label>Número do processo</Label>
+              {editing ? (
+                <Input value={form.numero_processo} onChange={(e) => setForm({ ...form, numero_processo: e.target.value })} />
+              ) : (
+                <p className="text-sm">{processo.numero_processo || '—'}</p>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <Label>Tipo</Label>
+              {editing ? (
+                <Select value={form.tipo} onValueChange={(v) => setForm({ ...form, tipo: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {tipos.map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <p className="text-sm capitalize">{processo.tipo || '—'}</p>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <Label>Tribunal</Label>
+              {editing ? (
+                <Input value={form.tribunal} onChange={(e) => setForm({ ...form, tribunal: e.target.value })} />
+              ) : (
+                <p className="text-sm">{processo.tribunal || '—'}</p>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <Label>Estado</Label>
+              {editing ? (
+                <Select value={form.estado} onValueChange={(v) => setForm({ ...form, estado: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {estados.map((e) => <SelectItem key={e} value={e} className="capitalize">{e}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <Badge className={estadoCores[processo.estado] ?? ''}>{processo.estado}</Badge>
+              )}
+            </div>
           </div>
-          <div className="space-y-1.5">
-            <Label>Tipo</Label>
-            {editing ? (
-              <Select value={form.tipo} onValueChange={(v) => setForm({ ...form, tipo: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {tipos.map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            ) : (
-              <p className="text-sm capitalize">{processo.tipo || '—'}</p>
-            )}
-          </div>
-          <div className="space-y-1.5">
-            <Label>Tribunal</Label>
-            {editing ? (
-              <Input value={form.tribunal} onChange={(e) => setForm({ ...form, tribunal: e.target.value })} />
-            ) : (
-              <p className="text-sm">{processo.tribunal || '—'}</p>
-            )}
-          </div>
-          <div className="space-y-1.5">
-            <Label>Estado</Label>
-            {editing ? (
-              <Select value={form.estado} onValueChange={(v) => setForm({ ...form, estado: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {estados.map((e) => <SelectItem key={e} value={e} className="capitalize">{e}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            ) : (
-              <Badge className={estadoCores[processo.estado] ?? ''}>{processo.estado}</Badge>
-            )}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 
