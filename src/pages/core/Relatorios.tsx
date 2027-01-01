@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Download, FileSearch, FileText } from 'lucide-react';
+import { Download, FileSearch, FileText, Printer } from 'lucide-react';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -177,12 +177,13 @@ export default function Relatorios() {
 
   return (
     <div className="space-y-6">
+      <style>{`@media print { .reports-no-print { display: none !important; } .reports-print-table { overflow: visible !important; } .reports-print-table table { min-width: 0 !important; width: 100% !important; } .reports-print-table th, .reports-print-table td { padding: 4pt !important; font-size: 9pt !important; } }`}</style>
       <PageHeader title="Relatórios" description="Consulte, filtre e exporte informação do Core. Os documentos técnicos continuam a ser emitidos nos respectivos módulos e registos." />
       {!workspace ? (
         <p className="text-sm text-muted-foreground">Seleccione ou configure um espaço de trabalho.</p>
       ) : (
         <>
-          <Card>
+          <Card className="reports-no-print">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><FileSearch className="h-5 w-5" /> Construtor de consultas</CardTitle>
               <CardDescription>Escolha a informação, aplique filtros e exporte os resultados. Os dados respeitam as permissões e o espaço de trabalho activo.</CardDescription>
@@ -222,7 +223,7 @@ export default function Relatorios() {
             <CardHeader>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div><CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5" /> {sourceLabels[source]}</CardTitle><CardDescription>{loading ? 'A carregar resultados…' : error ? 'Não foi possível carregar esta consulta.' : invalidPriceRange ? 'Intervalo de preços inválido.' : rows.length + ' registos encontrados'}</CardDescription></div>
-                <Button onClick={exportCsv} disabled={loading || !!error || invalidPriceRange || rows.length === 0} variant="outline"><Download className="mr-2 h-4 w-4" /> Exportar CSV</Button>
+                <div className="reports-no-print flex flex-wrap gap-2"><Button onClick={() => window.print()} disabled={loading || !!error || invalidPriceRange || rows.length === 0} variant="outline"><Printer className="mr-2 h-4 w-4" /> Imprimir</Button><Button onClick={exportCsv} disabled={loading || !!error || invalidPriceRange || rows.length === 0} variant="outline"><Download className="mr-2 h-4 w-4" /> Exportar CSV</Button></div>
               </div>
             </CardHeader>
             <CardContent>
@@ -232,7 +233,7 @@ export default function Relatorios() {
               {error && <p role="alert" className="text-sm text-destructive">A consulta foi recusada ou não pôde ser carregada. Confirme as permissões atribuídas.</p>}
               {invalidPriceRange && <p role="alert" className="text-sm text-destructive">Indique valores numéricos válidos e confirme que o preço mínimo não excede o máximo.</p>}
               {loading ? <p className="text-sm text-muted-foreground">A carregar…</p> : error ? null : rows.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Não existem registos para os filtros seleccionados.</p> : (
-                <div className="overflow-x-auto">
+                <div className="reports-print-table overflow-x-auto">
                   <table className="w-full min-w-[680px] text-sm">
                     <thead><tr className="border-b text-left">{headers.map(header => <th key={header} className="px-3 py-3 font-medium text-muted-foreground">{header}</th>)}</tr></thead>
                     <tbody>{rows.map(row => <tr key={row.key} className="border-b last:border-0">{row.cells.map((cell, index) => <td key={index} className="px-3 py-3 align-top">{cell || '—'}</td>)}</tr>)}</tbody>
