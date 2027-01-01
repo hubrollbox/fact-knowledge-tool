@@ -6,6 +6,7 @@ describe('public module maturity', () => {
   it('communicates the four explicit public states', () => {
     expect(getEstadoPublicoModulo({ publicStatus: 'controlled-pilot' }).etiqueta).toBe('PILOTO CONTROLADO');
     expect(getEstadoPublicoModulo({ publicStatus: 'available' }).etiqueta).toBe('DISPONÍVEL');
+    expect(getEstadoPublicoModulo({ publicStatus: 'available', availability: 'admin' }).etiqueta).toBe('ACESSO CONDICIONADO');
     expect(getEstadoPublicoModulo({ publicStatus: 'preparing' }).etiqueta).toBe('EM PREPARAÇÃO');
     expect(getEstadoPublicoModulo({ publicStatus: 'information' }).etiqueta).toBe('INFORMAÇÃO');
   });
@@ -14,6 +15,7 @@ describe('public module maturity', () => {
     expect(getEstadoPublicoModulo({ publicStatus: 'controlled-pilot' }).descricao).toContain('activação');
     expect(getEstadoPublicoModulo({ publicStatus: 'controlled-pilot' }).descricao).toContain('não concede, por si só, acesso operacional');
     expect(getEstadoPublicoModulo({ publicStatus: 'available' }).tom).toBe('disponivel');
+    expect(getEstadoPublicoModulo({ publicStatus: 'available', availability: 'admin' }).descricao).toContain('Administrador Global');
     expect(getEstadoPublicoModulo({ publicStatus: 'preparing' }).tom).toBe('preparacao');
   });
 
