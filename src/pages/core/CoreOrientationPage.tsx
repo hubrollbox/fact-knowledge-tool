@@ -1,4 +1,4 @@
-import { BookOpen, Building2, FolderKanban, CalendarDays, Archive, Package, ClipboardList } from 'lucide-react';
+import { BookOpen, Building2, FolderKanban, CalendarDays, Archive, Package, ClipboardList, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -43,10 +43,15 @@ export default function CoreOrientationPage({ section }: { section: Section }) {
     <div className='space-y-6'>
       <PageHeader title={page.title} description={page.description} />
       <Card><CardHeader><CardTitle className='flex items-center gap-2'><BookOpen className='h-5 w-5' />Como funciona</CardTitle><CardDescription>{page.intro}</CardDescription></CardHeader></Card>
-      <section className='grid gap-4 md:grid-cols-2 lg:grid-cols-3' aria-label='Áreas relacionadas'>
-        {page.links.map(item => <Link key={item.href} to={item.href} className='block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'><Card className='h-full transition-colors hover:border-primary/50'><CardHeader><CardTitle className='flex items-center gap-2 text-base'><item.icon className='h-5 w-5 text-primary' />{item.title}</CardTitle><CardDescription>{item.description}</CardDescription></CardHeader></Card></Link>)}
+      <section aria-label='Passos e áreas relacionadas' className='divide-y rounded-lg border'>
+        {page.links.map((item, index) => <Link key={item.href} to={item.href} className='flex items-center gap-3 p-4 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'>
+          <span className='flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold'>{index + 1}</span>
+          <item.icon className='h-5 w-5 shrink-0 text-primary' />
+          <span className='min-w-0 flex-1'><span className='block text-sm font-medium'>{item.title}</span><span className='mt-1 block text-sm text-muted-foreground'>{item.description}</span></span>
+          <ArrowRight className='h-4 w-4 shrink-0 text-muted-foreground' />
+        </Link>)}
       </section>
-      <section className='space-y-3'><h2 className='text-lg font-semibold'>Perguntas frequentes</h2>{page.faq.map(([question, answer]) => <Card key={question}><CardHeader className='space-y-1'><CardTitle className='text-sm'>{question}</CardTitle><CardDescription>{answer}</CardDescription></CardHeader></Card>)}</section>
+      <section className='space-y-3'><h2 className='text-lg font-semibold'>Perguntas frequentes</h2><div className='divide-y border-y'>{page.faq.map(([question, answer]) => <details key={question} className='py-3'><summary className='cursor-pointer text-sm font-medium'>{question}</summary><p className='mt-2 text-sm text-muted-foreground'>{answer}</p></details>)}</div></section>
     </div>
   );
 }
