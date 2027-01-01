@@ -9,7 +9,7 @@ export default function AddonsCatalog() {
   useEffect(() => {
     setPublicPageMetadata(
       'Complementos e Integrações FKT',
-      'Conheça os complementos e as integrações previstos para a plataforma FKT e consulte o respectivo estado de disponibilidade.',
+      'Consulte o estado de disponibilidade dos complementos e integrações da plataforma FKT.',
     );
   }, []);
 
