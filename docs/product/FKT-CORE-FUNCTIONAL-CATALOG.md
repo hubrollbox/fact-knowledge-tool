@@ -23,14 +23,14 @@ Estas decisões prevalecem sobre propostas comerciais ou notas históricas incom
 - O Core é **gratuito permanentemente**, sem preço próprio, subscrição autónoma ou cobrança como add-on.
 - O Core é utilizável como produto autónomo e acompanha a utilização dos módulos sem custo adicional pelo Core.
 - Não existe período experimental nem expiração por decurso de 12 meses desde o onboarding.
-- Enquanto existir pelo menos um módulo operacional activo no workspace, o Core mantém-se acessível, mesmo sem actividade funcional durante 12 meses ou mais.
-- Só quando não existir qualquer módulo operacional activo se aplica a elegibilidade por actividade: pelo menos uma operação funcional iniciada por um utilizador e concluída com sucesso nos últimos 12 meses consecutivos. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam.
-- Sem módulos activos e após 12 meses consecutivos sem actividade funcional, o workspace fica bloqueado. A reactivação depende exclusivamente do Administrador Global, com motivo obrigatório e registo de auditoria.
+- A conta é bloqueada após 12 meses consecutivos sem actividade funcional iniciada por um utilizador autorizado e concluída com sucesso.
+- Uma subscrição activa de qualquer módulo mantém a conta activa até ao termo dessa subscrição, mesmo que já tenham decorrido 12 meses sem actividade. Terminado esse período, se a conta continuar sem actividade funcional há 12 meses ou mais, aplica-se o bloqueio.
+- Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam como actividade. A reactivação de uma conta bloqueada depende do Administrador Global, com motivo obrigatório e registo de auditoria.
 - Solo, Pro e Enterprise são os níveis comerciais transversais já definidos. Não são planos do Core nem criam uma segunda grelha comercial.
 - Os módulos especializados são add-ons; não ficam automaticamente incluídos por se escolher Solo, Pro ou Enterprise.
 - Programa Fundador: primeiros 20 clientes elegíveis, 3 meses gratuitos e depois 50% de desconto enquanto a subscrição base se mantiver activa sem interrupção. O benefício aplica-se **apenas à subscrição base**, nunca aos módulos ou outros add-ons.
 - Na V1, a aprovação da conta e a activação de módulos são manuais pelo Administrador Global, de acordo com #808. Aprovar uma conta não activa um módulo. A integração futura de pagamentos só poderá activar subscrições após confirmação válida do servidor.
-- Preços gerais, limites comerciais, matriz de entitlements e condições contratuais ainda por definir. Não inferir preços, quotas ou direitos de utilização a partir deste catálogo.
+- Preços base aprovados: Solo 19 €/mês ou 190 €/ano; Pro 59 €/mês ou 590 €/ano; Enterprise desde 199 €/mês ou 1 990 €/ano, sem IVA. A modalidade anual corresponde ao pagamento de 10 mensalidades. Os preços dos módulos, quotas e armazenamento adicional, e a matriz detalhada de entitlements mantêm-se sujeitos a definição própria.
 
 A documentação normativa destas decisões está em docs/product/FKT-MODELO-COMERCIAL.md e docs/architecture/FKT-MODULAR-ONBOARDING.md; este documento não as substitui.
 
