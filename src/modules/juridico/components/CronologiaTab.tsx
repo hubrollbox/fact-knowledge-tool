@@ -98,6 +98,20 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
       linksByFact.set(link.facto_id, [...(linksByFact.get(link.facto_id) ?? []), link.questao_id]);
     });
 
+
+    const actLinks = buildTimelineActLinks(
+      (factosQuery.data ?? []).map(fact => ({
+        id: fact.id,
+        documentIds: documentsByFact.get(fact.id) ?? [],
+      })),
+      (documentosQuery.data ?? []).map(document => document.id),
+      (prazosQuery.data ?? []).map(deadline => deadline.id),
+      (actosQuery.data ?? []).map(act => ({
+        id: act.id,
+        documentId: act.documento_id,
+        deadlineId: act.prazo_id,
+      })),
+    );
     const factos: TimelineItem[] = (factosQuery.data ?? []).map(item => ({
       id: `facto-${item.id}`, date: item.data_facto ?? item.created_at,
       dateLabel: item.data_facto ? `Data do acontecimento · Registado em ${formatTimelineDate(item.created_at)}` : 'Data de registo — acontecimento sem data indicada',
@@ -137,19 +151,6 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
       relatedDocumentIds: item.documento_id ? [item.documento_id] : [],
       relatedDeadlineIds: item.prazo_id ? [item.prazo_id] : [],
     }));
-    const actLinks = buildTimelineActLinks(
-      (factosQuery.data ?? []).map(fact => ({
-        id: fact.id,
-        documentIds: documentsByFact.get(fact.id) ?? [],
-      })),
-      (documentosQuery.data ?? []).map(document => document.id),
-      (prazosQuery.data ?? []).map(deadline => deadline.id),
-      (actosQuery.data ?? []).map(act => ({
-        id: act.id,
-        documentId: act.documento_id,
-        deadlineId: act.prazo_id,
-      })),
-    );
     const alteracoes: TimelineItem[] = (alteracoesQuery.data ?? []).map(item => {
       const nomes: Record<string, string> = { facto: 'facto', questao: 'questão jurídica', fonte: 'fonte', aplicacao: 'aplicação do direito' };
       const labels: Record<string, string> = { INSERT: 'Criado', UPDATE: 'Alterado', DELETE: 'Eliminado' };
