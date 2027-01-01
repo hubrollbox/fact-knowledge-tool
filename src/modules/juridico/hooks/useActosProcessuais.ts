@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import type { ActoProcessual, ActoProcessualInsert } from '../types/juridico';
 
@@ -12,12 +13,12 @@ export function useActosProcessuais(processoId: string | undefined) {
   return useQuery({
     queryKey: ['juridico_actos_processuais', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('juridico_actos_processuais')
+      return fetchAllPages((from, to) => supabase.from('juridico_actos_processuais')
         .select('*').eq('processo_id', processoId!)
         .order('data_acto', { ascending: false, nullsFirst: false })
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      return data;
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, to));
     },
     enabled: !!processoId,
   });
@@ -78,11 +79,11 @@ export function useActosProcessuaisEventos(processoId: string | undefined) {
   return useQuery({
     queryKey: ['juridico_actos_processuais_eventos', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('juridico_actos_processuais_eventos')
+      return fetchAllPages((from, to) => supabase.from('juridico_actos_processuais_eventos')
         .select('*').eq('processo_id', processoId!)
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      return data;
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, to));
     },
     enabled: !!processoId,
   });
