@@ -9453,6 +9453,7 @@ export type Database = {
       juridico_partes: {
         Row: {
           cliente_id: string | null
+          core_entity_id: string | null
           contacto: string | null
           created_at: string
           id: string
@@ -9468,6 +9469,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           cliente_id?: string | null
+          core_entity_id?: string | null
           contacto?: string | null
           created_at?: string
           id?: string
