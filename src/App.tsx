@@ -170,7 +170,7 @@ const App = () => (
             <Route path="/precos" element={isDesktopApp ? <Navigate to="/login" replace /> : <PrecosUtilizacao />} />
             <Route path="/precos/programa-fundador" element={isDesktopApp ? <Navigate to="/login" replace /> : <ProgramaFundador />} />
             <Route path="/como-funciona" element={isDesktopApp ? <Navigate to="/login" replace /> : <ComoFunciona />} />
-            <Route path="/novidades" element={isDesktopApp ? <Navigate to="/login" replace /> : <Novidades />} />
+            <Route path="/novidades" element={<Navigate to="/aplicacoes" replace />} />
             <Route path="/admin" element={<Navigate to="/admin/operacao" replace />} />
             <Route path="/admin/:area" element={<ProtectedRoute allowNoWorkspace><AdminRoute><AppLayout><GlobalAdminConsole /></AppLayout></AdminRoute></ProtectedRoute>} />
             <Route path="/campo" element={<ProtectedRoute allowNoWorkspace><CampoEntry /></ProtectedRoute>} />
