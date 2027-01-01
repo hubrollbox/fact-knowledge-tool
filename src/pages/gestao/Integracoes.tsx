@@ -177,6 +177,8 @@ export default function Integracoes() {
 
   useEffect(() => {
     if (user) {
+      const preference = user.user_metadata?.fkt_calendar_provider;
+      setCalendarProvider(preference === 'outlook_calendar' ? 'outlook_calendar' : preference === 'none' ? 'none' : 'google_calendar');
       fetchServices();
       fetchCredentials();
     }
