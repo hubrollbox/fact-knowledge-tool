@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { toast } from 'sonner';
+import { CorePlanner } from '@/components/dashboard/CorePlanner';
 
 type AgendaItem = {
   id: string;
@@ -72,7 +73,7 @@ function buildAgendaItems(
         area: 'Tarefa',
         kind: 'Prazo',
         status: task.status,
-        href: '/tarefas',
+        href: '/agenda',
         assignee_name: task.assignee_name ?? null,
       });
     }
@@ -308,6 +309,7 @@ export default function CoreAgendaPage() {
         </div>
       )}
 
+      <CorePlanner />
     </div>
   );
 }
