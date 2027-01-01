@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(1);
+SELECT plan(2);
 
 SELECT extensions.lives_ok($test$ DO $$
 DECLARE
@@ -48,6 +48,37 @@ BEGIN
   END IF;
 END;
 $$ $test$, 'FKT Lex FIRAC updates are workspace-scoped and conclusions remain immutable');
+
+SELECT extensions.lives_ok($test$ DO $
+DECLARE
+  _definition text;
+  _default text;
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'juridico_factos'
+      AND column_name = 'natureza' AND is_nullable = 'NO'
+  ) THEN
+    RAISE EXCEPTION 'juridico_factos.natureza must exist and be NOT NULL';
+  END IF;
+
+  SELECT column_default INTO _default
+  FROM information_schema.columns
+  WHERE table_schema = 'public' AND table_name = 'juridico_factos'
+    AND column_name = 'natureza';
+  IF _default NOT LIKE '%facto%' THEN
+    RAISE EXCEPTION 'New fact records must default to natureza= fact';
+  END IF;
+
+  SELECT pg_get_constraintdef(oid) INTO _definition
+  FROM pg_constraint
+  WHERE conrelid = 'public.juridico_factos'::regclass
+    AND conname = 'juridico_factos_natureza_check';
+  IF _definition IS NULL OR _definition NOT LIKE '%facto%' OR _definition NOT LIKE '%inferencia%' THEN
+    RAISE EXCEPTION 'Fact nature constraint must distinguish facto and inferencia';
+  END IF;
+END;
+$ $test$, 'Fact nature distinguishes facts from inferences with a safe default');
 
 SELECT * FROM finish();
 ROLLBACK;
