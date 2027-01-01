@@ -14,7 +14,7 @@ export default function Definicoes() {
   const personal: SettingsItem[] = [
     { title: "Perfil e dados pessoais", description: "Identificação, contactos e morada do utilizador.", href: "/gestao/perfil", icon: UserRound, available: true },
     { title: "Preferências pessoais", description: "Preferências de utilização e apresentação da plataforma.", icon: SlidersHorizontal, available: false },
-    { title: "Segurança e sessões", description: "Palavra-passe e gestão de sessões da conta.", icon: KeyRound, available: false },
+    { title: "Segurança e sessões", description: "Alterar a palavra-passe e consultar opções de segurança.", href: "/definicoes/seguranca", icon: KeyRound, available: true },
     { title: "Integrações externas", description: "Credenciais e serviços Google, Microsoft e GitHub.", href: "/definicoes/integracoes", icon: Cable, available: true },
   ];
   const workspace: SettingsItem[] = [
