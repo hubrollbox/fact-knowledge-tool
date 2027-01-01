@@ -260,11 +260,11 @@ export default function PrecosUtilizacao() {
               </details>
               <details className="p-5">
                 <summary className="cursor-pointer font-medium">Posso comprar armazenamento adicional em qualquer plano?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Sim. O armazenamento adicional é associado ao workspace e partilhado pelos módulos e aplicações autorizados desse espaço de trabalho.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O armazenamento adicional ainda não está disponível para contratação.</p>
               </details>
               <details className="p-5">
                 <summary className="cursor-pointer font-medium">Quanto custa o armazenamento adicional?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">O armazenamento adicional pode ser contratado em qualquer plano e é partilhado pelo workspace. Os escalões e preços deste complemento serão anunciados antes da contratação.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Os escalões, preços e condições serão anunciados antes de qualquer contratação.</p>
               </details>
             </div>
             <div className="space-y-3 text-center">
