@@ -51,7 +51,7 @@ O redireccionamento do checkout não concede acesso. Só o estado confirmado no 
 
 - Os preços base Solo/Pro/Enterprise estão definidos no modelo comercial, mas a criação dos produtos e variações Sandbox ainda não está comprovada.
 - Preços dos módulos e armazenamento adicional continuam por definir.
-- O Programa Fundador requer regras operacionais e contratuais adicionais; não aplicar descontos automaticamente.
+- O benefício do Programa Fundador está definido: 3 meses gratuitos e depois 50% de desconto sobre a subscrição base, enquanto esta se mantiver activa sem interrupção. A integração de pagamentos ainda não está activa; não aplicar descontos ou cobranças automaticamente sem implementação e validação do fluxo comercial.
 - A integração não activa módulos nem altera permissões de workspace.
 - A migração `20261227233000_fkt_revolut_workspace_subscriptions.sql` é candidata e não está aplicada à base de dados remota.
 - A assinatura das chamadas Merchant API para produção não está implementada; produção permanece bloqueada.
