@@ -41,6 +41,11 @@ export default function Integracoes() {
   const { toast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const [services, setServices] = useState<ServiceState>({});
+  const [calendarProvider, setCalendarProvider] = useState<'google_calendar' | 'outlook_calendar' | 'none'>(
+    user?.user_metadata?.fkt_calendar_provider === 'outlook_calendar' ? 'outlook_calendar' :
+    user?.user_metadata?.fkt_calendar_provider === 'none' ? 'none' : 'google_calendar'
+  );
+  const [calendarPreferenceSaving, setCalendarPreferenceSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [toggling, setToggling] = useState<string | null>(null);
   const [pendingService, setPendingService] = useState<string | null>(null);
@@ -80,6 +85,19 @@ export default function Integracoes() {
       setSearchParams({}, { replace: true });
     }
   }, [searchParams]);
+
+  const saveCalendarProvider = async (value: 'google_calendar' | 'outlook_calendar' | 'none') => {
+    setCalendarProvider(value);
+    setCalendarPreferenceSaving(true);
+    const { error } = await supabase.auth.updateUser({ data: { fkt_calendar_provider: value } });
+    setCalendarPreferenceSaving(false);
+    if (error) {
+      toast({ title: 'Não foi possível guardar a preferência do calendário', variant: 'destructive' });
+      setCalendarProvider(user?.user_metadata?.fkt_calendar_provider === 'outlook_calendar' ? 'outlook_calendar' : user?.user_metadata?.fkt_calendar_provider === 'none' ? 'none' : 'google_calendar');
+      return;
+    }
+    toast({ title: 'Preferência do calendário guardada' });
+  };
 
   const fetchCredentials = async () => {
     if (!user) return;
@@ -423,6 +441,22 @@ export default function Integracoes() {
                 </Button>
               </div>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2"><Calendar className="h-4 w-4" /> Calendário pessoal</CardTitle>
+            <CardDescription>Escolhe o calendário externo que a Agenda do FKT deve apresentar. Esta preferência é individual e pode ser alterada a qualquer momento.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Label htmlFor="fkt-calendar-provider">Fornecedor utilizado na Agenda</Label>
+            <select id="fkt-calendar-provider" className="mt-2 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={calendarProvider} disabled={calendarPreferenceSaving} onChange={(event) => void saveCalendarProvider(event.target.value as 'google_calendar' | 'outlook_calendar' | 'none')}>
+              <option value="google_calendar">Google Calendar</option>
+              <option value="outlook_calendar">Outlook Calendar</option>
+              <option value="none">Não apresentar calendário externo</option>
+            </select>
+            <p className="mt-2 text-xs text-muted-foreground">O fornecedor escolhido tem de estar ligado na secção Serviços externos. A escolha não liga nem desliga contas.</p>
           </CardContent>
         </Card>
 
