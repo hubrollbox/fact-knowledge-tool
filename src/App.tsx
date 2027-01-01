@@ -36,6 +36,7 @@ const CoreProductServiceCatalogPage = lazy(() => import("./pages/core/CoreProduc
 const CoreProjectsPage = lazy(() => import("./pages/core/CoreProjectsPage"));
 const CoreSubjectsPage = lazy(() => import("./pages/core/CoreSubjectsPage"));
 const CoreVaultPage = lazy(() => import("./pages/core/CoreVaultPage"));
+const Relatorios = lazy(() => import("./pages/core/Relatorios"));
 const ConfiguracaoInicial = lazy(() => import("./pages/ConfiguracaoInicial"));
 const OnboardingModulos = lazy(() => import("./pages/OnboardingModulos"));
 const OnboardingOrientacao = lazy(() => import("./pages/OnboardingOrientacao"));
@@ -186,7 +187,8 @@ const App = () => (
             <Route path="/gestao" element={<ProtectedRoute requireWorkspaceOwner><Gestao /></ProtectedRoute>} />
             <Route path="/gestao/clientes" element={<ProtectedRoute><Clientes /></ProtectedRoute>} />
             <Route path="/gestao/arquivo" element={<ProtectedRoute><Arquivo /></ProtectedRoute>} />
-            <Route path="/gestao/relatorios" element={<Navigate to="/juridico" replace />} />
+            <Route path="/relatorios" element={<ProtectedRoute><AppLayout><Relatorios /></AppLayout></ProtectedRoute>} />
+            <Route path="/gestao/relatorios" element={<Navigate to="/relatorios" replace />} />
             <Route path="/finance" element={<ProtectedRoute><Tesouraria /></ProtectedRoute>} />
             <Route path="/gestao/tesouraria" element={<Navigate to="/finance" replace />} />
             <Route path="/gestao/pedidos-piloto" element={<ProtectedRoute allowNoWorkspace><AdminRoute><PedidosPiloto /></AdminRoute></ProtectedRoute>} />
