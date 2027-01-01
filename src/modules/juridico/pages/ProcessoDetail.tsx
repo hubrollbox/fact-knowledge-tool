@@ -1,4 +1,7 @@
 import { QueryState } from '@/components/common/QueryState';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useProcesso, useUpdateProcesso } from '../hooks/useProcessos';
 import type { Processo, Prazo } from '../types/juridico';
@@ -188,6 +191,21 @@ function ResumoTab({
   const { data: aplicacoes = [], isLoading: loadingAplicacoes, isError: errorAplicacoes } = useAplicacoes(processoId);
   const { data: conclusoes = [], isLoading: loadingConclusoes, isError: errorConclusoes } = useConclusoes(processoId);
   const { data: actos = [], isLoading: loadingActos, isError: errorActos } = useActosProcessuais(processoId);
+  const { workspace } = useModuloActivo();
+  const taskRecordIds = [...new Set([processoId, ...partes.map(x => x.id), ...documentos.map(x => x.id), ...factos.map(x => x.id), ...questoes.map(x => x.id), ...fontes.map(x => x.id), ...aplicacoes.map(x => x.id), ...conclusoes.map(x => x.id), ...actos.map(x => x.id)])];
+  const { data: tarefasJuridicas = [], isLoading: loadingTarefas, isError: errorTarefas } = useQuery({
+    queryKey: ['juridico-core-tasks', workspace?.id, processoId, taskRecordIds],
+    enabled: !!workspace?.id && taskRecordIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('core_tasks')
+        .select('id,title,status,due_date,priority,related_record_id')
+        .eq('workspace_id', workspace!.id)
+        .eq('related_module', 'juridico')
+        .in('related_record_id', taskRecordIds);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({
     referencia: processo.referencia ?? '',
@@ -255,6 +273,24 @@ function ResumoTab({
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Tarefas do FKT Core</CardTitle>
+          <p className="text-sm text-muted-foreground">Tarefas partilhadas do Core ligadas a este dossier ou aos seus registos. A gestão e a atribuição continuam no Core.</p>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {loadingTarefas ? <p className="text-sm text-muted-foreground">A carregar tarefas…</p> : errorTarefas ? <p role="status" className="text-sm text-destructive">Não foi possível carregar as tarefas do Core.</p> : tarefasJuridicas.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem tarefas do Core associadas a este dossier.</p> : tarefasJuridicas.map(tarefa => (
+            <div key={tarefa.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
+              <div className="min-w-0">
+                <p className="text-sm font-medium">{tarefa.title}</p>
+                <p className="text-xs text-muted-foreground">{tarefa.status === "done" ? "Concluída" : tarefa.status === "in_progress" ? "Em curso" : "Por iniciar"}{tarefa.due_date ? ` · Prazo: ${format(parseISO(tarefa.due_date), "dd/MM/yyyy")}` : ""}</p>
+              </div>
+              <Badge variant={tarefa.status === "done" ? "outline" : "secondary"}>{tarefa.priority === "high" ? "Prioridade alta" : tarefa.priority === "low" ? "Prioridade baixa" : "Prioridade normal"}</Badge>
+            </div>
+          ))}
+          <Button type="button" variant="outline" size="sm" onClick={() => onNavigate("cronologia", "")}>Ver lacunas e criar tarefas</Button>
+        </CardContent>
+      </Card>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-base">Dados do Dossier</CardTitle>
