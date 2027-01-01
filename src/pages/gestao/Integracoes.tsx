@@ -57,7 +57,6 @@ export default function Integracoes() {
   });
   const [credLoading, setCredLoading] = useState(true);
   const [credSaving, setCredSaving] = useState<string | null>(null);
-  const [credTesting, setCredTesting] = useState<string | null>(null);
   const [showSecret, setShowSecret] = useState<Record<string, boolean>>({});
 
   // Handle OAuth callback params
@@ -133,29 +132,6 @@ export default function Integracoes() {
       toast({ title: 'Erro ao guardar credenciais', variant: 'destructive' });
     } finally {
       setCredSaving(null);
-    }
-  };
-
-  const testProviderCredentials = async (provider: string) => {
-    if (!user || !credentials[provider].client_id.trim() || !credentials[provider].client_secret.trim()) return;
-    setCredTesting(provider);
-    
-    try {
-      let url = '';
-      if (provider === 'google') url = 'https://accounts.google.com/.well-known/openid-configuration';
-      else if (provider === 'microsoft') url = 'https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration';
-      else if (provider === 'github') url = 'https://api.github.com';
-
-      const res = await fetch(url);
-      if (res.ok) {
-        toast({ title: 'Credenciais parecem válidas', description: 'O formato do Client ID e Secret está correcto.' });
-      } else {
-        throw new Error();
-      }
-    } catch (error) {
-      toast({ title: 'Aviso', description: 'Não foi possível validar as credenciais automaticamente, mas foram guardadas.', variant: 'default' });
-    } finally {
-      setCredTesting(null);
     }
   };
 
@@ -418,19 +394,7 @@ export default function Integracoes() {
                           {savedCredentials[provider] ? 'Atualizar' : 'Guardar credenciais'}
                         </Button>
                         {savedCredentials[provider] && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => testProviderCredentials(provider)}
-                            disabled={credTesting === provider}
-                            className="h-8 text-xs"
-                          >
-                            {credTesting === provider && <Loader2 className="h-3 w-3 animate-spin mr-1" />}
-                            Testar
-                          </Button>
-                        )}
-                        {savedCredentials[provider] && (
-                          <Badge variant="outline" className="text-[10px] border-primary text-primary bg-primary/5">Ativo</Badge>
+                          <Badge variant="outline" className="text-[10px] border-primary text-primary bg-primary/5">Credenciais guardadas</Badge>
                         )}
                       </div>
                     </>
