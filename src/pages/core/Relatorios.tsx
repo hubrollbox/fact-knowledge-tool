@@ -202,7 +202,7 @@ export default function Relatorios() {
   return (
     <div className="space-y-6">
       <style>{`@media print { .reports-no-print { display: none !important; } .reports-print-table { overflow: visible !important; } .reports-print-table table { min-width: 0 !important; width: 100% !important; } .reports-print-table th, .reports-print-table td { padding: 4pt !important; font-size: 9pt !important; } }`}</style>
-      <PageHeader title="Relatórios" description="Consulte, filtre e exporte informação do Core. Os documentos técnicos continuam a ser emitidos nos respectivos módulos e registos." />
+      <PageHeader title="Central de Impressões" description="Seleccione, filtre, consulte e exporte informação do Core. Os documentos técnicos continuam a ser emitidos nos respectivos módulos e registos." />
       {!workspace ? (
         <p className="text-sm text-muted-foreground">Seleccione ou configure um espaço de trabalho.</p>
       ) : (
