@@ -388,7 +388,7 @@ export default function CoreAgendaPage() {
                   <p className="text-xs text-muted-foreground">{item.area} · {item.kind} · {item.source ?? (statusLabels[item.status] ?? item.status)}{item.event_time ? ' · ' + item.event_time : ''}</p>
                   {item.area === 'Tarefa' && <p className="text-xs text-muted-foreground">Responsável: {item.assignee_name ?? 'Sem responsável'}</p>}
                 </div>
-                <Link className="text-sm font-medium text-primary hover:underline" to={item.href}>Abrir</Link>
+                {item.href && <Link className="text-sm font-medium text-primary hover:underline" to={item.href}>Abrir</Link>}
               </CardContent></Card>
             ))}
           </section>
