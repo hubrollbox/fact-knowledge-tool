@@ -202,6 +202,20 @@ export function useLinkFactoDocumento(processoId: string) {
   });
 }
 
+export function useUpdateFactoDocumentoNote(processoId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ factoId, documentoId, notas }: { factoId: string; documentoId: string; notas: string | null }) => {
+      const { data, error } = await supabase.from('juridico_factos_documentos').update({ notas })
+        .eq('facto_id', factoId).eq('documento_id', documentoId).eq('processo_id', processoId)
+        .select('facto_id').maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Não tem permissões para alterar a nota desta evidência');
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_factos_documentos', processoId] }),
+  });
+}
+
 export function useUnlinkFactoDocumento(processoId: string) {
   const qc = useQueryClient();
   return useMutation({
