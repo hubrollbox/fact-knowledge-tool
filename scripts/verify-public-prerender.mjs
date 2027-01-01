@@ -108,7 +108,7 @@ try {
   assert.match(llms, /FKT Cofre/);
   assert.match(llms, /em preparação/i);
   assert.match(llms, /FKT Frotas/);
-  assert.match(llms, /activável pelo Administrador Global num workspace seleccionado/i, "Public llms.txt must describe the current controlled FKT Frotas availability.");
+  assert.match(llms, /activação controlada por workspace pelo Administrador Global/i, "Public llms.txt must describe the current controlled FKT Frotas availability.");
   assert.doesNotMatch(llms, /12 meses gratuitos|período inicial de 12 meses/i, "Public llms.txt must not expose the internal Core reactivation cycle.");
   assert.doesNotMatch(llms, /testes controlados|candidatura pública a piloto/i, "Public llms.txt must not expose internal pilot workflow wording.");
 
