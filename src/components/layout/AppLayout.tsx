@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare, Building2, FolderKanban,
+  Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, Building2, FolderKanban,
   Dog, Calendar, HardHat, CircleHelp, ListChecks, ClipboardCheck,
   MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight, Wallet, Landmark, CarFront, Archive, Plus, Package, ListTodo, BookOpen, FileText
 } from 'lucide-react';
@@ -36,7 +36,6 @@ interface AppLayoutProps {
 const workItems: NavigationItem[] = [
   { label: 'Agenda', href: '/agenda', icon: CalendarDays, exact: true },
 ];
-const tasksItem: NavigationItem = { label: 'Tarefas', href: '/tarefas', icon: CheckSquare, exact: true };
 
 const informationItems: NavigationItem[] = [
   { label: 'Entidades', href: '/entidades', icon: Building2, exact: true },
@@ -195,7 +194,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     return Array.from(groups.entries()).map(([label, items]) => ({ label, items }));
   }, [moduleCreateItems]);
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
-  const allSecondaryItems = [...workItems, tasksItem, ...informationItems, ...organizationItems, financePrimary, ...financeLinks, reportsItem, ...allModuleItems, ...globalAdminItems];
+  const allSecondaryItems = [...workItems, ...informationItems, ...organizationItems, financePrimary, ...financeLinks, reportsItem, ...allModuleItems, ...globalAdminItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item, location.search));
   const [openModules, setOpenModules] = useState<string[]>([]);
   const toggleModule = (slug: string) => setOpenModules(current =>
@@ -333,7 +332,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <section className="min-w-0 space-y-1" aria-label="Criações Core">
             <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Core</p>
-            <DropdownMenuItem onSelect={() => navigate('/tarefas#nova-tarefa')}><ListTodo className="mr-2 h-4 w-4" />Tarefa</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => navigate('/agenda#nova-tarefa')}><ListTodo className="mr-2 h-4 w-4" />Tarefa</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => navigate('/entidades#nova-entidade')}><Building2 className="mr-2 h-4 w-4" />Entidade</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => navigate('/produtos-servicos#novo-artigo')}><Package className="mr-2 h-4 w-4" />Produto ou serviço</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => navigate('/projetos#novo-projecto')}><FolderKanban className="mr-2 h-4 w-4" />Projecto</DropdownMenuItem>
@@ -389,11 +388,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <CalendarDays className="h-4 w-4 shrink-0" />
                 {!sidebarCollapsed && <span className="truncate">Agenda</span>}
               </NavLink>
-              {!sidebarCollapsed && <Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("work")} aria-expanded={openModules.includes("work")} aria-label={openModules.includes("work") ? "Recolher Agenda" : "Expandir Agenda"} className="ml-auto h-8 w-8 shrink-0">
-                {openModules.includes("work") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-              </Button>}
             </div>
-            {openModules.includes("work") && !sidebarCollapsed && <div className="ml-4 space-y-1 border-l border-sidebar-border pl-3"><DesktopLink item={tasksItem} /></div>}
             <div className="flex w-full min-w-0 flex-1 flex-row items-center gap-1"><NavLink to={'/registos'} title="Registos" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"><Building2 className="h-4 w-4 shrink-0" />{!sidebarCollapsed && <span className="truncate">Registos</span>}</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("information")} aria-expanded={openModules.includes("information")} aria-label="Expandir ou recolher Registos" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("information") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
             {openModules.includes("information") && informationItems.map(item => <DesktopLink key={item.href} item={item} />)}
             <div className="flex w-full min-w-0 flex-1 flex-row items-center gap-1"><NavLink to={'/trabalho'} title="Trabalho" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"><FolderKanban className="h-4 w-4 shrink-0" />{!sidebarCollapsed && <span className="truncate">Trabalho</span>}</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("organization")} aria-expanded={openModules.includes("organization")} aria-label="Expandir ou recolher Trabalho" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("organization") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
@@ -495,15 +490,6 @@ export function AppLayout({ children }: AppLayoutProps) {
               <NavLink to={workItems[0].href} end={workItems[0].exact} className={({ isActive }) => cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors', isActive || itemIsActive(location.pathname, workItems[0]) ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted')}>
                 <CalendarDays className="h-4 w-4" />Agenda
               </NavLink>
-              <Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("work")} aria-expanded={openModules.includes("work")} aria-label={openModules.includes("work") ? "Recolher Agenda" : "Expandir Agenda"} className="ml-auto h-8 w-8 shrink-0">
-                {openModules.includes("work") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-              </Button>
-            </div>
-            {openModules.includes("work") && <div className="ml-4 space-y-1 border-l border-border pl-3">
-              <NavLink to={tasksItem.href} end={tasksItem.exact} className={({ isActive }) => cn('flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm', isActive || itemIsActive(location.pathname, tasksItem) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
-                <tasksItem.icon className="h-4 w-4" />{tasksItem.label}
-              </NavLink>
-            </div>}
             <div className="flex flex-row items-center gap-1"><NavLink to={'/registos'} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"><Building2 className="h-4 w-4" />Registos</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("information")} aria-expanded={openModules.includes("information")} aria-label="Expandir ou recolher Registos" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("information") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
             {openModules.includes("information") && informationItems.map(item => (
               <NavLink key={item.href} to={item.href} end={item.exact}
