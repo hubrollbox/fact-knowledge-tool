@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import type { ProcessoInsert, ProcessoUpdate } from '../types/juridico';
 
 function useWorkspaceId() {
@@ -13,15 +14,13 @@ export function useProcessos() {
 
   return useQuery({
     queryKey: ['juridico_processos', workspaceId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('juridico_processos')
-        .select('*')
-        .eq('workspace_id', workspaceId!)
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      return data;
-    },
+    queryFn: async () => fetchAllPages((from, to) => supabase
+      .from('juridico_processos')
+      .select('*')
+      .eq('workspace_id', workspaceId!)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(from, to)),
     enabled: !!workspaceId,
   });
 }
