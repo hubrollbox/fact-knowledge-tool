@@ -1,7 +1,6 @@
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { CoreAttentionBoard } from '@/components/dashboard/CoreAttentionBoard';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { CountdownWidgetsBoard } from '@/components/dashboard/CountdownWidgetsBoard';
 import { GlobalAdminSupportToday } from '@/components/dashboard/GlobalAdminSupportToday';
 import { CoreFinanceSummary } from '@/components/dashboard/CoreFinanceSummary';
 import { CoreProjectsSubjectsSummary } from '@/components/dashboard/CoreProjectsSubjectsSummary';
@@ -16,10 +15,7 @@ export default function CoreDashboard() {
   return (
     <AppLayout>
       <DashboardPageContainer>
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(260px,1fr)_minmax(0,2fr)]">
-        <CountdownWidgetsBoard />
-        <CoreFinanceSummary />
-      </div>
+      <CoreFinanceSummary />
       <ActiveModuleDashboardCards />
       <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
         {isError && !isModulesError ? (
