@@ -57,9 +57,9 @@ export default function CoreOrientationPage({ section }: { section: Section }) {
     void Promise.all([
       supabase.from('core_entities').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId),
       supabase.from('core_catalog_items').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId),
-      supabase.from('core_projects').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId),
-      supabase.from('core_subjects').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId),
-      supabase.from('core_tasks').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId),
+      supabase.from('core_projects').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId).or('start_date.not.is.null,due_date.not.is.null'),
+      supabase.from('core_subjects').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId).or('start_date.not.is.null,due_date.not.is.null'),
+      supabase.from('core_tasks').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId).not('due_date', 'is', null),
     ]).then(([entities, catalogue, projects, subjects, tasks]) => {
       if (!active) return;
       setRecordCounts({
@@ -85,7 +85,7 @@ export default function CoreOrientationPage({ section }: { section: Section }) {
         {page.links.map((item, index) => <Link key={item.href} to={item.href} className='flex items-center gap-3 p-4 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'>
           <span className='flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold'>{index + 1}</span>
           <item.icon className='h-5 w-5 shrink-0 text-primary' />
-          <span className='min-w-0 flex-1'><span className='block text-sm font-medium'>{item.title}</span><span className='mt-1 block text-sm text-muted-foreground'>{item.description}</span><span className='mt-1 block text-xs font-medium'>{item.href === '/cofre' ? 'Acesso sujeito às permissões' : countsLoading ? 'A verificar registos…' : recordCounts[item.href] === null || recordCounts[item.href] === undefined ? 'Estado não disponível' : recordCounts[item.href] === 0 ? 'Por iniciar · ainda sem registos' : `${recordCounts[item.href]} ${item.href === '/agenda' ? 'registos associados' : 'registos existentes'} · Continuar`}</span></span>
+          <span className='min-w-0 flex-1'><span className='block text-sm font-medium'>{item.title}</span><span className='mt-1 block text-sm text-muted-foreground'>{item.description}</span><span className='mt-1 block text-xs font-medium'>{item.href === '/cofre' ? 'Acesso sujeito às permissões' : countsLoading ? 'A verificar registos…' : recordCounts[item.href] === null || recordCounts[item.href] === undefined ? 'Estado não disponível' : recordCounts[item.href] === 0 ? 'Por iniciar · ainda sem registos' : `${recordCounts[item.href]} ${item.href === '/agenda' ? 'registos com datas' : 'registos existentes'} · Continuar`}</span></span>
           <ArrowRight className='h-4 w-4 shrink-0 text-muted-foreground' />
         </Link>)}
       </section>
