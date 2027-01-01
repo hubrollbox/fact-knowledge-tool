@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { QueryState } from '@/components/common/QueryState';
 import { toast } from 'sonner';
 import { buildFleetMaintenanceCsv } from '../lib/buildFleetMaintenanceCsv';
+import { buildFleetMaintenanceCsv } from '../lib/buildFleetMaintenanceCsv';
 
 type AssetOption = { id: string; display_name: string; counter_unit: string | null };
 type MaintenancePlan = {
@@ -236,8 +237,13 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
 
   const exportPlans = () => {
     if (!canExport || plansQuery.isLoading || plansQuery.isError || visiblePlans.length === 0) return;
-    const assetsById = new Map(assets.map(asset => [asset.id, { display_name: asset.display_name, counter_unit: asset.counter_unit }]));
-    const latestReadingsByAsset = new Map(Array.from(latestOdometerByAsset.entries()).map(([id, reading]) => [id, reading.odometer_reading]));
+    const assetsById = new Map(assets.map(asset => [asset.id, {
+      display_name: asset.display_name,
+      counter_unit: asset.counter_unit,
+    }]));
+    const latestReadingsByAsset = new Map(
+      Array.from(latestOdometerByAsset.entries()).map(([id, reading]) => [id, reading.odometer_reading]),
+    );
     const csv = buildFleetMaintenanceCsv(visiblePlans, assetsById, latestReadingsByAsset);
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     const link = document.createElement('a');
@@ -245,7 +251,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
     link.download = 'fkt-fleet-manutencao-filtrada-' + new Date().toISOString().slice(0, 10) + '.csv';
     link.click();
     URL.revokeObjectURL(url);
-  };
+  };;
   const today = localDateValue(new Date());
   const upcomingLimit = new Date();
   upcomingLimit.setDate(upcomingLimit.getDate() + 30);
