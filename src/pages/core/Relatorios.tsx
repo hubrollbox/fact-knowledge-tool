@@ -109,7 +109,7 @@ export default function Relatorios() {
     queryFn: async () => {
       return fetchAllPages<CatalogCategory>((from, to) => supabase.from('core_catalog_categories')
         .select('id,name,applies_to,is_active')
-        .eq('workspace_id', workspaceId!).eq('is_active', true).order('id', { ascending: true }).range(from, to));
+        .eq('workspace_id', workspaceId!).order('id', { ascending: true }).range(from, to));
     },
   });
 
@@ -208,7 +208,7 @@ export default function Relatorios() {
                 {source === 'entities' && <div className="space-y-2"><Label>Tipo de entidade</Label><Select value={entityType} onValueChange={setEntityType}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos</SelectItem><SelectItem value="organization">Organizações</SelectItem><SelectItem value="person">Pessoas</SelectItem></SelectContent></Select></div>}
                 {source === 'catalog' && <>
                   <div className="space-y-2"><Label>Tipo</Label><Select value={catalogType} onValueChange={setCatalogType}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Produtos e serviços</SelectItem><SelectItem value="product">Produtos</SelectItem><SelectItem value="service">Serviços</SelectItem></SelectContent></Select></div>
-                  <div className="space-y-2"><Label>Categoria</Label><Select value={catalogCategory} onValueChange={setCatalogCategory}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todas</SelectItem>{(categoriesQuery.data ?? []).filter(category => catalogType === 'all' || category.applies_to === 'both' || category.applies_to === catalogType).map(category => <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>)}</SelectContent></Select></div>
+                  <div className="space-y-2"><Label>Categoria</Label><Select value={catalogCategory} onValueChange={setCatalogCategory}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todas</SelectItem>{(categoriesQuery.data ?? []).filter(category => catalogType === 'all' || category.applies_to === 'both' || category.applies_to === catalogType).map(category => <SelectItem key={category.id} value={category.id}>{category.name}{!category.is_active ? ' (inactiva)' : ''}</SelectItem>)}</SelectContent></Select></div>
                   <div className="space-y-2"><Label>Estado</Label><Select value={catalogStatus} onValueChange={setCatalogStatus}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos</SelectItem><SelectItem value="active">Activos</SelectItem><SelectItem value="inactive">Inactivos</SelectItem></SelectContent></Select></div>
                   <div className="space-y-2"><Label>Moeda</Label><Select value={currency} onValueChange={setCurrency}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todas</SelectItem>{[...new Set((catalogQuery.data ?? []).map(item => item.currency_code).filter((value): value is string => !!value))].sort().map(code => <SelectItem key={code} value={code}>{code}</SelectItem>)}</SelectContent></Select></div>
                   <div className="space-y-2"><Label>Preço mínimo</Label><Input inputMode="decimal" value={minimum} onChange={event => setMinimum(event.target.value)} placeholder="0,00" /></div>
