@@ -44,13 +44,13 @@ export function ProcessoCard({ processo, proximoPrazo, onClick }: ProcessoCardPr
       </CardHeader>
       <CardContent className="space-y-2 text-sm text-muted-foreground">
         <div className="text-xs font-medium">{tiposDossierLabels[processo.tipo_dossier] ?? 'Dossier jurídico'}</div>
-        {processo.tipo && (
+        {processo.tipo_dossier === 'processo_judicial_administrativo' && processo.tipo && (
           <div className="flex items-center gap-1.5">
             <Scale className="h-3.5 w-3.5" />
             <span className="capitalize">{processo.tipo}</span>
           </div>
         )}
-        {processo.tribunal && (
+        {processo.tipo_dossier === 'processo_judicial_administrativo' && processo.tribunal && (
           <div className="text-xs">{processo.tribunal}</div>
         )}
         {proximoPrazo && (
