@@ -1,6 +1,9 @@
 import { BookOpen, Building2, FolderKanban, CalendarDays, Archive, Package, ClipboardList, ArrowRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { supabase } from '@/integrations/supabase/client';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 type Section = 'registos' | 'trabalho';
@@ -39,6 +42,42 @@ const pages = {
 
 export default function CoreOrientationPage({ section }: { section: Section }) {
   const page = pages[section];
+  const { workspace } = useModuloActivo();
+  const [recordCounts, setRecordCounts] = useState<Record<string, number | null>>({});
+  const [countsLoading, setCountsLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    if (!workspace?.id) {
+      setRecordCounts({});
+      setCountsLoading(false);
+      return;
+    }
+    setCountsLoading(true);
+    const workspaceId = workspace.id;
+    void Promise.all([
+      supabase.from('core_entities').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId),
+      supabase.from('core_catalog_items').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId),
+      supabase.from('core_projects').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId),
+      supabase.from('core_subjects').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId),
+      supabase.from('core_tasks').select('id', { count: 'exact', head: true }).eq('workspace_id', workspaceId),
+    ]).then(([entities, catalogue, projects, subjects, tasks]) => {
+      if (!active) return;
+      setRecordCounts({
+        '/entidades': entities.error ? null : entities.count ?? 0,
+        '/produtos-servicos': catalogue.error ? null : catalogue.count ?? 0,
+        '/projetos': projects.error ? null : projects.count ?? 0,
+        '/assuntos': subjects.error ? null : subjects.count ?? 0,
+        '/agenda': tasks.error || projects.error || subjects.error ? null : (tasks.count ?? 0) + (projects.count ?? 0) + (subjects.count ?? 0),
+      });
+      setCountsLoading(false);
+    }).catch(() => {
+      if (!active) return;
+      setRecordCounts({});
+      setCountsLoading(false);
+    });
+    return () => { active = false; };
+  }, [workspace?.id]);
   return (
     <div className='space-y-6'>
       <PageHeader title={page.title} description={page.description} />
@@ -47,7 +86,7 @@ export default function CoreOrientationPage({ section }: { section: Section }) {
         {page.links.map((item, index) => <Link key={item.href} to={item.href} className='flex items-center gap-3 p-4 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'>
           <span className='flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold'>{index + 1}</span>
           <item.icon className='h-5 w-5 shrink-0 text-primary' />
-          <span className='min-w-0 flex-1'><span className='block text-sm font-medium'>{item.title}</span><span className='mt-1 block text-sm text-muted-foreground'>{item.description}</span></span>
+          <span className='min-w-0 flex-1'><span className='block text-sm font-medium'>{item.title}</span><span className='mt-1 block text-sm text-muted-foreground'>{item.description}</span><span className='mt-1 block text-xs font-medium'>{item.href === '/cofre' ? 'Acesso sujeito às permissões' : countsLoading ? 'A verificar registos…' : recordCounts[item.href] === null || recordCounts[item.href] === undefined ? 'Estado não disponível' : recordCounts[item.href] === 0 ? 'Por iniciar · ainda sem registos' : `${recordCounts[item.href]} ${item.href === '/agenda' ? 'registos associados' : 'registos existentes'} · Continuar`}</span></span>
           <ArrowRight className='h-4 w-4 shrink-0 text-muted-foreground' />
         </Link>)}
       </section>
