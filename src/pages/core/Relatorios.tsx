@@ -76,11 +76,9 @@ export default function Relatorios() {
     queryKey: ['reports-core-entities', workspaceId],
     enabled: !!workspaceId && source === 'entities',
     queryFn: async () => {
-      const { data, error } = await supabase.from('core_entities')
+      return fetchAllPages<Entity>((from, to) => supabase.from('core_entities')
         .select('id,name,entity_type,email,phone,tax_id,address')
-        .eq('workspace_id', workspaceId!).order('name');
-      if (error) throw error;
-      return (data ?? []) as Entity[];
+        .eq('workspace_id', workspaceId!).order('id', { ascending: true }).range(from, to));
     },
   });
   const financeQuery = useQuery({
@@ -99,11 +97,9 @@ export default function Relatorios() {
     queryKey: ['reports-core-catalog', workspaceId],
     enabled: !!workspaceId && source === 'catalog',
     queryFn: async () => {
-      const { data, error } = await supabase.from('core_catalog_items')
+      return fetchAllPages<CatalogItem>((from, to) => supabase.from('core_catalog_items')
         .select('id,item_type,reference,name,description,category_id,base_price,currency_code,is_active')
-        .eq('workspace_id', workspaceId!).order('name');
-      if (error) throw error;
-      return (data ?? []) as CatalogItem[];
+        .eq('workspace_id', workspaceId!).order('id', { ascending: true }).range(from, to));
     },
   });
 
@@ -111,11 +107,9 @@ export default function Relatorios() {
     queryKey: ['reports-core-catalog-categories', workspaceId],
     enabled: !!workspaceId && source === 'catalog',
     queryFn: async () => {
-      const { data, error } = await supabase.from('core_catalog_categories')
+      return fetchAllPages<CatalogCategory>((from, to) => supabase.from('core_catalog_categories')
         .select('id,name,applies_to,is_active')
-        .eq('workspace_id', workspaceId!).eq('is_active', true).order('name');
-      if (error) throw error;
-      return (data ?? []) as CatalogCategory[];
+        .eq('workspace_id', workspaceId!).eq('is_active', true).order('id', { ascending: true }).range(from, to));
     },
   });
 
@@ -162,7 +156,8 @@ export default function Relatorios() {
   }, [source, entitiesQuery.data, financeQuery.data, catalogQuery.data, categoriesQuery.data, search, entityType, catalogType, catalogCategory, catalogStatus, currency, minimum, maximum, onlyOverdue]);
 
   const loading = modulesLoading || (source === 'receivables' || source === 'payables' ? financeCapabilityQuery.isLoading : false) || entitiesQuery.isLoading || financeQuery.isLoading || catalogQuery.isLoading || categoriesQuery.isLoading;
-  const error = entitiesQuery.error || financeQuery.error || catalogQuery.error || categoriesQuery.error || financeCapabilityQuery.error;
+  const financeSource = source === 'receivables' || source === 'payables';
+  const error = entitiesQuery.error || catalogQuery.error || categoriesQuery.error || (financeSource && (financeQuery.error || financeCapabilityQuery.error));
   const headers = source === 'entities'
     ? ['Nome', 'Tipo', 'NIF', 'Email', 'Telefone', 'Morada']
     : source === 'catalog'
@@ -232,7 +227,8 @@ export default function Relatorios() {
             </CardHeader>
             <CardContent>
               {isModulesError && <p role="alert" className="mb-3 text-sm text-destructive">Não foi possível confirmar os módulos activos.</p>}
-              {financeCapabilityQuery.isError && <p role="alert" className="mb-3 text-sm text-destructive">Não foi possível confirmar as permissões da Tesouraria; as consultas financeiras foram ocultadas.</p>}
+              {financeSource && financeCapabilityQuery.isError && <p role="alert" className="mb-3 text-sm text-destructive">Não foi possível confirmar as permissões da Tesouraria; as consultas financeiras foram ocultadas.</p>}
+              {financeSource && !financeCapabilityQuery.isLoading && !financeCapabilityQuery.isError && !canViewFinance && <p className="mb-3 text-sm text-muted-foreground">O utilizador não tem a capacidade «Consultar Tesouraria» neste espaço de trabalho.</p>}
               {error && <p role="alert" className="text-sm text-destructive">A consulta foi recusada ou não pôde ser carregada. Confirme as permissões atribuídas.</p>}
               {invalidPriceRange && <p role="alert" className="text-sm text-destructive">Indique valores numéricos válidos e confirme que o preço mínimo não excede o máximo.</p>}
               {loading ? <p className="text-sm text-muted-foreground">A carregar…</p> : error ? null : rows.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Não existem registos para os filtros seleccionados.</p> : (
