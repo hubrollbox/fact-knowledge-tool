@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 
 export type CoreEntityType = 'person' | 'organization';
 
@@ -37,12 +38,12 @@ export function useCoreEntitiesLex() {
     queryKey: ['core_entities_lex', workspaceId],
     queryFn: async () => {
       if (!workspaceId) return [];
-      const { data, error } = await supabase.from('core_entities')
+      return fetchAllPages((from, to) => supabase.from('core_entities')
         .select('id,name,entity_type,tax_id')
         .eq('workspace_id', workspaceId)
-        .order('name');
-      if (error) throw error;
-      return data ?? [];
+        .order('name')
+        .order('id')
+        .range(from, to));
     },
     enabled: !!workspaceId,
   });
@@ -54,17 +55,21 @@ export function useClientesLex() {
     queryKey: ['juridico_clientes', workspaceId],
     queryFn: async () => {
       if (!workspaceId) return [];
-      const [{ data, error }, { data: entities, error: entitiesError }] = await Promise.all([
-        supabase.from('juridico_clientes')
+      const [clientes, entities] = await Promise.all([
+        fetchAllPages((from, to) => supabase.from('juridico_clientes')
           .select('id,nome,nif,contacto,email,notas,core_entity_id')
           .eq('workspace_id', workspaceId)
-          .order('nome'),
-        supabase.from('core_entities').select('id,entity_type').eq('workspace_id', workspaceId),
+          .order('nome')
+          .order('id')
+          .range(from, to)),
+        fetchAllPages((from, to) => supabase.from('core_entities')
+          .select('id,entity_type')
+          .eq('workspace_id', workspaceId)
+          .order('id')
+          .range(from, to)),
       ]);
-      if (error) throw error;
-      if (entitiesError) throw entitiesError;
-      const entityTypes = new Map((entities ?? []).map(entity => [entity.id, entity.entity_type]));
-      return (data ?? []).map(cliente => ({ ...cliente, entity_type: entityTypes.get(cliente.core_entity_id ?? '') ?? '' }));
+      const entityTypes = new Map(entities.map(entity => [entity.id, entity.entity_type]));
+      return clientes.map(cliente => ({ ...cliente, entity_type: entityTypes.get(cliente.core_entity_id ?? '') ?? '' }));
     },
     enabled: !!workspaceId,
   });
@@ -113,16 +118,25 @@ export function usePesquisarConflitosLex() {
       if (termo.length < 2) throw new Error('Indique pelo menos dois caracteres');
 
       const [entitiesName, entitiesNif, clientsName, partsName, clientsNif, partsNif] = await Promise.all([
-        supabase.from('core_entities').select('id,name,tax_id').eq('workspace_id', workspaceId).ilike('name', `%${termo}%`).limit(50),
-        supabase.from('core_entities').select('id,name,tax_id').eq('workspace_id', workspaceId).eq('tax_id', termo).limit(50),
-        supabase.from('juridico_clientes').select('id,nome,nif,core_entity_id').eq('workspace_id', workspaceId).ilike('nome', `%${termo}%`).limit(50),
-        supabase.from('juridico_partes').select('id,nome,nif,processo_id,juridico_processos(titulo)').eq('workspace_id', workspaceId).ilike('nome', `%${termo}%`).limit(50),
-        supabase.from('juridico_clientes').select('id,nome,nif,core_entity_id').eq('workspace_id', workspaceId).eq('nif', termo).limit(50),
-        supabase.from('juridico_partes').select('id,nome,nif,processo_id,juridico_processos(titulo)').eq('workspace_id', workspaceId).eq('nif', termo).limit(50),
+        fetchAllPages((from, to) => supabase.from('core_entities').select('id,name,tax_id')
+          .eq('workspace_id', workspaceId).ilike('name', `%${termo}%`)
+          .order('name').order('id').range(from, to)),
+        fetchAllPages((from, to) => supabase.from('core_entities').select('id,name,tax_id')
+          .eq('workspace_id', workspaceId).eq('tax_id', termo)
+          .order('id').range(from, to)),
+        fetchAllPages((from, to) => supabase.from('juridico_clientes').select('id,nome,nif,core_entity_id')
+          .eq('workspace_id', workspaceId).ilike('nome', `%${termo}%`)
+          .order('nome').order('id').range(from, to)),
+        fetchAllPages((from, to) => supabase.from('juridico_partes').select('id,nome,nif,processo_id,juridico_processos(titulo)')
+          .eq('workspace_id', workspaceId).ilike('nome', `%${termo}%`)
+          .order('nome').order('id').range(from, to)),
+        fetchAllPages((from, to) => supabase.from('juridico_clientes').select('id,nome,nif,core_entity_id')
+          .eq('workspace_id', workspaceId).eq('nif', termo)
+          .order('id').range(from, to)),
+        fetchAllPages((from, to) => supabase.from('juridico_partes').select('id,nome,nif,processo_id,juridico_processos(titulo)')
+          .eq('workspace_id', workspaceId).eq('nif', termo)
+          .order('id').range(from, to)),
       ]);
-      for (const result of [entitiesName, entitiesNif, clientsName, partsName, clientsNif, partsNif]) {
-        if (result.error) throw result.error;
-      }
 
       const byId = new Map<string, PotencialConflito>();
       for (const entity of [...(entitiesName.data ?? []), ...(entitiesNif.data ?? [])]) {
