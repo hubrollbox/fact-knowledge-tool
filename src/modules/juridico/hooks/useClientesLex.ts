@@ -115,9 +115,9 @@ export function usePesquisarConflitosLex() {
       const [entitiesName, entitiesNif, clientsName, partsName, clientsNif, partsNif] = await Promise.all([
         supabase.from('core_entities').select('id,name,tax_id').eq('workspace_id', workspaceId).ilike('name', `%${termo}%`).limit(50),
         supabase.from('core_entities').select('id,name,tax_id').eq('workspace_id', workspaceId).eq('tax_id', termo).limit(50),
-        supabase.from('juridico_clientes').select('id,nome,nif').eq('workspace_id', workspaceId).ilike('nome', `%${termo}%`).limit(50),
+        supabase.from('juridico_clientes').select('id,nome,nif,core_entity_id').eq('workspace_id', workspaceId).ilike('nome', `%${termo}%`).limit(50),
         supabase.from('juridico_partes').select('id,nome,nif,processo_id,juridico_processos(titulo)').eq('workspace_id', workspaceId).ilike('nome', `%${termo}%`).limit(50),
-        supabase.from('juridico_clientes').select('id,nome,nif').eq('workspace_id', workspaceId).eq('nif', termo).limit(50),
+        supabase.from('juridico_clientes').select('id,nome,nif,core_entity_id').eq('workspace_id', workspaceId).eq('nif', termo).limit(50),
         supabase.from('juridico_partes').select('id,nome,nif,processo_id,juridico_processos(titulo)').eq('workspace_id', workspaceId).eq('nif', termo).limit(50),
       ]);
       for (const result of [entitiesName, entitiesNif, clientsName, partsName, clientsNif, partsNif]) {
@@ -130,9 +130,17 @@ export function usePesquisarConflitosLex() {
           tipo: 'entidade', id: entity.id, nome: entity.name, nif: entity.tax_id,
         });
       }
+      const matchedEntityIds = new Set(
+        [...(entitiesName.data ?? []), ...(entitiesNif.data ?? [])].map(entity => entity.id),
+      );
       for (const client of [...(clientsName.data ?? []), ...(clientsNif.data ?? [])]) {
-        const key = `cliente:${client.id}`;
-        byId.set(key, { tipo: 'cliente', id: client.id, nome: client.nome, nif: client.nif });
+        // A Lex client is an extension of its canonical Core identity. Do not
+        // show the same person/organisation twice when both records match.
+        if (client.core_entity_id && matchedEntityIds.has(client.core_entity_id)) continue;
+        const key = client.core_entity_id ? `entity:${client.core_entity_id}` : `cliente:${client.id}`;
+        if (!byId.has(key)) {
+          byId.set(key, { tipo: 'cliente', id: client.id, nome: client.nome, nif: client.nif });
+        }
       }
       for (const item of [...(partsName.data ?? []), ...(partsNif.data ?? [])]) {
         const process = Array.isArray(item.juridico_processos) ? item.juridico_processos[0] : item.juridico_processos;
