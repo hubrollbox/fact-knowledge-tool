@@ -56,14 +56,14 @@ const financeItems: NavigationItem[] = [
 
 const moduleNavigation: Record<string, { primary: NavigationItem; links: NavigationItem[] }> = {
   obras: {
-    primary: { label: 'FKT Obras', href: '/obras', icon: HardHat, exact: true },
+    primary: { label: 'Obras', href: '/obras', icon: HardHat, exact: true },
     links: [
       { label: 'Fila de ações', href: '/obras/acoes', icon: ListChecks, exact: true },
       { label: 'Modelos de formulários', href: '/obras/formularios', icon: ClipboardCheck, exact: true },
     ],
   },
   inspect: {
-    primary: { label: 'FKT Inspecção', href: '/inspect', icon: ClipboardCheck, exact: true },
+    primary: { label: 'Inspecção', href: '/inspect', icon: ClipboardCheck, exact: true },
     links: [
       { label: 'Auditorias', href: '/inspect/auditorias', icon: ClipboardList, exact: true },
       { label: 'Não conformidades', href: '/inspect/nao-conformidades', icon: ListChecks, exact: true },
@@ -74,15 +74,15 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
     ],
   },
   juridico: {
-    primary: { label: 'FKT Jurídico', href: '/juridico', icon: Scale, exact: true },
+    primary: { label: 'Jurídico', href: '/juridico', icon: Scale, exact: true },
     links: [],
   },
   perito: {
-    primary: { label: 'FKT Vistoria', href: '/perito', icon: ClipboardList, exact: true },
+    primary: { label: 'Vistoria', href: '/perito', icon: ClipboardList, exact: true },
     links: [],
   },
   canil: {
-    primary: { label: 'FKT Veterinária', href: '/canil', icon: Dog, exact: true },
+    primary: { label: 'Veterinária', href: '/canil', icon: Dog, exact: true },
     links: [
       { label: 'Agenda', href: '/canil/agenda', icon: Calendar, exact: true },
       { label: 'Ocupação', href: '/canil/ocupacao', icon: Calendar, exact: true },
@@ -91,11 +91,11 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
     ],
   },
   compliance: {
-    primary: { label: 'FKT Conformidade', href: '/compliance', icon: ShieldCheck, exact: true },
+    primary: { label: 'Conformidade', href: '/compliance', icon: ShieldCheck, exact: true },
     links: [],
   },
   fleet: {
-    primary: { label: 'FKT Frotas', href: '/fleet', icon: CarFront, exact: true },
+    primary: { label: 'Frotas', href: '/fleet', icon: CarFront, exact: true },
     links: [
       { label: 'Viaturas e activos', href: '/fleet/assets', icon: CarFront, exact: true },
       { label: 'Pessoas e afectações', href: '/fleet/people', icon: UserCircle, exact: true },
@@ -417,7 +417,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                   <section key={group.slug} className={cn('space-y-1', group.themeClass)}>
                     <div className="flex items-center">
                       {group.links.length === 0 ? (
-                        <NavLink to={group.primary.href} title={group.label} className={cn('flex min-h-11 min-w-0 items-center gap-3 rounded-md border border-primary/20 bg-primary/[0.06] px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10', sidebarCollapsed && 'justify-center px-2', active && 'border-primary/40 bg-primary/10')}>
+                        <NavLink to={group.primary.href} title={group.label} className={cn('flex h-11 min-h-11 min-w-0 items-center gap-3 rounded-md border border-primary/20 bg-primary/[0.06] px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10', sidebarCollapsed && 'justify-center px-2', active && 'border-primary/40 bg-primary/10')}>
                           <group.primary.icon className="h-4 w-4 shrink-0 text-primary" />
                           {!sidebarCollapsed && <span className="truncate">{group.label}</span>}
                           {sidebarCollapsed && <span className="sr-only">{group.label}</span>}
@@ -533,7 +533,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     return (
                       <section key={group.slug} className={cn('space-y-1', group.themeClass)}>
                         <>{group.links.length === 0 ? (
-                          <NavLink to={group.primary.href} end={group.primary.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md border border-primary/20 bg-primary/[0.06] px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10', isActive || active ? 'border-primary/40 bg-primary/10' : '')}><group.primary.icon className="h-4 w-4 text-primary" />{group.label}</NavLink>
+                          <NavLink to={group.primary.href} end={group.primary.exact} className={({ isActive }) => cn('flex h-11 min-h-11 items-center gap-3 rounded-md border border-primary/20 bg-primary/[0.06] px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10', isActive || active ? 'border-primary/40 bg-primary/10' : '')}><group.primary.icon className="h-4 w-4 text-primary" />{group.label}</NavLink>
                         ) : <div className="flex w-full min-w-0 flex-1 flex-row items-center gap-1">
                           <NavLink to={group.primary.href} end={group.primary.exact} className={({ isActive }) => cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md border border-primary/20 bg-primary/[0.06] px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10', isActive || active ? 'border-primary/40 bg-primary/10' : '')}>
                             <group.primary.icon className="h-4 w-4 shrink-0" /><span className="truncate">{group.label}</span>
