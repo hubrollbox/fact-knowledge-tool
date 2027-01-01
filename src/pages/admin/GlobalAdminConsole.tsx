@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -35,9 +35,8 @@ export default function GlobalAdminConsole() {
   const { workspace, workspaceChoices, setWorkspace, isChangingWorkspace } = useModuloActivo();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const requestedTab = searchParams.get('tab');
-  const activeTab: AdminTab = isAdminTab(requestedTab) ? requestedTab : 'operacao';
+  const { area } = useParams<{ area: string }>();
+  const activeTab: AdminTab = isAdminTab(area ?? null) ? area as AdminTab : 'operacao';
   const [adminModule, setAdminModule] = useState<AdminModuleSlug>('obras');
   const [usersPage, setUsersPage] = useState(0);
   const [workspacesPage, setWorkspacesPage] = useState(0);
@@ -130,21 +129,9 @@ export default function GlobalAdminConsole() {
           </SelectContent>
         </Select>
       </div>
-      <Tabs
-        value={activeTab}
-        onValueChange={(value) => {
-          if (!isAdminTab(value)) return;
-          const next = new URLSearchParams(searchParams);
-          next.set('tab', value);
-          setSearchParams(next, { replace: true });
-        }}
-        className="min-w-0"
-      >
-        <TabsList aria-label="Áreas da Administração FKT" className="grid h-auto w-full grid-cols-3">
-          <TabsTrigger value="operacao" className="min-h-10 whitespace-normal px-2 text-xs sm:text-sm">Operação</TabsTrigger>
-          <TabsTrigger value="disponibilizacao" className="min-h-10 whitespace-normal px-2 text-xs sm:text-sm">Disponibilização</TabsTrigger>
-          <TabsTrigger value="governacao" className="min-h-10 whitespace-normal px-2 text-xs sm:text-sm">Governação</TabsTrigger>
-        </TabsList>
+      {!isAdminTab(area ?? null) ? <Navigate to="/admin/operacao" replace /> : null}
+      <Tabs value={activeTab} className="min-w-0">
+        <TabsList aria-label="Áreas da Administração FKT" className="hidden">
 
         <TabsContent value="operacao" className="mt-6 space-y-6">
           <header>
