@@ -251,7 +251,7 @@ export function DocumentosTab({ processoId }: { processoId: string }) {
         <Button size="sm" onClick={() => setOpen(true)}><Upload className="mr-1.5 h-4 w-4" />Carregar documento</Button>
       </CardHeader>
       <CardContent>
-        {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : documentos.length === 0 ? <EmptyState>Não existem documentos associados a este processo.</EmptyState> : (
+        {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : documentos.length === 0 ? <EmptyState>Não existem documentos associados a este dossier.</EmptyState> : (
           <div className="space-y-2">
             {documentos.map(doc => (
               <div id={`documento-${doc.id}`} key={doc.id} className="flex items-center justify-between gap-3 rounded-md border p-3">
@@ -264,7 +264,7 @@ export function DocumentosTab({ processoId }: { processoId: string }) {
       </CardContent>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Carregar documento para o processo</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Carregar documento para o dossier</DialogTitle></DialogHeader>
           <form onSubmit={save} className="space-y-3">
             <div className="space-y-1"><Label>Ficheiro</Label><Input type="file" required onChange={e => { const selected = e.target.files?.[0] ?? null; setFile(selected); if (selected && !nome) setNome(selected.name); }} /></div>
             <div className="space-y-1"><Label>Nome a apresentar</Label><Input value={nome} onChange={e => setNome(e.target.value)} placeholder="Nome do documento" /></div>
@@ -324,7 +324,11 @@ export function FactosTab({ processoId }: { processoId: string }) {
             {factos.map(facto => {
               const evidence = links.filter(l => l.facto_id === facto.id);
               return <div id={`facto-${facto.id}`} key={facto.id} className="space-y-2 rounded-md border p-3">
-                <div className="flex items-start justify-between gap-2"><div><p className="font-medium">{facto.descricao}</p><p className="text-xs text-muted-foreground">{[facto.data_facto, facto.origem].filter(Boolean).join(' · ') || 'Sem data ou origem indicada'}</p><AuthorMeta id={facto.created_by} /></div><div className="flex items-center gap-2"><Badge variant={facto.estado === 'confirmado' ? 'default' : 'secondary'}>{({ por_confirmar: 'Por confirmar', confirmado: 'Confirmado', contestado: 'Contestado', nao_provado: 'Não provado' } as Record<string, string>)[facto.estado] ?? facto.estado}</Badge>{facto.natureza === 'inferencia' && <Badge variant="outline">Inferência</Badge>}<Button type="button" size="icon" variant="ghost" aria-label="Editar facto" onClick={() => { setEditingId(facto.id); setDescricao(facto.descricao); setEstado(facto.estado); setNatureza(facto.natureza); setDataFacto(facto.data_facto ?? ''); setOrigem(facto.origem ?? ''); setNotas(facto.notas ?? ''); setOpen(true); }}><Pencil className="h-4 w-4" /></Button></div></div>
+                <div className="flex items-start justify-between gap-2"><div><p className="font-medium">{facto.descricao}</p><p className="text-xs text-muted-foreground">{[
+                  facto.data_facto ? `Acontecimento: ${facto.data_facto}` : null,
+                  facto.origem ? `Origem: ${facto.origem}` : null,
+                  facto.created_at ? `Registado: ${new Date(facto.created_at).toLocaleDateString('pt-PT')}` : null,
+                ].filter(Boolean).join(' · ') || 'Sem data do acontecimento ou origem indicada'}</p><AuthorMeta id={facto.created_by} /></div><div className="flex items-center gap-2"><Badge variant={facto.estado === 'confirmado' ? 'default' : 'secondary'}>{({ por_confirmar: 'Por confirmar', confirmado: 'Confirmado', contestado: 'Contestado', nao_provado: 'Não provado' } as Record<string, string>)[facto.estado] ?? facto.estado}</Badge>{facto.natureza === 'inferencia' && <Badge variant="outline">Inferência</Badge>}<Button type="button" size="icon" variant="ghost" aria-label="Editar facto" onClick={() => { setEditingId(facto.id); setDescricao(facto.descricao); setEstado(facto.estado); setNatureza(facto.natureza); setDataFacto(facto.data_facto ?? ''); setOrigem(facto.origem ?? ''); setNotas(facto.notas ?? ''); setOpen(true); }}><Pencil className="h-4 w-4" /></Button></div></div>
                 {facto.notas && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{facto.notas}</p>}
                 <div className="space-y-1">
                   <Label className="text-xs">Intervenientes associados</Label>
