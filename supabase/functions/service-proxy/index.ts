@@ -206,7 +206,10 @@ Deno.serve(async (req) => {
           query.set("$orderby", "start/dateTime");
           query.set("$top", String(Math.min(Math.max(Number(params?.maxResults) || 50, 1), 100)));
           query.set("$select", "id,subject,body,start,end,location,webLink,lastModifiedDateTime");
-          if (typeof params?.timeMin === "string") query.set("$filter", `start/dateTime ge '${params.timeMin}'`);
+          const outlookFilters: string[] = [];
+          if (typeof params?.timeMin === "string") outlookFilters.push(`start/dateTime ge '${params.timeMin}'`);
+          if (typeof params?.timeMax === "string") outlookFilters.push(`start/dateTime lt '${params.timeMax}'`);
+          if (outlookFilters.length) query.set("$filter", outlookFilters.join(" and "));
         }
         url += `?${query.toString()}`;
       } else if (action === "create_event" || action === "update_event") {
