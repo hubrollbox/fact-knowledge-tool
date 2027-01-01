@@ -21,7 +21,7 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   }
 
   if (modulo.publicStatus === 'preparing' || modulo.publicStatus === 'information') {
-    return <Button size={size} variant="outline" disabled>{modulo.publicStatus === 'preparing' ? 'Em preparação' : 'Informação'}</Button>;
+    return <Button size={size} variant="outline" disabled>{modulo.publicStatus === 'preparing' ? 'Em preparação' : 'Sem acesso público'}</Button>;
   }
 
   const moduleIsActive = activeModules.includes(modulo.slug);

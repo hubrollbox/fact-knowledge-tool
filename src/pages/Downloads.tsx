@@ -33,7 +33,7 @@ export default function Downloads() {
         <div className="mx-auto max-w-5xl space-y-5">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Aplicações FKT</p>
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Transferências</h1>
-          <p className="max-w-3xl text-lg leading-relaxed text-muted-foreground">Descarregue a aplicação adequada ao seu dispositivo. O FKT Campo e o FKT Escritório utilizam a mesma conta, workspace, permissões e dados. O FKT Escritório abre directamente no início de sessão; as páginas institucionais permanecem no site.</p>
+          <p className="max-w-3xl text-lg leading-relaxed text-muted-foreground">Descarregue a aplicação adequada ao seu dispositivo. O FKT Campo e o FKT Escritório utilizam a mesma conta, espaço de trabalho, permissões e dados. O FKT Escritório abre directamente no início de sessão; as páginas institucionais permanecem no site.</p>
           <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
             <p className="font-semibold">Versões de avaliação</p>
             <p className="mt-1 text-muted-foreground">Estas aplicações destinam-se a testes e ainda não são versões finais de produção. Não utilize dados reais ou confidenciais.</p>
@@ -52,7 +52,7 @@ export default function Downloads() {
               <div className="space-y-2"><h3 className="font-semibold">Linux</h3><p className="text-sm text-muted-foreground">Pacote para Linux.</p><DownloadLink href="https://github.com/hubrollbox/fact-knowledge-tool/releases/download/desktop-evaluation/fkt-escritorio-linux.zip">Descarregar para Linux</DownloadLink></div>
               <div className="md:col-span-3 space-y-2 border-t border-border pt-4">
                 <p className="text-sm font-medium">Verificação de integridade dos instaladores</p>
-                <p className="text-sm text-muted-foreground">A publicação de avaliação inclui um manifesto SHA-256 com os hashes dos instaladores individuais e dos arquivos ZIP. Compare o hash do ficheiro descarregado com o valor correspondente no manifesto antes de executar o instalador.</p>
+                <p className="text-sm text-muted-foreground">A versão de avaliação inclui um manifesto SHA-256 com os hashes dos instaladores individuais e dos ficheiros ZIP. Compare o hash do ficheiro descarregado com o valor correspondente no manifesto antes de executar o instalador.</p>
                 <a className="text-sm font-medium text-primary underline underline-offset-4" href="https://github.com/hubrollbox/fact-knowledge-tool/releases/download/desktop-evaluation/FKT-ESCRITORIO-SHA256SUMS.txt" target="_blank" rel="noreferrer">Consultar manifesto SHA-256 do FKT Escritório</a>
               </div>
             </CardContent>
@@ -73,7 +73,7 @@ export default function Downloads() {
                 <p className="font-medium">Novidades da versão 1.0.0 — avaliação</p>
                 <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
                   <li>Primeira versão instalável do FKT Campo, com interface e navegação próprias para utilização móvel.</li>
-                  <li>Utiliza a conta, o workspace e as permissões da plataforma FKT; as funcionalidades disponíveis dependem dos módulos activos e dos acessos atribuídos.</li>
+                  <li>Utiliza a conta, o espaço de trabalho e as permissões da plataforma FKT; as funcionalidades disponíveis dependem dos módulos activos e dos acessos atribuídos.</li>
                   <li>Não inclui modo offline.</li>
                   <li>O envio de ficheiros, fotografias e evidências permanece indisponível enquanto o controlo antimalware transversal não estiver validado.</li>
                 </ul>

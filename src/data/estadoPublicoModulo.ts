@@ -1,7 +1,7 @@
 import type { Modulo } from '@/types/modulos';
 
 export type EstadoPublicoModulo = {
-  etiqueta: 'PILOTO CONTROLADO' | 'DISPONÍVEL' | 'ACESSO CONDICIONADO' | 'EM PREPARAÇÃO' | 'INFORMAÇÃO';
+  etiqueta: 'PILOTO CONTROLADO' | 'DISPONÍVEL' | 'ACESSO CONDICIONADO' | 'EM PREPARAÇÃO' | 'SEM ACESSO PÚBLICO';
   descricao: string;
   tom: 'disponivel' | 'piloto' | 'condicionado' | 'preparacao' | 'informativo';
 };
@@ -41,8 +41,8 @@ export function getEstadoPublicoModulo(modulo: Pick<Modulo, 'publicStatus'> & Pa
     case 'information':
     default:
       return {
-        etiqueta: 'INFORMAÇÃO',
-        descricao: 'Esta página apresenta o âmbito e a finalidade do módulo. Não está anunciado acesso operacional nem candidatura a piloto.',
+        etiqueta: 'SEM ACESSO PÚBLICO',
+        descricao: 'Esta página apresenta o âmbito e a finalidade do módulo. O acesso não está aberto ao público e não existe candidatura a piloto.',
         tom: 'informativo',
       };
   }
