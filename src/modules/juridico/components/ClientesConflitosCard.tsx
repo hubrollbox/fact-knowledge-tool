@@ -38,10 +38,8 @@ export function ClientesConflitosCard() {
   const normalizedNif = normalizarIdentidade(nif);
   const possibleDuplicates = clientes.filter(cliente => {
     const existingNif = normalizarIdentidade(cliente.nif ?? '');
-    const existingName = normalizarIdentidade(cliente.nome);
     const sameIdentifier = !!normalizedNif && !!existingNif && normalizedNif === existingNif;
-    const similarName = normalizedName.length >= 6 && existingName.length >= 6 &&
-      (existingName.startsWith(normalizedName) || normalizedName.startsWith(existingName));
+    const similarName = nomesPotencialmenteSemelhantes(nome, cliente.nome);
     return sameIdentifier || similarName;
   });
 
@@ -195,7 +193,7 @@ export function ClientesConflitosCard() {
             <div className="space-y-1"><Label htmlFor="lex-cliente-contacto">Contacto</Label><Input id="lex-cliente-contacto" value={contacto} onChange={e => setContacto(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="lex-cliente-email">E-mail</Label><Input id="lex-cliente-email" type="email" value={email} onChange={e => setEmail(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="lex-cliente-notas">Notas</Label><Input id="lex-cliente-notas" value={notas} onChange={e => setNotas(e.target.value)} /></div>
-            {possibleDuplicates.length > 0 && <div className="rounded-md border border-amber-500/50 bg-amber-500/5 p-3 text-sm"><p className="font-medium">Possíveis registos duplicados</p><p className="mt-1 text-muted-foreground">Correspondência por NIF ou semelhança inicial do nome. Não é uma decisão automática; confirme se é a mesma entidade.</p><ul className="mt-2 list-disc pl-5">{possibleDuplicates.slice(0, 5).map(cliente => <li key={cliente.id}>{cliente.nome}{cliente.nif ? ` — NIF ${cliente.nif}` : ''}</li>)}</ul>{duplicateAcknowledged && <p className="mt-2 font-medium">Se confirmou que é uma entidade diferente, volte a guardar para prosseguir.</p>}</div>}
+            {possibleDuplicates.length > 0 && <div className="rounded-md border border-amber-500/50 bg-amber-500/5 p-3 text-sm"><p className="font-medium">Possíveis registos duplicados</p><p className="mt-1 text-muted-foreground">Correspondência por NIF ou semelhança aproximada do nome. É apenas um alerta; confirme manualmente se se trata da mesma entidade.</p><ul className="mt-2 list-disc pl-5">{possibleDuplicates.slice(0, 5).map(cliente => <li key={cliente.id}>{cliente.nome}{cliente.nif ? ` — NIF ${cliente.nif}` : ''}</li>)}</ul>{duplicateAcknowledged && <p className="mt-2 font-medium">Se confirmou que é uma entidade diferente, volte a guardar para prosseguir.</p>}</div>}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>
               <Button type="submit" disabled={create.isPending || !nome.trim() || !entityType}>{create.isPending ? 'A guardar…' : possibleDuplicates.length > 0 && duplicateAcknowledged ? 'Confirmar novo registo' : 'Guardar cliente'}</Button>
