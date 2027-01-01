@@ -285,7 +285,7 @@ export const modulos: Modulo[] = [
     descricao: 'Gestão de activos, pessoas, afectações, contratos, eventos e manutenção de frotas',
     icone: 'CarFront',
     publicStatus: 'available',
-    availability: 'open',
+    availability: 'admin',
     activationStatus: 'enabled',
     tagline: 'Activos, operação e resultados ligados por evidência.',
     problemas: [
