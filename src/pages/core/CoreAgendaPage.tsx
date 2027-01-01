@@ -224,7 +224,10 @@ export default function CoreAgendaPage() {
       const rangeEnd = new Date(rangeStart.getFullYear(), rangeStart.getMonth() + 2, 1);
       const timeMin = rangeStart.toISOString();
       const timeMax = rangeEnd.toISOString();
-      const connectedCalendars = calendarServicesResult.data ?? [];
+      const preferredCalendar = user?.user_metadata?.fkt_calendar_provider === 'outlook_calendar'
+        ? 'outlook_calendar'
+        : user?.user_metadata?.fkt_calendar_provider === 'none' ? null : 'google_calendar';
+      const connectedCalendars = (calendarServicesResult.data ?? []).filter(({ service }) => service === preferredCalendar);
       const externalResults = await Promise.all(connectedCalendars.map(async ({ service }) => {
         const { data, error } = await supabase.functions.invoke('service-proxy', {
           body: { service, action: 'list_events', params: { timeMin, timeMax, maxResults: 250 } },
