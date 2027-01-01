@@ -260,7 +260,7 @@ export default function Relatorios() {
             </CardContent>
           </Card>
 
-          <section className="space-y-3">
+          <section className="reports-no-print space-y-3">
             <h2 className="font-semibold">Documentos dos módulos</h2>
             <p className="text-sm text-muted-foreground">Os documentos são emitidos junto dos respectivos processos e registos. Esta área central não apresenta atalhos sem emissão comprovada nem duplica a lógica dos módulos.</p>
             <div className="grid gap-3 md:grid-cols-2">
