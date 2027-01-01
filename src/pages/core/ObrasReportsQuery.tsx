@@ -114,7 +114,7 @@ export function ObrasReportsQuery() {
     : [...new Set(['ativa','suspensa','concluida','aberta','em_resolucao','resolvida','pendente','em_curso','bloqueada','cancelada','rascunho','submetida','aprovada','rejeitada','confirmada','diario','visita','reuniao','fiscalizacao'])];
   const headers = ['Tipo', 'Obra', 'Referência', 'Descrição', 'Estado', 'Prioridade/gravidade', 'Responsável', 'Data', 'Prazo', 'Localização', 'Relatório'];
   const exportCsv = () => {
-    const csv = [headers, ...rows.map(row => [row.type,row.work,row.reference,row.title,labels[row.status] ?? row.status,row.priority,row.responsible,dateText(row.date),dateText(row.due),row.location])]
+    const csv = [headers.filter(header => header !== 'Relatório'), ...rows.map(row => [row.type,row.work,row.reference,row.title,labels[row.status] ?? row.status,row.priority,row.responsible,dateText(row.date),dateText(row.due),row.location])]
       .map(line => line.map(csvCell).join(';')).join('\r\n');
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
