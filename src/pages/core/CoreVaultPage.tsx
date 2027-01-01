@@ -146,7 +146,9 @@ export default function CoreVaultPage() {
 
       {!workspace ? (
         <p className="text-sm text-muted-foreground">Seleccione ou configure um espaço de trabalho.</p>
-      ) : !isOwner ? (
+      ) : roleLoading ? (
+        <p className="text-sm text-muted-foreground">A verificar permissões do Cofre…</p>
+      ) : !hasOwnerAccess ? (
         <Card><CardContent className="flex items-start gap-3 p-4">
           <ShieldCheck className="mt-0.5 h-5 w-5 text-muted-foreground" />
           <div className="space-y-1">
