@@ -44,19 +44,9 @@ export function JuridicoDashboard() {
   const [search, setSearch] = useState('');
   const processosFiltrados = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-PT');
-    const tiposDossierLabels: Record<string, string> = {
-      processo_judicial_administrativo: 'processo judicial administrativo',
-      contrato: 'contrato',
-      parecer_consulta: 'parecer consulta jurídica',
-      investigacao_averiguacao: 'investigação averiguação',
-      due_diligence: 'due diligence',
-      conformidade_regulatoria: 'conformidade regulatória',
-      outro: 'outro assunto jurídico',
-    };
     return (processos ?? []).filter((processo) =>
       [
         processo.titulo,
-        tiposDossierLabels[processo.tipo_dossier] ?? processo.tipo_dossier,
         processo.tipo,
         processo.tribunal,
         processo.numero_processo,

@@ -9,16 +9,6 @@ import { useCreateConflitoReviewLex, usePesquisarConflitosLex, type PotencialCon
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-const tiposDossier = [
-  { value: 'processo_judicial_administrativo', label: 'Processo judicial ou administrativo' },
-  { value: 'contrato', label: 'Contrato' },
-  { value: 'parecer_consulta', label: 'Parecer ou consulta jurídica' },
-  { value: 'investigacao_averiguacao', label: 'Investigação interna ou averiguação' },
-  { value: 'due_diligence', label: 'Due diligence' },
-  { value: 'conformidade_regulatoria', label: 'Matéria de conformidade/regulatória' },
-  { value: 'outro', label: 'Outro assunto jurídico' },
-];
-
 const tipos = [
   { value: 'civel', label: 'Cível' },
   { value: 'penal', label: 'Penal' },
@@ -53,7 +43,6 @@ function getCreateErrorMessage(error: unknown): string {
 
 export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
   const [titulo, setTitulo] = useState('');
-  const [tipoDossier, setTipoDossier] = useState('processo_judicial_administrativo');
   const [tipo, setTipo] = useState('civel');
   const [tribunal, setTribunal] = useState('');
   const [termo, setTermo] = useState('');
@@ -83,14 +72,12 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
       });
       await create.mutateAsync({
         titulo: titulo.trim(),
-        tipo_dossier: tipoDossier,
-        tipo: tipoDossier === 'processo_judicial_administrativo' ? tipo : null,
+        tipo: tipo,
         tribunal: tribunal || null,
         verificacao_conflito_id: verificacaoConflitoId,
       });
       toast.success('Dossier criado');
       setTitulo('');
-      setTipoDossier('processo_judicial_administrativo');
       setTipo('civel');
       setTribunal('');
       setTermo('');
@@ -120,15 +107,6 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
             <Input id="titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Ex.: Acção de despejo — Rua X" />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="tipo-dossier">Tipo de dossier *</Label>
-            <Select value={tipoDossier} onValueChange={(value) => { setTipoDossier(value); if (value !== 'processo_judicial_administrativo') { setTipo('civel'); setTribunal(''); } }}>
-              <SelectTrigger id="tipo-dossier"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {tiposDossier.map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          {tipoDossier === 'processo_judicial_administrativo' && <div className="space-y-2">
             <Label htmlFor="natureza-processo">Natureza do processo</Label>
             <Select value={tipo} onValueChange={setTipo}>
               <SelectTrigger><SelectValue /></SelectTrigger>
@@ -136,11 +114,11 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
                 {tipos.map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
               </SelectContent>
             </Select>
-          </div>}
-          {tipoDossier === 'processo_judicial_administrativo' && <div className="space-y-2">
+          </div>
+          <div className="space-y-2">
             <Label htmlFor="tribunal">Tribunal</Label>
             <Input id="tribunal" value={tribunal} onChange={(e) => setTribunal(e.target.value)} placeholder="Ex.: Tribunal Judicial da Comarca de Lisboa" />
-          </div>}
+          </div>
 
           <section className="space-y-3 rounded-md border p-3">
             <div>

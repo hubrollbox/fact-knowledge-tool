@@ -31,13 +31,6 @@ import {
 } from '@/components/ui/breadcrumb';
 
 const tipos = [{ value: 'civel', label: 'Cível' }, { value: 'penal', label: 'Penal' }, { value: 'administrativo', label: 'Administrativo' }, { value: 'laboral', label: 'Laboral' }, { value: 'outro', label: 'Outro' }];
-const tiposDossierLabels: Record<string, string> = {
-  processo_judicial_administrativo: 'Processo judicial ou administrativo',
-  contrato: 'Contrato', parecer_consulta: 'Parecer ou consulta jurídica',
-  investigacao_averiguacao: 'Investigação interna ou averiguação',
-  due_diligence: 'Due diligence', conformidade_regulatoria: 'Matéria de conformidade/regulatória',
-  outro: 'Outro assunto jurídico',
-};
 const estados = ['activo', 'suspenso', 'concluido', 'arquivado'];
 const estadoCores: Record<string, string> = {
   activo: 'bg-green-600 text-white',
@@ -65,7 +58,6 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
   const requestedTab = searchParams.get('tab');
   const [activeTab, setActiveTab] = useState(requestedTab || 'resumo');
   const [pendingAnchor, setPendingAnchor] = useState<string | null>(null);
-  const isProcessoJudicial = processo?.tipo_dossier === 'processo_judicial_administrativo';
 
   useEffect(() => {
     const tab = searchParams.get('tab');
@@ -119,10 +111,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
       <PageHeader title={processo.titulo} onBack={handleBack}
         breadcrumbs={[{ label: 'Início', href: '/dashboard' }, { label: 'FKT Jurídico', href: '/juridico' }, { label: processo.titulo }]}
         titleAside={<Badge className={estadoCores[processo.estado] ?? ''}>{processo.estado}</Badge>}
-        description={[
-          tiposDossierLabels[processo.tipo_dossier] ?? 'Dossier jurídico',
-          isProcessoJudicial && processo.numero_processo ? `Proc. ${processo.numero_processo}` : null,
-        ].filter(Boolean).join(' · ')}
+        description={processo.numero_processo ? `Proc. ${processo.numero_processo}` : undefined}
         actions={<Button variant="outline" size="sm" asChild><Link to={`/juridico/${processoId}/relatorio`}><FileText className="mr-1.5 h-4 w-4" />Relatório PDF</Link></Button>}
       />
 
@@ -130,7 +119,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
         <TabsList className="w-full justify-start overflow-x-auto">
           <TabsTrigger value="resumo"><Scale className="mr-1.5 h-3.5 w-3.5" />Resumo</TabsTrigger>
           <TabsTrigger value="cronologia"><Calendar className="mr-1.5 h-3.5 w-3.5" />Cronologia</TabsTrigger>
-          {isProcessoJudicial && <TabsTrigger value="actos"><FileText className="mr-1.5 h-3.5 w-3.5" />Actos processuais</TabsTrigger>}
+          <TabsTrigger value="actos"><FileText className="mr-1.5 h-3.5 w-3.5" />Actos processuais</TabsTrigger>
           <TabsTrigger value="factos">Factos</TabsTrigger>
           <TabsTrigger value="questoes">Questões</TabsTrigger>
           <TabsTrigger value="fontes">Fontes</TabsTrigger>
@@ -138,7 +127,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
           <TabsTrigger value="conclusoes">Conclusões</TabsTrigger>
           <TabsTrigger value="partes"><Users className="mr-1.5 h-3.5 w-3.5" />Partes</TabsTrigger>
           <TabsTrigger value="documentos"><FileText className="mr-1.5 h-3.5 w-3.5" />Documentos</TabsTrigger>
-          {isProcessoJudicial && <TabsTrigger value="prazos"><Calendar className="mr-1.5 h-3.5 w-3.5" />Prazos processuais</TabsTrigger>}
+          <TabsTrigger value="prazos"><Calendar className="mr-1.5 h-3.5 w-3.5" />Prazos processuais</TabsTrigger>
         </TabsList>
 
         {/* Tab Resumo */}
@@ -147,7 +136,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
         </TabsContent>
 
         <TabsContent value="cronologia"><CronologiaTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>
-        {isProcessoJudicial && <TabsContent value="actos"><ActosProcessuaisTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>}
+        <TabsContent value="actos"><ActosProcessuaisTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>
 
         {/* Tab Análise */}
         <TabsContent value="factos"><FactosTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>
@@ -165,9 +154,9 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
         <TabsContent value="documentos"><DocumentosTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>
 
         {/* Tab Prazos */}
-        {isProcessoJudicial && <TabsContent value="prazos">
+        <TabsContent value="prazos">
           <PrazosTab prazos={prazos ?? []} processoId={processoId} />
-        </TabsContent>}
+        </TabsContent>
       </Tabs>
     </div>
   );
@@ -179,7 +168,6 @@ function ResumoTab({ processo, onUpdate }: { processo: Processo; onUpdate: Retur
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({
     referencia: processo.referencia ?? '',
-    tipo_dossier: processo.tipo_dossier,
     numero_processo: processo.numero_processo ?? '',
     tipo: processo.tipo ?? 'civel',
     tribunal: processo.tribunal ?? '',
@@ -215,11 +203,6 @@ function ResumoTab({ processo, onUpdate }: { processo: Processo; onUpdate: Retur
             )}
           </div>
           <div className="space-y-1.5">
-            <Label>Tipo de dossier</Label>
-            <p className="text-sm">{tiposDossierLabels[processo.tipo_dossier] ?? 'Dossier jurídico'}</p>
-          </div>
-          {processo.tipo_dossier === 'processo_judicial_administrativo' && <>
-          <div className="space-y-1.5">
             <Label>Número do processo</Label>
             {editing ? (
               <Input value={form.numero_processo} onChange={(e) => setForm({ ...form, numero_processo: e.target.value })} />
@@ -248,8 +231,6 @@ function ResumoTab({ processo, onUpdate }: { processo: Processo; onUpdate: Retur
               <p className="text-sm">{processo.tribunal || '—'}</p>
             )}
           </div>
-          </>
-          }
           <div className="space-y-1.5">
             <Label>Estado</Label>
             {editing ? (
