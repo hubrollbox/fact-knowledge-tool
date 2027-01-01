@@ -189,7 +189,10 @@ const App = () => (
             <Route path="/gestao/arquivo" element={<ProtectedRoute><Arquivo /></ProtectedRoute>} />
             <Route path="/relatorios" element={<ProtectedRoute><AppLayout><Relatorios /></AppLayout></ProtectedRoute>} />
             <Route path="/gestao/relatorios" element={<Navigate to="/relatorios" replace />} />
-            <Route path="/finance" element={<ProtectedRoute><Tesouraria /></ProtectedRoute>} />
+            <Route path="/finance" element={<ProtectedRoute><Tesouraria view="overview" /></ProtectedRoute>} />
+            <Route path="/finance/operacao" element={<ProtectedRoute><Tesouraria view="operacao" /></ProtectedRoute>} />
+            <Route path="/finance/contas" element={<ProtectedRoute><Tesouraria view="contas" /></ProtectedRoute>} />
+            <Route path="/finance/banco" element={<ProtectedRoute><Tesouraria view="banco" /></ProtectedRoute>} />
             <Route path="/gestao/tesouraria" element={<Navigate to="/finance" replace />} />
             <Route path="/gestao/pedidos-piloto" element={<ProtectedRoute allowNoWorkspace><AdminRoute><PedidosPiloto /></AdminRoute></ProtectedRoute>} />
             <Route path="/gestao/utilizadores-demo" element={<ProtectedRoute allowNoWorkspace><AdminRoute><DemoUsers /></AdminRoute></ProtectedRoute>} />
