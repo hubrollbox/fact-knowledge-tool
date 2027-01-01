@@ -258,3 +258,14 @@ Esta nota formaliza a direcção de domínio para a issue #1123. As propostas de
 - A ficha de documento já apresenta a data do documento (`data_documento`), versão e data de registo (`created_at`). A tabela `juridico_documentos` não tem actualmente um campo `created_by`; não se declara autoria documental que o esquema não regista.
 - Terminologia de documentos actualizada para dossier em vez de processo.
 - Commit: `8eb7177`. Alteração estática; sem build ou validação autenticada.
+
+
+### Navegação bidireccional da cadeia de conhecimento — F1 — 01/01/2027
+
+- A ficha de facto passou a ligar às questões e aplicações que o referenciam; a navegação abre o separador e o registo correspondente.
+- A ficha documental apresenta os factos associados e permite regressar à ficha de cada facto. A partir do facto, a referência documental permite abrir o documento no separador do dossier, além da abertura do ficheiro privado.
+- A ficha de fonte apresenta as questões e aplicações que a utilizam e liga ao documento de suporte quando existe.
+- As aplicações ligam à questão jurídica correspondente; as conclusões ligam à questão e à aplicação que as fundamenta.
+- A navegação usa os separadores existentes e os identificadores dos registos; não cria relações de dados novas nem duplica ficheiros.
+- Commits: `bd42868`, `39f14ed`, `b662391`, `5072c64`, `e653b11`, `a61aa1b`.
+- Verificação estática dos pontos de integração concluída por leitura do código. Não há build, CI nem validação funcional autenticada confirmados.
