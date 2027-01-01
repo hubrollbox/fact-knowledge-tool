@@ -9192,6 +9192,7 @@ export type Database = {
         Row: {
           categoria: string | null
           created_at: string
+          created_by: string | null
           data_documento: string | null
           ficheiro_url: string | null
           id: string
@@ -9206,6 +9207,7 @@ export type Database = {
         Insert: {
           categoria?: string | null
           created_at?: string
+          created_by?: string | null
           data_documento?: string | null
           ficheiro_url?: string | null
           id?: string
@@ -9219,6 +9221,7 @@ export type Database = {
         Update: {
           categoria?: string | null
           created_at?: string
+          created_by?: string | null
           data_documento?: string | null
           ficheiro_url?: string | null
           id?: string
