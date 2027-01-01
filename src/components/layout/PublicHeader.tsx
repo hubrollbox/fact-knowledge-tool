@@ -61,7 +61,6 @@ export function PublicHeader() {
                 <SheetClose asChild><Link to="/#core" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Plataforma</Link></SheetClose>
                 <SheetClose asChild><Link to="/sobre" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Sobre</Link></SheetClose>
                 <SheetClose asChild><Link to="/como-funciona" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Ver como funciona</Link></SheetClose>
-                <SheetClose asChild><Link to="/novidades" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Novidades</Link></SheetClose>
                 <SheetClose asChild><Link to="/portal-info" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Portal</Link></SheetClose>
                 <SheetClose asChild><Link to="/portal" className="rounded-md py-2 pl-10 text-sm text-muted-foreground hover:bg-accent">Aceder ao Portal</Link></SheetClose>
                 <SheetClose asChild><Link to="/aplicacoes" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Aplicações</Link></SheetClose>
