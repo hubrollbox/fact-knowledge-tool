@@ -109,7 +109,7 @@ export function PartesTab({ processoId }: { processoId: string }) {
   function editParte(parte: (typeof partes)[number]) {
     setEditingParte(parte);
     setClienteId(parte.cliente_id ?? 'none');
-    setCoreEntityId('none');
+    setCoreEntityId(parte.core_entity_id ?? 'none');
     setNome(parte.nome);
     setTipo(parte.tipo);
     setNif(parte.nif ?? '');
@@ -129,7 +129,7 @@ export function PartesTab({ processoId }: { processoId: string }) {
       mandatario: mandatario.trim() || null,
       notas: notas.trim() || null,
       cliente_id: clienteId !== 'none' ? clienteId : null,
-
+      core_entity_id: coreEntityId !== 'none' ? coreEntityId : null,
     };
 
     try {
@@ -157,7 +157,7 @@ export function PartesTab({ processoId }: { processoId: string }) {
         {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : partes.length === 0 ? <EmptyState>Não existem partes registadas neste processo.</EmptyState> : (
           <div className="space-y-2">
             {partes.map(parte => {
-              const entidade = undefined;
+              const entidade = coreEntities.find(item => item.id === parte.core_entity_id);
               const cliente = clientes.find(item => item.id === parte.cliente_id);
               return (
                 <div id={`parte-${parte.id}`} key={parte.id} className="flex items-start justify-between gap-3 rounded-md border p-3">
@@ -192,7 +192,7 @@ export function PartesTab({ processoId }: { processoId: string }) {
             <div className="space-y-1"><Label>Tipo</Label><Select value={tipo} onValueChange={setTipo}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['cliente','contraparte','testemunha','perito','outro'].map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select></div>
             <div className="space-y-1">
               <Label>Associar a ficha de cliente Lex (opcional)</Label>
-              <Select value={clienteId} onValueChange={value => { setClienteId(value); setCoreEntityId('none'); }}>
+              <Select value={clienteId} onValueChange={value => { setClienteId(value); setCoreEntityId(value === 'none' ? 'none' : (clientes.find(item => item.id === value)?.core_entity_id ?? 'none')); }}>
                 <SelectTrigger><SelectValue placeholder="Seleccionar cliente" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Sem ficha de cliente</SelectItem>
@@ -203,14 +203,14 @@ export function PartesTab({ processoId }: { processoId: string }) {
             </div>
             <div className="space-y-1">
               <Label>Associar a entidade do cadastro Core (opcional)</Label>
-              <Select value={coreEntityId} disabled onValueChange={value => { setCoreEntityId(value); setClienteId('none'); }}>
+              <Select value={coreEntityId} onValueChange={value => { setCoreEntityId(value); setClienteId('none'); }}>
                 <SelectTrigger><SelectValue placeholder="Seleccionar entidade Core" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Sem associação directa</SelectItem>
                   {coreEntities.map(entity => <SelectItem key={entity.id} value={entity.id}>{entity.name}{entity.tax_id ? ` — ${entity.tax_id}` : ''} ({entity.entity_type === 'person' ? 'Pessoa' : 'Organização'})</SelectItem>)}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">A associação directa ao cadastro Core não está disponível nesta versão.</p>
+              <p className="text-xs text-muted-foreground">A associação respeita o workspace activo. Uma parte pode estar ligada directamente a uma entidade sem ser cliente Lex.</p>
             </div>
             <div className="grid grid-cols-2 gap-3"><div className="space-y-1"><Label>NIF</Label><Input value={nif} onChange={e => setNif(e.target.value)} /></div><div className="space-y-1"><Label>Contacto</Label><Input value={contacto} onChange={e => setContacto(e.target.value)} /></div></div>
             <div className="space-y-1"><Label>Mandatário</Label><Input value={mandatario} onChange={e => setMandatario(e.target.value)} /></div>
