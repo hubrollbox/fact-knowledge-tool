@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Search, UserRoundPlus, Users, Loader2, ExternalLink, Pencil } from 'lucide-react';
+import { Search, Users, Loader2, ExternalLink, Pencil } from 'lucide-react';
 import { useClientesLex, useCreateClienteLex, useUpdateClienteLex, usePesquisarConflitosLex, useCreateConflitoReviewLex } from '../hooks/useClientesLex';
 
 function normalizarIdentidade(value: string) {
@@ -16,6 +16,7 @@ function normalizarIdentidade(value: string) {
 
 export function ClientesConflitosCard() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { data: clientes = [], isLoading, isError: clientesError, refetch: refetchClientes } = useClientesLex();
   const create = useCreateClienteLex();
   const update = useUpdateClienteLex();
@@ -34,6 +35,15 @@ export function ClientesConflitosCard() {
   const [duplicateAcknowledged, setDuplicateAcknowledged] = useState(false);
   const [reviewDecision, setReviewDecision] = useState<'sem_correspondencia' | 'revisto_sem_impedimento' | 'impedimento' | ''>('');
   const [reviewNote, setReviewNote] = useState('');
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('criar') !== 'cliente') return;
+    setNome(''); setEntityType(''); setNif(''); setContacto(''); setEmail(''); setNotas(''); setDuplicateAcknowledged(false);
+    setDialogOpen(true);
+    params.delete('criar');
+    const search = params.toString();
+    navigate({ pathname: location.pathname, search: search ? `?${search}` : '' }, { replace: true });
+  }, [location.pathname, location.search, navigate]);
   const normalizedName = normalizarIdentidade(nome);
   const normalizedNif = normalizarIdentidade(nif);
   const possibleDuplicates = clientes.filter(cliente => {
@@ -114,7 +124,7 @@ export function ClientesConflitosCard() {
           <CardTitle className="flex items-center gap-2 text-base"><Users className="h-4 w-4" />Clientes e conflitos</CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">Cadastro reutilizável e pesquisa de correspondências no workspace.</p>
         </div>
-        <Button size="sm" onClick={() => { setNome(''); setEntityType(''); setNif(''); setContacto(''); setEmail(''); setNotas(''); setDuplicateAcknowledged(false); setDialogOpen(true); }}><UserRoundPlus className="mr-1.5 h-4 w-4" />Novo cliente</Button>
+
       </CardHeader>
       <CardContent className="space-y-4">
         <form onSubmit={pesquisar} className="flex flex-col gap-2 sm:flex-row">
