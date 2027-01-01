@@ -61,3 +61,6 @@ verify_jwt = true
 
 [functions.fkt-public-contact]
 verify_jwt = false
+
+[functions.fkt-lex-document-read]
+verify_jwt = true
