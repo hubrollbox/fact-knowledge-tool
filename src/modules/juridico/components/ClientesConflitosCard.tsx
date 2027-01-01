@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Search, Users, Loader2, ExternalLink, Pencil } from 'lucide-react';
-import { useClientesLex, useCreateClienteLex, useUpdateClienteLex, usePesquisarConflitosLex, useCreateConflitoReviewLex } from '../hooks/useClientesLex';
+import { useClientesLex, useCoreEntitiesLex, useCreateClienteLex, useUpdateClienteLex, usePesquisarConflitosLex, useCreateConflitoReviewLex } from '../hooks/useClientesLex';
 import { nomesPotencialmenteSemelhantes } from '../lib/identityMatching';
 
 function normalizarIdentidade(value: string) {
@@ -19,6 +19,7 @@ export function ClientesConflitosCard() {
   const navigate = useNavigate();
   const location = useLocation();
   const { data: clientes = [], isLoading, isError: clientesError, refetch: refetchClientes } = useClientesLex();
+  const { data: coreEntities = [] } = useCoreEntitiesLex();
   const create = useCreateClienteLex();
   const update = useUpdateClienteLex();
   const search = usePesquisarConflitosLex();
@@ -47,10 +48,17 @@ export function ClientesConflitosCard() {
   }, [location.pathname, location.search, navigate]);
   const normalizedName = normalizarIdentidade(nome);
   const normalizedNif = normalizarIdentidade(nif);
-  const possibleDuplicates = clientes.filter(cliente => {
-    const existingNif = normalizarIdentidade(cliente.nif ?? '');
+  const linkedCoreEntityIds = new Set(clientes.map(cliente => cliente.core_entity_id).filter((id): id is string => !!id));
+  const duplicateCandidates = [
+    ...clientes.map(cliente => ({ id: cliente.id, nome: cliente.nome, nif: cliente.nif })),
+    ...coreEntities
+      .filter(entity => !linkedCoreEntityIds.has(entity.id))
+      .map(entity => ({ id: entity.id, nome: entity.name, nif: entity.tax_id })),
+  ];
+  const possibleDuplicates = duplicateCandidates.filter(candidate => {
+    const existingNif = normalizarIdentidade(candidate.nif ?? '');
     const sameIdentifier = !!normalizedNif && !!existingNif && normalizedNif === existingNif;
-    const similarName = nomesPotencialmenteSemelhantes(nome, cliente.nome);
+    const similarName = nomesPotencialmenteSemelhantes(nome, candidate.nome);
     return sameIdentifier || similarName;
   });
 
