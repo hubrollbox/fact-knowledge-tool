@@ -104,7 +104,13 @@ export function ObrasReportsQuery() {
     ).sort((a,b) => (b.date || '').localeCompare(a.date || ''));
   }, [query.data, type, status, search, onlyOverdue]);
 
-  const statusOptions = [...new Set(rows.map(row => row.status))].sort();
+  const statusOptions = type === 'works' ? ['ativa','suspensa','concluida']
+    : type === 'occurrences' ? ['aberta','em_resolucao','resolvida']
+    : type === 'actions' ? ['pendente','em_curso','bloqueada','concluida','cancelada']
+    : type === 'measurements' ? ['rascunho','submetida','aprovada','rejeitada','cancelada']
+    : type === 'executions' ? ['rascunho','submetida','confirmada','rejeitada','cancelada']
+    : type === 'diary' ? ['diario','visita','reuniao','fiscalizacao']
+    : [...new Set(['ativa','suspensa','concluida','aberta','em_resolucao','resolvida','pendente','em_curso','bloqueada','cancelada','rascunho','submetida','aprovada','rejeitada','confirmada','diario','visita','reuniao','fiscalizacao'])];
   const headers = ['Tipo', 'Obra', 'Referência', 'Descrição', 'Estado', 'Prioridade/gravidade', 'Responsável', 'Data', 'Prazo', 'Localização'];
   const exportCsv = () => {
     const csv = [headers, ...rows.map(row => [row.type,row.work,row.reference,row.title,labels[row.status] ?? row.status,row.priority,row.responsible,dateText(row.date),dateText(row.due),row.location])]
