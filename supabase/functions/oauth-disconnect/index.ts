@@ -13,6 +13,7 @@ const ALLOWED_SERVICES = new Set([
   "gmail",
   "google_drive",
   "google_calendar",
+  "outlook_calendar",
   "onedrive",
   "github",
 ]);
@@ -62,7 +63,7 @@ Deno.serve(async (req) => {
     }
 
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-    const provider = service === "onedrive" ? "microsoft" : service === "github" ? "github" : "google";
+    const provider = service === "onedrive" || service === "outlook_calendar" ? "microsoft" : service === "github" ? "github" : "google";
     const { data: tokenRecord, error: tokenReadError } = await admin
       .from("oauth_tokens")
       .select("access_token, refresh_token")
