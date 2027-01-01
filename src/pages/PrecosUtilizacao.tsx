@@ -89,7 +89,7 @@ export default function PrecosUtilizacao() {
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Planos e preços</p>
             <h1 className="text-4xl font-bold tracking-tight md:text-6xl">Uma plataforma. O plano certo. Os módulos de que precisa.</h1>
             <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">
-              O FKT começa com uma base gratuita. Escolha depois o nível de utilização adequado à sua actividade e acrescente apenas os módulos e complementos de que necessita.
+              O FKT Core é gratuito. Os planos Solo, Pro e Enterprise definem as condições de utilização da plataforma; os módulos especializados são contratados separadamente, quando disponíveis.
             </p>
             <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
               <Button asChild size="lg">
@@ -127,59 +127,16 @@ export default function PrecosUtilizacao() {
               </ul>
             </div>
             <p className="mx-auto mt-4 max-w-4xl text-center text-sm leading-6 text-muted-foreground">
-              O FKT Core inclui a Tesouraria e o serviço documental transversal FKT Cofre. A disponibilidade de operações documentais específicas depende dos percursos e integrações já validados.
+              O FKT Core inclui Tesouraria e FKT Cofre, serviço documental transversal ao workspace. A conta pode ser bloqueada após 12 meses consecutivos sem actividade funcional; o acesso pode ser reactivado pelo Administrador Global.
             </p>
           </div>
         </section>
 
-        <section className="border-y border-border bg-secondary/20 px-6 py-16">
-          <div className="mx-auto max-w-6xl space-y-8">
-            <div className="mx-auto max-w-3xl space-y-3 text-center">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Subscrição base</p>
-              <h2 className="text-3xl font-bold tracking-tight">Três níveis. Uma só plataforma.</h2>
-              <p className="leading-relaxed text-muted-foreground">
-                Solo, Pro e Enterprise são planos transversais. Definem o enquadramento de utilização, colaboração, gestão e suporte — não correspondem a módulos diferentes.
-              </p>
-            </div>
-            <div className="grid gap-5 md:grid-cols-3">
-              {plans.map((plan) => (
-                <Card key={plan.name} className="flex h-full flex-col">
-                  <CardHeader className="space-y-3">
-                    <CardTitle className="text-2xl">{plan.name}</CardTitle>
-                    <p className="text-sm font-medium text-foreground">{plan.audience}</p>
-                    <p className="text-sm leading-6 text-muted-foreground">{plan.description}</p>
-                    <div className="border-t border-border pt-4">
-                      <p className="text-3xl font-bold tracking-tight">{plan.monthlyPrice}<span className="ml-1 text-sm font-normal text-muted-foreground">/ mês</span></p>
-                      <p className="mt-1 text-sm text-muted-foreground">{plan.annualPrice} / ano</p>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="flex flex-1 flex-col justify-between gap-6">
-                    <ul className="space-y-3">
-                      <li className="flex gap-2 text-sm leading-5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{plan.users}</span></li>
-                      <li className="flex gap-2 text-sm leading-5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{plan.workspaces}</span></li>
-                      <li className="flex gap-2 text-sm leading-5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{plan.storage} de armazenamento base</span></li>
-                      {plan.points.map((point) => (
-                        <li key={point} className="flex gap-2 text-sm leading-5 text-muted-foreground">
-                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                          <span>{point}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <Link
-                      to="/contacto"
-                      className="inline-flex items-center text-sm font-semibold text-primary hover:underline"
-                    >
-                      Pedir informação <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-            <div className="mx-auto max-w-3xl space-y-2 text-center text-sm text-muted-foreground">
-              <p>Os preços apresentados são mensais. Na modalidade anual, paga o equivalente a 10 mensalidades (2 meses sem cobrança).</p>
-              <p>Valores sem IVA; acresce IVA à taxa legal em vigor. O plano Enterprise é ajustado às necessidades e ao âmbito contratado.</p>
-              <p>Os módulos especializados são add-ons e têm contratação e preço próprios.</p>
-            </div>
+        <section className="border-y border-border bg-secondary/20 px-6 py-12">
+          <div className="mx-auto flex max-w-4xl flex-col items-center gap-3 text-center">
+            <h2 className="text-2xl font-bold">Complementos e integrações</h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">Consulte separadamente os complementos identificados e o respectivo estado. Não são apresentados como serviços disponíveis para compra enquanto não estiverem operacionais.</p>
+            <Button asChild variant="outline"><Link to="/aplicacoes/addons">Ver estado dos complementos <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
           </div>
         </section>
 
