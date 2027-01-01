@@ -37,6 +37,7 @@ const CoreProjectsPage = lazy(() => import("./pages/core/CoreProjectsPage"));
 const CoreSubjectsPage = lazy(() => import("./pages/core/CoreSubjectsPage"));
 const CoreVaultPage = lazy(() => import("./pages/core/CoreVaultPage"));
 const CoreOrientationPage = lazy(() => import("./pages/core/CoreOrientationPage"));
+const ModuleOrientationPage = lazy(() => import("./pages/modules/ModuleOrientationPage"));
 const Relatorios = lazy(() => import("./pages/core/Relatorios"));
 const ConfiguracaoInicial = lazy(() => import("./pages/ConfiguracaoInicial"));
 const OnboardingModulos = lazy(() => import("./pages/OnboardingModulos"));
@@ -131,6 +132,12 @@ const FleetPortalDrivers = lazy(() => import("./modules/fleet/pages/FleetPortalD
 const queryClient = new QueryClient();
 const isDesktopApp = import.meta.env.MODE === "desktop";
 
+function ModuleOrientationRoute() {
+  const { slug } = useParams();
+  if (!slug) return null;
+  return <ModuleOrientationPage slug={slug} />;
+}
+
 function ProcessoDetailRoute() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -170,6 +177,7 @@ const App = () => (
             <Route path="/dashboard" element={<ProtectedRoute><CoreDashboard /></ProtectedRoute>} />
             <Route path="/tarefas" element={<Navigate to="/agenda" replace />} />
             <Route path="/agenda" element={<ProtectedRoute><AppLayout><CoreAgendaPage /></AppLayout></ProtectedRoute>} />
+            <Route path="/orientacao-modulo/:slug" element={<ProtectedRoute><AppLayout><ModuleOrientationRoute /></AppLayout></ProtectedRoute>} />
             <Route path="/registos" element={<ProtectedRoute><AppLayout><CoreOrientationPage section="registos" /></AppLayout></ProtectedRoute>} />
             <Route path="/trabalho" element={<ProtectedRoute><AppLayout><CoreOrientationPage section="trabalho" /></AppLayout></ProtectedRoute>} />
             <Route path="/entidades" element={<ProtectedRoute><AppLayout><CoreEntitiesPage /></AppLayout></ProtectedRoute>} />
