@@ -253,7 +253,7 @@ O catálogo inicial inclui moedas fiduciárias e BTC. Os valores são mantidos n
 
 O FKT Cofre é o serviço documental transversal incluído no FKT Core. Não é um módulo activável nem uma aplicação independente.
 
-A listagem de documentos está disponível para utilizadores autorizados. O carregamento de ficheiros, a análise antimalware e a disponibilização segura dos ficheiros continuam em validação. Por isso, não presuma que pode carregar, descarregar ou partilhar documentos através do Cofre, nem que um anexo existente noutra área está integrado com este serviço.
+A consulta e a descarga de documentos estão disponíveis para o Owner do workspace e para o Administrador Global. A interface volta a validar a autorização e a integridade antes de entregar cada ficheiro; versões pendentes, em análise, infectadas ou com erro não são disponibilizadas. O carregamento de novos documentos directamente no Cofre e a integração com módulos ainda não estão disponíveis. A existência de um anexo noutra área não significa que esteja integrado no Cofre.
 
 A antiga área «Arquivo» em `/gestao/arquivo` é uma funcionalidade legada e não substitui o FKT Cofre.
 
@@ -267,7 +267,7 @@ O registo de actividades, por si só, não demonstra conformidade com o RGPD. O 
 
 ## FKT Frotas
 
-O FKT Frotas está em preparação. Não está disponível para utilização, contratação ou pedido de activação. A disponibilidade será anunciada quando o módulo cumprir os critérios aplicáveis.
+A base operacional do FKT Frotas está implementada para utilização controlada. O Administrador Global pode activar o módulo num workspace seleccionado. Não existe activação pública autónoma nem contratação/checkout disponível. A activação controlada não confirma a validação de integrações externas.
 
 O âmbito previsto contempla registo de veículos e outros activos, pessoas, afectações temporais, contratos e versões, eventos operacionais, importação/exportação CSV e planeamento de manutenção com alertas por data e odómetro. Estas capacidades ainda não estão disponíveis para utilização. Os formatos de importação serão comunicados quando estiverem validados.
 
