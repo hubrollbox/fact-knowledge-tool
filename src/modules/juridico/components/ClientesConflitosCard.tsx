@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Badge } from '@/components/ui/badge';
 import { Search, Users, Loader2, ExternalLink, Pencil } from 'lucide-react';
 import { useClientesLex, useCreateClienteLex, useUpdateClienteLex, usePesquisarConflitosLex, useCreateConflitoReviewLex } from '../hooks/useClientesLex';
+import { nomesPotencialmenteSemelhantes } from '../lib/identityMatching';
 
 function normalizarIdentidade(value: string) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-PT').replace(/[^a-z0-9]/g, '');
