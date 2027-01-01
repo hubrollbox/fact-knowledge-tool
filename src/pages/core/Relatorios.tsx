@@ -50,8 +50,8 @@ export default function Relatorios() {
   const minPrice = minimum.trim() === '' ? null : Number(minimum.replace(',', '.'));
   const maxPrice = maximum.trim() === '' ? null : Number(maximum.replace(',', '.'));
   const invalidPriceRange = source === 'catalog' && (
-    (minPrice !== null && !Number.isFinite(minPrice)) ||
-    (maxPrice !== null && !Number.isFinite(maxPrice)) ||
+    (minPrice !== null && (!Number.isFinite(minPrice) || minPrice < 0)) ||
+    (maxPrice !== null && (!Number.isFinite(maxPrice) || maxPrice < 0)) ||
     (minPrice !== null && maxPrice !== null && minPrice > maxPrice)
   );
 
