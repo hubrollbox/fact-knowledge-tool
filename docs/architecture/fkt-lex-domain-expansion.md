@@ -241,3 +241,12 @@ Esta nota formaliza a direcção de domínio para a issue #1123. As propostas de
 - Compatibilidade pretendida: tabela `juridico_processos` preservada; default aplicado aos registos existentes; campos processuais antigos mantidos e não reinterpretados.
 - Commits de implementação: `6a54747`, `303a8ec`, `0958dc4`, `168f98b`, `437d4e0`, `a8626f2`, `a5bbd0d`, `1d51cda`, `549109f`, `e583916`, `4eb5161`.
 - Limites: migration ainda não aplicada à Supabase remota; sem build, CI ou teste autenticado confirmado. Os novos tipos estão disponíveis no código, mas não podem ser considerados operacionais até a migration ser aplicada e o fluxo ser validado.
+
+
+### Natureza dos factos e inferências — 01/01/2027
+
+- A tabela `juridico_factos` passa a distinguir `natureza` (`facto` ou `inferencia`) de `estado` (`por_confirmar`, `confirmado`, `contestado`, `nao_provado`). A migration usa default `facto` e constraint explícita, preservando registos existentes.
+- O formulário de factos permite definir a natureza e o estado de validação separadamente; a lista apresenta etiquetas distintas. A edição conserva ambos os campos.
+- O hook de edição e os tipos Supabase incluem a nova coluna. O teste pgTAP de permissões FIRAC foi ampliado para verificar coluna NOT NULL, default e constraint.
+- Commits: `85faea5`, `7eec7f4`, `aeec979`, `a670eb0`, `24a923f`, `2991186`, `6f98d91`.
+- Pendente: migration remota, build e execução do pgTAP/CI não confirmados. O teste foi escrito, não executado nesta passagem.
