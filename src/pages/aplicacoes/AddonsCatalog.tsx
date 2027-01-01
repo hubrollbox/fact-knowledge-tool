@@ -91,7 +91,7 @@ export default function AddonsCatalog() {
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                 Nesta versão, não existe checkout nem activação comercial automática.
                 Os complementos planeados não têm ainda preços ou condições comerciais publicados.
-                As integrações Google e iCloud estão previstos como gratuitos, mas continuam
+                As integrações Google e iCloud estão previstas como gratuitos, mas continuam
                 em desenvolvimento. Só será possível ligar, activar ou comprar cada item
                 quando o respectivo estado mudar para disponível.
               </p>
