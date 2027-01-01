@@ -127,7 +127,7 @@ export default function PrecosUtilizacao() {
               </ul>
             </div>
             <p className="mx-auto mt-4 max-w-4xl text-center text-sm leading-6 text-muted-foreground">
-              O FKT Core inclui Tesouraria e FKT Cofre, serviço documental transversal ao workspace. A conta pode ser bloqueada após 12 meses consecutivos sem actividade funcional; o acesso pode ser reactivado pelo Administrador Global.
+              O FKT Core inclui Tesouraria e FKT Cofre, serviço documental transversal ao workspace. A conta pode ser bloqueada após 12 meses consecutivos sem actividade funcional. Iniciar sessão, navegar ou consultar informação não reinicia esse prazo; qualquer membro autorizado que realize uma operação funcional reinicia-o. A reactivação de uma conta bloqueada só pode ser feita pelo Administrador Global, com motivo registado.
             </p>
           </div>
         </section>
@@ -163,6 +163,7 @@ export default function PrecosUtilizacao() {
               ))}
             </div>
             <p className="text-center text-sm text-muted-foreground">Aos valores apresentados acresce IVA à taxa legal em vigor. A modalidade anual corresponde ao pagamento de 10 mensalidades.</p>
+            <p className="mx-auto max-w-4xl text-center text-sm leading-6 text-muted-foreground">Os preços apresentados são a tabela de referência da subscrição base. Actualmente, não existe contratação, checkout ou pagamento online: criar uma conta dá acesso apenas ao FKT Core gratuito. Nenhum plano pago é activado ou cobrado automaticamente; qualquer contratação futura exigirá informação e aceitação expressas.</p>
           </div>
         </section>
 
