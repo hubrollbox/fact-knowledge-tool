@@ -94,7 +94,7 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
     const factos: TimelineItem[] = (factosQuery.data ?? []).map(item => ({
       id: `facto-${item.id}`, date: item.data_facto ?? item.created_at,
       dateLabel: item.data_facto ? `Data do acontecimento · Registado em ${formatTimelineDate(item.created_at)}` : 'Data de registo — acontecimento sem data indicada',
-      kind: 'facto', title: item.descricao, detail: item.origem, status: item.estado,
+      kind: 'facto', title: item.descricao, detail: [item.natureza === 'inferencia' ? 'Natureza: inferência' : 'Natureza: facto', item.origem ? `Origem: ${item.origem}` : null].filter(Boolean).join(' · '), status: item.estado,
       questionIds: linksByFact.get(item.id) ?? [],
       personIds: peopleByFact.get(item.id) ?? [],
       relatedDocumentIds: documentsByFact.get(item.id) ?? [],
