@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Blocks, Cable, Clock3 } from 'lucide-react';
+import { ArrowRight, Cable, Clock3 } from 'lucide-react';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 import { setPublicPageMetadata } from '@/lib/seo';
@@ -21,8 +21,7 @@ export default function AddonsCatalog() {
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Plataforma FKT</p>
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Complementos e Integrações</h1>
           <p className="text-lg leading-relaxed text-muted-foreground">
-            Capacidades adicionais e ligações a serviços externos, integradas com o FKT Core e os módulos especializados,
-            sem fragmentar o trabalho por plataformas ou espaços de trabalho.
+            Consulte apenas os complementos cuja disponibilidade comercial esteja confirmada. Nesta fase, não existem complementos disponíveis para contratação.
           </p>
         </header>
 
@@ -33,9 +32,7 @@ export default function AddonsCatalog() {
               <h2 className="text-xl font-semibold">Integrações externas</h2>
             </div>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              As integrações externas só serão anunciadas neste catálogo quando o fornecedor,
-              o âmbito funcional e a disponibilidade tiverem sido confirmados. Não são
-              actualmente apresentadas integrações comerciais disponíveis para activação.
+              Não existem integrações externas anunciadas como disponíveis para activação. Só serão incluídas no catálogo após confirmação do fornecedor, do âmbito funcional e da operação.
             </p>
           </article>
         </section>
@@ -46,9 +43,7 @@ export default function AddonsCatalog() {
             <div>
               <h2 className="font-semibold">Activação e compra</h2>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Nesta versão, não existe checkout nem activação comercial automática.
-                Os complementos planeados não têm ainda preços ou condições comerciais publicados.
-                As integrações externas não são disponibilizadas para ligação ou compra nesta fase.
+                Não existe checkout nem activação comercial automática. O armazenamento adicional e outras capacidades complementares não estão disponíveis para contratação; preços e condições só serão publicados quando estiverem definidos.
               </p>
             </div>
           </div>
@@ -56,7 +51,7 @@ export default function AddonsCatalog() {
 
         <div className="mt-10 flex justify-center">
           <Link to="/aplicacoes" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
-            Voltar aos módulos <ArrowRight className="h-4 w-4" />
+            Voltar às aplicações <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </main>
