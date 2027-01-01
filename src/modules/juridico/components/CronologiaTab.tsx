@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useFactos, useConclusaoEventos, usePartes, useQuestoes, useQuestaoFactos, useQuestaoFontes, useFactosDocumentos, useAplicacoes, useAplicacaoFactos, useAplicacaoFontes, useConclusoes, useFactosPartes, useFontes } from '../hooks/useFIRAC';
+import { useFactos, useConclusaoEventos, usePartes, useQuestoes, useQuestaoFactos, useQuestaoFontes, useFactosDocumentos, useAplicacoes, useAplicacaoFactos, useAplicacaoFontes, useConclusoes, useFactosPartes, useFontes, useRegistoAlteracoes } from '../hooks/useFIRAC';
 import { useDocumentos } from '../hooks/useDocumentos';
 import { usePrazos } from '../hooks/usePrazos';
 import { useActosProcessuais } from '../hooks/useActosProcessuais';
@@ -62,6 +62,7 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
   const aplicacaoFontesQuery = useAplicacaoFontes(processoId);
   const conclusoesQuery = useConclusoes(processoId);
   const fontesQuery = useFontes(processoId);
+  const alteracoesQuery = useRegistoAlteracoes(processoId);
 
   const [filterQuestion, setFilterQuestion] = useState('all');
   const [filterPerson, setFilterPerson] = useState('all');
@@ -71,7 +72,7 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
   const { workspace } = useModuloActivo();
   const [creatingTaskFor, setCreatingTaskFor] = useState<string | null>(null);
 
-  const queries = [factosQuery, documentosQuery, prazosQuery, eventosQuery, actosQuery, partesQuery, factosPartesQuery, questoesQuery, questaoFactosQuery, questaoFontesQuery, factosDocumentosQuery, aplicacoesQuery, aplicacaoFactosQuery, aplicacaoFontesQuery, conclusoesQuery, fontesQuery];
+  const queries = [factosQuery, documentosQuery, prazosQuery, eventosQuery, actosQuery, partesQuery, factosPartesQuery, questoesQuery, questaoFactosQuery, questaoFontesQuery, factosDocumentosQuery, aplicacoesQuery, aplicacaoFactosQuery, aplicacaoFontesQuery, conclusoesQuery, fontesQuery, alteracoesQuery];
   const items = useMemo(() => {
     const linksByFact = new Map<string, string[]>();
     const peopleByFact = new Map<string, string[]>();
@@ -122,10 +123,24 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
       relatedDocumentIds: item.documento_id ? [item.documento_id] : [],
       relatedDeadlineIds: item.prazo_id ? [item.prazo_id] : [],
     }));
-    return [...factos, ...documentos, ...prazos, ...revisoes, ...actos]
+    const alteracoes: TimelineItem[] = (alteracoesQuery.data ?? []).map(item => {
+      const nomes: Record<string, string> = { facto: 'facto', questao: 'questão jurídica', fonte: 'fonte', aplicacao: 'aplicação do direito' };
+      const labels: Record<string, string> = { INSERT: 'Criado', UPDATE: 'Alterado', DELETE: 'Eliminado' };
+      const before = item.estado_anterior && typeof item.estado_anterior === 'object' && !Array.isArray(item.estado_anterior) ? item.estado_anterior as Record<string, unknown> : {};
+      const after = item.estado_novo && typeof item.estado_novo === 'object' && !Array.isArray(item.estado_novo) ? item.estado_novo as Record<string, unknown> : {};
+      const changed = item.operacao === 'INSERT' ? Object.keys(after) : item.operacao === 'DELETE' ? Object.keys(before) :
+        [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(key => JSON.stringify(before[key]) !== JSON.stringify(after[key]));
+      return {
+        id: `alteracao-${item.id}`, date: item.ocorrido_em, dateLabel: 'Data e hora da alteração',
+        kind: 'revisao', title: `${labels[item.operacao] ?? item.operacao} · ${nomes[item.entidade] ?? item.entidade}`,
+        detail: changed.length ? `Campos: ${changed.join(', ')}` : 'Sem diferenças de campos identificadas',
+        status: item.actor_id ? `Autor: ${item.actor_id.slice(0, 8)}…` : 'Autor não identificado',
+      };
+    });
+    return [...factos, ...documentos, ...prazos, ...revisoes, ...actos, ...alteracoes]
       .map(item => ({ ...item, parsedDate: parseTimelineDate(item.date) }))
       .sort((a, b) => (b.parsedDate?.getTime() ?? 0) - (a.parsedDate?.getTime() ?? 0));
-  }, [factosQuery.data, documentosQuery.data, prazosQuery.data, eventosQuery.data, actosQuery.data, questaoFactosQuery.data, questaoFontesQuery.data, factosPartesQuery.data, factosDocumentosQuery.data, questoesQuery.data]);
+  }, [factosQuery.data, documentosQuery.data, prazosQuery.data, eventosQuery.data, actosQuery.data, questaoFactosQuery.data, questaoFontesQuery.data, factosPartesQuery.data, factosDocumentosQuery.data, questoesQuery.data, alteracoesQuery.data]);
 
   const filteredItems = items.filter(item => {
     if (filterQuestion !== 'all' && !item.questionIds?.includes(filterQuestion)) return false;
