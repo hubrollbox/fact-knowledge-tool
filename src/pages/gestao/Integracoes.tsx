@@ -23,6 +23,7 @@ const SERVICES = [
   { key: 'onedrive', label: 'OneDrive', icon: Cloud, desc: 'Sincronizar ficheiros Microsoft', oauth: true, provider: 'microsoft' },
   { key: 'gmail', label: 'Gmail / Email', icon: Mail, desc: 'Integrar caixa de email pessoal', oauth: true, provider: 'google' },
   { key: 'google_calendar', label: 'Google Calendar', icon: Calendar, desc: 'Sincronizar calendário e prazos', oauth: true, provider: 'google' },
+  { key: 'outlook_calendar', label: 'Calendário Outlook', icon: Calendar, desc: 'Aceder e gerir eventos do calendário Microsoft', oauth: true, provider: 'microsoft' },
   { key: 'github', label: 'GitHub', icon: Github, desc: 'Repositórios e controlo de versões', oauth: true, provider: 'github' },
 ] as const;
 
