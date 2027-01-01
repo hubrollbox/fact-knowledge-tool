@@ -1111,6 +1111,7 @@ export default function FleetDashboard() {
     const vinColumn = analysis.suggestedMapping.vin;
     const serialColumn = analysis.suggestedMapping.serial_number;
     const energyColumn = analysis.suggestedMapping.energy_source;
+    const counterUnitColumn = analysis.suggestedMapping.counter_unit;
     const existingRegistrations = new Set(assets.map(asset => asset.registration_number?.trim().toLocaleLowerCase('en')).filter(Boolean));
     const existingReferences = new Set(assets.map(asset => asset.internal_reference?.trim().toLocaleLowerCase('en')).filter(Boolean));
     const existingVins = new Set(assets.map(asset => asset.vin?.trim().toUpperCase()).filter(Boolean));
@@ -1135,7 +1136,8 @@ export default function FleetDashboard() {
       const serialNumber = serialColumn === undefined ? '' : (values[serialColumn] ?? '').trim();
       const normalizedSerial = serialNumber.toUpperCase();
       const energySource = energyColumn === undefined ? '' : (values[energyColumn] ?? '').trim();
-      if (vin.length > 32 || serialNumber.length > 100 || energySource.length > 60) { invalid += 1; continue; }
+      const counterUnit = counterUnitColumn === undefined ? '' : (values[counterUnitColumn] ?? '').trim();
+      if (vin.length > 32 || serialNumber.length > 100 || energySource.length > 60 || counterUnit.length > 32) { invalid += 1; continue; }
       if ((normalizedRegistration && (existingRegistrations.has(normalizedRegistration) || seenRegistrations.has(normalizedRegistration))) ||
           (normalizedReference && (existingReferences.has(normalizedReference) || seenReferences.has(normalizedReference))) ||
           (vin && (existingVins.has(vin) || seenVins.has(vin))) ||
@@ -1165,6 +1167,7 @@ export default function FleetDashboard() {
         vin: vin || null,
         serial_number: serialNumber || null,
         energy_source: energySource || null,
+        counter_unit: counterUnit || null,
       });
     }
     if (rows.length === 0) {
@@ -1699,6 +1702,7 @@ export default function FleetDashboard() {
       vin: asset.vin,
       serial_number: asset.serial_number,
       energy_source: asset.energy_source,
+      counter_unit: asset.counter_unit,
       status: statusLabels[asset.status],
       assigned_people: activeAssignments
         .filter(assignment => assignment.asset_id === asset.id)
