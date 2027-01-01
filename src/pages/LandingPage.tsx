@@ -122,6 +122,29 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <section id="campo-escritorio" className="border-y border-border bg-secondary/30 px-6 py-20 md:py-24">
+          <div className="mx-auto max-w-6xl space-y-10">
+            <div className="mx-auto max-w-3xl space-y-4 text-center">
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">Duas aplicações. Uma só plataforma.</p>
+              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Campo e FKT Escritório: cada aplicação no seu lugar.</h2>
+              <p className="leading-relaxed text-muted-foreground">O FKT disponibiliza duas aplicações ligadas à mesma conta, workspace, permissões e dados: uma orientada ao trabalho no terreno e outra ao trabalho de organização e análise. Não são produtos separados nem exigem contas independentes.</p>
+            </div>
+            <div className="grid gap-5 md:grid-cols-2">
+              <article className="rounded-lg border border-border bg-card p-6">
+                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">FKT Campo · Android · telemóvel</p>
+                <h3 className="text-xl font-semibold">Actuar e recolher informação no local.</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Consulte a informação necessária e registe observações, ocorrências, tarefas e evidências no terreno, de acordo com as capacidades do módulo e as permissões atribuídas.</p>
+              </article>
+              <article className="rounded-lg border border-border bg-card p-6">
+                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">FKT Escritório · desktop e mobile</p>
+                <h3 className="text-xl font-semibold">Tratar informação, analisar e decidir.</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Organize registos, relacione evidências, desenvolva análises e acompanhe responsabilidades e prazos, com acesso às capacidades do FKT Core e dos módulos autorizados.</p>
+              </article>
+            </div>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">FKT Campo e FKT Escritório são duas experiências da mesma plataforma. Partilham conta, workspace, permissões e dados; cada utilizador trabalha na aplicação adequada à tarefa, sem duplicação de informação.</p>
+          </div>
+        </section>
+
         <section id="modulos" className="border-y border-border bg-secondary/30 px-6 py-20 md:py-24">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="mx-auto max-w-3xl space-y-4 text-center">
