@@ -55,7 +55,7 @@ describe('Preços e utilização — FKT', () => {
     const main = screen.getByRole('main');
     expect(main).toHaveTextContent(/FKT Core é gratuito/i);
     expect(main).toHaveTextContent(/Sem período experimental/i);
-    expect(main).not.toHaveTextContent(/12 meses/i);
+    expect(main).toHaveTextContent(/12 meses consecutivos sem actividade funcional/i);
   });
 
   it('explica que os módulos são add-ons e o armazenamento adicional é transversal', () => {
