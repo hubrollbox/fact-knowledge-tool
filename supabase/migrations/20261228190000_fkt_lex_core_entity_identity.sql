@@ -142,6 +142,7 @@ AS $function$
 DECLARE
   _client_id uuid;
   _entity_id uuid;
+  _normalized_tax_id text;
 BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Authentication required' USING ERRCODE = '28000';
@@ -162,7 +163,24 @@ BEGIN
       USING ERRCODE = '22023';
   END IF;
 
+  _normalized_tax_id := NULLIF(regexp_replace(upper(btrim(COALESCE(p_nif, ''))), '[^[:alnum:]]', '', 'g'), '');
+  IF _normalized_tax_id IS NOT NULL THEN
+    -- Serialize checks for the same workspace/tax identifier to avoid races.
+    PERFORM pg_catalog.pg_advisory_xact_lock(
+      pg_catalog.hashtextextended(p_workspace_id::text || ':' || _normalized_tax_id, 0)
+    );
+  END IF;
+
   IF p_cliente_id IS NULL THEN
+    IF _normalized_tax_id IS NOT NULL AND EXISTS (
+      SELECT 1 FROM public.core_entities e
+       WHERE e.workspace_id = p_workspace_id
+         AND NULLIF(regexp_replace(upper(btrim(COALESCE(e.tax_id, ''))), '[^[:alnum:]]', '', 'g'), '') = _normalized_tax_id
+    ) THEN
+      RAISE EXCEPTION 'Já existe uma entidade neste workspace com o mesmo identificador fiscal.'
+        USING ERRCODE = '23505';
+    END IF;
+
     INSERT INTO public.core_entities (
       workspace_id, entity_type, name, tax_id, email, created_by
     ) VALUES (
@@ -190,6 +208,16 @@ BEGIN
     IF NOT FOUND THEN
       RAISE EXCEPTION 'Cliente não encontrado ou sem permissões neste workspace.'
         USING ERRCODE = '42501';
+    END IF;
+
+    IF _normalized_tax_id IS NOT NULL AND EXISTS (
+      SELECT 1 FROM public.core_entities e
+       WHERE e.workspace_id = p_workspace_id
+         AND e.id IS DISTINCT FROM _entity_id
+         AND NULLIF(regexp_replace(upper(btrim(COALESCE(e.tax_id, ''))), '[^[:alnum:]]', '', 'g'), '') = _normalized_tax_id
+    ) THEN
+      RAISE EXCEPTION 'Já existe uma entidade neste workspace com o mesmo identificador fiscal.'
+        USING ERRCODE = '23505';
     END IF;
 
     IF _entity_id IS NULL THEN
