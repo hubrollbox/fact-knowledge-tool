@@ -61,7 +61,7 @@ VALUES
 
 INSERT INTO public.juridico_processos
   (workspace_id,titulo,verificacao_conflito_id)
-SELECT 'Processo para teste de responsável', id
+SELECT 'b2910000-0000-4000-8000-000000000001', 'Processo para teste de responsável', id
   FROM public.juridico_conflito_pesquisas
  WHERE workspace_id='b2910000-0000-4000-8000-000000000001'
    AND termo_pesquisa='Prazo de teste'
