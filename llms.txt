@@ -10,10 +10,10 @@ Uma conta pode participar em vários espaços de trabalho, trabalhando num espa�
 
 ## FKT Core
 
-O FKT Core é gratuito permanentemente e pode ser utilizado sem contratar módulos especializados, nos termos de acesso publicados. O acesso ao FKT pode ser bloqueado ao nível da conta após 12 meses consecutivos sem uma operação funcional iniciada por um utilizador autorizado e concluída com sucesso, mesmo que existam módulos activos. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam como actividade para este efeito. A reactivação de um acesso bloqueado depende exclusivamente do Administrador Global, exige motivo e fica sujeita a registo de auditoria. Inclui gestão de espaços de trabalho, membros, permissões, entidades, catálogo de produtos e serviços, projectos, assuntos, tarefas, agenda, Tesouraria e acompanhamento da actividade.
+O FKT Core é gratuito permanentemente e pode ser utilizado sem contratar módulos especializados. A conta é bloqueada após 12 meses consecutivos sem actividade funcional iniciada por um utilizador autorizado e concluída com sucesso. Se existir uma subscrição activa de qualquer módulo, a conta mantém-se activa até ao termo dessa subscrição; terminado esse período, aplica-se o bloqueio se a conta continuar sem actividade funcional há 12 meses ou mais. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam como actividade. Inclui gestão de espaços de trabalho, membros, permissões, entidades, catálogo de produtos e serviços, projectos, assuntos, tarefas, agenda, Tesouraria e acompanhamento da actividade.
 
 - Finance (Tesouraria) é uma área funcional integrada no Core, não um módulo adicional.
-- O FKT Cofre é o serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. A listagem de documentos está disponível para utilizadores autorizados; carregamento, análise antimalware, disponibilização/descarga segura e integração transversal continuam sujeitos a validação.
+- O FKT Cofre é o serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. «Arquivo» é uma designação funcional genérica e não o nome oficial do serviço.
 
 ## FKT Portal — acesso externo
 
