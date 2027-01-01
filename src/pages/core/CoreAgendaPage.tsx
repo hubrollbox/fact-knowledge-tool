@@ -346,7 +346,8 @@ export default function CoreAgendaPage() {
             </section>
           )}
 
-          <section className="space-y-3" aria-label="Calendário">
+          <div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.85fr)] xl:items-start">
+          <section className="min-w-0 space-y-3" aria-label="Calendário">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold capitalize">{monthLabel}</h2>
               <div className="flex flex-wrap items-center gap-2">
@@ -363,7 +364,7 @@ export default function CoreAgendaPage() {
               {calendarDays.map(({ date, day, inMonth }) => {
                 const count = items.filter(item => item.date === date).length;
                 const selected = selectedDate === date;
-                return <button key={date} type="button" onClick={() => { setSelectedDate(date); if (viewMode === 'month' && !inMonth) setVisibleMonth(new Date(day.getFullYear(), day.getMonth(), 1)); }} aria-pressed={selected} className={`min-h-16 border-b border-r p-1 text-left transition-colors hover:bg-accent sm:min-h-24 sm:p-2 ${viewMode === 'day' ? 'min-h-24' : ''} ${!inMonth && viewMode === 'month' ? 'bg-muted/20 text-muted-foreground' : ''} ${selected ? 'bg-primary/10 ring-2 ring-inset ring-primary' : ''}`}>
+                return <button key={date} type="button" onClick={() => { setSelectedDate(date); if (viewMode === 'month' && !inMonth) setVisibleMonth(new Date(day.getFullYear(), day.getMonth(), 1)); }} aria-pressed={selected} className={`min-h-12 border-b border-r p-1 text-left transition-colors hover:bg-accent sm:min-h-16 sm:p-1.5 ${viewMode === 'day' ? 'min-h-24' : ''} ${!inMonth && viewMode === 'month' ? 'bg-muted/20 text-muted-foreground' : ''} ${selected ? 'bg-primary/10 ring-2 ring-inset ring-primary' : ''}`}>
                   <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs ${date === today ? 'bg-primary text-primary-foreground font-semibold' : ''}`}>{day.getDate()}</span>
                   {count > 0 && <span className="mt-1 block truncate text-[10px] font-medium text-primary sm:text-xs">{count} {count === 1 ? 'evento' : 'eventos'}</span>}
                 </button>;
@@ -371,7 +372,7 @@ export default function CoreAgendaPage() {
             </div>
           </section>
 
-          <section className="space-y-3" aria-labelledby="agenda-selected-day">
+          <section className="min-w-0 space-y-3" aria-labelledby="agenda-selected-day">
             <div className="flex items-center gap-2">
               <CalendarDays className="h-4 w-4" aria-hidden="true" />
               <h2 id="agenda-selected-day" className="font-semibold capitalize">{formatDate(selectedDate)}</h2>
@@ -391,6 +392,7 @@ export default function CoreAgendaPage() {
               </CardContent></Card>
             ))}
           </section>
+          </div>
         </div>
       )}
 
