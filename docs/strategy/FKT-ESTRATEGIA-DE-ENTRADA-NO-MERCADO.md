@@ -98,7 +98,7 @@ Qualquer pedido comercial que exija alteração de arquitectura, nova funcionali
 
 ### 4.2 Preços e coerência comercial
 
-O documento normativo `docs/product/FKT-MODELO-COMERCIAL.md` define a arquitectura comercial transversal Solo, Pro e Enterprise e os módulos especializados como add-ons. Esse documento indica que os preços dos níveis e dos módulos permanecem por definir.
+O documento normativo `docs/product/FKT-MODELO-COMERCIAL.md` define a arquitectura comercial transversal Solo, Pro e Enterprise e os módulos especializados como add-ons. Os preços base dos níveis estão aprovados: Solo 19 €/mês ou 190 €/ano; Pro 59 €/mês ou 590 €/ano; Enterprise desde 199 €/mês ou 1 990 €/ano, sem IVA. Os preços dos módulos e dos restantes add-ons permanecem por definir.
 
 Os valores de 29 €, 79 € e 149 € por mês, anteriormente considerados para Works, **não constituem preços aprovados, tabela comercial vigente ou autorização para publicação ou cobrança**. A sua eventual utilização como hipótese de teste exige decisão comercial expressa e compatibilidade com a arquitectura de subscrição transversal. A designação «Equipa» não substitui os níveis oficiais Solo, Pro e Enterprise.
 
