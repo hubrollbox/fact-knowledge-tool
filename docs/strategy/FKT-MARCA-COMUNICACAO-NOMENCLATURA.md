@@ -28,7 +28,7 @@ Decisões estruturais:
 - **Canal prioritário:** LinkedIn.
 - **Prioridade comercial:** FKT Core e FKT Obras.
 - **Regra de comunicação:** prova antes da promessa.
-- **Nomenclatura:** FKT + função em português. Serviços transversais sem prefixo.
+- **Nomenclatura:** módulos com FKT + função em português; serviços transversais usam a designação oficial aprovada, sem serem apresentados como módulos.
 
 **Regra fundacional:** a marca segue o produto. Não altera funcionalidades, não reabre decisões de produto, não condiciona a Release 1.0.
 
@@ -106,7 +106,7 @@ O estado de cada módulo é o estado real do produto no momento da publicação.
 
 - Plataforma: FKT. Nome próprio, fixo.
 - Módulo: FKT + função em português. Uma palavra quando possível. Esta regra aplica-se à nomenclatura formal e à comunicação, não obriga a repetir «FKT» nos itens dos menus de navegação.
-- Serviço transversal: nome da função, sem prefixo FKT. Nunca apresentado como módulo.
+- Serviço transversal: designação oficial própria, podendo incluir «FKT» quando essa for a designação aprovada (como em FKT Cofre). Nunca apresentado como módulo.
 - Regra para futuros módulos: FKT + função em português, ou termo de mercado consagrado. Nunca nome que pareça produto independente.
 
 ### 3.4 Teste antes de aprovar um nome
@@ -234,7 +234,7 @@ A prova segue-se imediatamente: demonstração real, caso real (quando houver), 
 - Nenhuma peça promete «ilimitado».
 - Nenhuma peça usa estatística de mercado não verificável.
 - FKT Core é sempre apresentado como base transversal. FKT Obras não representa o FKT.
-- Tesouraria e Arquivo são sempre apresentados como «incluídos no Core», nunca como módulos.
+- Tesouraria e FKT Cofre são sempre apresentados como «incluídos no Core», nunca como módulos.
 - FKT Frotas é comunicado como módulo disponível.
 - O FKT Cofre é comunicado de acordo com o seu estado operacional real; «Arquivo» não substitui a nomenclatura oficial FKT Cofre.
 
