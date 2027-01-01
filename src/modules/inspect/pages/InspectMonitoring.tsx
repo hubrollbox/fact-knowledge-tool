@@ -9,6 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { inspectDb } from '../types';
 import { InspectRecordEvidenceList } from '../components/InspectRecordEvidenceList';
 import { downloadOperationalCsv } from '../utils/exportOperationalCsv';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -220,10 +221,12 @@ function MonitoringWorkspace() {
     queryKey: ['inspect-monitoring-events', establishmentId, records.map(r => r.id).join(',')],
     enabled: records.length > 0,
     queryFn: async () => {
-      const { data, error } = await db.from('inspect_monitoring_record_events').select('*')
-        .eq('establishment_id', establishmentId).in('monitoring_record_id', records.map(r => r.id)).order('occurred_at', { ascending: false });
-      if (error) throw error;
-      return data as Row[];
+      return fetchAllPages<Row>((from, to) => db.from('inspect_monitoring_record_events').select('*')
+        .eq('establishment_id', establishmentId)
+        .in('monitoring_record_id', records.map(r => r.id))
+        .order('occurred_at', { ascending: false })
+        .order('id')
+        .range(from, to));
     },
   });
   const pageQueries = [
