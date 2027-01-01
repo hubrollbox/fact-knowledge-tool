@@ -500,13 +500,13 @@ Os códigos abaixo aplicam-se ao mesmo workspace seleccionado. Conhecer o ID do 
 
 ## Regra normativa actual do FKT Core — 23/12/2026
 
-A regra de trial descrita nas secções históricas acima foi substituída:
+Regra vigente de acesso à conta:
 
-- O FKT Core é gratuito permanentemente; não existe trial nem expiração 12 meses após onboarding.
-- **Enquanto existir pelo menos um módulo operacional activo no workspace, o Core mantém-se acessível**, mesmo sem actividade funcional durante 12 meses ou mais.
-- Só quando não existir qualquer módulo operacional activo se aplica o bloqueio após 12 meses consecutivos sem uma operação funcional iniciada por utilizador e concluída com sucesso.
-- Login, navegação, leitura e automações sem acção funcional humana não contam.
-- A activação de um módulo não é registada como actividade humana; a sua presença activa constitui uma condição autónoma de acesso ao Core.
+- O FKT Core é gratuito permanentemente; não existe período experimental nem expiração contada desde o onboarding.
+- A conta é bloqueada após 12 meses consecutivos sem actividade funcional iniciada por utilizador autorizado e concluída com sucesso.
+- Uma subscrição activa de qualquer módulo mantém a conta activa até ao termo dessa subscrição, mesmo que já tenham decorrido 12 meses sem actividade.
+- Terminado o período da subscrição, se a conta continuar sem actividade funcional há 12 meses ou mais, aplica-se o bloqueio.
+- Login, navegação, leitura e automações sem acção funcional humana não contam como actividade.
 - A reactivação de um workspace bloqueado é exclusiva do Administrador Global, com motivo obrigatório e auditoria.
 - A data da última actividade funcional humana e a data da reactivação administrativa são guardadas separadamente. A reactivação estabelece uma nova referência temporal para o período de inactividade, mas não é registada como actividade do utilizador.
 
