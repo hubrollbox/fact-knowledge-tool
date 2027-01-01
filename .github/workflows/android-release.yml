@@ -19,11 +19,6 @@ on:
         required: true
         default: "1.0.0"
         type: string
-      version_code:
-        description: "Código inteiro da versão (ex.: 1)"
-        required: true
-        default: "1"
-        type: string
 
 permissions:
   contents: write
@@ -35,7 +30,7 @@ jobs:
     timeout-minutes: 35
     env:
       VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.0' }}
-      VERSION_CODE: ${{ github.event.inputs.version_code || '1' }}
+      VERSION_CODE: ${{ github.run_number }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
