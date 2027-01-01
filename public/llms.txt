@@ -12,7 +12,7 @@ Uma conta pode participar em vários espaços de trabalho, trabalhando num espa�
 
 - **FKT Core** — base funcional gratuita, sem período experimental nem conversão automática para pagamento; sujeita à regra de bloqueio por inactividade. Inclui espaços de trabalho, membros, permissões, entidades, catálogo de produtos e serviços, projectos, assuntos, tarefas, agenda, Tesouraria e acompanhamento. As condições de acesso constam dos Termos e Condições.
 - **Finance (Tesouraria)** — área funcional integrada no Core; não é um módulo adicional.
-- **FKT Cofre** — serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. «Arquivo» é uma designação funcional genérica e não o nome oficial do serviço. Nesta versão, a consulta e a descarga de documentos estão disponíveis para o Owner do workspace e o Administrador Global. O carregamento de novos documentos e a integração com módulos ainda não estão disponíveis.
+- **FKT Cofre** — serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. «Arquivo» é uma designação funcional genérica e não o nome oficial do serviço. Nesta versão, a consulta e a descarga de documentos estão disponíveis para o Owner do workspace e o Administrador Global. O carregamento de novos documentos directamente no Cofre e a integração com módulos ainda não estão disponíveis.
 
 ## Módulos e estado
 
