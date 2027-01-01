@@ -1,116 +1,220 @@
-import { ClipboardCheck, FileText, HardHat, Scale, Wallet, ArrowUpRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Download, FileSearch, FileText, Wallet, Package, Users } from 'lucide-react';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
-import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import type { ModuloSlug } from '@/types/modulos';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { supabase } from '@/integrations/supabase/client';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
 
-type ReportEntry = {
-  slug: ModuloSlug;
-  title: string;
-  description: string;
-  origin: string;
-  href: string;
-  action: string;
+type ReportSource = 'entities' | 'receivables' | 'payables' | 'catalog';
+type Entity = { id: string; name: string; entity_type: string; email: string | null; phone: string | null; tax_id: string | null; address: string | null };
+type FinanceItem = { id: string; item_type: string; description: string; entity_id: string | null; asset_code: string; amount: number; due_date: string | null; status: string };
+type Allocation = { item_id: string; amount: number };
+type CatalogItem = { id: string; item_type: string; reference: string | null; name: string; category_id: string | null; base_price: number | null; currency_code: string | null; is_active: boolean };
+
+const sourceLabels: Record<ReportSource, string> = {
+  entities: 'Clientes e entidades',
+  receivables: 'Valores a receber',
+  payables: 'Valores a pagar',
+  catalog: 'Produtos e serviços',
+};
+const csvCell = (value: unknown) => {
+  const raw = value == null ? '' : String(value);
+  const safe = /^[=+@-]/.test(raw.trimStart()) ? "'" + raw : raw;
+  return '"' + safe.replace(/"/g, '""') + '"';
+};
+const today = () => new Date().toISOString().slice(0, 10);
+const money = (value: number, currency: string) => {
+  try { return new Intl.NumberFormat('pt-PT', { style: 'currency', currency }).format(value); }
+  catch { return new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 }).format(value) + ' ' + currency; }
 };
 
-const moduleReports: ReportEntry[] = [
-  {
-    slug: 'obras',
-    title: 'Relatórios de obra',
-    description: 'Diário da obra, visita, orçamento, medição e execução. Cada relatório é gerado a partir do respectivo registo.',
-    origin: 'Obras · dentro de cada obra, visita, orçamento ou registo de medição/execução',
-    href: '/obras',
-    action: 'Abrir Obras',
-  },
-  {
-    slug: 'inspect',
-    title: 'Relatórios de auditoria',
-    description: 'Relatório PDF associado a uma submissão de auditoria. A geração e a consulta dependem da auditoria e das permissões atribuídas.',
-    origin: 'Inspecção · Auditorias',
-    href: '/inspect/auditorias',
-    action: 'Abrir Auditorias',
-  },
-  {
-    slug: 'juridico',
-    title: 'Relatórios FIRAC',
-    description: 'Relatório de análise FIRAC associado a um processo jurídico; não é um relatório transversal do Core.',
-    origin: 'Jurídico · dentro de cada processo',
-    href: '/juridico',
-    action: 'Abrir Jurídico',
-  },
-];
-
 export default function Relatorios() {
-  const { activeModules, isModulesError } = useModuloActivo();
-  const availableReports = moduleReports.filter(item => activeModules.includes(item.slug));
+  const { workspace, activeModules, isModulesError, isLoading: modulesLoading } = useModuloActivo();
+  const [source, setSource] = useState<ReportSource>('entities');
+  const [search, setSearch] = useState('');
+  const [minimum, setMinimum] = useState('');
+  const [maximum, setMaximum] = useState('');
+  const [currency, setCurrency] = useState('all');
+  const [entityType, setEntityType] = useState('all');
+  const [onlyOverdue, setOnlyOverdue] = useState(false);
+  const workspaceId = workspace?.id ?? null;
+
+  const entitiesQuery = useQuery({
+    queryKey: ['reports-core-entities', workspaceId],
+    enabled: !!workspaceId && source === 'entities',
+    queryFn: async () => {
+      const { data, error } = await supabase.from('core_entities')
+        .select('id,name,entity_type,email,phone,tax_id,address')
+        .eq('workspace_id', workspaceId!).order('name');
+      if (error) throw error;
+      return (data ?? []) as Entity[];
+    },
+  });
+  const financeQuery = useQuery({
+    queryKey: ['reports-core-finance', workspaceId, source],
+    enabled: !!workspaceId && (source === 'receivables' || source === 'payables'),
+    queryFn: async () => {
+      const [{ data: items, error: itemsError }, { data: allocations, error: allocationsError }, { data: entities, error: entitiesError }] = await Promise.all([
+        supabase.from('finance_items').select('id,item_type,description,entity_id,asset_code,amount,due_date,status').eq('workspace_id', workspaceId!).eq('status', 'open').eq('item_type', source === 'receivables' ? 'receivable' : 'payable').order('due_date'),
+        supabase.from('finance_allocations').select('item_id,amount').eq('workspace_id', workspaceId!),
+        supabase.from('core_entities').select('id,name,entity_type,email,phone,tax_id,address').eq('workspace_id', workspaceId!),
+      ]);
+      if (itemsError) throw itemsError;
+      if (allocationsError) throw allocationsError;
+      if (entitiesError) throw entitiesError;
+      return {
+        items: (items ?? []) as FinanceItem[],
+        allocations: (allocations ?? []) as Allocation[],
+        entities: (entities ?? []) as Entity[],
+      };
+    },
+  });
+  const catalogQuery = useQuery({
+    queryKey: ['reports-core-catalog', workspaceId],
+    enabled: !!workspaceId && source === 'catalog',
+    queryFn: async () => {
+      const { data, error } = await supabase.from('core_catalog_items')
+        .select('id,item_type,reference,name,category_id,base_price,currency_code,is_active')
+        .eq('workspace_id', workspaceId!).order('name');
+      if (error) throw error;
+      return (data ?? []) as CatalogItem[];
+    },
+  });
+
+  const rows = useMemo(() => {
+    const term = search.trim().toLocaleLowerCase('pt-PT');
+    if (source === 'entities') {
+      return (entitiesQuery.data ?? []).filter(item =>
+        (entityType === 'all' || item.entity_type === entityType) &&
+        (!term || [item.name, item.email, item.phone, item.tax_id, item.address].some(value => value?.toLocaleLowerCase('pt-PT').includes(term)))
+      ).map(item => ({
+        key: item.id, cells: [item.name, item.entity_type === 'person' ? 'Pessoa' : 'Organização', item.tax_id ?? '', item.email ?? '', item.phone ?? '', item.address ?? ''],
+      }));
+    }
+    if (source === 'catalog') {
+      return (catalogQuery.data ?? []).filter(item =>
+        (term === '' || [item.name, item.reference].some(value => value?.toLocaleLowerCase('pt-PT').includes(term))) &&
+        (currency === 'all' || item.currency_code === currency) &&
+        (minimum === '' || Number(item.base_price ?? 0) >= Number(minimum.replace(',', '.'))) &&
+        (maximum === '' || Number(item.base_price ?? 0) <= Number(maximum.replace(',', '.')))
+      ).map(item => ({
+        key: item.id, cells: [item.name, item.item_type === 'product' ? 'Produto' : 'Serviço', item.reference ?? '', item.currency_code ?? '', item.base_price == null ? '' : money(Number(item.base_price), item.currency_code ?? 'EUR'), item.is_active ? 'Activo' : 'Inactivo'],
+      }));
+    }
+    const data = financeQuery.data;
+    if (!data) return [];
+    return data.items.map(item => {
+      const settled = data.allocations.filter(allocation => allocation.item_id === item.id).reduce((sum, allocation) => sum + Number(allocation.amount), 0);
+      const outstanding = Math.max(0, Number(item.amount) - settled);
+      const entity = data.entities.find(entry => entry.id === item.entity_id);
+      return { item, entity, outstanding };
+    }).filter(({ item, entity, outstanding }) =>
+      outstanding > 0 &&
+      (!onlyOverdue || (!!item.due_date && item.due_date < today())) &&
+      (!term || [item.description, entity?.name, entity?.tax_id].some(value => value?.toLocaleLowerCase('pt-PT').includes(term)))
+    ).map(({ item, entity, outstanding }) => ({
+      key: item.id, cells: [entity?.name ?? 'Entidade não associada', item.description, item.due_date ?? '', item.asset_code, money(outstanding, item.asset_code)],
+    }));
+  }, [source, entitiesQuery.data, financeQuery.data, catalogQuery.data, search, entityType, currency, minimum, maximum, onlyOverdue]);
+
+  const loading = modulesLoading || entitiesQuery.isLoading || financeQuery.isLoading || catalogQuery.isLoading;
+  const error = entitiesQuery.error || financeQuery.error || catalogQuery.error;
+  const headers = source === 'entities'
+    ? ['Nome', 'Tipo', 'NIF', 'Email', 'Telefone', 'Morada']
+    : source === 'catalog'
+      ? ['Nome', 'Tipo', 'Referência', 'Moeda', 'Preço base', 'Estado']
+      : ['Entidade', 'Descrição', 'Vencimento', 'Moeda', 'Valor em aberto'];
+
+  const exportCsv = () => {
+    const csv = [headers, ...rows.map(row => row.cells)].map(row => row.map(csvCell).join(';')).join('\r\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'fkt-consulta-' + source + '-' + today() + '.csv';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Relatórios"
-        description="Acesso aos relatórios e exportações existentes no FKT. Cada relatório mantém-se ligado ao registo e ao módulo que lhe dão origem."
-      />
-
-      <section className="space-y-3" aria-labelledby="relatorios-core-title">
-        <div>
-          <h2 id="relatorios-core-title" className="text-base font-semibold">Core · Tesouraria</h2>
-          <p className="text-sm text-muted-foreground">Exportação operacional dos dados financeiros carregados no workspace.</p>
-        </div>
-        <Card>
-          <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 items-start gap-3">
-              <Wallet className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-              <div className="min-w-0 space-y-1">
-                <p className="font-medium">Relatório da Tesouraria (CSV)</p>
-                <p className="text-sm text-muted-foreground">Inclui contas, movimentos, compromissos e previsão operacional. A exportação está disponível a utilizadores Owner.</p>
-                <p className="text-xs text-muted-foreground">Tesouraria · Banco e documentos</p>
-              </div>
-            </div>
-            <Button asChild size="sm" variant="outline" className="shrink-0">
-              <Link to="/finance?tab=banco">Abrir exportação <ArrowUpRight className="ml-2 h-4 w-4" /></Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </section>
-
-      <section className="space-y-3" aria-labelledby="relatorios-modulos-title">
-        <div>
-          <h2 id="relatorios-modulos-title" className="text-base font-semibold">Relatórios dos módulos</h2>
-          <p className="text-sm text-muted-foreground">Só são apresentados módulos activos que já têm um percurso de relatório identificado. A emissão continua sujeita às permissões do módulo e do registo.</p>
-        </div>
-
-        {isModulesError ? (
-          <p role="alert" className="rounded-lg border border-destructive/40 p-4 text-sm text-muted-foreground">
-            Não foi possível confirmar os módulos activos. Os relatórios dos módulos ficam ocultos até ser possível validar essa informação.
-          </p>
-        ) : availableReports.length === 0 ? (
-          <Card><CardContent className="p-4 text-sm text-muted-foreground">Não existem relatórios de módulos activos identificados para esta organização.</CardContent></Card>
-        ) : (
-          <div className="divide-y rounded-lg border">
-            {availableReports.map(item => (
-              <div key={item.slug} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex min-w-0 items-start gap-3">
-                  {item.slug === 'obras' ? <HardHat className="mt-0.5 h-5 w-5 shrink-0 text-primary" /> : item.slug === 'inspect' ? <ClipboardCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" /> : <Scale className="mt-0.5 h-5 w-5 shrink-0 text-primary" />}
-                  <div className="min-w-0 space-y-1">
-                    <p className="font-medium">{item.title}</p>
-                    <p className="text-sm text-muted-foreground">{item.description}</p>
-                    <p className="text-xs text-muted-foreground">{item.origin}</p>
-                  </div>
+      <PageHeader title="Relatórios" description="Consulte, filtre e exporte informação do Core. Os documentos técnicos continuam a ser emitidos nos respectivos módulos e registos." />
+      {!workspace ? (
+        <p className="text-sm text-muted-foreground">Seleccione ou configure um espaço de trabalho.</p>
+      ) : (
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><FileSearch className="h-5 w-5" /> Construtor de consultas</CardTitle>
+              <CardDescription>Escolha a informação, aplique filtros e exporte os resultados. Os dados respeitam as permissões e o espaço de trabalho activo.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label>Origem dos dados</Label>
+                  <Select value={source} onValueChange={value => { setSource(value as ReportSource); setSearch(''); setMinimum(''); setMaximum(''); setCurrency('all'); setEntityType('all'); setOnlyOverdue(false); }}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="entities">Clientes e entidades</SelectItem>
+                      <SelectItem value="receivables">Valores a receber</SelectItem>
+                      <SelectItem value="payables">Valores a pagar</SelectItem>
+                      <SelectItem value="catalog">Produtos e serviços</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
-                <Button asChild size="sm" variant="outline" className="shrink-0">
-                  <Link to={item.href}>{item.action} <ArrowUpRight className="ml-2 h-4 w-4" /></Link>
-                </Button>
+                <div className="space-y-2">
+                  <Label>Pesquisar</Label>
+                  <Input value={search} onChange={event => setSearch(event.target.value)} placeholder={source === 'catalog' ? 'Nome ou referência…' : source === 'entities' ? 'Nome, NIF, contacto ou morada…' : 'Entidade, NIF ou descrição…'} />
+                </div>
+                {source === 'entities' && <div className="space-y-2"><Label>Tipo de entidade</Label><Select value={entityType} onValueChange={setEntityType}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos</SelectItem><SelectItem value="organization">Organizações</SelectItem><SelectItem value="person">Pessoas</SelectItem></SelectContent></Select></div>}
+                {source === 'catalog' && <>
+                  <div className="space-y-2"><Label>Moeda</Label><Select value={currency} onValueChange={setCurrency}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todas</SelectItem>{[...new Set((catalogQuery.data ?? []).map(item => item.currency_code).filter((value): value is string => !!value))].sort().map(code => <SelectItem key={code} value={code}>{code}</SelectItem>)}</SelectContent></Select></div>
+                  <div className="space-y-2"><Label>Preço mínimo</Label><Input inputMode="decimal" value={minimum} onChange={event => setMinimum(event.target.value)} placeholder="0,00" /></div>
+                  <div className="space-y-2"><Label>Preço máximo</Label><Input inputMode="decimal" value={maximum} onChange={event => setMaximum(event.target.value)} placeholder="Sem limite" /></div>
+                </>}
+                {(source === 'receivables' || source === 'payables') && <label className="flex items-center gap-2 self-end text-sm"><input type="checkbox" checked={onlyOverdue} onChange={event => setOnlyOverdue(event.target.checked)} /> Apenas vencidos</label>}
               </div>
-            ))}
-          </div>
-        )}
-      </section>
+            </CardContent>
+          </Card>
 
-      <p className="text-xs text-muted-foreground">
-        Esta página organiza acessos; não cria relatórios genéricos nem duplica a lógica dos módulos. Os formatos e a emissão disponíveis são os que cada área disponibiliza efectivamente.
-      </p>
+          <Card>
+            <CardHeader>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div><CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5" /> {sourceLabels[source]}</CardTitle><CardDescription>{loading ? 'A carregar resultados…' : error ? 'Não foi possível carregar esta consulta.' : rows.length + ' registos encontrados'}</CardDescription></div>
+                <Button onClick={exportCsv} disabled={loading || !!error || rows.length === 0} variant="outline"><Download className="mr-2 h-4 w-4" /> Exportar CSV</Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {isModulesError && <p role="alert" className="mb-3 text-sm text-destructive">Não foi possível confirmar os módulos activos.</p>}
+              {error && <p role="alert" className="text-sm text-destructive">A consulta foi recusada ou não pôde ser carregada. Confirme as permissões atribuídas.</p>}
+              {loading ? <p className="text-sm text-muted-foreground">A carregar…</p> : error ? null : rows.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Não existem registos para os filtros seleccionados.</p> : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[680px] text-sm">
+                    <thead><tr className="border-b text-left">{headers.map(header => <th key={header} className="px-3 py-3 font-medium text-muted-foreground">{header}</th>)}</tr></thead>
+                    <tbody>{rows.map(row => <tr key={row.key} className="border-b last:border-0">{row.cells.map((cell, index) => <td key={index} className="px-3 py-3 align-top">{cell || '—'}</td>)}</tr>)}</tbody>
+                  </table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <section className="space-y-3">
+            <h2 className="font-semibold">Documentos dos módulos</h2>
+            <p className="text-sm text-muted-foreground">Os documentos são emitidos junto dos respectivos processos e registos. Esta área central não apresenta atalhos sem emissão comprovada nem duplica a lógica dos módulos.</p>
+            <div className="grid gap-3 md:grid-cols-2">
+              {activeModules.includes('obras') && <Card><CardContent className="flex items-start gap-3 p-4"><FileText className="mt-1 h-5 w-5 text-muted-foreground" /><div><p className="font-medium">Obras</p><p className="text-sm text-muted-foreground">Diário, orçamento, visita, medição e execução, associados aos respectivos registos.</p></div></CardContent></Card>}
+              {activeModules.includes('juridico') && <Card><CardContent className="flex items-start gap-3 p-4"><FileText className="mt-1 h-5 w-5 text-muted-foreground" /><div><p className="font-medium">Jurídico</p><p className="text-sm text-muted-foreground">Relatório FIRAC associado a processo jurídico.</p></div></CardContent></Card>}
+              {activeModules.includes('perito') && <Card><CardContent className="flex items-start gap-3 p-4"><FileText className="mt-1 h-5 w-5 text-muted-foreground" /><div><p className="font-medium">Vistoria</p><p className="text-sm text-muted-foreground">Relatórios técnicos versionados, emitidos a partir dos registos de vistoria.</p></div></CardContent></Card>}
+            </div>
+            {isModulesError && <p className="text-sm text-muted-foreground">Lista de documentos dos módulos indisponível enquanto não for possível confirmar as activações.</p>}
+          </section>
+        </>
+      )}
     </div>
   );
 }
