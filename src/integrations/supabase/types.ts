@@ -8904,6 +8904,7 @@ export type Database = {
         }
         Update: {
           contacto?: string | null
+          core_entity_id?: string | null
           created_at?: string
           created_by?: string | null
           email?: string | null
@@ -9002,45 +9003,6 @@ export type Database = {
             referencedColumns: ["id", "processo_id", "workspace_id"]
           },
         ]
-      }
-      juridico_registo_alteracoes: {
-        Row: {
-          actor_id: string | null
-          entidade: string
-          estado_anterior: Json | null
-          estado_novo: Json | null
-          id: string
-          ocorrido_em: string
-          operacao: string
-          processo_id: string
-          registo_id: string
-          workspace_id: string
-        }
-        Insert: {
-          actor_id?: string | null
-          entidade: string
-          estado_anterior?: Json | null
-          estado_novo?: Json | null
-          id?: string
-          ocorrido_em?: string
-          operacao: string
-          processo_id: string
-          registo_id: string
-          workspace_id: string
-        }
-        Update: {
-          actor_id?: string | null
-          entidade?: string
-          estado_anterior?: Json | null
-          estado_novo?: Json | null
-          id?: string
-          ocorrido_em?: string
-          operacao?: string
-          processo_id?: string
-          registo_id?: string
-          workspace_id?: string
-        }
-        Relationships: []
       }
       juridico_conclusoes_eventos: {
         Row: {
@@ -9296,8 +9258,8 @@ export type Database = {
           descricao: string
           estado: string
           id: string
-          notas: string | null
           natureza: string
+          notas: string | null
           origem: string | null
           processo_id: string
           updated_at: string
@@ -9311,8 +9273,8 @@ export type Database = {
           descricao: string
           estado?: string
           id?: string
-          notas?: string | null
           natureza?: string
+          notas?: string | null
           origem?: string | null
           processo_id: string
           updated_at?: string
@@ -9325,8 +9287,8 @@ export type Database = {
           descricao?: string
           estado?: string
           id?: string
-          notas?: string | null
           natureza?: string
+          notas?: string | null
           origem?: string | null
           processo_id?: string
           updated_at?: string
@@ -9507,8 +9469,8 @@ export type Database = {
       juridico_partes: {
         Row: {
           cliente_id: string | null
-          core_entity_id: string | null
           contacto: string | null
+          core_entity_id: string | null
           created_at: string
           id: string
           mandatario: string | null
@@ -9523,8 +9485,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           cliente_id?: string | null
-          core_entity_id?: string | null
           contacto?: string | null
+          core_entity_id?: string | null
           created_at?: string
           id?: string
           mandatario?: string | null
@@ -9538,8 +9500,8 @@ export type Database = {
         }
         Update: {
           cliente_id?: string | null
-          core_entity_id?: string | null
           contacto?: string | null
+          core_entity_id?: string | null
           created_at?: string
           id?: string
           mandatario?: string | null
@@ -9557,6 +9519,13 @@ export type Database = {
             columns: ["cliente_id", "workspace_id"]
             isOneToOne: false
             referencedRelation: "juridico_clientes"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "juridico_partes_core_entity_workspace_fk"
+            columns: ["core_entity_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_entities"
             referencedColumns: ["id", "workspace_id"]
           },
           {
@@ -9673,7 +9642,6 @@ export type Database = {
           referencia: string | null
           referencias: string | null
           tipo: string | null
-          tipo_dossier: string
           titulo: string
           tribunal: string | null
           updated_at: string
@@ -9693,7 +9661,6 @@ export type Database = {
           referencia?: string | null
           referencias?: string | null
           tipo?: string | null
-          tipo_dossier?: string
           titulo: string
           tribunal?: string | null
           updated_at?: string
@@ -9868,6 +9835,46 @@ export type Database = {
             referencedColumns: ["id", "processo_id", "workspace_id"]
           },
         ]
+      }
+      juridico_registo_alteracoes: {
+        Row: {
+          actor_id: string | null
+          entidade: string
+          estado_anterior: Json | null
+          estado_novo: Json | null
+          id: string
+          ocorrido_em: string
+          operacao: string
+          processo_id: string
+          registo_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          entidade: string
+          estado_anterior?: Json | null
+          estado_novo?: Json | null
+          id?: string
+          ocorrido_em?: string
+          operacao: string
+          processo_id: string
+          registo_id: string
+          workspace_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          entidade?: string
+          estado_anterior?: Json | null
+          estado_novo?: Json | null
+          id?: string
+          ocorrido_em?: string
+          operacao?: string
+          processo_id?: string
+          registo_id?: string
+          workspace_id?: string
+        }
+        Relationships: []
       }
       movimentos: {
         Row: {
@@ -14729,19 +14736,6 @@ export type Database = {
       }
     }
     Functions: {
-      save_fkt_lex_client_entity: {
-        Args: {
-          p_workspace_id: string
-          p_cliente_id: string | null
-          p_entity_type: string
-          p_nome: string
-          p_nif: string | null
-          p_email: string | null
-          p_contacto: string | null
-          p_notas: string | null
-        }
-        Returns: { cliente_id: string; core_entity_id: string }[]
-      }
       accept_core_workspace_invite: {
         Args: { _actor_email: string; _actor_id: string; _token_hash: string }
         Returns: string
@@ -16425,6 +16419,22 @@ export type Database = {
           p_workspace_id: string
         }
         Returns: undefined
+      }
+      save_fkt_lex_client_entity: {
+        Args: {
+          p_cliente_id: string
+          p_contacto: string
+          p_email: string
+          p_entity_type: string
+          p_nif: string
+          p_nome: string
+          p_notas: string
+          p_workspace_id: string
+        }
+        Returns: {
+          cliente_id: string
+          core_entity_id: string
+        }[]
       }
       select_workspace_module: {
         Args: { _module_slug: string; _workspace_id: string }
