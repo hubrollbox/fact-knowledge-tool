@@ -239,6 +239,21 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
                 <div className="min-w-0">
                   <p className="text-xs font-medium">{gap.label}</p>
                   <p className="text-xs text-muted-foreground">{gap.detail}</p>
+                  {onNavigate && (
+                    <button
+                      type="button"
+                      className="mt-1 text-xs text-primary underline"
+                      onClick={() => {
+                        const [kind] = gap.id.split('-', 1);
+                        const tab = kind === 'fact' ? 'factos' : kind === 'question' ? 'questoes' : kind === 'application' ? 'analise' : 'conclusoes';
+                        const anchor = kind === 'fact' ? `facto-${gap.recordId}` : kind === 'question' ? `questao-${gap.recordId}` : kind === 'application' ? `aplicacao-${gap.recordId}` : null;
+                        if (anchor) onNavigate(tab, anchor);
+                        else onNavigate(tab, '');
+                      }}
+                    >
+                      Abrir registo
+                    </button>
+                  )}
                 </div>
                 <Button type="button" size="sm" variant="outline" className="shrink-0" disabled={!workspace?.id || creatingTaskFor !== null} onClick={() => void createInvestigationTask(gap)}>
                   {creatingTaskFor === gap.id ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : null}Criar tarefa
