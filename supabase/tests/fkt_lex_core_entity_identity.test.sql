@@ -94,7 +94,9 @@ DECLARE
   _updated_entity_id uuid;
   _review_id uuid;
   _process_id uuid;
+  _second_process_id uuid;
   _parte_id uuid;
+  _second_parte_id uuid;
 BEGIN
   SELECT cliente_id, core_entity_id INTO _client_id, _entity_id
     FROM public.save_fkt_lex_client_entity(
@@ -184,6 +186,38 @@ BEGIN
     SELECT 1 FROM public.juridico_partes
     WHERE id=_parte_id AND cliente_id IS NULL AND core_entity_id=_entity_id
   ) THEN RAISE EXCEPTION 'Direct Core association for a participant was not persisted'; END IF;
+
+  -- The same canonical entity must be reusable in a different dossier,
+  -- without creating a second Core identity or a cross-dossier participant link.
+  INSERT INTO public.juridico_processos
+    (workspace_id,titulo,verificacao_conflito_id)
+  VALUES
+    ('b2900000-0000-4000-8000-000000000001','Segundo dossier da mesma entidade',_review_id)
+  RETURNING id INTO _second_process_id;
+
+  INSERT INTO public.juridico_partes
+    (processo_id,workspace_id,tipo,nome,core_entity_id)
+  VALUES
+    (_second_process_id,'b2900000-0000-4000-8000-000000000001','contraparte',
+     'A mesma entidade noutro dossier',_entity_id)
+  RETURNING id INTO _second_parte_id;
+
+  IF NOT EXISTS (
+    SELECT 1
+      FROM public.juridico_partes p1
+      JOIN public.juridico_partes p2
+        ON p1.core_entity_id = p2.core_entity_id
+       AND p1.processo_id <> p2.processo_id
+     WHERE p1.id = _parte_id
+       AND p2.id = _second_parte_id
+       AND p1.core_entity_id = _entity_id
+  ) THEN RAISE EXCEPTION 'The same Core identity was not reusable across dossiers'; END IF;
+
+  IF (SELECT count(*) FROM public.core_entities
+       WHERE workspace_id='b2900000-0000-4000-8000-000000000001'
+         AND id=_entity_id) <> 1 THEN
+    RAISE EXCEPTION 'Cross-dossier reuse created or resolved to duplicate Core identities';
+  END IF;
 
   UPDATE public.juridico_partes
      SET cliente_id=_client_id
