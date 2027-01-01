@@ -132,6 +132,40 @@ export default function PrecosUtilizacao() {
           </div>
         </section>
 
+        <section className="px-6 py-16">
+          <div className="mx-auto max-w-6xl space-y-8">
+            <div className="mx-auto max-w-3xl space-y-3 text-center">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Subscrição base</p>
+              <h2 className="text-3xl font-bold tracking-tight">Escolha a dimensão adequada à sua organização.</h2>
+              <p className="text-sm leading-6 text-muted-foreground">Os valores abaixo correspondem à plataforma base. Os módulos especializados e complementos são apresentados separadamente.</p>
+            </div>
+            <div className="grid gap-5 md:grid-cols-3">
+              {plans.map((plan) => (
+                <Card key={plan.name} className="h-full">
+                  <CardHeader>
+                    <CardTitle>{plan.name}</CardTitle>
+                    <p className="text-sm text-muted-foreground">{plan.audience}</p>
+                    <p className="pt-2 text-3xl font-bold">{plan.monthlyPrice}<span className="text-sm font-normal text-muted-foreground"> / mês</span></p>
+                    <p className="text-sm text-muted-foreground">{plan.annualPrice} / ano</p>
+                    <p className="text-sm text-muted-foreground">{plan.description}</p>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <ul className="space-y-2 text-sm">
+                      <li>{plan.users}</li>
+                      <li>{plan.workspaces}</li>
+                      <li>{plan.storage}</li>
+                    </ul>
+                    <ul className="space-y-2 border-t border-border pt-4 text-sm text-muted-foreground">
+                      {plan.points.map((point) => <li key={point} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{point}</span></li>)}
+                    </ul>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+            <p className="text-center text-sm text-muted-foreground">Aos valores apresentados acresce IVA à taxa legal em vigor. A modalidade anual corresponde ao pagamento de 10 mensalidades.</p>
+          </div>
+        </section>
+
         <section className="border-y border-border bg-secondary/20 px-6 py-12">
           <div className="mx-auto flex max-w-4xl flex-col items-center gap-3 text-center">
             <h2 className="text-2xl font-bold">Complementos e integrações</h2>
