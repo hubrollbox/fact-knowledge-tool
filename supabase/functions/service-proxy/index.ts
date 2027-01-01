@@ -20,6 +20,7 @@ const SERVICE_TO_PROVIDER: Record<string, string> = {
   gmail: "google",
   google_drive: "google",
   google_calendar: "google",
+  outlook_calendar: "microsoft",
   onedrive: "microsoft",
   github: "github",
 };
@@ -183,13 +184,96 @@ Deno.serve(async (req) => {
         }));
         result = messages;
       }
-    } else if (service === "google_calendar") {
-      if (action === "list_upcoming") {
-        const res = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${new Date().toISOString()}&maxResults=5&singleEvents=true&orderBy=startTime`, {
-          headers: { Authorization: `Bearer ${accessToken}` },
+    } else if (service === "google_calendar" || service === "outlook_calendar") {
+      const isGoogle = service === "google_calendar";
+      const eventId = typeof params?.eventId === "string" ? params.eventId : "";
+      const eventBody = params?.event;
+      let url = isGoogle
+        ? "https://www.googleapis.com/calendar/v3/calendars/primary/events"
+        : "https://graph.microsoft.com/v1.0/me/events";
+      let method = "GET";
+      let body: string | undefined;
+
+      if (action === "list_upcoming" || action === "list_events") {
+        const query = new URLSearchParams();
+        if (isGoogle) {
+          query.set("singleEvents", "true");
+          query.set("orderBy", "startTime");
+          query.set("timeMin", typeof params?.timeMin === "string" ? params.timeMin : new Date().toISOString());
+          if (typeof params?.timeMax === "string") query.set("timeMax", params.timeMax);
+          query.set("maxResults", String(Math.min(Math.max(Number(params?.maxResults) || 50, 1), 250)));
+        } else {
+          query.set("$orderby", "start/dateTime");
+          query.set("$top", String(Math.min(Math.max(Number(params?.maxResults) || 50, 1), 100)));
+          query.set("$select", "id,subject,body,start,end,location,webLink,lastModifiedDateTime");
+          if (typeof params?.timeMin === "string") query.set("$filter", `start/dateTime ge '${params.timeMin}'`);
+        }
+        url += `?${query.toString()}`;
+      } else if (action === "create_event" || action === "update_event") {
+        if (!eventBody || typeof eventBody !== "object" || typeof eventBody.title !== "string" || !eventBody.title.trim() ||
+            typeof eventBody.start !== "string" || typeof eventBody.end !== "string") {
+          return new Response(JSON.stringify({ error: "Event requires title, start and end." }), {
+            status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        const startDate = new Date(eventBody.start);
+        const endDate = new Date(eventBody.end);
+        if (!Number.isFinite(startDate.getTime()) || !Number.isFinite(endDate.getTime()) || endDate <= startDate) {
+          return new Response(JSON.stringify({ error: "Invalid event date range." }), {
+            status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        const externalEvent = isGoogle ? {
+          summary: eventBody.title,
+          description: typeof eventBody.description === "string" ? eventBody.description : undefined,
+          location: typeof eventBody.location === "string" ? eventBody.location : undefined,
+          start: { dateTime: startDate.toISOString() },
+          end: { dateTime: endDate.toISOString() },
+        } : {
+          subject: eventBody.title,
+          body: { contentType: "text", content: typeof eventBody.description === "string" ? eventBody.description : "" },
+          location: typeof eventBody.location === "string" ? { displayName: eventBody.location } : undefined,
+          start: { dateTime: startDate.toISOString(), timeZone: "UTC" },
+          end: { dateTime: endDate.toISOString(), timeZone: "UTC" },
+        };
+        body = JSON.stringify(externalEvent);
+        if (action === "create_event") method = "POST";
+        else {
+          if (!eventId) return new Response(JSON.stringify({ error: "eventId is required." }), {
+            status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+          method = "PATCH";
+          url += isGoogle ? `/${encodeURIComponent(eventId)}` : `/${encodeURIComponent(eventId)}`;
+        }
+      } else if (action === "delete_event") {
+        if (!eventId) return new Response(JSON.stringify({ error: "eventId is required." }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
-        result = await res.json();
+        method = "DELETE";
+        url += `/${encodeURIComponent(eventId)}`;
+      } else {
+        return new Response(JSON.stringify({ error: "Unsupported calendar action." }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
+
+      const calendarRes = await fetch(url, {
+        method,
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          ...(body ? { "Content-Type": "application/json" } : {}),
+          ...(isGoogle ? {} : { Prefer: 'outlook.timezone="UTC"' }),
+        },
+        ...(body ? { body } : {}),
+      });
+      if (!calendarRes.ok) {
+        const providerError = await calendarRes.text();
+        console.error("calendar_provider_request_failed", { service, action, status: calendarRes.status });
+        return new Response(JSON.stringify({ error: "Calendar provider request failed", status: calendarRes.status, details: providerError.slice(0, 1000) }), {
+          status: calendarRes.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      result = calendarRes.status === 204 ? { success: true } : await calendarRes.json();
     } else if (service === "onedrive") {
       if (action === "list_files") {
         const res = await fetch("https://graph.microsoft.com/v1.0/me/drive/root/children", {
