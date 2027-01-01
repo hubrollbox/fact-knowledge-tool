@@ -31,6 +31,13 @@ import {
 } from '@/components/ui/breadcrumb';
 
 const tipos = ['cível', 'penal', 'administrativo', 'laboral', 'outro'];
+const tiposDossierLabels: Record<string, string> = {
+  processo_judicial_administrativo: 'Processo judicial ou administrativo',
+  contrato: 'Contrato', parecer_consulta: 'Parecer ou consulta jurídica',
+  investigacao_averiguacao: 'Investigação interna ou averiguação',
+  due_diligence: 'Due diligence', conformidade_regulatoria: 'Matéria de conformidade/regulatória',
+  outro: 'Outro assunto jurídico',
+};
 const estados = ['activo', 'suspenso', 'concluido', 'arquivado'];
 const estadoCores: Record<string, string> = {
   activo: 'bg-green-600 text-white',
@@ -56,6 +63,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('resumo');
   const [pendingAnchor, setPendingAnchor] = useState<string | null>(null);
+  const isProcessoJudicial = processo?.tipo_dossier === 'processo_judicial_administrativo';
 
   useEffect(() => {
     if (!pendingAnchor) return;
@@ -99,7 +107,10 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
       <PageHeader title={processo.titulo} onBack={handleBack}
         breadcrumbs={[{ label: 'Início', href: '/dashboard' }, { label: 'FKT Jurídico', href: '/juridico' }, { label: processo.titulo }]}
         titleAside={<Badge className={estadoCores[processo.estado] ?? ''}>{processo.estado}</Badge>}
-        description={processo.numero_processo ? `Proc. ${processo.numero_processo}` : undefined}
+        description={[
+          tiposDossierLabels[processo.tipo_dossier] ?? 'Dossier jurídico',
+          isProcessoJudicial && processo.numero_processo ? `Proc. ${processo.numero_processo}` : null,
+        ].filter(Boolean).join(' · ')}
         actions={<Button variant="outline" size="sm" asChild><Link to={`/juridico/${processoId}/relatorio`}><FileText className="mr-1.5 h-4 w-4" />Relatório PDF</Link></Button>}
       />
 
@@ -107,7 +118,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
         <TabsList className="w-full justify-start overflow-x-auto">
           <TabsTrigger value="resumo"><Scale className="mr-1.5 h-3.5 w-3.5" />Resumo</TabsTrigger>
           <TabsTrigger value="cronologia"><Calendar className="mr-1.5 h-3.5 w-3.5" />Cronologia</TabsTrigger>
-          <TabsTrigger value="actos"><FileText className="mr-1.5 h-3.5 w-3.5" />Actos processuais</TabsTrigger>
+          {isProcessoJudicial && <TabsTrigger value="actos"><FileText className="mr-1.5 h-3.5 w-3.5" />Actos processuais</TabsTrigger>}
           <TabsTrigger value="factos">Factos</TabsTrigger>
           <TabsTrigger value="questoes">Questões</TabsTrigger>
           <TabsTrigger value="fontes">Fontes</TabsTrigger>
@@ -124,7 +135,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
         </TabsContent>
 
         <TabsContent value="cronologia"><CronologiaTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>
-        <TabsContent value="actos"><ActosProcessuaisTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>
+        {isProcessoJudicial && <TabsContent value="actos"><ActosProcessuaisTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>}
 
         {/* Tab Análise */}
         <TabsContent value="factos"><FactosTab processoId={processoId} /></TabsContent>
@@ -156,8 +167,9 @@ function ResumoTab({ processo, onUpdate }: { processo: Processo; onUpdate: Retur
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({
     referencia: processo.referencia ?? '',
+    tipo_dossier: processo.tipo_dossier,
     numero_processo: processo.numero_processo ?? '',
-    tipo: processo.tipo ?? 'cível',
+    tipo: processo.tipo ?? 'civel',
     tribunal: processo.tribunal ?? '',
     estado: processo.estado,
   });
@@ -165,7 +177,7 @@ function ResumoTab({ processo, onUpdate }: { processo: Processo; onUpdate: Retur
   const save = async () => {
     try {
       await onUpdate.mutateAsync({ id: processo.id, ...form });
-      toast.success('Processo actualizado');
+      toast.success('Dossier actualizado');
       setEditing(false);
     } catch {
       toast.error('Erro ao actualizar');
@@ -175,7 +187,7 @@ function ResumoTab({ processo, onUpdate }: { processo: Processo; onUpdate: Retur
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="text-base">Dados do Processo</CardTitle>
+        <CardTitle className="text-base">Dados do Dossier</CardTitle>
         <Button variant="outline" size="sm" onClick={() => editing ? save() : setEditing(true)}>
           {editing ? 'Guardar' : 'Editar'}
         </Button>
@@ -190,6 +202,11 @@ function ResumoTab({ processo, onUpdate }: { processo: Processo; onUpdate: Retur
               <p className="text-sm">{processo.referencia || '—'}</p>
             )}
           </div>
+          <div className="space-y-1.5">
+            <Label>Tipo de dossier</Label>
+            <p className="text-sm">{tiposDossierLabels[processo.tipo_dossier] ?? 'Dossier jurídico'}</p>
+          </div>
+          {processo.tipo_dossier === 'processo_judicial_administrativo' && <>
           <div className="space-y-1.5">
             <Label>Número do processo</Label>
             {editing ? (
@@ -219,6 +236,8 @@ function ResumoTab({ processo, onUpdate }: { processo: Processo; onUpdate: Retur
               <p className="text-sm">{processo.tribunal || '—'}</p>
             )}
           </div>
+          </>
+          }
           <div className="space-y-1.5">
             <Label>Estado</Label>
             {editing ? (
