@@ -41,6 +41,7 @@ type FleetAsset = {
   vin: string | null;
   serial_number: string | null;
   energy_source: string | null;
+  counter_unit: string | null;
   status: 'active' | 'inactive' | 'maintenance' | 'archived';
   notes: string | null;
   created_at: string;
@@ -286,7 +287,7 @@ export default function FleetDashboard() {
     if (createAction === 'activo') {
       setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference('');
       setMake(''); setModel(''); setManufactureYear(''); setVin(''); setSerialNumber('');
-      setEnergySource(''); setNotes(''); setAssetDialogOpen(true);
+      setEnergySource(''); setCounterUnit(''); setNotes(''); setAssetDialogOpen(true);
     } else if (createAction === 'pessoa') {
       setPersonName(''); setPersonEmail(''); setPersonPhone(''); setPersonDialogOpen(true);
     } else if (createAction === 'contrato') {
@@ -330,6 +331,7 @@ export default function FleetDashboard() {
   const [vin, setVin] = useState('');
   const [serialNumber, setSerialNumber] = useState('');
   const [energySource, setEnergySource] = useState('');
+  const [counterUnit, setCounterUnit] = useState('');
   const [notes, setNotes] = useState('');
   const [personId, setPersonId] = useState('');
   const [assetId, setAssetId] = useState('');
@@ -345,7 +347,7 @@ export default function FleetDashboard() {
     enabled: !!workspace?.id && activeModules.includes('fleet'),
     queryFn: async () => {
       const { data, error } = await fleetDb.from('fleet_assets')
-        .select('id,workspace_id,asset_type,display_name,internal_reference,registration_number,make,model,manufacture_year,vin,serial_number,energy_source,status,notes,created_at')
+        .select('id,workspace_id,asset_type,display_name,internal_reference,registration_number,make,model,manufacture_year,vin,serial_number,energy_source,counter_unit,status,notes,created_at')
         .eq('workspace_id', workspace!.id)
         .order('display_name', { ascending: true });
       if (error) throw error;
@@ -1208,6 +1210,7 @@ export default function FleetDashboard() {
       vin: vin.trim().toUpperCase() || null,
       serial_number: serialNumber.trim() || null,
       energy_source: energySource.trim() || null,
+      counter_unit: counterUnit.trim() || null,
       notes: notes.trim() || null,
     }).select('id').single();
     if (error || !createdAsset) { toast.error('Não foi possível registar o activo: ' + (error?.message ?? 'Não foi devolvido o identificador do activo.')); return; }
@@ -1256,6 +1259,7 @@ export default function FleetDashboard() {
       vin: vin.trim().toUpperCase() || null,
       serial_number: serialNumber.trim() || null,
       energy_source: energySource.trim() || null,
+      counter_unit: counterUnit.trim() || null,
       notes: notes.trim() || null,
     }).eq('id', editingAsset.id).eq('workspace_id', workspace.id);
     if (error) { toast.error('Não foi possível guardar o activo: ' + error.message); return; }
@@ -1275,6 +1279,7 @@ export default function FleetDashboard() {
     setVin(asset.vin ?? '');
     setSerialNumber(asset.serial_number ?? '');
     setEnergySource(asset.energy_source ?? '');
+    setCounterUnit(asset.counter_unit ?? '');
     setNotes(asset.notes ?? '');
   };
 
@@ -1951,7 +1956,7 @@ export default function FleetDashboard() {
 
 
       {activeArea === 'maintenance' && <>
-      <div id="fleet-maintenance"><FleetMaintenancePanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name }))} canManage={canManageFleet} canExport={canExportFleet} /></div>
+      <div id="fleet-maintenance"><FleetMaintenancePanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name, counter_unit: asset.counter_unit }))} canManage={canManageFleet} canExport={canExportFleet} /></div>
       </>}
 
 
@@ -2132,6 +2137,7 @@ export default function FleetDashboard() {
             <div className="space-y-2"><Label htmlFor="fleet-asset-vin">VIN</Label><Input id="fleet-asset-vin" value={vin} onChange={event => setVin(event.target.value.toUpperCase())} maxLength={32} placeholder="Número de identificação do veículo" /></div>
             <div className="space-y-2"><Label htmlFor="fleet-asset-serial">Número de série</Label><Input id="fleet-asset-serial" value={serialNumber} onChange={event => setSerialNumber(event.target.value)} maxLength={100} /></div>
             <div className="space-y-2"><Label htmlFor="fleet-asset-energy">Combustível / fonte de energia</Label><Input id="fleet-asset-energy" value={energySource} onChange={event => setEnergySource(event.target.value)} maxLength={60} placeholder="Ex.: gasóleo, eléctrico, GPL" /></div>
+            <div className="space-y-2"><Label htmlFor="fleet-asset-counter-unit">Unidade do contador</Label><Input id="fleet-asset-counter-unit" value={counterUnit} onChange={event => setCounterUnit(event.target.value)} maxLength={32} placeholder="Ex.: km, h, ciclos" /></div>
             <div className="space-y-2"><Label htmlFor="fleet-asset-notes">Notas</Label><Textarea id="fleet-asset-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={2000} rows={2} /></div>
           </div>
           <DialogFooter><Button variant="outline" onClick={() => setAssetDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createAsset()} disabled={!canManageFleet || !name.trim()}>Registar activo</Button></DialogFooter>
@@ -2149,6 +2155,7 @@ export default function FleetDashboard() {
             <div className="space-y-2"><Label htmlFor="fleet-edit-vin">VIN</Label><Input id="fleet-edit-vin" value={vin} onChange={event => setVin(event.target.value.toUpperCase())} maxLength={32} placeholder="Número de identificação do veículo" /></div>
             <div className="space-y-2"><Label htmlFor="fleet-edit-serial">Número de série</Label><Input id="fleet-edit-serial" value={serialNumber} onChange={event => setSerialNumber(event.target.value)} maxLength={100} /></div>
             <div className="space-y-2"><Label htmlFor="fleet-edit-energy">Combustível / fonte de energia</Label><Input id="fleet-edit-energy" value={energySource} onChange={event => setEnergySource(event.target.value)} maxLength={60} placeholder="Ex.: gasóleo, eléctrico, GPL" /></div>
+            <div className="space-y-2"><Label htmlFor="fleet-edit-counter-unit">Unidade do contador</Label><Input id="fleet-edit-counter-unit" value={counterUnit} onChange={event => setCounterUnit(event.target.value)} maxLength={32} placeholder="Ex.: km, h, ciclos" /></div>
             <div className="space-y-2"><Label htmlFor="fleet-edit-notes">Notas</Label><Textarea id="fleet-edit-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={2000} rows={3} /></div>
           </div>
           <DialogFooter><Button variant="outline" onClick={() => setEditingAsset(null)}>Cancelar</Button><Button onClick={() => void saveAssetDetails()} disabled={!canManageFleet || !name.trim()}>Guardar alterações</Button></DialogFooter>
