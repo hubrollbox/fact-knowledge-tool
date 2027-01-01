@@ -168,7 +168,7 @@ const App = () => (
             <Route path="/campo/perito" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Vistoria"><PeritoCampo /></CampoAppLayout></ProtectedRoute>} />
             <Route path="/campo/perito/:inspectionId" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Vistoria"><PeritoCampoVistoria /></CampoAppLayout></ProtectedRoute>} />
             <Route path="/dashboard" element={<ProtectedRoute><CoreDashboard /></ProtectedRoute>} />
-            <Route path="/tarefas" element={<ProtectedRoute><AppLayout><CoreTasksPage /></AppLayout></ProtectedRoute>} />
+            <Route path="/tarefas" element={<Navigate to="/agenda" replace />} />
             <Route path="/agenda" element={<ProtectedRoute><AppLayout><CoreAgendaPage /></AppLayout></ProtectedRoute>} />
             <Route path="/registos" element={<ProtectedRoute><AppLayout><CoreOrientationPage section="registos" /></AppLayout></ProtectedRoute>} />
             <Route path="/trabalho" element={<ProtectedRoute><AppLayout><CoreOrientationPage section="trabalho" /></AppLayout></ProtectedRoute>} />
