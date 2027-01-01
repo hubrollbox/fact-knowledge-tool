@@ -40,14 +40,14 @@ function formatDate(value: string): string {
 
 export default function CoreVaultPage() {
   const { workspace } = useModuloActivo();
-  const { isOwner } = useWorkspaceRole();
+  const { hasOwnerAccess, isLoading: roleLoading } = useWorkspaceRole();
   const [documents, setDocuments] = useState<VaultDocument[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [downloading, setDownloading] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    if (!workspace?.id || !isOwner) {
+    if (!workspace?.id || !hasOwnerAccess) {
       setDocuments([]);
       setLoadError(false);
       return;
@@ -73,7 +73,7 @@ export default function CoreVaultPage() {
     } finally {
       setLoading(false);
     }
-  }, [workspace?.id, isOwner]);
+  }, [workspace?.id, hasOwnerAccess]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -150,8 +150,8 @@ export default function CoreVaultPage() {
         <Card><CardContent className="flex items-start gap-3 p-4">
           <ShieldCheck className="mt-0.5 h-5 w-5 text-muted-foreground" />
           <div className="space-y-1">
-            <p className="font-medium">Acesso ainda não disponibilizado</p>
-            <p className="text-sm text-muted-foreground">A consulta documental está temporariamente limitada ao Owner enquanto são concluídos os controlos de acesso para Editors e Viewers.</p>
+            <p className="font-medium">Acesso reservado ao Owner e ao Administrador Global</p>
+            <p className="text-sm text-muted-foreground">A consulta documental está disponível ao Owner do workspace e ao Administrador Global, com acesso equivalente. Editors e Viewers não têm acesso ao Cofre nesta versão.</p>
           </div>
         </CardContent></Card>
       ) : (
