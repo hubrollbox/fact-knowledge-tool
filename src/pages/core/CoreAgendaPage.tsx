@@ -9,6 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { toast } from 'sonner';
 import { CorePlanner } from '@/components/dashboard/CorePlanner';
+import { CountdownWidgetsBoard } from '@/components/dashboard/CountdownWidgetsBoard';
 
 type AgendaItem = {
   id: string;
@@ -309,6 +310,8 @@ export default function CoreAgendaPage() {
         description="Calendário de prazos e datas de início das tarefas, projectos e assuntos deste espaço de trabalho."
         breadcrumbs={[{ label: 'FKT Core', href: '/dashboard' }, { label: 'Agenda' }]}
       />
+
+      <CountdownWidgetsBoard />
 
       {!workspace && !workspaceLoading ? (
         <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">
