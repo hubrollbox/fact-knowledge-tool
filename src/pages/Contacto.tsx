@@ -70,7 +70,8 @@ export default function Contacto() {
             <h2 className="text-xl font-semibold">Formulário de contacto</h2>
             <p className="text-sm text-muted-foreground">Ao submeter, os dados são enviados directamente à equipa FKT para resposta ao seu pedido. Não serão utilizados automaticamente para comunicações de marketing.</p>
           </div>
-          <form onSubmit={submit} className="space-y-5">\n            <div className="hidden" aria-hidden="true"><label htmlFor="contact-website">Website</label><input id="contact-website" tabIndex={-1} autoComplete="off" value={website} onChange={event => setWebsite(event.target.value)} /></div>
+          <form onSubmit={submit} className="space-y-5">
+            <div className="hidden" aria-hidden="true"><label htmlFor="contact-website">Website</label><input id="contact-website" tabIndex={-1} autoComplete="off" value={website} onChange={event => setWebsite(event.target.value)} /></div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2"><Label htmlFor="contact-name">Nome</Label><Input id="contact-name" autoComplete="name" required maxLength={120} value={name} onChange={event => setName(event.target.value)} /></div>
               <div className="space-y-2"><Label htmlFor="contact-email">Email</Label><Input id="contact-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} /></div>
@@ -78,7 +79,9 @@ export default function Contacto() {
             <div className="space-y-2"><Label htmlFor="contact-organisation">Empresa ou actividade (opcional)</Label><Input id="contact-organisation" autoComplete="organization" maxLength={160} value={organisation} onChange={event => setOrganisation(event.target.value)} /></div>
             <div className="space-y-2"><Label htmlFor="contact-subject">Assunto</Label><select id="contact-subject" value={subject} onChange={event => setSubject(event.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><option>Pedido de demonstração</option><option>Informações sobre o FKT Core</option><option>Informações sobre aplicações FKT</option><option>Parcerias e outros assuntos</option></select></div>
             <div className="space-y-2"><Label htmlFor="contact-message">Mensagem</Label><Textarea id="contact-message" required minLength={10} maxLength={4000} rows={6} value={message} onChange={event => setMessage(event.target.value)} placeholder="Descreva brevemente o que pretende conhecer ou resolver." /></div>
-            {feedback && <p role="status" aria-live="polite" className={feedback.ok ? "text-sm text-foreground" : "text-sm text-destructive"}>{feedback.text}</p>}\n            <Button type="submit" disabled={submitting} className="w-full sm:w-auto"><Send className="mr-2 h-4 w-4" /> {submitting ? "A enviar…" : "Enviar pedido"}</Button>\n            <p className="text-xs text-muted-foreground">Ao enviar, confirma que leu a <Link to="/privacidade" className="underline">Política de Privacidade</Link>.</p>
+            {feedback && <p role="status" aria-live="polite" className={feedback.ok ? "text-sm text-foreground" : "text-sm text-destructive"}>{feedback.text}</p>}
+            <Button type="submit" disabled={submitting} className="w-full sm:w-auto"><Send className="mr-2 h-4 w-4" /> {submitting ? "A enviar…" : "Enviar pedido"}</Button>
+            <p className="text-xs text-muted-foreground">Ao enviar, confirma que leu a <Link to="/privacidade" className="underline">Política de Privacidade</Link>.</p>
           </form>
         </section>
       </div>
