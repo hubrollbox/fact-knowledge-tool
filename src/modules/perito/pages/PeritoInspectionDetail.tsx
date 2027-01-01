@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 
 type Area = { id: string; name: string; area_type: string; description: string | null; sort_order: number; parent_area_id: string | null };
 type Observation = { id: string; area_id: string | null; title: string; description: string; anomaly_type: string | null; severity: string; observed_at: string; created_at: string };
@@ -116,12 +117,10 @@ export function PeritoInspectionDetail() {
     queryKey: ['perito-inspection-areas', workspace?.id, inspectionId],
     enabled: !!workspace?.id && !!inspectionId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('perito_inspection_areas')
+      return fetchAllPages<Area>((from, to) => supabase.from('perito_inspection_areas')
         .select('id, name, area_type, description, sort_order, parent_area_id')
         .eq('workspace_id', workspace!.id).eq('inspection_id', inspectionId!)
-        .order('sort_order').order('created_at');
-      if (error) throw error;
-      return (data ?? []) as Area[];
+        .order('sort_order').order('created_at').order('id').range(from, to));
     },
   });
 
@@ -129,12 +128,10 @@ export function PeritoInspectionDetail() {
     queryKey: ['perito-observations', workspace?.id, inspectionId],
     enabled: !!workspace?.id && !!inspectionId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('perito_observations')
+      return fetchAllPages<Observation>((from, to) => supabase.from('perito_observations')
         .select('id, area_id, title, description, anomaly_type, severity, observed_at, created_at')
         .eq('workspace_id', workspace!.id).eq('inspection_id', inspectionId!)
-        .order('observed_at', { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as Observation[];
+        .order('observed_at', { ascending: false }).order('id').range(from, to));
     },
   });
 
@@ -144,12 +141,10 @@ export function PeritoInspectionDetail() {
     queryFn: async () => {
       const observationIds = (observationsQuery.data ?? []).map((item) => item.id);
       if (!observationIds.length) return [] as Evidence[];
-      const { data, error } = await supabase.from('perito_evidence')
+      return fetchAllPages<Evidence>((from, to) => supabase.from('perito_evidence')
         .select('id, observation_id, storage_path, media_type, caption, created_at')
         .eq('workspace_id', workspace!.id).in('observation_id', observationIds)
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as Evidence[];
+        .order('created_at', { ascending: false }).order('id').range(from, to));
     },
   });
 
@@ -159,11 +154,10 @@ export function PeritoInspectionDetail() {
     queryFn: async () => {
       const ids = (observationsQuery.data ?? []).map((item) => item.id);
       if (!ids.length) return [] as Measurement[];
-      const { data, error } = await supabase.from('perito_measurements')
+      return fetchAllPages<Measurement>((from, to) => supabase.from('perito_measurements')
         .select('id, observation_id, metric, measured_value, unit, method, instrument, measured_at')
-        .eq('workspace_id', workspace!.id).in('observation_id', ids).order('measured_at', { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as Measurement[];
+        .eq('workspace_id', workspace!.id).in('observation_id', ids)
+        .order('measured_at', { ascending: false }).order('id').range(from, to));
     },
   });
 
@@ -173,11 +167,10 @@ export function PeritoInspectionDetail() {
     queryFn: async () => {
       const ids = (observationsQuery.data ?? []).map((item) => item.id);
       if (!ids.length) return [] as AnalysisEntry[];
-      const { data, error } = await supabase.from('perito_analysis_entries')
+      return fetchAllPages<AnalysisEntry>((from, to) => supabase.from('perito_analysis_entries')
         .select('id, observation_id, entry_type, content, rationale, limitations, created_at')
-        .eq('workspace_id', workspace!.id).in('observation_id', ids).order('created_at', { ascending: true });
-      if (error) throw error;
-      return (data ?? []) as AnalysisEntry[];
+        .eq('workspace_id', workspace!.id).in('observation_id', ids)
+        .order('created_at', { ascending: true }).order('id').range(from, to));
     },
   });
 
@@ -194,11 +187,10 @@ export function PeritoInspectionDetail() {
         analysisIds.length ? `analysis_entry_id.in.(${analysisIds.join(',')})` : '',
       ].filter(Boolean);
       if (!filters.length) return [] as RecordChange[];
-      const { data, error } = await supabase.from('perito_record_amendments')
+      return fetchAllPages<RecordChange>((from, to) => supabase.from('perito_record_amendments')
         .select('id, observation_id, measurement_id, analysis_entry_id, change_type, reason, content, created_by, created_at')
-        .eq('workspace_id', workspace!.id).or(filters.join(',')).order('created_at', { ascending: true });
-      if (error) throw error;
-      return (data ?? []) as RecordChange[];
+        .eq('workspace_id', workspace!.id).or(filters.join(','))
+        .order('created_at', { ascending: true }).order('id').range(from, to));
     },
   });
 
