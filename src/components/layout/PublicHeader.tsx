@@ -23,8 +23,8 @@ export function PublicHeader() {
             <Button asChild variant="ghost" size="sm"><Link to="/#core" aria-haspopup="true">Plataforma</Link></Button>
             <div className="absolute left-0 top-full z-50 hidden min-w-36 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md group-hover:block group-focus-within:block">
               <Link to="/sobre" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Sobre</Link>
-              <Link to="/como-funciona" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Ver como funciona</Link>
-              <Link to="/novidades" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Novidades</Link>
+              <Link to="/como-funciona" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Como funciona</Link>
+              <Link to="/novidades" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Disponibilidade</Link>
               <div className="group/portal relative">
                 <Link to="/portal-info" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Portal</Link>
                 <div className="absolute left-full top-0 hidden min-w-40 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md group-hover/portal:block group-focus-within/portal:block">
@@ -46,7 +46,7 @@ export function PublicHeader() {
             </div>
           </div>
           <Button asChild variant="ghost" size="sm"><Link to="/downloads">Downloads</Link></Button>
-          <Button asChild variant="ghost" size="sm"><Link to="/ajuda-suporte">Suporte</Link></Button>
+          <Button asChild variant="ghost" size="sm"><Link to="/ajuda-suporte">Ajuda e suporte</Link></Button>
           <Button asChild variant="ghost" size="sm"><Link to="/contacto">Contacto</Link></Button>
           {!user && <Button asChild variant="outline" size="sm" className="border-primary/60 font-semibold"><Link to="/login">Entrar</Link></Button>}
           {user && <Button asChild size="sm"><Link to="/dashboard">Abrir aplicação</Link></Button>}
