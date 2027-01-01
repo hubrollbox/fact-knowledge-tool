@@ -29,7 +29,7 @@ async function readLimited(req:Request):Promise<Uint8Array>{
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:corsHeaders});
  if(req.method!=="POST")return response({error:"Método não permitido."},405);
- let admin:AdminClient|null=null,quarantinePath:string|null=null,quarantineCreated=false,registered=false,versionId:string|null=null;
+ let admin:AdminClient|null=null,quarantinePath:string|null=null,quarantineCreated=false,promotedCreated=false,registered=false,versionId:string|null=null;
  try{
   const authorization=req.headers.get("Authorization");
   if(!authorization?.startsWith("Bearer "))return response({error:"Sessão inválida."},401);
@@ -81,6 +81,7 @@ Deno.serve(async(req:Request)=>{
   if(scan.status==="clean"){
    const {error:promoteError}=await admin.storage.from(FINAL_BUCKET).upload(quarantinePath,bytes,{contentType:mime,upsert:false});
    if(promoteError)throw promoteError;
+   promotedCreated=true;
   }
   const {data:result,error:finishError}=await callRpc<string>(admin,"fkt_vault_finish_lex_document_scan",{
    _version_id:versionId,_actor_id:authData.user.id,_status:scan.status,_scan_sha256:scan.sha256,_detected_mime_type:scan.detected_type,
@@ -92,6 +93,7 @@ Deno.serve(async(req:Request)=>{
   return response({id:result,security_status:"clean"});
  }catch(error){
   console.error("lex_document_upload_failed");
+  if(admin&&quarantinePath&&promotedCreated){const {error}=await admin.storage.from(FINAL_BUCKET).remove([quarantinePath]);if(error)console.error("lex_promoted_object_cleanup_failed");}
   if(admin&&quarantinePath&&quarantineCreated&&!registered){const {error}=await admin.storage.from(QUARANTINE_BUCKET).remove([quarantinePath]);if(error)console.error("lex_quarantine_cleanup_failed");}
   if(admin&&versionId&&registered){const {error}=await callRpc<void>(admin,"fkt_vault_fail_document_scan",{_version_id:versionId});if(error&&error.code!=="23514")console.error("lex_scan_failure_state_update_failed");}
   return response({error:"Não foi possível carregar o documento."},500);
