@@ -218,6 +218,7 @@ function ResumoTab({
   const loading = [loadingPartes, loadingDocumentos, loadingFactos, loadingQuestoes, loadingFontes, loadingAplicacoes, loadingConclusoes, loadingActos].some(Boolean);
   const hasError = [errorPartes, errorDocumentos, errorFactos, errorQuestoes, errorFontes, errorAplicacoes, errorConclusoes, errorActos].some(Boolean);
   const metricas = [
+    { label: 'Entidades associadas', count: new Set(partes.map(parte => parte.core_entity_id).filter((id): id is string => !!id)).size, tab: 'partes' },
     { label: 'Partes e intervenientes', count: partes.length, tab: 'partes' },
     { label: 'Documentos e evidências', count: documentos.length, tab: 'documentos' },
     { label: 'Factos e inferências', count: factos.length, tab: 'factos' },
@@ -250,7 +251,7 @@ function ResumoTab({
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {metricas.map(metrica => (
               <button
-                key={metrica.tab}
+                key={metrica.label}
                 type="button"
                 onClick={() => onNavigate(metrica.tab, '')}
                 className="flex items-center justify-between gap-3 rounded-md border p-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
