@@ -14,6 +14,16 @@ export default function Privacidade() {
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Política de Privacidade</h1>
         <p className="text-sm text-muted-foreground">Última revisão: 28 de dezembro de 2026</p>
+        <section className="rounded-lg border border-border bg-secondary/30 p-4 space-y-3" aria-labelledby="privacidade-resumo">
+          <h2 id="privacidade-resumo" className="font-semibold text-foreground">Em resumo</h2>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+            <li>A política explica que dados podem ser tratados para gerir contas, disponibilizar o serviço, prestar suporte e proteger a plataforma.</li>
+            <li>Nos dados operacionais introduzidos pelos clientes, estes são, em regra, responsáveis pelo tratamento e a Obtainssuccess, Lda. actua como subcontratante, conforme a operação e o acordo aplicável.</li>
+            <li>São identificados prestadores externos usados em determinados fluxos. Algumas condições de tratamento e transferências internacionais permanecem assinaladas como carecendo de confirmação documental.</li>
+            <li>Os pedidos relativos aos direitos de protecção de dados podem ser enviados através do formulário de contacto, identificando o assunto como privacidade.</li>
+          </ul>
+          <p className="text-xs text-muted-foreground">Este resumo não substitui a política completa nem altera os fundamentos, condições ou limites descritos abaixo.</p>
+        </section>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <h2 className="text-lg font-semibold">1. Responsável pelo tratamento</h2>

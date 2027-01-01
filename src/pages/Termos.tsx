@@ -14,6 +14,16 @@ export default function Termos() {
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Termos e Condições de Utilização</h1>
         <p className="text-sm text-muted-foreground">Versão: 2027-01-01-v6 · Última revisão: 1 de janeiro de 2027</p>
+        <section className="rounded-lg border border-border bg-secondary/30 p-4 space-y-3" aria-labelledby="termos-resumo">
+          <h2 id="termos-resumo" className="font-semibold text-foreground">Em resumo</h2>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+            <li>O FKT Core é gratuito e não existe conversão automática para um plano pago.</li>
+            <li>Criar conta não garante acesso a todos os módulos; a disponibilidade e as permissões determinam o que pode utilizar.</li>
+            <li>Após 12 meses consecutivos sem actividade funcional, a conta é bloqueada. Iniciar sessão, navegar ou ler informação não reinicia esse prazo.</li>
+            <li>A reactivação exige intervenção do Administrador Global, motivo registado e registo de auditoria. O bloqueio não elimina automaticamente os dados.</li>
+          </ul>
+          <p className="text-xs text-muted-foreground">Este resumo facilita a leitura, mas não substitui os termos completos apresentados abaixo.</p>
+        </section>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <p>Os presentes Termos e Condições regulam o acesso e a utilização da plataforma FKT — Gestão técnica com evidência, explorada pela Obtainssuccess, Lda. Ao criar uma conta ou utilizar áreas reservadas, o utilizador declara que teve oportunidade de consultar estes termos. A aceitação é registada quando o fluxo de registo ou utilização o exigir, com identificação da versão e data do registo. Se não concordar, não deve concluir o registo nem utilizar as áreas reservadas.</p>
