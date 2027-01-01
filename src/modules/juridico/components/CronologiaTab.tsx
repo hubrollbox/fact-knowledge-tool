@@ -78,11 +78,13 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
     const peopleByFact = new Map<string, string[]>();
     const documentsByFact = new Map<string, string[]>();
     const factsByDocument = new Map<string, string[]>();
+    const evidenceNotesByDocument = new Map<string, string[]>();
     const sourcesByQuestion = new Map<string, string[]>();
     (factosPartesQuery.data ?? []).forEach(link => { peopleByFact.set(link.facto_id, [...(peopleByFact.get(link.facto_id) ?? []), link.parte_id]); });
     (factosDocumentosQuery.data ?? []).forEach(link => {
       documentsByFact.set(link.facto_id, [...(documentsByFact.get(link.facto_id) ?? []), link.documento_id]);
       factsByDocument.set(link.documento_id, [...(factsByDocument.get(link.documento_id) ?? []), link.facto_id]);
+      if (link.notas?.trim()) evidenceNotesByDocument.set(link.documento_id, [...(evidenceNotesByDocument.get(link.documento_id) ?? []), link.notas.trim()]);
     });
     (questaoFontesQuery.data ?? []).forEach(link => {
       sourcesByQuestion.set(link.questao_id, [...(sourcesByQuestion.get(link.questao_id) ?? []), link.fonte_id]);
@@ -103,7 +105,8 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
     const documentos: TimelineItem[] = (documentosQuery.data ?? []).map(item => ({
       id: `documento-${item.id}`, date: item.data_documento ?? item.created_at,
       dateLabel: item.data_documento ? `Data do documento · Registado em ${formatTimelineDate(item.created_at)}` : 'Data de registo — data documental não indicada',
-      kind: 'documento', title: item.nome, detail: item.categoria,
+      kind: 'documento', title: item.nome,
+      detail: [item.categoria, ...(evidenceNotesByDocument.get(item.id) ?? []).map(note => `Relação com facto: ${note}`)].filter(Boolean).join(' · ') || null,
       status: item.versao ? `Versão ${item.versao}` : null,
       relatedFactIds: factsByDocument.get(item.id) ?? [],
     }));
