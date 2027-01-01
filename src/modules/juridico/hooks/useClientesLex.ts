@@ -173,7 +173,10 @@ export function useUpdateClienteLex() {
       if (!result) throw new Error('A operação não devolveu a ficha actualizada');
       return result;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_clientes', workspaceId] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['juridico_clientes', workspaceId] });
+      qc.invalidateQueries({ queryKey: ['core_entities_lex', workspaceId] });
+    },
   });
 }
 
