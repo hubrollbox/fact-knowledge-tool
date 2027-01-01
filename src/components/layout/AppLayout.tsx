@@ -329,7 +329,16 @@ export function AppLayout({ children }: AppLayoutProps) {
     {canWrite && <DropdownMenu>
       <DropdownMenuTrigger asChild><Button type="button" size="default" className="h-10 gap-2 px-4 font-semibold shadow-sm ring-1 ring-primary/20 hover:shadow-md" aria-label="Criar novo registo"><Plus className="h-5 w-5" /><span>Criar</span></Button></DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[min(72rem,calc(100vw-1.5rem))] p-4">
-        <div className="columns-1 gap-x-5 sm:columns-2 lg:columns-3 xl:columns-4">
+        <div className={cn(
+          'gap-x-5',
+          (1 + (hasOwnerAccess ? 1 : 0) + moduleCreateGroups.length) <= 1
+            ? 'columns-1'
+            : (1 + (hasOwnerAccess ? 1 : 0) + moduleCreateGroups.length) === 2
+              ? 'columns-1 sm:columns-2'
+              : (1 + (hasOwnerAccess ? 1 : 0) + moduleCreateGroups.length) === 3
+                ? 'columns-1 sm:columns-2 lg:columns-3'
+                : 'columns-1 sm:columns-2 lg:columns-3 xl:columns-4'
+        )}>
           <section className="mb-4 break-inside-avoid space-y-1" aria-label="Criações Core">
             <p className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-foreground">Core</p>
             <DropdownMenuItem className="text-muted-foreground focus:bg-accent focus:text-accent-foreground" onSelect={() => navigate('/agenda#nova-tarefa')}><ListTodo className="mr-2 h-4 w-4" />Tarefa</DropdownMenuItem>
