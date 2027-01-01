@@ -34,7 +34,7 @@ INSERT INTO public.fkt_global_admin_module_audit
   (workspace_id,module_slug,action,actor_user_id,note)
 VALUES
  ('b2910000-0000-4000-8000-000000000001','juridico','activated',
-  'a2910000-0000-4000-8000-000000000001','FKT Lex deadline assignee CI fixture');
+  'a2910000-0000-4000-8000-000000000001','FKT Lex controlled test activation v1 — CI fixture');
 
 SELECT plan(6);
 
