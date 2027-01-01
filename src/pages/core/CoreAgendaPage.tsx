@@ -147,6 +147,7 @@ export default function CoreAgendaPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [visibleMonth, setVisibleMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
   const [selectedDate, setSelectedDate] = useState(todayLocal());
+  const [viewMode, setViewMode] = useState<'month' | 'week' | 'day'>('month');
   const requestId = useRef(0);
 
   const loadAgenda = useCallback(async () => {
@@ -232,16 +233,30 @@ export default function CoreAgendaPage() {
   const today = todayLocal();
   const overdue = items.filter((item) => item.kind === 'Prazo' && item.date < today);
   const monthStart = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1);
-  const gridStart = new Date(monthStart);
-  gridStart.setDate(1 - ((monthStart.getDay() + 6) % 7));
-  const calendarDays = Array.from({ length: 42 }, (_, index) => {
+  const selectedDay = new Date(`${selectedDate}T12:00:00`);
+  const gridStart = new Date(viewMode === 'month' ? monthStart : selectedDay);
+  if (viewMode === 'month') gridStart.setDate(1 - ((monthStart.getDay() + 6) % 7));
+  else if (viewMode === 'week') gridStart.setDate(selectedDay.getDate() - ((selectedDay.getDay() + 6) % 7));
+  const calendarDays = Array.from({ length: viewMode === 'month' ? 42 : viewMode === 'week' ? 7 : 1 }, (_, index) => {
     const day = new Date(gridStart);
     day.setDate(gridStart.getDate() + index);
     const date = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
     return { date, day, inMonth: day.getMonth() === visibleMonth.getMonth() };
   });
   const selectedItems = items.filter(item => item.date === selectedDate);
-  const monthLabel = visibleMonth.toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' });
+  const monthLabel = viewMode === 'month'
+    ? visibleMonth.toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' })
+    : viewMode === 'day'
+      ? selectedDay.toLocaleDateString('pt-PT', { dateStyle: 'full' })
+      : `${calendarDays[0]?.day.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' })} – ${calendarDays[6]?.day.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' })}`;
+  const moveCalendar = (direction: -1 | 1) => {
+    const nextDate = new Date(`${selectedDate}T12:00:00`);
+    if (viewMode === 'month') nextDate.setMonth(nextDate.getMonth() + direction);
+    else nextDate.setDate(nextDate.getDate() + direction * (viewMode === 'week' ? 7 : 1));
+    const key = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}-${String(nextDate.getDate()).padStart(2, '0')}`;
+    setSelectedDate(key);
+    setVisibleMonth(new Date(nextDate.getFullYear(), nextDate.getMonth(), 1));
+  };
 
   return (
     <div className="space-y-6">
@@ -290,18 +305,21 @@ export default function CoreAgendaPage() {
           <section className="space-y-3" aria-label="Calendário">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold capitalize">{monthLabel}</h2>
-              <div className="flex items-center gap-2">
-                <Button size="sm" variant="outline" onClick={() => { setVisibleMonth(new Date()); setSelectedDate(today); }}>Hoje</Button>
-                <Button size="icon" variant="outline" aria-label="Mês anterior" onClick={() => setVisibleMonth(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1))}><ChevronLeft className="h-4 w-4" /></Button>
-                <Button size="icon" variant="outline" aria-label="Mês seguinte" onClick={() => setVisibleMonth(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1))}><ChevronRight className="h-4 w-4" /></Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center rounded-md border p-1" aria-label="Vista do calendário">
+                  {(['month', 'week', 'day'] as const).map(mode => <Button key={mode} size="sm" variant={viewMode === mode ? 'secondary' : 'ghost'} onClick={() => setViewMode(mode)}>{mode === 'month' ? 'Mês' : mode === 'week' ? 'Semana' : 'Dia'}</Button>)}
+                </div>
+                <Button size="sm" variant="outline" onClick={() => { const now = new Date(); setVisibleMonth(new Date(now.getFullYear(), now.getMonth(), 1)); setSelectedDate(today); }}>Hoje</Button>
+                <Button size="icon" variant="outline" aria-label="Período anterior" onClick={() => moveCalendar(-1)}><ChevronLeft className="h-4 w-4" /></Button>
+                <Button size="icon" variant="outline" aria-label="Período seguinte" onClick={() => moveCalendar(1)}><ChevronRight className="h-4 w-4" /></Button>
               </div>
             </div>
-            <div className="grid grid-cols-7 overflow-hidden rounded-lg border">
-              {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map(day => <div key={day} className="border-b bg-muted/50 p-2 text-center text-xs font-medium">{day}</div>)}
+            <div className={`grid ${viewMode === 'day' ? 'grid-cols-1' : 'grid-cols-7'} overflow-hidden rounded-lg border`}>
+              {viewMode !== 'day' && ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map(day => <div key={day} className="border-b bg-muted/50 p-2 text-center text-xs font-medium">{day}</div>)}
               {calendarDays.map(({ date, day, inMonth }) => {
                 const count = items.filter(item => item.date === date).length;
                 const selected = selectedDate === date;
-                return <button key={date} type="button" onClick={() => setSelectedDate(date)} aria-pressed={selected} className={`min-h-16 border-b border-r p-1 text-left transition-colors hover:bg-accent sm:min-h-24 sm:p-2 ${!inMonth ? 'bg-muted/20 text-muted-foreground' : ''} ${selected ? 'bg-primary/10 ring-2 ring-inset ring-primary' : ''}`}>
+                return <button key={date} type="button" onClick={() => setSelectedDate(date)} aria-pressed={selected} className={`min-h-16 border-b border-r p-1 text-left transition-colors hover:bg-accent sm:min-h-24 sm:p-2 ${viewMode === 'day' ? 'min-h-24' : ''} ${!inMonth && viewMode === 'month' ? 'bg-muted/20 text-muted-foreground' : ''} ${selected ? 'bg-primary/10 ring-2 ring-inset ring-primary' : ''}`}>
                   <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs ${date === today ? 'bg-primary text-primary-foreground font-semibold' : ''}`}>{day.getDate()}</span>
                   {count > 0 && <span className="mt-1 block truncate text-[10px] font-medium text-primary sm:text-xs">{count} {count === 1 ? 'evento' : 'eventos'}</span>}
                 </button>;
