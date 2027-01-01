@@ -133,9 +133,9 @@ const queryClient = new QueryClient();
 const isDesktopApp = import.meta.env.MODE === "desktop";
 
 function ModuleOrientationRoute() {
-  const { slug } = useParams();
+  const { slug, area } = useParams();
   if (!slug) return null;
-  return <ModuleOrientationPage slug={slug} />;
+  return <ModuleOrientationPage slug={slug} area={area} />;
 }
 
 function ProcessoDetailRoute() {
@@ -177,7 +177,7 @@ const App = () => (
             <Route path="/dashboard" element={<ProtectedRoute><CoreDashboard /></ProtectedRoute>} />
             <Route path="/tarefas" element={<Navigate to="/agenda" replace />} />
             <Route path="/agenda" element={<ProtectedRoute><AppLayout><CoreAgendaPage /></AppLayout></ProtectedRoute>} />
-            <Route path="/orientacao-modulo/:slug" element={<ProtectedRoute><AppLayout><ModuleOrientationRoute /></AppLayout></ProtectedRoute>} />
+            <Route path="/orientacao-modulo/:slug/:area?" element={<ProtectedRoute><AppLayout><ModuleOrientationRoute /></AppLayout></ProtectedRoute>} />
             <Route path="/registos" element={<ProtectedRoute><AppLayout><CoreOrientationPage section="registos" /></AppLayout></ProtectedRoute>} />
             <Route path="/trabalho" element={<ProtectedRoute><AppLayout><CoreOrientationPage section="trabalho" /></AppLayout></ProtectedRoute>} />
             <Route path="/entidades" element={<ProtectedRoute><AppLayout><CoreEntitiesPage /></AppLayout></ProtectedRoute>} />
