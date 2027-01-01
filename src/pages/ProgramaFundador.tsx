@@ -24,7 +24,7 @@ export default function ProgramaFundador() {
         <div className="mx-auto max-w-4xl space-y-6 text-center">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Programa Fundador</p>
           <h1 className="text-4xl font-bold tracking-tight md:text-6xl">Junte-se aos primeiros 20.</h1>
-          <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">O FKT está a construir a sua primeira comunidade de clientes. O Programa Fundador reconhece os primeiros 20 clientes elegíveis com condições especiais na subscrição base.</p>
+          <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">O Programa Fundador reconhece os primeiros 20 clientes elegíveis com condições especiais na subscrição base. O Programa Fundador reconhece os primeiros 20 clientes elegíveis com condições especiais na subscrição base.</p>
           <div className="grid gap-4 text-left sm:grid-cols-2">
             <Card><CardHeader><CardTitle className="text-2xl">3 meses</CardTitle></CardHeader><CardContent className="text-sm text-muted-foreground">Gratuitos na subscrição base.</CardContent></Card>
             <Card><CardHeader><CardTitle className="text-2xl">50% permanente*</CardTitle></CardHeader><CardContent className="text-sm text-muted-foreground">Desconto na subscrição base após o período gratuito.</CardContent></Card>
@@ -42,7 +42,7 @@ export default function ProgramaFundador() {
       <section className="px-6 py-16">
         <div className="mx-auto max-w-3xl space-y-4">
           <h2 className="text-2xl font-bold">Condições e transparência</h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">O programa está limitado aos primeiros 20 clientes elegíveis. A ordem de entrada, os critérios de elegibilidade, o início do período gratuito e o tratamento de cancelamentos e reativações carecem de formalização contratual antes de qualquer adesão vinculativa ou cobrança.</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">O programa está limitado aos primeiros 20 clientes elegíveis. O benefício aplica-se à subscrição base Solo, Pro ou Enterprise: os primeiros três meses são gratuitos e, depois, aplica-se um desconto de 50% enquanto a subscrição base se mantiver activa sem interrupção. Os módulos especializados, integrações, armazenamento e restantes add-ons não estão incluídos.</p>
           <p className="text-sm leading-relaxed text-muted-foreground">Os preços gerais de Solo, Pro e Enterprise encontram-se publicados na página Preços: Solo 19 €/mês ou 190 €/ano; Pro 59 €/mês ou 590 €/ano; Enterprise desde 199 €/mês ou 1 990 €/ano. Os valores não incluem IVA e a modalidade anual corresponde ao pagamento de 10 mensalidades. O Programa Fundador aplica 3 meses gratuitos e, depois, 50% de desconto sobre a subscrição base, enquanto esta se mantiver activa sem interrupção. O benefício abrange apenas Solo, Pro ou Enterprise; módulos e restantes add-ons não estão incluídos. A manifestação de interesse não reserva automaticamente uma vaga nem activa descontos.</p>
           <div className="flex flex-wrap gap-3"><Button asChild><Link to="/contacto">Pedir esclarecimentos</Link></Button><Button asChild variant="outline"><Link to="/precos">Voltar a Preços</Link></Button></div>
         </div>
