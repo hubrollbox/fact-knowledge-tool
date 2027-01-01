@@ -55,7 +55,7 @@ const financeLinks: NavigationItem[] = [
   { label: 'Contas', href: '/finance/contas', icon: Building2, exact: true },
   { label: 'Banco e documentos', href: '/finance/banco', icon: Landmark, exact: true },
 ];
-const reportsItem: NavigationItem = { label: 'Relatórios', href: '/relatorios', icon: FileText, exact: true };
+const reportsItem: NavigationItem = { label: 'Central de Impressões', href: '/relatorios', icon: FileText, exact: true };
 
 const moduleNavigation: Record<string, { primary: NavigationItem; links: NavigationItem[] }> = {
   obras: {
@@ -206,9 +206,8 @@ export function AppLayout({ children }: AppLayoutProps) {
     const path = location.pathname;
     const groups: string[] = [];
 
-    if (workItems.some(item => itemIsActive(path, item)) || itemIsActive(path, tasksItem)) groups.push('work');
-    if (informationItems.some(item => itemIsActive(path, item))) groups.push('information');
-    if (organizationItems.some(item => itemIsActive(path, item))) groups.push('organization');
+    if (workItems.some(item => itemIsActive(path, item))) groups.push('work');
+    
     if (path === '/finance' || path.startsWith('/finance/')) groups.push('finance');
 
     const activeModule = moduleGroups.find(group =>
@@ -395,9 +394,9 @@ export function AppLayout({ children }: AppLayoutProps) {
               </Button>}
             </div>
             {openModules.includes("work") && !sidebarCollapsed && <div className="ml-4 space-y-1 border-l border-sidebar-border pl-3"><DesktopLink item={tasksItem} /></div>}
-            <div className="flex w-full min-w-0 flex-1 flex-row items-center gap-1"><NavLink to={informationItems[0].href} title="Registos" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"><Building2 className="h-4 w-4 shrink-0" />{!sidebarCollapsed && <span className="truncate">Registos</span>}</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("information")} aria-expanded={openModules.includes("information")} aria-label="Expandir ou recolher Registos" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("information") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
+            <div className="flex w-full min-w-0 flex-1 flex-row items-center gap-1"><NavLink to={'/registos'} title="Registos" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"><Building2 className="h-4 w-4 shrink-0" />{!sidebarCollapsed && <span className="truncate">Registos</span>}</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("information")} aria-expanded={openModules.includes("information")} aria-label="Expandir ou recolher Registos" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("information") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
             {openModules.includes("information") && informationItems.map(item => <DesktopLink key={item.href} item={item} />)}
-            <div className="flex w-full min-w-0 flex-1 flex-row items-center gap-1"><NavLink to={organizationItems[0].href} title="Trabalho" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"><FolderKanban className="h-4 w-4 shrink-0" />{!sidebarCollapsed && <span className="truncate">Trabalho</span>}</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("organization")} aria-expanded={openModules.includes("organization")} aria-label="Expandir ou recolher Trabalho" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("organization") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
+            <div className="flex w-full min-w-0 flex-1 flex-row items-center gap-1"><NavLink to={'/trabalho'} title="Trabalho" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"><FolderKanban className="h-4 w-4 shrink-0" />{!sidebarCollapsed && <span className="truncate">Trabalho</span>}</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("organization")} aria-expanded={openModules.includes("organization")} aria-label="Expandir ou recolher Trabalho" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("organization") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
             {openModules.includes("organization") && organizationItems.map(item => <DesktopLink key={item.href} item={item} />)}
             <section className="space-y-1">
               <div className="flex min-w-0 items-center gap-1">
@@ -505,14 +504,14 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <tasksItem.icon className="h-4 w-4" />{tasksItem.label}
               </NavLink>
             </div>}
-            <div className="flex flex-row items-center gap-1"><NavLink to={informationItems[0].href} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"><Building2 className="h-4 w-4" />Registos</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("information")} aria-expanded={openModules.includes("information")} aria-label="Expandir ou recolher Registos" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("information") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
+            <div className="flex flex-row items-center gap-1"><NavLink to={'/registos'} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"><Building2 className="h-4 w-4" />Registos</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("information")} aria-expanded={openModules.includes("information")} aria-label="Expandir ou recolher Registos" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("information") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
             {openModules.includes("information") && informationItems.map(item => (
               <NavLink key={item.href} to={item.href} end={item.exact}
                 className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item, location.search) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
                 <item.icon className="h-4 w-4" />{item.label}
               </NavLink>
             ))}
-            <div className="flex flex-row items-center gap-1"><NavLink to={organizationItems[0].href} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"><FolderKanban className="h-4 w-4" />Trabalho</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("organization")} aria-expanded={openModules.includes("organization")} aria-label="Expandir ou recolher Trabalho" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("organization") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
+            <div className="flex flex-row items-center gap-1"><NavLink to={'/trabalho'} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"><FolderKanban className="h-4 w-4" />Trabalho</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("organization")} aria-expanded={openModules.includes("organization")} aria-label="Expandir ou recolher Trabalho" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("organization") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
             {openModules.includes("organization") && organizationItems.map(item => (
               <NavLink key={item.href} to={item.href} end={item.exact}
                 className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item, location.search) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
