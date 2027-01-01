@@ -40,7 +40,8 @@ describe('buildFleetMaintenanceCsv', () => {
       new Map(),
     );
 
-    expect(csv).toContain(""'=1+1"");
+    expect(csv).toContain('"\'=1+1"');
     expect(csv).toContain('"nota; ""teste"""');
+    expect(csv).toContain('\r\n');
   });
 });
