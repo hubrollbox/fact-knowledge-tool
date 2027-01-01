@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, CalendarDays, ClipboardList, FolderKanban, Scale } from 'lucide-react';
+import { AlertCircle, CalendarDays, ClipboardList, FolderKanban, Scale, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
@@ -145,6 +145,8 @@ export default function CoreAgendaPage() {
   const [items, setItems] = useState<AgendaItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [visibleMonth, setVisibleMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
+  const [selectedDate, setSelectedDate] = useState(todayLocal());
   const requestId = useRef(0);
 
   const loadAgenda = useCallback(async () => {
@@ -229,17 +231,23 @@ export default function CoreAgendaPage() {
 
   const today = todayLocal();
   const overdue = items.filter((item) => item.kind === 'Prazo' && item.date < today);
-  const upcoming = items.filter((item) => item.date >= today);
-  const grouped = upcoming.reduce<Record<string, AgendaItem[]>>((groups, item) => {
-    (groups[item.date] ??= []).push(item);
-    return groups;
-  }, {});
+  const monthStart = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1);
+  const gridStart = new Date(monthStart);
+  gridStart.setDate(1 - ((monthStart.getDay() + 6) % 7));
+  const calendarDays = Array.from({ length: 42 }, (_, index) => {
+    const day = new Date(gridStart);
+    day.setDate(gridStart.getDate() + index);
+    const date = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+    return { date, day, inMonth: day.getMonth() === visibleMonth.getMonth() };
+  });
+  const selectedItems = items.filter(item => item.date === selectedDate);
+  const monthLabel = visibleMonth.toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' });
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Agenda"
-        description="Prazos e datas de início das tarefas, projectos e assuntos deste espaço de trabalho."
+        description="Calendário de prazos e datas de início das tarefas, projectos e assuntos deste espaço de trabalho."
         breadcrumbs={[{ label: 'FKT Core', href: '/dashboard' }, { label: 'Agenda' }]}
       />
 
@@ -279,31 +287,46 @@ export default function CoreAgendaPage() {
             </section>
           )}
 
-          <section className="space-y-3" aria-labelledby="agenda-upcoming">
+          <section className="space-y-3" aria-label="Calendário">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-semibold capitalize">{monthLabel}</h2>
+              <div className="flex items-center gap-2">
+                <Button size="sm" variant="outline" onClick={() => { setVisibleMonth(new Date()); setSelectedDate(today); }}>Hoje</Button>
+                <Button size="icon" variant="outline" aria-label="Mês anterior" onClick={() => setVisibleMonth(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1))}><ChevronLeft className="h-4 w-4" /></Button>
+                <Button size="icon" variant="outline" aria-label="Mês seguinte" onClick={() => setVisibleMonth(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1))}><ChevronRight className="h-4 w-4" /></Button>
+              </div>
+            </div>
+            <div className="grid grid-cols-7 overflow-hidden rounded-lg border">
+              {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map(day => <div key={day} className="border-b bg-muted/50 p-2 text-center text-xs font-medium">{day}</div>)}
+              {calendarDays.map(({ date, day, inMonth }) => {
+                const count = items.filter(item => item.date === date).length;
+                const selected = selectedDate === date;
+                return <button key={date} type="button" onClick={() => setSelectedDate(date)} aria-pressed={selected} className={`min-h-16 border-b border-r p-1 text-left transition-colors hover:bg-accent sm:min-h-24 sm:p-2 ${!inMonth ? 'bg-muted/20 text-muted-foreground' : ''} ${selected ? 'bg-primary/10 ring-2 ring-inset ring-primary' : ''}`}>
+                  <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs ${date === today ? 'bg-primary text-primary-foreground font-semibold' : ''}`}>{day.getDate()}</span>
+                  {count > 0 && <span className="mt-1 block truncate text-[10px] font-medium text-primary sm:text-xs">{count} {count === 1 ? 'evento' : 'eventos'}</span>}
+                </button>;
+              })}
+            </div>
+          </section>
+
+          <section className="space-y-3" aria-labelledby="agenda-selected-day">
             <div className="flex items-center gap-2">
               <CalendarDays className="h-4 w-4" aria-hidden="true" />
-              <h2 id="agenda-upcoming" className="font-semibold">Próximas datas</h2>
-              <span className="text-sm text-muted-foreground">{upcoming.length}</span>
+              <h2 id="agenda-selected-day" className="font-semibold capitalize">{formatDate(selectedDate)}</h2>
+              <span className="text-sm text-muted-foreground">{selectedItems.length}</span>
             </div>
-            {Object.keys(grouped).length === 0 ? (
-              <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">
-                Não existem prazos ou datas de início futuros registados.
+            {selectedItems.length === 0 ? (
+              <Card><CardContent className="py-6 text-center text-sm text-muted-foreground">Não existem registos com datas para este dia.</CardContent></Card>
+            ) : selectedItems.map(item => (
+              <Card key={item.id}><CardContent className="flex items-center gap-3 p-3">
+                <AreaIcon area={item.area} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">{item.title}</p>
+                  <p className="text-xs text-muted-foreground">{item.area} · {item.kind} · {statusLabels[item.status] ?? item.status}</p>
+                  {item.area === 'Tarefa' && <p className="text-xs text-muted-foreground">Responsável: {item.assignee_name ?? 'Sem responsável'}</p>}
+                </div>
+                <Link className="text-sm font-medium text-primary hover:underline" to={item.href}>Abrir</Link>
               </CardContent></Card>
-            ) : Object.entries(grouped).map(([date, dayItems]) => (
-              <section key={date} className="space-y-2">
-                <h3 className="text-sm font-medium capitalize">{formatDate(date)}</h3>
-                {dayItems.map((item) => (
-                  <Card key={item.id}><CardContent className="flex items-center gap-3 p-3">
-                    <AreaIcon area={item.area} />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium">{item.title}</p>
-                      <p className="text-xs text-muted-foreground">{item.area} · {item.kind} · {statusLabels[item.status] ?? item.status}</p>
-                      {item.area === 'Tarefa' && <p className="text-xs text-muted-foreground">Responsável: {item.assignee_name ?? 'Sem responsável'}</p>}
-                    </div>
-                    <Link className="text-sm font-medium text-primary hover:underline" to={item.href}>Abrir</Link>
-                  </CardContent></Card>
-                ))}
-              </section>
             ))}
           </section>
         </div>
