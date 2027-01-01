@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 type Section = 'registos' | 'trabalho';
 const pages = {
@@ -81,7 +80,7 @@ export default function CoreOrientationPage({ section }: { section: Section }) {
   return (
     <div className='space-y-6'>
       <PageHeader title={page.title} description={page.description} />
-      <Card><CardHeader><CardTitle className='flex items-center gap-2'><BookOpen className='h-5 w-5' />Como funciona</CardTitle><CardDescription>{page.intro}</CardDescription></CardHeader></Card>
+      <section aria-label='Como funciona' className='space-y-2'><div className='flex items-center gap-2'><BookOpen className='h-5 w-5' /><h2 className='font-semibold'>Como funciona</h2></div><p className='text-sm text-muted-foreground'>{page.intro}</p></section>
       <section aria-label='Passos e áreas relacionadas' className='divide-y rounded-lg border'>
         {page.links.map((item, index) => <Link key={item.href} to={item.href} className='flex items-center gap-3 p-4 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'>
           <span className='flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold'>{index + 1}</span>
