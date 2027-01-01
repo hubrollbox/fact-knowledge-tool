@@ -126,7 +126,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
           <TabsTrigger value="conclusoes">Conclusões</TabsTrigger>
           <TabsTrigger value="partes"><Users className="mr-1.5 h-3.5 w-3.5" />Partes</TabsTrigger>
           <TabsTrigger value="documentos"><FileText className="mr-1.5 h-3.5 w-3.5" />Documentos</TabsTrigger>
-          <TabsTrigger value="prazos"><Calendar className="mr-1.5 h-3.5 w-3.5" />Prazos</TabsTrigger>
+          {isProcessoJudicial && <TabsTrigger value="prazos"><Calendar className="mr-1.5 h-3.5 w-3.5" />Prazos processuais</TabsTrigger>}
         </TabsList>
 
         {/* Tab Resumo */}
@@ -153,9 +153,9 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
         <TabsContent value="documentos"><DocumentosTab processoId={processoId} /></TabsContent>
 
         {/* Tab Prazos */}
-        <TabsContent value="prazos">
+        {isProcessoJudicial && <TabsContent value="prazos">
           <PrazosTab prazos={prazos ?? []} processoId={processoId} />
-        </TabsContent>
+        </TabsContent>}
       </Tabs>
     </div>
   );
