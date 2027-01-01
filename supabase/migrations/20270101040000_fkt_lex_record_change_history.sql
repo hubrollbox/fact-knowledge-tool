@@ -10,7 +10,7 @@ CREATE TABLE public.juridico_registo_alteracoes (
   operacao text NOT NULL CHECK (operacao IN ('INSERT', 'UPDATE', 'DELETE')),
   estado_anterior jsonb,
   estado_novo jsonb,
-  actor_id uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  actor_id uuid,
   ocorrido_em timestamptz NOT NULL DEFAULT clock_timestamp(),
   CONSTRAINT juridico_registo_alteracoes_payload_check CHECK (
     (operacao = 'INSERT' AND estado_anterior IS NULL AND estado_novo IS NOT NULL)
