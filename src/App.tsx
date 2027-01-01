@@ -169,7 +169,8 @@ const App = () => (
             <Route path="/precos/programa-fundador" element={isDesktopApp ? <Navigate to="/login" replace /> : <ProgramaFundador />} />
             <Route path="/como-funciona" element={isDesktopApp ? <Navigate to="/login" replace /> : <ComoFunciona />} />
             <Route path="/novidades" element={isDesktopApp ? <Navigate to="/login" replace /> : <Novidades />} />
-            <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><AdminRoute><AppLayout><GlobalAdminConsole /></AppLayout></AdminRoute></ProtectedRoute>} />
+            <Route path="/admin" element={<Navigate to="/admin/operacao" replace />} />
+            <Route path="/admin/:area" element={<ProtectedRoute allowNoWorkspace><AdminRoute><AppLayout><GlobalAdminConsole /></AppLayout></AdminRoute></ProtectedRoute>} />
             <Route path="/campo" element={<ProtectedRoute allowNoWorkspace><CampoEntry /></ProtectedRoute>} />
             <Route path="/campo/hoje" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Campo"><CampoHoje /></CampoAppLayout></ProtectedRoute>} />
             <Route path="/campo/perito" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Vistoria"><PeritoCampo /></CampoAppLayout></ProtectedRoute>} />
