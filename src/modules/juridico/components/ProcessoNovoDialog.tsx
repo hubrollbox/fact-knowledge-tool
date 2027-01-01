@@ -88,7 +88,7 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
         tribunal: tribunal || null,
         verificacao_conflito_id: verificacaoConflitoId,
       });
-      toast.success('Processo criado');
+      toast.success('Dossier criado');
       setTitulo('');
       setTipoDossier('processo_judicial_administrativo');
       setTipo('civel');
@@ -144,8 +144,8 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
 
           <section className="space-y-3 rounded-md border p-3">
             <div>
-              <h3 className="font-medium">Verificação prévia de conflitos *</h3>
-              <p className="text-sm text-muted-foreground">Pesquise pelo nome ou NIF do cliente/parte antes de abrir o processo.</p>
+              <h3 className="font-medium">Verificação prévia de conflitos de interesses *</h3>
+              <p className="text-sm text-muted-foreground">Pesquise pelo nome ou NIF do cliente/parte antes de abrir o dossier.</p>
             </div>
             <div className="flex gap-2">
               <Input value={termo} onChange={(e) => { setTermo(e.target.value); setResultados(null); setDecisao(''); }} placeholder="Nome ou NIF" />
@@ -183,7 +183,7 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
                     <Textarea id="nota-revisao" value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Registe a fundamentação da decisão (opcional)." />
                   </div>
                 )}
-                {decisao === 'impedimento' && <p role="alert" className="text-sm text-destructive">Foi identificado um impedimento. Não é possível criar este processo.</p>}
+                {decisao === 'impedimento' && <p role="alert" className="text-sm text-destructive">Foi identificado um impedimento. Não é possível criar este dossier.</p>}
               </div>
             )}
           </section>
