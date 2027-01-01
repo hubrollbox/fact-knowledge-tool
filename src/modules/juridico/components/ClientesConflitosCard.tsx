@@ -9,11 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Badge } from '@/components/ui/badge';
 import { Search, Users, Loader2, ExternalLink, Pencil } from 'lucide-react';
 import { useClientesLex, useCoreEntitiesLex, useCreateClienteLex, useUpdateClienteLex, usePesquisarConflitosLex, useCreateConflitoReviewLex } from '../hooks/useClientesLex';
-import { nomesPotencialmenteSemelhantes } from '../lib/identityMatching';
-
-function normalizarIdentidade(value: string) {
-  return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-PT').replace(/[^a-z0-9]/g, '');
-}
+import { encontrarPossiveisDuplicados } from '../lib/duplicateCandidates';
 
 export function ClientesConflitosCard() {
   const navigate = useNavigate();
@@ -46,8 +42,6 @@ export function ClientesConflitosCard() {
     const search = params.toString();
     navigate({ pathname: location.pathname, search: search ? `?${search}` : '' }, { replace: true });
   }, [location.pathname, location.search, navigate]);
-  const normalizedName = normalizarIdentidade(nome);
-  const normalizedNif = normalizarIdentidade(nif);
   const linkedCoreEntityIds = new Set(clientes.map(cliente => cliente.core_entity_id).filter((id): id is string => !!id));
   const duplicateCandidates = [
     ...clientes.map(cliente => ({ id: cliente.id, nome: cliente.nome, nif: cliente.nif })),
@@ -55,12 +49,7 @@ export function ClientesConflitosCard() {
       .filter(entity => !linkedCoreEntityIds.has(entity.id))
       .map(entity => ({ id: entity.id, nome: entity.name, nif: entity.tax_id })),
   ];
-  const possibleDuplicates = duplicateCandidates.filter(candidate => {
-    const existingNif = normalizarIdentidade(candidate.nif ?? '');
-    const sameIdentifier = !!normalizedNif && !!existingNif && normalizedNif === existingNif;
-    const similarName = nomesPotencialmenteSemelhantes(nome, candidate.nome);
-    return sameIdentifier || similarName;
-  });
+  const possibleDuplicates = encontrarPossiveisDuplicados(nome, nif, duplicateCandidates);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
