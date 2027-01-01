@@ -85,6 +85,7 @@ function printSnapshot(version: Version) {
       const evidence = snapshotRows(observationEntry.evidence);
       const measurements = snapshotRows(observationEntry.measurements);
       const analysis = snapshotRows(observationEntry.analysis);
+      const amendments = snapshotRows(observationEntry.amendments);
       const evidenceHtml = evidence.map((item) =>
         '<li>' + escapeReportHtml(item.caption || 'Evidência sem legenda') + ' · ' +
         escapeReportHtml(item.media_type) + ' · ' + reportDate(item.captured_at) + '</li>'
@@ -99,13 +100,30 @@ function printSnapshot(version: Version) {
         '</strong><p>' + escapeReportHtml(item.content) + '</p><p class="muted">' +
         escapeReportHtml(item.rationale) + '</p><p class="muted">' + escapeReportHtml(item.limitations) + '</p></article>'
       ).join('');
+      const amendmentsHtml = amendments.map((item) => {
+        const targetId = snapshotText(item.observation_id || item.measurement_id || item.analysis_entry_id);
+        const measurement = measurements.find((entry) => snapshotText(entry.id) === targetId);
+        const analysisEntry = analysis.find((entry) => snapshotText(entry.id) === targetId);
+        const target = snapshotText(item.observation_id) === snapshotText(observation.id)
+          ? 'Observação: ' + snapshotText(observation.title)
+          : measurement
+            ? 'Medição: ' + snapshotText(measurement.metric)
+            : analysisEntry
+              ? 'Registo: ' + (analysisLabels[snapshotText(analysisEntry.entry_type)] || snapshotText(analysisEntry.entry_type))
+              : 'Registo técnico';
+        const changeLabel = snapshotText(item.change_type) === 'correction' ? 'Rectificação' : 'Adenda';
+        return '<article class="analysis"><strong>' + changeLabel + ' · ' + escapeReportHtml(target) +
+          '</strong><p>' + escapeReportHtml(item.content) + '</p><p class="muted"><strong>Motivo:</strong> ' +
+          escapeReportHtml(item.reason) + ' · ' + reportDate(item.created_at) + '</p></article>';
+      }).join('');
       return '<article class="observation"><h4>' + escapeReportHtml(observation.title) + '</h4>' +
         '<p class="muted">' + escapeReportHtml(area?.name || 'Zona não identificada') + ' · ' +
         escapeReportHtml(observation.anomaly_type) + ' · Gravidade: ' + escapeReportHtml(observation.severity) +
         ' · ' + reportDate(observation.observed_at) + '</p><p>' + escapeReportHtml(observation.description) + '</p>' +
         (evidenceHtml ? '<h5>Evidências registadas</h5><ul>' + evidenceHtml + '</ul>' : '') +
         (measurementsHtml ? '<h5>Medições</h5><ul>' + measurementsHtml + '</ul>' : '') +
-        (analysisHtml ? '<h5>Análise técnica</h5>' + analysisHtml : '') + '</article>';
+        (analysisHtml ? '<h5>Análise técnica</h5>' + analysisHtml : '') +
+        (amendmentsHtml ? '<h5>Rectificações e adendas</h5>' + amendmentsHtml : '') + '</article>';
     }).join('');
     const areaHtml = areas.map((area) =>
       '<li>' + escapeReportHtml(area.name) + ' · ' + escapeReportHtml(area.area_type) +
