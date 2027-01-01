@@ -259,9 +259,8 @@ export default function PrecosUtilizacao() {
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. Solo, Pro e Enterprise são a subscrição base. Cada módulo especializado é contratado separadamente, como add-on, quando estiver disponível.</p>
               </details>
               <details className="p-5">
-              <details className="p-5">
-                <summary className="cursor-pointer font-medium">Quanto custa o armazenamento adicional?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Os escalões, preços e condições serão anunciados antes de qualquer contratação.</p>
+                <summary className="cursor-pointer font-medium">Posso contratar armazenamento adicional?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Ainda não. O armazenamento adicional não está disponível para contratação; os escalões, preços e condições serão publicados quando estiverem definidos.</p>
               </details>
             </div>
             <div className="space-y-3 text-center">
