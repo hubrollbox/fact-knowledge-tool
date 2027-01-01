@@ -50,7 +50,6 @@ END;
 $$ $test$, 'FKT Lex FIRAC updates are workspace-scoped and conclusions remain immutable');
 
 SELECT extensions.lives_ok($test$ DO $
-DO $$
 DECLARE
   _definition text;
   _default text;
