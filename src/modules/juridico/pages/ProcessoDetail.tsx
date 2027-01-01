@@ -140,7 +140,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
         {/* Tab Análise */}
         <TabsContent value="factos"><FactosTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>
         <TabsContent value="questoes"><QuestoesTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>
-        <TabsContent value="fontes"><FontesTab processoId={processoId} /></TabsContent>
+        <TabsContent value="fontes"><FontesTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>
         <TabsContent value="analise"><div className="space-y-4"><AplicacoesTab processoId={processoId} onNavigate={navigateTo} /><AnaliseTab processo={processo} onUpdate={update} /></div></TabsContent>
         <TabsContent value="conclusoes"><ConclusoesTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>
 
