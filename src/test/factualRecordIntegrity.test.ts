@@ -8,7 +8,8 @@ let db: PGlite;
 const patch = () => {
   const dir = 'supabase/migrations';
   const file = readdirSync(dir).find(f => readFileSync(`${dir}/${f}`, 'utf8').includes('-- Selected security fix: factual_record_integrity_v1'));
-  return readFileSync(file ? `${dir}/${file}` : '/tmp/fkt-security/patch.sql', 'utf8');
+  if (!file) throw new Error('Factual integrity migration missing from the repository');
+  return readFileSync(`${dir}/${file}`, 'utf8');
 };
 
 describe('Factual record integrity — real PostgreSQL roles and direct writes', () => {
