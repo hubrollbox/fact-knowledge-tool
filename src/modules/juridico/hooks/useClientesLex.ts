@@ -139,15 +139,15 @@ export function usePesquisarConflitosLex() {
       ]);
 
       const byId = new Map<string, PotencialConflito>();
-      for (const entity of [...(entitiesName.data ?? []), ...(entitiesNif.data ?? [])]) {
+      for (const entity of [...entitiesName, ...entitiesNif]) {
         byId.set(`entity:${entity.id}`, {
           tipo: 'entidade', id: entity.id, nome: entity.name, nif: entity.tax_id,
         });
       }
       const matchedEntityIds = new Set(
-        [...(entitiesName.data ?? []), ...(entitiesNif.data ?? [])].map(entity => entity.id),
+        [...entitiesName, ...entitiesNif].map(entity => entity.id),
       );
-      for (const client of [...(clientsName.data ?? []), ...(clientsNif.data ?? [])]) {
+      for (const client of [...clientsName, ...clientsNif]) {
         // A Lex client is an extension of its canonical Core identity. Do not
         // show the same person/organisation twice when both records match.
         if (client.core_entity_id && matchedEntityIds.has(client.core_entity_id)) continue;
@@ -156,7 +156,7 @@ export function usePesquisarConflitosLex() {
           byId.set(key, { tipo: 'cliente', id: client.id, nome: client.nome, nif: client.nif });
         }
       }
-      for (const item of [...(partsName.data ?? []), ...(partsNif.data ?? [])]) {
+      for (const item of [...partsName, ...partsNif]) {
         const process = Array.isArray(item.juridico_processos) ? item.juridico_processos[0] : item.juridico_processos;
         byId.set(`parte:${item.id}`, {
           tipo: 'parte',
