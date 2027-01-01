@@ -1,4 +1,4 @@
-import { FileText, Printer, Scale, HardHat, ClipboardCheck, ClipboardList, Dog, ShieldCheck, CarFront, Wallet, ChartNoAxesCombined, ArrowUpRight } from 'lucide-react';
+import { Printer, Scale, HardHat, ClipboardCheck, ClipboardList, Dog, ShieldCheck, CarFront, Wallet, ChartNoAxesCombined, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -38,18 +38,6 @@ export default function Relatorios() {
           <p className="text-sm text-muted-foreground">Relatórios transversais à organização e aos serviços comuns.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Card>
-            <CardHeader className="flex flex-row items-start gap-3 space-y-0">
-              <ChartNoAxesCombined className="mt-1 h-5 w-5 text-primary" />
-              <div className="space-y-1">
-                <CardTitle className="text-base">Análise e indicadores</CardTitle>
-                <CardDescription>Consultar a área de análise e indicadores globais disponíveis.</CardDescription>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <Button asChild variant="outline" size="sm"><Link to="/analytics">Abrir análise <ArrowUpRight className="ml-2 h-4 w-4" /></Link></Button>
-            </CardContent>
-          </Card>
           <Card>
             <CardHeader className="flex flex-row items-start gap-3 space-y-0">
               <Wallet className="mt-1 h-5 w-5 text-primary" />
