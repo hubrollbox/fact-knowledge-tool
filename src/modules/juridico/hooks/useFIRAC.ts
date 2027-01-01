@@ -190,10 +190,11 @@ export function useLinkFactoDocumento(processoId: string) {
   const workspaceId = useWorkspaceId();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ factoId, documentoId }: { factoId: string; documentoId: string }) => {
+    mutationFn: async ({ factoId, documentoId, notas }: { factoId: string; documentoId: string; notas?: string | null }) => {
       if (!workspaceId) throw new Error('Sem workspace activo');
       const { error } = await supabase.from('juridico_factos_documentos').insert({
         facto_id: factoId, documento_id: documentoId, processo_id: processoId, workspace_id: workspaceId,
+        notas: notas?.trim() || null,
       });
       if (error) throw error;
     },
