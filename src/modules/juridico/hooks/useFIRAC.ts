@@ -481,6 +481,20 @@ export function useLinkAplicacaoFonte(processoId: string) {
   });
 }
 
+export function useRegistoAlteracoes(processoId: string) {
+  return useQuery({
+    queryKey: ['juridico_registo_alteracoes', processoId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('juridico_registo_alteracoes')
+        .select('*').eq('processo_id', processoId)
+        .order('ocorrido_em', { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: !!processoId,
+  });
+}
+
 export function useConclusoes(processoId: string) {
   return useQuery({
     queryKey: ['juridico_conclusoes', processoId],
