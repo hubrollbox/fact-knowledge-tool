@@ -108,7 +108,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
     if (!canManage || !assetId || !title.trim() || (!dueDate && !dueOdometer.trim())) return;
     const parsedOdometer = dueOdometer.trim() ? Number(dueOdometer.replace(',', '.')) : null;
     if (parsedOdometer !== null && (!Number.isFinite(parsedOdometer) || parsedOdometer < 0)) {
-      toast.error('Indique uma leitura de odómetro válida, igual ou superior a zero.');
+      toast.error('Indique uma leitura de contador válida, igual ou superior a zero.');
       return;
     }
     const { error } = await plansDb.from('fleet_maintenance_plans').insert({
@@ -149,7 +149,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
     if (!canManage || !editingPlan || !title.trim() || (!dueDate && !dueOdometer.trim())) return;
     const parsedOdometer = dueOdometer.trim() ? Number(dueOdometer.replace(',', '.')) : null;
     if (parsedOdometer !== null && (!Number.isFinite(parsedOdometer) || parsedOdometer < 0)) {
-      toast.error('Indique uma leitura de odómetro válida, igual ou superior a zero.');
+      toast.error('Indique uma leitura de contador válida, igual ou superior a zero.');
       return;
     }
     const { error } = await plansDb.from('fleet_maintenance_plans')
@@ -282,7 +282,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-semibold">Manutenção planeada</h2>
-          <p className="text-sm text-muted-foreground">Agende intervenções por data e/ou leitura de odómetro e acompanhe a sua conclusão.</p>
+          <p className="text-sm text-muted-foreground">Agende intervenções por data e/ou leitura do contador do activo e acompanhe a sua conclusão.</p>
           <p className="mt-1 text-xs text-muted-foreground">{plans.filter(plan => plan.status === 'planned').length} planeada(s) · {plans.filter(isPlanUpcoming).length} nos próximos 30 dias · {plans.filter(isPlanOverdue).length} em atraso · {plans.filter(plan => plan.status === 'completed').length} concluída(s)</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -290,7 +290,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
           {canManage && <Button size="sm" onClick={() => { setEditingPlan(null); setAssetId(''); setTitle(''); setDueDate(''); setDueOdometer(''); setNotes(''); setDialogOpen(true); }} disabled={assets.length === 0}><Plus className="mr-2 h-4 w-4" />Agendar manutenção</Button>}
         </div>
       </div>
-      {odometerQuery.isError && plans.some(plan => plan.status === 'planned' && plan.due_odometer !== null) && <p role="status" className="rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-sm text-amber-800">Não foi possível verificar os limites de odómetro. Os alertas por data continuam disponíveis, mas os planos dependentes de quilometragem podem não estar correctamente classificados.</p>}
+      {odometerQuery.isError && plans.some(plan => plan.status === 'planned' && plan.due_odometer !== null) && <p role="status" className="rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-sm text-amber-800">Não foi possível verificar as leituras do contador. Os alertas por data continuam disponíveis, mas os planos dependentes do contador podem não estar correctamente classificados.</p>}
       {!plansQuery.isLoading && !plansQuery.isError && plans.length > 0 && <div className="flex flex-wrap items-center gap-2">
         <Input aria-label="Pesquisar manutenção" placeholder="Pesquisar intervenção, activo ou notas" value={search} onChange={event => setSearch(event.target.value)} className="max-w-sm" />
         <Label htmlFor="fleet-maintenance-filter">Mostrar</Label>
@@ -318,7 +318,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
           const dateOverdue = plan.due_date !== null && plan.due_date < today;
           const odometerReached = plan.due_odometer !== null && latestReading !== undefined && Number(latestReading.odometer_reading) >= Number(plan.due_odometer);
           const overdue = plan.status === 'planned' && (dateOverdue || odometerReached);
-          const overdueReasons = [dateOverdue ? 'data ultrapassada' : '', odometerReached ? 'odómetro atingido' : ''].filter(Boolean).join(' · ');
+          const overdueReasons = [dateOverdue ? 'data ultrapassada' : '', odometerReached ? 'limite do contador atingido' : ''].filter(Boolean).join(' · ');
           return <Card key={plan.id}><CardContent className="flex flex-wrap items-center gap-3 p-4">
             <CalendarClock className="h-4 w-4 text-muted-foreground" />
             <div className="min-w-0 flex-1">
@@ -326,7 +326,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
               <p className="text-sm text-muted-foreground">{assetName(plan.asset_id)}{plan.due_date ? ' · Data: ' + new Date(plan.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : ''}{plan.due_odometer !== null ? ' · Limite do contador: ' + plan.due_odometer.toLocaleString('pt-PT') + (counterUnit ? ' ' + counterUnit : ' (unidade não definida)') : ''}</p>
               {plan.due_odometer !== null && <p className="mt-1 text-xs text-muted-foreground">{latestReading ? 'Última leitura do contador: ' + Number(latestReading.odometer_reading).toLocaleString('pt-PT') + (counterUnit ? ' ' + counterUnit : '') + ' · ' + new Date(latestReading.occurred_at).toLocaleDateString('pt-PT') + (Number(latestReading.odometer_reading) >= Number(plan.due_odometer) ? ' · Limite atingido' : ' · Faltam ' + (Number(plan.due_odometer) - Number(latestReading.odometer_reading)).toLocaleString('pt-PT') + ' unidades') : 'Sem leitura de contador registada.'}</p>}
               {overdue && <p className="mt-1 text-xs font-medium text-destructive">Motivo: {overdueReasons}.</p>}
-              {odometerQuery.isError && plan.due_odometer !== null && <p className="mt-1 text-xs text-destructive">Não foi possível verificar o odómetro.</p>}
+              {odometerQuery.isError && plan.due_odometer !== null && <p className="mt-1 text-xs text-destructive">Não foi possível verificar o contador.</p>}
               {plan.notes && <p className="mt-1 text-xs text-muted-foreground">{plan.notes}</p>}
               {plan.completed_at && <p className="mt-1 text-xs text-muted-foreground">Concluída em {new Date(plan.completed_at).toLocaleString('pt-PT')}</p>}
             </div>
