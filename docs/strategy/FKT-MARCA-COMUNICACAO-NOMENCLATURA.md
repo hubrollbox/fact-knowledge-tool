@@ -2,8 +2,9 @@
 
 **Documento:** Estratégia de Marca, Comunicação e Nomenclatura  
 **Produto:** FKT  
-**Versão:** 1.0 — oficial  
+**Versão:** 1.1 — oficial  
 **Data de emissão:** dezembro de 2026  
+**Última revisão:** 1 de janeiro de 2027  
 **Dono do documento:** Direcção FKT  
 **Aprovação:** Aprovado pela Direcção FKT em dezembro de 2026  
 **Ciclo de revisão:** semestral, ou sempre que um módulo mude de estado  
