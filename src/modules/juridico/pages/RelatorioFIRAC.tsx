@@ -2,7 +2,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Loader2, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useProcesso } from '../hooks/useProcessos';
-import { usePartes, useFactos, useQuestoes, useConclusoes, useConclusaoSnapshots, useConclusaoEventos } from '../hooks/useFIRAC';
+import { usePartes, useFactos, useFactosDocumentos, useQuestoes, useConclusoes, useConclusaoSnapshots, useConclusaoEventos } from '../hooks/useFIRAC';
 import { useDocumentos } from '../hooks/useDocumentos';
 import { usePrazos } from '../hooks/usePrazos';
 import { useActosProcessuais } from '../hooks/useActosProcessuais';
@@ -21,6 +21,7 @@ export function RelatorioFIRAC() {
   const processoQuery = useProcesso(id);
   const partesQuery = usePartes(id);
   const factosQuery = useFactos(id);
+  const factosDocumentosQuery = useFactosDocumentos(id);
   const questoesQuery = useQuestoes(id);
   const conclusoesQuery = useConclusoes(id);
   const snapshotsQuery = useConclusaoSnapshots(id);
@@ -32,6 +33,7 @@ export function RelatorioFIRAC() {
   const processo = processoQuery.data;
   const partes = partesQuery.data ?? [];
   const factos = factosQuery.data ?? [];
+  const factosDocumentos = factosDocumentosQuery.data ?? [];
   const questoes = questoesQuery.data ?? [];
   const conclusoes = conclusoesQuery.data ?? [];
   const snapshots = snapshotsQuery.data ?? [];
@@ -40,7 +42,7 @@ export function RelatorioFIRAC() {
   const prazos = prazosQuery.data ?? [];
   const actos = actosQuery.data ?? [];
 
-  const queries = [processoQuery, partesQuery, factosQuery, questoesQuery, conclusoesQuery, snapshotsQuery, eventosQuery, documentosQuery, prazosQuery, actosQuery];
+  const queries = [processoQuery, partesQuery, factosQuery, factosDocumentosQuery, questoesQuery, conclusoesQuery, snapshotsQuery, eventosQuery, documentosQuery, prazosQuery, actosQuery];
   if (queries.some(query => query.isLoading)) {
     return <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin" /></div>;
   }
@@ -90,10 +92,17 @@ export function RelatorioFIRAC() {
         <h2>Cronologia processual</h2>
         <p className="report-muted">Elementos ordenados pela data relevante. Quando a data do acto ou acontecimento não está indicada, é apresentada a data de registo como tal.</p>
         {(() => {
+          const evidenceNotesByDocument = new Map<string, string[]>();
+          factosDocumentos.forEach(link => {
+            if (!link.notas?.trim()) return;
+            const fact = factos.find(item => item.id === link.facto_id);
+            const note = `${fact ? `Relação com o facto «${fact.descricao}»` : 'Relação com facto'}: ${link.notas.trim()}`;
+            evidenceNotesByDocument.set(link.documento_id, [...(evidenceNotesByDocument.get(link.documento_id) ?? []), note]);
+          });
           const timeline = [
             ...actos.map(item => ({ id: `acto-${item.id}`, date: item.data_acto ?? item.created_at, label: item.data_acto ? 'Data do acto' : 'Data de registo; data do acto não indicada', title: `${item.tipo}: ${item.titulo}`, detail: item.referencia ?? item.descricao })),
             ...factos.map(item => ({ id: `facto-${item.id}`, date: item.data_facto ?? item.created_at, label: item.data_facto ? 'Data do acontecimento' : 'Data de registo; data do acontecimento não indicada', title: item.descricao, detail: item.origem })),
-            ...documentos.map(item => ({ id: `doc-${item.id}`, date: item.data_documento ?? item.created_at, label: item.data_documento ? 'Data do documento' : 'Data de registo; data documental não indicada', title: item.nome, detail: item.categoria })),
+            ...documentos.map(item => ({ id: `doc-${item.id}`, date: item.data_documento ?? item.created_at, label: item.data_documento ? 'Data do documento' : 'Data de registo; data documental não indicada', title: item.nome, detail: [item.categoria, ...(evidenceNotesByDocument.get(item.id) ?? [])].filter(Boolean).join(' · ') })),
             ...prazos.map(item => ({ id: `prazo-${item.id}`, date: item.data_limite, label: 'Data-limite', title: item.descricao, detail: `Estado: ${item.estado}` })),
             ...eventos.map(item => ({ id: `revisao-${item.id}`, date: item.created_at, label: 'Data do registo de auditoria', title: `Conclusão: ${String(item.evento).replace(/_/g, ' ')}`, detail: item.notas }))
           ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
@@ -108,7 +117,7 @@ export function RelatorioFIRAC() {
 
       {!requestedQuestionId && <section>
         <h2>Documentos e evidências</h2>
-        {documentos.length ? <ul>{documentos.map(item => <li key={item.id}>{item.nome} — {item.categoria}{item.data_documento ? ` · ${dataPt(item.data_documento)}` : ''}{item.notas ? ` · ${item.notas}` : ''}</li>)}</ul> : <p className="report-muted">Sem documentos registados.</p>}
+        {documentos.length ? <ul>{documentos.map(item => <li key={item.id}>{item.nome} — {item.categoria}{item.data_documento ? ` · ${dataPt(item.data_documento)}` : ''}{item.notas ? ` · ${item.notas}` : ''}{factosDocumentos.filter(link => link.documento_id === item.id).map(link => { const fact = factos.find(entry => entry.id === link.facto_id); return ` · ${fact ? `Associado ao facto «${fact.descricao}»` : 'Associado a um facto'}${link.notas?.trim() ? ` — Relação: ${link.notas.trim()}` : ''}`; }).join('')}</li>)}</ul> : <p className="report-muted">Sem documentos registados.</p>}
       </section>}
 
       {!requestedQuestionId && <section>
