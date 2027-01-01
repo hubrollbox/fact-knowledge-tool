@@ -319,7 +319,7 @@ export default function CoreAgendaPage() {
               {calendarDays.map(({ date, day, inMonth }) => {
                 const count = items.filter(item => item.date === date).length;
                 const selected = selectedDate === date;
-                return <button key={date} type="button" onClick={() => setSelectedDate(date)} aria-pressed={selected} className={`min-h-16 border-b border-r p-1 text-left transition-colors hover:bg-accent sm:min-h-24 sm:p-2 ${viewMode === 'day' ? 'min-h-24' : ''} ${!inMonth && viewMode === 'month' ? 'bg-muted/20 text-muted-foreground' : ''} ${selected ? 'bg-primary/10 ring-2 ring-inset ring-primary' : ''}`}>
+                return <button key={date} type="button" onClick={() => { setSelectedDate(date); if (viewMode === 'month' && !inMonth) setVisibleMonth(new Date(day.getFullYear(), day.getMonth(), 1)); }} aria-pressed={selected} className={`min-h-16 border-b border-r p-1 text-left transition-colors hover:bg-accent sm:min-h-24 sm:p-2 ${viewMode === 'day' ? 'min-h-24' : ''} ${!inMonth && viewMode === 'month' ? 'bg-muted/20 text-muted-foreground' : ''} ${selected ? 'bg-primary/10 ring-2 ring-inset ring-primary' : ''}`}>
                   <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs ${date === today ? 'bg-primary text-primary-foreground font-semibold' : ''}`}>{day.getDate()}</span>
                   {count > 0 && <span className="mt-1 block truncate text-[10px] font-medium text-primary sm:text-xs">{count} {count === 1 ? 'evento' : 'eventos'}</span>}
                 </button>;
