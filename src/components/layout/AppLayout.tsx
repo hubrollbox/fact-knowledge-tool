@@ -490,6 +490,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               <NavLink to={workItems[0].href} end={workItems[0].exact} className={({ isActive }) => cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors', isActive || itemIsActive(location.pathname, workItems[0]) ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted')}>
                 <CalendarDays className="h-4 w-4" />Agenda
               </NavLink>
+            </div>
             <div className="flex flex-row items-center gap-1"><NavLink to={'/registos'} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"><Building2 className="h-4 w-4" />Registos</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("information")} aria-expanded={openModules.includes("information")} aria-label="Expandir ou recolher Registos" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("information") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
             {openModules.includes("information") && informationItems.map(item => (
               <NavLink key={item.href} to={item.href} end={item.exact}
