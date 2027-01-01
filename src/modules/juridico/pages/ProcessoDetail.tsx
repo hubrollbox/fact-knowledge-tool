@@ -20,7 +20,7 @@ import { format, parseISO } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -61,9 +61,21 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
   const { data: prazos } = usePrazos(processoId);
   const update = useUpdateProcesso();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('resumo');
+  const [searchParams] = useSearchParams();
+  const requestedTab = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState(requestedTab || 'resumo');
   const [pendingAnchor, setPendingAnchor] = useState<string | null>(null);
   const isProcessoJudicial = processo?.tipo_dossier === 'processo_judicial_administrativo';
+
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    const hash = window.location.hash.slice(1);
+    const allowedTabs = ['resumo', 'cronologia', 'actos', 'factos', 'questoes', 'fontes', 'analise', 'conclusoes', 'partes', 'documentos', 'prazos'];
+    if (tab && allowedTabs.includes(tab)) {
+      setActiveTab(tab);
+      if (hash) setPendingAnchor(hash);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (!pendingAnchor) return;
