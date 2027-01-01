@@ -8877,6 +8877,7 @@ export type Database = {
       juridico_clientes: {
         Row: {
           contacto: string | null
+          core_entity_id: string | null
           created_at: string
           created_by: string | null
           email: string | null
@@ -8890,6 +8891,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           contacto?: string | null
+          core_entity_id?: string | null
           created_at?: string
           created_by?: string | null
           email?: string | null
@@ -8913,6 +8915,13 @@ export type Database = {
           workspace_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "juridico_clientes_core_entity_workspace_fk"
+            columns: ["core_entity_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_entities"
+            referencedColumns: ["id", "workspace_id"]
+          },
           {
             foreignKeyName: "juridico_clientes_workspace_id_fkey"
             columns: ["workspace_id"]
