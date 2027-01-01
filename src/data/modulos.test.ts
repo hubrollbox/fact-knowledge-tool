@@ -38,6 +38,13 @@ describe('public module catalogue', () => {
     expect(compliance?.faq?.some((item) => item.q === 'O FKT Conformidade garante conformidade com o RGPD?')).toBe(true);
   });
 
+  it('keeps Fleet operationally implemented but gated by Global Admin activation', () => {
+    const fleet = getModulo('fleet');
+    expect(fleet?.publicStatus).toBe('available');
+    expect(fleet?.availability).toBe('admin');
+    expect(fleet?.activationStatus).toBe('enabled');
+  });
+
   it('does not classify the available Fleet module as a controlled pilot', () => {
     const requestableModules = modulos
       .filter((modulo) =>
