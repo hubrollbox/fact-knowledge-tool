@@ -138,7 +138,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
         {isProcessoJudicial && <TabsContent value="actos"><ActosProcessuaisTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>}
 
         {/* Tab Análise */}
-        <TabsContent value="factos"><FactosTab processoId={processoId} /></TabsContent>
+        <TabsContent value="factos"><FactosTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>
         <TabsContent value="questoes"><QuestoesTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>
         <TabsContent value="fontes"><FontesTab processoId={processoId} /></TabsContent>
         <TabsContent value="analise"><div className="space-y-4"><AplicacoesTab processoId={processoId} onNavigate={navigateTo} /><AnaliseTab processo={processo} onUpdate={update} /></div></TabsContent>
@@ -150,7 +150,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
         </TabsContent>
 
         {/* Tab Documentos */}
-        <TabsContent value="documentos"><DocumentosTab processoId={processoId} /></TabsContent>
+        <TabsContent value="documentos"><DocumentosTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>
 
         {/* Tab Prazos */}
         {isProcessoJudicial && <TabsContent value="prazos">
