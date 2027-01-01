@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 
 type ReportSource = 'entities' | 'receivables' | 'payables' | 'catalog';
@@ -16,6 +17,8 @@ type FinanceItem = { id: string; item_type: string; description: string; entity_
 type Allocation = { item_id: string; amount: number };
 type CatalogItem = { id: string; item_type: string; reference: string | null; name: string; description: string | null; category_id: string | null; base_price: number | null; currency_code: string | null; is_active: boolean };
 type CatalogCategory = { id: string; name: string; applies_to: string; is_active: boolean };
+type FinanceCapabilityClient = { rpc: (fn: 'fkt_finance_can', args: { _workspace_id: string; _capability: 'view_finance' }) => PromiseLike<{ data: boolean | null; error: { message: string } | null }> };
+const financeCapabilityDb = supabase as unknown as FinanceCapabilityClient;
 
 const sourceLabels: Record<ReportSource, string> = {
   entities: 'Entidades',
@@ -47,6 +50,20 @@ export default function Relatorios() {
   const [catalogStatus, setCatalogStatus] = useState('all');
   const [onlyOverdue, setOnlyOverdue] = useState(false);
   const workspaceId = workspace?.id ?? null;
+  const financeCapabilityQuery = useQuery({
+    queryKey: ['reports-finance-capability', workspaceId, 'view_finance'],
+    enabled: !!workspaceId,
+    queryFn: async () => {
+      const { data, error } = await financeCapabilityDb.rpc('fkt_finance_can', {
+        _workspace_id: workspaceId!,
+        _capability: 'view_finance',
+      });
+      if (error) throw error;
+      return data === true;
+    },
+    staleTime: 30_000,
+  });
+  const canViewFinance = financeCapabilityQuery.data === true;
   const minPrice = minimum.trim() === '' ? null : Number(minimum.replace(',', '.'));
   const maxPrice = maximum.trim() === '' ? null : Number(maximum.replace(',', '.'));
   const invalidPriceRange = source === 'catalog' && (
@@ -68,21 +85,14 @@ export default function Relatorios() {
   });
   const financeQuery = useQuery({
     queryKey: ['reports-core-finance', workspaceId, source],
-    enabled: !!workspaceId && (source === 'receivables' || source === 'payables'),
+    enabled: !!workspaceId && canViewFinance && (source === 'receivables' || source === 'payables'),
     queryFn: async () => {
-      const [{ data: items, error: itemsError }, { data: allocations, error: allocationsError }, { data: entities, error: entitiesError }] = await Promise.all([
-        supabase.from('finance_items').select('id,item_type,description,entity_id,asset_code,amount,due_date,status').eq('workspace_id', workspaceId!).eq('status', 'open').eq('item_type', source === 'receivables' ? 'receivable' : 'payable').order('due_date'),
-        supabase.from('finance_allocations').select('item_id,amount').eq('workspace_id', workspaceId!),
-        supabase.from('core_entities').select('id,name,entity_type,email,phone,tax_id,address').eq('workspace_id', workspaceId!),
+      const [items, allocations, entities] = await Promise.all([
+        fetchAllPages<FinanceItem>((from, to) => supabase.from('finance_items').select('id,item_type,description,entity_id,asset_code,amount,due_date,status').eq('workspace_id', workspaceId!).eq('status', 'open').eq('item_type', source === 'receivables' ? 'receivable' : 'payable').order('id', { ascending: true }).range(from, to)),
+        fetchAllPages<Allocation>((from, to) => supabase.from('finance_allocations').select('id,item_id,amount').eq('workspace_id', workspaceId!).order('id', { ascending: true }).range(from, to)),
+        fetchAllPages<Entity>((from, to) => supabase.from('core_entities').select('id,name,entity_type,email,phone,tax_id,address').eq('workspace_id', workspaceId!).order('id', { ascending: true }).range(from, to)),
       ]);
-      if (itemsError) throw itemsError;
-      if (allocationsError) throw allocationsError;
-      if (entitiesError) throw entitiesError;
-      return {
-        items: (items ?? []) as FinanceItem[],
-        allocations: (allocations ?? []) as Allocation[],
-        entities: (entities ?? []) as Entity[],
-      };
+      return { items, allocations, entities };
     },
   });
   const catalogQuery = useQuery({
@@ -151,8 +161,8 @@ export default function Relatorios() {
     }));
   }, [source, entitiesQuery.data, financeQuery.data, catalogQuery.data, categoriesQuery.data, search, entityType, catalogType, catalogCategory, catalogStatus, currency, minimum, maximum, onlyOverdue]);
 
-  const loading = modulesLoading || entitiesQuery.isLoading || financeQuery.isLoading || catalogQuery.isLoading || categoriesQuery.isLoading;
-  const error = entitiesQuery.error || financeQuery.error || catalogQuery.error || categoriesQuery.error;
+  const loading = modulesLoading || (source === 'receivables' || source === 'payables' ? financeCapabilityQuery.isLoading : false) || entitiesQuery.isLoading || financeQuery.isLoading || catalogQuery.isLoading || categoriesQuery.isLoading;
+  const error = entitiesQuery.error || financeQuery.error || catalogQuery.error || categoriesQuery.error || financeCapabilityQuery.error;
   const headers = source === 'entities'
     ? ['Nome', 'Tipo', 'NIF', 'Email', 'Telefone', 'Morada']
     : source === 'catalog'
@@ -190,8 +200,7 @@ export default function Relatorios() {
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="entities">Entidades</SelectItem>
-                      <SelectItem value="receivables">Valores a receber</SelectItem>
-                      <SelectItem value="payables">Valores a pagar</SelectItem>
+                      {canViewFinance && <><SelectItem value="receivables">Valores a receber</SelectItem><SelectItem value="payables">Valores a pagar</SelectItem></>}
                       <SelectItem value="catalog">Produtos e serviços</SelectItem>
                     </SelectContent>
                   </Select>
@@ -223,6 +232,7 @@ export default function Relatorios() {
             </CardHeader>
             <CardContent>
               {isModulesError && <p role="alert" className="mb-3 text-sm text-destructive">Não foi possível confirmar os módulos activos.</p>}
+              {financeCapabilityQuery.isError && <p role="alert" className="mb-3 text-sm text-destructive">Não foi possível confirmar as permissões da Tesouraria; as consultas financeiras foram ocultadas.</p>}
               {error && <p role="alert" className="text-sm text-destructive">A consulta foi recusada ou não pôde ser carregada. Confirme as permissões atribuídas.</p>}
               {invalidPriceRange && <p role="alert" className="text-sm text-destructive">Indique valores numéricos válidos e confirme que o preço mínimo não excede o máximo.</p>}
               {loading ? <p className="text-sm text-muted-foreground">A carregar…</p> : error ? null : rows.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Não existem registos para os filtros seleccionados.</p> : (
