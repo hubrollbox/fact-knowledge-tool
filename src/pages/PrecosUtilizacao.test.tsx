@@ -32,10 +32,10 @@ describe('Preços e utilização — FKT', () => {
 
     const main = screen.getByRole('main');
     expect(main).toHaveTextContent(/1 utilizador/);
-    expect(main).toHaveTextContent(/1 workspace/);
+    expect(main).toHaveTextContent(/1 espaço de trabalho/);
     expect(main).toHaveTextContent(/5 GB/);
     expect(main).toHaveTextContent(/Até 5 utilizadores/);
-    expect(main).toHaveTextContent(/Até 3 workspaces/);
+    expect(main).toHaveTextContent(/Até 3 espaços de trabalho/);
     expect(main).toHaveTextContent(/50 GB/);
     expect(main).toHaveTextContent(/Desde 10 utilizadores/);
     expect(main).toHaveTextContent(/Definidos por contrato/);
