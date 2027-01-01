@@ -25,6 +25,8 @@ export function PublicHeader() {
               <Link to="/sobre" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Sobre</Link>
               <Link to="/como-funciona" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Ver como funciona</Link>
               <Link to="/novidades" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Novidades</Link>
+              <Link to="/portal-info" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Portal</Link>
+              <Link to="/portal" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Aceder ao Portal</Link>
             </div>
           </div>
           <div className="group relative">
@@ -37,12 +39,6 @@ export function PublicHeader() {
             <Button asChild variant="ghost" size="sm"><Link to="/precos" aria-haspopup="true">Preços</Link></Button>
             <div className="absolute left-0 top-full z-50 hidden min-w-44 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md group-hover:block group-focus-within:block">
               <Link to="/precos/programa-fundador" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Programa Fundador</Link>
-            </div>
-          </div>
-          <div className="group relative">
-            <Button asChild variant="ghost" size="sm"><Link to="/portal-info" aria-haspopup="true">FKT Portal</Link></Button>
-            <div className="absolute left-0 top-full z-50 hidden min-w-44 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md group-hover:block group-focus-within:block">
-              <Link to="/portal" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Aceder ao Portal</Link>
             </div>
           </div>
           <Button asChild variant="ghost" size="sm"><Link to="/downloads">Downloads</Link></Button>
@@ -63,12 +59,12 @@ export function PublicHeader() {
                 <SheetClose asChild><Link to="/sobre" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Sobre</Link></SheetClose>
                 <SheetClose asChild><Link to="/como-funciona" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Ver como funciona</Link></SheetClose>
                 <SheetClose asChild><Link to="/novidades" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Novidades</Link></SheetClose>
+                <SheetClose asChild><Link to="/portal-info" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Portal</Link></SheetClose>
+                <SheetClose asChild><Link to="/portal" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Aceder ao Portal</Link></SheetClose>
                 <SheetClose asChild><Link to="/modulos" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Aplicações</Link></SheetClose>
                 <SheetClose asChild><Link to="/aplicacoes/addons" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Add-ons</Link></SheetClose>
                 <SheetClose asChild><Link to="/precos" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Preços</Link></SheetClose>
                 <SheetClose asChild><Link to="/precos/programa-fundador" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Programa Fundador</Link></SheetClose>
-                <SheetClose asChild><Link to="/portal-info" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">FKT Portal</Link></SheetClose>
-                <SheetClose asChild><Link to="/portal" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Aceder ao Portal</Link></SheetClose>
                 <SheetClose asChild><Link to="/downloads" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Downloads</Link></SheetClose>
                 <SheetClose asChild><Link to="/ajuda-suporte" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Suporte</Link></SheetClose>
                 <SheetClose asChild><Link to="/contacto" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Contacto</Link></SheetClose>
