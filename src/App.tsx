@@ -22,7 +22,6 @@ const LandingPage = lazy(() => import("./pages/LandingPage"));
 const PrecosUtilizacao = lazy(() => import("./pages/PrecosUtilizacao"));
 const ComoFunciona = lazy(() => import("./pages/ComoFunciona"));
 const ProgramaFundador = lazy(() => import("./pages/ProgramaFundador"));
-const Novidades = lazy(() => import("./pages/Novidades"));
 const Login = lazy(() => import("./pages/Login"));
 const PortalHome = lazy(() => import("./pages/portal/PortalHome"));
 const PortalAcceptInvitation = lazy(() => import("./pages/portal/PortalAcceptInvitation"));
