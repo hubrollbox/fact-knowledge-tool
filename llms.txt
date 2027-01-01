@@ -37,7 +37,7 @@ A descrição de um módulo representa o seu âmbito e não prova disponibilidad
 
 ## Modelo comercial
 
-O FKT Core é gratuito permanentemente. Solo, Pro e Enterprise são níveis comerciais transversais. Os módulos especializados são contratados separadamente quando estiverem disponíveis. O armazenamento tem capacidade base por enquadramento comercial e poderá ser aumentado através de um addon associado ao workspace; quotas, preços e disponibilidade ainda não estão aprovados.
+O FKT Core é gratuito permanentemente. Os níveis comerciais transversais têm os seguintes preços base, sem IVA: Solo 19 €/mês ou 190 €/ano; Pro 59 €/mês ou 590 €/ano; Enterprise desde 199 €/mês ou 1 990 €/ano. A modalidade anual corresponde ao pagamento de 10 mensalidades. Os módulos especializados são contratados separadamente, como add-ons; os preços dos módulos e do armazenamento adicional permanecem por definir. O Programa Fundador é limitado aos primeiros 20 clientes elegíveis: 3 meses gratuitos na subscrição base e, depois, 50% de desconto enquanto a subscrição base se mantiver activa sem interrupção. O benefício abrange apenas Solo, Pro ou Enterprise.
 
 ## Limites de interpretação
 
