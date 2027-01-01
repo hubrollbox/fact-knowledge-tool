@@ -231,3 +231,13 @@ Esta nota formaliza a direcção de domínio para a issue #1123. As propostas de
 - A listagem apresenta a entidade Core associada quando esta está disponível no resultado do workspace.
 - Implementação nos commits `a908866`, `99c96d9` e `9a1a9d1` da `main`.
 - A validação estática confirma os campos e a consulta usados pela interface. Não há ainda build/teste autenticado confirmado; o estado combinado do commit mais recente mostra falha Vercel com destino `build-rate-limit`. Não foi possível confirmar execução dos workflows GitHub para estes commits.
+
+
+### Dossier tipificado — primeiro incremento de F1 — 01/01/2027
+
+- Migration `20270101010000_fkt_lex_typed_dossiers.sql` acrescenta `tipo_dossier` com default `processo_judicial_administrativo` e constraint explícita para os sete tipos definidos na secção 2. A coluna `tipo` mantém a natureza processual anterior (`civel`, `penal`, `administrativo`, `laboral`, `outro`); não foi alargada nem reutilizada como categoria de dossier.
+- `ProcessoNovoDialog` permite escolher o tipo de dossier. Natureza e tribunal só são recolhidos para processo judicial/administrativo; ao mudar para outro tipo, os campos processuais são limpos.
+- Dashboard, cartões e detalhe passaram a usar a terminologia «dossier». O detalhe oculta actos e prazos processuais nos tipos não processuais, mantendo a estrutura comum de factos, questões, fontes, análise, conclusões, partes e documentos.
+- Compatibilidade pretendida: tabela `juridico_processos` preservada; default aplicado aos registos existentes; campos processuais antigos mantidos e não reinterpretados.
+- Commits de implementação: `6a54747`, `303a8ec`, `0958dc4`, `168f98b`, `437d4e0`, `a8626f2`, `a5bbd0d`, `1d51cda`, `549109f`, `e583916`, `4eb5161`.
+- Limites: migration ainda não aplicada à Supabase remota; sem build, CI ou teste autenticado confirmado. Os novos tipos estão disponíveis no código, mas não podem ser considerados operacionais até a migration ser aplicada e o fluxo ser validado.
