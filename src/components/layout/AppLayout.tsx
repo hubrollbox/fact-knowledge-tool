@@ -51,9 +51,9 @@ const organizationItems: NavigationItem[] = [
 
 const financePrimary: NavigationItem = { label: 'Tesouraria', href: '/finance', icon: Wallet, exact: true };
 const financeLinks: NavigationItem[] = [
-  { label: 'Operação', href: '/finance?tab=operacao', icon: Wallet, exact: true },
-  { label: 'Contas', href: '/finance?tab=contas', icon: Building2, exact: true },
-  { label: 'Banco e documentos', href: '/finance?tab=banco', icon: Landmark, exact: true },
+  { label: 'Operação', href: '/finance/operacao', icon: Wallet, exact: true },
+  { label: 'Contas', href: '/finance/contas', icon: Building2, exact: true },
+  { label: 'Banco e documentos', href: '/finance/banco', icon: Landmark, exact: true },
 ];
 const reportsItem: NavigationItem = { label: 'Relatórios', href: '/relatorios', icon: FileText, exact: true };
 
@@ -112,22 +112,10 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
 };
 
 function itemIsActive(pathname: string, item: NavigationItem, search = '') {
-  if (item.href.startsWith('/finance?tab=')) {
-    const expectedTab = new URLSearchParams(item.href.split('?')[1]).get('tab');
-    return pathname === '/finance' && new URLSearchParams(search).get('tab') === expectedTab;
-  }
+  if (item.href.startsWith('/finance/')) return pathname === item.href;
   if (item.href === '/dashboard') return pathname === '/dashboard';
-
-  const module = Object.values(moduleNavigation).find(({ primary }) => primary.href === item.href);
-  if (module) {
-    if (pathname === item.href) return true;
-    const childIsActive = module.links.some(link =>
-      pathname === link.href || pathname.startsWith(`${link.href}/`)
-    );
-    return pathname.startsWith(`${item.href}/`) && !childIsActive;
-  }
-
-  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  if (item.exact) return pathname === item.href;
+  return pathname === item.href || pathname.startsWith(item.href + '/');
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
@@ -221,7 +209,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     if (workItems.some(item => itemIsActive(path, item)) || itemIsActive(path, tasksItem)) groups.push('work');
     if (informationItems.some(item => itemIsActive(path, item))) groups.push('information');
     if (organizationItems.some(item => itemIsActive(path, item))) groups.push('organization');
-    if (path === '/finance') groups.push('finance');
+    if (path === '/finance' || path.startsWith('/finance/')) groups.push('finance');
 
     const activeModule = moduleGroups.find(group =>
       path === group.primary.href || path.startsWith(`${group.primary.href}/`)
@@ -413,7 +401,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             {openModules.includes("organization") && organizationItems.map(item => <DesktopLink key={item.href} item={item} />)}
             <section className="space-y-1">
               <div className="flex min-w-0 items-center gap-1">
-                <NavLink to={financePrimary.href} end={financePrimary.exact} title={financePrimary.label} className={cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors', location.pathname === '/finance' ? 'bg-primary text-primary-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground')}>
+                <NavLink to={financePrimary.href} end={financePrimary.exact} title={financePrimary.label} className={cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors', (location.pathname === '/finance') ? 'bg-primary text-primary-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground')}>
                   <financePrimary.icon className="h-4 w-4 shrink-0" />
                   {!sidebarCollapsed && <span className="truncate">{financePrimary.label}</span>}
                 </NavLink>
