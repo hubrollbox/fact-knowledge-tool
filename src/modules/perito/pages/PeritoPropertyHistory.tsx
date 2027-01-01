@@ -467,21 +467,18 @@ export function PeritoPropertiesDirectory() {
     queryKey: ['perito-properties-directory', workspace?.id],
     enabled: !!workspace?.id,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_properties')
+      return fetchAllPages<Pick<PropertyRecord, 'id' | 'address' | 'postal_code' | 'locality' | 'property_type' | 'created_at'>>((from, to) => (supabase as any).from('perito_properties')
         .select('id,address,postal_code,locality,property_type,created_at')
-        .eq('workspace_id', workspace!.id).order('address');
-      if (error) throw error;
-      return (data ?? []) as Array<Pick<PropertyRecord, 'id' | 'address' | 'postal_code' | 'locality' | 'property_type' | 'created_at'>>;
+        .eq('workspace_id', workspace!.id).order('address').order('id').range(from, to));
     },
   });
   const linksQuery = useQuery({
     queryKey: ['perito-properties-directory-links', workspace?.id],
     enabled: !!workspace?.id,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_case_properties')
-        .select('property_id').eq('workspace_id', workspace!.id);
-      if (error) throw error;
-      return (data ?? []) as Array<{ property_id: string }>;
+      return fetchAllPages<{ property_id: string }>((from, to) => (supabase as any).from('perito_case_properties')
+        .select('property_id').eq('workspace_id', workspace!.id)
+        .order('property_id').order('case_id').range(from, to));
     },
   });
   const counts = useMemo(() => {
