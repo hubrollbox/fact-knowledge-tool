@@ -185,19 +185,19 @@ export default function LandingPage() {
                 <HardHat className="mb-4 h-6 w-6 text-primary" />
                 <h3 className="font-semibold">Fiscalização de obra</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Organização de trabalho, acompanhamento de assuntos e relação entre registos e evidências de obra.</p>
-                <Link to="/modulos/obras" className="mt-4 inline-flex items-center text-sm font-medium text-primary hover:underline">Conhecer Obras <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                <Link to="/modulos/obras" className="mt-4 inline-flex items-center text-sm font-medium text-primary hover:underline">Conhecer FKT Obras <ArrowRight className="ml-2 h-4 w-4" /></Link>
               </article>
               <article className="rounded-lg border border-border bg-card p-6">
                 <ClipboardList className="mb-4 h-6 w-6 text-primary" />
                 <h3 className="font-semibold">Segurança alimentar</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Registo e acompanhamento de verificações e evidências no contexto de procedimentos HACCP.</p>
-                <Link to="/modulos/inspect" className="mt-4 inline-flex items-center text-sm font-medium text-primary hover:underline">Conhecer Inspect <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                <Link to="/modulos/inspect" className="mt-4 inline-flex items-center text-sm font-medium text-primary hover:underline">Conhecer FKT Inspeção <ArrowRight className="ml-2 h-4 w-4" /></Link>
               </article>
               <article className="rounded-lg border border-border bg-card p-6">
                 <FileText className="mb-4 h-6 w-6 text-primary" />
                 <h3 className="font-semibold">Vistoria imobiliária</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Organização de processos de vistoria, observações técnicas e evidência associada.</p>
-                <Link to="/modulos/perito" className="mt-4 inline-flex items-center text-sm font-medium text-primary hover:underline">Conhecer Perito <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                <Link to="/modulos/perito" className="mt-4 inline-flex items-center text-sm font-medium text-primary hover:underline">Conhecer FKT Vistoria <ArrowRight className="ml-2 h-4 w-4" /></Link>
               </article>
             </div>
           </div>
@@ -234,7 +234,7 @@ export default function LandingPage() {
             <p className="leading-relaxed text-muted-foreground">O FKT Core assegura a gestão transversal. Os módulos especializados acrescentam processos próprios, partilhando a mesma plataforma, conta e espaço de trabalho.</p>
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
               <Button asChild size="lg"><Link to="/login?mode=register">Criar conta FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-              <Button asChild size="lg" variant="outline"><Link to="/modulos">Conhecer os módulos</Link></Button>
+              <Button asChild size="lg" variant="outline"><Link to="/aplicacoes">Conhecer os módulos</Link></Button>
             </div>
           </div>
         </section>
