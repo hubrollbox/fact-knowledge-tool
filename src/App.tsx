@@ -59,7 +59,6 @@ const Gestao = lazy(() => import("./pages/gestao/Gestao"));
 const AceitarConviteWorkspace = lazy(() => import("./pages/AceitarConviteWorkspace"));
 const Clientes = lazy(() => import("./pages/gestao/Clientes"));
 const Arquivo = lazy(() => import("./pages/gestao/Arquivo"));
-const Relatorios = lazy(() => import("./pages/gestao/Relatorios"));
 const Perfil = lazy(() => import("./pages/gestao/Perfil"));
 const Definicoes = lazy(() => import("./pages/gestao/Definicoes"));
 const PortalAccessManagement = lazy(() => import("./pages/gestao/PortalAccessManagement"));
@@ -187,7 +186,7 @@ const App = () => (
             <Route path="/gestao" element={<ProtectedRoute requireWorkspaceOwner><Gestao /></ProtectedRoute>} />
             <Route path="/gestao/clientes" element={<ProtectedRoute><Clientes /></ProtectedRoute>} />
             <Route path="/gestao/arquivo" element={<ProtectedRoute><Arquivo /></ProtectedRoute>} />
-            <Route path="/gestao/relatorios" element={<ProtectedRoute><Relatorios /></ProtectedRoute>} />
+            <Route path="/gestao/relatorios" element={<Navigate to="/juridico" replace />} />
             <Route path="/finance" element={<ProtectedRoute><Tesouraria /></ProtectedRoute>} />
             <Route path="/gestao/tesouraria" element={<Navigate to="/finance" replace />} />
             <Route path="/gestao/pedidos-piloto" element={<ProtectedRoute allowNoWorkspace><AdminRoute><PedidosPiloto /></AdminRoute></ProtectedRoute>} />
