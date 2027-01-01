@@ -12,7 +12,7 @@ import { Printer } from 'lucide-react';
 import { fetchAllPages } from '@/lib/fetchAllPages';
 
 type Report = { id: string; title: string; status: string; created_at: string };
-type Version = { id: string; report_id: string; version_number: number; status: string; issued_at: string | null; created_at: string; content_snapshot: Record<string, unknown> };
+type Version = { id: string; report_id: string; version_number: number; status: string; issued_at: string | null; created_at: string; content_snapshot: unknown };
 
 const reportStatus: Record<string, string> = { draft: 'Rascunho', in_review: 'Em revisão', issued: 'Emitido', superseded: 'Substituído' };
 
