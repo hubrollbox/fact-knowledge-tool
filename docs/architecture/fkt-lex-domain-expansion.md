@@ -279,3 +279,12 @@ Esta nota formaliza a direcção de domínio para a issue #1123. As propostas de
 - A correspondência aproximada por nome continua a ser aviso para revisão humana; não é bloqueada automaticamente para evitar falsos positivos. A verificação cobre operações através desta RPC, não todos os fluxos genéricos de criação de entidades do Core.
 - Commits: `34a02e0`, `158d18b`.
 - A migration não foi aplicada remotamente e o pgTAP não foi executado. Não declarar a prevenção operacionalmente validada até à execução dos testes e validação autenticada.
+
+### Proveniência do autor dos documentos Lex — 01/01/2027
+
+- A tabela `juridico_documentos` passa a expor `created_by` como referência ao utilizador que submeteu o ficheiro.
+- O autor é recuperado de `private.fkt_lex_document_uploads.actor_id`, registo criado antes da análise antimalware. Não se usa `auth.uid()` no contexto `service_role`.
+- A migration preenche os registos históricos que ainda tenham correspondência no contexto privado e instala um trigger que exige essa correspondência para novos documentos.
+- A autoria é preservada independentemente do utilizador que executa o processo técnico de finalização; documentos legados sem registo privado mantêm `created_by` nulo.
+- Migration: `20270101030000_fkt_lex_document_author_provenance.sql`; teste estrutural acrescentado a `fkt_vault_lex_document_quarantine.test.sql`.
+- A migration não foi aplicada remotamente e o teste ainda não foi executado. A autoria não deve ser considerada operacionalmente validada até à execução do pgTAP e validação funcional.
