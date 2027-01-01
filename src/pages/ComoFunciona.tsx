@@ -8,10 +8,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { setPublicPageMetadata } from '@/lib/seo';
 
 const steps = [
-  { number: '01', icon: ClipboardList, title: 'Registar', description: 'Registe actividades, observações, ocorrências e tarefas no contexto do trabalho a que pertencem.' },
-  { number: '02', icon: FolderKanban, title: 'Organizar', description: 'Relacione informação com entidades, projectos e assuntos; associe opcionalmente cada tarefa a um ou vários projectos.' },
-  { number: '03', icon: FileCheck2, title: 'Reunir evidência', description: 'Associe documentos, fotografias e outros registos para preservar o contexto e o histórico.' },
-  { number: '04', icon: Scale, title: 'Analisar e decidir', description: 'Consulte o que foi registado, acompanhe tarefas e use a informação reunida como apoio à decisão profissional.' },
+  { number: '01', icon: ClipboardList, title: 'Criar o contexto', description: 'Abra o espaço de trabalho e registe as entidades, projectos e assuntos que identificam a actividade.' },
+  { number: '02', icon: FolderKanban, title: 'Executar o trabalho', description: 'Crie tarefas, registos e processos e atribua responsabilidades de acordo com as permissões.' },
+  { number: '03', icon: FileCheck2, title: 'Manter o histórico', description: 'Associe documentos e observações aos registos correspondentes, respeitando as capacidades disponíveis em cada área.' },
+  { number: '04', icon: Scale, title: 'Acompanhar e decidir', description: 'Consulte o histórico, acompanhe responsabilidades e fundamente decisões na informação disponível.' },
 ];
 
 export default function ComoFunciona() {
@@ -44,12 +44,12 @@ export default function ComoFunciona() {
           <div className="space-y-3">
             <Smartphone className="h-7 w-7 text-primary" />
             <h2 className="text-2xl font-bold">Campo</h2>
-            <p className="text-sm leading-relaxed text-muted-foreground">A dimensão de trabalho no terreno, através de dispositivos móveis. As operações disponíveis dependem da aplicação e do módulo utilizado.</p>
+            <p className="text-sm leading-relaxed text-muted-foreground">Aplicação móvel orientada ao registo e consulta no local. As operações disponíveis dependem do módulo e das permissões.</p>
           </div>
           <div className="space-y-3">
             <Monitor className="h-7 w-7 text-primary" />
             <h2 className="text-2xl font-bold">Escritório</h2>
-            <p className="text-sm leading-relaxed text-muted-foreground">A dimensão de organização, consulta e acompanhamento num ecrã de maior dimensão. Campo e Escritório pertencem à mesma plataforma e ao mesmo espaço de trabalho.</p>
+            <p className="text-sm leading-relaxed text-muted-foreground">Aplicação para organizar, consultar e acompanhar o trabalho num ecrã de maior dimensão. Utiliza a mesma conta e os mesmos dados que o FKT Campo.</p>
           </div>
         </div>
         <p className="mx-auto mt-8 max-w-5xl text-xs leading-relaxed text-muted-foreground">A disponibilidade de cada operação varia por módulo e versão. O funcionamento offline não é uma capacidade geral garantida em toda a plataforma.</p>
