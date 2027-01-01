@@ -223,8 +223,10 @@ export function PartesTab({ processoId }: { processoId: string }) {
   );
 }
 
-export function DocumentosTab({ processoId }: { processoId: string }) {
+export function DocumentosTab({ processoId, onNavigate }: { processoId: string; onNavigate?: (tab: string, anchor: string) => void }) {
   const { data: documentos = [], isLoading } = useDocumentos(processoId);
+  const { data: factos = [] } = useFactos(processoId);
+  const { data: factLinks = [] } = useFactosDocumentos(processoId);
   const upload = useUploadDocumento();
   const { workspace } = useModuloActivo();
   const [open, setOpen] = useState(false);
@@ -255,7 +257,7 @@ export function DocumentosTab({ processoId }: { processoId: string }) {
           <div className="space-y-2">
             {documentos.map(doc => (
               <div id={`documento-${doc.id}`} key={doc.id} className="flex items-center justify-between gap-3 rounded-md border p-3">
-                <div className="min-w-0"><div className="flex items-center gap-2"><FileText className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="truncate font-medium">{doc.nome}</span><Badge variant="outline">{doc.ficheiro_url ? 'Disponível' : 'Sem ficheiro'}</Badge></div><p className="text-xs text-muted-foreground">{[doc.categoria, doc.data_documento, `Versão ${doc.versao}`, doc.created_at ? new Date(doc.created_at).toLocaleDateString('pt-PT') : null].filter(Boolean).join(' · ')}</p><AuthorMeta id={doc.ficheiro_url?.split('/')[0] ?? null} />{doc.notas && <p className="text-xs text-muted-foreground">{doc.notas}</p>}</div>
+                <div className="min-w-0"><div className="flex items-center gap-2"><FileText className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="truncate font-medium">{doc.nome}</span><Badge variant="outline">{doc.ficheiro_url ? 'Disponível' : 'Sem ficheiro'}</Badge></div><p className="text-xs text-muted-foreground">{[doc.categoria, doc.data_documento, `Versão ${doc.versao}`, doc.created_at ? new Date(doc.created_at).toLocaleDateString('pt-PT') : null].filter(Boolean).join(' · ')}</p><AuthorMeta id={doc.ficheiro_url?.split('/')[0] ?? null} />{doc.notas && <p className="text-xs text-muted-foreground">{doc.notas}</p>}{factLinks.filter(link => link.documento_id === doc.id).length > 0 && <div className="mt-2 space-y-1"><p className="text-xs font-medium">Factos associados</p>{factLinks.filter(link => link.documento_id === doc.id).map(link => <a key={link.facto_id} className="block text-xs text-primary underline" href={`#facto-${link.facto_id}`} onClick={event => { if (onNavigate) { event.preventDefault(); onNavigate('factos', `facto-${link.facto_id}`); } }}>{factos.find(facto => facto.id === link.facto_id)?.descricao ?? 'Facto associado'}</a>)}</div>}</div>
                 {doc.ficheiro_url ? <button type="button" onClick={() => void openPrivateStorageFile('documentos', doc.ficheiro_url!)} className="shrink-0 text-sm text-primary underline">Abrir</button> : <Badge variant="outline">Sem ficheiro</Badge>}
               </div>
             ))}
@@ -279,8 +281,12 @@ export function DocumentosTab({ processoId }: { processoId: string }) {
   );
 }
 
-export function FactosTab({ processoId }: { processoId: string }) {
+export function FactosTab({ processoId, onNavigate }: { processoId: string; onNavigate?: (tab: string, anchor: string) => void }) {
   const { data: factos = [], isLoading } = useFactos(processoId);
+  const { data: questoes = [] } = useQuestoes(processoId);
+  const { data: questaoFactLinks = [] } = useQuestaoFactos(processoId);
+  const { data: aplicacoes = [] } = useAplicacoes(processoId);
+  const { data: aplicacaoFactLinks = [] } = useAplicacaoFactos(processoId);
   const { data: documentos = [] } = useDocumentos(processoId);
   const { data: links = [] } = useFactosDocumentos(processoId);
   const { data: factosPartes = [] } = useFactosPartes(processoId);
@@ -330,6 +336,7 @@ export function FactosTab({ processoId }: { processoId: string }) {
                   facto.created_at ? `Registado: ${new Date(facto.created_at).toLocaleDateString('pt-PT')}` : null,
                 ].filter(Boolean).join(' · ') || 'Sem data do acontecimento ou origem indicada'}</p><AuthorMeta id={facto.created_by} /></div><div className="flex items-center gap-2"><Badge variant={facto.estado === 'confirmado' ? 'default' : 'secondary'}>{({ por_confirmar: 'Por confirmar', confirmado: 'Confirmado', contestado: 'Contestado', nao_provado: 'Não provado' } as Record<string, string>)[facto.estado] ?? facto.estado}</Badge>{facto.natureza === 'inferencia' && <Badge variant="outline">Inferência</Badge>}<Button type="button" size="icon" variant="ghost" aria-label="Editar facto" onClick={() => { setEditingId(facto.id); setDescricao(facto.descricao); setEstado(facto.estado); setNatureza(facto.natureza); setDataFacto(facto.data_facto ?? ''); setOrigem(facto.origem ?? ''); setNotas(facto.notas ?? ''); setOpen(true); }}><Pencil className="h-4 w-4" /></Button></div></div>
                 {facto.notas && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{facto.notas}</p>}
+                <div className="grid gap-2 sm:grid-cols-2">{questaoFactLinks.filter(link => link.facto_id === facto.id).length > 0 && <div className="space-y-1"><Label className="text-xs">Questões relacionadas</Label>{questaoFactLinks.filter(link => link.facto_id === facto.id).map(link => <a key={link.questao_id} className="block text-sm text-primary underline" href={`#questao-${link.questao_id}`} onClick={event => { if (onNavigate) { event.preventDefault(); onNavigate('questoes', `questao-${link.questao_id}`); } }}>{questoes.find(questao => questao.id === link.questao_id)?.titulo ?? 'Questão associada'}</a>)}</div>}{aplicacaoFactLinks.filter(link => link.facto_id === facto.id).length > 0 && <div className="space-y-1"><Label className="text-xs">Aplicações jurídicas relacionadas</Label>{aplicacaoFactLinks.filter(link => link.facto_id === facto.id).map(link => <a key={link.aplicacao_id} className="block text-sm text-primary underline" href={`#aplicacao-${link.aplicacao_id}`} onClick={event => { if (onNavigate) { event.preventDefault(); onNavigate('analise', `aplicacao-${link.aplicacao_id}`); } }}>{aplicacoes.find(aplicacao => aplicacao.id === link.aplicacao_id)?.raciocinio.slice(0, 100) ?? 'Aplicação associada'}</a>)}</div>}</div>
                 <div className="space-y-1">
                   <Label className="text-xs">Intervenientes associados</Label>
                   {factosPartes.filter(item => item.facto_id === facto.id).map(item => (
