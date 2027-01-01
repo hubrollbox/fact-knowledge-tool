@@ -56,15 +56,6 @@ export default function ModuloDetalhe() {
           </section>
         )}
 
-        {modulo.problemas && modulo.problemas.length > 0 && (
-          <section className="max-w-3xl mx-auto px-6 py-12 border-t border-border">
-            <h2 className="text-2xl font-bold mb-6">Problemas de trabalho que aborda</h2>
-            <ul className="space-y-3 text-muted-foreground leading-relaxed">
-              {modulo.problemas.map(problema => <li key={problema} className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" /><span>{problema}</span></li>)}
-            </ul>
-          </section>
-        )}
-
         {modulo.funcionalidades && (
           <section id="funcionalidades" className="bg-secondary/30 border-t border-border">
             <div className="max-w-5xl mx-auto px-6 py-16">
@@ -74,16 +65,6 @@ export default function ModuloDetalhe() {
                 {modulo.funcionalidades.map(f => <Card key={f.titulo}><CardHeader className="space-y-2"><ModuloIcon name={f.icone} className="h-5 w-5 text-primary" /><CardTitle className="text-base">{f.titulo}</CardTitle><CardDescription>{f.descricao}</CardDescription></CardHeader></Card>)}
               </div>
             </div>
-          </section>
-        )}
-
-        {modulo.fluxo && (
-          <section className="max-w-3xl mx-auto px-6 py-16 border-t border-border">
-            <h2 className="text-2xl font-bold mb-3 text-center">Percurso de trabalho</h2>
-            {modulo.publicStatus !== 'available' && <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-muted-foreground">{modulo.publicStatus === 'controlled-pilot' ? 'O percurso está sujeito a validação no âmbito do piloto.' : 'O percurso seguinte descreve a organização funcional prevista; não representa uma funcionalidade já disponível.'}</p>}
-            <ol className="space-y-4">
-              {modulo.fluxo.map((p, i) => <li key={p.titulo} className="flex gap-4"><div className="flex-shrink-0 h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-semibold">{i + 1}</div><div><h3 className="font-semibold">{p.titulo}</h3><p className="text-sm text-muted-foreground">{p.descricao}</p></div></li>)}
-            </ol>
           </section>
         )}
 
