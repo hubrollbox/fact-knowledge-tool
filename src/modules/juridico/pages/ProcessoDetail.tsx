@@ -30,7 +30,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 
-const tipos = ['cível', 'penal', 'administrativo', 'laboral', 'outro'];
+const tipos = [{ value: 'civel', label: 'Cível' }, { value: 'penal', label: 'Penal' }, { value: 'administrativo', label: 'Administrativo' }, { value: 'laboral', label: 'Laboral' }, { value: 'outro', label: 'Outro' }];
 const tiposDossierLabels: Record<string, string> = {
   processo_judicial_administrativo: 'Processo judicial ou administrativo',
   contrato: 'Contrato', parecer_consulta: 'Parecer ou consulta jurídica',
@@ -221,7 +221,7 @@ function ResumoTab({ processo, onUpdate }: { processo: Processo; onUpdate: Retur
               <Select value={form.tipo} onValueChange={(v) => setForm({ ...form, tipo: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {tipos.map((t) => <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>)}
+                  {tipos.map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
                 </SelectContent>
               </Select>
             ) : (
