@@ -317,7 +317,7 @@ export function FactosTab({ processoId }: { processoId: string }) {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between"><CardTitle className="text-base">Factos e evidências</CardTitle><Button size="sm" onClick={() => { setEditingId(null); setDescricao(''); setEstado('por_confirmar'); setDataFacto(''); setOrigem(''); setNotas(''); setOpen(true); }}><Plus className="mr-1.5 h-4 w-4" />Registar facto</Button></CardHeader>
+      <CardHeader className="flex flex-row items-center justify-between"><CardTitle className="text-base">Factos e evidências</CardTitle><Button size="sm" onClick={() => { setEditingId(null); setDescricao(''); setEstado('por_confirmar'); setNatureza('facto'); setDataFacto(''); setOrigem(''); setNotas(''); setOpen(true); }}><Plus className="mr-1.5 h-4 w-4" />Registar facto</Button></CardHeader>
       <CardContent>
         {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : factos.length === 0 ? <EmptyState>Ainda não foram registados factos. Registe cada acontecimento separadamente e indique o seu estado de validação.</EmptyState> : (
           <div className="space-y-3">
