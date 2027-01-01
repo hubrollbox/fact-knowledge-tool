@@ -268,7 +268,7 @@ export function DocumentosTab({ processoId, onNavigate }: { processoId: string; 
         <DialogContent>
           <DialogHeader><DialogTitle>Carregar documento para o dossier</DialogTitle></DialogHeader>
           <form onSubmit={save} className="space-y-3">
-            <div className="space-y-1"><Label>Ficheiro</Label><Input type="file" required onChange={e => { const selected = e.target.files?.[0] ?? null; setFile(selected); if (selected && !nome) setNome(selected.name); }} /></div>
+            <div className="space-y-1"><Label>Ficheiro</Label><Input type="file" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png" required onChange={e => { const selected = e.target.files?.[0] ?? null; setFile(selected); if (selected && !nome) setNome(selected.name); }} /></div>
             <div className="space-y-1"><Label>Nome a apresentar</Label><Input value={nome} onChange={e => setNome(e.target.value)} placeholder="Nome do documento" /></div>
             <div className="space-y-1"><Label>Categoria</Label><Select value={categoria} onValueChange={setCategoria}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['peticao','contestacao','replica','despacho','sentenca','acordao','correspondencia','prova','outro'].map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select></div>
             <div className="space-y-1"><Label>Data do documento</Label><Input type="date" value={dataDocumento} onChange={e => setDataDocumento(e.target.value)} /></div>
