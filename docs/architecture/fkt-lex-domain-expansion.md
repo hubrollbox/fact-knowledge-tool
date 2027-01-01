@@ -250,3 +250,11 @@ Esta nota formaliza a direcção de domínio para a issue #1123. As propostas de
 - O hook de edição e os tipos Supabase incluem a nova coluna. O teste pgTAP de permissões FIRAC foi ampliado para verificar coluna NOT NULL, default e constraint.
 - Commits: `85faea5`, `7eec7f4`, `aeec979`, `a670eb0`, `24a923f`, `2991186`, `6f98d91`.
 - Pendente: migration remota, build e execução do pgTAP/CI não confirmados. O teste foi escrito, não executado nesta passagem.
+
+
+### Proveniência e datas visíveis — F1 — 01/01/2027
+
+- A ficha de facto apresenta separadamente a data do acontecimento (`data_facto`), a origem declarada e a data de registo (`created_at`), mantendo a autoria disponível através de `created_by`.
+- A ficha de documento já apresenta a data do documento (`data_documento`), versão e data de registo (`created_at`). A tabela `juridico_documentos` não tem actualmente um campo `created_by`; não se declara autoria documental que o esquema não regista.
+- Terminologia de documentos actualizada para dossier em vez de processo.
+- Commit: `8eb7177`. Alteração estática; sem build ou validação autenticada.
