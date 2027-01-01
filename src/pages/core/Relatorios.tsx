@@ -49,6 +49,7 @@ export default function Relatorios() {
   const [catalogCategory, setCatalogCategory] = useState('all');
   const [catalogStatus, setCatalogStatus] = useState('all');
   const [onlyOverdue, setOnlyOverdue] = useState(false);
+  const [groupByEntity, setGroupByEntity] = useState(true);
   const workspaceId = workspace?.id ?? null;
   const financeCapabilityQuery = useQuery({
     queryKey: ['reports-finance-capability', workspaceId, 'view_finance'],
@@ -141,7 +142,7 @@ export default function Relatorios() {
     for (const allocation of data.allocations) {
       settledByItem.set(allocation.item_id, (settledByItem.get(allocation.item_id) ?? 0) + Number(allocation.amount));
     }
-    return data.items.map(item => {
+    const openItems = data.items.map(item => {
       const settled = settledByItem.get(item.id) ?? 0;
       const outstanding = Math.max(0, Number(item.amount) - settled);
       const entity = data.entities.find(entry => entry.id === item.entity_id);
@@ -150,10 +151,24 @@ export default function Relatorios() {
       outstanding > 0 &&
       (!onlyOverdue || (!!item.due_date && item.due_date < today())) &&
       (!term || [item.description, entity?.name, entity?.tax_id].some(value => value?.toLocaleLowerCase('pt-PT').includes(term)))
-    ).map(({ item, entity, outstanding }) => ({
+    );
+    if (!groupByEntity) return openItems.map(({ item, entity, outstanding }) => ({
       key: item.id, cells: [entity?.name ?? 'Entidade não associada', item.description, item.due_date ?? '', item.asset_code, money(outstanding, item.asset_code)],
     }));
-  }, [source, entitiesQuery.data, financeQuery.data, catalogQuery.data, categoriesQuery.data, search, entityType, catalogType, catalogCategory, catalogStatus, currency, minimum, maximum, onlyOverdue]);
+    const grouped = new Map<string, { name: string; asset: string; count: number; total: number; earliestDue: string }>();
+    for (const { item, entity, outstanding } of openItems) {
+      const asset = item.asset_code || 'Sem activo definido';
+      const key = (entity?.id ?? 'unassigned') + ':' + asset;
+      const current = grouped.get(key) ?? { name: entity?.name ?? 'Entidade não associada', asset, count: 0, total: 0, earliestDue: item.due_date ?? '' };
+      current.count += 1;
+      current.total += outstanding;
+      if (item.due_date && (!current.earliestDue || item.due_date < current.earliestDue)) current.earliestDue = item.due_date;
+      grouped.set(key, current);
+    }
+    return [...grouped.entries()].map(([key, group]) => ({
+      key, cells: [group.name, String(group.count), group.earliestDue, group.asset, money(group.total, group.asset)],
+    }));
+  }, [source, entitiesQuery.data, financeQuery.data, catalogQuery.data, categoriesQuery.data, search, entityType, catalogType, catalogCategory, catalogStatus, currency, minimum, maximum, onlyOverdue, groupByEntity]);
 
   const loading = modulesLoading || (source === 'receivables' || source === 'payables' ? financeCapabilityQuery.isLoading : false) || entitiesQuery.isLoading || financeQuery.isLoading || catalogQuery.isLoading || categoriesQuery.isLoading;
   const financeSource = source === 'receivables' || source === 'payables';
@@ -162,7 +177,9 @@ export default function Relatorios() {
     ? ['Nome', 'Tipo', 'NIF', 'Email', 'Telefone', 'Morada']
     : source === 'catalog'
       ? ['Nome', 'Tipo', 'Categoria', 'Referência', 'Moeda/activo', 'Preço base', 'Estado']
-      : ['Entidade', 'Descrição', 'Vencimento', 'Moeda/activo', 'Valor em aberto'];
+      : groupByEntity
+        ? ['Entidade', 'Documentos em aberto', 'Vencimento mais antigo', 'Moeda/activo', 'Total em aberto']
+        : ['Entidade', 'Descrição', 'Vencimento', 'Moeda/activo', 'Valor em aberto'];
 
   const exportCsv = () => {
     const csv = [headers, ...rows.map(row => row.cells)].map(row => row.map(csvCell).join(';')).join('\r\n');
@@ -214,7 +231,7 @@ export default function Relatorios() {
                   <div className="space-y-2"><Label>Preço mínimo</Label><Input inputMode="decimal" value={minimum} onChange={event => setMinimum(event.target.value)} placeholder="0,00" /></div>
                   <div className="space-y-2"><Label>Preço máximo</Label><Input inputMode="decimal" value={maximum} onChange={event => setMaximum(event.target.value)} placeholder="Sem limite" /></div>
                 </>}
-                {(source === 'receivables' || source === 'payables') && <label className="flex items-center gap-2 self-end text-sm"><input type="checkbox" checked={onlyOverdue} onChange={event => setOnlyOverdue(event.target.checked)} /> Apenas vencidos</label>}
+                {(source === 'receivables' || source === 'payables') && <><label className="flex items-center gap-2 self-end text-sm"><input type="checkbox" checked={onlyOverdue} onChange={event => setOnlyOverdue(event.target.checked)} /> Apenas vencidos</label><label className="flex items-center gap-2 self-end text-sm"><input type="checkbox" checked={groupByEntity} onChange={event => setGroupByEntity(event.target.checked)} /> Agrupar por entidade</label></>}
               </div>
             </CardContent>
           </Card>
