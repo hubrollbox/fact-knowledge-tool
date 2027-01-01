@@ -65,6 +65,7 @@ function printSnapshot(version: Version) {
   const snapshot = snapshotRow(version.content_snapshot);
   const report = snapshotRow(snapshot.report);
   const properties = snapshotRows(snapshot.properties);
+  const participants = snapshotRows(snapshot.participants);
   const inspections = snapshotRows(snapshot.inspections);
   const analysisLabels: Record<string, string> = {
     hypothesis: 'Hipótese', analysis: 'Análise', conclusion: 'Conclusão', recommendation: 'Recomendação',
@@ -73,6 +74,12 @@ function printSnapshot(version: Version) {
     '<article class="block"><h3>Imóvel</h3><p><strong>' + escapeReportHtml(property.address) + '</strong></p>' +
     '<p>' + [property.postal_code, property.locality, property.property_type].map(escapeReportHtml).filter(Boolean).join(' · ') + '</p>' +
     '<p>' + escapeReportHtml(property.description) + '</p></article>'
+  ).join('');
+  const participantsHtml = participants.map((participant) =>
+    '<li><strong>' + escapeReportHtml(participant.display_name) + '</strong> · ' +
+    escapeReportHtml(participant.participant_role) +
+    (snapshotText(participant.organisation) ? ' · ' + escapeReportHtml(participant.organisation) : '') +
+    (snapshotText(participant.notes) ? '<p>' + escapeReportHtml(participant.notes) + '</p>' : '') + '</li>'
   ).join('');
 
   const inspectionHtml = inspections.map((entry, index) => {
@@ -154,6 +161,7 @@ function printSnapshot(version: Version) {
     (issued ? '' : '<p class="notice"><strong>RASCUNHO:</strong> Este conteúdo ainda não foi emitido como versão final.</p>') +
     '<section><h2>Âmbito do trabalho</h2><p>' + escapeReportHtml(report.scope) + '</p></section>' +
     '<section><h2>Imóveis</h2>' + (propertyHtml || '<p class="muted">Sem imóveis no snapshot.</p>') + '</section>' +
+    '<section><h2>Intervenientes</h2>' + (participantsHtml ? '<ul>' + participantsHtml + '</ul>' : '<p class="muted">Sem intervenientes registados.</p>') + '</section>' +
     '<section><h2>Vistorias e observações</h2>' + (inspectionHtml || '<p class="muted">Sem vistorias no snapshot.</p>') + '</section>' +
     '<footer class="muted"><p>Documento preparado a partir do snapshot da versão ' + version.version_number +
     '. As evidências são identificadas pelos metadados registados; os ficheiros originais não são incorporados neste documento. ' +
