@@ -9499,6 +9499,7 @@ export type Database = {
         }
         Update: {
           cliente_id?: string | null
+          core_entity_id?: string | null
           contacto?: string | null
           created_at?: string
           id?: string
