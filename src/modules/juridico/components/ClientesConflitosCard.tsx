@@ -65,7 +65,7 @@ export function ClientesConflitosCard() {
   }
 
   function abrirEdicao(cliente: (typeof clientes)[number]) {
-    setEditing(cliente); setNome(cliente.nome); setEntityType(cliente.entity_type); setNif(cliente.nif ?? '');
+    setEditing(cliente); setNome(cliente.nome); setEntityType(cliente.entity_type === 'person' ? 'person' : cliente.entity_type === 'organization' ? 'organization' : ''); setNif(cliente.nif ?? '');
     setContacto(cliente.contacto ?? ''); setEmail(cliente.email ?? ''); setNotas(cliente.notas ?? '');
   }
 
