@@ -416,12 +416,11 @@ export default function CoreAgendaPage() {
                   ))}
                 </section>
               )}
+              <CorePlanner />
             </div>
           </div>
         </div>
       )}
-
-      <CorePlanner />
     </div>
   );
 }
