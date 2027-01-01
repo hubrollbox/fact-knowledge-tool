@@ -10,6 +10,7 @@ export const fleetAssetImportFields = [
   'vin',
   'serial_number',
   'energy_source',
+  'counter_unit',
 ] as const;
 
 export type FleetAssetImportField = typeof fleetAssetImportFields[number];
@@ -29,6 +30,7 @@ const aliases: Record<FleetAssetImportField, string[]> = {
   vin: ['vin', 'vehicleidentificationnumber', 'numerodeidentificacaodoveiculo'],
   serial_number: ['serialnumber', 'serial', 'numerodeserie', 'numeroserie'],
   energy_source: ['energysource', 'combustivel', 'combustivelenergia', 'fonteenergia', 'energia'],
+  counter_unit: ['counterunit', 'unitdocontador', 'unidadedocontador', 'unidadedecontador', 'unidadecontador'],
 };
 
 function normalizeHeader(value: string): string {
