@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(10);
+SELECT plan(11);
 
 SELECT ok(
   to_regprocedure('private.workspace_module_is_active(uuid,text)') IS NOT NULL,
@@ -64,6 +64,21 @@ SELECT ok(
       AND policyname='fkt_lex_documents_workspace_select'
   )) > 0,
   'Lex Storage reads require active module'
+);
+
+SELECT ok(
+  to_regprocedure('private.fkt_lex_storage_object_is_clean(uuid,uuid,text)') IS NOT NULL
+  AND has_function_privilege('authenticated',
+    'private.fkt_lex_storage_object_is_clean(uuid,uuid,text)', 'EXECUTE')
+  AND position('fkt_lex_storage_object_is_clean' IN (
+    SELECT qual FROM pg_policies
+    WHERE schemaname='storage' AND tablename='objects'
+      AND policyname='fkt_lex_documents_workspace_select'
+  )) > 0
+  AND position('security_status = ''clean''' IN pg_get_functiondef(
+    'private.fkt_lex_storage_object_is_clean(uuid,uuid,text)'::regprocedure
+  )) > 0,
+  'Lex Storage reads require the canonical Vault version to have a clean scan result'
 );
 
 SELECT ok(
