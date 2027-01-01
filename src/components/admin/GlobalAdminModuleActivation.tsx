@@ -61,7 +61,7 @@ export function GlobalAdminModuleActivation({
         {moduleSlug === 'juridico' ? (
           <p className="rounded-md border p-3 text-sm text-muted-foreground">O FKT Jurídico pode ser activado apenas pelo Administrador Global, em workspaces seleccionados para testes. A activação não representa disponibilidade comercial nem validação funcional completa.</p>
         ) : moduleSlug === 'fleet' ? (
-          <p className="rounded-md border p-3 text-sm text-muted-foreground">O FKT Frotas está em desenvolvimento. A activação deve limitar-se a workspaces autorizados para piloto e não representa disponibilidade comercial ou conclusão funcional do módulo.</p>
+          <p className="rounded-md border p-3 text-sm text-muted-foreground">A base operacional do FKT Frotas está implementada para utilização controlada. Active apenas em workspaces seleccionados e autorizados. A activação não representa disponibilidade comercial nem valida integrações externas.</p>
         ) : null}
         {isLoading ? <p className="text-sm text-muted-foreground">A carregar workspaces…</p> : isError ? <p className="text-sm text-destructive">Não foi possível carregar os workspaces.</p> : (workspaces ?? []).length === 0 ? (
           <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">Não existem workspaces disponíveis para este módulo. Confirme que já foi criado um workspace e que a consulta administrativa devolve resultados. Não foi feita qualquer activação.</p>
