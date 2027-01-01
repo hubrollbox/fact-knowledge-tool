@@ -295,6 +295,7 @@ export function FactosTab({ processoId }: { processoId: string }) {
   const [open, setOpen] = useState(false);
   const [descricao, setDescricao] = useState('');
   const [estado, setEstado] = useState('por_confirmar');
+  const [natureza, setNatureza] = useState('facto');
   const [dataFacto, setDataFacto] = useState('');
   const [origem, setOrigem] = useState('');
   const [notas, setNotas] = useState('');
@@ -307,10 +308,10 @@ export function FactosTab({ processoId }: { processoId: string }) {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     try {
-      const changes = { descricao, estado, data_facto: dataFacto || null, origem: origem || null, notas: notas || null };
+      const changes = { descricao, estado, natureza, data_facto: dataFacto || null, origem: origem || null, notas: notas || null };
       if (editingId) { await update.mutateAsync({ id: editingId, changes }); toast.success('Facto actualizado'); }
       else { await create.mutateAsync(changes); toast.success('Facto registado'); }
-      setOpen(false); setEditingId(null); setDescricao(''); setEstado('por_confirmar'); setDataFacto(''); setOrigem(''); setNotas('');
+      setOpen(false); setEditingId(null); setDescricao(''); setEstado('por_confirmar'); setNatureza('facto'); setDataFacto(''); setOrigem(''); setNotas('');
     } catch (error) { ErrorToast(error, 'Não foi possível registar o facto'); }
   }
 
@@ -323,7 +324,7 @@ export function FactosTab({ processoId }: { processoId: string }) {
             {factos.map(facto => {
               const evidence = links.filter(l => l.facto_id === facto.id);
               return <div id={`facto-${facto.id}`} key={facto.id} className="space-y-2 rounded-md border p-3">
-                <div className="flex items-start justify-between gap-2"><div><p className="font-medium">{facto.descricao}</p><p className="text-xs text-muted-foreground">{[facto.data_facto, facto.origem].filter(Boolean).join(' · ') || 'Sem data ou origem indicada'}</p><AuthorMeta id={facto.created_by} /></div><div className="flex items-center gap-2"><Badge variant={facto.estado === 'confirmado' ? 'default' : 'secondary'}>{facto.estado.replace(/_/g, ' ')}</Badge><Button type="button" size="icon" variant="ghost" aria-label="Editar facto" onClick={() => { setEditingId(facto.id); setDescricao(facto.descricao); setEstado(facto.estado); setDataFacto(facto.data_facto ?? ''); setOrigem(facto.origem ?? ''); setNotas(facto.notas ?? ''); setOpen(true); }}><Pencil className="h-4 w-4" /></Button></div></div>
+                <div className="flex items-start justify-between gap-2"><div><p className="font-medium">{facto.descricao}</p><p className="text-xs text-muted-foreground">{[facto.data_facto, facto.origem].filter(Boolean).join(' · ') || 'Sem data ou origem indicada'}</p><AuthorMeta id={facto.created_by} /></div><div className="flex items-center gap-2"><Badge variant={facto.estado === 'confirmado' ? 'default' : 'secondary'}>{({ por_confirmar: 'Por confirmar', confirmado: 'Confirmado', contestado: 'Contestado', nao_provado: 'Não provado' } as Record<string, string>)[facto.estado] ?? facto.estado}</Badge>{facto.natureza === 'inferencia' && <Badge variant="outline">Inferência</Badge>}<Button type="button" size="icon" variant="ghost" aria-label="Editar facto" onClick={() => { setEditingId(facto.id); setDescricao(facto.descricao); setEstado(facto.estado); setNatureza(facto.natureza); setDataFacto(facto.data_facto ?? ''); setOrigem(facto.origem ?? ''); setNotas(facto.notas ?? ''); setOpen(true); }}><Pencil className="h-4 w-4" /></Button></div></div>
                 {facto.notas && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{facto.notas}</p>}
                 <div className="space-y-1">
                   <Label className="text-xs">Intervenientes associados</Label>
@@ -355,7 +356,7 @@ export function FactosTab({ processoId }: { processoId: string }) {
       </CardContent>
       <Dialog open={open} onOpenChange={setOpen}><DialogContent><DialogHeader><DialogTitle>{editingId ? 'Editar facto' : 'Registar facto'}</DialogTitle></DialogHeader><form onSubmit={save} className="space-y-3">
         <div className="space-y-1"><Label>Descrição factual</Label><Textarea required value={descricao} onChange={e => setDescricao(e.target.value)} rows={3} /></div>
-        <div className="grid grid-cols-2 gap-3"><div className="space-y-1"><Label>Estado de validação</Label><Select value={estado} onValueChange={setEstado}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['por_confirmar','confirmado','contestado','nao_provado'].map(v => <SelectItem key={v} value={v}>{v.replace(/_/g, ' ')}</SelectItem>)}</SelectContent></Select></div><div className="space-y-1"><Label>Data do facto</Label><Input type="date" value={dataFacto} onChange={e => setDataFacto(e.target.value)} /></div></div>
+        <div className="grid grid-cols-2 gap-3"><div className="space-y-1"><Label>Natureza do registo</Label><Select value={natureza} onValueChange={setNatureza}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="facto">Facto</SelectItem><SelectItem value="inferencia">Inferência</SelectItem></SelectContent></Select></div><div className="space-y-1"><Label>Estado de validação</Label><Select value={estado} onValueChange={setEstado}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{[{ value: 'por_confirmar', label: 'Por confirmar' }, { value: 'confirmado', label: 'Confirmado' }, { value: 'contestado', label: 'Contestado' }, { value: 'nao_provado', label: 'Não provado' }].map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div><div className="space-y-1"><Label>Data do facto</Label><Input type="date" value={dataFacto} onChange={e => setDataFacto(e.target.value)} /></div></div>
         <div className="space-y-1"><Label>Origem</Label><Input value={origem} onChange={e => setOrigem(e.target.value)} placeholder="Ex.: depoimento, documento, alegação" /></div>
         <div className="space-y-1"><Label>Notas</Label><Textarea value={notas} onChange={e => setNotas(e.target.value)} rows={2} /></div>
         <DialogFooter><Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancelar</Button><Button type="submit" disabled={create.isPending || update.isPending}>{editingId ? 'Guardar alterações' : 'Guardar facto'}</Button></DialogFooter>
