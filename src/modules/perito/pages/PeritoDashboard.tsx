@@ -5,6 +5,7 @@ import { BriefcaseBusiness, Plus, Search, CalendarClock, ArrowUpRight, Clipboard
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { DashboardPageContainer } from '@/modules/experience/components/DashboardPageContainer';
 import { DashboardSectionTitle } from '@/modules/experience/components/DashboardSectionTitle';
@@ -88,13 +89,11 @@ export function PeritoDashboard() {
     queryKey: ['perito-cases', workspace?.id],
     enabled: !!workspace?.id,
     queryFn: async () => {
-      const { data, error } = await peritoDb
+      return fetchAllPages<PeritoCase>((from, to) => peritoDb
         .from('perito_cases')
         .select('id, reference, title, status, scope, received_at, due_at, created_at')
         .eq('workspace_id', workspace!.id)
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as PeritoCase[];
+        .order('created_at', { ascending: false }).order('id').range(from, to));
     },
   });
 
