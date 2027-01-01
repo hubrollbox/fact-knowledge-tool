@@ -10,94 +10,10 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.1"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
-      core_catalog_categories: {
-        Row: { id: string; workspace_id: string; name: string; applies_to: string; is_active: boolean; created_by: string; created_at: string; updated_at: string }
-        Insert: { id?: string; workspace_id: string; name: string; applies_to?: string; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
-        Update: { id?: string; workspace_id?: string; name?: string; applies_to?: string; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
-        Relationships: []
-      }
-      core_units: {
-        Row: { id: string; workspace_id: string; code: string; name: string; dimension: string | null; is_active: boolean; created_by: string; created_at: string; updated_at: string }
-        Insert: { id?: string; workspace_id: string; code: string; name: string; dimension?: string | null; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
-        Update: { id?: string; workspace_id?: string; code?: string; name?: string; dimension?: string | null; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
-        Relationships: []
-      }
-      core_tax_profiles: {
-        Row: { id: string; workspace_id: string; code: string; name: string; country_code: string; region: string | null; treatment: string; rate: number | null; valid_from: string | null; valid_until: string | null; is_active: boolean; created_by: string; created_at: string; updated_at: string }
-        Insert: { id?: string; workspace_id: string; code: string; name: string; country_code: string; region?: string | null; treatment: string; rate?: number | null; valid_from?: string | null; valid_until?: string | null; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
-        Update: { id?: string; workspace_id?: string; code?: string; name?: string; country_code?: string; region?: string | null; treatment?: string; rate?: number | null; valid_from?: string | null; valid_until?: string | null; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
-        Relationships: []
-      }
-      core_catalog_items: {
-        Row: { id: string; workspace_id: string; item_type: string; reference: string | null; name: string; description: string | null; category_id: string | null; unit_id: string; barcode: string | null; base_price: number | null; currency_code: string | null; default_tax_profile_id: string | null; is_active: boolean; created_by: string; created_at: string; updated_at: string }
-        Insert: { id?: string; workspace_id: string; item_type: string; reference?: string | null; name: string; description?: string | null; category_id?: string | null; unit_id: string; barcode?: string | null; base_price?: number | null; currency_code?: string | null; default_tax_profile_id?: string | null; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
-        Update: { id?: string; workspace_id?: string; item_type?: string; reference?: string | null; name?: string; description?: string | null; category_id?: string | null; unit_id?: string; barcode?: string | null; base_price?: number | null; currency_code?: string | null; default_tax_profile_id?: string | null; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
-        Relationships: []
-      }
-      finance_assets: {
-        Row: { code: string; asset_type: string; decimal_places: number; is_active: boolean }
-        Insert: { code: string; asset_type: string; decimal_places: number; is_active?: boolean }
-        Update: { code?: string; asset_type?: string; decimal_places?: number; is_active?: boolean }
-        Relationships: []
-      }
-      finance_accounts: {
-        Row: { id: string; workspace_id: string; name: string; account_type: string; asset_code: string; opening_balance: number; opening_balance_date: string; bank_name: string | null; account_reference_masked: string | null; notes: string | null; is_active: boolean; created_by: string; created_at: string; updated_at: string }
-        Insert: { id?: string; workspace_id: string; name: string; account_type: string; asset_code: string; opening_balance?: number; opening_balance_date?: string; bank_name?: string | null; account_reference_masked?: string | null; notes?: string | null; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
-        Update: { id?: string; workspace_id?: string; name?: string; account_type?: string; asset_code?: string; opening_balance?: number; opening_balance_date?: string; bank_name?: string | null; account_reference_masked?: string | null; notes?: string | null; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
-        Relationships: []
-      }
-      finance_items: {
-        Row: { id: string; workspace_id: string; item_type: string; description: string; entity_id: string | null; project_id: string | null; asset_code: string; amount: number; issue_date: string | null; due_date: string | null; document_reference: string | null; status: string; notes: string | null; created_by: string; created_at: string; updated_at: string }
-        Insert: { id?: string; workspace_id: string; item_type: string; description: string; entity_id?: string | null; project_id?: string | null; asset_code: string; amount: number; issue_date?: string | null; due_date?: string | null; document_reference?: string | null; status?: string; notes?: string | null; created_by?: string; created_at?: string; updated_at?: string }
-        Update: { id?: string; workspace_id?: string; item_type?: string; description?: string; entity_id?: string | null; project_id?: string | null; asset_code?: string; amount?: number; issue_date?: string | null; due_date?: string | null; document_reference?: string | null; status?: string; notes?: string | null; created_by?: string; created_at?: string; updated_at?: string }
-        Relationships: []
-      }
-      finance_transactions: {
-        Row: { id: string; workspace_id: string; account_id: string; item_id: string | null; transaction_type: string; description: string; transaction_date: string; asset_code: string; amount: number; external_reference: string | null; notes: string | null; created_by: string; created_at: string; updated_at: string }
-        Insert: { id?: string; workspace_id: string; account_id: string; item_id?: string | null; transaction_type: string; description: string; transaction_date: string; asset_code: string; amount: number; external_reference?: string | null; notes?: string | null; created_by?: string; created_at?: string; updated_at?: string }
-        Update: { id?: string; workspace_id?: string; account_id?: string; item_id?: string | null; transaction_type?: string; description?: string; transaction_date?: string; asset_code?: string; amount?: number; external_reference?: string | null; notes?: string | null; created_by?: string; created_at?: string; updated_at?: string }
-        Relationships: []
-      }
-      finance_transfers: {
-        Row: { id: string; workspace_id: string; from_account_id: string; to_account_id: string; from_transaction_id: string; to_transaction_id: string; from_amount: number; to_amount: number; from_asset_code: string; to_asset_code: string; exchange_rate: number | null; fee_amount: number; fee_asset_code: string | null; transfer_date: string; description: string | null; created_by: string; created_at: string }
-        Insert: { id?: string; workspace_id: string; from_account_id: string; to_account_id: string; from_transaction_id: string; to_transaction_id: string; from_amount: number; to_amount: number; from_asset_code: string; to_asset_code: string; exchange_rate?: number | null; fee_amount?: number; fee_asset_code?: string | null; transfer_date: string; description?: string | null; created_by?: string; created_at?: string }
-        Update: { id?: string; workspace_id?: string; from_account_id?: string; to_account_id?: string; from_transaction_id?: string; to_transaction_id?: string; from_amount?: number; to_amount?: number; from_asset_code?: string; to_asset_code?: string; exchange_rate?: number | null; fee_amount?: number; fee_asset_code?: string | null; transfer_date?: string; description?: string | null; created_by?: string; created_at?: string }
-        Relationships: []
-      }
-      finance_allocations: {
-        Row: { id: string; workspace_id: string; item_id: string; transaction_id: string; amount: number; created_by: string; created_at: string }
-        Insert: { id?: string; workspace_id: string; item_id: string; transaction_id: string; amount: number; created_by?: string; created_at?: string }
-        Update: { id?: string; workspace_id?: string; item_id?: string; transaction_id?: string; amount?: number; created_by?: string; created_at?: string }
-        Relationships: []
-      }
-      finance_documents: {
-        Row: { id: string; workspace_id: string; item_id: string | null; transaction_id: string | null; storage_bucket: string; storage_path: string; original_name: string; media_type: string; file_size: number; checksum_sha256: string | null; uploaded_by: string; created_at: string }
-        Insert: { id?: string; workspace_id: string; item_id?: string | null; transaction_id?: string | null; storage_bucket?: string; storage_path: string; original_name: string; media_type: string; file_size: number; checksum_sha256?: string | null; uploaded_by: string; created_at?: string }
-        Update: { id?: string; workspace_id?: string; item_id?: string | null; transaction_id?: string | null; storage_bucket?: string; storage_path?: string; original_name?: string; media_type?: string; file_size?: number; checksum_sha256?: string | null; uploaded_by?: string; created_at?: string }
-        Relationships: []
-      }
-      finance_import_batches: {
-        Row: { id: string; workspace_id: string; account_id: string; source_file_name: string; status: string; total_rows: number; invalid_rows: number; imported_rows: number; duplicate_rows: number; created_by: string; created_at: string; confirmed_at: string | null }
-        Insert: { id?: string; workspace_id: string; account_id: string; source_file_name: string; status?: string; total_rows: number; invalid_rows?: number; imported_rows?: number; duplicate_rows?: number; created_by?: string; created_at?: string; confirmed_at?: string | null }
-        Update: { id?: string; workspace_id?: string; account_id?: string; source_file_name?: string; status?: string; total_rows?: number; invalid_rows?: number; imported_rows?: number; duplicate_rows?: number; created_by?: string; created_at?: string; confirmed_at?: string | null }
-        Relationships: []
-      }
-      finance_import_rows: {
-        Row: { id: string; workspace_id: string; batch_id: string; account_id: string; row_number: number; transaction_date: string; description: string; transaction_type: string; amount: number; external_reference: string | null; fingerprint: string; status: string; transaction_id: string | null; created_at: string }
-        Insert: { id?: string; workspace_id: string; batch_id: string; account_id: string; row_number: number; transaction_date: string; description: string; transaction_type: string; amount: number; external_reference?: string | null; fingerprint: string; status?: string; transaction_id?: string | null; created_at?: string }
-        Update: { id?: string; workspace_id?: string; batch_id?: string; account_id?: string; row_number?: number; transaction_date?: string; description?: string; transaction_type?: string; amount?: number; external_reference?: string | null; fingerprint?: string; status?: string; transaction_id?: string | null; created_at?: string }
-        Relationships: []
-      }
-      finance_audit_events: {
-        Row: { id: number; workspace_id: string; actor_id: string | null; table_name: string; record_id: string; action: string; before_data: Json | null; after_data: Json | null; occurred_at: string }
-        Insert: { id?: number; workspace_id: string; actor_id?: string | null; table_name: string; record_id: string; action: string; before_data?: Json | null; after_data?: Json | null; occurred_at?: string }
-        Update: { id?: number; workspace_id?: string; actor_id?: string | null; table_name?: string; record_id?: string; action?: string; before_data?: Json | null; after_data?: Json | null; occurred_at?: string }
-        Relationships: []
-      }
       actions: {
         Row: {
           created_at: string
@@ -273,45 +189,6 @@ export type Database = {
           },
         ]
       }
-      canil_eventos_historico: {
-        Row: {
-          id: string
-          workspace_id: string
-          animal_id: string
-          entidade: string
-          entidade_id: string
-          evento: string
-          valores_anteriores: Json | null
-          valores_novos: Json | null
-          actor_id: string | null
-          occurred_at: string
-        }
-        Insert: {
-          id?: string
-          workspace_id: string
-          animal_id: string
-          entidade: string
-          entidade_id: string
-          evento: string
-          valores_anteriores?: Json | null
-          valores_novos?: Json | null
-          actor_id?: string | null
-          occurred_at?: string
-        }
-        Update: {
-          id?: string
-          workspace_id?: string
-          animal_id?: string
-          entidade?: string
-          entidade_id?: string
-          evento?: string
-          valores_anteriores?: Json | null
-          valores_novos?: Json | null
-          actor_id?: string | null
-          occurred_at?: string
-        }
-        Relationships: []
-      }
       canil_animais: {
         Row: {
           activo: boolean
@@ -364,104 +241,6 @@ export type Database = {
         }
         Relationships: []
       }
-      canil_eventos_reprodutivos: {
-        Row: {
-          id: string
-          workspace_id: string
-          animal_id: string
-          parceiro_animal_id: string | null
-          tipo: string
-          data_evento: string
-          data_prevista: string | null
-          observacoes: string | null
-          created_by: string | null
-          updated_by: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          workspace_id: string
-          animal_id: string
-          parceiro_animal_id?: string | null
-          tipo: string
-          data_evento: string
-          data_prevista?: string | null
-          observacoes?: string | null
-          created_by?: string | null
-          updated_by?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          workspace_id?: string
-          animal_id?: string
-          parceiro_animal_id?: string | null
-          tipo?: string
-          data_evento?: string
-          data_prevista?: string | null
-          observacoes?: string | null
-          created_by?: string | null
-          updated_by?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "canil_eventos_reprodutivos_animal_fkey"
-            columns: ["workspace_id", "animal_id"]
-            isOneToOne: false
-            referencedRelation: "canil_animais"
-            referencedColumns: ["workspace_id", "id"]
-          },
-          {
-            foreignKeyName: "canil_eventos_reprodutivos_parceiro_fkey"
-            columns: ["workspace_id", "parceiro_animal_id"]
-            isOneToOne: false
-            referencedRelation: "canil_animais"
-            referencedColumns: ["workspace_id", "id"]
-          },
-        ]
-      }
-      canil_eventos_reprodutivos_historico: {
-        Row: {
-          id: string
-          workspace_id: string
-          evento_id: string
-          valores_anteriores: Json
-          valores_novos: Json
-          actor_id: string | null
-          occurred_at: string
-        }
-        Insert: {
-          id?: string
-          workspace_id: string
-          evento_id: string
-          valores_anteriores: Json
-          valores_novos: Json
-          actor_id?: string | null
-          occurred_at?: string
-        }
-        Update: {
-          id?: string
-          workspace_id?: string
-          evento_id?: string
-          valores_anteriores?: Json
-          valores_novos?: Json
-          actor_id?: string | null
-          occurred_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "canil_eventos_reprodutivos_historico_evento_fkey"
-            columns: ["evento_id"]
-            isOneToOne: false
-            referencedRelation: "canil_eventos_reprodutivos"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       canil_cachorros: {
         Row: {
           animal_id: string | null
@@ -471,8 +250,6 @@ export type Database = {
           created_at: string
           data_saida: string | null
           estado: string
-          identificador_provisorio: string | null
-          observacoes: string | null
           id: string
           ninhada_id: string
           preco_venda: number | null
@@ -488,8 +265,6 @@ export type Database = {
           created_at?: string
           data_saida?: string | null
           estado?: string
-          identificador_provisorio?: string | null
-          observacoes?: string | null
           id?: string
           ninhada_id: string
           preco_venda?: number | null
@@ -504,8 +279,6 @@ export type Database = {
           created_at?: string
           data_saida?: string | null
           estado?: string
-          identificador_provisorio?: string | null
-          observacoes?: string | null
           id?: string
           ninhada_id?: string
           preco_venda?: number | null
@@ -525,88 +298,6 @@ export type Database = {
             columns: ["workspace_id", "ninhada_id"]
             isOneToOne: false
             referencedRelation: "canil_ninhadas"
-            referencedColumns: ["workspace_id", "id"]
-          },
-        ]
-      }
-      canil_cachorro_pesagens: {
-        Row: {
-          id: string
-          workspace_id: string
-          cachorro_id: string
-          data_registo: string
-          peso_gramas: number
-          observacoes: string | null
-          created_by: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          workspace_id: string
-          cachorro_id: string
-          data_registo?: string
-          peso_gramas: number
-          observacoes?: string | null
-          created_by?: string | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          workspace_id?: string
-          cachorro_id?: string
-          data_registo?: string
-          peso_gramas?: number
-          observacoes?: string | null
-          created_by?: string | null
-          created_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "canil_cachorro_pesagens_workspace_cachorro_fkey"
-            columns: ["workspace_id", "cachorro_id"]
-            isOneToOne: false
-            referencedRelation: "canil_cachorros"
-            referencedColumns: ["workspace_id", "id"]
-          },
-        ]
-      }
-      canil_cachorro_historico: {
-        Row: {
-          id: string
-          workspace_id: string
-          cachorro_id: string
-          evento: string
-          valores_anteriores: Json | null
-          valores_novos: Json
-          actor_id: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          workspace_id: string
-          cachorro_id: string
-          evento: string
-          valores_anteriores?: Json | null
-          valores_novos: Json
-          actor_id?: string | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          workspace_id?: string
-          cachorro_id?: string
-          evento?: string
-          valores_anteriores?: Json | null
-          valores_novos?: Json
-          actor_id?: string | null
-          created_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "canil_cachorro_historico_workspace_cachorro_fkey"
-            columns: ["workspace_id", "cachorro_id"]
-            isOneToOne: false
-            referencedRelation: "canil_cachorros"
             referencedColumns: ["workspace_id", "id"]
           },
         ]
@@ -723,33 +414,10 @@ export type Database = {
           },
         ]
       }
-      canil_instalacoes: {
-        Row: { id: string; workspace_id: string; nome: string; descricao: string | null; activo: boolean; created_by: string | null; created_at: string; updated_at: string }
-        Insert: { id?: string; workspace_id: string; nome: string; descricao?: string | null; activo?: boolean; created_by?: string | null; created_at?: string; updated_at?: string }
-        Update: { id?: string; workspace_id?: string; nome?: string; descricao?: string | null; activo?: boolean; created_by?: string | null; created_at?: string; updated_at?: string }
-        Relationships: []
-      }
-      canil_espacos: {
-        Row: { id: string; workspace_id: string; instalacao_id: string; nome: string; capacidade: number; estado: string; descricao: string | null; created_by: string | null; created_at: string; updated_at: string }
-        Insert: { id?: string; workspace_id: string; instalacao_id: string; nome: string; capacidade?: number; estado?: string; descricao?: string | null; created_by?: string | null; created_at?: string; updated_at?: string }
-        Update: { id?: string; workspace_id?: string; instalacao_id?: string; nome?: string; capacidade?: number; estado?: string; descricao?: string | null; created_by?: string | null; created_at?: string; updated_at?: string }
-        Relationships: [
-          { foreignKeyName: "canil_espacos_instalacao_fkey"; columns: ["workspace_id", "instalacao_id"]; isOneToOne: false; referencedRelation: "canil_instalacoes"; referencedColumns: ["workspace_id", "id"] }
-        ]
-      }
-      canil_reservas_historico: {
-        Row: { id: string; workspace_id: string; reserva_id: string; evento: string; valores_anteriores: Json | null; valores_novos: Json; actor_id: string | null; occurred_at: string }
-        Insert: { id?: string; workspace_id: string; reserva_id: string; evento: string; valores_anteriores?: Json | null; valores_novos: Json; actor_id?: string | null; occurred_at?: string }
-        Update: { id?: string; workspace_id?: string; reserva_id?: string; evento?: string; valores_anteriores?: Json | null; valores_novos?: Json; actor_id?: string | null; occurred_at?: string }
-        Relationships: [
-          { foreignKeyName: "canil_reservas_historico_reserva_id_fkey"; columns: ["reserva_id"]; isOneToOne: false; referencedRelation: "canil_reservas"; referencedColumns: ["id"] }
-        ]
-      }
       canil_reservas: {
         Row: {
           animal_id: string
           box: string | null
-          espaco_id: string | null
           created_at: string
           data_entrada: string
           data_saida: string
@@ -766,7 +434,6 @@ export type Database = {
         Insert: {
           animal_id: string
           box?: string | null
-          espaco_id?: string | null
           created_at?: string
           data_entrada: string
           data_saida: string
@@ -782,7 +449,6 @@ export type Database = {
         Update: {
           animal_id?: string
           box?: string | null
-          espaco_id?: string | null
           created_at?: string
           data_entrada?: string
           data_saida?: string
@@ -796,13 +462,6 @@ export type Database = {
           workspace_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "canil_reservas_espaco_fkey"
-            columns: ["workspace_id", "espaco_id"]
-            isOneToOne: false
-            referencedRelation: "canil_espacos"
-            referencedColumns: ["workspace_id", "id"]
-          },
           {
             foreignKeyName: "canil_reservas_workspace_animal_fkey"
             columns: ["workspace_id", "animal_id"]
@@ -885,10 +544,549 @@ export type Database = {
           },
         ]
       }
-      core_tasks: {
+      core_catalog_categories: {
+        Row: {
+          applies_to: string
+          created_at: string
+          created_by: string
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          applies_to?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          applies_to?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "core_catalog_categories_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      core_catalog_items: {
+        Row: {
+          barcode: string | null
+          base_price: number | null
+          category_id: string | null
+          created_at: string
+          created_by: string
+          currency_code: string | null
+          default_tax_profile_id: string | null
+          description: string | null
+          id: string
+          is_active: boolean
+          item_type: string
+          name: string
+          reference: string | null
+          unit_id: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          barcode?: string | null
+          base_price?: number | null
+          category_id?: string | null
+          created_at?: string
+          created_by?: string
+          currency_code?: string | null
+          default_tax_profile_id?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          item_type: string
+          name: string
+          reference?: string | null
+          unit_id: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          barcode?: string | null
+          base_price?: number | null
+          category_id?: string | null
+          created_at?: string
+          created_by?: string
+          currency_code?: string | null
+          default_tax_profile_id?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          item_type?: string
+          name?: string
+          reference?: string | null
+          unit_id?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "core_catalog_items_category_workspace_fk"
+            columns: ["category_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_catalog_categories"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "core_catalog_items_currency_fk"
+            columns: ["currency_code"]
+            isOneToOne: false
+            referencedRelation: "finance_assets"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "core_catalog_items_tax_profile_workspace_fk"
+            columns: ["default_tax_profile_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_tax_profiles"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "core_catalog_items_unit_workspace_fk"
+            columns: ["unit_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_units"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "core_catalog_items_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      core_entities: {
+        Row: {
+          address: string | null
+          created_at: string
+          created_by: string
+          email: string | null
+          entity_type: string
+          id: string
+          name: string
+          notes: string | null
+          phone: string | null
+          tax_id: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          created_at?: string
+          created_by?: string
+          email?: string | null
+          entity_type?: string
+          id?: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+          tax_id?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          created_by?: string
+          email?: string | null
+          entity_type?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          tax_id?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "core_entities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      core_project_entities: {
         Row: {
           created_at: string
+          created_by: string
+          entity_id: string
+          project_id: string
+          relationship: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          entity_id: string
+          project_id: string
+          relationship?: string | null
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          entity_id?: string
+          project_id?: string
+          relationship?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "core_project_entities_entity_workspace_fk"
+            columns: ["entity_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_entities"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "core_project_entities_project_workspace_fk"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "core_project_entities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      core_projects: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          due_date: string | null
+          id: string
+          name: string
+          start_date: string | null
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          name: string
+          start_date?: string | null
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          name?: string
+          start_date?: string | null
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "core_projects_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      core_subject_entities: {
+        Row: {
+          created_at: string
+          created_by: string
+          entity_id: string
+          relationship: string | null
+          subject_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          entity_id: string
+          relationship?: string | null
+          subject_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          entity_id?: string
+          relationship?: string | null
+          subject_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "core_subject_entities_entity_workspace_fk"
+            columns: ["entity_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_entities"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "core_subject_entities_subject_workspace_fk"
+            columns: ["subject_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_subjects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "core_subject_entities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      core_subject_projects: {
+        Row: {
+          created_at: string
+          created_by: string
+          project_id: string
+          relationship: string | null
+          subject_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          project_id: string
+          relationship?: string | null
+          subject_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          project_id?: string
+          relationship?: string | null
+          subject_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "core_subject_projects_project_workspace_fk"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "core_subject_projects_subject_workspace_fk"
+            columns: ["subject_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_subjects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "core_subject_projects_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      core_subject_tasks: {
+        Row: {
+          created_at: string
+          created_by: string
+          relationship: string | null
+          subject_id: string
+          task_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          relationship?: string | null
+          subject_id: string
+          task_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          relationship?: string | null
+          subject_id?: string
+          task_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "core_subject_tasks_subject_workspace_fk"
+            columns: ["subject_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_subjects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "core_subject_tasks_task_workspace_fk"
+            columns: ["task_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_tasks"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "core_subject_tasks_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      core_subjects: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          due_date: string | null
+          id: string
+          reference_code: string | null
+          start_date: string | null
+          status: string
+          subject_type: string
+          title: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          reference_code?: string | null
+          start_date?: string | null
+          status?: string
+          subject_type?: string
+          title: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          reference_code?: string | null
+          start_date?: string | null
+          status?: string
+          subject_type?: string
+          title?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "core_subjects_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      core_task_projects: {
+        Row: {
+          created_at: string
+          created_by: string
+          project_id: string
+          task_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          project_id: string
+          task_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          project_id?: string
+          task_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "core_task_projects_project_workspace_fk"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "core_task_projects_task_workspace_fk"
+            columns: ["task_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_tasks"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "core_task_projects_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      core_tasks: {
+        Row: {
           assigned_to: string | null
+          created_at: string
           created_by: string
           description: string | null
           due_date: string | null
@@ -942,52 +1140,59 @@ export type Database = {
           },
         ]
       }
-      core_entities: {
+      core_tax_profiles: {
         Row: {
-          address: string | null
+          code: string
+          country_code: string
           created_at: string
           created_by: string
-          email: string | null
-          entity_type: string
           id: string
+          is_active: boolean
           name: string
-          notes: string | null
-          phone: string | null
-          tax_id: string | null
+          rate: number | null
+          region: string | null
+          treatment: string
           updated_at: string
+          valid_from: string | null
+          valid_until: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
-          address?: string | null
+          code: string
+          country_code: string
           created_at?: string
           created_by?: string
-          email?: string | null
-          entity_type?: string
           id?: string
+          is_active?: boolean
           name: string
-          notes?: string | null
-          phone?: string | null
-          tax_id?: string | null
+          rate?: number | null
+          region?: string | null
+          treatment: string
           updated_at?: string
+          valid_from?: string | null
+          valid_until?: string | null
           workspace_id: string
         }
         Update: {
-          address?: string | null
+          code?: string
+          country_code?: string
           created_at?: string
           created_by?: string
-          email?: string | null
-          entity_type?: string
           id?: string
+          is_active?: boolean
           name?: string
-          notes?: string | null
-          phone?: string | null
-          tax_id?: string | null
+          rate?: number | null
+          region?: string | null
+          treatment?: string
           updated_at?: string
+          valid_from?: string | null
+          valid_until?: string | null
           workspace_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "core_entities_workspace_id_fkey"
+            foreignKeyName: "core_tax_profiles_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -995,46 +1200,44 @@ export type Database = {
           },
         ]
       }
-      core_projects: {
+      core_units: {
         Row: {
+          code: string
           created_at: string
           created_by: string
-          description: string | null
-          due_date: string | null
+          dimension: string | null
           id: string
+          is_active: boolean
           name: string
-          start_date: string | null
-          status: string
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
+          code: string
           created_at?: string
           created_by?: string
-          description?: string | null
-          due_date?: string | null
+          dimension?: string | null
           id?: string
+          is_active?: boolean
           name: string
-          start_date?: string | null
-          status?: string
           updated_at?: string
           workspace_id: string
         }
         Update: {
+          code?: string
           created_at?: string
           created_by?: string
-          description?: string | null
-          due_date?: string | null
+          dimension?: string | null
           id?: string
+          is_active?: boolean
           name?: string
-          start_date?: string | null
-          status?: string
           updated_at?: string
           workspace_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "core_projects_workspace_id_fkey"
+            foreignKeyName: "core_units_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -1042,267 +1245,6 @@ export type Database = {
           },
         ]
       }
-      core_project_entities: {
-        Row: {
-          created_at: string
-          created_by: string
-          entity_id: string
-          project_id: string
-          relationship: string | null
-          workspace_id: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string
-          entity_id: string
-          project_id: string
-          relationship?: string | null
-          workspace_id: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string
-          entity_id?: string
-          project_id?: string
-          relationship?: string | null
-          workspace_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "core_project_entities_workspace_id_fkey"
-            columns: ["workspace_id"]
-            isOneToOne: false
-            referencedRelation: "workspaces"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "core_project_entities_project_workspace_fk"
-            columns: ["project_id", "workspace_id"]
-            isOneToOne: false
-            referencedRelation: "core_projects"
-            referencedColumns: ["id", "workspace_id"]
-          },
-          {
-            foreignKeyName: "core_project_entities_entity_workspace_fk"
-            columns: ["entity_id", "workspace_id"]
-            isOneToOne: false
-            referencedRelation: "core_entities"
-            referencedColumns: ["id", "workspace_id"]
-          },
-        ]
-      }
-      core_subjects: {
-        Row: {
-          created_at: string
-          created_by: string
-          description: string | null
-          due_date: string | null
-          id: string
-          reference_code: string | null
-          start_date: string | null
-          status: string
-          subject_type: string
-          title: string
-          updated_at: string
-          workspace_id: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string
-          description?: string | null
-          due_date?: string | null
-          id?: string
-          reference_code?: string | null
-          start_date?: string | null
-          status?: string
-          subject_type?: string
-          title: string
-          updated_at?: string
-          workspace_id: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string
-          description?: string | null
-          due_date?: string | null
-          id?: string
-          reference_code?: string | null
-          start_date?: string | null
-          status?: string
-          subject_type?: string
-          title?: string
-          updated_at?: string
-          workspace_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "core_subjects_workspace_id_fkey"
-            columns: ["workspace_id"]
-            isOneToOne: false
-            referencedRelation: "workspaces"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      core_subject_entities: {
-        Row: {
-          created_at: string
-          created_by: string
-          entity_id: string
-          relationship: string | null
-          subject_id: string
-          workspace_id: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string
-          entity_id: string
-          relationship?: string | null
-          subject_id: string
-          workspace_id: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string
-          entity_id?: string
-          relationship?: string | null
-          subject_id?: string
-          workspace_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "core_subject_entities_workspace_id_fkey"
-            columns: ["workspace_id"]
-            isOneToOne: false
-            referencedRelation: "workspaces"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "core_subject_entities_subject_workspace_fk"
-            columns: ["subject_id", "workspace_id"]
-            isOneToOne: false
-            referencedRelation: "core_subjects"
-            referencedColumns: ["id", "workspace_id"]
-          },
-          {
-            foreignKeyName: "core_subject_entities_entity_workspace_fk"
-            columns: ["entity_id", "workspace_id"]
-            isOneToOne: false
-            referencedRelation: "core_entities"
-            referencedColumns: ["id", "workspace_id"]
-          },
-        ]
-      }
-      core_subject_projects: {
-        Row: {
-          created_at: string
-          created_by: string
-          project_id: string
-          relationship: string | null
-          subject_id: string
-          workspace_id: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string
-          project_id: string
-          relationship?: string | null
-          subject_id: string
-          workspace_id: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string
-          project_id?: string
-          relationship?: string | null
-          subject_id?: string
-          workspace_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "core_subject_projects_workspace_id_fkey"
-            columns: ["workspace_id"]
-            isOneToOne: false
-            referencedRelation: "workspaces"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "core_subject_projects_subject_workspace_fk"
-            columns: ["subject_id", "workspace_id"]
-            isOneToOne: false
-            referencedRelation: "core_subjects"
-            referencedColumns: ["id", "workspace_id"]
-          },
-          {
-            foreignKeyName: "core_subject_projects_project_workspace_fk"
-            columns: ["project_id", "workspace_id"]
-            isOneToOne: false
-            referencedRelation: "core_projects"
-            referencedColumns: ["id", "workspace_id"]
-          },
-        ]
-      }
-      core_task_projects: {
-        Row: { created_at: string; created_by: string; project_id: string; task_id: string; workspace_id: string }
-        Insert: { created_at?: string; created_by?: string; project_id: string; task_id: string; workspace_id: string }
-        Update: { created_at?: string; created_by?: string; project_id?: string; task_id?: string; workspace_id?: string }
-        Relationships: [
-          { foreignKeyName: "core_task_projects_workspace_id_fkey"; columns: ["workspace_id"]; isOneToOne: false; referencedRelation: "workspaces"; referencedColumns: ["id"] },
-          { foreignKeyName: "core_task_projects_task_workspace_fk"; columns: ["task_id", "workspace_id"]; isOneToOne: false; referencedRelation: "core_tasks"; referencedColumns: ["id", "workspace_id"] },
-          { foreignKeyName: "core_task_projects_project_workspace_fk"; columns: ["project_id", "workspace_id"]; isOneToOne: false; referencedRelation: "core_projects"; referencedColumns: ["id", "workspace_id"] }
-        ]
-      }
-
-      core_subject_tasks: {
-        Row: {
-          created_at: string
-          created_by: string
-          relationship: string | null
-          subject_id: string
-          task_id: string
-          workspace_id: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string
-          relationship?: string | null
-          subject_id: string
-          task_id: string
-          workspace_id: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string
-          relationship?: string | null
-          subject_id?: string
-          task_id?: string
-          workspace_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "core_subject_tasks_workspace_id_fkey"
-            columns: ["workspace_id"]
-            isOneToOne: false
-            referencedRelation: "workspaces"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "core_subject_tasks_subject_workspace_fk"
-            columns: ["subject_id", "workspace_id"]
-            isOneToOne: false
-            referencedRelation: "core_subjects"
-            referencedColumns: ["id", "workspace_id"]
-          },
-          {
-            foreignKeyName: "core_subject_tasks_task_workspace_fk"
-            columns: ["task_id", "workspace_id"]
-            isOneToOne: false
-            referencedRelation: "core_tasks"
-            referencedColumns: ["id", "workspace_id"]
-          },
-        ]
-      }
-
       countdown_events: {
         Row: {
           created_at: string | null
@@ -1582,6 +1524,7 @@ export type Database = {
       }
       documentos: {
         Row: {
+          checksum_sha256: string | null
           created_at: string | null
           data_documento: string | null
           descricao: string | null
@@ -1589,6 +1532,12 @@ export type Database = {
           entidade_origem: string | null
           id: string
           localizacao: string | null
+          scan_engine: string | null
+          scan_engine_version: string | null
+          scan_sha256: string | null
+          scan_signature_version: string | null
+          scanned_at: string | null
+          security_status: string
           storage_path: string | null
           tipo: string | null
           titulo: string
@@ -1596,6 +1545,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          checksum_sha256?: string | null
           created_at?: string | null
           data_documento?: string | null
           descricao?: string | null
@@ -1603,12 +1553,19 @@ export type Database = {
           entidade_origem?: string | null
           id?: string
           localizacao?: string | null
+          scan_engine?: string | null
+          scan_engine_version?: string | null
+          scan_sha256?: string | null
+          scan_signature_version?: string | null
+          scanned_at?: string | null
+          security_status?: string
           storage_path?: string | null
           tipo?: string | null
           titulo: string
           updated_at?: string | null
         }
         Update: {
+          checksum_sha256?: string | null
           created_at?: string | null
           data_documento?: string | null
           descricao?: string | null
@@ -1616,6 +1573,12 @@ export type Database = {
           entidade_origem?: string | null
           id?: string
           localizacao?: string | null
+          scan_engine?: string | null
+          scan_engine_version?: string | null
+          scan_sha256?: string | null
+          scan_signature_version?: string | null
+          scanned_at?: string | null
+          security_status?: string
           storage_path?: string | null
           tipo?: string | null
           titulo?: string
@@ -1724,6 +1687,792 @@ export type Database = {
           },
         ]
       }
+      finance_accounts: {
+        Row: {
+          account_reference_masked: string | null
+          account_type: string
+          asset_code: string
+          bank_name: string | null
+          created_at: string
+          created_by: string
+          id: string
+          is_active: boolean
+          name: string
+          notes: string | null
+          opening_balance: number
+          opening_balance_date: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_reference_masked?: string | null
+          account_type: string
+          asset_code: string
+          bank_name?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          notes?: string | null
+          opening_balance?: number
+          opening_balance_date?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          account_reference_masked?: string | null
+          account_type?: string
+          asset_code?: string
+          bank_name?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          notes?: string | null
+          opening_balance?: number
+          opening_balance_date?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_accounts_asset_code_fkey"
+            columns: ["asset_code"]
+            isOneToOne: false
+            referencedRelation: "finance_assets"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "finance_accounts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_allocations: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string
+          id: string
+          item_id: string
+          transaction_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string
+          id?: string
+          item_id: string
+          transaction_id: string
+          workspace_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string
+          id?: string
+          item_id?: string
+          transaction_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_allocations_item_workspace_fk"
+            columns: ["item_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "finance_items"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "finance_allocations_transaction_workspace_fk"
+            columns: ["transaction_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "finance_transactions"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "finance_allocations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_assets: {
+        Row: {
+          asset_type: string
+          code: string
+          decimal_places: number
+          is_active: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          asset_type: string
+          code: string
+          decimal_places: number
+          is_active?: boolean
+        }
+        Update: {
+          asset_type?: string
+          code?: string
+          decimal_places?: number
+          is_active?: boolean
+        }
+        Relationships: []
+      }
+      finance_audit_events: {
+        Row: {
+          action: string
+          actor_id: string | null
+          after_data: Json | null
+          before_data: Json | null
+          id: number
+          occurred_at: string
+          record_id: string
+          table_name: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          after_data?: Json | null
+          before_data?: Json | null
+          id?: never
+          occurred_at?: string
+          record_id: string
+          table_name: string
+          workspace_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          after_data?: Json | null
+          before_data?: Json | null
+          id?: never
+          occurred_at?: string
+          record_id?: string
+          table_name?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_audit_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_documents: {
+        Row: {
+          checksum_sha256: string | null
+          created_at: string
+          file_size: number
+          id: string
+          item_id: string | null
+          media_type: string
+          original_name: string
+          storage_bucket: string
+          storage_path: string
+          transaction_id: string | null
+          uploaded_by: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          checksum_sha256?: string | null
+          created_at?: string
+          file_size: number
+          id?: string
+          item_id?: string | null
+          media_type: string
+          original_name: string
+          storage_bucket?: string
+          storage_path: string
+          transaction_id?: string | null
+          uploaded_by: string
+          workspace_id: string
+        }
+        Update: {
+          checksum_sha256?: string | null
+          created_at?: string
+          file_size?: number
+          id?: string
+          item_id?: string | null
+          media_type?: string
+          original_name?: string
+          storage_bucket?: string
+          storage_path?: string
+          transaction_id?: string | null
+          uploaded_by?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_documents_item_workspace_fk"
+            columns: ["item_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "finance_items"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "finance_documents_transaction_workspace_fk"
+            columns: ["transaction_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "finance_transactions"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "finance_documents_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_import_batches: {
+        Row: {
+          account_id: string
+          confirmed_at: string | null
+          created_at: string
+          created_by: string
+          duplicate_rows: number
+          id: string
+          imported_rows: number
+          invalid_rows: number
+          source_file_name: string
+          status: string
+          total_rows: number
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          confirmed_at?: string | null
+          created_at?: string
+          created_by?: string
+          duplicate_rows?: number
+          id?: string
+          imported_rows?: number
+          invalid_rows?: number
+          source_file_name: string
+          status?: string
+          total_rows: number
+          workspace_id: string
+        }
+        Update: {
+          account_id?: string
+          confirmed_at?: string | null
+          created_at?: string
+          created_by?: string
+          duplicate_rows?: number
+          id?: string
+          imported_rows?: number
+          invalid_rows?: number
+          source_file_name?: string
+          status?: string
+          total_rows?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_import_batches_account_workspace_fk"
+            columns: ["account_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "finance_accounts"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "finance_import_batches_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_import_rows: {
+        Row: {
+          account_id: string
+          amount: number
+          batch_id: string
+          created_at: string
+          description: string
+          external_reference: string | null
+          fingerprint: string
+          id: string
+          row_number: number
+          status: string
+          transaction_date: string
+          transaction_id: string | null
+          transaction_type: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          amount: number
+          batch_id: string
+          created_at?: string
+          description: string
+          external_reference?: string | null
+          fingerprint: string
+          id?: string
+          row_number: number
+          status?: string
+          transaction_date: string
+          transaction_id?: string | null
+          transaction_type: string
+          workspace_id: string
+        }
+        Update: {
+          account_id?: string
+          amount?: number
+          batch_id?: string
+          created_at?: string
+          description?: string
+          external_reference?: string | null
+          fingerprint?: string
+          id?: string
+          row_number?: number
+          status?: string
+          transaction_date?: string
+          transaction_id?: string | null
+          transaction_type?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_import_rows_account_workspace_fk"
+            columns: ["account_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "finance_accounts"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "finance_import_rows_batch_workspace_fk"
+            columns: ["batch_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "finance_import_batches"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "finance_import_rows_transaction_workspace_fk"
+            columns: ["transaction_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "finance_transactions"
+            referencedColumns: ["id", "workspace_id"]
+          },
+        ]
+      }
+      finance_items: {
+        Row: {
+          amount: number
+          asset_code: string
+          created_at: string
+          created_by: string
+          description: string
+          document_reference: string | null
+          due_date: string | null
+          entity_id: string | null
+          id: string
+          issue_date: string | null
+          item_type: string
+          notes: string | null
+          project_id: string | null
+          source_module: string | null
+          source_record_id: string | null
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          asset_code: string
+          created_at?: string
+          created_by?: string
+          description: string
+          document_reference?: string | null
+          due_date?: string | null
+          entity_id?: string | null
+          id?: string
+          issue_date?: string | null
+          item_type: string
+          notes?: string | null
+          project_id?: string | null
+          source_module?: string | null
+          source_record_id?: string | null
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          amount?: number
+          asset_code?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          document_reference?: string | null
+          due_date?: string | null
+          entity_id?: string | null
+          id?: string
+          issue_date?: string | null
+          item_type?: string
+          notes?: string | null
+          project_id?: string | null
+          source_module?: string | null
+          source_record_id?: string | null
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_items_asset_code_fkey"
+            columns: ["asset_code"]
+            isOneToOne: false
+            referencedRelation: "finance_assets"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "finance_items_entity_workspace_fk"
+            columns: ["entity_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_entities"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "finance_items_project_workspace_fk"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "finance_items_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_transactions: {
+        Row: {
+          account_id: string
+          amount: number
+          asset_code: string
+          created_at: string
+          created_by: string
+          description: string
+          external_reference: string | null
+          id: string
+          item_id: string | null
+          notes: string | null
+          transaction_date: string
+          transaction_type: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          amount: number
+          asset_code: string
+          created_at?: string
+          created_by?: string
+          description: string
+          external_reference?: string | null
+          id?: string
+          item_id?: string | null
+          notes?: string | null
+          transaction_date: string
+          transaction_type: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          account_id?: string
+          amount?: number
+          asset_code?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          external_reference?: string | null
+          id?: string
+          item_id?: string | null
+          notes?: string | null
+          transaction_date?: string
+          transaction_type?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_transactions_account_workspace_fk"
+            columns: ["account_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "finance_accounts"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "finance_transactions_asset_code_fkey"
+            columns: ["asset_code"]
+            isOneToOne: false
+            referencedRelation: "finance_assets"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "finance_transactions_item_workspace_fk"
+            columns: ["item_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "finance_items"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "finance_transactions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_transfers: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          exchange_rate: number | null
+          fee_amount: number
+          fee_asset_code: string | null
+          from_account_id: string
+          from_amount: number
+          from_asset_code: string
+          from_transaction_id: string
+          id: string
+          to_account_id: string
+          to_amount: number
+          to_asset_code: string
+          to_transaction_id: string
+          transfer_date: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          exchange_rate?: number | null
+          fee_amount?: number
+          fee_asset_code?: string | null
+          from_account_id: string
+          from_amount: number
+          from_asset_code: string
+          from_transaction_id: string
+          id?: string
+          to_account_id: string
+          to_amount: number
+          to_asset_code: string
+          to_transaction_id: string
+          transfer_date: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          exchange_rate?: number | null
+          fee_amount?: number
+          fee_asset_code?: string | null
+          from_account_id?: string
+          from_amount?: number
+          from_asset_code?: string
+          from_transaction_id?: string
+          id?: string
+          to_account_id?: string
+          to_amount?: number
+          to_asset_code?: string
+          to_transaction_id?: string
+          transfer_date?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_transfers_fee_asset_code_fkey"
+            columns: ["fee_asset_code"]
+            isOneToOne: false
+            referencedRelation: "finance_assets"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "finance_transfers_from_account_fk"
+            columns: ["from_account_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "finance_accounts"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "finance_transfers_from_asset_code_fkey"
+            columns: ["from_asset_code"]
+            isOneToOne: false
+            referencedRelation: "finance_assets"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "finance_transfers_from_tx_fk"
+            columns: ["from_transaction_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "finance_transactions"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "finance_transfers_to_account_fk"
+            columns: ["to_account_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "finance_accounts"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "finance_transfers_to_asset_code_fkey"
+            columns: ["to_asset_code"]
+            isOneToOne: false
+            referencedRelation: "finance_assets"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "finance_transfers_to_tx_fk"
+            columns: ["to_transaction_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "finance_transactions"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "finance_transfers_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fkt_account_approval_audit: {
+        Row: {
+          action: string
+          actor_email: string
+          actor_user_id: string
+          created_at: string
+          id: string
+          note: string | null
+          target_email: string
+          target_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_email: string
+          actor_user_id: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          target_email: string
+          target_user_id: string
+        }
+        Update: {
+          action?: string
+          actor_email?: string
+          actor_user_id?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          target_email?: string
+          target_user_id?: string
+        }
+        Relationships: []
+      }
+      fkt_account_approvals: {
+        Row: {
+          requested_at: string
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          requested_at?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          requested_at?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      fkt_demo_provision_audit: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          created_accounts: string[]
+          created_at: string
+          id: string
+          status: string
+          target_emails: string[]
+          workspace_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          created_accounts?: string[]
+          created_at?: string
+          id?: string
+          status: string
+          target_emails?: string[]
+          workspace_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          created_accounts?: string[]
+          created_at?: string
+          id?: string
+          status?: string
+          target_emails?: string[]
+          workspace_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fkt_demo_provision_audit_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fkt_global_admin_audit: {
         Row: {
           action: string
@@ -1818,32 +2567,53 @@ export type Database = {
       }
       fkt_support_attachments: {
         Row: {
+          checksum_sha256: string | null
           content_type: string | null
           created_at: string
           file_name: string
           file_size: number
           id: string
+          scan_engine: string | null
+          scan_engine_version: string | null
+          scan_sha256: string | null
+          scan_signature_version: string | null
+          scanned_at: string | null
+          security_status: string
           storage_path: string
           ticket_id: string
           uploaded_by: string
         }
         ComputedFields: never
         Insert: {
+          checksum_sha256?: string | null
           content_type?: string | null
           created_at?: string
           file_name: string
           file_size: number
           id?: string
+          scan_engine?: string | null
+          scan_engine_version?: string | null
+          scan_sha256?: string | null
+          scan_signature_version?: string | null
+          scanned_at?: string | null
+          security_status?: string
           storage_path: string
           ticket_id: string
           uploaded_by: string
         }
         Update: {
+          checksum_sha256?: string | null
           content_type?: string | null
           created_at?: string
           file_name?: string
           file_size?: number
           id?: string
+          scan_engine?: string | null
+          scan_engine_version?: string | null
+          scan_sha256?: string | null
+          scan_signature_version?: string | null
+          scanned_at?: string | null
+          security_status?: string
           storage_path?: string
           ticket_id?: string
           uploaded_by?: string
@@ -1976,12 +2746,6 @@ export type Database = {
           },
         ]
       }
-      fkt_support_admin_reads: {
-        Row: { admin_id: string; last_read_at: string }
-        Insert: { admin_id: string; last_read_at?: string }
-        Update: { admin_id?: string; last_read_at?: string }
-        Relationships: []
-      }
       fkt_support_tickets: {
         Row: {
           category: string
@@ -2021,6 +2785,907 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      fleet_assets: {
+        Row: {
+          asset_type: string
+          created_at: string
+          created_by: string
+          display_name: string
+          energy_source: string | null
+          id: string
+          internal_reference: string | null
+          make: string | null
+          manufacture_year: number | null
+          model: string | null
+          notes: string | null
+          registration_number: string | null
+          serial_number: string | null
+          status: string
+          updated_at: string
+          vin: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset_type: string
+          created_at?: string
+          created_by?: string
+          display_name: string
+          energy_source?: string | null
+          id?: string
+          internal_reference?: string | null
+          make?: string | null
+          manufacture_year?: number | null
+          model?: string | null
+          notes?: string | null
+          registration_number?: string | null
+          serial_number?: string | null
+          status?: string
+          updated_at?: string
+          vin?: string | null
+          workspace_id: string
+        }
+        Update: {
+          asset_type?: string
+          created_at?: string
+          created_by?: string
+          display_name?: string
+          energy_source?: string | null
+          id?: string
+          internal_reference?: string | null
+          make?: string | null
+          manufacture_year?: number | null
+          model?: string | null
+          notes?: string | null
+          registration_number?: string | null
+          serial_number?: string | null
+          status?: string
+          updated_at?: string
+          vin?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fleet_assets_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fleet_assignments: {
+        Row: {
+          asset_id: string
+          assignment_type: string
+          created_at: string
+          created_by: string
+          ends_at: string | null
+          id: string
+          notes: string | null
+          person_entity_id: string
+          starts_at: string
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset_id: string
+          assignment_type?: string
+          created_at?: string
+          created_by?: string
+          ends_at?: string | null
+          id?: string
+          notes?: string | null
+          person_entity_id: string
+          starts_at: string
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          asset_id?: string
+          assignment_type?: string
+          created_at?: string
+          created_by?: string
+          ends_at?: string | null
+          id?: string
+          notes?: string | null
+          person_entity_id?: string
+          starts_at?: string
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fleet_assignments_asset_workspace_fk"
+            columns: ["asset_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_assets"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "fleet_assignments_person_workspace_fk"
+            columns: ["person_entity_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_entities"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "fleet_assignments_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fleet_contract_economic_components: {
+        Row: {
+          asset_code: string
+          calculation_basis: string
+          calculation_notes: string | null
+          component_kind: string
+          contract_id: string
+          contract_version_id: string
+          created_at: string
+          created_by: string
+          description: string
+          fixed_amount: number | null
+          id: string
+          periodicity: string
+          rate: number | null
+          settlement_direction: string
+          valid_from: string
+          valid_until: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset_code: string
+          calculation_basis: string
+          calculation_notes?: string | null
+          component_kind: string
+          contract_id: string
+          contract_version_id: string
+          created_at?: string
+          created_by?: string
+          description: string
+          fixed_amount?: number | null
+          id?: string
+          periodicity: string
+          rate?: number | null
+          settlement_direction: string
+          valid_from: string
+          valid_until?: string | null
+          workspace_id: string
+        }
+        Update: {
+          asset_code?: string
+          calculation_basis?: string
+          calculation_notes?: string | null
+          component_kind?: string
+          contract_id?: string
+          contract_version_id?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          fixed_amount?: number | null
+          id?: string
+          periodicity?: string
+          rate?: number | null
+          settlement_direction?: string
+          valid_from?: string
+          valid_until?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fleet_contract_economic_components_asset_code_fkey"
+            columns: ["asset_code"]
+            isOneToOne: false
+            referencedRelation: "finance_assets"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "fleet_contract_economic_components_contract_fk"
+            columns: ["contract_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_contracts"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "fleet_contract_economic_components_version_contract_fk"
+            columns: ["contract_version_id", "contract_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_contract_versions"
+            referencedColumns: ["id", "contract_id"]
+          },
+          {
+            foreignKeyName: "fleet_contract_economic_components_version_fk"
+            columns: ["contract_version_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_contract_versions"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "fleet_contract_economic_components_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fleet_contract_revenue_commitments: {
+        Row: {
+          amount: number
+          asset_code: string
+          contract_id: string
+          contract_version_id: string
+          created_at: string
+          created_by: string
+          description: string
+          due_date: string | null
+          id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          asset_code: string
+          contract_id: string
+          contract_version_id: string
+          created_at?: string
+          created_by?: string
+          description: string
+          due_date?: string | null
+          id?: string
+          workspace_id: string
+        }
+        Update: {
+          amount?: number
+          asset_code?: string
+          contract_id?: string
+          contract_version_id?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          due_date?: string | null
+          id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fleet_contract_revenue_commitments_asset_code_fkey"
+            columns: ["asset_code"]
+            isOneToOne: false
+            referencedRelation: "finance_assets"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "fleet_contract_revenue_commitments_contract_fk"
+            columns: ["contract_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_contracts"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "fleet_contract_revenue_commitments_version_fk"
+            columns: ["contract_version_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_contract_versions"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "fleet_contract_revenue_commitments_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fleet_contract_versions: {
+        Row: {
+          contract_id: string
+          created_at: string
+          created_by: string
+          id: string
+          notes: string | null
+          terms: NonNullable<Json>
+          valid_from: string
+          valid_until: string | null
+          version_number: number
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contract_id: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          notes?: string | null
+          terms?: NonNullable<Json>
+          valid_from: string
+          valid_until?: string | null
+          version_number: number
+          workspace_id: string
+        }
+        Update: {
+          contract_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          notes?: string | null
+          terms?: NonNullable<Json>
+          valid_from?: string
+          valid_until?: string | null
+          version_number?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fleet_contract_versions_contract_workspace_fk"
+            columns: ["contract_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_contracts"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "fleet_contract_versions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fleet_contracts: {
+        Row: {
+          contract_type: string
+          counterparty_entity_id: string
+          created_at: string
+          created_by: string
+          id: string
+          reference: string | null
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contract_type: string
+          counterparty_entity_id: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          reference?: string | null
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          contract_type?: string
+          counterparty_entity_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          reference?: string | null
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fleet_contracts_counterparty_workspace_fk"
+            columns: ["counterparty_entity_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_entities"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "fleet_contracts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fleet_events: {
+        Row: {
+          amount: number | null
+          asset_id: string
+          created_at: string
+          created_by: string
+          currency: string
+          description: string | null
+          event_type: string
+          id: string
+          occurred_at: string
+          odometer_reading: number | null
+          title: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          asset_id: string
+          created_at?: string
+          created_by?: string
+          currency?: string
+          description?: string | null
+          event_type: string
+          id?: string
+          occurred_at: string
+          odometer_reading?: number | null
+          title: string
+          workspace_id: string
+        }
+        Update: {
+          amount?: number | null
+          asset_id?: string
+          created_at?: string
+          created_by?: string
+          currency?: string
+          description?: string | null
+          event_type?: string
+          id?: string
+          occurred_at?: string
+          odometer_reading?: number | null
+          title?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fleet_events_asset_workspace_fk"
+            columns: ["asset_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_assets"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "fleet_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fleet_import_audit_events: {
+        Row: {
+          action: string
+          actor_id: string
+          batch_id: string | null
+          file_sha256: string
+          id: string
+          metadata: NonNullable<Json>
+          occurred_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          batch_id?: string | null
+          file_sha256: string
+          id?: string
+          metadata?: NonNullable<Json>
+          occurred_at?: string
+          workspace_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          batch_id?: string | null
+          file_sha256?: string
+          id?: string
+          metadata?: NonNullable<Json>
+          occurred_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fleet_import_audit_events_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_import_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fleet_import_audit_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fleet_import_batches: {
+        Row: {
+          accepted_rows: number
+          adapter_key: string | null
+          created_at: string
+          created_by: string
+          declared_currency: string | null
+          declared_timezone: string | null
+          file_name: string
+          file_sha256: string
+          file_size_bytes: number
+          id: string
+          mapping_version: number | null
+          period_end: string | null
+          period_start: string | null
+          provider_report_type: string
+          rejected_rows: number
+          source_id: string
+          status: string
+          total_rows: number
+          updated_at: string
+          warnings: NonNullable<Json>
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_rows?: number
+          adapter_key?: string | null
+          created_at?: string
+          created_by?: string
+          declared_currency?: string | null
+          declared_timezone?: string | null
+          file_name: string
+          file_sha256: string
+          file_size_bytes: number
+          id?: string
+          mapping_version?: number | null
+          period_end?: string | null
+          period_start?: string | null
+          provider_report_type: string
+          rejected_rows?: number
+          source_id: string
+          status?: string
+          total_rows?: number
+          updated_at?: string
+          warnings?: NonNullable<Json>
+          workspace_id: string
+        }
+        Update: {
+          accepted_rows?: number
+          adapter_key?: string | null
+          created_at?: string
+          created_by?: string
+          declared_currency?: string | null
+          declared_timezone?: string | null
+          file_name?: string
+          file_sha256?: string
+          file_size_bytes?: number
+          id?: string
+          mapping_version?: number | null
+          period_end?: string | null
+          period_start?: string | null
+          provider_report_type?: string
+          rejected_rows?: number
+          source_id?: string
+          status?: string
+          total_rows?: number
+          updated_at?: string
+          warnings?: NonNullable<Json>
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fleet_import_batches_source_workspace_fk"
+            columns: ["source_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_sources"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "fleet_import_batches_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fleet_import_calculations: {
+        Row: {
+          asset_code: string
+          calculated_amount: number
+          calculation_basis: string
+          calculation_rate: number
+          calculation_snapshot: NonNullable<Json>
+          component_id: string
+          contract_id: string
+          contract_version_id: string
+          created_at: string
+          created_by: string
+          finance_item_id: string | null
+          id: string
+          import_batch_id: string
+          import_row_id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          settlement_direction: string
+          source_amount: number
+          source_asset_code: string
+          status: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset_code: string
+          calculated_amount: number
+          calculation_basis: string
+          calculation_rate: number
+          calculation_snapshot: NonNullable<Json>
+          component_id: string
+          contract_id: string
+          contract_version_id: string
+          created_at?: string
+          created_by?: string
+          finance_item_id?: string | null
+          id?: string
+          import_batch_id: string
+          import_row_id: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          settlement_direction: string
+          source_amount: number
+          source_asset_code: string
+          status?: string
+          workspace_id: string
+        }
+        Update: {
+          asset_code?: string
+          calculated_amount?: number
+          calculation_basis?: string
+          calculation_rate?: number
+          calculation_snapshot?: NonNullable<Json>
+          component_id?: string
+          contract_id?: string
+          contract_version_id?: string
+          created_at?: string
+          created_by?: string
+          finance_item_id?: string | null
+          id?: string
+          import_batch_id?: string
+          import_row_id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          settlement_direction?: string
+          source_amount?: number
+          source_asset_code?: string
+          status?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fleet_import_calculations_asset_code_fkey"
+            columns: ["asset_code"]
+            isOneToOne: false
+            referencedRelation: "finance_assets"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "fleet_import_calculations_batch_fk"
+            columns: ["import_batch_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_import_batches"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "fleet_import_calculations_component_fk"
+            columns: ["component_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_contract_economic_components"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "fleet_import_calculations_contract_fk"
+            columns: ["contract_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_contracts"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "fleet_import_calculations_finance_item_fk"
+            columns: ["finance_item_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "finance_items"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "fleet_import_calculations_row_fk"
+            columns: ["import_row_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_import_rows"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "fleet_import_calculations_version_fk"
+            columns: ["contract_version_id", "contract_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_contract_versions"
+            referencedColumns: ["id", "contract_id"]
+          },
+          {
+            foreignKeyName: "fleet_import_calculations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fleet_import_rows: {
+        Row: {
+          batch_id: string
+          created_at: string
+          id: string
+          mapping_status: string
+          normalized_payload: NonNullable<Json>
+          row_fingerprint: string
+          row_status: string
+          source_payload: NonNullable<Json>
+          source_record_key: string | null
+          source_row_number: number
+          warnings: NonNullable<Json>
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id: string
+          created_at?: string
+          id?: string
+          mapping_status?: string
+          normalized_payload?: NonNullable<Json>
+          row_fingerprint: string
+          row_status?: string
+          source_payload?: NonNullable<Json>
+          source_record_key?: string | null
+          source_row_number: number
+          warnings?: NonNullable<Json>
+          workspace_id: string
+        }
+        Update: {
+          batch_id?: string
+          created_at?: string
+          id?: string
+          mapping_status?: string
+          normalized_payload?: NonNullable<Json>
+          row_fingerprint?: string
+          row_status?: string
+          source_payload?: NonNullable<Json>
+          source_record_key?: string | null
+          source_row_number?: number
+          warnings?: NonNullable<Json>
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fleet_import_rows_batch_workspace_fk"
+            columns: ["batch_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_import_batches"
+            referencedColumns: ["id", "workspace_id"]
+          },
+        ]
+      }
+      fleet_maintenance_plans: {
+        Row: {
+          asset_id: string
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          due_date: string | null
+          due_odometer: number | null
+          id: string
+          notes: string | null
+          status: string
+          title: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset_id: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          due_date?: string | null
+          due_odometer?: number | null
+          id?: string
+          notes?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          asset_id?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          due_date?: string | null
+          due_odometer?: number | null
+          id?: string
+          notes?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fleet_maintenance_plan_asset_workspace_fk"
+            columns: ["asset_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "fleet_assets"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "fleet_maintenance_plans_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fleet_sources: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          notes: string | null
+          provider: string
+          report_type: string
+          source_label: string
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          notes?: string | null
+          provider: string
+          report_type: string
+          source_label: string
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          notes?: string | null
+          provider?: string
+          report_type?: string
+          source_label?: string
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fleet_sources_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       inspect_access_events: {
         Row: {
@@ -7209,6 +8874,54 @@ export type Database = {
           },
         ]
       }
+      juridico_clientes: {
+        Row: {
+          contacto: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          id: string
+          nif: string | null
+          nome: string
+          notas: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contacto?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          nif?: string | null
+          nome: string
+          notas?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          contacto?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          nif?: string | null
+          nome?: string
+          notas?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "juridico_clientes_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       juridico_conclusoes: {
         Row: {
           aplicacao_id: string | null
@@ -7421,6 +9134,48 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "juridico_questoes"
             referencedColumns: ["id", "processo_id", "workspace_id"]
+          },
+        ]
+      }
+      juridico_conflito_pesquisas: {
+        Row: {
+          created_at: string
+          created_by: string
+          decisao: string | null
+          id: string
+          nota_revisao: string | null
+          resultados: NonNullable<Json>
+          termo_pesquisa: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          decisao?: string | null
+          id?: string
+          nota_revisao?: string | null
+          resultados?: NonNullable<Json>
+          termo_pesquisa: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          decisao?: string | null
+          id?: string
+          nota_revisao?: string | null
+          resultados?: NonNullable<Json>
+          termo_pesquisa?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "juridico_conflito_pesquisas_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -7695,28 +9450,10 @@ export type Database = {
           },
         ]
       }
-      juridico_clientes: {
-        Row: { contacto: string | null; core_entity_id: string | null; created_at: string; created_by: string | null; email: string | null; id: string; nif: string | null; nome: string; notas: string | null; updated_at: string; workspace_id: string }
-        Insert: { contacto?: string | null; core_entity_id?: string | null; created_at?: string; created_by?: string | null; email?: string | null; id?: string; nif?: string | null; nome: string; notas?: string | null; updated_at?: string; workspace_id: string }
-        Update: { contacto?: string | null; core_entity_id?: string | null; created_at?: string; created_by?: string | null; email?: string | null; id?: string; nif?: string | null; nome?: string; notas?: string | null; updated_at?: string; workspace_id?: string }
-        Relationships: [
-          { foreignKeyName: "juridico_clientes_core_entity_workspace_fk"; columns: ["core_entity_id", "workspace_id"]; isOneToOne: false; referencedRelation: "core_entities"; referencedColumns: ["id", "workspace_id"] },
-          { foreignKeyName: "juridico_clientes_workspace_id_fkey"; columns: ["workspace_id"]; isOneToOne: false; referencedRelation: "workspaces"; referencedColumns: ["id"] }
-        ]
-      }
-      juridico_conflito_pesquisas: {
-        Row: { created_at: string; created_by: string; decisao: string | null; id: string; nota_revisao: string | null; resultados: Json; termo_pesquisa: string; workspace_id: string }
-        Insert: { created_at?: string; created_by?: string; decisao?: string | null; id?: string; nota_revisao?: string | null; resultados?: Json; termo_pesquisa: string; workspace_id: string }
-        Update: { created_at?: string; created_by?: string; decisao?: string | null; id?: string; nota_revisao?: string | null; resultados?: Json; termo_pesquisa?: string; workspace_id?: string }
-        Relationships: [
-          { foreignKeyName: "juridico_conflito_pesquisas_workspace_id_fkey"; columns: ["workspace_id"]; isOneToOne: false; referencedRelation: "workspaces"; referencedColumns: ["id"] }
-        ]
-      }
       juridico_partes: {
         Row: {
           cliente_id: string | null
           contacto: string | null
-          core_entity_id: string | null
           created_at: string
           id: string
           mandatario: string | null
@@ -7732,7 +9469,6 @@ export type Database = {
         Insert: {
           cliente_id?: string | null
           contacto?: string | null
-          core_entity_id?: string | null
           created_at?: string
           id?: string
           mandatario?: string | null
@@ -7747,7 +9483,6 @@ export type Database = {
         Update: {
           cliente_id?: string | null
           contacto?: string | null
-          core_entity_id?: string | null
           created_at?: string
           id?: string
           mandatario?: string | null
@@ -7761,13 +9496,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "juridico_partes_process_workspace_fk"
-            columns: ["processo_id", "workspace_id"]
-            isOneToOne: false
-            referencedRelation: "juridico_processos"
-            referencedColumns: ["id", "workspace_id"]
-          },
-          {
             foreignKeyName: "juridico_partes_cliente_workspace_fk"
             columns: ["cliente_id", "workspace_id"]
             isOneToOne: false
@@ -7775,10 +9503,10 @@ export type Database = {
             referencedColumns: ["id", "workspace_id"]
           },
           {
-            foreignKeyName: "juridico_partes_core_entity_workspace_fk"
-            columns: ["core_entity_id", "workspace_id"]
+            foreignKeyName: "juridico_partes_process_workspace_fk"
+            columns: ["processo_id", "workspace_id"]
             isOneToOne: false
-            referencedRelation: "core_entities"
+            referencedRelation: "juridico_processos"
             referencedColumns: ["id", "workspace_id"]
           },
           {
@@ -7890,8 +9618,8 @@ export type Database = {
           tipo: string | null
           titulo: string
           tribunal: string | null
-          verificacao_conflito_id: string | null
           updated_at: string
+          verificacao_conflito_id: string | null
           workspace_id: string
         }
         ComputedFields: never
@@ -7909,8 +9637,8 @@ export type Database = {
           tipo?: string | null
           titulo: string
           tribunal?: string | null
-          verificacao_conflito_id?: string | null
           updated_at?: string
+          verificacao_conflito_id?: string | null
           workspace_id: string
         }
         Update: {
@@ -7928,9 +9656,17 @@ export type Database = {
           titulo?: string
           tribunal?: string | null
           updated_at?: string
+          verificacao_conflito_id?: string | null
           workspace_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "juridico_processos_conflito_review_fk"
+            columns: ["verificacao_conflito_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "juridico_conflito_pesquisas"
+            referencedColumns: ["id", "workspace_id"]
+          },
           {
             foreignKeyName: "juridico_processos_workspace_id_fkey"
             columns: ["workspace_id"]
@@ -8115,6 +9851,7 @@ export type Database = {
           id: string
           nonce: string
           provider: string
+          return_origin: string | null
           service: string
           service_email: string | null
           user_id: string
@@ -8126,6 +9863,7 @@ export type Database = {
           id?: string
           nonce: string
           provider?: string
+          return_origin?: string | null
           service: string
           service_email?: string | null
           user_id: string
@@ -8136,6 +9874,7 @@ export type Database = {
           id?: string
           nonce?: string
           provider?: string
+          return_origin?: string | null
           service?: string
           service_email?: string | null
           user_id?: string
@@ -8242,6 +9981,7 @@ export type Database = {
           valid_until: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -8264,7 +10004,15 @@ export type Database = {
           valid_until?: string | null
           workspace_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "obras_acessos_campo_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       obras_acoes: {
         Row: {
@@ -8428,6 +10176,62 @@ export type Database = {
             columns: ["acao_id", "workspace_id", "obra_id"]
             isOneToOne: false
             referencedRelation: "obras_acoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_acoes_registos: {
+        Row: {
+          acao_id: string
+          created_at: string
+          criado_por: string
+          id: string
+          obra_id: string
+          ocorrencia_id: string | null
+          visita_id: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acao_id: string
+          created_at?: string
+          criado_por: string
+          id?: string
+          obra_id: string
+          ocorrencia_id?: string | null
+          visita_id?: string | null
+          workspace_id: string
+        }
+        Update: {
+          acao_id?: string
+          created_at?: string
+          criado_por?: string
+          id?: string
+          obra_id?: string
+          ocorrencia_id?: string | null
+          visita_id?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_acoes_registos_action_fk"
+            columns: ["acao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_acoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_acoes_registos_occurrence_fk"
+            columns: ["ocorrencia_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_ocorrencias"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_acoes_registos_visit_fk"
+            columns: ["visita_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_visitas"
             referencedColumns: ["id", "workspace_id", "obra_id"]
           },
         ]
@@ -8658,12 +10462,12 @@ export type Database = {
           created_at: string
           documento_id: string
           id: string
-          revisao: string | null
           mime_type: string
           nome_ficheiro: string
           notas: string | null
           numero_versao: number
           obra_id: string
+          revisao: string | null
           storage_path: string
           tamanho_bytes: number
           uploaded_by: string
@@ -8674,12 +10478,12 @@ export type Database = {
           created_at?: string
           documento_id: string
           id?: string
-          revisao?: string | null
           mime_type: string
           nome_ficheiro: string
           notas?: string | null
           numero_versao: number
           obra_id: string
+          revisao?: string | null
           storage_path: string
           tamanho_bytes: number
           uploaded_by?: string
@@ -8689,12 +10493,12 @@ export type Database = {
           created_at?: string
           documento_id?: string
           id?: string
-          revisao?: string | null
           mime_type?: string
           nome_ficheiro?: string
           notas?: string | null
           numero_versao?: number
           obra_id?: string
+          revisao?: string | null
           storage_path?: string
           tamanho_bytes?: number
           uploaded_by?: string
@@ -8709,60 +10513,6 @@ export type Database = {
             referencedColumns: ["id", "workspace_id", "obra_id"]
           },
         ]
-      }
-      obras_planta_marcacoes: {
-        Row: {
-          id: string
-          workspace_id: string
-          obra_id: string
-          documento_versao_id: string
-          ocorrencia_id: string
-          tipo_geometria: string
-          x: number
-          y: number
-          largura: number | null
-          altura: number | null
-          etiqueta: string | null
-          created_by: string
-          created_at: string
-          updated_at: string
-          pagina: number
-        }
-        Insert: {
-          id?: string
-          workspace_id: string
-          obra_id: string
-          documento_versao_id: string
-          ocorrencia_id: string
-          tipo_geometria?: string
-          x: number
-          y: number
-          largura?: number | null
-          altura?: number | null
-          etiqueta?: string | null
-          created_by?: string
-          created_at?: string
-          updated_at?: string
-          pagina?: number
-        }
-        Update: {
-          id?: string
-          workspace_id?: string
-          obra_id?: string
-          documento_versao_id?: string
-          ocorrencia_id?: string
-          tipo_geometria?: string
-          x?: number
-          y?: number
-          largura?: number | null
-          altura?: number | null
-          etiqueta?: string | null
-          created_by?: string
-          created_at?: string
-          updated_at?: string
-          pagina?: number
-        }
-        Relationships: []
       }
       obras_documentos: {
         Row: {
@@ -9420,6 +11170,129 @@ export type Database = {
             columns: ["medicao_id", "workspace_id", "obra_id"]
             isOneToOne: false
             referencedRelation: "obras_medicoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_medicao_execucao_reconciliacao_eventos: {
+        Row: {
+          actor_id: string
+          evento_numero: number
+          id: string
+          obra_id: string
+          observacao: string | null
+          ocorrido_em: string
+          reconciliacao_id: string
+          tipo_evento: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string
+          evento_numero?: never
+          id?: string
+          obra_id: string
+          observacao?: string | null
+          ocorrido_em?: string
+          reconciliacao_id: string
+          tipo_evento: string
+          workspace_id: string
+        }
+        Update: {
+          actor_id?: string
+          evento_numero?: never
+          id?: string
+          obra_id?: string
+          observacao?: string | null
+          ocorrido_em?: string
+          reconciliacao_id?: string
+          tipo_evento?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_medicao_execucao_reconciliacao_eventos_reconciliacao_fkey"
+            columns: ["reconciliacao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_medicao_execucao_reconciliacoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_medicao_execucao_reconciliacoes: {
+        Row: {
+          created_at: string
+          created_by: string
+          documento_versao_id: string
+          execucao_linha_id: string
+          id: string
+          justificacao: string
+          medicao_linha_id: string
+          obra_id: string
+          quantidade_delta: number
+          reconciliacao_origem_id: string | null
+          tipo_registo: string
+          unidade_snapshot: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          documento_versao_id: string
+          execucao_linha_id: string
+          id?: string
+          justificacao: string
+          medicao_linha_id: string
+          obra_id: string
+          quantidade_delta: number
+          reconciliacao_origem_id?: string | null
+          tipo_registo: string
+          unidade_snapshot: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          documento_versao_id?: string
+          execucao_linha_id?: string
+          id?: string
+          justificacao?: string
+          medicao_linha_id?: string
+          obra_id?: string
+          quantidade_delta?: number
+          reconciliacao_origem_id?: string | null
+          tipo_registo?: string
+          unidade_snapshot?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_medicao_execucao_reconciliacoes_documento_fkey"
+            columns: ["documento_versao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_documento_versoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_medicao_execucao_reconciliacoes_execucao_fkey"
+            columns: ["execucao_linha_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_execucoes_linhas"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_medicao_execucao_reconciliacoes_medicao_fkey"
+            columns: ["medicao_linha_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_medicoes_linhas"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_medicao_execucao_reconciliacoes_origem_fkey"
+            columns: ["reconciliacao_origem_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_medicao_execucao_reconciliacoes"
             referencedColumns: ["id", "workspace_id", "obra_id"]
           },
         ]
@@ -10394,8 +12267,8 @@ export type Database = {
       }
       obras_orcamento_linhas: {
         Row: {
-          catalog_item_id: string | null
           base_tributavel: number
+          catalog_item_id: string | null
           created_at: string
           created_by: string
           desconto_tipo: string | null
@@ -10423,8 +12296,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          catalog_item_id?: string | null
           base_tributavel?: number
+          catalog_item_id?: string | null
           created_at?: string
           created_by?: string
           desconto_tipo?: string | null
@@ -10451,8 +12324,8 @@ export type Database = {
           workspace_id: string
         }
         Update: {
-          catalog_item_id?: string | null
           base_tributavel?: number
+          catalog_item_id?: string | null
           created_at?: string
           created_by?: string
           desconto_tipo?: string | null
@@ -10480,6 +12353,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "obras_orcamento_linhas_catalog_item_workspace_fk"
+            columns: ["catalog_item_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_catalog_items"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
             foreignKeyName: "obras_orcamento_linhas_taxa_iva_id_fkey"
             columns: ["taxa_iva_id"]
             isOneToOne: false
@@ -10489,6 +12369,75 @@ export type Database = {
           {
             foreignKeyName: "obras_orcamento_linhas_versao_fkey"
             columns: ["orcamento_versao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_versoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_orcamento_linhas_linhagem: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          linha_destino_id: string | null
+          linha_origem_id: string
+          obra_id: string
+          tipo_relacao: string
+          versao_destino_id: string
+          versao_origem_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          linha_destino_id?: string | null
+          linha_origem_id: string
+          obra_id: string
+          tipo_relacao: string
+          versao_destino_id: string
+          versao_origem_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          linha_destino_id?: string | null
+          linha_origem_id?: string
+          obra_id?: string
+          tipo_relacao?: string
+          versao_destino_id?: string
+          versao_origem_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_orcamento_linhas_linhagem_source_line_fkey"
+            columns: ["linha_origem_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_linhas"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_linhas_linhagem_source_version_fkey"
+            columns: ["versao_origem_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_versoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_linhas_linhagem_target_line_fkey"
+            columns: ["linha_destino_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_linhas"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_linhas_linhagem_target_version_fkey"
+            columns: ["versao_destino_id", "workspace_id", "obra_id"]
             isOneToOne: false
             referencedRelation: "obras_orcamento_versoes"
             referencedColumns: ["id", "workspace_id", "obra_id"]
@@ -10591,6 +12540,68 @@ export type Database = {
             columns: ["variacao_id", "workspace_id", "obra_id"]
             isOneToOne: false
             referencedRelation: "obras_orcamento_variacoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_orcamento_variacao_linhas: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          linha_contratual_base_id: string
+          linha_variacao_id: string
+          obra_id: string
+          operacao: string
+          quantidade_reduzir: number | null
+          variacao_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          linha_contratual_base_id: string
+          linha_variacao_id: string
+          obra_id: string
+          operacao: string
+          quantidade_reduzir?: number | null
+          variacao_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          linha_contratual_base_id?: string
+          linha_variacao_id?: string
+          obra_id?: string
+          operacao?: string
+          quantidade_reduzir?: number | null
+          variacao_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_orcamento_variacao_linhas_base_line_fkey"
+            columns: ["linha_contratual_base_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_linhas"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_variacao_linhas_variacao_fkey"
+            columns: ["variacao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_variacoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_variacao_linhas_variation_line_fkey"
+            columns: ["linha_variacao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_linhas"
             referencedColumns: ["id", "workspace_id", "obra_id"]
           },
         ]
@@ -10894,6 +12905,76 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "obras"
             referencedColumns: ["id", "workspace_id"]
+          },
+        ]
+      }
+      obras_planta_marcacoes: {
+        Row: {
+          altura: number | null
+          created_at: string
+          created_by: string
+          documento_versao_id: string
+          etiqueta: string | null
+          id: string
+          largura: number | null
+          obra_id: string
+          ocorrencia_id: string
+          pagina: number
+          tipo_geometria: string
+          updated_at: string
+          workspace_id: string
+          x: number
+          y: number
+        }
+        ComputedFields: never
+        Insert: {
+          altura?: number | null
+          created_at?: string
+          created_by?: string
+          documento_versao_id: string
+          etiqueta?: string | null
+          id?: string
+          largura?: number | null
+          obra_id: string
+          ocorrencia_id: string
+          pagina?: number
+          tipo_geometria?: string
+          updated_at?: string
+          workspace_id: string
+          x: number
+          y: number
+        }
+        Update: {
+          altura?: number | null
+          created_at?: string
+          created_by?: string
+          documento_versao_id?: string
+          etiqueta?: string | null
+          id?: string
+          largura?: number | null
+          obra_id?: string
+          ocorrencia_id?: string
+          pagina?: number
+          tipo_geometria?: string
+          updated_at?: string
+          workspace_id?: string
+          x?: number
+          y?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_planta_marcacoes_ocorrencia_fkey"
+            columns: ["ocorrencia_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_ocorrencias"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_planta_marcacoes_versao_fkey"
+            columns: ["documento_versao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_documento_versoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
           },
         ]
       }
@@ -11550,10 +13631,12 @@ export type Database = {
           created_at: string
           created_by: string
           id: string
+          inspection_type: string | null
           lead_technician_id: string | null
           limitations: string | null
           methodology: string | null
           performed_at: string | null
+          property_id: string | null
           scheduled_at: string | null
           status: string
           updated_at: string
@@ -11565,10 +13648,12 @@ export type Database = {
           created_at?: string
           created_by?: string
           id?: string
+          inspection_type?: string | null
           lead_technician_id?: string | null
           limitations?: string | null
           methodology?: string | null
           performed_at?: string | null
+          property_id?: string | null
           scheduled_at?: string | null
           status?: string
           updated_at?: string
@@ -11579,10 +13664,12 @@ export type Database = {
           created_at?: string
           created_by?: string
           id?: string
+          inspection_type?: string | null
           lead_technician_id?: string | null
           limitations?: string | null
           methodology?: string | null
           performed_at?: string | null
+          property_id?: string | null
           scheduled_at?: string | null
           status?: string
           updated_at?: string
@@ -11595,6 +13682,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "perito_cases"
             referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "perito_inspections_property_in_case_fk"
+            columns: ["workspace_id", "case_id", "property_id"]
+            isOneToOne: false
+            referencedRelation: "perito_case_properties"
+            referencedColumns: ["workspace_id", "case_id", "property_id"]
           },
           {
             foreignKeyName: "perito_inspections_workspace_id_fkey"
@@ -11983,11 +14077,11 @@ export type Database = {
           created_at?: string
           email: string
           id?: string
-          last_contact_at?: string
+          last_contact_at: string
           name: string
           privacy_consent?: boolean
           privacy_consent_at?: string
-          retention_due_at?: string
+          retention_due_at: string
           role_company: string
           status?: string
           works_count?: number | null
@@ -12122,6 +14216,28 @@ export type Database = {
         }
         Relationships: []
       }
+      user_profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_services: {
         Row: {
           connected: boolean
@@ -12181,7 +14297,7 @@ export type Database = {
           created_at: string
           updated_at: string
           user_id: string
-          work_mode: 'field' | 'office'
+          work_mode: string
           workspace_id: string
         }
         ComputedFields: never
@@ -12190,7 +14306,7 @@ export type Database = {
           created_at?: string
           updated_at?: string
           user_id: string
-          work_mode?: 'field' | 'office'
+          work_mode?: string
           workspace_id: string
         }
         Update: {
@@ -12198,7 +14314,7 @@ export type Database = {
           created_at?: string
           updated_at?: string
           user_id?: string
-          work_mode?: 'field' | 'office'
+          work_mode?: string
           workspace_id?: string
         }
         Relationships: [
@@ -12211,6 +14327,60 @@ export type Database = {
           },
           {
             foreignKeyName: "user_workspace_preferences_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_invites: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          invited_by: string
+          invited_email: string
+          role: string
+          status: string
+          token_hash: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          invited_by: string
+          invited_email: string
+          role: string
+          status?: string
+          token_hash?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string
+          invited_email?: string
+          role?: string
+          status?: string
+          token_hash?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_invites_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -12247,6 +14417,57 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "workspace_members_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_module_activation_requests: {
+        Row: {
+          created_at: string
+          id: string
+          module_slug: string
+          request_note: string | null
+          requested_by: string
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          module_slug: string
+          request_note?: string | null
+          requested_by: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          module_slug?: string
+          request_note?: string | null
+          requested_by?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_module_activation_requests_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -12335,6 +14556,57 @@ export type Database = {
           },
         ]
       }
+      workspace_registration_profiles: {
+        Row: {
+          created_at: string
+          legal_representative_name: string | null
+          professional_category: string | null
+          professional_certification: string | null
+          professional_name: string | null
+          profile_type: string
+          tax_id: string | null
+          trial_expires_at: string
+          trial_started_at: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          legal_representative_name?: string | null
+          professional_category?: string | null
+          professional_certification?: string | null
+          professional_name?: string | null
+          profile_type: string
+          tax_id?: string | null
+          trial_expires_at: string
+          trial_started_at: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          legal_representative_name?: string | null
+          professional_category?: string | null
+          professional_certification?: string | null
+          professional_name?: string | null
+          profile_type?: string
+          tax_id?: string | null
+          trial_expires_at?: string
+          trial_started_at?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_registration_profiles_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workspaces: {
         Row: {
           created_at: string
@@ -12398,426 +14670,8 @@ export type Database = {
       }
     }
     Functions: {
-      create_fkt_portal_invitation: {
-        Args: { _workspace_id: string; _email: string; _expires_at?: string }
-        Returns: Json
-      }
-      fkt_portal_list_invitations: {
-        Args: { _workspace_id: string }
-        Returns: { invitation_id: string; email: string; status: string; expires_at: string; created_at: string }[]
-      }
-      fkt_portal_list_access_events: {
-        Args: { _workspace_id: string; _limit?: number }
-        Returns: { event_id: string; event_type: string; email: string | null; actor_email: string | null; reason: string | null; created_at: string }[]
-      }
-      fkt_portal_revoke_invitation: {
-        Args: { _invitation_id: string; _reason: string }
-        Returns: boolean
-      }
-      accept_fkt_portal_invitation: {
-        Args: { _token: string }
-        Returns: Json
-      }
-      list_fkt_portal_organizations: {
-        Args: Record<PropertyKey, never>
-        Returns: { workspace_id: string; workspace_name: string }[]
-      }
-      revoke_fkt_portal_membership: {
-        Args: { _workspace_id: string; _user_id: string; _reason: string }
-        Returns: boolean
-      }
-      fleet_portal_grant_driver_access: {
-        Args: { _workspace_id: string; _user_id: string; _person_entity_id: string; _assignment_id: string }
-        Returns: string
-      }
-      fleet_portal_my_contexts: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          workspace_id: string
-          workspace_name: string
-          assignment_id: string
-          asset_id: string
-          vehicle_name: string
-          registration_number: string | null
-          make: string | null
-          model: string | null
-          starts_at: string
-          ends_at: string | null
-        }[]
-      }
-      fleet_portal_revoke_driver_access: {
-        Args: { _grant_id: string; _reason: string }
-        Returns: boolean
-      }
-      fkt_portal_list_memberships: {
-        Args: { _workspace_id: string }
-        Returns: { user_id: string; email: string; accepted_at: string }[]
-      }
-      fleet_portal_driver_assignment_options: {
-        Args: { _workspace_id: string }
-        Returns: {
-          assignment_id: string
-          person_entity_id: string
-          person_name: string
-          vehicle_name: string
-          registration_number: string | null
-          starts_at: string
-          ends_at: string | null
-        }[]
-      }
-      fleet_portal_report_incident: {
-        Args: { _assignment_id: string; _category: string; _description: string; _occurred_at?: string | null }
-        Returns: string
-      }
-      fleet_portal_list_incidents: {
-        Args: { _workspace_id: string }
-        Returns: {
-          incident_id: string
-          driver_name: string
-          driver_email: string
-          vehicle_name: string
-          registration_number: string | null
-          category: string
-          description: string
-          occurred_at: string
-          status: string
-          created_at: string
-        }[]
-      }
-      fleet_portal_list_incident_details: {
-        Args: { _workspace_id: string }
-        Returns: {
-          incident_id: string
-          driver_name: string
-          driver_email: string
-          vehicle_name: string
-          registration_number: string | null
-          category: string
-          description: string
-          occurred_at: string
-          status: string
-          created_at: string
-          manager_response: string | null
-          responded_at: string | null
-        }[]
-      }
-      fleet_portal_my_incidents: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          incident_id: string
-          assignment_id: string
-          category: string
-          description: string
-          occurred_at: string
-          status: string
-          manager_response: string | null
-          responded_at: string | null
-          created_at: string
-        }[]
-      }
-      fleet_portal_update_incident: {
-        Args: { _incident_id: string; _status: string; _response?: string | null }
-        Returns: boolean
-      }
-      fleet_portal_assign_checklist: {
-        Args: { _driver_grant_id: string; _title: string; _description: string; _items: Json }
-        Returns: string
-      }
-      fleet_portal_my_checklists: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          checklist_id: string
-          assignment_id: string
-          vehicle_name: string
-          title: string
-          description: string | null
-          items: Json
-          status: string
-          responses: Json | null
-          notes: string | null
-          created_at: string
-          submitted_at: string | null
-        }[]
-      }
-      fleet_portal_submit_checklist: {
-        Args: { _checklist_id: string; _responses: Json; _notes?: string | null }
-        Returns: boolean
-      }
-      fleet_portal_list_checklists: {
-        Args: { _workspace_id: string }
-        Returns: {
-          checklist_id: string
-          driver_email: string
-          vehicle_name: string
-          title: string
-          description: string | null
-          items: Json
-          status: string
-          responses: Json | null
-          notes: string | null
-          created_at: string
-          submitted_at: string | null
-        }[]
-      }
-      fleet_portal_revoke_checklist: {
-        Args: { _checklist_id: string; _reason: string }
-        Returns: boolean
-      }
-      fleet_portal_my_notifications: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          notification_id: string
-          workspace_id: string
-          assignment_id: string
-          workspace_name: string
-          vehicle_name: string
-          source_type: string
-          source_id: string
-          title: string
-          body: string | null
-          created_at: string
-          read_at: string | null
-        }[]
-      }
-      fleet_portal_mark_notification_read: {
-        Args: { _notification_id: string }
-        Returns: boolean
-      }
-      fleet_portal_driver_task_options: {
-        Args: { _workspace_id: string; _assignment_id: string }
-        Returns: { task_id: string; title: string; description: string | null; due_date: string | null; priority: string; status: string }[]
-      }
-      fleet_portal_publish_task: {
-        Args: { _driver_grant_id: string; _task_id: string }
-        Returns: string
-      }
-      fleet_portal_list_published_tasks: {
-        Args: { _workspace_id: string }
-        Returns: {
-          grant_id: string
-          task_id: string
-          driver_email: string
-          vehicle_name: string
-          title: string
-          description: string | null
-          due_date: string | null
-          priority: string
-          task_status: string
-          grant_status: string
-          acknowledged_at: string | null
-          acknowledgement_note: string | null
-        }[]
-      }
-      fleet_portal_revoke_task: {
-        Args: { _grant_id: string; _reason: string }
-        Returns: boolean
-      }
-      fleet_portal_publish_instruction: {
-        Args: { _driver_grant_id: string; _title: string; _body: string }
-        Returns: string
-      }
-      fleet_portal_list_instructions: {
-        Args: { _workspace_id: string }
-        Returns: {
-          instruction_id: string
-          user_id: string
-          driver_email: string
-          vehicle_name: string
-          title: string
-          body: string
-          status: string
-          published_at: string
-          acknowledged_at: string | null
-          acknowledgement_note: string | null
-        }[]
-      }
-      fleet_portal_my_instructions: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          instruction_id: string
-          workspace_id: string
-          assignment_id: string
-          title: string
-          body: string
-          status: string
-          published_at: string
-          acknowledged_at: string | null
-          acknowledgement_note: string | null
-        }[]
-      }
-      fleet_portal_acknowledge_instruction: {
-        Args: { _instruction_id: string; _note?: string | null }
-        Returns: boolean
-      }
-      fleet_portal_revoke_instruction: {
-        Args: { _instruction_id: string; _reason: string }
-        Returns: boolean
-      }
-      fleet_portal_my_tasks: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          grant_id: string
-          assignment_id: string
-          vehicle_name: string
-          task_id: string
-          title: string
-          description: string | null
-          due_date: string | null
-          priority: string
-          task_status: string
-          acknowledged_at: string | null
-          acknowledgement_note: string | null
-        }[]
-      }
-      fleet_portal_acknowledge_task: {
-        Args: { _grant_id: string; _note?: string | null }
-        Returns: boolean
-      }
-      fleet_portal_list_driver_access: {
-        Args: { _workspace_id: string }
-        Returns: {
-          grant_id: string
-          user_id: string
-          email: string
-          person_name: string
-          assignment_id: string
-          vehicle_name: string
-          registration_number: string | null
-          status: string
-          granted_at: string
-          revoked_at: string | null
-        }[]
-      }
-      save_core_task_projects: { Args: { p_workspace_id: string; p_task_id: string; p_project_ids?: string[] }; Returns: undefined }
-      fkt_workspace_active_modules: {
-        Args: { _workspace_id: string }
-        Returns: { module_slug: string }[]
-      }
-      fkt_fleet_can: {
-        Args: { _workspace_id: string; _capability: string }
-        Returns: boolean
-      }
-      fkt_finance_settle_item: {
-        Args: { _workspace_id: string; _item_id: string; _account_id: string; _amount: number; _transaction_date: string; _description?: string | null }
-        Returns: string
-      }
-      fkt_finance_create_transfer: {
-        Args: { _workspace_id: string; _from_account_id: string; _to_account_id: string; _transfer_date: string; _from_amount: number; _to_amount: number; _exchange_rate?: number | null; _fee_amount?: number; _fee_asset_code?: string | null; _description?: string | null }
-        Returns: string
-      }
-      fkt_finance_grant_capability: {
-        Args: { _workspace_id: string; _user_id: string; _capability: string; _note?: string | null }
-        Returns: string
-      }
-      fkt_finance_list_capabilities: {
-        Args: { _workspace_id: string }
-        Returns: {
-          user_id: string
-          capability: string
-          note: string | null
-          granted_at: string
-        }[]
-      }
-      fkt_finance_revoke_capability: {
-        Args: { _workspace_id: string; _user_id: string; _capability: string }
-        Returns: boolean
-      }
-      fkt_finance_bank_permissions: {
-        Args: { _workspace_id: string }
-        Returns: { can_import: boolean; can_reconcile: boolean }[]
-      }
-      fkt_finance_stage_import: {
-        Args: { _workspace_id: string; _account_id: string; _source_file_name: string; _rows: Json; _invalid_rows?: number }
-        Returns: string
-      }
-      fkt_finance_confirm_import: {
-        Args: { _workspace_id: string; _batch_id: string }
-        Returns: Json
-      }
-      fkt_finance_cancel_import: {
-        Args: { _workspace_id: string; _batch_id: string }
-        Returns: boolean
-      }
-      fkt_finance_reconcile_transaction: {
-        Args: { _workspace_id: string; _transaction_id: string; _item_id: string; _amount: number }
-        Returns: string
-      }
-      fkt_finance_document_permissions: {
-        Args: { _workspace_id: string }
-        Returns: { can_view: boolean; can_manage: boolean }[]
-      }
-      fkt_finance_register_document: {
-        Args: { _workspace_id: string; _record_type: string; _record_id: string; _storage_path: string; _original_name: string; _media_type: string; _file_size: number; _checksum_sha256?: string | null }
-        Returns: string
-      }
-      fkt_core_task_assignees: {
-        Args: { _workspace_id: string }
-        Returns: {
-          user_id: string
-          display_name: string
-          workspace_role: string
-        }[]
-      }
-      save_fkt_lex_client_entity: {
-        Args: {
-          p_workspace_id: string
-          p_cliente_id: string | null
-          p_entity_type: string
-          p_nome: string
-          p_nif: string | null
-          p_email: string | null
-          p_contacto: string | null
-          p_notas: string | null
-        }
-        Returns: { cliente_id: string; core_entity_id: string }[]
-      }
-      save_core_project_with_entities: {
-        Args: {
-          p_workspace_id: string
-          p_project_id: string | null
-          p_name: string
-          p_description: string | null
-          p_status: string
-          p_start_date: string | null
-          p_due_date: string | null
-          p_entity_ids?: string[]
-        }
-        Returns: string
-      }
-      save_core_subject_with_links: {
-        Args: {
-          p_workspace_id: string
-          p_subject_id: string | null
-          p_title: string
-          p_description: string | null
-          p_subject_type: string
-          p_status: string
-          p_reference_code: string | null
-          p_entity_ids?: string[]
-          p_project_ids?: string[]
-          p_task_ids?: string[]
-        }
-        Returns: string
-      }
-      save_core_subject_with_links_and_dates: {
-        Args: {
-          p_workspace_id: string
-          p_subject_id: string | null
-          p_title: string
-          p_description: string | null
-          p_subject_type: string
-          p_status: string
-          p_reference_code: string | null
-          p_start_date: string | null
-          p_due_date: string | null
-          p_entity_ids?: string[]
-          p_project_ids?: string[]
-          p_task_ids?: string[]
-        }
-        Returns: string
-      }
-      canil_converter_cachorro_em_animal: {
-        Args: { p_cachorro_id: string; p_nome: string }
+      accept_core_workspace_invite: {
+        Args: { _actor_email: string; _actor_id: string; _token_hash: string }
         Returns: string
       }
       accept_current_terms: {
@@ -12862,6 +14716,18 @@ export type Database = {
         }
         Returns: string
       }
+      create_fkt_workspace_with_profile: {
+        Args: {
+          _legal_representative_name?: string
+          _name: string
+          _professional_category?: string
+          _professional_certification?: string
+          _professional_name?: string
+          _profile_type: string
+          _tax_id?: string
+        }
+        Returns: string
+      }
       create_juridico_conclusao_version: {
         Args: {
           _aplicacao_id?: string
@@ -12878,7 +14744,6 @@ export type Database = {
           _acao_id: string
           _actor_id: string
           _documento_id: string
-          _revisao?: string | null
           _mime_type: string
           _nome_ficheiro: string
           _storage_path: string
@@ -12893,88 +14758,14 @@ export type Database = {
           _mime_type: string
           _nome_ficheiro: string
           _notas?: string
-          _revisao?: string | null
+          _revisao?: string
           _storage_path: string
           _tamanho_bytes: number
         }
         Returns: string
       }
-      works_list_document_version_authors: {
-        Args: { _obra_id: string; _workspace_id: string }
-        Returns: { display_name: string; version_id: string }[]
-      }
-      obras_campo_conceder_acesso: {
-        Args: { p_user_id: string; p_workspace_id: string }
-        Returns: string
-      }
-      obras_campo_minhas_acoes: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          acao_id: string
-          descricao: string
-          estado: string
-          obra_id: string
-          obra_nome: string
-          prazo: string | null
-          prioridade: string
-        }[]
-      }
-      obras_campo_contexto_acao: {
-        Args: { p_acao_id: string }
-        Returns: {
-          workspace_id: string
-          acao_id: string
-          obra_id: string
-          obra_nome: string
-          obra_codigo: string | null
-          obra_morada: string | null
-          descricao: string
-          prazo: string | null
-          estado: string
-          prioridade: string
-        }[]
-      }
-      obras_campo_registar_visita: {
-        Args: { p_acao_id: string; p_idempotency_key: string; p_payload: Json }
-        Returns: string
-      }
-      obras_campo_registar_ocorrencia: {
-        Args: { p_acao_id: string; p_visita_id: string | null; p_idempotency_key: string; p_payload: Json }
-        Returns: string
-      }
-      obras_campo_registar_fotografia: {
-        Args: {
-          p_acao_id: string
-          p_photo_id: string
-          p_visita_id: string | null
-          p_ocorrencia_id: string | null
-          p_storage_path: string
-          p_idempotency_key: string
-          p_legenda?: string | null
-          p_capturada_em?: string | null
-          p_latitude?: number | null
-          p_longitude?: number | null
-        }
-        Returns: string
-      }
-      obras_campo_revogar_acesso: {
-        Args: { p_user_id: string; p_workspace_id: string }
-        Returns: boolean
-      }
       create_workspace_with_module: {
         Args: { _module_slug: string; _name: string }
-        Returns: string
-      }
-      create_fkt_workspace_with_profile: {
-        Args: {
-          _name: string
-          _profile_type: string
-          _tax_id?: string | null
-          _legal_representative_name?: string | null
-          _professional_name?: string | null
-          _professional_category?: string | null
-          _professional_certification?: string | null
-        }
         Returns: string
       }
       criar_obras_formulario_resposta: {
@@ -13058,6 +14849,233 @@ export type Database = {
               isSetofReturn: false
             }
           }
+      fkt_account_access_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          requested_at: string
+          review_note: string
+          reviewed_at: string
+          status: string
+        }[]
+      }
+      fkt_core_access_status: {
+        Args: { _workspace_id: string }
+        Returns: {
+          allowed: boolean
+          has_active_operational_module: boolean
+          is_legacy_workspace: boolean
+          trial_expires_at: string
+        }[]
+      }
+      fkt_core_read_record: {
+        Args: { _record_id: string; _record_type: string }
+        Returns: Json
+      }
+      fkt_core_task_assignees: {
+        Args: { _workspace_id: string }
+        Returns: {
+          display_name: string
+          user_id: string
+          workspace_role: string
+        }[]
+      }
+      fkt_enforce_account_approval: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      fkt_finance_bank_permissions: {
+        Args: { _workspace_id: string }
+        Returns: {
+          can_import: boolean
+          can_reconcile: boolean
+        }[]
+      }
+      fkt_finance_can: {
+        Args: { _capability: string; _workspace_id: string }
+        Returns: boolean
+      }
+      fkt_finance_cancel_import: {
+        Args: { _batch_id: string; _workspace_id: string }
+        Returns: boolean
+      }
+      fkt_finance_confirm_import: {
+        Args: { _batch_id: string; _workspace_id: string }
+        Returns: Json
+      }
+      fkt_finance_create_transfer: {
+        Args: {
+          _description?: string
+          _exchange_rate?: number
+          _fee_amount?: number
+          _fee_asset_code?: string
+          _from_account_id: string
+          _from_amount: number
+          _to_account_id: string
+          _to_amount: number
+          _transfer_date: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      fkt_finance_document_permissions: {
+        Args: { _workspace_id: string }
+        Returns: {
+          can_manage: boolean
+          can_view: boolean
+        }[]
+      }
+      fkt_finance_grant_capability: {
+        Args: {
+          _capability: string
+          _note?: string
+          _user_id: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      fkt_finance_list_capabilities: {
+        Args: { _workspace_id: string }
+        Returns: {
+          capability: string
+          granted_at: string
+          note: string
+          user_id: string
+        }[]
+      }
+      fkt_finance_reconcile_transaction: {
+        Args: {
+          _amount: number
+          _item_id: string
+          _transaction_id: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      fkt_finance_register_document: {
+        Args: {
+          _checksum_sha256?: string
+          _file_size: number
+          _media_type: string
+          _original_name: string
+          _record_id: string
+          _record_type: string
+          _storage_path: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      fkt_finance_revoke_capability: {
+        Args: { _capability: string; _user_id: string; _workspace_id: string }
+        Returns: boolean
+      }
+      fkt_finance_settle_item: {
+        Args: {
+          _account_id: string
+          _amount: number
+          _description?: string
+          _item_id: string
+          _transaction_date: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      fkt_finance_stage_import: {
+        Args: {
+          _account_id: string
+          _invalid_rows?: number
+          _rows: Json
+          _source_file_name: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      fkt_fleet_calculate_import_row: {
+        Args: {
+          _batch_id: string
+          _component_id: string
+          _row_id: string
+          _workspace_id: string
+        }
+        Returns: Json
+      }
+      fkt_fleet_can: {
+        Args: { _capability: string; _workspace_id: string }
+        Returns: boolean
+      }
+      fkt_fleet_event_economics: {
+        Args: { _workspace_id: string }
+        Returns: {
+          amount: number
+          currency: string
+          event_id: string
+        }[]
+      }
+      fkt_fleet_grant_capability: {
+        Args: {
+          _capability: string
+          _note?: string
+          _user_id: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      fkt_fleet_register_import_batch: {
+        Args: {
+          _actor_id: string
+          _declared_currency: string
+          _file_name: string
+          _file_sha256: string
+          _file_size_bytes: number
+          _provider_report_type: string
+          _rows: Json
+          _source_id: string
+          _workspace_id: string
+        }
+        Returns: Json
+      }
+      fkt_fleet_review_import_calculation: {
+        Args: {
+          _calculation_id: string
+          _decision: string
+          _workspace_id: string
+        }
+        Returns: Json
+      }
+      fkt_fleet_review_import_row: {
+        Args: {
+          _batch_id: string
+          _decision: string
+          _reason?: string
+          _row_id: string
+          _workspace_id: string
+        }
+        Returns: Json
+      }
+      fkt_fleet_revoke_capability: {
+        Args: { _capability: string; _user_id: string; _workspace_id: string }
+        Returns: boolean
+      }
+      fkt_global_admin_account_approval_audit_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          action: string
+          actor_email: string
+          created_at: string
+          id: string
+          note: string
+          target_email: string
+        }[]
+      }
+      fkt_global_admin_account_approvals_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          email: string
+          email_confirmed_at: string
+          requested_at: string
+          user_id: string
+        }[]
+      }
       fkt_global_admin_activate_module: {
         Args: { _module_slug: string; _note?: string; _workspace_id: string }
         Returns: undefined
@@ -13081,6 +15099,32 @@ export type Database = {
           target_email: string
         }[]
       }
+      fkt_global_admin_directory: {
+        Args: {
+          _users_limit?: number
+          _users_offset?: number
+          _users_search?: string
+          _workspaces_limit?: number
+          _workspaces_offset?: number
+          _workspaces_search?: string
+        }
+        Returns: Json
+      }
+      fkt_global_admin_entity_detail: {
+        Args: { _user_id?: string; _workspace_id?: string }
+        Returns: Json
+      }
+      fkt_global_admin_inactive_core_workspaces_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          access_baseline_at: string
+          last_admin_reactivation_at: string
+          last_functional_activity_at: string
+          owner_email: string
+          workspace_id: string
+          workspace_name: string
+        }[]
+      }
       fkt_global_admin_list: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -13091,80 +15135,36 @@ export type Database = {
           user_id: string
         }[]
       }
-      fkt_core_access_status: {
-        Args: { _workspace_id: string }
-        Returns: {
-          allowed: boolean
-          trial_expires_at: string | null
-          has_active_operational_module: boolean
-          is_legacy_workspace: boolean
-        }[]
-      }
-      fkt_global_admin_inactive_core_workspaces_list: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          workspace_id: string
-          workspace_name: string | null
-          owner_email: string | null
-          last_functional_activity_at: string | null
-          last_admin_reactivation_at: string | null
-          access_baseline_at: string
-        }[]
-      }
-      fkt_global_admin_reactivate_core_access: {
-        Args: { _workspace_id: string; _reason: string }
-        Returns: string
-      }
-      fkt_workspace_module_activation_requests: {
-        Args: { _workspace_id: string }
-        Returns: {
-          request_id: string
-          module_slug: string
-          status: string
-          request_note: string | null
-          review_note: string | null
-          created_at: string
-          reviewed_at: string | null
-        }[]
-      }
-      fkt_request_module_activation: {
-        Args: { _workspace_id: string; _module_slug: string; _request_note?: string | null }
-        Returns: string
-      }
       fkt_global_admin_module_activation_history: {
         Args: Record<PropertyKey, never>
         Returns: {
-          request_id: string
-          workspace_id: string
-          workspace_name: string | null
-          owner_email: string | null
-          module_slug: string
-          requested_by_email: string | null
-          request_note: string | null
-          status: string
           created_at: string
-          reviewed_by_email: string | null
-          reviewed_at: string | null
-          review_note: string | null
+          module_slug: string
+          owner_email: string
+          request_id: string
+          request_note: string
+          requested_by_email: string
+          review_note: string
+          reviewed_at: string
+          reviewed_by_email: string
+          status: string
+          workspace_id: string
+          workspace_name: string
         }[]
       }
       fkt_global_admin_module_activation_requests: {
         Args: Record<PropertyKey, never>
         Returns: {
-          request_id: string
-          workspace_id: string
-          workspace_name: string | null
-          owner_email: string | null
-          module_slug: string
-          requested_by_email: string | null
-          request_note: string | null
-          status: string
           created_at: string
+          module_slug: string
+          owner_email: string
+          request_id: string
+          request_note: string
+          requested_by_email: string
+          status: string
+          workspace_id: string
+          workspace_name: string
         }[]
-      }
-      fkt_global_admin_process_module_activation_request: {
-        Args: { _request_id: string; _decision: string; _review_note?: string | null }
-        Returns: undefined
       }
       fkt_global_admin_module_workspaces: {
         Args: { _module_slug: string }
@@ -13176,24 +15176,6 @@ export type Database = {
           workspace_id: string
           workspace_name: string
         }[]
-      }
-      fkt_global_admin_directory: {
-        Args: {
-          _users_limit?: number
-          _users_offset?: number
-          _users_search?: string | null
-          _workspaces_limit?: number
-          _workspaces_offset?: number
-          _workspaces_search?: string | null
-        }
-        Returns: Json
-      }
-      fkt_global_admin_entity_detail: {
-        Args: {
-          _user_id?: string | null
-          _workspace_id?: string | null
-        }
-        Returns: Json
       }
       fkt_global_admin_overview: {
         Args: Record<PropertyKey, never>
@@ -13210,8 +15192,20 @@ export type Database = {
           workspace_name: string
         }[]
       }
+      fkt_global_admin_process_module_activation_request: {
+        Args: { _decision: string; _request_id: string; _review_note?: string }
+        Returns: undefined
+      }
+      fkt_global_admin_reactivate_core_access: {
+        Args: { _reason: string; _workspace_id: string }
+        Returns: string
+      }
       fkt_global_admin_remove: {
         Args: { _email: string; _note?: string }
+        Returns: string
+      }
+      fkt_global_admin_review_account: {
+        Args: { _decision: string; _note?: string; _user_id: string }
         Returns: string
       }
       fkt_global_search: {
@@ -13243,6 +15237,370 @@ export type Database = {
         Args: { _terms_version: string }
         Returns: boolean
       }
+      fkt_request_module_activation: {
+        Args: {
+          _module_slug: string
+          _request_note?: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      fkt_vault_fail_document_scan: {
+        Args: { _version_id: string }
+        Returns: undefined
+      }
+      fkt_vault_finish_document_scan: {
+        Args: {
+          _detected_mime_type: string
+          _engine: string
+          _engine_version: string
+          _promoted_storage_bucket: string
+          _promoted_storage_path: string
+          _scan_sha256: string
+          _signature_version: string
+          _status: string
+          _version_id: string
+        }
+        Returns: undefined
+      }
+      fkt_vault_finish_finance_document_scan: {
+        Args: {
+          _actor_id: string
+          _detected_mime_type: string
+          _engine: string
+          _engine_version: string
+          _promoted_storage_path: string
+          _scan_sha256: string
+          _signature_version: string
+          _status: string
+          _version_id: string
+        }
+        Returns: string
+      }
+      fkt_vault_finish_inspect_evidence_scan: {
+        Args: {
+          _actor_id: string
+          _detected_mime_type: string
+          _engine: string
+          _engine_version: string
+          _promoted_storage_path: string
+          _scan_sha256: string
+          _signature_version: string
+          _status: string
+          _version_id: string
+        }
+        Returns: string
+      }
+      fkt_vault_finish_lex_document_scan: {
+        Args: {
+          _actor_id: string
+          _detected_mime_type: string
+          _engine: string
+          _engine_version: string
+          _promoted_storage_path: string
+          _scan_sha256: string
+          _signature_version: string
+          _status: string
+          _version_id: string
+        }
+        Returns: string
+      }
+      fkt_vault_finish_perito_evidence_scan: {
+        Args: {
+          _actor_id: string
+          _detected_mime_type: string
+          _engine: string
+          _engine_version: string
+          _promoted_storage_path: string
+          _scan_sha256: string
+          _signature_version: string
+          _status: string
+          _version_id: string
+        }
+        Returns: string
+      }
+      fkt_vault_finish_works_attachment_scan: {
+        Args: {
+          _action_id: string
+          _actor_id: string
+          _detected_mime_type: string
+          _engine: string
+          _engine_version: string
+          _promoted_storage_bucket: string
+          _promoted_storage_path: string
+          _scan_sha256: string
+          _signature_version: string
+          _version_id: string
+        }
+        Returns: string
+      }
+      fkt_vault_finish_works_document_scan: {
+        Args: {
+          _actor_id: string
+          _detected_mime_type: string
+          _engine: string
+          _engine_version: string
+          _promoted_storage_path: string
+          _scan_sha256: string
+          _signature_version: string
+          _version_id: string
+        }
+        Returns: string
+      }
+      fkt_vault_finish_works_photo_scan: {
+        Args: {
+          _actor_id: string
+          _detected_mime_type: string
+          _engine: string
+          _engine_version: string
+          _promoted_storage_path: string
+          _scan_sha256: string
+          _signature_version: string
+          _version_id: string
+        }
+        Returns: string
+      }
+      fkt_vault_get_works_photo_upload_status: {
+        Args: { _actor_id: string; _photo_id: string }
+        Returns: {
+          document_id: string
+          ocorrencia_id: string
+          security_status: string
+          storage_path: string
+          version_id: string
+          visita_id: string
+          workspace_id: string
+        }[]
+      }
+      fkt_vault_list_owner_documents: {
+        Args: { _actor_id: string; _workspace_id: string }
+        Returns: {
+          byte_size: number
+          category: string
+          created_at: string
+          description: string
+          detected_mime_type: string
+          document_id: string
+          original_name: string
+          title: string
+          updated_at: string
+          uploaded_at: string
+          version_id: string
+          version_number: number
+        }[]
+      }
+      fkt_vault_record_dossier_document_scan: {
+        Args: {
+          _actor_id: string
+          _checksum_sha256: string
+          _dossier_id: string
+          _file_size: number
+          _media_type: string
+          _original_name: string
+          _scan_engine: string
+          _scan_engine_version: string
+          _scan_sha256: string
+          _scan_signature_version: string
+          _scan_status: string
+        }
+        Returns: string
+      }
+      fkt_vault_record_owner_download: {
+        Args: {
+          _actor_id: string
+          _document_id: string
+          _version_id: string
+          _workspace_id: string
+        }
+        Returns: undefined
+      }
+      fkt_vault_register_finance_document_quarantine_upload: {
+        Args: {
+          _actor_id: string
+          _checksum_sha256: string
+          _document_id: string
+          _file_size: number
+          _media_type: string
+          _original_name: string
+          _record_id: string
+          _record_type: string
+          _storage_path: string
+          _version_id: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      fkt_vault_register_inspect_evidence_quarantine_upload: {
+        Args: {
+          _actor_id: string
+          _byte_size: number
+          _checksum_sha256: string
+          _document_id: string
+          _mime_type: string
+          _original_name: string
+          _record_id: string
+          _record_kind: string
+          _storage_path: string
+          _version_id: string
+        }
+        Returns: string
+      }
+      fkt_vault_register_lex_document_quarantine_upload: {
+        Args: {
+          _actor_id: string
+          _byte_size: number
+          _categoria: string
+          _checksum_sha256: string
+          _data_documento: string
+          _document_id: string
+          _mime_type: string
+          _nome: string
+          _notas: string
+          _original_name: string
+          _process_id: string
+          _storage_path: string
+          _version_id: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      fkt_vault_register_perito_evidence_quarantine_upload: {
+        Args: {
+          _actor_id: string
+          _byte_size: number
+          _caption?: string
+          _captured_at?: string
+          _checksum_sha256: string
+          _document_id: string
+          _mime_type: string
+          _observation_id: string
+          _original_name: string
+          _storage_path: string
+          _version_id: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      fkt_vault_register_works_document_quarantine_upload: {
+        Args: {
+          _actor_id: string
+          _byte_size: number
+          _category: string
+          _checksum_sha256: string
+          _document_date: string
+          _document_id: string
+          _drawing_code: string
+          _entity_origin: string
+          _existing_document_id?: string
+          _identifier: string
+          _mime_type: string
+          _notes: string
+          _obra_id: string
+          _occurrence_id: string
+          _original_name: string
+          _revision: string
+          _storage_path: string
+          _title: string
+          _version_id: string
+          _visit_id: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      fkt_vault_register_works_photo_quarantine_upload: {
+        Args: {
+          _action_id: string
+          _actor_id: string
+          _byte_size: number
+          _capturada_em?: string
+          _checksum_sha256: string
+          _document_id: string
+          _idempotency_key: string
+          _latitude?: number
+          _legenda?: string
+          _longitude?: number
+          _mime_type: string
+          _ocorrencia_id: string
+          _original_name: string
+          _photo_id: string
+          _storage_path: string
+          _version_id: string
+          _visita_id: string
+        }
+        Returns: string
+      }
+      fkt_vault_register_works_quarantine_upload: {
+        Args: {
+          _action_id: string
+          _actor_id: string
+          _byte_size: number
+          _checksum_sha256: string
+          _detected_mime_type: string
+          _document_id: string
+          _original_name: string
+          _storage_path: string
+          _version_id: string
+        }
+        Returns: string
+      }
+      fkt_vault_resolve_owner_download: {
+        Args: {
+          _actor_id: string
+          _document_id: string
+          _version_id: string
+          _workspace_id: string
+        }
+        Returns: {
+          byte_size: number
+          detected_mime_type: string
+          document_id: string
+          original_name: string
+          storage_bucket: string
+          storage_path: string
+          version_id: string
+        }[]
+      }
+      fkt_vault_resolve_owner_download_integrity: {
+        Args: {
+          _actor_id: string
+          _document_id: string
+          _version_id: string
+          _workspace_id: string
+        }
+        Returns: {
+          byte_size: number
+          checksum_sha256: string
+          detected_mime_type: string
+          document_id: string
+          original_name: string
+          scan_sha256: string
+          storage_bucket: string
+          storage_path: string
+          version_id: string
+        }[]
+      }
+      fkt_vault_start_document_scan: {
+        Args: { _version_id: string }
+        Returns: undefined
+      }
+      fkt_workspace_active_modules: {
+        Args: { _workspace_id: string }
+        Returns: {
+          module_slug: string
+        }[]
+      }
+      fkt_workspace_module_activation_requests: {
+        Args: { _workspace_id: string }
+        Returns: {
+          created_at: string
+          module_slug: string
+          request_id: string
+          request_note: string
+          review_note: string
+          reviewed_at: string
+          status: string
+        }[]
+      }
       get_disciplina_user_id: {
         Args: { _disciplina_id: string }
         Returns: string
@@ -13264,6 +15622,20 @@ export type Database = {
       }
       inspect_accept_access_invitation: {
         Args: { _token: string }
+        Returns: string
+      }
+      inspect_add_receipt_item: {
+        Args: {
+          _condition_status: string
+          _food_product_id: string
+          _notes: string
+          _quantity: number
+          _receipt_id: string
+          _rejection_reason: string
+          _temperature_unit: string
+          _temperature_value: number
+          _unit_code: string
+        }
         Returns: string
       }
       inspect_amend_audit_submission: {
@@ -13302,6 +15674,10 @@ export type Database = {
         Args: { _closure_reason: string; _nonconformity_id: string }
         Returns: string
       }
+      inspect_complete_nonconformity_action: {
+        Args: { _action_id: string; _completion_note: string }
+        Returns: string
+      }
       inspect_correct_cleaning_record: {
         Args: {
           _comment?: string
@@ -13332,6 +15708,19 @@ export type Database = {
         }
         Returns: Json
       }
+      inspect_create_audit_with_initial_assignment: {
+        Args: {
+          _client_establishment_id?: string
+          _establishment_id: string
+          _operator_identity_pending_reason: string
+          _organisation_id: string
+          _planned_at?: string
+          _scope_description?: string
+          _template_version_id: string
+          _title: string
+        }
+        Returns: string
+      }
       inspect_create_haccp_plan: {
         Args: {
           _establishment_id: string
@@ -13344,6 +15733,17 @@ export type Database = {
       }
       inspect_create_haccp_version: {
         Args: { _plan_id: string; _version_note?: string }
+        Returns: string
+      }
+      inspect_create_nonconformity_action: {
+        Args: {
+          _action_type: string
+          _description: string
+          _due_at?: string
+          _nonconformity_id: string
+          _responsible_user_id: string
+          _title: string
+        }
         Returns: string
       }
       inspect_create_nonconformity_from_source: {
@@ -13363,26 +15763,12 @@ export type Database = {
       }
       inspect_create_receipt: {
         Args: {
-          _inspect_organisation_id: string
+          _delivery_reference: string
           _establishment_id: string
-          _supplier_id: string
+          _inspect_organisation_id: string
+          _notes: string
           _received_at: string
-          _delivery_reference: string | null
-          _notes: string | null
-        }
-        Returns: string
-      }
-      inspect_add_receipt_item: {
-        Args: {
-          _receipt_id: string
-          _food_product_id: string
-          _quantity: number | null
-          _unit_code: string | null
-          _temperature_value: number | null
-          _temperature_unit: string | null
-          _condition_status: string
-          _rejection_reason: string | null
-          _notes: string | null
+          _supplier_id: string
         }
         Returns: string
       }
@@ -13435,6 +15821,15 @@ export type Database = {
       inspect_has_active_access_grant: {
         Args: { _audit_id: string; _permission?: string }
         Returns: boolean
+      }
+      inspect_link_nonconformity_evidence: {
+        Args: {
+          _evidence_id: string
+          _link_note?: string
+          _nonconformity_id: string
+          _source_kind: string
+        }
+        Returns: string
       }
       inspect_publish_audit_template_version: {
         Args: { _version_id: string }
@@ -13593,6 +15988,74 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      manage_core_workspace_admin_operation: {
+        Args: { _action: string; _payload?: Json; _workspace_id: string }
+        Returns: Json
+      }
+      obras_campo_conceder_acesso: {
+        Args: { p_user_id: string; p_workspace_id: string }
+        Returns: string
+      }
+      obras_campo_contexto_acao: {
+        Args: { p_acao_id: string }
+        Returns: {
+          acao_id: string
+          descricao: string
+          estado: string
+          obra_codigo: string
+          obra_id: string
+          obra_morada: string
+          obra_nome: string
+          prazo: string
+          prioridade: string
+          workspace_id: string
+        }[]
+      }
+      obras_campo_minhas_acoes: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          acao_id: string
+          descricao: string
+          estado: string
+          obra_id: string
+          obra_nome: string
+          prazo: string
+          prioridade: string
+        }[]
+      }
+      obras_campo_registar_fotografia: {
+        Args: {
+          p_acao_id: string
+          p_capturada_em?: string
+          p_idempotency_key: string
+          p_latitude?: number
+          p_legenda?: string
+          p_longitude?: number
+          p_ocorrencia_id: string
+          p_photo_id: string
+          p_storage_path: string
+          p_visita_id: string
+        }
+        Returns: string
+      }
+      obras_campo_registar_ocorrencia: {
+        Args: {
+          p_acao_id: string
+          p_idempotency_key: string
+          p_payload: Json
+          p_visita_id: string
+        }
+        Returns: string
+      }
+      obras_campo_registar_visita: {
+        Args: { p_acao_id: string; p_idempotency_key: string; p_payload: Json }
+        Returns: string
+      }
+      obras_campo_revogar_acesso: {
+        Args: { p_user_id: string; p_workspace_id: string }
+        Returns: boolean
+      }
+      obras_can_write: { Args: { _ws: string }; Returns: boolean }
       perito_add_case_participant: {
         Args: {
           _case_id: string
@@ -13602,6 +16065,22 @@ export type Database = {
           _organisation?: string
           _participant_role: string
           _phone?: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      perito_assign_inspection: {
+        Args: {
+          _inspection_id: string
+          _technician_id: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      perito_assign_inspection_property: {
+        Args: {
+          _inspection_id: string
+          _property_id: string
           _workspace_id: string
         }
         Returns: string
@@ -13640,16 +16119,28 @@ export type Database = {
         }
         Returns: string
       }
-      perito_create_inspection: {
-        Args: {
-          _case_id: string
-          _limitations?: string
-          _methodology?: string
-          _scheduled_at?: string
-          _workspace_id: string
-        }
-        Returns: string
-      }
+      perito_create_inspection:
+        | {
+            Args: {
+              _case_id: string
+              _limitations?: string
+              _methodology?: string
+              _scheduled_at?: string
+              _workspace_id: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _case_id: string
+              _limitations: string
+              _methodology: string
+              _property_id: string
+              _scheduled_at: string
+              _workspace_id: string
+            }
+            Returns: string
+          }
       perito_create_inspection_area: {
         Args: {
           _area_type?: string
@@ -13658,6 +16149,18 @@ export type Database = {
           _name: string
           _parent_area_id?: string
           _sort_order?: number
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      perito_create_inspection_with_type: {
+        Args: {
+          _case_id: string
+          _inspection_type: string
+          _limitations: string
+          _methodology: string
+          _property_id: string
+          _scheduled_at: string
           _workspace_id: string
         }
         Returns: string
@@ -13710,6 +16213,43 @@ export type Database = {
         }
         Returns: string
       }
+      perito_field_create_measurement: {
+        Args: {
+          _instrument?: string
+          _measured_at?: string
+          _measured_value: number
+          _method?: string
+          _metric: string
+          _observation_id: string
+          _unit: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      perito_field_create_observation: {
+        Args: {
+          _anomaly_type?: string
+          _description: string
+          _inspection_id: string
+          _observed_at?: string
+          _severity?: string
+          _title: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      perito_field_register_evidence: {
+        Args: {
+          _caption?: string
+          _captured_at?: string
+          _checksum_sha256?: string
+          _media_type: string
+          _observation_id: string
+          _storage_path: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
       perito_link_case_property: {
         Args: {
           _case_id: string
@@ -13729,6 +16269,10 @@ export type Database = {
           _storage_path: string
           _workspace_id: string
         }
+        Returns: string
+      }
+      perito_unassign_inspection: {
+        Args: { _inspection_id: string; _workspace_id: string }
         Returns: string
       }
       publicar_obras_formulario: {
@@ -13753,6 +16297,63 @@ export type Database = {
         Args: { _motivo: string; _ocorrencia_id: string }
         Returns: string
       }
+      remove_core_workspace_member: {
+        Args: { _member_user_id: string; _workspace_id: string }
+        Returns: string
+      }
+      save_core_project_with_entities: {
+        Args: {
+          p_description: string
+          p_due_date: string
+          p_entity_ids?: string[]
+          p_name: string
+          p_project_id: string
+          p_start_date: string
+          p_status: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      save_core_subject_with_links: {
+        Args: {
+          p_description: string
+          p_entity_ids?: string[]
+          p_project_ids?: string[]
+          p_reference_code: string
+          p_status: string
+          p_subject_id: string
+          p_subject_type: string
+          p_task_ids?: string[]
+          p_title: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      save_core_subject_with_links_and_dates: {
+        Args: {
+          p_description: string
+          p_due_date: string
+          p_entity_ids?: string[]
+          p_project_ids?: string[]
+          p_reference_code: string
+          p_start_date: string
+          p_status: string
+          p_subject_id: string
+          p_subject_type: string
+          p_task_ids?: string[]
+          p_title: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      save_core_task_projects: {
+        Args: {
+          p_project_ids?: string[]
+          p_task_id: string
+          p_workspace_id: string
+        }
+        Returns: undefined
+      }
       select_workspace_module: {
         Args: { _module_slug: string; _workspace_id: string }
         Returns: undefined
@@ -13773,6 +16374,10 @@ export type Database = {
         Args: { _conclusao_id: string; _notas?: string; _novo_estado: string }
         Returns: string
       }
+      works_assign_budget_approver: {
+        Args: { p_obra_id: string; p_user_id: string; p_workspace_id: string }
+        Returns: undefined
+      }
       works_confirm_budget_import: {
         Args: {
           p_confirmacao_humana: boolean
@@ -13789,21 +16394,6 @@ export type Database = {
           p_workspace_id: string
         }
         Returns: string
-      }
-      works_assign_budget_approver: {
-        Args: {
-          p_obra_id: string
-          p_user_id: string | null
-          p_workspace_id: string
-        }
-        Returns: undefined
-      }
-      works_get_budget_approver_context: {
-        Args: {
-          p_obra_id: string
-          p_workspace_id: string
-        }
-        Returns: Json
       }
       works_create_budget: {
         Args: {
@@ -13863,6 +16453,30 @@ export type Database = {
         }
         Returns: string
       }
+      works_create_measurement_execution_reconciliation: {
+        Args: {
+          p_documento_versao_id: string
+          p_execucao_linha_id: string
+          p_justificacao: string
+          p_medicao_linha_id: string
+          p_obra_id: string
+          p_quantidade_delta: number
+          p_reconciliacao_origem_id?: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_create_no_overlap_measurement_execution_reconciliation: {
+        Args: {
+          p_documento_versao_id: string
+          p_execucao_linha_id: string
+          p_justificacao: string
+          p_medicao_linha_id: string
+          p_obra_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
       works_decide_budget: {
         Args: {
           p_decisao: string
@@ -13892,6 +16506,44 @@ export type Database = {
           p_workspace_id: string
         }
         Returns: string
+      }
+      works_decide_measurement_execution_reconciliation: {
+        Args: {
+          p_decisao: string
+          p_obra_id: string
+          p_observacao?: string
+          p_reconciliacao_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_get_budget_approver_context: {
+        Args: { p_obra_id: string; p_workspace_id: string }
+        Returns: Json
+      }
+      works_get_contract_line_reconciliation_summary: {
+        Args: {
+          p_obra_id: string
+          p_versao_contratual_id: string
+          p_workspace_id: string
+        }
+        Returns: {
+          fontes_sem_linhagem: number
+          linha_orcamento_id: string
+          pares_pendentes: number
+          quantidade_executada: number
+          quantidade_fisica_total: number
+          quantidade_medida: number
+          quantidade_sobreposta: number
+          reconciliacao_completa: boolean
+        }[]
+      }
+      works_list_document_version_authors: {
+        Args: { _obra_id: string; _workspace_id: string }
+        Returns: {
+          display_name: string
+          version_id: string
+        }[]
       }
       works_mark_budget_notification_read: {
         Args: { p_notification_id: string }
@@ -13950,6 +16602,14 @@ export type Database = {
         }
         Returns: string
       }
+      works_submit_measurement_execution_reconciliation: {
+        Args: {
+          p_obra_id: string
+          p_reconciliacao_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
       works_update_execution_draft: {
         Args: {
           p_data_execucao: string
@@ -13993,57 +16653,14 @@ export type Database = {
         Args: { _uid: string; _ws: string }
         Returns: boolean
       }
+      workspace_member_email_exists: {
+        Args: { _email: string; _workspace_id: string }
+        Returns: boolean
+      }
       workspace_owner_id: { Args: { _ws: string }; Returns: string }
       workspace_role_for_user: {
         Args: { _uid: string; _ws: string }
         Returns: string
-      }
-      fkt_account_access_status: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          status: string
-          review_note: string | null
-          requested_at: string | null
-          reviewed_at: string | null
-        }[]
-      }
-      fkt_global_admin_account_approvals_list: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          user_id: string
-          email: string
-          created_at: string
-          email_confirmed_at: string | null
-          requested_at: string
-        }[]
-      }
-      fkt_global_admin_review_account: {
-        Args: { _user_id: string; _decision: string; _note?: string | null }
-        Returns: string
-      }
-      fkt_global_admin_account_approval_audit_list: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          id: string
-          actor_email: string
-          target_email: string
-          action: string
-          note: string | null
-          created_at: string
-        }[]
-      }
-      fkt_global_admin_audit_timeline: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          event_id: string
-          actor_email: string
-          action: string
-          entity_type: string
-          entity_label: string | null
-          workspace_id: string | null
-          note: string | null
-          created_at: string
-        }[]
       }
     }
     Enums: {
