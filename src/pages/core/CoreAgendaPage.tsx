@@ -220,9 +220,7 @@ export default function CoreAgendaPage() {
       }));
 
       const agendaItems = buildAgendaItems(tasks, projects, subjects, todayLocal());
-      const rangeStart = new Date();
-      rangeStart.setDate(1);
-      rangeStart.setHours(0, 0, 0, 0);
+      const rangeStart = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1);
       const rangeEnd = new Date(rangeStart.getFullYear(), rangeStart.getMonth() + 2, 1);
       const timeMin = rangeStart.toISOString();
       const timeMax = rangeEnd.toISOString();
@@ -264,7 +262,7 @@ export default function CoreAgendaPage() {
     } finally {
       if (currentRequest === requestId.current) setLoading(false);
     }
-  }, [workspace?.id, workspaceLoading, user?.id]);
+  }, [workspace?.id, workspaceLoading, user?.id, visibleMonth.getFullYear(), visibleMonth.getMonth()]);
 
   useEffect(() => {
     void loadAgenda();
