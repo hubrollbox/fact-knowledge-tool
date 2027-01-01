@@ -10,7 +10,7 @@ import { setPublicPageMetadata } from '@/lib/seo';
 const steps = [
   { number: '01', icon: ClipboardList, title: 'Criar o contexto', description: 'Abra o espaço de trabalho e registe as entidades, projectos e assuntos que identificam a actividade.' },
   { number: '02', icon: FolderKanban, title: 'Executar o trabalho', description: 'Crie tarefas, registos e processos e atribua responsabilidades de acordo com as permissões.' },
-  { number: '03', icon: FileCheck2, title: 'Manter o histórico', description: 'Associe documentos e observações aos registos correspondentes, respeitando as capacidades disponíveis em cada área.' },
+  { number: '03', icon: FileCheck2, title: 'Manter o histórico', description: 'Consulte os documentos e observações disponíveis no contexto de cada registo, de acordo com as capacidades do módulo.' },
   { number: '04', icon: Scale, title: 'Acompanhar e decidir', description: 'Consulte o histórico, acompanhe responsabilidades e fundamente decisões na informação disponível.' },
 ];
 
