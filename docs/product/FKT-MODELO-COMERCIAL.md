@@ -78,7 +78,7 @@ Enterprise não significa desenvolvimento ilimitado nem disponibilidade automát
 
 ## 3. Programa Fundador
 
-O Programa Fundador destina-se aos primeiros 20 clientes do FKT.
+O Programa Fundador destina-se aos primeiros 20 clientes elegíveis do FKT. Os preços gerais de Solo, Pro e Enterprise estão aprovados e publicados na página Preços.
 
 Benefício definido:
 - os primeiros 20 clientes elegíveis têm os primeiros 3 meses de subscrição base gratuitos;
@@ -167,10 +167,9 @@ O Core assegura as capacidades transversais necessárias à utilização da plat
 - O Core é também um produto funcional de gestão operacional para PME, utilizável sem contratar um módulo especializado, dentro das condições de acesso definidas para o Core.
 - Quando o cliente activa módulos especializados, o Core continua a ser a base comum e acompanha a utilização desses módulos, sem cobrança adicional pelo Core.
 - Não existe trial nem prazo de expiração contado desde o onboarding.
-- Enquanto existir pelo menos um módulo operacional activo no workspace, o Core mantém-se acessível, mesmo sem actividade funcional durante 12 meses ou mais.
-- Só quando não existir qualquer módulo operacional activo se aplica a elegibilidade por actividade: pelo menos uma operação funcional iniciada por um utilizador e concluída com sucesso nos últimos 12 meses consecutivos. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam.
-- Sem módulos operacionais activos e após 12 meses consecutivos sem actividade funcional, o workspace fica bloqueado. Só o Administrador Global pode reactivar o acesso, mediante motivo obrigatório e registo de auditoria.
-- A activação de um módulo não é registada como actividade humana; a sua presença activa constitui uma condição autónoma de acesso ao Core. Se todos os módulos forem desactivados, a elegibilidade volta a depender da actividade funcional ou da última reactivação administrativa.
+- A conta é bloqueada após 12 meses consecutivos sem actividade funcional iniciada por um utilizador autorizado e concluída com sucesso. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam como actividade.
+- Se existir uma subscrição activa de qualquer módulo, a conta mantém-se activa até ao termo dessa subscrição, mesmo que já tenham decorrido 12 meses sem actividade.
+- Terminado o período da subscrição, se a conta continuar sem actividade funcional há 12 meses ou mais, aplica-se o bloqueio. A reactivação de uma conta bloqueada depende do Administrador Global, mediante motivo obrigatório e registo de auditoria.
 - Solo, Pro e Enterprise mantêm-se como os níveis do modelo comercial transversal existente. Não são níveis do Core nem criam uma segunda grelha de planos.
 - A autonomia funcional do Core é uma decisão de produto; cada funcionalidade deve continuar identificada como implementada, em desenvolvimento ou planeada. O catálogo conceptual não prova disponibilidade técnica.
 
@@ -229,13 +228,13 @@ Nenhum valor indicativo deve ser apresentado como preço definitivo. Não deve s
 - FKT Core não é vendido como subscrição autónoma;
 - prazos e mecanismos internos de controlo do Core são matéria dos Termos e Condições, não da comunicação comercial pública.
 
-**Programa Fundador definido quanto ao benefício e âmbito:**
+**Programa Fundador definido:**
 - limitado aos primeiros 20 clientes elegíveis;
 - 3 meses gratuitos;
 - depois, 50% de desconto enquanto a subscrição base se mantiver activa;
 - desconto aplicável exclusivamente à subscrição base Solo, Pro ou Enterprise;
 - módulos e restantes add-ons ficam excluídos;
-- regras operacionais e contratuais de elegibilidade, entrada, cancelamento e reactivação ainda por especificar.
+- a adesão e a aplicação do benefício dependem de aceitação das condições específicas apresentadas antes da contratação; o benefício não é activado automaticamente por uma manifestação de interesse.
 
 **Add-ons prioritários para avaliação comercial, ainda sem âmbito técnico final, disponibilidade ou preço:**
 - passe por obra;
