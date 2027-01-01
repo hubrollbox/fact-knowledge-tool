@@ -87,7 +87,7 @@ Benefício definido:
 
 **Âmbito do benefício:** aplica-se exclusivamente à subscrição base Solo, Pro ou Enterprise. Não abrange módulos especializados, add-ons de integração, armazenamento, serviços, implementação assistida ou quaisquer outros extras contratados.
 
-A elegibilidade, a ordem de entrada dos primeiros 20 clientes, o início do período gratuito, o tratamento de cancelamentos e reativações e as condições contratuais detalhadas devem ser definidos antes de activar a faturação ou publicar uma oferta vinculativa. Não implementar descontos ou cobrança automaticamente com base apenas neste documento.
+O programa está limitado aos primeiros 20 clientes elegíveis. O benefício aplica-se à subscrição base Solo, Pro ou Enterprise: três meses gratuitos, seguidos de 50% de desconto enquanto a subscrição base se mantiver activa sem interrupção. Os módulos especializados e restantes add-ons ficam excluídos. A adesão é confirmada antes da contratação; uma manifestação de interesse não activa automaticamente o benefício.
 
 ## 4. Add-ons de módulos
 
