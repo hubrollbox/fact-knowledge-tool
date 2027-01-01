@@ -324,26 +324,6 @@ export default function CoreAgendaPage() {
         </CardContent></Card>
       ) : (
         <div className="space-y-5">
-          {overdue.length > 0 && (
-            <section className="space-y-3" aria-labelledby="agenda-overdue">
-              <div className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 text-destructive" aria-hidden="true" />
-                <h2 id="agenda-overdue" className="font-semibold">Prazos ultrapassados</h2>
-                <span className="text-sm text-muted-foreground">{overdue.length}</span>
-              </div>
-              {overdue.map((item) => (
-                <Card key={item.id} className="border-destructive/30">
-                  <CardContent className="flex items-center gap-3 p-3">
-                    <AreaIcon area={item.area} />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium">{item.title}</p>
-                      <p className="text-xs text-destructive">{formatDate(item.date)} · {item.area} · {item.kind}</p>
-                      {item.area === 'Tarefa' && <p className="text-xs text-muted-foreground">Responsável: {item.assignee_name ?? 'Sem responsável'}</p>}
-                    </div>
-                    {item.href && <Link className="text-sm font-medium text-primary hover:underline" to={item.href}>Abrir</Link>}
-                  </CardContent>
-                </Card>
-              ))}
           <div className="grid gap-5 xl:grid-cols-2 xl:items-start">
             <div className="min-w-0 space-y-5">
           <section className="min-w-0 space-y-3" aria-label="Calendário">
