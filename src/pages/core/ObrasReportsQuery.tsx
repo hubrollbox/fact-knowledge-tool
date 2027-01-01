@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Download, Printer } from 'lucide-react';
+import { Download, Printer, FileText } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllPages } from '@/lib/fetchAllPages';
 import { useObrasWorkspace } from '@/modules/obras/hooks/useObrasWorkspace';
@@ -17,7 +18,7 @@ type Diary = { id: string; obra_id: string; tipo_registo: string; data_visita: s
 type Measurement = { id: string; obra_id: string; estado: string; periodo_inicio: string; periodo_fim: string; data_medicao: string };
 type Execution = { id: string; obra_id: string; estado: string; periodo_inicio: string; periodo_fim: string; data_execucao: string };
 
-type Row = { id: string; type: string; work: string; reference: string; title: string; status: string; priority: string; responsible: string; date: string; due: string; location: string };
+type Row = { id: string; workId: string; type: string; work: string; reference: string; title: string; status: string; priority: string; responsible: string; date: string; due: string; location: string };
 const labels: Record<string, string> = {
   ativa: 'Activa', suspensa: 'Suspensa', concluida: 'Concluída',
   aberta: 'Aberta', em_resolucao: 'Em resolução', resolvida: 'Resolvida',
@@ -61,37 +62,37 @@ export function ObrasReportsQuery() {
     const output: Row[] = [];
     const add = (row: Row) => output.push(row);
     if (type === 'all' || type === 'works') for (const work of query.data.works) add({
-      id: work.id, type: 'Obra', work: work.nome, reference: work.codigo ?? '',
+      id: work.id, workId: work.id, type: 'Obra', work: work.nome, reference: work.codigo ?? '',
       title: work.nome, status: work.estado, priority: '', responsible: work.dono_obra ?? '',
       date: work.data_inicio ?? '', due: work.data_prevista_fim ?? '', location: work.morada ?? '',
     });
     if (type === 'all' || type === 'occurrences') for (const item of query.data.occurrences) {
       const work = workMap.get(item.obra_id); if (!work) continue;
-      add({ id: item.id, type: 'Ocorrência', work: work.nome, reference: work.codigo ?? '',
+      add({ id: item.id, workId: item.obra_id, type: 'Ocorrência', work: work.nome, reference: work.codigo ?? '',
         title: item.titulo, status: item.estado, priority: item.gravidade, responsible: '',
         date: item.created_at, due: '', location: item.localizacao ?? work.morada ?? '' });
     }
     if (type === 'all' || type === 'actions') for (const item of query.data.actions) {
       const work = workMap.get(item.obra_id); if (!work) continue;
-      add({ id: item.id, type: 'Acção', work: work.nome, reference: work.codigo ?? '',
+      add({ id: item.id, workId: item.obra_id, type: 'Acção', work: work.nome, reference: work.codigo ?? '',
         title: item.descricao, status: item.estado, priority: item.prioridade, responsible: item.responsavel ?? '',
         date: item.created_at, due: item.prazo ?? '', location: work.morada ?? '' });
     }
     if (type === 'all' || type === 'diary') for (const item of query.data.diary) {
       const work = workMap.get(item.obra_id); if (!work) continue;
-      add({ id: item.id, type: 'Diário/visita', work: work.nome, reference: work.codigo ?? '',
+      add({ id: item.id, workId: item.obra_id, type: 'Diário/visita', work: work.nome, reference: work.codigo ?? '',
         title: item.trabalhos_executados ?? item.tipo_registo, status: item.tipo_registo, priority: '',
         responsible: item.tecnico ?? '', date: item.data_visita, due: '', location: work.morada ?? '' });
     }
     if (type === 'all' || type === 'measurements') for (const item of query.data.measurements) {
       const work = workMap.get(item.obra_id); if (!work) continue;
-      add({ id: item.id, type: 'Medição', work: work.nome, reference: work.codigo ?? '',
+      add({ id: item.id, workId: item.obra_id, type: 'Medição', work: work.nome, reference: work.codigo ?? '',
         title: item.periodo_inicio + ' — ' + item.periodo_fim, status: item.estado, priority: '',
         responsible: '', date: item.data_medicao, due: '', location: work.morada ?? '' });
     }
     if (type === 'all' || type === 'executions') for (const item of query.data.executions) {
       const work = workMap.get(item.obra_id); if (!work) continue;
-      add({ id: item.id, type: 'Execução', work: work.nome, reference: work.codigo ?? '',
+      add({ id: item.id, workId: item.obra_id, type: 'Execução', work: work.nome, reference: work.codigo ?? '',
         title: item.periodo_inicio + ' — ' + item.periodo_fim, status: item.estado, priority: '',
         responsible: '', date: item.data_execucao, due: '', location: work.morada ?? '' });
     }
@@ -111,7 +112,7 @@ export function ObrasReportsQuery() {
     : type === 'executions' ? ['rascunho','submetida','confirmada','rejeitada','cancelada']
     : type === 'diary' ? ['diario','visita','reuniao','fiscalizacao']
     : [...new Set(['ativa','suspensa','concluida','aberta','em_resolucao','resolvida','pendente','em_curso','bloqueada','cancelada','rascunho','submetida','aprovada','rejeitada','confirmada','diario','visita','reuniao','fiscalizacao'])];
-  const headers = ['Tipo', 'Obra', 'Referência', 'Descrição', 'Estado', 'Prioridade/gravidade', 'Responsável', 'Data', 'Prazo', 'Localização'];
+  const headers = ['Tipo', 'Obra', 'Referência', 'Descrição', 'Estado', 'Prioridade/gravidade', 'Responsável', 'Data', 'Prazo', 'Localização', 'Relatório'];
   const exportCsv = () => {
     const csv = [headers, ...rows.map(row => [row.type,row.work,row.reference,row.title,labels[row.status] ?? row.status,row.priority,row.responsible,dateText(row.date),dateText(row.due),row.location])]
       .map(line => line.map(csvCell).join(';')).join('\r\n');
@@ -131,7 +132,7 @@ export function ObrasReportsQuery() {
         <div className="flex items-end"><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={onlyOverdue} onChange={event => setOnlyOverdue(event.target.checked)} /> Apenas prazos vencidos</label></div>
       </div>
       <div className="flex items-center justify-between gap-2"><p className="text-sm text-muted-foreground">{query.isLoading ? 'A carregar…' : query.isError ? 'Não foi possível carregar os dados.' : rows.length + ' registos'}</p><div className="obras-query-no-print flex gap-2"><Button variant="outline" size="sm" onClick={() => window.print()} disabled={query.isLoading || query.isError || rows.length === 0}><Printer className="mr-2 h-4 w-4" />Imprimir</Button><Button variant="outline" size="sm" onClick={exportCsv} disabled={query.isLoading || query.isError || rows.length === 0}><Download className="mr-2 h-4 w-4" />CSV</Button></div></div>
-      {query.isError ? <p role="alert" className="text-sm text-destructive">A consulta não pôde ser carregada. Confirme as permissões do módulo Obras.</p> : query.isLoading ? <p className="text-sm text-muted-foreground">A carregar registos…</p> : rows.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">Não existem registos para os filtros seleccionados.</p> : <div className="obras-query-table overflow-x-auto"><table className="w-full min-w-[980px] text-sm"><thead><tr className="border-b text-left">{headers.map(header => <th key={header} className="px-3 py-3 font-medium text-muted-foreground">{header}</th>)}</tr></thead><tbody>{rows.map(row => <tr key={row.type + row.id} className="border-b last:border-0"><td className="px-3 py-3">{row.type}</td><td className="px-3 py-3">{row.work}</td><td className="px-3 py-3">{row.reference || '—'}</td><td className="px-3 py-3">{row.title}</td><td className="px-3 py-3">{labels[row.status] ?? row.status}</td><td className="px-3 py-3">{row.priority || '—'}</td><td className="px-3 py-3">{row.responsible || '—'}</td><td className="px-3 py-3">{dateText(row.date) || '—'}</td><td className="px-3 py-3">{dateText(row.due) || '—'}</td><td className="px-3 py-3">{row.location || '—'}</td></tr>)}</tbody></table></div>}
+      {query.isError ? <p role="alert" className="text-sm text-destructive">A consulta não pôde ser carregada. Confirme as permissões do módulo Obras.</p> : query.isLoading ? <p className="text-sm text-muted-foreground">A carregar registos…</p> : rows.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">Não existem registos para os filtros seleccionados.</p> : <div className="obras-query-table overflow-x-auto"><table className="w-full min-w-[980px] text-sm"><thead><tr className="border-b text-left">{headers.map(header => <th key={header} className="px-3 py-3 font-medium text-muted-foreground">{header}</th>)}</tr></thead><tbody>{rows.map(row => <tr key={row.type + row.id} className="border-b last:border-0"><td className="px-3 py-3">{row.type}</td><td className="px-3 py-3">{row.work}</td><td className="px-3 py-3">{row.reference || '—'}</td><td className="px-3 py-3">{row.title}</td><td className="px-3 py-3">{labels[row.status] ?? row.status}</td><td className="px-3 py-3">{row.priority || '—'}</td><td className="px-3 py-3">{row.responsible || '—'}</td><td className="px-3 py-3">{dateText(row.date) || '—'}</td><td className="px-3 py-3">{dateText(row.due) || '—'}</td><td className="px-3 py-3">{row.location || '—'}</td><td className="px-3 py-3"><Link className="inline-flex items-center gap-1 underline" to={row.type === 'Diário/visita' && row.status === 'visita' ? `/obras/${row.workId}/visita/${row.id}/relatorio` : `/obras/${row.workId}/diario/relatorio`}><FileText className="h-4 w-4"/>Abrir</Link></td></tr>)}</tbody></table></div>}
     </CardContent>
   </Card>;
 }
