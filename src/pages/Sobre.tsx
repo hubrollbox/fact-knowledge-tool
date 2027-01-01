@@ -15,7 +15,7 @@ export default function Sobre() {
         <div className="mx-auto max-w-4xl space-y-5 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Sobre o FKT</p>
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Gestão técnica com evidência.</h1>
-          <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">O FKT organiza o trabalho técnico, relacionando informação, documentos, observações e decisões num espaço de trabalho comum.</p>
+          <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">O FKT é uma plataforma de gestão técnica desenvolvida para apoiar profissionais e organizações.</p>
         </div>
       </section>
       <div className="mx-auto w-full max-w-5xl space-y-14 px-6 py-14 md:py-20">
@@ -35,8 +35,8 @@ export default function Sobre() {
         <section className="grid gap-6 md:grid-cols-[1fr_2fr]">
           <div className="flex items-start gap-3"><Compass className="mt-1 h-6 w-6 shrink-0 text-primary" /><h2 className="text-xl font-semibold">Missão</h2></div>
           <div className="space-y-4 leading-relaxed text-muted-foreground">
-            <p>Ajudar profissionais e organizações a gerir trabalho técnico com contexto, continuidade e evidência. Registos, documentos, tarefas e decisões devem poder ser consultados em relação com o assunto a que dizem respeito.</p>
-            <p>O FKT combina uma base transversal de gestão com módulos especializados por actividade e duas aplicações instaláveis: FKT Campo, orientada ao trabalho no terreno, e FKT Escritório, orientada à organização e análise. Ambas partilham a mesma identidade, workspace, permissões e dados.</p>
+            <p>Ajudar profissionais e organizações a gerir a actividade técnica com contexto, continuidade e responsabilidade.</p>
+            <p>A plataforma é desenvolvida de forma modular, com aplicações de utilização complementares. A mesma conta e o mesmo espaço de trabalho mantêm a continuidade da informação.</p>
           </div>
         </section>
         <section className="space-y-7">
