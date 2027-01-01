@@ -55,11 +55,11 @@ export function useClientesLex() {
     queryFn: async () => {
       if (!workspaceId) return [];
       const { data, error } = await supabase.from('juridico_clientes')
-        .select('id,nome,nif,contacto,email,notas')
+        .select('id,nome,nif,contacto,email,notas,core_entity_id')
         .eq('workspace_id', workspaceId)
         .order('nome');
       if (error) throw error;
-      return (data ?? []).map(cliente => ({ ...cliente, entity_type: '' as const, core_entity_id: null }));
+      return data ?? [];
     },
     enabled: !!workspaceId,
   });
