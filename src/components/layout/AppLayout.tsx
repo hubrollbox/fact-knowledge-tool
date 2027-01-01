@@ -169,6 +169,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     if (activeModules.includes('obras')) items.push({ label: 'Nova obra', href: '/obras/nova', icon: HardHat, group: 'FKT Obras' });
     if (activeModules.includes('perito')) items.push({ label: 'Novo processo de vistoria', href: '/perito#novo-processo', icon: ClipboardList, group: 'FKT Vistoria' });
     if (activeModules.includes('juridico')) items.push({ label: 'Novo processo jurídico', href: '/juridico#novo-processo', icon: Scale, group: 'FKT Jurídico' });
+    if (activeModules.includes('juridico')) items.push({ label: 'Novo cliente', href: '/juridico?criar=cliente', icon: UserCircle, group: 'FKT Jurídico' });
     if (activeModules.includes('compliance')) items.push({ label: 'Nova actividade de tratamento', href: '/compliance#nova-actividade', icon: ShieldCheck, group: 'FKT Conformidade' });
     if (activeModules.includes('canil')) {
       items.push({ label: 'Novo animal', href: '/canil/animal/novo', icon: Dog, group: 'FKT Veterinária' });
