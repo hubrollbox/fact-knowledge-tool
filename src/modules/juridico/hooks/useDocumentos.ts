@@ -1,19 +1,21 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import type { DocumentoInsert } from '../types/juridico';
 
 export function useDocumentos(processoId: string | undefined) {
   return useQuery({
     queryKey: ['juridico_documentos', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const documentos = await fetchAllPages((from, to) => supabase
         .from('juridico_documentos')
         .select('*')
         .eq('processo_id', processoId!)
-        .order('created_at', { ascending: false });
-      if (error) throw error;
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, to));
 
-      return (data ?? []).map((documento) => ({ ...documento, signed_url: null }));
+      return documentos.map((documento) => ({ ...documento, signed_url: null }));
     },
     enabled: !!processoId,
   });
