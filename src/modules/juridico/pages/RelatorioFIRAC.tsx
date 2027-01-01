@@ -128,7 +128,7 @@ export function RelatorioFIRAC() {
       {!requestedQuestionId && <section>
         <h2>F — Factos do processo</h2>
         <p className="report-muted">Lista actual dos factos registados. A fundamentação de cada versão de conclusão é apresentada separadamente através do respectivo snapshot histórico.</p>
-        {factos.length ? <ol>{factos.map(f => <li key={f.id}>{f.descricao} <small className="report-muted">[{f.estado}{f.data_facto ? ` · ${dataPt(f.data_facto)}` : ''}{f.origem ? ` · ${f.origem}` : ''}]</small></li>)}</ol> : <p className="report-muted">Sem factos registados.</p>}
+        {factos.length ? <ol>{factos.map(f => <li key={f.id}>{f.descricao} <small className="report-muted">[{f.natureza === 'inferencia' ? 'Inferência' : 'Facto'} · Estado: {f.estado}{f.data_facto ? ` · ${dataPt(f.data_facto)}` : ''}{f.origem ? ` · ${f.origem}` : ''}]</small></li>)}</ol> : <p className="report-muted">Sem factos registados.</p>}
       </section>}
 
       <section><h2>I / R / A / C — Questões e fundamentação</h2>
