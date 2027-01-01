@@ -44,9 +44,24 @@ export function JuridicoDashboard() {
   const [search, setSearch] = useState('');
   const processosFiltrados = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-PT');
+    const tiposDossierLabels: Record<string, string> = {
+      processo_judicial_administrativo: 'processo judicial administrativo',
+      contrato: 'contrato',
+      parecer_consulta: 'parecer consulta jurídica',
+      investigacao_averiguacao: 'investigação averiguação',
+      due_diligence: 'due diligence',
+      conformidade_regulatoria: 'conformidade regulatória',
+      outro: 'outro assunto jurídico',
+    };
     return (processos ?? []).filter((processo) =>
-      [processo.titulo, processo.tipo_dossier, processo.tipo, processo.tribunal]
-        .some((value) => value?.toLocaleLowerCase('pt-PT').includes(term))
+      [
+        processo.titulo,
+        tiposDossierLabels[processo.tipo_dossier] ?? processo.tipo_dossier,
+        processo.tipo,
+        processo.tribunal,
+        processo.numero_processo,
+        processo.referencia,
+      ].some((value) => value?.toLocaleLowerCase('pt-PT').includes(term))
     );
   }, [processos, search]);
 
@@ -97,7 +112,7 @@ export function JuridicoDashboard() {
           {!!processos?.length && <>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar título, tipo ou tribunal" aria-label="Pesquisar dossiers" className="pl-9" />
+              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar título, tipo, referência, número ou tribunal" aria-label="Pesquisar dossiers" className="pl-9" />
             </div>
             <QueryState
               empty={processosFiltrados.length === 0}
