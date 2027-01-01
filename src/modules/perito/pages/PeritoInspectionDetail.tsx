@@ -187,7 +187,7 @@ export function PeritoInspectionDetail() {
         analysisIds.length ? `analysis_entry_id.in.(${analysisIds.join(',')})` : '',
       ].filter(Boolean);
       if (!filters.length) return [] as RecordChange[];
-      return fetchAllPages<RecordChange>((from, to) => supabase.from('perito_record_amendments')
+      return fetchAllPages<RecordChange>((from, to) => (supabase as any).from('perito_record_amendments')
         .select('id, observation_id, measurement_id, analysis_entry_id, change_type, reason, content, created_by, created_at')
         .eq('workspace_id', workspace!.id).or(filters.join(','))
         .order('created_at', { ascending: true }).order('id').range(from, to));
