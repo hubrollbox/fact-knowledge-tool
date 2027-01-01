@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { PeritoReportsSection } from '@/modules/perito/components/PeritoReportsSection';
 import { PeritoInspectionAssignment } from '@/modules/perito/components/PeritoInspectionAssignment';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 
 type CaseRecord = { id: string; reference: string; title: string; status: string; scope: string | null; received_at: string | null; due_at: string | null; created_at: string };
 type Inspection = { id: string; property_id: string | null; inspection_type: string | null; lead_technician_id: string | null; status: string; scheduled_at: string | null; performed_at: string | null; methodology: string | null; limitations: string | null; created_at: string };
@@ -110,18 +111,18 @@ export function PeritoCaseDetail() {
     queryKey: ['perito-properties', workspace?.id],
     enabled: !!workspace?.id,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_properties').select('id, address, locality, postal_code, property_type').eq('workspace_id', workspace!.id).order('address');
-      if (error) throw error;
-      return (data ?? []) as PropertyRecord[];
+      return fetchAllPages<PropertyRecord>((from, to) => (supabase as any).from('perito_properties')
+        .select('id, address, locality, postal_code, property_type')
+        .eq('workspace_id', workspace!.id).order('address').order('id').range(from, to));
     },
   });
   const casePropertiesQuery = useQuery({
     queryKey: ['perito-case-properties', workspace?.id, id],
     enabled: !!workspace?.id && !!id,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_case_properties').select('id, property_id, is_primary').eq('workspace_id', workspace!.id).eq('case_id', id!);
-      if (error) throw error;
-      return (data ?? []) as CaseProperty[];
+      return fetchAllPages<CaseProperty>((from, to) => (supabase as any).from('perito_case_properties')
+        .select('id, property_id, is_primary').eq('workspace_id', workspace!.id).eq('case_id', id!)
+        .order('property_id').order('id').range(from, to));
     },
   });
   const inspectionTechniciansQuery = useQuery({
@@ -140,9 +141,10 @@ export function PeritoCaseDetail() {
     queryKey: ['perito-case-participants', workspace?.id, id],
     enabled: !!workspace?.id && !!id,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_case_participants').select('id, display_name, participant_role, organisation, email, phone, notes, created_at').eq('workspace_id', workspace!.id).eq('case_id', id!).order('created_at');
-      if (error) throw error;
-      return (data ?? []) as Participant[];
+      return fetchAllPages<Participant>((from, to) => (supabase as any).from('perito_case_participants')
+        .select('id, display_name, participant_role, organisation, email, phone, notes, created_at')
+        .eq('workspace_id', workspace!.id).eq('case_id', id!)
+        .order('created_at').order('id').range(from, to));
     },
   });
   const linkProperty = useMutation({
@@ -182,12 +184,10 @@ export function PeritoCaseDetail() {
     queryKey: ['perito-inspections', workspace?.id, id],
     enabled: !!workspace?.id && !!id,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_inspections')
+      return fetchAllPages<Inspection>((from, to) => (supabase as any).from('perito_inspections')
         .select('id, property_id, inspection_type, lead_technician_id, status, scheduled_at, performed_at, methodology, limitations, created_at')
         .eq('workspace_id', workspace!.id).eq('case_id', id!)
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as Inspection[];
+        .order('created_at', { ascending: false }).order('id').range(from, to));
     },
   });
 
