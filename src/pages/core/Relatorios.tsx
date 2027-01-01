@@ -14,10 +14,11 @@ type ReportSource = 'entities' | 'receivables' | 'payables' | 'catalog';
 type Entity = { id: string; name: string; entity_type: string; email: string | null; phone: string | null; tax_id: string | null; address: string | null };
 type FinanceItem = { id: string; item_type: string; description: string; entity_id: string | null; asset_code: string; amount: number; due_date: string | null; status: string };
 type Allocation = { item_id: string; amount: number };
-type CatalogItem = { id: string; item_type: string; reference: string | null; name: string; category_id: string | null; base_price: number | null; currency_code: string | null; is_active: boolean };
+type CatalogItem = { id: string; item_type: string; reference: string | null; name: string; description: string | null; category_id: string | null; base_price: number | null; currency_code: string | null; is_active: boolean };
+type CatalogCategory = { id: string; name: string; applies_to: string; is_active: boolean };
 
 const sourceLabels: Record<ReportSource, string> = {
-  entities: 'Clientes e entidades',
+  entities: 'Entidades',
   receivables: 'Valores a receber',
   payables: 'Valores a pagar',
   catalog: 'Produtos e serviços',
@@ -27,7 +28,7 @@ const csvCell = (value: unknown) => {
   const safe = /^[=+@-]/.test(raw.trimStart()) ? "'" + raw : raw;
   return '"' + safe.replace(/"/g, '""') + '"';
 };
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => { const date = new Date(); return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-'); };
 const money = (value: number, currency: string) => {
   try { return new Intl.NumberFormat('pt-PT', { style: 'currency', currency }).format(value); }
   catch { return new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 }).format(value) + ' ' + currency; }
@@ -41,6 +42,9 @@ export default function Relatorios() {
   const [maximum, setMaximum] = useState('');
   const [currency, setCurrency] = useState('all');
   const [entityType, setEntityType] = useState('all');
+  const [catalogType, setCatalogType] = useState('all');
+  const [catalogCategory, setCatalogCategory] = useState('all');
+  const [catalogStatus, setCatalogStatus] = useState('all');
   const [onlyOverdue, setOnlyOverdue] = useState(false);
   const workspaceId = workspace?.id ?? null;
 
@@ -79,10 +83,22 @@ export default function Relatorios() {
     enabled: !!workspaceId && source === 'catalog',
     queryFn: async () => {
       const { data, error } = await supabase.from('core_catalog_items')
-        .select('id,item_type,reference,name,category_id,base_price,currency_code,is_active')
+        .select('id,item_type,reference,name,description,category_id,base_price,currency_code,is_active')
         .eq('workspace_id', workspaceId!).order('name');
       if (error) throw error;
       return (data ?? []) as CatalogItem[];
+    },
+  });
+
+  const categoriesQuery = useQuery({
+    queryKey: ['reports-core-catalog-categories', workspaceId],
+    enabled: !!workspaceId && source === 'catalog',
+    queryFn: async () => {
+      const { data, error } = await supabase.from('core_catalog_categories')
+        .select('id,name,applies_to,is_active')
+        .eq('workspace_id', workspaceId!).eq('is_active', true).order('name');
+      if (error) throw error;
+      return (data ?? []) as CatalogCategory[];
     },
   });
 
@@ -98,12 +114,15 @@ export default function Relatorios() {
     }
     if (source === 'catalog') {
       return (catalogQuery.data ?? []).filter(item =>
-        (term === '' || [item.name, item.reference].some(value => value?.toLocaleLowerCase('pt-PT').includes(term))) &&
+        (term === '' || [item.name, item.reference, item.description].some(value => value?.toLocaleLowerCase('pt-PT').includes(term))) &&
+        (catalogType === 'all' || item.item_type === catalogType) &&
+        (catalogCategory === 'all' || item.category_id === catalogCategory) &&
+        (catalogStatus === 'all' || (catalogStatus === 'active' ? item.is_active : !item.is_active)) &&
         (currency === 'all' || item.currency_code === currency) &&
         (minimum === '' || Number(item.base_price ?? 0) >= Number(minimum.replace(',', '.'))) &&
         (maximum === '' || Number(item.base_price ?? 0) <= Number(maximum.replace(',', '.')))
       ).map(item => ({
-        key: item.id, cells: [item.name, item.item_type === 'product' ? 'Produto' : 'Serviço', item.reference ?? '', item.currency_code ?? '', item.base_price == null ? '' : money(Number(item.base_price), item.currency_code ?? 'EUR'), item.is_active ? 'Activo' : 'Inactivo'],
+        key: item.id, cells: [item.name, item.item_type === 'product' ? 'Produto' : 'Serviço', categoriesQuery.data?.find(category => category.id === item.category_id)?.name ?? '', item.reference ?? '', item.currency_code ?? '', item.base_price == null ? '' : money(Number(item.base_price), item.currency_code ?? 'EUR'), item.is_active ? 'Activo' : 'Inactivo'],
       }));
     }
     const data = financeQuery.data;
@@ -120,14 +139,14 @@ export default function Relatorios() {
     ).map(({ item, entity, outstanding }) => ({
       key: item.id, cells: [entity?.name ?? 'Entidade não associada', item.description, item.due_date ?? '', item.asset_code, money(outstanding, item.asset_code)],
     }));
-  }, [source, entitiesQuery.data, financeQuery.data, catalogQuery.data, search, entityType, currency, minimum, maximum, onlyOverdue]);
+  }, [source, entitiesQuery.data, financeQuery.data, catalogQuery.data, categoriesQuery.data, search, entityType, catalogType, catalogCategory, catalogStatus, currency, minimum, maximum, onlyOverdue]);
 
-  const loading = modulesLoading || entitiesQuery.isLoading || financeQuery.isLoading || catalogQuery.isLoading;
-  const error = entitiesQuery.error || financeQuery.error || catalogQuery.error;
+  const loading = modulesLoading || entitiesQuery.isLoading || financeQuery.isLoading || catalogQuery.isLoading || categoriesQuery.isLoading;
+  const error = entitiesQuery.error || financeQuery.error || catalogQuery.error || categoriesQuery.error;
   const headers = source === 'entities'
     ? ['Nome', 'Tipo', 'NIF', 'Email', 'Telefone', 'Morada']
     : source === 'catalog'
-      ? ['Nome', 'Tipo', 'Referência', 'Moeda', 'Preço base', 'Estado']
+      ? ['Nome', 'Tipo', 'Categoria', 'Referência', 'Moeda', 'Preço base', 'Estado']
       : ['Entidade', 'Descrição', 'Vencimento', 'Moeda', 'Valor em aberto'];
 
   const exportCsv = () => {
@@ -157,10 +176,10 @@ export default function Relatorios() {
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label>Origem dos dados</Label>
-                  <Select value={source} onValueChange={value => { setSource(value as ReportSource); setSearch(''); setMinimum(''); setMaximum(''); setCurrency('all'); setEntityType('all'); setOnlyOverdue(false); }}>
+                  <Select value={source} onValueChange={value => { setSource(value as ReportSource); setSearch(''); setMinimum(''); setMaximum(''); setCurrency('all'); setEntityType('all'); setCatalogType('all'); setCatalogCategory('all'); setCatalogStatus('all'); setOnlyOverdue(false); }}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="entities">Clientes e entidades</SelectItem>
+                      <SelectItem value="entities">Entidades</SelectItem>
                       <SelectItem value="receivables">Valores a receber</SelectItem>
                       <SelectItem value="payables">Valores a pagar</SelectItem>
                       <SelectItem value="catalog">Produtos e serviços</SelectItem>
@@ -169,10 +188,13 @@ export default function Relatorios() {
                 </div>
                 <div className="space-y-2">
                   <Label>Pesquisar</Label>
-                  <Input value={search} onChange={event => setSearch(event.target.value)} placeholder={source === 'catalog' ? 'Nome ou referência…' : source === 'entities' ? 'Nome, NIF, contacto ou morada…' : 'Entidade, NIF ou descrição…'} />
+                  <Input value={search} onChange={event => setSearch(event.target.value)} placeholder={source === 'catalog' ? 'Nome ou referência…' : source === 'entities' ? 'Nome, NIF, contacto ou morada (texto)…' : 'Entidade, NIF ou descrição…'} />
                 </div>
                 {source === 'entities' && <div className="space-y-2"><Label>Tipo de entidade</Label><Select value={entityType} onValueChange={setEntityType}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos</SelectItem><SelectItem value="organization">Organizações</SelectItem><SelectItem value="person">Pessoas</SelectItem></SelectContent></Select></div>}
                 {source === 'catalog' && <>
+                  <div className="space-y-2"><Label>Tipo</Label><Select value={catalogType} onValueChange={setCatalogType}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Produtos e serviços</SelectItem><SelectItem value="product">Produtos</SelectItem><SelectItem value="service">Serviços</SelectItem></SelectContent></Select></div>
+                  <div className="space-y-2"><Label>Categoria</Label><Select value={catalogCategory} onValueChange={setCatalogCategory}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todas</SelectItem>{(categoriesQuery.data ?? []).filter(category => catalogType === 'all' || category.applies_to === 'both' || category.applies_to === catalogType).map(category => <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>)}</SelectContent></Select></div>
+                  <div className="space-y-2"><Label>Estado</Label><Select value={catalogStatus} onValueChange={setCatalogStatus}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos</SelectItem><SelectItem value="active">Activos</SelectItem><SelectItem value="inactive">Inactivos</SelectItem></SelectContent></Select></div>
                   <div className="space-y-2"><Label>Moeda</Label><Select value={currency} onValueChange={setCurrency}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todas</SelectItem>{[...new Set((catalogQuery.data ?? []).map(item => item.currency_code).filter((value): value is string => !!value))].sort().map(code => <SelectItem key={code} value={code}>{code}</SelectItem>)}</SelectContent></Select></div>
                   <div className="space-y-2"><Label>Preço mínimo</Label><Input inputMode="decimal" value={minimum} onChange={event => setMinimum(event.target.value)} placeholder="0,00" /></div>
                   <div className="space-y-2"><Label>Preço máximo</Label><Input inputMode="decimal" value={maximum} onChange={event => setMaximum(event.target.value)} placeholder="Sem limite" /></div>
