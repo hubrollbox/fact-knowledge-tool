@@ -70,7 +70,7 @@ export default function LandingPage() {
               <Button asChild size="lg" variant="outline"><Link to="/como-funciona">Ver como funciona</Link></Button>
             </div>
             <p className="text-xs text-muted-foreground">A criação de conta exige confirmação do email. A activação dos módulos especializados está sujeita ao processo de aprovação aplicável.</p>
-            <Link to="/novidades" className="inline-flex items-center text-sm font-medium text-primary hover:underline">Consultar estado dos módulos e novidades <ArrowRight className="ml-2 h-4 w-4" /></Link>
+            <Link to="/novidades" className="inline-flex items-center text-sm font-medium text-primary hover:underline">Consultar disponibilidade dos módulos <ArrowRight className="ml-2 h-4 w-4" /></Link>
           </div>
         </section>
 
@@ -142,64 +142,7 @@ export default function LandingPage() {
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Organize registos, relacione evidências, desenvolva análises e acompanhe responsabilidades e prazos.</p>
               </article>
             </div>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">FKT Campo e FKT Escritório são aplicações instaláveis da mesma plataforma, não módulos nem workspaces separados. Partilham identidade, workspace, permissões, dados e serviços. Cada módulo disponibiliza as operações adequadas em cada aplicação. A utilização móvel não implica funcionamento offline geral.</p>
-          </div>
-        </section>
-
-        <section id="aplicacoes-instalaveis" className="border-y border-border bg-secondary/30 px-6 py-16 md:py-20">
-          <div className="mx-auto max-w-5xl space-y-8">
-            <div className="mx-auto max-w-3xl space-y-3 text-center">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Aplicações instaláveis</p>
-              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Escritório e FKT Campo.</h2>
-              <p className="leading-relaxed text-muted-foreground">Duas experiências ligadas à mesma conta, workspace, permissões e dados. Consulte as versões de avaliação e os sistemas operativos disponíveis na página de Downloads.</p>
-            </div>
-            <div className="grid gap-5 md:grid-cols-2">
-              <article className="rounded-lg border border-border bg-card p-6">
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">Desktop</p>
-                <h3 className="mt-2 text-xl font-semibold">FKT Escritório</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Aplicação para organizar, consultar, analisar e acompanhar o trabalho num ecrã de maior dimensão.</p>
-                <Button asChild size="sm" variant="outline" className="mt-4"><Link to="/downloads#fkt-escritorio">Descarregar FKT Escritório <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-              </article>
-              <article className="rounded-lg border border-border bg-card p-6">
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">Android</p>
-                <h3 className="mt-2 text-xl font-semibold">FKT Campo</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Aplicação móvel para apoiar o registo e a recolha de informação no terreno. Nesta fase, a utilização é online; não está prometido funcionamento offline geral.</p>
-                <Button asChild size="sm" variant="outline" className="mt-4"><Link to="/downloads#fkt-campo">Descarregar FKT Campo <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-              </article>
-            </div>
-            <div className="text-center">
-              <Button asChild variant="link"><Link to="/downloads">Ver todas as transferências e instruções <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-              <p className="mt-3 text-xs text-muted-foreground">As versões disponíveis destinam-se a avaliação e não devem ser utilizadas com dados reais ou confidenciais.</p>
-            </div>
-          </div>
-        </section>
-        <section className="px-6 py-16 md:py-20">
-          <div className="mx-auto max-w-6xl space-y-8">
-            <div className="mx-auto max-w-3xl space-y-3 text-center">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Para quem</p>
-              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Trabalho técnico que exige contexto e evidência.</h2>
-              <p className="leading-relaxed text-muted-foreground">Comece pela área que melhor corresponde à sua actividade. A disponibilidade concreta de cada módulo está identificada na respectiva página.</p>
-            </div>
-            <div className="grid gap-5 md:grid-cols-3">
-              <article className="rounded-lg border border-border bg-card p-6">
-                <HardHat className="mb-4 h-6 w-6 text-primary" />
-                <h3 className="font-semibold">Fiscalização de obra</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Organização de trabalho, acompanhamento de assuntos e relação entre registos e evidências de obra.</p>
-                <Link to="/modulos/obras" className="mt-4 inline-flex items-center text-sm font-medium text-primary hover:underline">Conhecer FKT Obras <ArrowRight className="ml-2 h-4 w-4" /></Link>
-              </article>
-              <article className="rounded-lg border border-border bg-card p-6">
-                <ClipboardList className="mb-4 h-6 w-6 text-primary" />
-                <h3 className="font-semibold">Segurança alimentar</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Registo e acompanhamento de verificações e evidências no contexto de procedimentos HACCP.</p>
-                <Link to="/modulos/inspect" className="mt-4 inline-flex items-center text-sm font-medium text-primary hover:underline">Conhecer FKT Inspeção <ArrowRight className="ml-2 h-4 w-4" /></Link>
-              </article>
-              <article className="rounded-lg border border-border bg-card p-6">
-                <FileText className="mb-4 h-6 w-6 text-primary" />
-                <h3 className="font-semibold">Vistoria imobiliária</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Organização de processos de vistoria, observações técnicas e evidência associada.</p>
-                <Link to="/modulos/perito" className="mt-4 inline-flex items-center text-sm font-medium text-primary hover:underline">Conhecer FKT Vistoria <ArrowRight className="ml-2 h-4 w-4" /></Link>
-              </article>
-            </div>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">FKT Campo e FKT Escritório são aplicações da mesma plataforma. Partilham conta, workspace, permissões e dados; as operações disponíveis dependem do módulo e dos acessos atribuídos.</p>
           </div>
         </section>
 
@@ -227,17 +170,6 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="px-6 py-20 md:py-24">
-          <div className="mx-auto max-w-3xl space-y-5 text-center">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">Uma plataforma. Vários módulos especializados.</p>
-            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Uma plataforma. Uma base comum. Vários módulos especializados.</h2>
-            <p className="leading-relaxed text-muted-foreground">O FKT Core assegura a gestão transversal. Os módulos especializados acrescentam processos próprios, partilhando a mesma plataforma, conta e espaço de trabalho.</p>
-            <div className="flex flex-col justify-center gap-3 sm:flex-row">
-              <Button asChild size="lg"><Link to="/login?mode=register">Criar conta FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-              <Button asChild size="lg" variant="outline"><Link to="/aplicacoes">Conhecer os módulos</Link></Button>
-            </div>
-          </div>
-        </section>
       </main>
       {showMobileCta && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur md:hidden">
