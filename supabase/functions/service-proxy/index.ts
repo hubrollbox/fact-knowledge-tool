@@ -196,22 +196,57 @@ Deno.serve(async (req) => {
 
       if (action === "list_upcoming" || action === "list_events") {
         const query = new URLSearchParams();
+        const maxResults = Math.min(Math.max(Number(params?.maxResults) || 50, 1), 250);
         if (isGoogle) {
           query.set("singleEvents", "true");
           query.set("orderBy", "startTime");
           query.set("timeMin", typeof params?.timeMin === "string" ? params.timeMin : new Date().toISOString());
           if (typeof params?.timeMax === "string") query.set("timeMax", params.timeMax);
-          query.set("maxResults", String(Math.min(Math.max(Number(params?.maxResults) || 50, 1), 250)));
+          query.set("maxResults", String(Math.min(maxResults, 250)));
         } else {
           query.set("$orderby", "start/dateTime");
-          query.set("$top", String(Math.min(Math.max(Number(params?.maxResults) || 50, 1), 100)));
+          query.set("$top", String(Math.min(maxResults, 100)));
           query.set("$select", "id,subject,body,start,end,location,webLink,lastModifiedDateTime");
           const outlookFilters: string[] = [];
           if (typeof params?.timeMin === "string") outlookFilters.push(`start/dateTime ge '${params.timeMin}'`);
           if (typeof params?.timeMax === "string") outlookFilters.push(`start/dateTime lt '${params.timeMax}'`);
           if (outlookFilters.length) query.set("$filter", outlookFilters.join(" and "));
         }
-        url += `?${query.toString()}`;
+
+        let pageUrl: string | null = url + `?${query.toString()}`;
+        const collected: unknown[] = [];
+        // Providers paginate independently. Follow their continuation markers,
+        // but cap the total returned records to the caller's requested limit.
+        while (pageUrl && collected.length < maxResults) {
+          const pageRes = await fetch(pageUrl, {
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              ...(isGoogle ? {} : { Prefer: 'outlook.timezone="UTC"' }),
+            },
+          });
+          if (!pageRes.ok) {
+            const providerError = await pageRes.text();
+            console.error("calendar_provider_request_failed", { service, action, status: pageRes.status });
+            return new Response(JSON.stringify({ error: "Calendar provider request failed", status: pageRes.status, details: providerError.slice(0, 1000) }), {
+              status: pageRes.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+            });
+          }
+          const pageData = await pageRes.json();
+          const pageItems = isGoogle ? pageData.items : pageData.value;
+          if (!Array.isArray(pageItems)) break;
+          collected.push(...pageItems.slice(0, maxResults - collected.length));
+          if (isGoogle) {
+            const nextToken = typeof pageData.nextPageToken === "string" ? pageData.nextPageToken : null;
+            if (nextToken && collected.length < maxResults) {
+              query.set("pageToken", nextToken);
+              pageUrl = url + `?${query.toString()}`;
+            } else pageUrl = null;
+          } else {
+            const nextLink = typeof pageData["@odata.nextLink"] === "string" ? pageData["@odata.nextLink"] : null;
+            pageUrl = nextLink && collected.length < maxResults ? nextLink : null;
+          }
+        }
+        result = isGoogle ? { items: collected } : { value: collected };
       } else if (action === "create_event" || action === "update_event") {
         if (!eventBody || typeof eventBody !== "object" || typeof eventBody.title !== "string" || !eventBody.title.trim() ||
             typeof eventBody.start !== "string" || typeof eventBody.end !== "string") {
