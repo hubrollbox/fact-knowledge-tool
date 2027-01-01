@@ -13,7 +13,7 @@ export default function Termos() {
       <PublicHeader />
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Termos e Condições de Utilização</h1>
-        <p className="text-sm text-muted-foreground">Versão: 2026-12-28-v5 · Última revisão: 28 de dezembro de 2026</p>
+        <p className="text-sm text-muted-foreground">Versão: 2027-01-01-v6 · Última revisão: 1 de janeiro de 2027</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <p>Os presentes Termos e Condições regulam o acesso e a utilização da plataforma FKT — Gestão técnica com evidência, explorada pela Obtainssuccess, Lda. Ao criar uma conta ou utilizar áreas reservadas, o utilizador declara que teve oportunidade de consultar estes termos. A aceitação é registada quando o fluxo de registo ou utilização o exigir, com identificação da versão e data do registo. Se não concordar, não deve concluir o registo nem utilizar as áreas reservadas.</p>
