@@ -328,25 +328,25 @@ export function AppLayout({ children }: AppLayoutProps) {
   <div className="flex shrink-0 items-center gap-1">
     {canWrite && <DropdownMenu>
       <DropdownMenuTrigger asChild><Button type="button" size="default" className="h-10 gap-2 px-4 font-semibold shadow-sm ring-1 ring-primary/20 hover:shadow-md" aria-label="Criar novo registo"><Plus className="h-5 w-5" /><span>Criar</span></Button></DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[min(72rem,calc(100vw-1.5rem))] p-3">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          <section className="min-w-0 space-y-1" aria-label="Criações Core">
-            <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Core</p>
-            <DropdownMenuItem onSelect={() => navigate('/agenda#nova-tarefa')}><ListTodo className="mr-2 h-4 w-4" />Tarefa</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => navigate('/entidades#nova-entidade')}><Building2 className="mr-2 h-4 w-4" />Entidade</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => navigate('/produtos-servicos#novo-artigo')}><Package className="mr-2 h-4 w-4" />Produto ou serviço</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => navigate('/projetos#novo-projecto')}><FolderKanban className="mr-2 h-4 w-4" />Projecto</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => navigate('/assuntos#novo-assunto')}><BookOpen className="mr-2 h-4 w-4" />Assunto</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => navigate('/dashboard#nova-contagem')}><CalendarDays className="mr-2 h-4 w-4" />Contagem decrescente</DropdownMenuItem>
+      <DropdownMenuContent align="end" className="w-[min(72rem,calc(100vw-1.5rem))] p-4">
+        <div className="columns-1 gap-x-5 sm:columns-2 lg:columns-3 xl:columns-4">
+          <section className="mb-4 break-inside-avoid space-y-1" aria-label="Criações Core">
+            <p className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-foreground">Core</p>
+            <DropdownMenuItem className="text-muted-foreground focus:bg-accent focus:text-accent-foreground" onSelect={() => navigate('/agenda#nova-tarefa')}><ListTodo className="mr-2 h-4 w-4" />Tarefa</DropdownMenuItem>
+            <DropdownMenuItem className="text-muted-foreground focus:bg-accent focus:text-accent-foreground" onSelect={() => navigate('/entidades#nova-entidade')}><Building2 className="mr-2 h-4 w-4" />Entidade</DropdownMenuItem>
+            <DropdownMenuItem className="text-muted-foreground focus:bg-accent focus:text-accent-foreground" onSelect={() => navigate('/produtos-servicos#novo-artigo')}><Package className="mr-2 h-4 w-4" />Produto ou serviço</DropdownMenuItem>
+            <DropdownMenuItem className="text-muted-foreground focus:bg-accent focus:text-accent-foreground" onSelect={() => navigate('/projetos#novo-projecto')}><FolderKanban className="mr-2 h-4 w-4" />Projecto</DropdownMenuItem>
+            <DropdownMenuItem className="text-muted-foreground focus:bg-accent focus:text-accent-foreground" onSelect={() => navigate('/assuntos#novo-assunto')}><BookOpen className="mr-2 h-4 w-4" />Assunto</DropdownMenuItem>
+            <DropdownMenuItem className="text-muted-foreground focus:bg-accent focus:text-accent-foreground" onSelect={() => navigate('/dashboard#nova-contagem')}><CalendarDays className="mr-2 h-4 w-4" />Contagem decrescente</DropdownMenuItem>
           </section>
-          {hasOwnerAccess && <section className="min-w-0 space-y-1" aria-label="Organização e perfis">
-            <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Organização e perfis</p>
-            <DropdownMenuItem onSelect={() => navigate('/gestao#workspace-team')}><UserCircle className="mr-2 h-4 w-4" />Convidar utilizador / atribuir perfil</DropdownMenuItem>
+          {hasOwnerAccess && <section className="mb-4 break-inside-avoid space-y-1" aria-label="Organização e perfis">
+            <p className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-foreground">Organização e perfis</p>
+            <DropdownMenuItem className="text-muted-foreground focus:bg-accent focus:text-accent-foreground" onSelect={() => navigate('/gestao#workspace-team')}><UserCircle className="mr-2 h-4 w-4" />Convidar utilizador / atribuir perfil</DropdownMenuItem>
           </section>}
-          {moduleCreateGroups.map(group => <section key={group.label} className="min-w-0 space-y-1" aria-label={`Criações ${group.label}`}>
-            <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group.label}</p>
+          {moduleCreateGroups.map(group => <section key={group.label} className="mb-4 break-inside-avoid space-y-1" aria-label={`Criações ${group.label}`}>
+            <p className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-foreground">{group.label}</p>
             {group.items.map(item => (
-              <DropdownMenuItem key={item.href} onSelect={() => navigate(item.href)}>
+              <DropdownMenuItem key={item.href} className="text-muted-foreground focus:bg-accent focus:text-accent-foreground" onSelect={() => navigate(item.href)}>
                 <item.icon className="mr-2 h-4 w-4" />{item.label}
               </DropdownMenuItem>
             ))}
