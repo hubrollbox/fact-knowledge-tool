@@ -15,7 +15,8 @@ const GOOGLE_REDIRECT_URI = Deno.env.get("GOOGLE_REDIRECT_URI") || `${SUPABASE_U
 const SERVICE_SCOPES: Record<string, string[]> = {
   google_drive: ["https://www.googleapis.com/auth/drive.readonly"],
   gmail: ["https://www.googleapis.com/auth/gmail.readonly"],
-  google_calendar: ["https://www.googleapis.com/auth/calendar.readonly"],
+  google_calendar: ["https://www.googleapis.com/auth/calendar.events"],
+  outlook_calendar: ["Calendars.ReadWrite", "offline_access"],
   onedrive: ["Files.Read.All", "offline_access"],
   github: ["repo", "read:user", "user:email"],
 };
@@ -69,7 +70,7 @@ Deno.serve(async (req) => {
 
     const { service, provider: requestedProvider, serviceEmail } = await req.json();
     const provider = requestedProvider || "google";
-    const expectedProvider = service === "onedrive" ? "microsoft" : service === "github" ? "github" : "google";
+    const expectedProvider = service === "onedrive" || service === "outlook_calendar" ? "microsoft" : service === "github" ? "github" : "google";
     if (!service || !SERVICE_SCOPES[service] || provider !== expectedProvider || !PROVIDER_AUTH_URLS[provider]) {
       return new Response(
         JSON.stringify({ error: "Invalid service" }),
