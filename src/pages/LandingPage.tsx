@@ -24,7 +24,7 @@ const corePillars = [
   { icon: FolderKanban, title: 'Projectos e assuntos', description: 'Agrupe actividade, informação e documentação por projecto ou assunto.' },
   { icon: CalendarDays, title: 'Tarefas e agenda', description: 'Registe responsabilidades, datas e actividade a acompanhar.' },
   { icon: FileText, title: 'Tesouraria', description: 'Registe e acompanhe receitas, despesas, compromissos, contas e movimentos.' },
-  { icon: Archive, title: 'Cofre', description: 'Reúna documentos no serviço de arquivo transversal do Core, com acesso sujeito a permissões.' },
+  { icon: Archive, title: 'Cofre', description: 'Consulte e descarregue documentos no serviço documental transversal do Core, com acesso reservado a perfis autorizados.' },
   { icon: ShieldCheck, title: 'Membros e permissões', description: 'Organize o acesso ao espaço de trabalho de acordo com os papéis atribuídos.' },
 ];
 
