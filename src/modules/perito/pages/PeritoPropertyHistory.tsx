@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 
 type PropertyRecord = { id: string; address: string; postal_code: string | null; locality: string | null; property_type: string; description: string | null; created_at: string };
 type CaseLink = { case_id: string; property_id: string; is_primary: boolean };
@@ -162,9 +163,9 @@ export function PeritoPropertyHistory() {
     queryKey: ['perito-property-history-links', workspace?.id, propertyId],
     enabled: !!workspace?.id && !!propertyId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_case_properties').select('case_id,property_id,is_primary').eq('workspace_id', workspace!.id).eq('property_id', propertyId!);
-      if (error) throw error;
-      return (data ?? []) as CaseLink[];
+      return fetchAllPages<CaseLink>((from, to) => (supabase as any).from('perito_case_properties')
+        .select('case_id,property_id,is_primary').eq('workspace_id', workspace!.id)
+        .eq('property_id', propertyId!).order('case_id').range(from, to));
     },
   });
   const caseIds = useMemo(() => (linksQuery.data ?? []).map((link) => link.case_id), [linksQuery.data]);
@@ -172,10 +173,9 @@ export function PeritoPropertyHistory() {
     queryKey: ['perito-property-history-case-properties', workspace?.id, caseIds],
     enabled: !!workspace?.id && caseIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_case_properties')
-        .select('case_id,property_id').eq('workspace_id', workspace!.id).in('case_id', caseIds);
-      if (error) throw error;
-      return (data ?? []) as Array<{ case_id: string; property_id: string }>;
+      return fetchAllPages<Array<{ case_id: string; property_id: string }>[number]>((from, to) => (supabase as any).from('perito_case_properties')
+        .select('case_id,property_id').eq('workspace_id', workspace!.id)
+        .in('case_id', caseIds).order('case_id').order('property_id').range(from, to));
     },
   });
   const propertyAttributableCaseIds = useMemo(() => {
@@ -202,27 +202,29 @@ export function PeritoPropertyHistory() {
     queryKey: ['perito-property-history-cases', workspace?.id, caseIds],
     enabled: !!workspace?.id && caseIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_cases').select('id,reference,title,status').eq('workspace_id', workspace!.id).in('id', caseIds);
-      if (error) throw error;
-      return (data ?? []) as CaseRecord[];
+      return fetchAllPages<CaseRecord>((from, to) => (supabase as any).from('perito_cases')
+        .select('id,reference,title,status').eq('workspace_id', workspace!.id)
+        .in('id', caseIds).order('id').range(from, to));
     },
   });
   const inspectionsQuery = useQuery({
     queryKey: ['perito-property-history-inspections', workspace?.id, propertyId],
     enabled: !!workspace?.id && !!propertyId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_inspections').select('id,case_id,property_id,inspection_type,status,scheduled_at,performed_at,created_at').eq('workspace_id', workspace!.id).eq('property_id', propertyId!).order('performed_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as InspectionRecord[];
+      return fetchAllPages<InspectionRecord>((from, to) => (supabase as any).from('perito_inspections')
+        .select('id,case_id,property_id,inspection_type,status,scheduled_at,performed_at,created_at')
+        .eq('workspace_id', workspace!.id).eq('property_id', propertyId!)
+        .order('performed_at', { ascending: false, nullsFirst: false })
+        .order('created_at', { ascending: false }).order('id').range(from, to));
     },
   });
   const reportsQuery = useQuery({
     queryKey: ['perito-property-history-reports', workspace?.id, caseIds],
     enabled: !!workspace?.id && caseIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_reports').select('id,case_id,title,status,created_at').eq('workspace_id', workspace!.id).in('case_id', caseIds).order('created_at', { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as ReportRecord[];
+      return fetchAllPages<ReportRecord>((from, to) => (supabase as any).from('perito_reports')
+        .select('id,case_id,title,status,created_at').eq('workspace_id', workspace!.id)
+        .in('case_id', caseIds).order('created_at', { ascending: false }).order('id').range(from, to));
     },
   });
 
@@ -232,12 +234,10 @@ export function PeritoPropertyHistory() {
     queryFn: async () => {
       const inspectionIds = (inspectionsQuery.data ?? []).map((item) => item.id);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito tables are not yet represented in generated Supabase types.
-      const { data, error } = await (supabase as any).from('perito_observations')
+      return fetchAllPages<PropertyObservationRecord>((from, to) => (supabase as any).from('perito_observations')
         .select('id,inspection_id,title,anomaly_type,severity,observed_at')
         .eq('workspace_id', workspace!.id).in('inspection_id', inspectionIds)
-        .order('observed_at', { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as PropertyObservationRecord[];
+        .order('observed_at', { ascending: false }).order('id').range(from, to));
     },
   });
 
@@ -248,12 +248,10 @@ export function PeritoPropertyHistory() {
       const observationIds = (propertyObservationQuery.data ?? []).map((item) => item.id);
       if (!observationIds.length) return [] as PropertyRecommendationRecord[];
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito tables are not yet represented in generated Supabase types.
-      const { data, error } = await (supabase as any).from('perito_analysis_entries')
+      return fetchAllPages<PropertyRecommendationRecord>((from, to) => (supabase as any).from('perito_analysis_entries')
         .select('id,observation_id,entry_type,content,rationale,limitations,created_at')
         .eq('workspace_id', workspace!.id).eq('entry_type', 'recommendation')
-        .in('observation_id', observationIds).order('created_at', { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as PropertyRecommendationRecord[];
+        .in('observation_id', observationIds).order('created_at', { ascending: false }).order('id').range(from, to));
     },
   });
 
@@ -263,12 +261,10 @@ export function PeritoPropertyHistory() {
     queryFn: async () => {
       const observationIds = (propertyObservationQuery.data ?? []).map((item) => item.id);
       if (!observationIds.length) return [] as ComparisonMeasurement[];
-      const { data, error } = await (supabase as any).from('perito_measurements')
+      return fetchAllPages<ComparisonMeasurement>((from, to) => (supabase as any).from('perito_measurements')
         .select('id,observation_id,metric,measured_value,unit,method,instrument,measured_at')
         .eq('workspace_id', workspace!.id).in('observation_id', observationIds)
-        .order('measured_at', { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as ComparisonMeasurement[];
+        .order('measured_at', { ascending: false }).order('id').range(from, to));
     },
   });
 
@@ -278,12 +274,10 @@ export function PeritoPropertyHistory() {
     queryFn: async () => {
       const observationIds = (propertyObservationQuery.data ?? []).map((item) => item.id);
       if (!observationIds.length) return [] as ComparisonAnalysisEntry[];
-      const { data, error } = await (supabase as any).from('perito_analysis_entries')
+      return fetchAllPages<ComparisonAnalysisEntry>((from, to) => (supabase as any).from('perito_analysis_entries')
         .select('id,observation_id,entry_type,content,rationale,limitations,created_at')
         .eq('workspace_id', workspace!.id).in('observation_id', observationIds)
-        .order('created_at', { ascending: true });
-      if (error) throw error;
-      return (data ?? []) as ComparisonAnalysisEntry[];
+        .order('created_at', { ascending: true }).order('id').range(from, to));
     },
   });
 
@@ -293,12 +287,10 @@ export function PeritoPropertyHistory() {
     queryFn: async () => {
       const reportIds = (reportsQuery.data ?? []).map((item) => item.id);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito tables are not yet represented in generated Supabase types.
-      const { data, error } = await (supabase as any).from('perito_report_versions')
+      return fetchAllPages<ReportVersionRecord>((from, to) => (supabase as any).from('perito_report_versions')
         .select('id,report_id,version_number,status,issued_at,created_at,content_snapshot')
         .eq('workspace_id', workspace!.id).in('report_id', reportIds)
-        .order('version_number', { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as ReportVersionRecord[];
+        .order('version_number', { ascending: false }).order('id').range(from, to));
     },
   });
 
