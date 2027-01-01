@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import type {
   ParteInsert, FactoInsert, QuestaoInsert, FonteInsert, AplicacaoInsert, ConclusaoInsert,
   Facto as FactoRecord, Questao as QuestaoRecord, Fonte as FonteRecord, Aplicacao as AplicacaoRecord,
@@ -15,10 +16,8 @@ export function usePartes(processoId: string) {
   return useQuery({
     queryKey: ['juridico_partes', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('juridico_partes').select('*')
-        .eq('processo_id', processoId).order('nome');
-      if (error) throw error;
-      return data ?? [];
+      return fetchAllPages((from, to) => supabase.from('juridico_partes').select('*')
+        .eq('processo_id', processoId).order('nome').order('id').range(from, to));
     },
     enabled: !!processoId,
   });
@@ -76,10 +75,8 @@ export function useFactos(processoId: string) {
   return useQuery({
     queryKey: ['juridico_factos', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('juridico_factos').select('*')
-        .eq('processo_id', processoId).order('created_at', { ascending: true });
-      if (error) throw error;
-      return data ?? [];
+      return fetchAllPages((from, to) => supabase.from('juridico_factos').select('*')
+        .eq('processo_id', processoId).order('created_at', { ascending: true }).order('id').range(from, to));
     },
     enabled: !!processoId,
   });
@@ -135,10 +132,9 @@ export function useFactosPartes(processoId: string) {
   return useQuery({
     queryKey: ['juridico_factos_partes', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('juridico_factos_partes')
-        .select('facto_id, parte_id, papel, notas').eq('processo_id', processoId);
-      if (error) throw error;
-      return data ?? [];
+      return fetchAllPages((from, to) => supabase.from('juridico_factos_partes')
+        .select('facto_id, parte_id, papel, notas').eq('processo_id', processoId)
+        .order('facto_id').order('parte_id').range(from, to));
     },
     enabled: !!processoId,
   });
@@ -177,10 +173,9 @@ export function useFactosDocumentos(processoId: string) {
   return useQuery({
     queryKey: ['juridico_factos_documentos', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('juridico_factos_documentos')
-        .select('facto_id, documento_id, notas').eq('processo_id', processoId);
-      if (error) throw error;
-      return data ?? [];
+      return fetchAllPages((from, to) => supabase.from('juridico_factos_documentos')
+        .select('facto_id, documento_id, notas').eq('processo_id', processoId)
+        .order('facto_id').order('documento_id').range(from, to));
     },
     enabled: !!processoId,
   });
@@ -277,10 +272,9 @@ export function useQuestaoFactos(processoId: string) {
   return useQuery({
     queryKey: ['juridico_questoes_factos', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('juridico_questoes_factos')
-        .select('questao_id, facto_id').eq('processo_id', processoId);
-      if (error) throw error;
-      return data ?? [];
+      return fetchAllPages((from, to) => supabase.from('juridico_questoes_factos')
+        .select('questao_id, facto_id').eq('processo_id', processoId)
+        .order('questao_id').order('facto_id').range(from, to));
     },
     enabled: !!processoId,
   });
@@ -318,10 +312,8 @@ export function useFontes(processoId: string) {
   return useQuery({
     queryKey: ['juridico_fontes', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('juridico_fontes').select('*')
-        .eq('processo_id', processoId).order('created_at', { ascending: false });
-      if (error) throw error;
-      return data ?? [];
+      return fetchAllPages((from, to) => supabase.from('juridico_fontes').select('*')
+        .eq('processo_id', processoId).order('created_at', { ascending: false }).order('id').range(from, to));
     },
     enabled: !!processoId,
   });
@@ -360,10 +352,9 @@ export function useQuestaoFontes(processoId: string) {
   return useQuery({
     queryKey: ['juridico_questoes_fontes', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('juridico_questoes_fontes')
-        .select('questao_id, fonte_id, segmento_aplicavel').eq('processo_id', processoId);
-      if (error) throw error;
-      return data ?? [];
+      return fetchAllPages((from, to) => supabase.from('juridico_questoes_fontes')
+        .select('questao_id, fonte_id, segmento_aplicavel').eq('processo_id', processoId)
+        .order('questao_id').order('fonte_id').range(from, to));
     },
     enabled: !!processoId,
   });
@@ -402,10 +393,8 @@ export function useAplicacoes(processoId: string) {
   return useQuery({
     queryKey: ['juridico_aplicacoes', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('juridico_aplicacoes').select('*')
-        .eq('processo_id', processoId).order('created_at', { ascending: false });
-      if (error) throw error;
-      return data ?? [];
+      return fetchAllPages((from, to) => supabase.from('juridico_aplicacoes').select('*')
+        .eq('processo_id', processoId).order('created_at', { ascending: false }).order('id').range(from, to));
     },
     enabled: !!processoId,
   });
@@ -444,10 +433,9 @@ export function useAplicacaoFactos(processoId: string) {
   return useQuery({
     queryKey: ['juridico_aplicacoes_factos', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('juridico_aplicacoes_factos')
-        .select('aplicacao_id, facto_id, notas').eq('processo_id', processoId);
-      if (error) throw error;
-      return data ?? [];
+      return fetchAllPages((from, to) => supabase.from('juridico_aplicacoes_factos')
+        .select('aplicacao_id, facto_id, notas').eq('processo_id', processoId)
+        .order('aplicacao_id').order('facto_id').range(from, to));
     },
     enabled: !!processoId,
   });
@@ -473,10 +461,9 @@ export function useAplicacaoFontes(processoId: string) {
   return useQuery({
     queryKey: ['juridico_aplicacoes_fontes', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('juridico_aplicacoes_fontes')
-        .select('aplicacao_id, fonte_id, segmento_aplicavel, notas').eq('processo_id', processoId);
-      if (error) throw error;
-      return data ?? [];
+      return fetchAllPages((from, to) => supabase.from('juridico_aplicacoes_fontes')
+        .select('aplicacao_id, fonte_id, segmento_aplicavel, notas').eq('processo_id', processoId)
+        .order('aplicacao_id').order('fonte_id').range(from, to));
     },
     enabled: !!processoId,
   });
@@ -502,11 +489,9 @@ export function useRegistoAlteracoes(processoId: string) {
   return useQuery({
     queryKey: ['juridico_registo_alteracoes', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('juridico_registo_alteracoes')
+      return fetchAllPages((from, to) => supabase.from('juridico_registo_alteracoes')
         .select('*').eq('processo_id', processoId)
-        .order('ocorrido_em', { ascending: false });
-      if (error) throw error;
-      return data ?? [];
+        .order('ocorrido_em', { ascending: false }).order('id').range(from, to));
     },
     enabled: !!processoId,
   });
@@ -516,10 +501,8 @@ export function useConclusoes(processoId: string) {
   return useQuery({
     queryKey: ['juridico_conclusoes', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('juridico_conclusoes').select('*')
-        .eq('processo_id', processoId).order('created_at', { ascending: false });
-      if (error) throw error;
-      return data ?? [];
+      return fetchAllPages((from, to) => supabase.from('juridico_conclusoes').select('*')
+        .eq('processo_id', processoId).order('created_at', { ascending: false }).order('id').range(from, to));
     },
     enabled: !!processoId,
   });
@@ -529,10 +512,8 @@ export function useConclusaoSnapshots(processoId: string) {
   return useQuery({
     queryKey: ['juridico_conclusoes_snapshots', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('juridico_conclusoes_snapshots')
-        .select('*').eq('processo_id', processoId).order('captured_at', { ascending: true });
-      if (error) throw error;
-      return data ?? [];
+      return fetchAllPages((from, to) => supabase.from('juridico_conclusoes_snapshots')
+        .select('*').eq('processo_id', processoId).order('captured_at', { ascending: true }).order('id').range(from, to));
     },
     enabled: !!processoId,
   });
@@ -542,10 +523,8 @@ export function useConclusaoEventos(processoId: string) {
   return useQuery({
     queryKey: ['juridico_conclusoes_eventos', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('juridico_conclusoes_eventos')
-        .select('*').eq('processo_id', processoId).order('created_at', { ascending: true }).order('id', { ascending: true });
-      if (error) throw error;
-      return data ?? [];
+      return fetchAllPages((from, to) => supabase.from('juridico_conclusoes_eventos')
+        .select('*').eq('processo_id', processoId).order('created_at', { ascending: true }).order('id', { ascending: true }).range(from, to));
     },
     enabled: !!processoId,
   });
