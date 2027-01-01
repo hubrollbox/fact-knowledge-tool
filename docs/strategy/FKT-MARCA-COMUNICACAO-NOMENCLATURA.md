@@ -90,21 +90,21 @@ FKT Obras · FKT Inspecção · FKT Conformidade · FKT Vistoria · FKT Jurídic
 |---|---|---|
 | FKT Core | Base transversal: conta, espaço de trabalho, entidades, projectos, assuntos, tarefas, evidências, histórico | Gratuito |
 | Tesouraria | Serviço transversal do Core (tesouraria) | Incluído no Core — não é módulo activável |
-| FKT Cofre | Serviço documental transversal do Core | Listagem disponível para utilizadores autorizados; carregamento, análise antimalware e disponibilização segura dos ficheiros ainda em validação |
+| FKT Cofre | Serviço documental transversal do Core | Serviço funcional, integrado no Core e acessível a utilizadores autorizados; as capacidades específicas devem ser descritas segundo o estado técnico efectivamente validado |
 | FKT Obras | Fiscalização e gestão de obras | Em preparação — gate de piloto pendente |
 | FKT Inspecção | Inspecções, HACCP, segurança alimentar | Em preparação — gate de piloto pendente |
 | FKT Conformidade | Conformidade e gestão de obrigações | Em preparação — gate de piloto pendente |
 | FKT Vistoria | Vistorias técnicas imobiliárias | Em preparação — gate de piloto pendente |
 | FKT Jurídico | Processos jurídicos | Avaliação exclusivamente por convite; sem acesso operacional |
 | FKT Veterinária | Animais, ninhadas, alojamento | Em preparação — sem acesso público |
-| FKT Frotas | Frotas e activos | Em preparação — não disponível para contratação ou activação pública |
+| FKT Frotas | Frotas e activos | Disponível; activação por workspace pelo Administrador Global |
 
 O estado de cada módulo é o estado real do produto no momento da publicação. Qualquer alteração de estado é registada em acta e reflectida em toda a comunicação.
 
 ### 3.3 Regra de nomenclatura
 
 - Plataforma: FKT. Nome próprio, fixo.
-- Módulo: FKT + função em português. Uma palavra quando possível.
+- Módulo: FKT + função em português. Uma palavra quando possível. Esta regra aplica-se à nomenclatura formal e à comunicação, não obriga a repetir «FKT» nos itens dos menus de navegação.
 - Serviço transversal: nome da função, sem prefixo FKT. Nunca apresentado como módulo.
 - Regra para futuros módulos: FKT + função em português, ou termo de mercado consagrado. Nunca nome que pareça produto independente.
 
@@ -117,13 +117,13 @@ Se não conseguir, o nome falhou.
 ### 3.5 Regras de apresentação
 
 - O FKT Core é a base transversal gratuita, não um módulo vertical nem um add-on comercial.
-- Tesouraria e FKT Cofre são serviços transversais incluídos no Core, não módulos activáveis. A comunicação do Cofre deve distinguir a listagem já disponível dos percursos de upload, análise antimalware e disponibilização de ficheiros ainda não validados.
+- Tesouraria e FKT Cofre são serviços transversais incluídos no Core, não módulos activáveis. A comunicação do Cofre deve reflectir apenas as capacidades efectivamente disponíveis.
 - A camada 3 nunca é apresentada sem o prefixo «FKT». «Obras» sozinho não é nome; é abreviatura em contexto.
 - A camada 1 nunca é omitida. O FKT é sempre a plataforma; os módulos são camadas.
 - FKT Obras não representa o FKT. É um módulo. A comunicação institucional apresenta sempre Core + arquitectura modular + módulos como camadas.
-- FKT Frotas não é comunicado como disponível enquanto estiver em preparação.
-- O FKT Cofre só pode ser anunciado com o âmbito efectivamente validado: listagem de documentos disponível; uploads, análise antimalware e disponibilização segura ainda não concluídos.
-- FKT Core é gratuito e deve ser comunicado como tal. Não divulgar publicamente prazos de reactivação, contadores ou mecanismos administrativos de controlo. O ciclo interno de 12 meses e a eventual reactivação pelo Administrador Global são procedimentos operacionais, não uma condição comercial, um período experimental ou uma subscrição. Não prometer utilização ilimitada: comunicar apenas limites funcionais ou técnicos que estejam efectivamente definidos e sejam relevantes para o utilizador.
+- FKT Frotas está disponível e pode ser activado por workspace, nos termos da configuração e das permissões aplicáveis.
+- O FKT Cofre é o nome oficial do serviço documental transversal. «Arquivo» pode ser usado apenas como designação funcional genérica, não como nome de produto ou serviço.
+- FKT Core é gratuito e deve ser comunicado como tal. A conta é bloqueada após 12 meses consecutivos sem actividade funcional. A subscrição activa de qualquer módulo mantém a conta activa até ao termo dessa subscrição. Esta regra deve ser explicada com clareza nos Termos e Condições, sem ser apresentada como período experimental nem como prazo de gratuitidade. Não divulgar mecanismos administrativos internos de reactivação. Não prometer utilização ilimitada: comunicar apenas limites funcionais ou técnicos efectivamente definidos.
 
 ## 4. Identidade verbal
 
@@ -234,8 +234,8 @@ A prova segue-se imediatamente: demonstração real, caso real (quando houver), 
 - Nenhuma peça usa estatística de mercado não verificável.
 - FKT Core é sempre apresentado como base transversal. FKT Obras não representa o FKT.
 - Tesouraria e Arquivo são sempre apresentados como «incluídos no Core», nunca como módulos.
-- FKT Frotas não é comunicado como disponível enquanto estiver em preparação.
-- Arquivo não é comunicado como disponível antes de estar operacional (é requisito da Release 1.0).
+- FKT Frotas é comunicado como módulo disponível.
+- O FKT Cofre é comunicado de acordo com o seu estado operacional real; «Arquivo» não substitui a nomenclatura oficial FKT Cofre.
 
 ## 8. Governação da marca
 
@@ -279,10 +279,10 @@ Qualquer alteração de estado (de «em preparação» para «disponível», por
 | M8 | Prioridade comercial: FKT Core e FKT Obras | dez. 2026 | Aprovada |
 | M9 | Regra de comunicação: prova antes da promessa | dez. 2026 | Aprovada |
 | M10 | Nomenclatura: FKT + função em português | dez. 2026 | Aprovada |
-| M11 | Serviços transversais sem prefixo: Tesouraria, Arquivo | dez. 2026 | Aprovada |
-| M12 | FKT Frotas em preparação — não comunicar como disponível | dez. 2026 | Aprovada |
-| M13 | Arquivo é requisito da Release 1.0 — não comunicar antes de operacional | dez. 2026 | Aprovada |
-| M14 | FKT Core gratuito; ciclo interno de 12 meses e reactivação administrativa não são condições comerciais nem comunicação pública | dez. 2026 | Aprovada — decisão actualizada |
+| M11 | Serviços transversais: Tesouraria e FKT Cofre | dez. 2026 | Actualizada |
+| M12 | FKT Frotas disponível; activação por workspace | jan. 2027 | Actualizada |
+| M13 | FKT Cofre é o nome oficial do serviço documental transversal | jan. 2027 | Actualizada |
+| M14 | Bloqueio da conta após 12 meses sem actividade funcional; subscrição activa de qualquer módulo mantém a conta activa até ao seu termo | jan. 2027 | Actualizada |
 | M15 | README do GitHub: corrigir «Gestão com prova» para «Gestão técnica com evidência» | dez. 2026 | Aprovada |
 
 ## 11. Âmbito e exclusões
