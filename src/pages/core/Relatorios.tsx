@@ -156,8 +156,8 @@ export default function Relatorios() {
   const headers = source === 'entities'
     ? ['Nome', 'Tipo', 'NIF', 'Email', 'Telefone', 'Morada']
     : source === 'catalog'
-      ? ['Nome', 'Tipo', 'Categoria', 'Referência', 'Moeda', 'Preço base', 'Estado']
-      : ['Entidade', 'Descrição', 'Vencimento', 'Moeda', 'Valor em aberto'];
+      ? ['Nome', 'Tipo', 'Categoria', 'Referência', 'Moeda/activo', 'Preço base', 'Estado']
+      : ['Entidade', 'Descrição', 'Vencimento', 'Moeda/activo', 'Valor em aberto'];
 
   const exportCsv = () => {
     const csv = [headers, ...rows.map(row => row.cells)].map(row => row.map(csvCell).join(';')).join('\r\n');
