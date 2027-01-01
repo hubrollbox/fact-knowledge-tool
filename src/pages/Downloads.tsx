@@ -45,7 +45,7 @@ export default function Downloads() {
         <div className="mx-auto max-w-5xl space-y-6">
           <div className="flex items-center gap-3"><Monitor className="h-7 w-7 text-primary" /><div><h2 className="text-2xl font-bold">FKT Escritório</h2><p className="text-sm text-muted-foreground">Aplicação para Windows, macOS e Linux.</p></div></div>
           <Card>
-            <CardHeader><CardTitle>Escolha o seu sistema operativo</CardTitle></CardHeader>
+            <CardHeader><CardTitle>Escolha o seu sistema operativo</CardTitle><ReleaseUpdatedAt tag="desktop-evaluation" /></CardHeader>
             <CardContent className="grid gap-5 md:grid-cols-3">
               <div className="space-y-2"><h3 className="font-semibold">Windows</h3><p className="text-sm text-muted-foreground">Instalador para Windows.</p><DownloadLink href="https://github.com/hubrollbox/fact-knowledge-tool/releases/download/desktop-evaluation/fkt-escritorio-windows.zip">Descarregar para Windows</DownloadLink></div>
               <div className="space-y-2"><h3 className="font-semibold">macOS</h3><p className="text-sm text-muted-foreground">Aplicação para macOS.</p><DownloadLink href="https://github.com/hubrollbox/fact-knowledge-tool/releases/download/desktop-evaluation/fkt-escritorio-macos.zip">Descarregar para macOS</DownloadLink></div>
@@ -64,7 +64,7 @@ export default function Downloads() {
         <div className="mx-auto max-w-5xl space-y-6">
           <div className="flex items-center gap-3"><Smartphone className="h-7 w-7 text-primary" /><div><h2 className="text-2xl font-bold">FKT Campo</h2><p className="text-sm text-muted-foreground">Aplicação Android para utilização no terreno.</p></div></div>
           <Card>
-            <CardHeader><CardTitle>Android</CardTitle></CardHeader>
+            <CardHeader><CardTitle>Android</CardTitle><ReleaseUpdatedAt tag="campo-v1.0.0" /></CardHeader>
             <CardContent className="space-y-3">
               <p className="text-sm text-muted-foreground">APK assinada v1.0.0. A instalação e o arranque inicial foram confirmados num dispositivo Android; a validação funcional completa e a actualização entre versões continuam em curso.</p>
               <div className="space-y-2 rounded-md border border-border p-3 text-sm">
