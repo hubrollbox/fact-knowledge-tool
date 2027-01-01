@@ -137,6 +137,28 @@ BEGIN
       AND notas='Nota actualizada'
   ) THEN RAISE EXCEPTION 'Client update did not synchronize canonical and legal fields'; END IF;
 
+  -- A second Lex client cannot create a duplicate fiscal identity. Formatting
+  -- differences are normalized, and the failed RPC must leave no partial Core row.
+  DECLARE
+    _duplicate_rejected boolean := false;
+  BEGIN
+    BEGIN
+      PERFORM * FROM public.save_fkt_lex_client_entity(
+        'b2900000-0000-4000-8000-000000000001', NULL, 'organization',
+        'Outra ficha com NIF repetido', '509 876 543', NULL, NULL, NULL
+      );
+    EXCEPTION WHEN unique_violation THEN
+      _duplicate_rejected := true;
+    END;
+    IF NOT _duplicate_rejected THEN
+      RAISE EXCEPTION 'Duplicate normalized tax identifier was not rejected';
+    END IF;
+    IF (SELECT count(*) FROM public.core_entities
+         WHERE workspace_id='b2900000-0000-4000-8000-000000000001'
+           AND regexp_replace(upper(btrim(COALESCE(tax_id,''))), '[^[:alnum:]]', '', 'g')='509876543') <> 1
+    THEN RAISE EXCEPTION 'Duplicate tax identifier left an extra Core entity'; END IF;
+  END;
+
   -- Create a process through the same human conflict-review gate used by the app.
   INSERT INTO public.juridico_conflito_pesquisas
     (workspace_id,termo_pesquisa,resultados,decisao,nota_revisao)
