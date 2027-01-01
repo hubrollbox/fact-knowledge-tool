@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { AppLayout } from '@/components/layout/AppLayout';
@@ -17,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ArrowDownCircle, ArrowLeftRight, ArrowUpCircle, Download, Landmark, Plus, Wallet, Users } from 'lucide-react';
 import { sumOutstandingByType } from '@/pages/gestao/financeCalculations';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 type Asset = { code: string; asset_type: string; decimal_places: number; is_active: boolean };
 type Account = {
@@ -64,7 +64,9 @@ function formatAmount(value: number, asset: string) {
   }
 }
 
-export default function Tesouraria() {
+type FinanceView = 'overview' | 'operacao' | 'contas' | 'banco';
+
+export default function Tesouraria({ view = 'overview' }: { view?: FinanceView }) {
   const { user } = useAuth();
   const { workspace } = useModuloActivo();
   const { hasOwnerAccess, isOwner, isLoading: roleLoading } = useWorkspaceRole();
@@ -448,16 +450,7 @@ export default function Tesouraria() {
   };
 
 
-  const [searchParams, setSearchParams] = useSearchParams();
-  const requestedTab = searchParams.get('tab');
-  const activeTab = requestedTab === 'contas' || requestedTab === 'banco' ? requestedTab : 'operacao';
-  useEffect(() => {
-    if (requestedTab !== 'operacao' && requestedTab !== 'contas' && requestedTab !== 'banco') {
-      const next = new URLSearchParams(searchParams);
-      next.set('tab', 'operacao');
-      setSearchParams(next, { replace: true });
-    }
-  }, [requestedTab, searchParams, setSearchParams]);
+  const activeTab = view;
 
   if (!workspaceId) {
     return <AppLayout><div className="space-y-4"><PageHeader title="Tesouraria" /><p className="text-sm text-muted-foreground">Não existe um workspace selecionado.</p></div></AppLayout>;
@@ -467,13 +460,13 @@ export default function Tesouraria() {
     <AppLayout>
       <div className="space-y-6">
         <PageHeader
-          title="Tesouraria"
-          description="Valores operacionais. Não substitui contabilidade nem emite documentos fiscais. A exportação inclui os dados carregados neste workspace e identifica previsões como estimativas."
-          breadcrumbs={[{ label: 'FKT Core', href: '/dashboard' }, { label: 'Tesouraria' }]}
+          title={activeTab === 'overview' ? 'Tesouraria' : activeTab === 'operacao' ? 'Operação' : activeTab === 'contas' ? 'Contas' : 'Banco e documentos'}
+          description={activeTab === 'overview' ? 'Visão geral da posição financeira e da previsão de tesouraria.' : activeTab === 'operacao' ? 'Movimentos, compromissos, recebimentos, pagamentos e transferências.' : activeTab === 'contas' ? 'Contas bancárias, saldos e contas correntes de clientes e fornecedores.' : 'Importação e reconciliação bancária, documentos e exportações.'}
+          breadcrumbs={[{ label: 'FKT Core', href: '/dashboard' }, { label: 'Tesouraria', href: '/finance' }, ...(activeTab === 'overview' ? [] : [{ label: activeTab === 'operacao' ? 'Operação' : activeTab === 'contas' ? 'Contas' : 'Banco e documentos' }])]}
         />
                 {loadError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os dados financeiros: {(loadError as Error).message}</p>}
         {busy && <p className="text-sm text-muted-foreground">A carregar dados financeiros…</p>}
-        {activeTab === 'operacao' && (
+        {activeTab === 'overview' && (
           <section className="space-y-4">
                     <Card>
           <CardHeader>
@@ -497,6 +490,43 @@ export default function Tesouraria() {
             )}
           </CardContent>
         </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Evolução prevista dos saldos</CardTitle>
+                <CardDescription>Comparação entre o saldo actual e a projecção a 30, 60 e 90 dias. Cada activo é apresentado separadamente, sem conversão cambial.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                {cashflowForecast.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem contas ou compromissos para calcular uma previsão.</p> : cashflowForecast.map(forecast => (
+                  <div key={forecast.assetCode} className="space-y-2">
+                    <p className="text-sm font-semibold">{forecast.assetCode}</p>
+                    <div className="h-56 w-full">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={[
+                          { period: 'Actual', saldo: forecast.currentBalance },
+                          { period: '30 dias', saldo: forecast.at30Days },
+                          { period: '60 dias', saldo: forecast.at60Days },
+                          { period: '90 dias', saldo: forecast.at90Days },
+                        ]} margin={{ top: 8, right: 12, left: 8, bottom: 4 }}>
+                          <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                          <XAxis dataKey="period" tick={{ fontSize: 12 }} />
+                          <YAxis tick={{ fontSize: 11 }} width={76} />
+                          <Tooltip formatter={(value: number) => formatAmount(Number(value), forecast.assetCode)} />
+                          <Bar dataKey="saldo" name="Saldo previsto" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                    {(forecast.overdueCount > 0 || forecast.undatedCount > 0) && <p className="text-xs text-muted-foreground">{forecast.overdueCount > 0 ? forecast.overdueCount + ' compromisso(s) vencido(s) incluído(s) como fluxo imediato. ' : ''}{forecast.undatedCount > 0 ? forecast.undatedCount + ' compromisso(s) sem vencimento excluído(s) da previsão.' : ''}</p>}
+                  </div>
+                ))}
+                <p className="text-xs text-muted-foreground">Estimativa operacional, não uma garantia de recebimento ou pagamento. Não agrega activos diferentes nem utiliza cotações cambiais.</p>
+              </CardContent>
+            </Card>
+          </section>
+        )}
+
+        {activeTab === 'operacao' && (
+          <section className="space-y-4">
                     <Card>
           <CardHeader><CardTitle>Compromissos em aberto</CardTitle><CardDescription>Valores previstos, separados dos movimentos já registados.</CardDescription></CardHeader>
           <CardContent>
@@ -626,38 +656,6 @@ export default function Tesouraria() {
                 </div>
               </div>
             ))}
-          </CardContent>
-        </Card>
-                    <Card>
-          <CardHeader>
-            <CardTitle>Previsão de tesouraria</CardTitle>
-            <CardDescription>
-              Projecção por activo a 30, 60 e 90 dias. Parte dos saldos actuais e considera movimentos já registados com data futura e compromissos ainda em aberto pela data de vencimento; valores sem vencimento ficam excluídos.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {cashflowForecast.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Ainda não existem contas ou compromissos para calcular uma previsão.</p>
-            ) : cashflowForecast.map(forecast => (
-              <div key={forecast.assetCode} className="rounded-md border p-3">
-                <p className="mb-3 font-semibold">{forecast.assetCode}</p>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div><p className="text-xs text-muted-foreground">Saldo actual</p><p className="font-semibold tabular-nums">{formatAmount(forecast.currentBalance, forecast.assetCode)}</p></div>
-                  <div><p className="text-xs text-muted-foreground">Em 30 dias</p><p className="font-semibold tabular-nums">{formatAmount(forecast.at30Days, forecast.assetCode)}</p></div>
-                  <div><p className="text-xs text-muted-foreground">Em 60 dias</p><p className="font-semibold tabular-nums">{formatAmount(forecast.at60Days, forecast.assetCode)}</p></div>
-                  <div><p className="text-xs text-muted-foreground">Em 90 dias</p><p className="font-semibold tabular-nums">{formatAmount(forecast.at90Days, forecast.assetCode)}</p></div>
-                </div>
-                {(forecast.overdueCount > 0 || forecast.undatedCount > 0) && (
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    {forecast.overdueCount > 0 ? forecast.overdueCount + ' compromisso(s) vencido(s) incluído(s) como fluxo imediato. ' : ''}
-                    {forecast.undatedCount > 0 ? forecast.undatedCount + ' compromisso(s) sem vencimento excluído(s) da previsão.' : ''}
-                  </p>
-                )}
-              </div>
-            ))}
-            <p className="text-xs text-muted-foreground">
-              Estimativa operacional, não uma garantia de recebimento ou pagamento. Não agrega activos diferentes nem utiliza cotações cambiais.
-            </p>
           </CardContent>
         </Card>
             <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
