@@ -14681,6 +14681,19 @@ export type Database = {
       }
     }
     Functions: {
+      save_fkt_lex_client_entity: {
+        Args: {
+          p_workspace_id: string
+          p_cliente_id: string | null
+          p_entity_type: string
+          p_nome: string
+          p_nif: string | null
+          p_email: string | null
+          p_contacto: string | null
+          p_notas: string | null
+        }
+        Returns: { cliente_id: string; core_entity_id: string }[]
+      }
       accept_core_workspace_invite: {
         Args: { _actor_email: string; _actor_id: string; _token_hash: string }
         Returns: string
