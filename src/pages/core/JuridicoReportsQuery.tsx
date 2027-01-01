@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Download, Printer } from 'lucide-react';
+import { Download, Printer, FileText } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllPages } from '@/lib/fetchAllPages';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -41,7 +42,7 @@ export function JuridicoReportsQuery(){
   return result.filter(r=>(status==='all'||r.status===status)&&(!overdue||(!!r.due&&r.due<today&&!r.status.toLocaleLowerCase('pt-PT').includes('conclu')&&!r.status.toLocaleLowerCase('pt-PT').includes('cancel')))&&(!term||[r.process,r.reference,r.title,r.detail].some(v=>v.toLocaleLowerCase('pt-PT').includes(term)))).sort((a,b)=>(b.date||b.due).localeCompare(a.date||a.due));
  },[query.data,kind,status,search,overdue]);
  const statuses=[...new Set((query.data?[...query.data.processes.map(x=>x.estado),...query.data.deadlines.map(x=>x.estado),...query.data.acts.map(x=>x.tipo),...query.data.documents.map(x=>x.categoria??'Documento')]:[]))].sort();
- const headers=['Tipo','Processo','Número/Referência','Título','Estado/Tipo','Data','Prazo','Detalhe'];
+ const headers=['Tipo','Processo','Número/Referência','Título','Estado/Tipo','Data','Prazo','Detalhe','Relatório'];
  const exportCsv=()=>{const csv=[headers,...rows.map(r=>[r.type,r.process,r.reference,r.title,r.status,dateLabel(r.date),dateLabel(r.due),r.detail])].map(line=>line.map(csvCell).join(';')).join('\r\n');const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='fkt-juridico-consultas-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url);};
  if(!activeModules.includes('juridico'))return null;
  return <Card><style>{`@media print{.jur-query-no-print{display:none!important}.jur-query-table{overflow:visible!important}.jur-query-table table{min-width:0!important;width:100%!important}.jur-query-table th,.jur-query-table td{padding:4pt!important;font-size:8pt!important}}`}</style>
@@ -55,7 +56,7 @@ export function JuridicoReportsQuery(){
  </div>
  {query.isLoading?<p className="text-sm text-muted-foreground">A carregar registos…</p>:query.isError?<p role="alert" className="text-sm text-destructive">Não foi possível carregar os dados do Jurídico. Confirme as permissões e a configuração do módulo.</p>:<>
  <div className="flex items-center justify-between gap-2"><p className="text-sm text-muted-foreground">{rows.length} registos</p><div className="jur-query-no-print flex gap-2"><Button variant="outline" size="sm" onClick={()=>window.print()} disabled={!rows.length}><Printer className="mr-2 h-4 w-4"/>Imprimir</Button><Button variant="outline" size="sm" onClick={exportCsv} disabled={!rows.length}><Download className="mr-2 h-4 w-4"/>CSV</Button></div></div>
- {rows.length===0?<p className="py-6 text-center text-sm text-muted-foreground">Não existem registos para os filtros seleccionados.</p>:<div className="jur-query-table overflow-x-auto"><table className="w-full min-w-[950px] text-sm"><thead><tr className="border-b text-left">{headers.map(h=><th key={h} className="px-3 py-3 font-medium text-muted-foreground">{h}</th>)}</tr></thead><tbody>{rows.map(r=><tr key={r.type+r.id} className="border-b last:border-0"><td className="px-3 py-3">{r.type}</td><td className="px-3 py-3">{r.process}</td><td className="px-3 py-3">{r.reference||'—'}</td><td className="px-3 py-3">{r.title||'—'}</td><td className="px-3 py-3">{r.status}</td><td className="px-3 py-3">{dateLabel(r.date)||'—'}</td><td className="px-3 py-3">{dateLabel(r.due)||'—'}</td><td className="px-3 py-3">{r.detail||'—'}</td></tr>)}</tbody></table></div>}
+ {rows.length===0?<p className="py-6 text-center text-sm text-muted-foreground">Não existem registos para os filtros seleccionados.</p>:<div className="jur-query-table overflow-x-auto"><table className="w-full min-w-[950px] text-sm"><thead><tr className="border-b text-left">{headers.map(h=><th key={h} className="px-3 py-3 font-medium text-muted-foreground">{h}</th>)}</tr></thead><tbody>{rows.map(r=><tr key={r.type+r.id} className="border-b last:border-0"><td className="px-3 py-3">{r.type}</td><td className="px-3 py-3">{r.process}</td><td className="px-3 py-3">{r.reference||'—'}</td><td className="px-3 py-3">{r.title||'—'}</td><td className="px-3 py-3">{r.status}</td><td className="px-3 py-3">{dateLabel(r.date)||'—'}</td><td className="px-3 py-3">{dateLabel(r.due)||'—'}</td><td className="px-3 py-3">{r.detail||'—'}</td><td className="px-3 py-3">{r.type === 'Processo' ? <Link className="inline-flex items-center gap-1 underline" to={`/juridico/${r.id}/relatorio`}><FileText className="h-4 w-4"/>Abrir FIRAC</Link> : '—'}</td></tr>)}</tbody></table></div>}
  </>}
  </CardContent></Card>;
 }
