@@ -1,4 +1,4 @@
-import { Printer, Scale, HardHat, ClipboardCheck, ClipboardList, Dog, ShieldCheck, CarFront, Wallet, ChartNoAxesCombined, ArrowUpRight } from 'lucide-react';
+import { Printer, Scale, HardHat, ClipboardCheck, ClipboardList, Dog, ShieldCheck, CarFront, Wallet, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
