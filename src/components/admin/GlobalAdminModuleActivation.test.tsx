@@ -42,7 +42,7 @@ describe('GlobalAdminModuleActivation', () => {
 
   it('shows Fleet as restricted to authorised pilots', () => {
     const { onActivate } = renderActivation('fleet');
-    expect(screen.getByText(/está em desenvolvimento.*workspaces autorizados para piloto/i)).toBeInTheDocument();
+    expect(screen.getByText(/base operacional.*utilização controlada/i)).toBeInTheDocument();
     const activateButton = screen.getByRole('button', { name: 'Activar módulo' });
     expect(activateButton).toBeEnabled();
     fireEvent.click(activateButton);
