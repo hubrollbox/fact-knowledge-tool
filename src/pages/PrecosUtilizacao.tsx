@@ -76,7 +76,7 @@ export default function PrecosUtilizacao() {
   useEffect(() => {
     setPublicPageMetadata(
       'Planos e preços FKT — Core gratuito, Solo, Pro e Enterprise',
-      'Conheça o FKT Core gratuito, os planos transversais Solo, Pro e Enterprise, os módulos add-on e os complementos disponíveis ou em preparação.',
+      'Conheça o FKT Core gratuito, os planos transversais Solo, Pro e Enterprise e o estado de disponibilidade dos módulos especializados.',
     );
   }, []);
 
