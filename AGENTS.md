@@ -13,3 +13,4 @@
 - Keep Works measurement UI and calculations in `src/modules/obras/measurements/`, use generated types and public workflow RPCs, and aggregate only accepted records within their contractual version; this preserves server authorisation and prevents mixing physical measurements with reported execution.
 - Module selection only changes preferences for already-active modules; Works activation uses the audited Global Admin RPC, preventing preference writes from granting access.
 - Run module-activation SQL regressions with PGlite in memory and isolated fixtures; this exercises PostgreSQL roles and RLS without creating production users, data or Supabase branches.
+- Track only the connected project's three public Vite Supabase values in the root `.env` so isolated builds retain their configuration; never add private credentials, and preserve build-time validation.
