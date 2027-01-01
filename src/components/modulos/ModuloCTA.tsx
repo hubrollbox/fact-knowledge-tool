@@ -27,6 +27,10 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   const moduleIsActive = activeModules.includes(modulo.slug);
   const moduleHome = modulo.rotaPrincipal ?? (modulo.slug === 'inspect' ? '/inspect' : '/dashboard');
 
+  if (modulo.availability === 'admin' && !moduleIsActive) {
+    return <Button size={size} variant="outline" disabled>Activação pelo Administrador Global</Button>;
+  }
+
   // Controlled-pilot remains unavailable for public self-service,
   // but an explicitly activated workspace must be able to open the module.
   if (modulo.publicStatus === 'controlled-pilot' && modulo.slug === 'juridico' && (!user || !moduleIsActive)) {
