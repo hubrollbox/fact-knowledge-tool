@@ -1,7 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(19);
+SELECT plan(20);
 
 SELECT has_function(
   'public',
@@ -47,6 +47,13 @@ SELECT ok(
     'public.fkt_vault_list_owner_documents(uuid,uuid)'::regprocedure
   )) > 0,
   'Document listing independently checks workspace ownership'
+);
+
+SELECT ok(
+  position('public.fkt_global_admins' in pg_get_functiondef(
+    'private.fkt_vault_actor_is_workspace_owner(uuid,uuid)'::regprocedure
+  )) > 0,
+  'Global Admin receives the documented Owner-equivalent Core read access'
 );
 SELECT ok(
   position('fkt_vault_actor_is_workspace_owner' in pg_get_functiondef(
