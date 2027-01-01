@@ -269,3 +269,13 @@ Esta nota formaliza a direcção de domínio para a issue #1123. As propostas de
 - A navegação usa os separadores existentes e os identificadores dos registos; não cria relações de dados novas nem duplica ficheiros.
 - Commits: `bd42868`, `39f14ed`, `b662391`, `5072c64`, `e653b11`, `a61aa1b`.
 - Verificação estática dos pontos de integração concluída por leitura do código. Não há build, CI nem validação funcional autenticada confirmados.
+
+
+### Prevenção transaccional de NIF duplicado no cadastro Lex/Core — 01/01/2027
+
+- A RPC `save_fkt_lex_client_entity` normaliza o identificador fiscal (maiúsculas e remoção de separadores) e serializa operações concorrentes para o mesmo workspace/identificador através de advisory transaction lock.
+- Antes de criar ou actualizar a identidade canónica, rejeita um identificador fiscal já usado por outra entidade `core_entities` no mesmo workspace, com erro `23505`. Na edição, a própria entidade é excluída da comparação.
+- O teste `fkt_lex_core_entity_identity.test.sql` cobre a rejeição de um NIF formatado de modo diferente e confirma que não fica uma entidade parcial duplicada.
+- A correspondência aproximada por nome continua a ser aviso para revisão humana; não é bloqueada automaticamente para evitar falsos positivos. A verificação cobre operações através desta RPC, não todos os fluxos genéricos de criação de entidades do Core.
+- Commits: `34a02e0`, `158d18b`.
+- A migration não foi aplicada remotamente e o pgTAP não foi executado. Não declarar a prevenção operacionalmente validada até à execução dos testes e validação autenticada.
