@@ -45,7 +45,7 @@ export function JuridicoDashboard() {
   const processosFiltrados = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-PT');
     return (processos ?? []).filter((processo) =>
-      [processo.titulo, processo.tipo, processo.tribunal]
+      [processo.titulo, processo.tipo_dossier, processo.tipo, processo.tribunal]
         .some((value) => value?.toLocaleLowerCase('pt-PT').includes(term))
     );
   }, [processos, search]);
@@ -54,14 +54,14 @@ export function JuridicoDashboard() {
     <DashboardPageContainer>
       <PageHeader
         title="FKT Jurídico"
-        description="Gestão de processos jurídicos."
+        description="Gestão de dossiers jurídicos, intervenientes, factos e evidências."
       />
 
       <DashboardMetricGrid ariaLabel="Indicadores Jurídico" columns={3}>
 
-        <DashboardMetricCard title="Processos" value={processosError ? '—' : (processos?.length ?? 0)} description={processosError ? 'Não foi possível carregar' : 'Processos no workspace'} icon={<Briefcase className="h-5 w-5" />} loading={isLoading} />
+        <DashboardMetricCard title="Dossiers" value={processosError ? '—' : (processos?.length ?? 0)} description={processosError ? 'Não foi possível carregar' : 'Dossiers no workspace'} icon={<Briefcase className="h-5 w-5" />} loading={isLoading} />
         <DashboardMetricCard title="Prazos urgentes" value={prazosError ? '—' : (prazosUrgentes?.length ?? 0)} description={prazosError ? 'Não foi possível carregar' : 'Nos próximos 7 dias'} icon={<CalendarClock className="h-5 w-5" />} loading={prazosLoading} />
-        <DashboardMetricCard title="Resultados da pesquisa" value={processosError ? '—' : processosFiltrados.length} description="Processos correspondentes ao filtro" icon={<FileText className="h-5 w-5" />} loading={isLoading} />
+        <DashboardMetricCard title="Resultados da pesquisa" value={processosError ? '—' : processosFiltrados.length} description="Dossiers correspondentes ao filtro" icon={<FileText className="h-5 w-5" />} loading={isLoading} />
       </DashboardMetricGrid>
 
       <section aria-label="Prazos urgentes" className="space-y-3">
@@ -83,25 +83,25 @@ export function JuridicoDashboard() {
         </QueryState>
       </section>
 
-      <section aria-label="Consulta de processos" className="space-y-3">
-        <DashboardSectionTitle>Consulta de processos</DashboardSectionTitle>
+      <section aria-label="Consulta de dossiers" className="space-y-3">
+        <DashboardSectionTitle>Consulta de dossiers</DashboardSectionTitle>
         <QueryState
           loading={isLoading}
-          error={processosError ? 'Não foi possível carregar os processos. Não é possível confirmar se existem processos neste workspace.' : null}
+          error={processosError ? 'Não foi possível carregar os dossiers. Não é possível confirmar se existem dossiers neste workspace.' : null}
           empty={!isLoading && !processosError && !processos?.length}
-          emptyMessage="Nenhum processo criado."
-          emptyAction={canWrite ? <Button variant="outline" onClick={() => setNovoOpen(true)}><Plus className="mr-1.5 h-4 w-4" />Criar primeiro processo</Button> : null}
+          emptyMessage="Nenhum dossier criado."
+          emptyAction={canWrite ? <Button variant="outline" onClick={() => setNovoOpen(true)}><Plus className="mr-1.5 h-4 w-4" />Criar primeiro dossier</Button> : null}
           onRetry={() => { void refetchProcessos(); }}
           skeletonRows={3}
         >
           {!!processos?.length && <>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar título, tipo ou tribunal" aria-label="Pesquisar processos" className="pl-9" />
+              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar título, tipo ou tribunal" aria-label="Pesquisar dossiers" className="pl-9" />
             </div>
             <QueryState
               empty={processosFiltrados.length === 0}
-              emptyMessage="Não foram encontrados processos para esta pesquisa."
+              emptyMessage="Não foram encontrados dossiers para esta pesquisa."
             >
               <div className="grid gap-4 sm:grid-cols-2">
                 {processosFiltrados.map((processo) => {
