@@ -12,7 +12,7 @@ Uma conta pode participar em vários espaços de trabalho, trabalhando num espa�
 
 - **FKT Core** — base funcional gratuita, sem período experimental nem conversão automática para pagamento; sujeita à regra de bloqueio por inactividade. Inclui espaços de trabalho, membros, permissões, entidades, catálogo de produtos e serviços, projectos, assuntos, tarefas, agenda, Tesouraria e acompanhamento. As condições de acesso constam dos Termos e Condições.
 - **Finance (Tesouraria)** — área funcional integrada no Core; não é um módulo adicional.
-- **FKT Cofre** — serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. «Arquivo» é uma designação funcional genérica e não o nome oficial do serviço. As capacidades concretas dependem dos percursos que estejam tecnicamente disponíveis e validados.
+- **FKT Cofre** — serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. «Arquivo» é uma designação funcional genérica e não o nome oficial do serviço. Nesta versão, a consulta e a descarga de documentos estão disponíveis para o Owner do workspace e o Administrador Global. O carregamento de novos documentos e a integração com módulos ainda não estão disponíveis.
 
 ## Módulos e estado
 
@@ -20,7 +20,7 @@ Uma conta pode participar em vários espaços de trabalho, trabalhando num espa�
 - **FKT Inspeção** — organização de processos HACCP e segurança alimentar. Em preparação; sem acesso público aberto.
 - **FKT Conformidade** — organização de obrigações, controlos e evidências. Em preparação; sem acesso público aberto.
 - **FKT Vistoria** — vistorias técnicas imobiliárias. Em preparação; sem acesso público aberto.
-- **FKT Jurídico** — dossiers, factos, documentos, prazos e análise FIRAC. Avaliação exclusivamente por convite; sem acesso operacional.
+- **FKT Jurídico** — dossiers, factos, documentos, prazos e análise FIRAC. Página informativa; sem acesso operacional anunciado nem candidatura a piloto.
 - **FKT Veterinária** — informação de animais, ninhadas e alojamento. Em preparação; sem acesso público aberto.
 - **FKT Frotas** — módulo disponível, activável por workspace pelo Administrador Global; activos, pessoas, afectações, contratos e versões, eventos, manutenção e importação/exportação CSV por lotes persistentes. Eventos com custo positivo podem originar compromissos a pagar na Tesouraria. Valores de receita expressamente registados numa versão contratual podem originar compromissos a receber associados ao contrato e à contraparte. Cálculos variáveis identificados em importações exigem revisão e aprovação humana antes da criação do compromisso. Os recebimentos e pagamentos efectivos são registados pela liquidação na Tesouraria; um compromisso não é movimento de caixa. O acesso documental pelo Cofre continua em desenvolvimento. Não existe integração automática nem API directa Uber/Bolt, e os formatos específicos dessas plataformas não estão validados.
 
