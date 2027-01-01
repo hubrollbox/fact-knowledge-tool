@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { toast } from 'sonner';
 import { CorePlanner } from '@/components/dashboard/CorePlanner';
@@ -13,11 +14,13 @@ type AgendaItem = {
   id: string;
   date: string;
   title: string;
-  area: 'Tarefa' | 'Projecto' | 'Assunto';
-  kind: 'Prazo' | 'Início';
+  area: 'Tarefa' | 'Projecto' | 'Assunto' | 'Calendário externo';
+  kind: 'Prazo' | 'Início' | 'Evento';
   status: string;
-  href: string;
+  href?: string;
   assignee_name?: string | null;
+  source?: 'Google Calendar' | 'Outlook';
+  event_time?: string;
 };
 
 type DatedRecord = {
@@ -137,10 +140,12 @@ function buildAgendaItems(
 function AreaIcon({ area }: { area: AgendaItem['area'] }) {
   if (area === 'Tarefa') return <ClipboardList className="h-4 w-4" aria-hidden="true" />;
   if (area === 'Projecto') return <FolderKanban className="h-4 w-4" aria-hidden="true" />;
+  if (area === 'Calendário externo') return <CalendarDays className="h-4 w-4" aria-hidden="true" />;
   return <Scale className="h-4 w-4" aria-hidden="true" />;
 }
 
 export default function CoreAgendaPage() {
+  const { user } = useAuth();
   const { workspace, isLoading: workspaceLoading } = useModuloActivo();
   const [items, setItems] = useState<AgendaItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -165,7 +170,7 @@ export default function CoreAgendaPage() {
     const workspaceId = workspace.id;
 
     try {
-      const [tasksResult, projectsResult, subjectsResult, assigneesResult] = await Promise.all([
+      const [tasksResult, projectsResult, subjectsResult, assigneesResult, calendarServicesResult] = await Promise.all([
         supabase
           .from('core_tasks')
           .select('id,title,due_date,status,assigned_to')
@@ -179,6 +184,7 @@ export default function CoreAgendaPage() {
           .select('id,title,start_date,due_date,status')
           .eq('workspace_id', workspaceId),
         supabase.rpc('fkt_core_task_assignees', { _workspace_id: workspaceId }),
+        user ? supabase.from('user_services').select('service,connected').eq('user_id', user.id).in('service', ['google_calendar', 'outlook_calendar']).eq('connected', true) : Promise.resolve({ data: [], error: null }),
       ]);
 
       if (currentRequest !== requestId.current) return;
@@ -186,6 +192,7 @@ export default function CoreAgendaPage() {
       if (projectsResult.error) throw projectsResult.error;
       if (subjectsResult.error) throw subjectsResult.error;
       if (assigneesResult.error) throw assigneesResult.error;
+      if (calendarServicesResult.error) throw calendarServicesResult.error;
 
       const assigneeNames = new Map(
         (assigneesResult.data ?? []).map(person => [person.user_id, person.display_name] as const),
@@ -212,7 +219,43 @@ export default function CoreAgendaPage() {
         status: subject.status,
       }));
 
-      setItems(buildAgendaItems(tasks, projects, subjects, todayLocal()));
+      const agendaItems = buildAgendaItems(tasks, projects, subjects, todayLocal());
+      const rangeStart = new Date();
+      rangeStart.setDate(1);
+      rangeStart.setHours(0, 0, 0, 0);
+      const rangeEnd = new Date(rangeStart.getFullYear(), rangeStart.getMonth() + 2, 1);
+      const timeMin = rangeStart.toISOString();
+      const timeMax = rangeEnd.toISOString();
+      const connectedCalendars = calendarServicesResult.data ?? [];
+      const externalResults = await Promise.all(connectedCalendars.map(async ({ service }) => {
+        const { data, error } = await supabase.functions.invoke('service-proxy', {
+          body: { service, action: 'list_events', params: { timeMin, timeMax, maxResults: 250 } },
+        });
+        if (error) {
+          console.error('external_calendar_load_failed', service);
+          return [];
+        }
+        const events = service === 'outlook_calendar' ? data?.value : data?.items;
+        if (!Array.isArray(events)) return [];
+        return events.flatMap((event: Record<string, unknown>) => {
+          const start = event.start as { dateTime?: string; date?: string } | undefined;
+          const startValue = start?.dateTime || start?.date;
+          if (typeof event.id !== 'string' || typeof startValue !== 'string') return [];
+          const eventDate = startValue.slice(0, 10);
+          const title = service === 'outlook_calendar' ? event.subject : event.summary;
+          return [{
+            id: 'external-' + service + '-' + event.id,
+            date: eventDate,
+            title: typeof title === 'string' && title.trim() ? title : '(Sem título)',
+            area: 'Calendário externo' as const,
+            kind: 'Evento' as const,
+            status: 'Externo',
+            source: service === 'outlook_calendar' ? 'Outlook' as const : 'Google Calendar' as const,
+            event_time: typeof start?.dateTime === 'string' ? new Date(start.dateTime).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : undefined,
+          }];
+        });
+      }));
+      setItems([...agendaItems, ...externalResults.flat()].sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title)));
     } catch (error) {
       if (currentRequest !== requestId.current) return;
       const message = error instanceof Error ? error.message : 'Ocorreu um erro inesperado.';
@@ -221,7 +264,7 @@ export default function CoreAgendaPage() {
     } finally {
       if (currentRequest === requestId.current) setLoading(false);
     }
-  }, [workspace?.id, workspaceLoading]);
+  }, [workspace?.id, workspaceLoading, user?.id]);
 
   useEffect(() => {
     void loadAgenda();
@@ -295,7 +338,7 @@ export default function CoreAgendaPage() {
                       <p className="text-xs text-destructive">{formatDate(item.date)} · {item.area} · {item.kind}</p>
                       {item.area === 'Tarefa' && <p className="text-xs text-muted-foreground">Responsável: {item.assignee_name ?? 'Sem responsável'}</p>}
                     </div>
-                    <Link className="text-sm font-medium text-primary hover:underline" to={item.href}>Abrir</Link>
+                    {item.href && <Link className="text-sm font-medium text-primary hover:underline" to={item.href}>Abrir</Link>}
                   </CardContent>
                 </Card>
               ))}
@@ -340,7 +383,7 @@ export default function CoreAgendaPage() {
                 <AreaIcon area={item.area} />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{item.title}</p>
-                  <p className="text-xs text-muted-foreground">{item.area} · {item.kind} · {statusLabels[item.status] ?? item.status}</p>
+                  <p className="text-xs text-muted-foreground">{item.area} · {item.kind} · {item.source ?? (statusLabels[item.status] ?? item.status)}{item.event_time ? ' · ' + item.event_time : ''}</p>
                   {item.area === 'Tarefa' && <p className="text-xs text-muted-foreground">Responsável: {item.assignee_name ?? 'Sem responsável'}</p>}
                 </div>
                 <Link className="text-sm font-medium text-primary hover:underline" to={item.href}>Abrir</Link>
