@@ -12,6 +12,7 @@ import { fetchAllPages } from '@/lib/fetchAllPages';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { PeritoReportsQuery } from './PeritoReportsQuery';
 import { ObrasReportsQuery } from './ObrasReportsQuery';
+import { InspectReportsQuery } from './InspectReportsQuery';
 
 type ReportSource = 'entities' | 'receivables' | 'payables' | 'catalog';
 type Entity = { id: string; name: string; entity_type: string; email: string | null; phone: string | null; tax_id: string | null; address: string | null };
@@ -263,6 +264,7 @@ export default function Relatorios() {
           </Card>
 
           {activeModules.includes('obras') && <ObrasReportsQuery />}
+          {activeModules.includes('inspect') && <InspectReportsQuery />}
           {activeModules.includes('perito') && <PeritoReportsQuery />}
 
           <section className="reports-no-print space-y-3">
