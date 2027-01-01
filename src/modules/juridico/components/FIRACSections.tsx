@@ -605,7 +605,7 @@ export function ConclusoesTab({ processoId, onNavigate }: { processoId: string; 
             const currentApplication = asSnapshotRecord(currentSnapshot?.aplicacao);
             const changedApplicationFields = [...new Set([...Object.keys(previousApplication), ...Object.keys(currentApplication)])]
               .filter(key => JSON.stringify(previousApplication[key]) !== JSON.stringify(currentApplication[key]));
-            return <div key={c.id} className="space-y-3 rounded-md border p-3">
+            return <div id={`conclusao-${c.id}`} key={c.id} className="space-y-3 rounded-md border p-3">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="secondary">v{c.versao}</Badge>
                 <Badge>{stateLabels[currentState] ?? currentState}</Badge>
