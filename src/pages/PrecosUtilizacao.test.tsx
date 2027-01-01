@@ -63,7 +63,7 @@ describe('Preços e utilização — FKT', () => {
 
     const main = screen.getByRole('main');
     expect(main).toHaveTextContent(/Todos os módulos especializados são add-ons/i);
-    expect(main).toHaveTextContent(/armazenamento adicional pode ser contratado em qualquer plano/i);
+    expect(main).toHaveTextContent(/Capacidade adicional: preço a definir/i);
     expect(main).toHaveTextContent(/Tesouraria/i);
   });
 });
