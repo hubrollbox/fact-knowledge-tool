@@ -41,12 +41,17 @@ export default function ModuleOrientationPage({ slug, area }: { slug: string; ar
   const areaPage = area ? areas[slug + '-' + area] : undefined;
   if (!page) return null;
   const Icon = page.icon;
-  if (areaPage) return <div className="space-y-6"><PageHeader title={areaPage.title} description={areaPage.description} /><Card><CardHeader><CardTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5" />Como funciona</CardTitle><CardDescription>Esta página orienta a utilização desta área. A consulta e as operações disponíveis dependem das permissões atribuídas no espaço de trabalho.</CardDescription></CardHeader></Card><Link to={areaPage.destination} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Abrir {areaPage.title}<ArrowRight className="h-4 w-4" /></Link></div>;
+  if (areaPage) return <div className="space-y-6"><PageHeader title={areaPage.title} description={areaPage.description} /><div className="space-y-3"><div className="flex items-center gap-2"><BookOpen className="h-5 w-5" /><h2 className="font-semibold">Como funciona</h2></div><p className="text-sm text-muted-foreground">Siga este passo para consultar ou registar informação. As operações disponíveis dependem das permissões atribuídas no espaço de trabalho.</p><Link to={areaPage.destination} className="flex items-center gap-3 rounded-lg border p-4 text-sm font-medium transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">1</span><span className="flex-1">Abrir {areaPage.title}</span><ArrowRight className="h-4 w-4 text-muted-foreground" /></Link></div></div>;
   return <div className="space-y-6">
     <PageHeader title={page.title} description={page.description} />
     <Card><CardHeader><CardTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5" />Como funciona</CardTitle><CardDescription>{page.intro}</CardDescription></CardHeader></Card>
-    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label={`Áreas de ${page.title}`}>
-      {page.links.map(item => <Link key={item.href} to={item.href} className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Card className="h-full transition-colors hover:border-primary/50"><CardHeader><CardTitle className="flex items-center gap-2 text-base"><Icon className="h-5 w-5 text-primary" /><span>{item.title}</span><ArrowRight className="ml-auto h-4 w-4" /></CardTitle><CardDescription>{item.description}</CardDescription></CardHeader></Card></Link>)}
+    <section aria-label={`Passos e áreas de ${page.title}`} className="divide-y rounded-lg border">
+      {page.links.map((item, index) => <Link key={item.href} to={item.href} className="flex items-center gap-3 p-4 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold">{index + 1}</span>
+        <Icon className="h-5 w-5 shrink-0 text-primary" />
+        <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{item.title}</span><span className="mt-1 block text-sm text-muted-foreground">{item.description}</span></span>
+        <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+      </Link>)}
     </section>
   </div>;
 }
