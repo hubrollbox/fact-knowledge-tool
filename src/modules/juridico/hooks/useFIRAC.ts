@@ -203,12 +203,14 @@ export function useLinkFactoDocumento(processoId: string) {
 }
 
 export function useUpdateFactoDocumentoNote(processoId: string) {
+  const workspaceId = useWorkspaceId();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ factoId, documentoId, notas }: { factoId: string; documentoId: string; notas: string | null }) => {
+      if (!workspaceId) throw new Error('Sem workspace activo');
       const { data, error } = await supabase.from('juridico_factos_documentos').update({ notas })
         .eq('facto_id', factoId).eq('documento_id', documentoId).eq('processo_id', processoId)
-        .select('facto_id').maybeSingle();
+        .eq('workspace_id', workspaceId).select('facto_id').maybeSingle();
       if (error) throw error;
       if (!data) throw new Error('Não tem permissões para alterar a nota desta evidência');
     },
