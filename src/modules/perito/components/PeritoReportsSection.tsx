@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { Printer } from 'lucide-react';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 
 type Report = { id: string; title: string; status: string; created_at: string };
 type Version = { id: string; report_id: string; version_number: number; status: string; issued_at: string | null; created_at: string; content_snapshot: Record<string, unknown> };
@@ -155,11 +156,9 @@ export function PeritoReportsSection({ caseId }: { caseId: string }) {
     queryKey: ['perito-reports', workspace?.id, caseId],
     enabled: !!workspace?.id && !!caseId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('perito_reports')
+      return fetchAllPages<Report>((from, to) => supabase.from('perito_reports')
         .select('id,title,status,created_at').eq('workspace_id', workspace!.id)
-        .eq('case_id', caseId).order('created_at', { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as Report[];
+        .eq('case_id', caseId).order('created_at', { ascending: false }).order('id').range(from, to));
     },
   });
 
@@ -168,11 +167,10 @@ export function PeritoReportsSection({ caseId }: { caseId: string }) {
     enabled: !!workspace?.id && !!reportsQuery.data?.length,
     queryFn: async () => {
       const ids = (reportsQuery.data ?? []).map((r) => r.id);
-      const { data, error } = await supabase.from('perito_report_versions')
+      return fetchAllPages<Version>((from, to) => supabase.from('perito_report_versions')
         .select('id,report_id,version_number,status,issued_at,created_at,content_snapshot')
-        .eq('workspace_id', workspace!.id).in('report_id', ids).order('version_number', { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as Version[];
+        .eq('workspace_id', workspace!.id).in('report_id', ids)
+        .order('version_number', { ascending: false }).order('id').range(from, to));
     },
   });
 
