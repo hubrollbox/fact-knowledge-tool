@@ -1,8 +1,9 @@
 > **REGRA NORMATIVA VIGENTE — 13-12-2026 (prevalece sobre as notas históricas abaixo)**
 >
 > - O FKT Core é gratuito, sem subscrição própria, preço ou pagamento. É um produto funcional autónomo e a base comum da plataforma.
-> - O período inicial gratuito do Core é de 12 meses, contado a partir da conclusão da configuração inicial do workspace. A Administração Global pode prorrogar/renovar a validade, com motivo obrigatório e histórico auditável.
-> - Após o período inicial, o acesso ao Core mantém-se quando existe um módulo operacional activo ou uma prorrogação administrativa válida, conforme a regra implementada.
+> - A conta é bloqueada após 12 meses consecutivos sem actividade funcional iniciada por utilizador autorizado e concluída com sucesso.
+> - Uma subscrição activa de qualquer módulo mantém a conta activa até ao termo da subscrição, mesmo que já tenham decorrido 12 meses sem actividade. Terminado esse período, se a conta continuar sem actividade funcional há 12 meses ou mais, aplica-se o bloqueio.
+> - Login, navegação, leitura e automações sem acção funcional humana não contam como actividade.
 > - **Na V1, não existe aprovação manual da conta para aceder ao Core.** Após confirmação do email, quando exigida, e aceitação dos Termos aplicáveis, a conta pode concluir a configuração e utilizar o Core. Uma conta explicitamente rejeitada é bloqueada. Esta regra é distinta da activação de módulos.
 > - A activação de módulos é individual por workspace e continua a depender de decisão do Administrador Global, com actor, motivo e data auditáveis. A conta aprovada pode continuar apenas com Core.
 > - **Identificação fiscal no onboarding:** Empresa e Profissional fornecem NIF ao criar o workspace Core; o nome do responsável legal só é recolhido quando uma operação exigir prova de representação. Particular pode criar o Core sem NIF.
