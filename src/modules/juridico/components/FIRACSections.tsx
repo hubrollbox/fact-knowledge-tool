@@ -19,7 +19,7 @@ import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 import { useClientesLex, useCoreEntitiesLex } from '../hooks/useClientesLex';
 import {
   usePartes, useCreateParte, useUpdateParte, useDeleteParte,
-  useFactos, useCreateFacto, useUpdateFacto, useFactosDocumentos, useLinkFactoDocumento, useUnlinkFactoDocumento,
+  useFactos, useCreateFacto, useUpdateFacto, useFactosDocumentos, useLinkFactoDocumento, useUpdateFactoDocumentoNote, useUnlinkFactoDocumento,
   useFactosPartes, useLinkFactoParte, useUnlinkFactoParte,
   useQuestoes, useCreateQuestao, useUpdateQuestao, useQuestaoFactos, useQuestaoFontes,
   useLinkQuestaoFacto, useUnlinkQuestaoFacto, useLinkQuestaoFonte, useUnlinkQuestaoFonte,
@@ -295,6 +295,7 @@ export function FactosTab({ processoId, onNavigate }: { processoId: string; onNa
   const update = useUpdateFacto(processoId);
   const [editingId, setEditingId] = useState<string | null>(null);
   const link = useLinkFactoDocumento(processoId);
+  const updateEvidenceNote = useUpdateFactoDocumentoNote(processoId);
   const unlink = useUnlinkFactoDocumento(processoId);
   const linkParte = useLinkFactoParte(processoId);
   const unlinkParte = useUnlinkFactoParte(processoId);
@@ -307,6 +308,7 @@ export function FactosTab({ processoId, onNavigate }: { processoId: string; onNa
   const [notas, setNotas] = useState('');
   const [selected, setSelected] = useState<Record<string,string>>({});
   const [evidenceNotes, setEvidenceNotes] = useState<Record<string,string>>({});
+  const [editingEvidenceNotes, setEditingEvidenceNotes] = useState<Record<string,string>>({});
   const [selectedParte, setSelectedParte] = useState<Record<string,string>>({});
   const [papelParte, setPapelParte] = useState<Record<string,string>>({});
   const partesById = useMemo(() => new Map(partes.map(p => [p.id,p])), [partes]);
@@ -358,7 +360,7 @@ export function FactosTab({ processoId, onNavigate }: { processoId: string; onNa
                   )}
                 </div>
                 <div className="space-y-1"><Label className="text-xs">Documentos que sustentam este facto</Label>
-                  {evidence.map(item => <div key={item.documento_id} className="flex items-center justify-between gap-2 text-sm"><div className="min-w-0">{docsById.get(item.documento_id)?.ficheiro_url ? <><button type="button" className="text-left text-primary underline" onClick={() => void openPrivateStorageFile('documentos', docsById.get(item.documento_id)!.ficheiro_url!)}>{docsById.get(item.documento_id)?.nome ?? 'Documento associado'}</button> <a className="ml-2 text-xs text-primary underline" href={`#documento-${item.documento_id}`} onClick={event => { if (onNavigate) { event.preventDefault(); onNavigate('documentos', `documento-${item.documento_id}`); } }}>Ver no dossier</a></> : <span>{docsById.get(item.documento_id)?.nome ?? 'Documento associado'}</span>}{item.notas && <p className="text-xs text-muted-foreground">Relação com o facto: {item.notas}</p>}</div><Button size="icon" variant="ghost" aria-label="Desligar documento" onClick={async () => { try { await unlink.mutateAsync({ factoId: facto.id, documentoId: item.documento_id }); } catch (error) { ErrorToast(error, 'Não foi possível desligar o documento'); } }}><Trash2 className="h-3.5 w-3.5" /></Button></div>)}
+                  {evidence.map(item => <div key={item.documento_id} className="space-y-1 rounded-md border p-2"><div className="flex items-center justify-between gap-2 text-sm"><div className="min-w-0">{docsById.get(item.documento_id)?.ficheiro_url ? <><button type="button" className="text-left text-primary underline" onClick={() => void openPrivateStorageFile('documentos', docsById.get(item.documento_id)!.ficheiro_url!)}>{docsById.get(item.documento_id)?.nome ?? 'Documento associado'}</button> <a className="ml-2 text-xs text-primary underline" href={`#documento-${item.documento_id}`} onClick={event => { if (onNavigate) { event.preventDefault(); onNavigate('documentos', `documento-${item.documento_id}`); } }}>Ver no dossier</a></> : <span>{docsById.get(item.documento_id)?.nome ?? 'Documento associado'}</span>}</div><Button size="icon" variant="ghost" aria-label="Desligar documento" onClick={async () => { try { await unlink.mutateAsync({ factoId: facto.id, documentoId: item.documento_id }); } catch (error) { ErrorToast(error, 'Não foi possível desligar o documento'); } }}><Trash2 className="h-3.5 w-3.5" /></Button></div><div className="flex flex-col gap-2 sm:flex-row"><Input aria-label="Nota sobre a relação entre o documento e o facto" className="h-9" value={editingEvidenceNotes[`${facto.id}:${item.documento_id}`] ?? item.notas ?? ''} onChange={event => setEditingEvidenceNotes(prev => ({ ...prev, [`${facto.id}:${item.documento_id}`]: event.target.value }))} placeholder="Nota sobre a relação com o facto" /><Button size="sm" variant="outline" disabled={updateEvidenceNote.isPending || (editingEvidenceNotes[`${facto.id}:${item.documento_id}`] ?? item.notas ?? '') === (item.notas ?? '')} onClick={async () => { try { await updateEvidenceNote.mutateAsync({ factoId: facto.id, documentoId: item.documento_id, notas: (editingEvidenceNotes[`${facto.id}:${item.documento_id}`] ?? '').trim() || null }); toast.success('Nota da evidência actualizada'); } catch (error) { ErrorToast(error, 'Não foi possível actualizar a nota da evidência'); } }}>Guardar nota</Button></div></div>)}
                   {documentos.length > 0 && <div className="space-y-2"><Select value={selected[facto.id] ?? ''} onValueChange={v => setSelected(prev => ({...prev,[facto.id]:v}))}><SelectTrigger className="h-9"><SelectValue placeholder="Escolher documento" /></SelectTrigger><SelectContent>{documentos.filter(d => !evidence.some(e => e.documento_id === d.id)).map(d => <SelectItem key={d.id} value={d.id}>{d.nome}</SelectItem>)}</SelectContent></Select><Input aria-label="Explicar a relação entre o documento e o facto" className="h-9" value={evidenceNotes[facto.id] ?? ''} onChange={event => setEvidenceNotes(prev => ({ ...prev, [facto.id]: event.target.value }))} placeholder="Nota sobre o que esta evidência demonstra (opcional)" /><Button size="sm" variant="outline" disabled={!selected[facto.id] || link.isPending} onClick={async () => { try { await link.mutateAsync({ factoId: facto.id, documentoId: selected[facto.id], notas: evidenceNotes[facto.id] }); setSelected(prev => ({...prev,[facto.id]:''})); setEvidenceNotes(prev => ({ ...prev, [facto.id]: '' })); toast.success('Evidência ligada ao facto'); } catch (error) { ErrorToast(error, 'Não foi possível ligar a evidência'); } }}><Link2 className="mr-1 h-3.5 w-3.5" />Ligar</Button></div>}
                 </div>
               </div>;
