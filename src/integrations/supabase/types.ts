@@ -9284,6 +9284,7 @@ export type Database = {
           estado?: string
           id?: string
           notas?: string | null
+          natureza?: string
           origem?: string | null
           processo_id?: string
           updated_at?: string
