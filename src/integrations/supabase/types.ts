@@ -9627,6 +9627,7 @@ export type Database = {
           referencia: string | null
           referencias: string | null
           tipo: string | null
+          tipo_dossier: string
           titulo: string
           tribunal: string | null
           updated_at: string
@@ -9646,6 +9647,7 @@ export type Database = {
           referencia?: string | null
           referencias?: string | null
           tipo?: string | null
+          tipo_dossier?: string
           titulo: string
           tribunal?: string | null
           updated_at?: string
