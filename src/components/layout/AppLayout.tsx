@@ -221,7 +221,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     if (workItems.some(item => itemIsActive(path, item)) || itemIsActive(path, tasksItem)) groups.push('work');
     if (informationItems.some(item => itemIsActive(path, item))) groups.push('information');
     if (organizationItems.some(item => itemIsActive(path, item))) groups.push('organization');
-    if (path === '/finance' || path === '/relatorios') groups.push('finance');
+    if (path === '/finance') groups.push('finance');
 
     const activeModule = moduleGroups.find(group =>
       path === group.primary.href || path.startsWith(`${group.primary.href}/`)
