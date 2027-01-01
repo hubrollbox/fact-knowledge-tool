@@ -35,7 +35,7 @@ CREATE POLICY juridico_registo_alteracoes_select
   FOR SELECT TO authenticated
   USING (public.workspace_can_read(workspace_id, (SELECT auth.uid())));
 
-REVOKE ALL ON public.juridico_registo_alteracoes FROM PUBLIC, anon;
+REVOKE ALL ON public.juridico_registo_alteracoes FROM PUBLIC, anon, authenticated, service_role;
 GRANT SELECT ON public.juridico_registo_alteracoes TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.reject_juridico_history_mutation()
