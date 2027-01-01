@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import { addDays, format } from 'date-fns';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import type { PrazoInsert, Prazo } from '../types/juridico';
@@ -13,13 +14,13 @@ export function usePrazos(processoId: string | undefined) {
   return useQuery({
     queryKey: ['juridico_prazos', processoId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      return fetchAllPages((from, to) => supabase
         .from('juridico_prazos')
         .select('*')
         .eq('processo_id', processoId!)
-        .order('data_limite', { ascending: true });
-      if (error) throw error;
-      return data;
+        .order('data_limite', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, to));
     },
     enabled: !!processoId,
   });
@@ -32,15 +33,15 @@ export function usePrazosUrgentes() {
   return useQuery({
     queryKey: ['juridico_prazos_urgentes', workspaceId, limiteStr],
     queryFn: async () => {
-      const { data, error } = await supabase
+      return fetchAllPages((from, to) => supabase
         .from('juridico_prazos')
         .select('*, juridico_processos(titulo)')
         .eq('workspace_id', workspaceId!)
         .eq('estado', 'pendente')
         .lte('data_limite', limiteStr)
-        .order('data_limite', { ascending: true });
-      if (error) throw error;
-      return data;
+        .order('data_limite', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, to));
     },
     enabled: !!workspaceId,
     staleTime: 60_000,
