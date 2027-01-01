@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllPages } from '@/lib/fetchAllPages';
 import type { DocumentoInsert } from '../types/juridico';
+import { validateLexDocumentFile } from '../lib/validateDocumentFile';
 
 export function useDocumentos(processoId: string | undefined) {
   return useQuery({
@@ -25,6 +26,8 @@ export function useUploadDocumento() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ file, meta }: { file: File; meta: Omit<DocumentoInsert, 'ficheiro_url'> }) => {
+      const validationError = validateLexDocumentFile(file);
+      if (validationError) throw new Error(validationError);
       const form = new FormData();
       form.append('file', file);
       form.append('workspace_id', meta.workspace_id);
