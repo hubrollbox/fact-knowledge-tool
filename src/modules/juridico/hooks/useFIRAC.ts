@@ -103,7 +103,7 @@ export function useCreateFacto(processoId: string) {
 export function useUpdateFacto(processoId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, changes }: { id: string; changes: Partial<Pick<FactoRecord, 'descricao' | 'estado' | 'data_facto' | 'origem' | 'notas'>> }) => {
+    mutationFn: async ({ id, changes }: { id: string; changes: Partial<Pick<FactoRecord, 'descricao' | 'estado' | 'natureza' | 'data_facto' | 'origem' | 'notas'>> }) => {
       const { data, error } = await supabase.from('juridico_factos').update(changes)
         .eq('id', id).eq('processo_id', processoId).select().maybeSingle();
       if (error) throw error;
