@@ -78,7 +78,7 @@ BEGIN
     RAISE EXCEPTION 'Fact nature constraint must distinguish facto and inferencia';
   END IF;
 END;
-$$$ $test$, 'Fact nature distinguishes facts from inferences with a safe default');
+$ $test$, 'Fact nature distinguishes facts from inferences with a safe default');
 
 SELECT * FROM finish();
 ROLLBACK;
