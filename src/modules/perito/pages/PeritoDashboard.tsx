@@ -37,12 +37,15 @@ type PeritoQueryResult<T> = PromiseLike<{
   error: { message: string } | null;
 }>;
 
+type PeritoCaseQuery = {
+  order: (column: 'created_at' | 'id', options?: { ascending: boolean }) => PeritoCaseQuery;
+  range: (from: number, to: number) => PeritoQueryResult<PeritoCase[]>;
+};
+
 type PeritoDataClient = {
   from: (table: 'perito_cases') => {
     select: (columns: string) => {
-      eq: (column: 'workspace_id', value: string) => {
-        order: (column: 'created_at', options: { ascending: boolean }) => PeritoQueryResult<PeritoCase[]>;
-      };
+      eq: (column: 'workspace_id', value: string) => PeritoCaseQuery;
     };
   };
   rpc: (fn: 'perito_create_case', args: {
