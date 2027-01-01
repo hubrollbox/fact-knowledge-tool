@@ -51,6 +51,7 @@ const organizationItems: NavigationItem[] = [
 
 const financeItems: NavigationItem[] = [
   { label: 'Tesouraria', href: '/finance', icon: Wallet, exact: true },
+  { label: 'Relatórios', href: '/relatorios', icon: FileText, exact: true },
 ];
 
 const moduleNavigation: Record<string, { primary: NavigationItem; links: NavigationItem[] }> = {
