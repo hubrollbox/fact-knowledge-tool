@@ -60,19 +60,19 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
   obras: {
     primary: { label: 'Obras', href: '/orientacao-modulo/obras', icon: HardHat, exact: true },
     links: [
-      { label: 'Fila de ações', href: '/obras/acoes', icon: ListChecks, exact: true },
-      { label: 'Modelos de formulários', href: '/obras/formularios', icon: ClipboardCheck, exact: true },
+      { label: 'Fila de ações', href: '/orientacao-modulo/obras/acoes', icon: ListChecks, exact: true },
+      { label: 'Modelos de formulários', href: '/orientacao-modulo/obras/formularios', icon: ClipboardCheck, exact: true },
     ],
   },
   inspect: {
     primary: { label: 'Inspecção', href: '/orientacao-modulo/inspect', icon: ClipboardCheck, exact: true },
     links: [
-      { label: 'Auditorias', href: '/inspect/auditorias', icon: ClipboardList, exact: true },
-      { label: 'Não conformidades', href: '/inspect/nao-conformidades', icon: ListChecks, exact: true },
-      { label: 'Rastreabilidade', href: '/inspect/rastreabilidade', icon: Layers, exact: true },
-      { label: 'Recepção', href: '/inspect/recepcao', icon: ClipboardCheck, exact: true },
-      { label: 'Transformação', href: '/inspect/transformacao', icon: Settings, exact: true },
-      { label: 'Campo', href: '/inspect/campo', icon: HardHat, exact: true },
+      { label: 'Auditorias', href: '/orientacao-modulo/inspect/auditorias', icon: ClipboardList, exact: true },
+      { label: 'Não conformidades', href: '/orientacao-modulo/inspect/nao-conformidades', icon: ListChecks, exact: true },
+      { label: 'Rastreabilidade', href: '/orientacao-modulo/inspect/rastreabilidade', icon: Layers, exact: true },
+      { label: 'Recepção', href: '/orientacao-modulo/inspect/recepcao', icon: ClipboardCheck, exact: true },
+      { label: 'Transformação', href: '/orientacao-modulo/inspect/transformacao', icon: Settings, exact: true },
+      { label: 'Campo', href: '/orientacao-modulo/inspect/campo', icon: HardHat, exact: true },
     ],
   },
   juridico: {
@@ -86,10 +86,10 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
   canil: {
     primary: { label: 'Veterinária', href: '/orientacao-modulo/canil', icon: Dog, exact: true },
     links: [
-      { label: 'Agenda', href: '/canil/agenda', icon: Calendar, exact: true },
-      { label: 'Ocupação', href: '/canil/ocupacao', icon: Calendar, exact: true },
-      { label: 'Ninhadas', href: '/canil/ninhadas', icon: Layers, exact: true },
-      { label: 'Reprodução', href: '/canil/reproducao', icon: Calendar, exact: true },
+      { label: 'Agenda', href: '/orientacao-modulo/canil/agenda', icon: Calendar, exact: true },
+      { label: 'Ocupação', href: '/orientacao-modulo/canil/ocupacao', icon: Calendar, exact: true },
+      { label: 'Ninhadas', href: '/orientacao-modulo/canil/ninhadas', icon: Layers, exact: true },
+      { label: 'Reprodução', href: '/orientacao-modulo/canil/reproducao', icon: Calendar, exact: true },
     ],
   },
   compliance: {
@@ -99,13 +99,13 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
   fleet: {
     primary: { label: 'Frotas', href: '/orientacao-modulo/fleet', icon: CarFront, exact: true },
     links: [
-      { label: 'Viaturas e activos', href: '/fleet/assets', icon: CarFront, exact: true },
-      { label: 'Pessoas e afectações', href: '/fleet/people', icon: UserCircle, exact: true },
-      { label: 'Operação e histórico', href: '/fleet/operations', icon: ClipboardList, exact: true },
-      { label: 'Manutenção', href: '/fleet/maintenance', icon: Settings, exact: true },
-      { label: 'Contratos', href: '/fleet/contracts', icon: ClipboardCheck, exact: true },
-      { label: 'Importações e fontes', href: '/fleet/imports', icon: Layers, exact: true },
-      { label: 'Economia e Tesouraria', href: '/fleet/finance', icon: Wallet, exact: true },
+      { label: 'Viaturas e activos', href: '/orientacao-modulo/fleet/assets', icon: CarFront, exact: true },
+      { label: 'Pessoas e afectações', href: '/orientacao-modulo/fleet/people', icon: UserCircle, exact: true },
+      { label: 'Operação e histórico', href: '/orientacao-modulo/fleet/operations', icon: ClipboardList, exact: true },
+      { label: 'Manutenção', href: '/orientacao-modulo/fleet/maintenance', icon: Settings, exact: true },
+      { label: 'Contratos', href: '/orientacao-modulo/fleet/contracts', icon: ClipboardCheck, exact: true },
+      { label: 'Importações e fontes', href: '/orientacao-modulo/fleet/imports', icon: Layers, exact: true },
+      { label: 'Economia e Tesouraria', href: '/orientacao-modulo/fleet/finance', icon: Wallet, exact: true },
     ],
   },
 };
