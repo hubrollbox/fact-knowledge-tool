@@ -451,12 +451,6 @@ export default function Tesouraria() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
   const activeTab = requestedTab === 'contas' || requestedTab === 'banco' ? requestedTab : 'operacao';
-  const selectTab = (tab: 'operacao' | 'contas' | 'banco') => {
-    const next = new URLSearchParams(searchParams);
-    next.set('tab', tab);
-    setSearchParams(next);
-  };
-
   useEffect(() => {
     if (requestedTab !== 'operacao' && requestedTab !== 'contas' && requestedTab !== 'banco') {
       const next = new URLSearchParams(searchParams);
@@ -479,19 +473,6 @@ export default function Tesouraria() {
         />
                 {loadError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os dados financeiros: {(loadError as Error).message}</p>}
         {busy && <p className="text-sm text-muted-foreground">A carregar dados financeiros…</p>}
-        <nav className="flex flex-wrap gap-2 border-b" aria-label="Secções de Tesouraria">
-          {([
-            ['operacao', 'Operação'],
-            ['contas', 'Contas e posição'],
-            ['banco', 'Banco e documentos'],
-          ] as const).map(([tab, label]) => (
-            <button key={tab} type="button" onClick={() => selectTab(tab)} aria-current={activeTab === tab ? 'page' : undefined}
-              className={`border-b-2 px-3 py-2 text-sm font-medium transition-colors ${activeTab === tab ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
-              {label}
-            </button>
-          ))}
-        </nav>
-
         {activeTab === 'operacao' && (
           <section className="space-y-4">
                     <Card>
