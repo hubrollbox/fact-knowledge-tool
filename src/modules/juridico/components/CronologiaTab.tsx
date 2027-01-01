@@ -72,7 +72,7 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
   const { workspace } = useModuloActivo();
   const [creatingTaskFor, setCreatingTaskFor] = useState<string | null>(null);
 
-  const queries = [factosQuery, documentosQuery, prazosQuery, eventosQuery, actosQuery, partesQuery, factosPartesQuery, questoesQuery, questaoFactosQuery, questaoFontesQuery, factosDocumentosQuery, aplicacoesQuery, aplicacaoFactosQuery, aplicacaoFontesQuery, conclusoesQuery, fontesQuery, alteracoesQuery];
+  const queries = [factosQuery, documentosQuery, prazosQuery, eventosQuery, actosQuery, partesQuery, factosPartesQuery, questoesQuery, questaoFactosQuery, questaoFontesQuery, factosDocumentosQuery, aplicacoesQuery, aplicacaoFactosQuery, aplicacaoFontesQuery, conclusoesQuery, fontesQuery];
   const items = useMemo(() => {
     const linksByFact = new Map<string, string[]>();
     const peopleByFact = new Map<string, string[]>();
@@ -133,8 +133,7 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
       return {
         id: `alteracao-${item.id}`, date: item.ocorrido_em, dateLabel: 'Data e hora da alteração',
         kind: 'revisao', title: `${labels[item.operacao] ?? item.operacao} · ${nomes[item.entidade] ?? item.entidade}`,
-        detail: changed.length ? `Campos: ${changed.join(', ')}` : 'Sem diferenças de campos identificadas',
-        status: item.actor_id ? `Autor: ${item.actor_id.slice(0, 8)}…` : 'Autor não identificado',
+        detail: `${changed.length ? `Campos: ${changed.join(', ')}` : 'Sem diferenças de campos identificadas'} · ${item.actor_id ? `Autor: ${item.actor_id.slice(0, 8)}…` : 'Autor não identificado'}`,
       };
     });
     return [...factos, ...documentos, ...prazos, ...revisoes, ...actos, ...alteracoes]
@@ -227,6 +226,7 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
         <p className="text-sm text-muted-foreground">Factos, documentos, actos processuais, prazos e eventos de revisão. As datas do acontecimento/documento/acto são distintas da data de registo sempre que ambas existem.</p>
       </CardHeader>
       <CardContent className="space-y-4">
+        {alteracoesQuery.isError && <p className="text-xs text-muted-foreground">O histórico detalhado de alterações ainda não está disponível nesta base de dados.</p>}
         <section aria-label="Verificações de completude" className="rounded-md border p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold">Verificações de completude</h3>
