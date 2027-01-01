@@ -13,6 +13,7 @@ import { useFactos, useConclusaoEventos, usePartes, useQuestoes, useQuestaoFacto
 import { useDocumentos } from '../hooks/useDocumentos';
 import { usePrazos } from '../hooks/usePrazos';
 import { useActosProcessuais } from '../hooks/useActosProcessuais';
+import { buildTimelineActLinks } from '../lib/timelineActLinks';
 
 type TimelineItem = {
   id: string;
@@ -28,6 +29,8 @@ type TimelineItem = {
   relatedFactIds?: string[];
   relatedSourceIds?: string[];
   relatedDeadlineIds?: string[];
+  relatedActIds?: string[];
+  relatedActLabel?: string;
   recordTab?: string;
   recordAnchor?: string;
 };
@@ -103,6 +106,8 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
       personIds: peopleByFact.get(item.id) ?? [],
       relatedDocumentIds: documentsByFact.get(item.id) ?? [],
       relatedSourceIds: [...new Set((linksByFact.get(item.id) ?? []).flatMap(questionId => sourcesByQuestion.get(questionId) ?? []))],
+      relatedActIds: actLinks.factActIds.get(item.id) ?? [],
+      relatedActLabel: 'Actos que referenciam a evidência associada',
     }));
     const documentos: TimelineItem[] = (documentosQuery.data ?? []).map(item => ({
       id: `documento-${item.id}`, date: item.data_documento ?? item.created_at,
@@ -111,10 +116,14 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
       detail: [item.categoria, ...(evidenceNotesByDocument.get(item.id) ?? []).map(note => `Relação com facto: ${note}`)].filter(Boolean).join(' · ') || null,
       status: item.versao ? `Versão ${item.versao}` : null,
       relatedFactIds: factsByDocument.get(item.id) ?? [],
+      relatedActIds: actLinks.documentActIds.get(item.id) ?? [],
+      relatedActLabel: 'Actos que referenciam este documento',
     }));
     const prazos: TimelineItem[] = (prazosQuery.data ?? []).map(item => ({
       id: `prazo-${item.id}`, date: item.data_limite, dateLabel: 'Data-limite',
       kind: 'prazo', title: item.descricao, detail: item.notas, status: item.estado,
+      relatedActIds: actLinks.deadlineActIds.get(item.id) ?? [],
+      relatedActLabel: 'Actos associados a este prazo',
     }));
     const revisoes: TimelineItem[] = (eventosQuery.data ?? []).map(item => ({
       id: `revisao-${item.id}`, date: item.created_at, dateLabel: 'Data do registo de auditoria',
@@ -128,6 +137,19 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
       relatedDocumentIds: item.documento_id ? [item.documento_id] : [],
       relatedDeadlineIds: item.prazo_id ? [item.prazo_id] : [],
     }));
+    const actLinks = buildTimelineActLinks(
+      (factosQuery.data ?? []).map(fact => ({
+        id: fact.id,
+        documentIds: documentsByFact.get(fact.id) ?? [],
+      })),
+      (documentosQuery.data ?? []).map(document => document.id),
+      (prazosQuery.data ?? []).map(deadline => deadline.id),
+      (actosQuery.data ?? []).map(act => ({
+        id: act.id,
+        documentId: act.documento_id,
+        deadlineId: act.prazo_id,
+      })),
+    );
     const alteracoes: TimelineItem[] = (alteracoesQuery.data ?? []).map(item => {
       const nomes: Record<string, string> = { facto: 'facto', questao: 'questão jurídica', fonte: 'fonte', aplicacao: 'aplicação do direito' };
       const labels: Record<string, string> = { INSERT: 'Criado', UPDATE: 'Alterado', DELETE: 'Eliminado' };
@@ -353,6 +375,18 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
                     {item.relatedDocumentIds?.length ? <div className="flex flex-wrap gap-2 text-xs">{item.relatedDocumentIds.map(id => <button key={id} type="button" className="text-primary underline" onClick={() => onNavigate?.('documentos', `documento-${id}`)}>Documento associado</button>)}</div> : null}
                     {item.questionIds?.length ? <div className="flex flex-wrap gap-2 text-xs">{item.questionIds.map(id => <button key={id} type="button" className="text-primary underline" onClick={() => onNavigate?.('questoes', `questao-${id}`)}>{questionTitles.get(id) ?? 'Questão associada'}</button>)}</div> : null}
                     {item.relatedFactIds?.length ? <div className="flex flex-wrap gap-2 text-xs">{item.relatedFactIds.map(id => <button key={id} type="button" className="text-primary underline" onClick={() => onNavigate?.('factos', `facto-${id}`)}>Facto associado</button>)}</div> : null}
+                    {onNavigate && item.relatedActIds?.length ? (
+                      <div className="flex flex-wrap gap-2 text-xs">
+                        {item.relatedActIds.map(id => {
+                          const act = (actosQuery.data ?? []).find(candidate => candidate.id === id);
+                          return (
+                            <button key={id} type="button" className="text-primary underline" onClick={() => onNavigate('actos', `acto-${id}`)}>
+                              {item.relatedActLabel ?? 'Abrir acto relacionado'}: {act?.titulo ?? 'Acto processual'}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : null}
                   </div>
                 </li>
               );
