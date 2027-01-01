@@ -1,9 +1,9 @@
 import type { Modulo } from '@/types/modulos';
 
 export type EstadoPublicoModulo = {
-  etiqueta: 'PILOTO CONTROLADO' | 'DISPONÍVEL' | 'EM PREPARAÇÃO' | 'INFORMAÇÃO';
+  etiqueta: 'PILOTO CONTROLADO' | 'DISPONÍVEL' | 'ACESSO CONDICIONADO' | 'EM PREPARAÇÃO' | 'INFORMAÇÃO';
   descricao: string;
-  tom: 'disponivel' | 'piloto' | 'preparacao' | 'informativo';
+  tom: 'disponivel' | 'piloto' | 'condicionado' | 'preparacao' | 'informativo';
 };
 
 /**
@@ -11,7 +11,7 @@ export type EstadoPublicoModulo = {
  * availability e activationStatus continuam a controlar separadamente o acesso
  * e a possibilidade técnica de activação num workspace.
  */
-export function getEstadoPublicoModulo(modulo: Pick<Modulo, 'publicStatus'>): EstadoPublicoModulo {
+export function getEstadoPublicoModulo(modulo: Pick<Modulo, 'publicStatus'> & Partial<Pick<Modulo, 'availability'>>): EstadoPublicoModulo {
   switch (modulo.publicStatus) {
     case 'controlled-pilot':
       return {
@@ -20,6 +20,13 @@ export function getEstadoPublicoModulo(modulo: Pick<Modulo, 'publicStatus'>): Es
         tom: 'piloto',
       };
     case 'available':
+      if (modulo.availability === 'admin') {
+        return {
+          etiqueta: 'ACESSO CONDICIONADO',
+          descricao: 'A base operacional está implementada, mas a activação é feita exclusivamente pelo Administrador Global num workspace seleccionado. Criar uma conta FKT não activa este módulo.',
+          tom: 'condicionado',
+        };
+      }
       return {
         etiqueta: 'DISPONÍVEL',
         descricao: 'O módulo está disponível para utilização regular, sujeito às condições e permissões da plataforma.',
