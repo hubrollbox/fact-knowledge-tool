@@ -47,6 +47,13 @@ export default function Relatorios() {
   const [catalogStatus, setCatalogStatus] = useState('all');
   const [onlyOverdue, setOnlyOverdue] = useState(false);
   const workspaceId = workspace?.id ?? null;
+  const minPrice = minimum.trim() === '' ? null : Number(minimum.replace(',', '.'));
+  const maxPrice = maximum.trim() === '' ? null : Number(maximum.replace(',', '.'));
+  const invalidPriceRange = source === 'catalog' && (
+    (minPrice !== null && !Number.isFinite(minPrice)) ||
+    (maxPrice !== null && !Number.isFinite(maxPrice)) ||
+    (minPrice !== null && maxPrice !== null && minPrice > maxPrice)
+  );
 
   const entitiesQuery = useQuery({
     queryKey: ['reports-core-entities', workspaceId],
@@ -119,16 +126,19 @@ export default function Relatorios() {
         (catalogCategory === 'all' || item.category_id === catalogCategory) &&
         (catalogStatus === 'all' || (catalogStatus === 'active' ? item.is_active : !item.is_active)) &&
         (currency === 'all' || item.currency_code === currency) &&
-        (minimum === '' || Number(item.base_price ?? 0) >= Number(minimum.replace(',', '.'))) &&
-        (maximum === '' || Number(item.base_price ?? 0) <= Number(maximum.replace(',', '.')))
+        (!invalidPriceRange && (minPrice === null && maxPrice === null || item.base_price !== null && (minPrice === null || Number(item.base_price) >= minPrice) && (maxPrice === null || Number(item.base_price) <= maxPrice)))
       ).map(item => ({
         key: item.id, cells: [item.name, item.item_type === 'product' ? 'Produto' : 'Serviço', categoriesQuery.data?.find(category => category.id === item.category_id)?.name ?? '', item.reference ?? '', item.currency_code ?? '', item.base_price == null ? '' : money(Number(item.base_price), item.currency_code ?? 'EUR'), item.is_active ? 'Activo' : 'Inactivo'],
       }));
     }
     const data = financeQuery.data;
     if (!data) return [];
+    const settledByItem = new Map<string, number>();
+    for (const allocation of data.allocations) {
+      settledByItem.set(allocation.item_id, (settledByItem.get(allocation.item_id) ?? 0) + Number(allocation.amount));
+    }
     return data.items.map(item => {
-      const settled = data.allocations.filter(allocation => allocation.item_id === item.id).reduce((sum, allocation) => sum + Number(allocation.amount), 0);
+      const settled = settledByItem.get(item.id) ?? 0;
       const outstanding = Math.max(0, Number(item.amount) - settled);
       const entity = data.entities.find(entry => entry.id === item.entity_id);
       return { item, entity, outstanding };
@@ -188,7 +198,7 @@ export default function Relatorios() {
                 </div>
                 <div className="space-y-2">
                   <Label>Pesquisar</Label>
-                  <Input value={search} onChange={event => setSearch(event.target.value)} placeholder={source === 'catalog' ? 'Nome ou referência…' : source === 'entities' ? 'Nome, NIF, contacto ou morada (texto)…' : 'Entidade, NIF ou descrição…'} />
+                  <Input value={search} onChange={event => setSearch(event.target.value)} placeholder={source === 'catalog' ? 'Nome, referência ou descrição…' : source === 'entities' ? 'Nome, NIF, contacto ou morada (texto)…' : 'Entidade, NIF ou descrição…'} />
                 </div>
                 {source === 'entities' && <div className="space-y-2"><Label>Tipo de entidade</Label><Select value={entityType} onValueChange={setEntityType}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos</SelectItem><SelectItem value="organization">Organizações</SelectItem><SelectItem value="person">Pessoas</SelectItem></SelectContent></Select></div>}
                 {source === 'catalog' && <>
@@ -207,13 +217,14 @@ export default function Relatorios() {
           <Card>
             <CardHeader>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div><CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5" /> {sourceLabels[source]}</CardTitle><CardDescription>{loading ? 'A carregar resultados…' : error ? 'Não foi possível carregar esta consulta.' : rows.length + ' registos encontrados'}</CardDescription></div>
-                <Button onClick={exportCsv} disabled={loading || !!error || rows.length === 0} variant="outline"><Download className="mr-2 h-4 w-4" /> Exportar CSV</Button>
+                <div><CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5" /> {sourceLabels[source]}</CardTitle><CardDescription>{loading ? 'A carregar resultados…' : error ? 'Não foi possível carregar esta consulta.' : invalidPriceRange ? 'Intervalo de preços inválido.' : rows.length + ' registos encontrados'}</CardDescription></div>
+                <Button onClick={exportCsv} disabled={loading || !!error || invalidPriceRange || rows.length === 0} variant="outline"><Download className="mr-2 h-4 w-4" /> Exportar CSV</Button>
               </div>
             </CardHeader>
             <CardContent>
               {isModulesError && <p role="alert" className="mb-3 text-sm text-destructive">Não foi possível confirmar os módulos activos.</p>}
               {error && <p role="alert" className="text-sm text-destructive">A consulta foi recusada ou não pôde ser carregada. Confirme as permissões atribuídas.</p>}
+              {invalidPriceRange && <p role="alert" className="text-sm text-destructive">Indique valores numéricos válidos e confirme que o preço mínimo não excede o máximo.</p>}
               {loading ? <p className="text-sm text-muted-foreground">A carregar…</p> : error ? null : rows.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Não existem registos para os filtros seleccionados.</p> : (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[680px] text-sm">
