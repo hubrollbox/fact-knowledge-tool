@@ -118,7 +118,7 @@ export default function LandingPage() {
                 </article>
               ))}
             </div>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground"><strong>FKT Cofre.</strong> Serviço documental transversal integrado no FKT Core. A listagem de documentos está disponível para utilizadores autorizados. Os percursos de carregamento, análise antimalware, disponibilização e descarga segura, bem como as integrações por módulo, continuam sujeitos a validação. O Cofre não se confunde com a antiga funcionalidade de dossiers arquivados.</p>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground"><strong>FKT Cofre.</strong> Serviço documental transversal do FKT Core. Nesta versão, a consulta e a descarga de documentos estão disponíveis para o Owner do workspace e o Administrador Global. O carregamento de novos documentos e a integração com módulos ainda não estão disponíveis. O Cofre não se confunde com a antiga funcionalidade de dossiers arquivados.</p>
           </div>
         </section>
 
