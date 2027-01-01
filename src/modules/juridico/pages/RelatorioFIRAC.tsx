@@ -127,7 +127,7 @@ export function RelatorioFIRAC() {
           const versions = conclusionsByIssue.get(q.id) ?? [];
           return (
             <article key={q.id} className="report-occurrence">
-              <h3>{i + 1}. {q.titulo} <small className="report-muted">({q.estado})</small></h3>
+              <h3>{i + 1}. <Link className="underline" to={`/juridico/${id}?tab=questoes#questao-${q.id}`}>{q.titulo}</Link> <small className="report-muted">({q.estado})</small></h3>
               <p><strong>Questão:</strong> {q.pergunta}</p>
               {versions.length ? versions.map(c => {
                 const snapshot = snapshotByConclusion.get(c.id);
@@ -141,10 +141,10 @@ export function RelatorioFIRAC() {
                     <h4>Conclusão v{c.versao} — {latestEventByConclusion.get(c.id)?.estado_novo ?? c.estado}</h4>
                     <p className="report-muted">Criada em {dataPt(c.created_at)} · Versão {c.versao} · Autor: {c.autor_id ? `${c.autor_id.slice(0, 8)}…` : 'não identificado'} · {snapshot ? `Contexto capturado em ${dataPt(snapshot.captured_at)}` : 'Snapshot histórico indisponível — não é possível reconstruir com segurança a fundamentação desta versão.'}</p>
                     <div><strong>Factos considerados na questão</strong>
-                      {qFacts.length ? <ul>{qFacts.map(f => <li key={f.facto_id}>{f.descricao} <small>({f.estado}{f.data_facto ? ` · ${dataPt(f.data_facto)}` : ''})</small></li>)}</ul> : <p className="report-muted">Nenhum facto associado no momento da captura.</p>}
+                      {qFacts.length ? <ul>{qFacts.map(f => <li key={f.facto_id}><Link className="underline" to={`/juridico/${id}?tab=factos#facto-${f.facto_id}`}>{f.descricao}</Link> <small>({f.estado}{f.data_facto ? ` · ${dataPt(f.data_facto)}` : ''})</small></li>)}</ul> : <p className="report-muted">Nenhum facto associado no momento da captura.</p>}
                     </div>
                     <div><strong>Fontes consideradas na questão</strong>
-                      {qSources.length ? <ul>{qSources.map(s => <li key={s.fonte_id}>{s.titulo}{s.referencia ? ` — ${s.referencia}` : ''} <small>({s.tipo}{s.entidade ? ` · ${s.entidade}` : ''}{s.versao ? ` · ${s.versao}` : ''})</small>{s.segmento_aplicavel && <p>{s.segmento_aplicavel}</p>}</li>)}</ul> : <p className="report-muted">Nenhuma fonte associada no momento da captura.</p>}
+                      {qSources.length ? <ul>{qSources.map(s => <li key={s.fonte_id}><Link className="underline" to={`/juridico/${id}?tab=fontes#fonte-${s.fonte_id}`}>{s.titulo}</Link>{s.referencia ? ` — ${s.referencia}` : ''} <small>({s.tipo}{s.entidade ? ` · ${s.entidade}` : ''}{s.versao ? ` · ${s.versao}` : ''})</small>{s.segmento_aplicavel && <p>{s.segmento_aplicavel}</p>}</li>)}</ul> : <p className="report-muted">Nenhuma fonte associada no momento da captura.</p>}
                     </div>
                     <div><strong>Aplicação do direito</strong>
                       {application ? <>
@@ -156,10 +156,10 @@ export function RelatorioFIRAC() {
                       </> : <p className="report-muted">Sem aplicação capturada nesta versão.</p>}
                     </div>
                     <div><strong>Factos efectivamente usados na aplicação</strong>
-                      {applicationFacts.length ? <ul>{applicationFacts.map(f => <li key={f.facto_id}>{f.descricao}{f.ligacao_notas ? ` — ${f.ligacao_notas}` : ''}</li>)}</ul> : <p className="report-muted">Nenhum facto associado à aplicação.</p>}
+                      {applicationFacts.length ? <ul>{applicationFacts.map(f => <li key={f.facto_id}><Link className="underline" to={`/juridico/${id}?tab=factos#facto-${f.facto_id}`}>{f.descricao}</Link>{f.ligacao_notas ? ` — ${f.ligacao_notas}` : ''}</li>)}</ul> : <p className="report-muted">Nenhum facto associado à aplicação.</p>}
                     </div>
                     <div><strong>Fontes efectivamente usadas na aplicação</strong>
-                      {applicationSources.length ? <ul>{applicationSources.map(s => <li key={s.fonte_id}>{s.titulo}{s.referencia ? ` — ${s.referencia}` : ''}{s.segmento_aplicavel ? ` — ${s.segmento_aplicavel}` : ''}{s.ligacao_notas ? ` — ${s.ligacao_notas}` : ''}</li>)}</ul> : <p className="report-muted">Nenhuma fonte associada à aplicação.</p>}
+                      {applicationSources.length ? <ul>{applicationSources.map(s => <li key={s.fonte_id}><Link className="underline" to={`/juridico/${id}?tab=fontes#fonte-${s.fonte_id}`}>{s.titulo}</Link>{s.referencia ? ` — ${s.referencia}` : ''}{s.segmento_aplicavel ? ` — ${s.segmento_aplicavel}` : ''}{s.ligacao_notas ? ` — ${s.ligacao_notas}` : ''}</li>)}</ul> : <p className="report-muted">Nenhuma fonte associada à aplicação.</p>}
                     </div>
                     <div><strong>Conclusão</strong><p>{c.texto}</p></div>
                   </section>
