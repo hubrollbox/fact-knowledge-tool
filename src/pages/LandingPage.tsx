@@ -107,7 +107,7 @@ export default function LandingPage() {
             <div className="mx-auto max-w-3xl space-y-4 text-center">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">O ponto de partida</p>
               <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Core. A base gratuita da plataforma.</h2>
-              <p className="leading-relaxed text-muted-foreground">O FKT Core é um produto de gestão operacional com utilidade própria. Reúne entidades, catálogo de produtos e serviços, projectos, assuntos, tarefas, agenda, Tesouraria e Cofre no mesmo espaço de trabalho. Os módulos acrescentam processos especializados à mesma plataforma, de acordo com a respectiva disponibilidade.</p>
+              <p className="leading-relaxed text-muted-foreground">O FKT Core é a base gratuita de gestão operacional da plataforma. Reúne entidades, catálogo de produtos e serviços, projectos, assuntos, tarefas, agenda, Tesouraria e Cofre. O espaço de trabalho é a área própria da organização onde se concentram os seus membros, permissões e registos. Os módulos acrescentam processos especializados à mesma plataforma, de acordo com a respectiva disponibilidade.</p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {corePillars.map(({ icon: Icon, title, description }) => (
@@ -118,7 +118,7 @@ export default function LandingPage() {
                 </article>
               ))}
             </div>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground"><strong>FKT Cofre.</strong> Serviço documental transversal do FKT Core. Nesta versão, a consulta e a descarga de documentos estão disponíveis para o Owner do workspace e o Administrador Global. O carregamento de novos documentos e a integração com módulos ainda não estão disponíveis. O Cofre não se confunde com a antiga funcionalidade de dossiers arquivados.</p>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground"><strong>FKT Cofre.</strong> Serviço documental transversal do FKT Core. Nesta versão, a consulta e a descarga de documentos estão disponíveis para o titular do espaço de trabalho e o Administrador Global. O carregamento de novos documentos e a integração com módulos ainda não estão disponíveis. O Cofre não se confunde com a antiga funcionalidade de dossiers arquivados.</p>
           </div>
         </section>
 
@@ -127,7 +127,7 @@ export default function LandingPage() {
             <div className="mx-auto max-w-3xl space-y-4 text-center">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">Duas aplicações. Uma só plataforma.</p>
               <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Campo e FKT Escritório: cada aplicação no seu lugar.</h2>
-              <p className="leading-relaxed text-muted-foreground">O FKT disponibiliza duas aplicações ligadas à mesma conta, workspace, permissões e dados: uma orientada ao trabalho no terreno e outra ao trabalho de organização e análise. Não são produtos separados nem exigem contas independentes.</p>
+              <p className="leading-relaxed text-muted-foreground">O FKT disponibiliza duas aplicações ligadas à mesma conta, espaço de trabalho, permissões e dados: uma orientada ao trabalho no terreno e outra ao trabalho de organização e análise. Não são produtos separados nem exigem contas independentes.</p>
             </div>
             <div className="grid gap-5 md:grid-cols-2">
               <article className="rounded-lg border border-border bg-card p-6">
@@ -141,7 +141,7 @@ export default function LandingPage() {
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Organize registos, relacione evidências, desenvolva análises e acompanhe responsabilidades e prazos, com acesso às capacidades do FKT Core e dos módulos autorizados.</p>
               </article>
             </div>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">FKT Campo e FKT Escritório são duas experiências da mesma plataforma. Partilham conta, workspace, permissões e dados; cada utilizador trabalha na aplicação adequada à tarefa, sem duplicação de informação.</p>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">FKT Campo e FKT Escritório são duas experiências da mesma plataforma. Partilham conta, espaço de trabalho, permissões e dados; cada utilizador trabalha na aplicação adequada à tarefa, sem duplicação de informação.</p>
           </div>
         </section>
 

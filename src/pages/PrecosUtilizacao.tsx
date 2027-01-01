@@ -13,7 +13,7 @@ const coreBenefits = [
   'Gestão de espaços de trabalho, membros e permissões',
   'Entidades, catálogo de produtos e serviços, projectos e assuntos relacionados',
   'Tarefas, agenda e acompanhamento da actividade',
-  'Cofre documental transversal ao workspace',
+  'Cofre documental transversal ao espaço de trabalho',
   'Tesouraria integrada na plataforma',
   'Base comum para utilizar módulos especializados',
 ];
@@ -24,7 +24,7 @@ const plans = [
     monthlyPrice: '19 €',
     annualPrice: '190 €',
     users: '1 utilizador',
-    workspaces: '1 workspace',
+    workspaces: '1 espaço de trabalho',
     storage: '5 GB',
     audience: 'Para profissionais independentes',
     description: 'Uma utilização individual, simples e organizada, com foco na execução do trabalho.',
@@ -39,7 +39,7 @@ const plans = [
     monthlyPrice: '59 €',
     annualPrice: '590 €',
     users: 'Até 5 utilizadores',
-    workspaces: 'Até 3 workspaces',
+    workspaces: 'Até 3 espaços de trabalho',
     storage: '50 GB',
     audience: 'Para equipas e PME',
     description: 'Colaboração, gestão de membros e acompanhamento da actividade de uma equipa.',
@@ -127,7 +127,7 @@ export default function PrecosUtilizacao() {
               </ul>
             </div>
             <p className="mx-auto mt-4 max-w-4xl text-center text-sm leading-6 text-muted-foreground">
-              O FKT Core inclui Tesouraria e FKT Cofre, serviço documental transversal ao workspace. A conta pode ser bloqueada após 12 meses consecutivos sem actividade funcional. Iniciar sessão, navegar ou consultar informação não reinicia esse prazo; qualquer membro autorizado que realize uma operação funcional reinicia-o. A reactivação de uma conta bloqueada só pode ser feita pelo Administrador Global, com motivo registado.
+              O FKT Core inclui Tesouraria e FKT Cofre, serviço documental transversal ao espaço de trabalho. A conta pode ser bloqueada após 12 meses consecutivos sem actividade funcional. Iniciar sessão, navegar ou consultar informação não reinicia esse prazo; qualquer membro autorizado que realize uma operação funcional reinicia-o. A reactivação de uma conta bloqueada só pode ser feita pelo Administrador Global — responsável pela administração central da plataforma FKT —, com motivo registado.
             </p>
           </div>
         </section>
@@ -222,7 +222,7 @@ export default function PrecosUtilizacao() {
                 <CardHeader>
                   <CardTitle>Armazenamento adicional</CardTitle>
                   <p className="text-sm leading-6 text-muted-foreground">
-                    A capacidade do FKT Cofre é partilhada pelo workspace e utilizada pelas aplicações e módulos autorizados. Pode ser reforçada através de um add-on, independentemente do plano.
+                    A capacidade do FKT Cofre é partilhada pelo espaço de trabalho e utilizada pelas aplicações e módulos autorizados. Pode ser reforçada através de um add-on, independentemente do plano.
                   </p>
                 </CardHeader>
                 <CardContent>

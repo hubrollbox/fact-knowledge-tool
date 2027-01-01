@@ -23,7 +23,7 @@ export function getEstadoPublicoModulo(modulo: Pick<Modulo, 'publicStatus'> & Pa
       if (modulo.availability === 'admin') {
         return {
           etiqueta: 'ACESSO CONDICIONADO',
-          descricao: 'A base operacional está implementada, mas a activação é feita exclusivamente pelo Administrador Global num workspace seleccionado. Criar uma conta FKT não activa este módulo.',
+          descricao: 'A base operacional está implementada, mas a activação é feita exclusivamente pelo Administrador Global — responsável pela administração central da plataforma FKT — num espaço de trabalho seleccionado. Criar uma conta FKT não activa este módulo.',
           tom: 'condicionado',
         };
       }
