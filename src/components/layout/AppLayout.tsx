@@ -528,7 +528,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               </Button>
             </div>
             {openModules.includes('finance') && <div className="ml-4 space-y-1 border-l border-border pl-3">
-              {financeLinks.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', (item.href.startsWith('/finance?tab=') ? itemIsActive(location.pathname, item, location.search) : isActive || itemIsActive(location.pathname, item, location.search)) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
+              {financeLinks.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', (isActive || itemIsActive(location.pathname, item, location.search)) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
             </div>}
             <NavLink to={reportsItem.href} end={reportsItem.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, reportsItem, location.search) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><reportsItem.icon className="h-4 w-4" />{reportsItem.label}</NavLink>
           </section>
