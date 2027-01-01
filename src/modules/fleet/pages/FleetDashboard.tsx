@@ -1216,7 +1216,7 @@ export default function FleetDashboard() {
     if (error || !createdAsset) { toast.error('Não foi possível registar o activo: ' + (error?.message ?? 'Não foi devolvido o identificador do activo.')); return; }
     toast.success('Activo registado.');
     setAssetDialogOpen(false);
-    setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setVin(''); setSerialNumber(''); setEnergySource(''); setNotes('');
+    setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setVin(''); setSerialNumber(''); setEnergySource(''); setCounterUnit(''); setNotes('');
     await refresh();
     if (people.length > 0) {
       setAssetId(createdAsset.id);
@@ -1264,7 +1264,7 @@ export default function FleetDashboard() {
     }).eq('id', editingAsset.id).eq('workspace_id', workspace.id);
     if (error) { toast.error('Não foi possível guardar o activo: ' + error.message); return; }
     toast.success('Ficha do activo actualizada.');
-    setEditingAsset(null); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setVin(''); setSerialNumber(''); setEnergySource(''); setNotes('');
+    setEditingAsset(null); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setVin(''); setSerialNumber(''); setEnergySource(''); setCounterUnit(''); setNotes('');
     await refresh();
   };
 
@@ -1920,7 +1920,7 @@ export default function FleetDashboard() {
       {activeArea === 'assets' && <>
       <section id="fleet-assets" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2"><DashboardSectionTitle >Activos registados</DashboardSectionTitle><div className="flex gap-2">{canExportFleet && <Button size="sm" variant="outline" onClick={exportAssetRegister} disabled={assetsQuery.isLoading || assignmentsQuery.isLoading || peopleQuery.isLoading}><Download className="mr-1 h-4 w-4" />Exportar</Button>}{canManageFleet && <Button size="sm" onClick={() => { setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setVin(''); setSerialNumber(''); setEnergySource(''); setNotes(''); setAssetDialogOpen(true); }}><Plus className="mr-1 h-4 w-4" />Novo activo</Button>}</div></div>
+          <div className="flex items-center gap-2"><DashboardSectionTitle >Activos registados</DashboardSectionTitle><div className="flex gap-2">{canExportFleet && <Button size="sm" variant="outline" onClick={exportAssetRegister} disabled={assetsQuery.isLoading || assignmentsQuery.isLoading || peopleQuery.isLoading}><Download className="mr-1 h-4 w-4" />Exportar</Button>}{canManageFleet && <Button size="sm" onClick={() => { setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setVin(''); setSerialNumber(''); setEnergySource(''); setCounterUnit(''); setNotes(''); setAssetDialogOpen(true); }}><Plus className="mr-1 h-4 w-4" />Novo activo</Button>}</div></div>
           <div className="flex w-full flex-wrap items-center gap-2">
             <div className="relative min-w-[220px] flex-1 sm:max-w-xs"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={search} onChange={event => setSearch(event.target.value)} placeholder="Pesquisar nome, matrícula ou referência…" className="pl-9" /></div>
             <Select value={assetTypeFilter} onValueChange={setAssetTypeFilter}><SelectTrigger className="w-[150px]" aria-label="Filtrar activos por tipo"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os tipos</SelectItem><SelectItem value="vehicle">Veículos</SelectItem><SelectItem value="equipment">Equipamentos</SelectItem><SelectItem value="other">Outros activos</SelectItem></SelectContent></Select>
@@ -2125,7 +2125,7 @@ export default function FleetDashboard() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={assetDialogOpen} onOpenChange={open => { setAssetDialogOpen(open); if (!open) { setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setVin(''); setSerialNumber(''); setEnergySource(''); setNotes(''); } }}>
+      <Dialog open={assetDialogOpen} onOpenChange={open => { setAssetDialogOpen(open); if (!open) { setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setVin(''); setSerialNumber(''); setEnergySource(''); setCounterUnit(''); setNotes(''); } }}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Novo activo</DialogTitle><DialogDescription>Registe um veículo ou outro activo operacional. Os restantes dados podem ser completados posteriormente.</DialogDescription></DialogHeader>
           <div className="space-y-3">
