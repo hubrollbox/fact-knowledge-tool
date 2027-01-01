@@ -100,7 +100,7 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
       onOpenChange(false);
     } catch (error) {
       console.error('[Lex] Falha ao criar processo:', error);
-      toast.error('Não foi possível criar o processo', {
+      toast.error('Não foi possível criar o dossier', {
         description: getCreateErrorMessage(error),
         duration: 8000,
       });
@@ -113,7 +113,7 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>Novo Processo</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>Novo dossier jurídico</DialogTitle></DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="titulo">Título *</Label>
@@ -121,7 +121,7 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="tipo-dossier">Tipo de dossier *</Label>
-            <Select value={tipoDossier} onValueChange={setTipoDossier}>
+            <Select value={tipoDossier} onValueChange={(value) => { setTipoDossier(value); if (value !== 'processo_judicial_administrativo') { setTipo('civel'); setTribunal(''); } }}>
               <SelectTrigger id="tipo-dossier"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {tiposDossier.map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
