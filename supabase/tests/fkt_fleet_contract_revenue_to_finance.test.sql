@@ -75,7 +75,7 @@ SELECT lives_ok($sql$
     'f9960000-0000-4000-8000-000000000001',
     'f9980000-0000-4000-8000-000000000001',
     'f9990000-0000-4000-8000-000000000001',
-    'Renda contratual acordada',100,'EUR','2026-12-31'
+    'Renda contratual acordada',100,'EUR','2027-12-31'
   )
 $sql$, 'Owner regista um compromisso de receita a partir da versão contratual');
 
@@ -109,7 +109,7 @@ SELECT lives_ok($sql$
     (SELECT id FROM public.finance_items WHERE source_module='fleet'
       AND source_record_id='f9930000-0000-4000-8000-000000000001'),
     'f9940000-0000-4000-8000-000000000001',
-    40,'2026-12-15',NULL
+    40,'2027-12-15',NULL
   )
 $sql$, 'Recebimento parcial do compromisso contratual é aceite');
 
@@ -129,7 +129,7 @@ SELECT lives_ok($sql$
     (SELECT id FROM public.finance_items WHERE source_module='fleet'
       AND source_record_id='f9930000-0000-4000-8000-000000000001'),
     'f9940000-0000-4000-8000-000000000001',
-    60,'2026-12-16',NULL
+    60,'2027-12-16',NULL
   )
 $sql$, 'Recebimento final do saldo contratual é aceite');
 
@@ -148,7 +148,7 @@ SELECT throws_ok($sql$
     (SELECT id FROM public.finance_items WHERE source_module='fleet'
       AND source_record_id='f9930000-0000-4000-8000-000000000001'),
     'f9940000-0000-4000-8000-000000000001',
-    0.01,'2026-12-17',NULL
+    0.01,'2027-12-17',NULL
   )
 $sql$, '22023', NULL, 'A Tesouraria impede receber acima do valor contratual');
 
