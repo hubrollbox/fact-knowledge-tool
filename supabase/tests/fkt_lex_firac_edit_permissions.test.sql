@@ -50,6 +50,7 @@ END;
 $$ $test$, 'FKT Lex FIRAC updates are workspace-scoped and conclusions remain immutable');
 
 SELECT extensions.lives_ok($test$ DO $
+DO $$
 DECLARE
   _definition text;
   _default text;
@@ -78,7 +79,7 @@ BEGIN
     RAISE EXCEPTION 'Fact nature constraint must distinguish facto and inferencia';
   END IF;
 END;
-$ $test$, 'Fact nature distinguishes facts from inferences with a safe default');
+$$ $test$, 'Fact nature distinguishes facts from inferences with a safe default');
 
 SELECT * FROM finish();
 ROLLBACK;
