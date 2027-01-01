@@ -44,7 +44,7 @@ export function useUpdateParte(processoId: string) {
   return useMutation({
     mutationFn: async ({ id, changes }: {
       id: string;
-      changes: Partial<Pick<ParteInsert, 'nome' | 'tipo' | 'nif' | 'contacto' | 'mandatario' | 'notas' | 'cliente_id'>>;
+      changes: Partial<Pick<ParteInsert, 'nome' | 'tipo' | 'nif' | 'contacto' | 'mandatario' | 'notas' | 'cliente_id' | 'core_entity_id'>>;
     }) => {
       const { data, error } = await supabase.from('juridico_partes')
         .update(changes)
