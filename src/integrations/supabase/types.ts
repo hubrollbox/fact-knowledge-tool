@@ -9003,6 +9003,45 @@ export type Database = {
           },
         ]
       }
+      juridico_registo_alteracoes: {
+        Row: {
+          actor_id: string | null
+          entidade: string
+          estado_anterior: Json | null
+          estado_novo: Json | null
+          id: string
+          ocorrido_em: string
+          operacao: string
+          processo_id: string
+          registo_id: string
+          workspace_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          entidade: string
+          estado_anterior?: Json | null
+          estado_novo?: Json | null
+          id?: string
+          ocorrido_em?: string
+          operacao: string
+          processo_id: string
+          registo_id: string
+          workspace_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          entidade?: string
+          estado_anterior?: Json | null
+          estado_novo?: Json | null
+          id?: string
+          ocorrido_em?: string
+          operacao?: string
+          processo_id?: string
+          registo_id?: string
+          workspace_id?: string
+        }
+        Relationships: []
+      }
       juridico_conclusoes_eventos: {
         Row: {
           actor_id: string
