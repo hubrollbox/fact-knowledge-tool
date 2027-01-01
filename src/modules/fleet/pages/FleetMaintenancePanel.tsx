@@ -12,7 +12,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { QueryState } from '@/components/common/QueryState';
 import { toast } from 'sonner';
 import { buildFleetMaintenanceCsv } from '../lib/buildFleetMaintenanceCsv';
-import { buildFleetMaintenanceCsv } from '../lib/buildFleetMaintenanceCsv';
 
 type AssetOption = { id: string; display_name: string; counter_unit: string | null };
 type MaintenancePlan = {
@@ -251,7 +250,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
     link.download = 'fkt-fleet-manutencao-filtrada-' + new Date().toISOString().slice(0, 10) + '.csv';
     link.click();
     URL.revokeObjectURL(url);
-  };;
+  };
   const today = localDateValue(new Date());
   const upcomingLimit = new Date();
   upcomingLimit.setDate(upcomingLimit.getDate() + 30);
