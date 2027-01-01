@@ -25,8 +25,12 @@ export function PublicHeader() {
               <Link to="/sobre" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Sobre</Link>
               <Link to="/como-funciona" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Ver como funciona</Link>
               <Link to="/novidades" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Novidades</Link>
-              <Link to="/portal-info" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Portal</Link>
-              <Link to="/portal" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Aceder ao Portal</Link>
+              <div className="group/portal relative">
+                <Link to="/portal-info" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Portal</Link>
+                <div className="absolute left-full top-0 hidden min-w-40 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md group-hover/portal:block group-focus-within/portal:block">
+                  <Link to="/portal" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Aceder ao Portal</Link>
+                </div>
+              </div>
             </div>
           </div>
           <div className="group relative">
@@ -60,7 +64,7 @@ export function PublicHeader() {
                 <SheetClose asChild><Link to="/como-funciona" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Ver como funciona</Link></SheetClose>
                 <SheetClose asChild><Link to="/novidades" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Novidades</Link></SheetClose>
                 <SheetClose asChild><Link to="/portal-info" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Portal</Link></SheetClose>
-                <SheetClose asChild><Link to="/portal" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Aceder ao Portal</Link></SheetClose>
+                <SheetClose asChild><Link to="/portal" className="rounded-md py-2 pl-10 text-sm text-muted-foreground hover:bg-accent">Aceder ao Portal</Link></SheetClose>
                 <SheetClose asChild><Link to="/aplicacoes" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Aplicações</Link></SheetClose>
                 <SheetClose asChild><Link to="/aplicacoes/addons" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Add-ons</Link></SheetClose>
                 <SheetClose asChild><Link to="/precos" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Preços</Link></SheetClose>
