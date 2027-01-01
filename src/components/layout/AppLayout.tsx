@@ -58,14 +58,14 @@ const reportsItem: NavigationItem = { label: 'Central de Impressões', href: '/r
 
 const moduleNavigation: Record<string, { primary: NavigationItem; links: NavigationItem[] }> = {
   obras: {
-    primary: { label: 'Obras', href: '/obras', icon: HardHat, exact: true },
+    primary: { label: 'Obras', href: '/orientacao-modulo/obras', icon: HardHat, exact: true },
     links: [
       { label: 'Fila de ações', href: '/obras/acoes', icon: ListChecks, exact: true },
       { label: 'Modelos de formulários', href: '/obras/formularios', icon: ClipboardCheck, exact: true },
     ],
   },
   inspect: {
-    primary: { label: 'Inspecção', href: '/inspect', icon: ClipboardCheck, exact: true },
+    primary: { label: 'Inspecção', href: '/orientacao-modulo/inspect', icon: ClipboardCheck, exact: true },
     links: [
       { label: 'Auditorias', href: '/inspect/auditorias', icon: ClipboardList, exact: true },
       { label: 'Não conformidades', href: '/inspect/nao-conformidades', icon: ListChecks, exact: true },
@@ -76,15 +76,15 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
     ],
   },
   juridico: {
-    primary: { label: 'Jurídico', href: '/juridico', icon: Scale, exact: true },
+    primary: { label: 'Jurídico', href: '/orientacao-modulo/juridico', icon: Scale, exact: true },
     links: [],
   },
   perito: {
-    primary: { label: 'Vistoria', href: '/perito', icon: ClipboardList, exact: true },
+    primary: { label: 'Vistoria', href: '/orientacao-modulo/perito', icon: ClipboardList, exact: true },
     links: [],
   },
   canil: {
-    primary: { label: 'Veterinária', href: '/canil', icon: Dog, exact: true },
+    primary: { label: 'Veterinária', href: '/orientacao-modulo/canil', icon: Dog, exact: true },
     links: [
       { label: 'Agenda', href: '/canil/agenda', icon: Calendar, exact: true },
       { label: 'Ocupação', href: '/canil/ocupacao', icon: Calendar, exact: true },
@@ -93,11 +93,11 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
     ],
   },
   compliance: {
-    primary: { label: 'Conformidade', href: '/compliance', icon: ShieldCheck, exact: true },
+    primary: { label: 'Conformidade', href: '/orientacao-modulo/compliance', icon: ShieldCheck, exact: true },
     links: [],
   },
   fleet: {
-    primary: { label: 'Frotas', href: '/fleet', icon: CarFront, exact: true },
+    primary: { label: 'Frotas', href: '/orientacao-modulo/fleet', icon: CarFront, exact: true },
     links: [
       { label: 'Viaturas e activos', href: '/fleet/assets', icon: CarFront, exact: true },
       { label: 'Pessoas e afectações', href: '/fleet/people', icon: UserCircle, exact: true },
