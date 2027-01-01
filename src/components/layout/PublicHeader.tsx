@@ -24,7 +24,6 @@ export function PublicHeader() {
             <div className="absolute left-0 top-full z-50 hidden min-w-36 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md group-hover:block group-focus-within:block">
               <Link to="/sobre" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Sobre</Link>
               <Link to="/como-funciona" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Como funciona</Link>
-              <Link to="/novidades" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Disponibilidade</Link>
               <div className="group/portal relative">
                 <Link to="/portal-info" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Portal</Link>
                 <div className="absolute left-full top-0 hidden min-w-40 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md group-hover/portal:block group-focus-within/portal:block">
