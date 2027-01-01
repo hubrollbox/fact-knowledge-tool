@@ -5,9 +5,10 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import type { ModuloSlug } from '@/types/modulos';
 
 type ReportArea = {
-  slug: string;
+  slug: ModuloSlug;
   title: string;
   description: string;
   href: string;

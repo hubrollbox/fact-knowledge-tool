@@ -25,7 +25,7 @@ describe('Fixed Works demo photo uploader ownership', () => {
       GRANT INSERT ON storage.objects TO authenticated, anon;
       ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
     `);
-    await db.exec(readFileSync('supabase/migrations/20261226181000_bind_works_demo_photo_to_uploader.sql', 'utf8'));
+    await db.exec(readFileSync('supabase/migrations/20270101022224_142c5872-e838-48c0-aaf2-4ef474a96ee3.sql', 'utf8'));
     await db.query('INSERT INTO public.workspaces VALUES ($1,$2,$3)', [workspace, owner, 'FKT Demo Workspace']);
     await db.query('INSERT INTO public.workspace_modules VALUES ($1,$2,true)', [workspace, 'obras']);
   });
