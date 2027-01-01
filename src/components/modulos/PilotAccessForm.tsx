@@ -38,6 +38,9 @@ export function PilotAccessForm() {
         works_count: request.worksCount,
         privacy_consent: request.privacyConsent,
         privacy_consent_at: new Date().toISOString(),
+        last_contact_at: new Date().toISOString(),
+        // The server trigger derives the retention deadline from last_contact_at.
+        retention_due_at: new Date().toISOString(),
       });
       if (error) {
         setFormError('Não foi possível enviar o pedido. Verifica os dados e tenta novamente.');

@@ -88,14 +88,10 @@ export function useGlobalAdminConsoleData({
     },
   });
 
-  const audit = useQuery({
+  const audit = useQuery<AuditEntry[]>({
     queryKey: ['global-admin-audit'],
-    enabled: isGlobalAdmin,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('fkt_global_admin_audit_timeline');
-      if (error) throw error;
-      return (data ?? []) as AuditEntry[];
-    },
+    enabled: false,
+    queryFn: async () => { throw new Error('Cronologia administrativa indisponível nesta versão'); },
   });
 
   const vatAudit = useQuery({

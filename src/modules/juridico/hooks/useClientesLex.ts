@@ -55,16 +55,11 @@ export function useClientesLex() {
     queryFn: async () => {
       if (!workspaceId) return [];
       const { data, error } = await supabase.from('juridico_clientes')
-        .select('id,nome,nif,contacto,email,notas,core_entity_id,core_entities(entity_type)')
+        .select('id,nome,nif,contacto,email,notas')
         .eq('workspace_id', workspaceId)
         .order('nome');
       if (error) throw error;
-      return (data ?? []).map(cliente => {
-        const linkedEntity = Array.isArray(cliente.core_entities)
-          ? cliente.core_entities[0]
-          : cliente.core_entities;
-        return { ...cliente, entity_type: linkedEntity?.entity_type === 'person' ? 'person' as const : linkedEntity?.entity_type === 'organization' ? 'organization' as const : '' as const };
-      });
+      return (data ?? []).map(cliente => ({ ...cliente, entity_type: '' as const, core_entity_id: null }));
     },
     enabled: !!workspaceId,
   });
@@ -78,20 +73,7 @@ export function useCreateClienteLex() {
       if (!workspaceId) throw new Error('Sem workspace activo');
       const nome = input.nome.trim();
       if (!nome) throw new Error('O nome do cliente é obrigatório');
-      const { data, error } = await supabase.rpc('save_fkt_lex_client_entity', {
-        p_workspace_id: workspaceId,
-        p_cliente_id: null,
-        p_entity_type: input.entity_type,
-        p_nome: nome,
-        p_nif: clean(input.nif),
-        p_email: clean(input.email),
-        p_contacto: clean(input.contacto),
-        p_notas: clean(input.notas),
-      });
-      if (error) throw error;
-      const saved = data?.[0];
-      if (!saved) throw new Error('A operação não devolveu a ficha criada');
-      return saved;
+      throw new Error('A ligação de clientes ao cadastro Core não está disponível nesta versão');
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_clientes', workspaceId] }),
   });
@@ -112,9 +94,9 @@ export function usePesquisarConflitosLex() {
       const [entitiesName, entitiesNif, clientsName, partsName, clientsNif, partsNif] = await Promise.all([
         supabase.from('core_entities').select('id,name,tax_id').eq('workspace_id', workspaceId).ilike('name', `%${termo}%`).limit(50),
         supabase.from('core_entities').select('id,name,tax_id').eq('workspace_id', workspaceId).eq('tax_id', termo).limit(50),
-        supabase.from('juridico_clientes').select('id,nome,nif,core_entity_id').eq('workspace_id', workspaceId).ilike('nome', `%${termo}%`).limit(50),
+        supabase.from('juridico_clientes').select('id,nome,nif').eq('workspace_id', workspaceId).ilike('nome', `%${termo}%`).limit(50),
         supabase.from('juridico_partes').select('id,nome,nif,processo_id,juridico_processos(titulo)').eq('workspace_id', workspaceId).ilike('nome', `%${termo}%`).limit(50),
-        supabase.from('juridico_clientes').select('id,nome,nif,core_entity_id').eq('workspace_id', workspaceId).eq('nif', termo).limit(50),
+        supabase.from('juridico_clientes').select('id,nome,nif').eq('workspace_id', workspaceId).eq('nif', termo).limit(50),
         supabase.from('juridico_partes').select('id,nome,nif,processo_id,juridico_processos(titulo)').eq('workspace_id', workspaceId).eq('nif', termo).limit(50),
       ]);
       for (const result of [entitiesName, entitiesNif, clientsName, partsName, clientsNif, partsNif]) {
@@ -128,7 +110,7 @@ export function usePesquisarConflitosLex() {
         });
       }
       for (const client of [...(clientsName.data ?? []), ...(clientsNif.data ?? [])]) {
-        const key = client.core_entity_id ? `entity:${client.core_entity_id}` : `cliente:${client.id}`;
+        const key = `cliente:${client.id}`;
         byId.set(key, { tipo: 'cliente', id: client.id, nome: client.nome, nif: client.nif });
       }
       for (const item of [...(partsName.data ?? []), ...(partsNif.data ?? [])]) {
@@ -155,20 +137,7 @@ export function useUpdateClienteLex() {
       if (!workspaceId) throw new Error('Sem workspace activo');
       const nome = changes.nome.trim();
       if (!nome) throw new Error('O nome do cliente é obrigatório');
-      const { data, error } = await supabase.rpc('save_fkt_lex_client_entity', {
-        p_workspace_id: workspaceId,
-        p_cliente_id: id,
-        p_entity_type: changes.entity_type,
-        p_nome: nome,
-        p_nif: clean(changes.nif),
-        p_email: clean(changes.email),
-        p_contacto: clean(changes.contacto),
-        p_notas: clean(changes.notas),
-      });
-      if (error) throw error;
-      const saved = data?.[0];
-      if (!saved) throw new Error('A operação não devolveu a ficha actualizada');
-      return saved;
+      throw new Error('A ligação de clientes ao cadastro Core não está disponível nesta versão');
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_clientes', workspaceId] }),
   });

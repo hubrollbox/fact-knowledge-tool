@@ -25,8 +25,6 @@ import { useAnimal, useUpdateAnimal } from '../hooks/useAnimais';
 import { useRegistosClinicos } from '../hooks/useClinico';
 import { useNinhadasDoAnimal } from '../hooks/useNinhadas';
 import { useReservasDoAnimal } from '../hooks/useReservasDoAnimal';
-import { useHistoricoLongitudinal } from '../hooks/useHistoricoLongitudinal';
-import { useEventosReprodutivosDoAnimal } from '../hooks/useEventosReprodutivos';
 import { filtrarEventosCronologia, ordenarEventosCronologia, type EventoCronologia, type TipoEventoCronologia } from '../lib/cronologia';
 import { RegistoClinicoForm } from '../components/RegistoClinicoForm';
 import { toast } from '@/hooks/use-toast';
@@ -71,8 +69,6 @@ export function AnimalDetail() {
   const { data: registos, isLoading: registosLoading, isError: registosError, refetch: refetchRegistos } = useRegistosClinicos(id);
   const { data: ninhadas, isLoading: ninhadasLoading, isError: ninhadasError, refetch: refetchNinhadas } = useNinhadasDoAnimal(id);
   const { data: reservas, isLoading: reservasLoading, isError: reservasError, refetch: refetchReservas } = useReservasDoAnimal(id);
-  const { data: historico, isLoading: historicoLoading, isError: historicoError, refetch: refetchHistorico } = useHistoricoLongitudinal(id);
-  const { data: eventosReprodutivos, isLoading: reproducaoLoading, isError: reproducaoError, refetch: refetchReproducao } = useEventosReprodutivosDoAnimal(id);
   const [activeTab, setActiveTab] = useState('cronologia');
   const [tipoCronologia, setTipoCronologia] = useState<EventoCronologia['tipo'] | 'todos'>('todos');
   const [dataDesde, setDataDesde] = useState('');
@@ -114,50 +110,9 @@ export function AnimalDetail() {
       items.push({ id: 'saida-' + r.id, tipo: 'estadia', titulo: 'Saída prevista da estadia', dataAcontecimento: null, dataRegisto: r.created_at ?? null, dataIndicada: r.data_saida ?? null, detalhe, origem: 'Alojamento', destino: 'agenda', estado: r.estado ?? null });
     });
     (registos ?? []).forEach((r) => items.push({ id: 'clinico-' + r.id, tipo: 'sanitario', titulo: r.tipo ? 'Registo sanitário: ' + r.tipo : 'Registo sanitário', dataAcontecimento: r.data_registo ?? null, dataRegisto: r.created_at ?? null, dataIndicada: r.data_proxima ?? null, detalhe: [r.descricao, r.produto, r.veterinario].filter(Boolean).join(' · ') || 'Sem descrição adicional', origem: 'Historial clínico', destino: 'clinico', estado: r.estado_acompanhamento ?? null }));
-    (eventosReprodutivos ?? []).forEach((evento) => {
-      const animalPrincipal = evento.animal_id === id;
-      const tipo = evento.tipo === 'cio_inicio' ? 'Início de cio'
-        : evento.tipo === 'cio_fim' ? 'Fim de cio'
-        : evento.tipo === 'acasalamento' ? 'Acasalamento'
-        : evento.tipo === 'gestacao_confirmada' ? 'Gestação confirmada'
-        : evento.tipo === 'nao_gestante' ? 'Não gestante'
-        : 'Acompanhamento terminado';
-      const detalheAnimal = animalPrincipal
-        ? (evento.parceiro?.nome ? 'Parceiro: ' + evento.parceiro.nome : 'Animal principal')
-        : 'Fêmea: ' + (evento.animal?.nome ?? 'não identificada');
-      items.push({
-        id: 'reproducao-' + evento.id,
-        tipo: 'reproducao',
-        titulo: 'Reprodução: ' + tipo,
-        dataAcontecimento: evento.data_evento,
-        dataRegisto: evento.created_at,
-        dataIndicada: evento.data_prevista ?? null,
-        detalhe: [detalheAnimal, evento.observacoes].filter(Boolean).join(' · '),
-        origem: 'Reprodução',
-        destino: 'reproducao',
-        referenciaId: evento.id,
-      });
-    });
-    (historico ?? []).filter((h) => h.evento !== 'created').forEach((h) => {
-      const tipoEntidade = h.entidade === 'animal' ? 'Ficha do animal' : 'Registo clínico';
-      const acao = h.evento === 'created' ? 'criado' : h.evento === 'updated' ? 'alterado' : h.evento === 'archived' ? 'arquivado' : h.evento === 'restored' ? 'restaurado' : 'eliminado';
-      const apagado = h.evento === 'deleted';
-      items.push({
-        id: 'historico-' + h.id,
-        tipo: 'alteracao',
-        titulo: tipoEntidade + ' ' + acao,
-        dataAcontecimento: h.occurred_at.slice(0, 10),
-        dataRegisto: h.occurred_at,
-        dataIndicada: null,
-        detalhe: resumirHistorico(h.valores_anteriores, h.valores_novos, apagado),
-        origem: 'Histórico de alterações',
-        destino: apagado && h.entidade === 'registo_clinico' ? 'sem-registo' : h.entidade === 'animal' ? 'ficha' : 'clinico',
-        referenciaId: h.entidade === 'animal' ? 'nascimento-' + animal?.id : 'clinico-' + h.entidade_id,
-        estado: acao,
-      });
-    });
     return ordenarEventosCronologia(items);
-  }, [animal, ninhadas, reservas, registos, historico, eventosReprodutivos, id]);
+  }, [animal, ninhadas, reservas, registos, id]);
+  // Longitudinal and reproductive history pending the connected schema.
   const eventosFiltrados = filtrarEventosCronologia(eventos, tipoCronologia, dataDesde, dataAte);
   const registosClinicosFiltrados = useMemo(() => (registos ?? []).filter((registo) => {
     if (tipoClinico !== 'todos' && registo.tipo !== tipoClinico) return false;
@@ -166,8 +121,8 @@ export function AnimalDetail() {
     if (dataClinicoAte && registo.data_registo > dataClinicoAte) return false;
     return true;
   }), [registos, tipoClinico, estadoClinico, dataClinicoDesde, dataClinicoAte]);
-  const cronologiaError = reservasError || ninhadasError || registosError || historicoError || reproducaoError;
-  const retryCronologia = () => void Promise.all([refetchReservas(), refetchNinhadas(), refetchRegistos(), refetchHistorico(), refetchReproducao()]);
+  const cronologiaError = reservasError || ninhadasError || registosError;
+  const retryCronologia = () => void Promise.all([refetchReservas(), refetchNinhadas(), refetchRegistos()]);
 
   useEffect(() => {
     if (!eventoSelecionado || (activeTab !== 'clinico' && activeTab !== 'ninhadas' && activeTab !== 'ficha')) return;
@@ -276,9 +231,9 @@ export function AnimalDetail() {
             <div className="space-y-1"><Label htmlFor="cronologia-ate">Até</Label><Input id="cronologia-ate" type="date" min={dataDesde || undefined} value={dataAte} onChange={(e) => setDataAte(e.target.value)} /></div>
             {(tipoCronologia !== "todos" || dataDesde || dataAte) && <Button variant="ghost" size="sm" onClick={() => { setTipoCronologia("todos"); setDataDesde(""); setDataAte(""); }}>Limpar filtros</Button>}
           </CardContent></Card>
-          {(reservasLoading || ninhadasLoading || registosLoading || historicoLoading || reproducaoLoading) && <p className="text-sm text-muted-foreground">A carregar acontecimentos…</p>}
+          {(reservasLoading || ninhadasLoading || registosLoading) && <p className="text-sm text-muted-foreground">A carregar acontecimentos…</p>}
           {cronologiaError && <div className="flex flex-wrap items-center gap-3 text-sm text-destructive"><span>Não foi possível carregar todos os acontecimentos da cronologia.</span><Button variant="outline" size="sm" onClick={retryCronologia}>Tentar novamente</Button></div>}
-          {!cronologiaError && !reservasLoading && !ninhadasLoading && !registosLoading && !historicoLoading && !reproducaoLoading && !eventosFiltrados.length ? <p className="text-sm text-muted-foreground">Não existem acontecimentos para os filtros seleccionados.</p> : (
+          {!cronologiaError && !reservasLoading && !ninhadasLoading && !registosLoading && !eventosFiltrados.length ? <p className="text-sm text-muted-foreground">Não existem acontecimentos para os filtros seleccionados.</p> : (
             <div className="space-y-3">{eventosFiltrados.map((evento) => <Card key={evento.id}><CardContent className="flex flex-wrap items-start justify-between gap-3 p-4">
               <div className="min-w-0 flex-1 space-y-1"><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{evento.origem}</Badge><span className="font-medium">{evento.titulo}</span>{evento.estado && <Badge variant="secondary">{evento.estado}</Badge>}</div>
                 <p className="text-sm text-muted-foreground">{evento.detalhe}</p><div className="space-y-0.5 text-xs text-muted-foreground">

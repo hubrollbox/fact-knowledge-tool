@@ -17,10 +17,6 @@ export type Ninhada = Database['public']['Tables']['canil_ninhadas']['Row'];
 export type NinhadaInsert = Database['public']['Tables']['canil_ninhadas']['Insert'];
 export type NinhadaUpdate = Omit<Database['public']['Tables']['canil_ninhadas']['Update'], 'workspace_id'>;
 
-export type EventoReprodutivo = Database['public']['Tables']['canil_eventos_reprodutivos']['Row'];
-export type EventoReprodutivoInsert = Omit<Database['public']['Tables']['canil_eventos_reprodutivos']['Insert'], 'workspace_id' | 'created_by' | 'updated_by'>;
-export type EventoReprodutivoUpdate = Omit<Database['public']['Tables']['canil_eventos_reprodutivos']['Update'], 'workspace_id' | 'created_by' | 'updated_by'>;
-export type EventoReprodutivoHistorico = Database['public']['Tables']['canil_eventos_reprodutivos_historico']['Row'];
 
 export type Reserva = Database['public']['Tables']['canil_reservas']['Row'];
 export type ReservaInsert = Database['public']['Tables']['canil_reservas']['Insert'];
@@ -32,6 +28,3 @@ export type NinhadaComProgenitores = Ninhada & {
   pai: Pick<Animal, 'id' | 'nome'> | null;
 };
 
-export type CachorroPesagem = Database['public']['Tables']['canil_cachorro_pesagens']['Row'];
-export type CachorroPesagemInsert = Omit<Database['public']['Tables']['canil_cachorro_pesagens']['Insert'], 'workspace_id' | 'created_by'>;
-export type CachorroHistorico = Database['public']['Tables']['canil_cachorro_historico']['Row'];
