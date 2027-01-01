@@ -45,8 +45,8 @@ describe('Preços e utilização — FKT', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
     const main = screen.getByRole('main');
-    expect(main).toHaveTextContent(/equivalente a 10 mensalidades/i);
-    expect(main).toHaveTextContent(/2 meses sem cobrança/i);
+    expect(main).toHaveTextContent(/modalidade anual corresponde ao pagamento de 10 mensalidades/i);
+    expect(main).toHaveTextContent(/2 mensalidades sem cobrança/i);
   });
 
   it('mantém o Core gratuito e não o apresenta como período experimental', () => {
