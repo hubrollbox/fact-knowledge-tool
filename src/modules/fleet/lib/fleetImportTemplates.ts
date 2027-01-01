@@ -1,5 +1,5 @@
 const templates = {
-  assets: ['Designação;Matrícula;Referência interna;Marca;Modelo;Ano de fabrico;VIN;Número de série;Fonte de energia'],
+  assets: ['Designação;Matrícula;Referência interna;Marca;Modelo;Ano de fabrico;VIN;Número de série;Fonte de energia;Unidade do contador'],
   people: ['Nome;Email;Telefone'],
   assignments: ['Activo;Pessoa;Data início;Tipo'],
   contracts: ['Contraparte;Tipo;Referência;Estado;Início;Fim;Resumo;Notas'],
@@ -9,7 +9,7 @@ const templates = {
 const examples = {
   assets: [
     templates.assets[0],
-    '"Viatura demonstração FKT";"00-DEMO-01";"DEMO-VEIC-01";"Toyota";"Corolla";"2022";"VIN-DEMO-0001";"SERIE-DEMO-0001";"Híbrido"',
+    '"Viatura demonstração FKT";"00-DEMO-01";"DEMO-VEIC-01";"Toyota";"Corolla";"2022";"VIN-DEMO-0001";"SERIE-DEMO-0001";"Híbrido";"km"',
   ],
   people: [
     templates.people[0],
