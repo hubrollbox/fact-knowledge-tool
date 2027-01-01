@@ -248,7 +248,7 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
                         const tab = kind === 'fact' ? 'factos' : kind === 'question' ? 'questoes' : kind === 'application' ? 'analise' : 'conclusoes';
                         const anchor = kind === 'fact' ? `facto-${gap.recordId}` : kind === 'question' ? `questao-${gap.recordId}` : kind === 'application' ? `aplicacao-${gap.recordId}` : null;
                         if (anchor) onNavigate(tab, anchor);
-                        else onNavigate(tab, '');
+                        else onNavigate(tab, `conclusao-${gap.recordId}`);
                       }}
                     >
                       Abrir registo
