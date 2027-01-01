@@ -20,7 +20,7 @@ export function buildFleetMaintenanceCsv(
 ): string {
   const cell = (value: string | number | null | undefined) => {
     let text = value == null ? '' : String(value);
-    if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+    if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
     return '"' + text.replace(/"/g, '""') + '"';
   };
   const headers = [
@@ -37,7 +37,7 @@ export function buildFleetMaintenanceCsv(
   const rows = plans.map(plan => {
     const asset = assetsById.get(plan.asset_id);
     return [
-      asset?.display_name ?? 'Activo',
+      asset?.display_name ?? 'Activo não encontrado',
       plan.title,
       plan.due_date,
       plan.due_odometer,
@@ -48,5 +48,5 @@ export function buildFleetMaintenanceCsv(
       plan.notes,
     ];
   });
-  return '\uFEFF' + [headers, ...rows].map(row => row.map(cell).join(';')).join('\\r\\n');
+  return '\uFEFF' + [headers, ...rows].map(row => row.map(cell).join(';')).join('\r\n');
 }
