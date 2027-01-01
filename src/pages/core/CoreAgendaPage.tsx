@@ -311,8 +311,6 @@ export default function CoreAgendaPage() {
         breadcrumbs={[{ label: 'FKT Core', href: '/dashboard' }, { label: 'Agenda' }]}
       />
 
-      <CountdownWidgetsBoard />
-
       {!workspace && !workspaceLoading ? (
         <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">
           Seleccione ou configure um espaço de trabalho para consultar a agenda.
@@ -346,10 +344,8 @@ export default function CoreAgendaPage() {
                   </CardContent>
                 </Card>
               ))}
-            </section>
-          )}
-
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.85fr)] xl:items-start">
+          <div className="grid gap-5 xl:grid-cols-2 xl:items-start">
+            <div className="min-w-0 space-y-5">
           <section className="min-w-0 space-y-3" aria-label="Calendário">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold capitalize">{monthLabel}</h2>
@@ -395,6 +391,32 @@ export default function CoreAgendaPage() {
               </CardContent></Card>
             ))}
           </section>
+            </div>
+            <div className="min-w-0 space-y-5">
+              <CountdownWidgetsBoard />
+              {overdue.length > 0 && (
+                <section className="space-y-3" aria-labelledby="agenda-overdue">
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4 text-destructive" aria-hidden="true" />
+                    <h2 id="agenda-overdue" className="font-semibold">Prazos ultrapassados</h2>
+                    <span className="text-sm text-muted-foreground">{overdue.length}</span>
+                  </div>
+                  {overdue.map((item) => (
+                    <Card key={item.id} className="border-destructive/30">
+                      <CardContent className="flex items-center gap-3 p-3">
+                        <AreaIcon area={item.area} />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium">{item.title}</p>
+                          <p className="text-xs text-destructive">{formatDate(item.date)} · {item.area} · {item.kind}</p>
+                          {item.area === 'Tarefa' && <p className="text-xs text-muted-foreground">Responsável: {item.assignee_name ?? 'Sem responsável'}</p>}
+                        </div>
+                        {item.href && <Link className="text-sm font-medium text-primary hover:underline" to={item.href}>Abrir</Link>}
+                      </CardContent>
+                    </Card>
+                  ))}
+                </section>
+              )}
+            </div>
           </div>
         </div>
       )}
