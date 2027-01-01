@@ -5,7 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { GlobalAdminOverview } from '@/components/admin/GlobalAdminOverview';
@@ -131,8 +131,6 @@ export default function GlobalAdminConsole() {
       </div>
       {!isAdminTab(area ?? null) ? <Navigate to="/admin/operacao" replace /> : null}
       <Tabs value={activeTab} className="min-w-0">
-        <TabsList aria-label="Áreas da Administração FKT" className="hidden">
-
         <TabsContent value="operacao" className="mt-6 space-y-6">
           <header>
             <h2 className="text-lg font-semibold">Operação diária</h2>
