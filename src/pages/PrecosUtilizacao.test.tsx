@@ -56,6 +56,8 @@ describe('Preços e utilização — FKT', () => {
     expect(main).toHaveTextContent(/FKT Core é gratuito/i);
     expect(main).toHaveTextContent(/Sem período experimental/i);
     expect(main).toHaveTextContent(/12 meses consecutivos sem actividade funcional/i);
+    expect(main).toHaveTextContent(/não existe contratação, checkout ou pagamento online/i);
+    expect(main).toHaveTextContent(/Iniciar sessão, navegar ou consultar informação não reinicia esse prazo/i);
   });
 
   it('explica que os módulos são add-ons e o armazenamento adicional é transversal', () => {
