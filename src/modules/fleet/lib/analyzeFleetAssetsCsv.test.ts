@@ -4,7 +4,7 @@ import { parseFleetCsv } from './parseFleetCsv';
 
 describe('analyzeFleetAssetsCsv', () => {
   it('maps Portuguese and English asset headers independently of activity reports', () => {
-    const preview = parseFleetCsv('Designação;Matrícula;Marca;Modelo;Ano;VIN;Número de série;Combustível\nCarrinha 1;AA-00-AA;Ford;Transit;2022;VF1AAAAA;SERIE-01;Gasóleo');
+    const preview = parseFleetCsv('Designação;Matrícula;Marca;Modelo;Ano;VIN;Número de série;Combustível;Unidade do contador\nCarrinha 1;AA-00-AA;Ford;Transit;2022;VF1AAAAA;SERIE-01;Gasóleo;km');
     expect(analyzeFleetAssetsCsv(preview).suggestedMapping).toEqual({
       display_name: 0,
       registration_number: 1,
@@ -14,6 +14,15 @@ describe('analyzeFleetAssetsCsv', () => {
       vin: 5,
       serial_number: 6,
       energy_source: 7,
+      counter_unit: 8,
+    });
+  });
+
+  it('maps the English counter unit header', () => {
+    const preview = parseFleetCsv('Asset name;Counter unit\nGenerator;hours');
+    expect(analyzeFleetAssetsCsv(preview).suggestedMapping).toEqual({
+      display_name: 0,
+      counter_unit: 1,
     });
   });
 
