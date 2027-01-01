@@ -1,7 +1,7 @@
 import { BookOpen, ArrowRight, HardHat, ClipboardCheck, Scale, ClipboardList, Dog, ShieldCheck, CarFront } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { getModulo } from '@/data/modulos';
 
 const modules = {
   obras: { title: 'Obras', description: 'Gestão e acompanhamento técnico de obras, actividades e evidências.', intro: 'A área de Obras organiza a informação e o acompanhamento da execução. Seleccione abaixo a operação que pretende realizar.', icon: HardHat, links: [{ title: 'Painel de obras', description: 'Consultar obras e aceder aos respectivos processos.', href: '/obras' }, { title: 'Fila de acções', description: 'Acompanhar acções e trabalho pendente.', href: '/orientacao-modulo/obras/acoes' }, { title: 'Modelos de formulários', description: 'Consultar e gerir modelos de registo.', href: '/orientacao-modulo/obras/formularios' }] },
@@ -41,11 +41,15 @@ export default function ModuleOrientationPage({ slug, area }: { slug: string; ar
   const areaPage = area ? areas[slug + '-' + area] : undefined;
   if (!page) return null;
   const Icon = page.icon;
+  const moduleDetails = getModulo(slug);
   if (areaPage) return <div className="space-y-6"><PageHeader title={areaPage.title} description={areaPage.description} /><div className="space-y-3"><div className="flex items-center gap-2"><BookOpen className="h-5 w-5" /><h2 className="font-semibold">Como funciona</h2></div><p className="text-sm text-muted-foreground">Siga este passo para consultar ou registar informação. As operações disponíveis dependem das permissões atribuídas no espaço de trabalho.</p><Link to={areaPage.destination} className="flex items-center gap-3 rounded-lg border p-4 text-sm font-medium transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">1</span><span className="flex-1">Abrir {areaPage.title}</span><ArrowRight className="h-4 w-4 text-muted-foreground" /></Link></div></div>;
   return <div className="space-y-6">
     <PageHeader title={page.title} description={page.description} />
-    <Card><CardHeader><CardTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5" />Como funciona</CardTitle><CardDescription>{page.intro}</CardDescription></CardHeader></Card>
-    <section aria-label={`Passos e áreas de ${page.title}`} className="divide-y rounded-lg border">
+    <section aria-label="Como funciona" className="space-y-2">
+      <div className="flex items-center gap-2"><BookOpen className="h-5 w-5" /><h2 className="font-semibold">Como funciona</h2></div>
+      <p className="text-sm text-muted-foreground">{page.intro}</p>
+    </section>
+    <section aria-label={`Áreas de ${page.title}`} className="divide-y rounded-lg border">
       {page.links.map((item, index) => <Link key={item.href} to={item.href} className="flex items-center gap-3 p-4 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold">{index + 1}</span>
         <Icon className="h-5 w-5 shrink-0 text-primary" />
@@ -53,5 +57,14 @@ export default function ModuleOrientationPage({ slug, area }: { slug: string; ar
         <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
       </Link>)}
     </section>
+    {moduleDetails?.fluxo && moduleDetails.fluxo.length > 0 && <section aria-label={`Percurso de utilização de ${page.title}`} className="space-y-3">
+      <h2 className="font-semibold">Percurso de utilização</h2>
+      <ol className="divide-y rounded-lg border">
+        {moduleDetails.fluxo.map((step, index) => <li key={step.titulo} className="flex items-start gap-3 p-4">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold">{index + 1}</span>
+          <span><span className="block text-sm font-medium">{step.titulo}</span><span className="mt-1 block text-sm text-muted-foreground">{step.descricao}</span></span>
+        </li>)}
+      </ol>
+    </section>}
   </div>;
 }
