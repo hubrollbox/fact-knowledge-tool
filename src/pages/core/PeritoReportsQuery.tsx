@@ -101,7 +101,7 @@ export function PeritoReportsQuery() {
     ? Object.entries(caseStatus)
     : kind === 'inspection'
       ? Object.entries(inspectionStatus)
-      : [...Object.entries(caseStatus), ...Object.entries(inspectionStatus)];
+      : [...new Map([...Object.entries(caseStatus), ...Object.entries(inspectionStatus)]).entries()];
   const headers = ['Tipo', 'Referência', 'Processo', 'Estado', 'Localidade', 'Morada', 'Data principal', 'Data secundária'];
   const exportCsv = () => {
     const csv = [headers, ...rows.map(row => [
