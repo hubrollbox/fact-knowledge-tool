@@ -93,6 +93,7 @@ DECLARE
   _entity_id uuid;
   _updated_entity_id uuid;
   _review_id uuid;
+  _second_review_id uuid;
   _process_id uuid;
   _second_process_id uuid;
   _parte_id uuid;
@@ -189,10 +190,17 @@ BEGIN
 
   -- The same canonical entity must be reusable in a different dossier,
   -- without creating a second Core identity or a cross-dossier participant link.
+  INSERT INTO public.juridico_conflito_pesquisas
+    (workspace_id,termo_pesquisa,resultados,decisao,nota_revisao)
+  VALUES
+    ('b2900000-0000-4000-8000-000000000001','Segunda revisão para o mesmo interveniente','[]'::jsonb,
+     'sem_correspondencia','Segunda revisão humana da fixture')
+  RETURNING id INTO _second_review_id;
+
   INSERT INTO public.juridico_processos
     (workspace_id,titulo,verificacao_conflito_id)
   VALUES
-    ('b2900000-0000-4000-8000-000000000001','Segundo dossier da mesma entidade',_review_id)
+    ('b2900000-0000-4000-8000-000000000001','Segundo dossier da mesma entidade',_second_review_id)
   RETURNING id INTO _second_process_id;
 
   INSERT INTO public.juridico_partes
