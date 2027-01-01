@@ -49,10 +49,14 @@ const organizationItems: NavigationItem[] = [
   { label: 'Assuntos', href: '/assuntos', icon: ClipboardList, exact: true },
 ];
 
-const financeItems: NavigationItem[] = [
-  { label: 'Tesouraria', href: '/finance', icon: Wallet, exact: true },
-  { label: 'Relatórios', href: '/relatorios', icon: FileText, exact: true },
+const financePrimary: NavigationItem = { label: 'Tesouraria', href: '/finance', icon: Wallet, exact: true };
+const financeLinks: NavigationItem[] = [
+  { label: 'Operação', href: '/finance?tab=operacao', icon: Wallet, exact: true },
+  { label: 'Contas', href: '/finance?tab=contas', icon: Building2, exact: true },
+  { label: 'Banco e documentos', href: '/finance?tab=banco', icon: Landmark, exact: true },
 ];
+const reportsItem: NavigationItem = { label: 'Relatórios', href: '/relatorios', icon: FileText, exact: true };
+const financeItems = [financePrimary, ...financeLinks, reportsItem];
 
 const moduleNavigation: Record<string, { primary: NavigationItem; links: NavigationItem[] }> = {
   obras: {
@@ -108,7 +112,11 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
   },
 };
 
-function itemIsActive(pathname: string, item: NavigationItem) {
+function itemIsActive(pathname: string, item: NavigationItem, search = '') {
+  if (item.href.startsWith('/finance?tab=')) {
+    const expectedTab = new URLSearchParams(item.href.split('?')[1]).get('tab');
+    return pathname === '/finance' && new URLSearchParams(search).get('tab') === expectedTab;
+  }
   if (item.href === '/dashboard') return pathname === '/dashboard';
 
   const module = Object.values(moduleNavigation).find(({ primary }) => primary.href === item.href);
@@ -200,8 +208,8 @@ export function AppLayout({ children }: AppLayoutProps) {
     return Array.from(groups.entries()).map(([label, items]) => ({ label, items }));
   }, [moduleCreateItems]);
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
-  const allSecondaryItems = [...workItems, tasksItem, ...informationItems, ...organizationItems, ...financeItems, ...allModuleItems, ...globalAdminItems];
-  const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
+  const allSecondaryItems = [...workItems, tasksItem, ...informationItems, ...organizationItems, financePrimary, ...financeLinks, reportsItem, ...allModuleItems, ...globalAdminItems];
+  const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item, location.search));
   const [openModules, setOpenModules] = useState<string[]>([]);
   const toggleModule = (slug: string) => setOpenModules(current =>
     current.includes(slug) ? current.filter(item => item !== slug) : [...current, slug]
@@ -214,7 +222,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     if (workItems.some(item => itemIsActive(path, item)) || itemIsActive(path, tasksItem)) groups.push('work');
     if (informationItems.some(item => itemIsActive(path, item))) groups.push('information');
     if (organizationItems.some(item => itemIsActive(path, item))) groups.push('organization');
-    if (financeItems.some(item => itemIsActive(path, item))) groups.push('finance');
+    if (path === '/finance' || path === '/relatorios') groups.push('finance');
 
     const activeModule = moduleGroups.find(group =>
       path === group.primary.href || path.startsWith(`${group.primary.href}/`)
@@ -283,7 +291,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   }, [dark]);
 
   const linkClass = (item: NavigationItem, compact = false) => ({ isActive }: { isActive: boolean }) => {
-    const active = isActive || itemIsActive(location.pathname, item);
+    const active = isActive || itemIsActive(location.pathname, item, location.search);
     return cn(
       'flex items-center rounded-md text-sm font-medium transition-colors',
       compact ? 'min-h-11 flex-col justify-center gap-1 px-1 text-[11px]' : 'gap-3 px-3 py-2.5',
@@ -294,7 +302,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   };
 
   const DesktopLink = ({ item }: { item: NavigationItem }) => {
-    const active = itemIsActive(location.pathname, item);
+    const active = itemIsActive(location.pathname, item, location.search);
     return (
     <NavLink to={item.href} end={item.exact} title={item.label} className={linkClass(item)}>
       <item.icon className="h-4 w-4 shrink-0" />
@@ -404,7 +412,21 @@ export function AppLayout({ children }: AppLayoutProps) {
             {openModules.includes("information") && informationItems.map(item => <DesktopLink key={item.href} item={item} />)}
             <div className="flex w-full min-w-0 flex-1 flex-row items-center gap-1"><NavLink to={organizationItems[0].href} title="Trabalho" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"><FolderKanban className="h-4 w-4 shrink-0" />{!sidebarCollapsed && <span className="truncate">Trabalho</span>}</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("organization")} aria-expanded={openModules.includes("organization")} aria-label="Expandir ou recolher Trabalho" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("organization") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
             {openModules.includes("organization") && organizationItems.map(item => <DesktopLink key={item.href} item={item} />)}
-            {financeItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            <section className="space-y-1">
+              <div className="flex min-w-0 items-center gap-1">
+                <NavLink to={financePrimary.href} end={financePrimary.exact} title={financePrimary.label} className={cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors', location.pathname === '/finance' ? 'bg-primary text-primary-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground')}>
+                  <financePrimary.icon className="h-4 w-4 shrink-0" />
+                  {!sidebarCollapsed && <span className="truncate">{financePrimary.label}</span>}
+                </NavLink>
+                {!sidebarCollapsed && <Button type="button" variant="ghost" size="icon" onClick={() => toggleModule('finance')} aria-expanded={openModules.includes('finance')} aria-label={openModules.includes('finance') ? 'Recolher Tesouraria' : 'Expandir Tesouraria'} className="h-8 w-8 shrink-0">
+                  {openModules.includes('finance') ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                </Button>}
+              </div>
+              {openModules.includes('finance') && !sidebarCollapsed && <div className="ml-4 space-y-1 border-l border-sidebar-border pl-3">
+                {financeLinks.map(item => <DesktopLink key={item.href} item={item} />)}
+              </div>}
+              <DesktopLink item={reportsItem} />
+            </section>
           </section>
           {moduleGroups.length > 0 && (
             <>
@@ -412,7 +434,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               {!sidebarCollapsed && <p className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Módulos</p>}
               {moduleGroups.map(group => {
                 const expanded = openModules.includes(group.slug);
-                const active = itemIsActive(location.pathname, group.primary) || group.links.some(item => itemIsActive(location.pathname, item));
+                const active = itemIsActive(location.pathname, group.primary, location.search) || group.links.some(item => itemIsActive(location.pathname, item, location.search));
                 return (
                   <section key={group.slug} className={cn('space-y-1', group.themeClass)}>
                     <div className="flex w-full min-w-0 items-center gap-1">
@@ -499,30 +521,36 @@ export function AppLayout({ children }: AppLayoutProps) {
             <div className="flex flex-row items-center gap-1"><NavLink to={informationItems[0].href} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"><Building2 className="h-4 w-4" />Registos</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("information")} aria-expanded={openModules.includes("information")} aria-label="Expandir ou recolher Registos" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("information") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
             {openModules.includes("information") && informationItems.map(item => (
               <NavLink key={item.href} to={item.href} end={item.exact}
-                className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item, location.search) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
                 <item.icon className="h-4 w-4" />{item.label}
               </NavLink>
             ))}
             <div className="flex flex-row items-center gap-1"><NavLink to={organizationItems[0].href} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"><FolderKanban className="h-4 w-4" />Trabalho</NavLink><Button type="button" variant="ghost" size="icon" onClick={() => toggleModule("organization")} aria-expanded={openModules.includes("organization")} aria-label="Expandir ou recolher Trabalho" className="ml-auto h-8 w-8 shrink-0">{openModules.includes("organization") ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</Button></div>
             {openModules.includes("organization") && organizationItems.map(item => (
               <NavLink key={item.href} to={item.href} end={item.exact}
-                className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item, location.search) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
                 <item.icon className="h-4 w-4" />{item.label}
               </NavLink>
             ))}
-            {financeItems.map(item => (
-              <NavLink key={item.href} to={item.href} end={item.exact}
-                className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
-                <item.icon className="h-4 w-4" />{item.label}
+            <div className="flex flex-row items-center gap-1">
+              <NavLink to={financePrimary.href} end={financePrimary.exact} className={({ isActive }) => cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium', isActive || location.pathname === '/finance' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                <financePrimary.icon className="h-4 w-4" />{financePrimary.label}
               </NavLink>
-            ))}
+              <Button type="button" variant="ghost" size="icon" onClick={() => toggleModule('finance')} aria-expanded={openModules.includes('finance')} aria-label={openModules.includes('finance') ? 'Recolher Tesouraria' : 'Expandir Tesouraria'} className="ml-auto h-8 w-8 shrink-0">
+                {openModules.includes('finance') ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+              </Button>
+            </div>
+            {openModules.includes('finance') && <div className="ml-4 space-y-1 border-l border-border pl-3">
+              {financeLinks.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item, location.search) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
+            </div>}
+            <NavLink to={reportsItem.href} end={reportsItem.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, reportsItem, location.search) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><reportsItem.icon className="h-4 w-4" />{reportsItem.label}</NavLink>
           </section>
           {moduleGroups.length > 0 && (
             <section aria-label="Módulos activos" className="space-y-1 border-t border-border pt-3">
               <p className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Módulos</p>
               {moduleGroups.map(group => {
                 const expanded = openModules.includes(group.slug);
-                const active = itemIsActive(location.pathname, group.primary) || group.links.some(item => itemIsActive(location.pathname, item));
+                const active = itemIsActive(location.pathname, group.primary, location.search) || group.links.some(item => itemIsActive(location.pathname, item, location.search));
                 return (
                   <section key={group.slug} className={cn('space-y-1', group.themeClass)}>
                     <div className="flex w-full min-w-0 items-center gap-1">
@@ -539,7 +567,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     {group.links.length > 0 && expanded && (
                       <div className="ml-4 space-y-1 border-l border-border pl-3">
                         {group.links.map(item => (
-                          <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                          <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item, location.search) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
                             <item.icon className="h-4 w-4 shrink-0" />{item.label}
                           </NavLink>
                         ))}
