@@ -28,6 +28,8 @@ type TimelineItem = {
   relatedFactIds?: string[];
   relatedSourceIds?: string[];
   relatedDeadlineIds?: string[];
+  recordTab?: string;
+  recordAnchor?: string;
 };
 
 function parseTimelineDate(value: string) {
@@ -133,10 +135,19 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
       const after = item.estado_novo && typeof item.estado_novo === 'object' && !Array.isArray(item.estado_novo) ? item.estado_novo as Record<string, unknown> : {};
       const changed = item.operacao === 'INSERT' ? Object.keys(after) : item.operacao === 'DELETE' ? Object.keys(before) :
         [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(key => JSON.stringify(before[key]) !== JSON.stringify(after[key]));
+      const recordTabs: Record<string, { tab: string; anchor: string }> = {
+        facto: { tab: 'factos', anchor: `facto-${item.registo_id}` },
+        questao: { tab: 'questoes', anchor: `questao-${item.registo_id}` },
+        fonte: { tab: 'fontes', anchor: `fonte-${item.registo_id}` },
+        aplicacao: { tab: 'analise', anchor: `aplicacao-${item.registo_id}` },
+      };
+      const target = item.operacao === 'DELETE' ? null : recordTabs[item.entidade] ?? null;
       return {
         id: `alteracao-${item.id}`, date: item.ocorrido_em, dateLabel: 'Data e hora da alteração',
         kind: 'revisao', title: `${labels[item.operacao] ?? item.operacao} · ${nomes[item.entidade] ?? item.entidade}`,
         detail: `${changed.length ? `Campos: ${changed.join(', ')}` : 'Sem diferenças de campos identificadas'} · ${item.actor_id ? `Autor: ${item.actor_id.slice(0, 8)}…` : 'Autor não identificado'}`,
+        recordTab: target?.tab,
+        recordAnchor: target?.anchor,
       };
     });
     return [...factos, ...documentos, ...prazos, ...revisoes, ...actos, ...alteracoes]
@@ -298,6 +309,11 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
                       {item.status && <Badge variant="secondary">{item.status}</Badge>}
                     </div>
                     <p className="text-sm font-medium">{item.title}</p>
+                    {onNavigate && item.recordTab && item.recordAnchor && (
+                      <button type="button" className="text-xs text-primary underline" onClick={() => onNavigate(item.recordTab!, item.recordAnchor!)}>
+                        Abrir registo alterado
+                      </button>
+                    )}
                     {onNavigate && (item.kind === 'facto' || item.kind === 'documento' || item.kind === 'acto') && (
                       <button type="button" className="text-xs text-primary underline" onClick={() => onNavigate(item.kind === 'facto' ? 'factos' : item.kind === 'documento' ? 'documentos' : 'actos', item.id)}>
                         Abrir registo
