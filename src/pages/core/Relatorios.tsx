@@ -1,29 +1,45 @@
-import { Printer, Scale, HardHat, ClipboardCheck, ClipboardList, Dog, ShieldCheck, CarFront, Wallet, ArrowUpRight } from 'lucide-react';
+import { ClipboardCheck, FileText, HardHat, Scale, Wallet, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import type { ModuloSlug } from '@/types/modulos';
 
-type ReportArea = {
+type ReportEntry = {
   slug: ModuloSlug;
   title: string;
   description: string;
+  origin: string;
   href: string;
-  icon: React.ElementType;
-  actions: string;
+  action: string;
 };
 
-const moduleReports: ReportArea[] = [
-  { slug: 'obras', title: 'Obras', description: 'Relatórios de diário, orçamento, visita, medição e execução, associados a cada obra.', href: '/obras', icon: HardHat, actions: 'Abrir obra e seleccionar o relatório' },
-  { slug: 'inspect', title: 'Inspecção', description: 'Relatórios de auditoria, rastreabilidade e registos operacionais de inspecção.', href: '/inspect', icon: ClipboardCheck, actions: 'Abrir auditorias ou rastreabilidade' },
-  { slug: 'juridico', title: 'Jurídico', description: 'Relatórios FIRAC consolidados ou por questão, associados a cada processo jurídico.', href: '/juridico', icon: Scale, actions: 'Abrir processo e gerar FIRAC' },
-  { slug: 'perito', title: 'Vistoria', description: 'Registos e documentação de vistorias e processos de peritagem.', href: '/perito', icon: ClipboardList, actions: 'Abrir processo de vistoria' },
-  { slug: 'canil', title: 'Veterinária', description: 'Informação operacional e registos do módulo de Veterinária.', href: '/canil', icon: Dog, actions: 'Abrir área de trabalho' },
-  { slug: 'compliance', title: 'Conformidade', description: 'Registos e informação de conformidade da organização.', href: '/compliance', icon: ShieldCheck, actions: 'Abrir área de trabalho' },
-  { slug: 'fleet', title: 'Frotas', description: 'Informação de viaturas, afectações, contratos, operação e manutenção.', href: '/fleet', icon: CarFront, actions: 'Abrir área de trabalho' },
+const moduleReports: ReportEntry[] = [
+  {
+    slug: 'obras',
+    title: 'Relatórios de obra',
+    description: 'Diário da obra, visita, orçamento, medição e execução. Cada relatório é gerado a partir do respectivo registo.',
+    origin: 'Obras · dentro de cada obra, visita, orçamento ou registo de medição/execução',
+    href: '/obras',
+    action: 'Abrir Obras',
+  },
+  {
+    slug: 'inspect',
+    title: 'Relatórios de auditoria',
+    description: 'Relatório PDF associado a uma submissão de auditoria. A geração e a consulta dependem da auditoria e das permissões atribuídas.',
+    origin: 'Inspecção · Auditorias',
+    href: '/inspect/auditorias',
+    action: 'Abrir Auditorias',
+  },
+  {
+    slug: 'juridico',
+    title: 'Relatórios FIRAC',
+    description: 'Relatório de análise FIRAC associado a um processo jurídico; não é um relatório transversal do Core.',
+    origin: 'Jurídico · dentro de cada processo',
+    href: '/juridico',
+    action: 'Abrir Jurídico',
+  },
 ];
 
 export default function Relatorios() {
@@ -32,64 +48,69 @@ export default function Relatorios() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Relatórios" description="Acesso central aos relatórios transversais do Core e aos relatórios dos módulos activos." />
-      <section aria-labelledby="relatorios-core-title" className="space-y-3">
+      <PageHeader
+        title="Relatórios"
+        description="Acesso aos relatórios e exportações existentes no FKT. Cada relatório mantém-se ligado ao registo e ao módulo que lhe dão origem."
+      />
+
+      <section className="space-y-3" aria-labelledby="relatorios-core-title">
         <div>
-          <h2 id="relatorios-core-title" className="text-lg font-semibold">Core</h2>
-          <p className="text-sm text-muted-foreground">Relatórios transversais à organização e aos serviços comuns.</p>
+          <h2 id="relatorios-core-title" className="text-base font-semibold">Core · Tesouraria</h2>
+          <p className="text-sm text-muted-foreground">Exportação operacional dos dados financeiros carregados no workspace.</p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Card>
-            <CardHeader className="flex flex-row items-start gap-3 space-y-0">
-              <Wallet className="mt-1 h-5 w-5 text-primary" />
-              <div className="space-y-1">
-                <CardTitle className="text-base">Tesouraria</CardTitle>
-                <CardDescription>Consultar movimentos e informação financeira transversal do Core.</CardDescription>
+        <Card>
+          <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3">
+              <Wallet className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+              <div className="min-w-0 space-y-1">
+                <p className="font-medium">Relatório da Tesouraria (CSV)</p>
+                <p className="text-sm text-muted-foreground">Inclui contas, movimentos, compromissos e previsão operacional. A exportação está disponível a utilizadores Owner.</p>
+                <p className="text-xs text-muted-foreground">Tesouraria · Banco e documentos</p>
               </div>
-            </CardHeader>
-            <CardContent>
-              <Button asChild variant="outline" size="sm"><Link to="/finance">Abrir Tesouraria <ArrowUpRight className="ml-2 h-4 w-4" /></Link></Button>
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+            <Button asChild size="sm" variant="outline" className="shrink-0">
+              <Link to="/finance?tab=banco">Abrir exportação <ArrowUpRight className="ml-2 h-4 w-4" /></Link>
+            </Button>
+          </CardContent>
+        </Card>
       </section>
 
-      <section aria-labelledby="relatorios-modulos-title" className="space-y-3">
+      <section className="space-y-3" aria-labelledby="relatorios-modulos-title">
         <div>
-          <h2 id="relatorios-modulos-title" className="text-lg font-semibold">Relatórios dos módulos</h2>
-          <p className="text-sm text-muted-foreground">São apresentados apenas os módulos activos nesta organização. Os dados e operações continuam sujeitos às permissões atribuídas.</p>
+          <h2 id="relatorios-modulos-title" className="text-base font-semibold">Relatórios dos módulos</h2>
+          <p className="text-sm text-muted-foreground">Só são apresentados módulos activos que já têm um percurso de relatório identificado. A emissão continua sujeita às permissões do módulo e do registo.</p>
         </div>
+
         {isModulesError ? (
-          <p role="alert" className="rounded-lg border border-destructive/40 p-4 text-sm text-muted-foreground">Não foi possível confirmar os módulos activos. A lista de relatórios não é apresentada para evitar mostrar opções incorrectas.</p>
+          <p role="alert" className="rounded-lg border border-destructive/40 p-4 text-sm text-muted-foreground">
+            Não foi possível confirmar os módulos activos. Os relatórios dos módulos ficam ocultos até ser possível validar essa informação.
+          </p>
         ) : availableReports.length === 0 ? (
-          <Card><CardContent className="p-5 text-sm text-muted-foreground">Não existem módulos activos com áreas de relatório.</CardContent></Card>
+          <Card><CardContent className="p-4 text-sm text-muted-foreground">Não existem relatórios de módulos activos identificados para esta organização.</CardContent></Card>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="divide-y rounded-lg border">
             {availableReports.map(item => (
-              <Card key={item.slug}>
-                <CardHeader className="flex flex-row items-start gap-3 space-y-0">
-                  <item.icon className="mt-1 h-5 w-5 shrink-0 text-primary" />
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <CardTitle className="text-base">{item.title}</CardTitle>
-                      <Badge variant="secondary">Activo</Badge>
-                    </div>
-                    <CardDescription>{item.description}</CardDescription>
+              <div key={item.slug} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-start gap-3">
+                  {item.slug === 'obras' ? <HardHat className="mt-0.5 h-5 w-5 shrink-0 text-primary" /> : item.slug === 'inspect' ? <ClipboardCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" /> : <Scale className="mt-0.5 h-5 w-5 shrink-0 text-primary" />}
+                  <div className="min-w-0 space-y-1">
+                    <p className="font-medium">{item.title}</p>
+                    <p className="text-sm text-muted-foreground">{item.description}</p>
+                    <p className="text-xs text-muted-foreground">{item.origin}</p>
                   </div>
-                </CardHeader>
-                <CardContent className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-xs text-muted-foreground">{item.actions}</span>
-                  <Button asChild size="sm" variant="outline"><Link to={item.href}>Abrir módulo <ArrowUpRight className="ml-2 h-4 w-4" /></Link></Button>
-                </CardContent>
-              </Card>
+                </div>
+                <Button asChild size="sm" variant="outline" className="shrink-0">
+                  <Link to={item.href}>{item.action} <ArrowUpRight className="ml-2 h-4 w-4" /></Link>
+                </Button>
+              </div>
             ))}
           </div>
         )}
       </section>
 
-      <div className="rounded-lg border bg-muted/30 p-4 text-sm text-muted-foreground">
-        <div className="flex items-start gap-2"><Printer className="mt-0.5 h-4 w-4 shrink-0" /><p>Os relatórios específicos são gerados no respectivo módulo, junto dos registos a que dizem respeito. Quando o relatório disponibiliza impressão, pode imprimir numa impressora ou escolher «Guardar como PDF» no diálogo de impressão. Os formatos de exportação adicionais dependem de cada relatório.</p></div>
-      </div>
+      <p className="text-xs text-muted-foreground">
+        Esta página organiza acessos; não cria relatórios genéricos nem duplica a lógica dos módulos. Os formatos e a emissão disponíveis são os que cada área disponibiliza efectivamente.
+      </p>
     </div>
   );
 }
