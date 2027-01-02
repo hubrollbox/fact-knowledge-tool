@@ -10,7 +10,8 @@ VALUES
   ('a7090000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'audit-global@example.test', now(), now(), now()),
   ('a7090000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'audit-other-owner@example.test', now(), now(), now()),
   ('a7090000-0000-4000-8000-000000000006', 'authenticated', 'authenticated', 'audit-other-member@example.test', now(), now(), now()),
-  ('a7090000-0000-4000-8000-000000000007', 'authenticated', 'authenticated', 'audit-revoked-invitee@example.test', now(), now(), now());
+  ('a7090000-0000-4000-8000-000000000007', 'authenticated', 'authenticated', 'audit-revoked-invitee@example.test', now(), now(), now()),
+  ('a7090000-0000-4000-8000-000000000008', 'authenticated', 'authenticated', 'audit-second-global@example.test', now(), now(), now());
 
 UPDATE public.fkt_account_approvals
 SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
@@ -19,7 +20,9 @@ WHERE status = 'pending'
   AND user_id IN (SELECT id FROM auth.users WHERE email LIKE 'audit-%@example.test');
 
 INSERT INTO public.fkt_global_admins (user_id, note)
-VALUES ('a7090000-0000-4000-8000-000000000004', 'Fixture de auditoria global');
+VALUES
+  ('a7090000-0000-4000-8000-000000000004', 'Fixture de auditoria global'),
+  ('a7090000-0000-4000-8000-000000000008', 'Administrador de reserva da fixture');
 
 INSERT INTO public.workspaces (id, user_id, modulo, name)
 VALUES (
