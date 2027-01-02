@@ -21,6 +21,7 @@ import { OfflineSyncStatus } from '@/modules/obras/components/OfflineSyncStatus'
 import { modulos } from '@/data/modulos';
 import { isDemoWorkspace } from '@/lib/demoAccess';
 import { supabase } from '@/integrations/supabase/client';
+import { CoreTaskCreateDialog } from '@/components/dashboard/CoreTaskCreateDialog';
 
 interface NavigationItem {
   label: string;
@@ -314,6 +315,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       location.pathname.startsWith('/perito') && 'fkt-perito-theme',
       location.pathname.startsWith('/fleet') && 'fkt-fleet-theme'
     )}>
+      <CoreTaskCreateDialog />
       <header className="flex min-h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-3 py-2 md:px-4">
   <div className="flex min-w-0 flex-1 items-center gap-2">
     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary">
@@ -342,7 +344,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         )}>
           <section className="mb-4 break-inside-avoid space-y-1" aria-label="Criações Core">
             <p className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-foreground">Core</p>
-            <DropdownMenuItem className="text-muted-foreground focus:bg-accent focus:text-accent-foreground" onSelect={() => navigate('/agenda#nova-tarefa')}><ListTodo className="mr-2 h-4 w-4" />Tarefa</DropdownMenuItem>
+            <DropdownMenuItem className="text-muted-foreground focus:bg-accent focus:text-accent-foreground" onSelect={() => window.dispatchEvent(new Event('fkt:open-core-task-dialog'))}><ListTodo className="mr-2 h-4 w-4" />Tarefa</DropdownMenuItem>
             <DropdownMenuItem className="text-muted-foreground focus:bg-accent focus:text-accent-foreground" onSelect={() => navigate('/entidades#nova-entidade')}><Building2 className="mr-2 h-4 w-4" />Entidade</DropdownMenuItem>
             <DropdownMenuItem className="text-muted-foreground focus:bg-accent focus:text-accent-foreground" onSelect={() => navigate('/produtos-servicos#novo-artigo')}><Package className="mr-2 h-4 w-4" />Produto ou serviço</DropdownMenuItem>
             <DropdownMenuItem className="text-muted-foreground focus:bg-accent focus:text-accent-foreground" onSelect={() => navigate('/projetos#novo-projecto')}><FolderKanban className="mr-2 h-4 w-4" />Projecto</DropdownMenuItem>
