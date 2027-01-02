@@ -52,8 +52,8 @@ O redireccionamento do checkout não concede acesso. Só o estado confirmado no 
 - O modelo comercial aprovado deixou de ter uma subscrição base paga. O FKT Core é gratuito; apenas os módulos especializados são cobrados.
 - Os preços Solo/Pro dos módulos estão definidos no documento normativo docs/product/FKT-MODELO-COMERCIAL.md; a componente por viatura de FKT Frotas permanece por definir.
 - Não está comprovada a criação de produtos e variações dos módulos no ambiente Revolut Sandbox.
-- O checkout legado de subscrição base foi desactivado no código e responde HTTP 410. Não deve ser reactivado nem reutilizado para cobrar módulos.
-- O checkout, a cobrança automática e a activação comercial de módulos não estão implementados. Não executar cobranças nem alterar a base de dados de produção nesta fase.
+- O checkout legado de subscrição base e os endpoints Stripe legados de checkout/webhook foram desactivados no código da main e respondem HTTP 410. Não devem ser reactivados nem reutilizados para cobrar módulos.
+- O checkout, a cobrança automática e a activação comercial de módulos não estão implementados. Não executar cobranças nem alterar a base de dados de produção nesta fase. Esta alteração no repositório não equivale a redeploy das Edge Functions na Supabase; o estado das versões remotas não foi alterado nem confirmado.
 - O Programa Fundador tem condições especiais a formalizar individualmente; não aplicar descontos automaticamente.
 - A integração não activa módulos nem altera permissões de workspace.
 - A migração 20261227233000_fkt_revolut_workspace_subscriptions.sql continua a representar o modelo legado de subscrição base; não aplicar nem reutilizar sem uma revisão arquitectural específica.
