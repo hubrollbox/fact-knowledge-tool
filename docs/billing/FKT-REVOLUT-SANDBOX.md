@@ -49,9 +49,12 @@ O redireccionamento do checkout não concede acesso. Só o estado confirmado no 
 
 ## Limites actuais
 
-- Os preços base Solo/Pro/Enterprise estão definidos no modelo comercial, mas a criação dos produtos e variações Sandbox ainda não está comprovada.
-- Preços dos módulos e armazenamento adicional continuam por definir.
-- O benefício do Programa Fundador está definido: 3 meses gratuitos e depois 50% de desconto sobre a subscrição base, enquanto esta se mantiver activa sem interrupção. A integração de pagamentos ainda não está activa; não aplicar descontos ou cobranças automaticamente sem implementação e validação do fluxo comercial.
+- O modelo comercial aprovado deixou de ter uma subscrição base paga. O FKT Core é gratuito; apenas os módulos especializados são cobrados.
+- Os preços Solo/Pro dos módulos estão definidos no documento normativo docs/product/FKT-MODELO-COMERCIAL.md; a componente por viatura de FKT Frotas permanece por definir.
+- Não está comprovada a criação de produtos e variações dos módulos no ambiente Revolut Sandbox.
+- O checkout legado de subscrição base foi desactivado no código e responde HTTP 410. Não deve ser reactivado nem reutilizado para cobrar módulos.
+- O checkout, a cobrança automática e a activação comercial de módulos não estão implementados. Não executar cobranças nem alterar a base de dados de produção nesta fase.
+- O Programa Fundador tem condições especiais a formalizar individualmente; não aplicar descontos automaticamente.
 - A integração não activa módulos nem altera permissões de workspace.
-- A migração `20261227233000_fkt_revolut_workspace_subscriptions.sql` é candidata e não está aplicada à base de dados remota.
+- A migração 20261227233000_fkt_revolut_workspace_subscriptions.sql continua a representar o modelo legado de subscrição base; não aplicar nem reutilizar sem uma revisão arquitectural específica.
 - A assinatura das chamadas Merchant API para produção não está implementada; produção permanece bloqueada.
