@@ -314,6 +314,8 @@ jobs:
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261227190000_normalize_fkt_frotas_revenue_faq_title.sql
           # Reapply the final Core inactivity policy identifiers after historical boundary migrations.
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261223203000_rename_core_activity_access_policies.sql
+          # The historical Core boundary replay restores the broader Alertas insert policy; restore the personal-recipient restriction last.
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20270102121500_restrict_alert_insert_recipient.sql
 
       - name: Diagnose final public Core FAQ state
 
