@@ -270,7 +270,10 @@ export default function CoreAgendaPage() {
 
   useEffect(() => {
     void loadAgenda();
+    const handleTasksChanged = () => { void loadAgenda(); };
+    window.addEventListener('fkt:core-tasks-changed', handleTasksChanged);
     return () => {
+      window.removeEventListener('fkt:core-tasks-changed', handleTasksChanged);
       requestId.current += 1;
     };
   }, [loadAgenda]);
