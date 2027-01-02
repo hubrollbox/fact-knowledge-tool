@@ -1,7 +1,6 @@
 import { QueryState } from '@/components/common/QueryState';
 import { CoreRecordReader } from '@/components/core/CoreRecordReader';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import { Check, Circle, Plus, Trash2, FolderKanban } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -58,25 +57,15 @@ function formatTaskCountdown(dueDate: string, now: number) {
 }
 
 export function CorePlanner() {
-  const location = useLocation();
-  const taskTitleRef = useRef<HTMLInputElement | null>(null);
   const { workspace, isLoading: workspaceLoading } = useModuloActivo();
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const [tasks, setTasks] = useState<CoreTask[]>([]);
   const [assignees, setAssignees] = useState<CoreAssignee[]>([]);
   const [projects, setProjects] = useState<CoreProject[]>([]);
-  const [selectedProjectIds, setSelectedProjectIds] = useState<string[]>([]);
   const [editingProjectsFor, setEditingProjectsFor] = useState<string | null>(null);
   const [taskProjectIds, setTaskProjectIds] = useState<Record<string, string[]>>({});
-  const [assignedTo, setAssignedTo] = useState('unassigned');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [dueDate, setDueDate] = useState('');
-  const [priority, setPriority] = useState<'low' | 'normal' | 'high'>('normal');
-  const [saving, setSaving] = useState(false);
-  const [formOpen, setFormOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const loadRequestId = useRef(0);
   const activeWorkspaceId = useRef(workspace?.id);
@@ -86,16 +75,6 @@ export function CorePlanner() {
     const interval = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(interval);
   }, []);
-
-  useEffect(() => {
-    if (location.hash !== '#nova-tarefa' || !canWrite) return;
-    setFormOpen(true);
-    const frame = window.requestAnimationFrame(() => {
-      taskTitleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      taskTitleRef.current?.focus();
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [canWrite, location.hash, location.key]);
 
   const loadTasks = useCallback(async () => {
     const requestId = ++loadRequestId.current;
@@ -143,37 +122,6 @@ export function CorePlanner() {
     return () => { loadRequestId.current += 1; };
   }, [loadTasks]);
 
-  const createTask = async () => {
-    if (!workspace?.id || !canWrite || !title.trim() || saving) return;
-    const workspaceId = workspace.id;
-    setSaving(true);
-    try {
-      const { data, error } = await supabase.from('core_tasks').insert({
-        workspace_id: workspaceId,
-        title: title.trim(),
-        description: description.trim() || null,
-        due_date: dueDate || null,
-        priority,
-        assigned_to: assignedTo === 'unassigned' ? null : assignedTo,
-      }).select('id').single();
-      if (error) throw error;
-      if (!data) throw new Error('A tarefa foi criada sem devolver o identificador.');
-      if (selectedProjectIds.length) {
-        const { error: linksError } = await supabase.rpc('save_core_task_projects', {
-          p_workspace_id: workspaceId, p_task_id: data.id, p_project_ids: selectedProjectIds,
-        });
-        if (linksError) throw linksError;
-      }
-      toast({ title: 'Tarefa criada' });
-      window.dispatchEvent(new Event('fkt:core-tasks-changed'));
-      if (activeWorkspaceId.current === workspaceId) {
-        setTitle(''); setDescription(''); setDueDate(''); setPriority('normal'); setAssignedTo('unassigned'); setSelectedProjectIds([]); setFormOpen(false);
-        await loadTasks();
-      }
-    } catch (error) {
-      toast({ title: 'Não foi possível criar a tarefa', description: error instanceof Error ? error.message : 'Tente novamente.', variant: 'destructive' });
-    } finally { setSaving(false); }
-  };
 
   const saveTaskProjects = async (task: CoreTask) => {
     if (!workspace?.id || !canWrite) return;
@@ -265,51 +213,6 @@ export function CorePlanner() {
         </div>
         <span className="text-sm text-muted-foreground">{pending.length} por concluir</span>
       </div>
-
-      {canWrite && !roleLoading && formOpen && (
-        <Card><CardContent className="space-y-3 p-4">
-          <div id="nova-tarefa" className="space-y-1">
-            <Label htmlFor="core-task-title">Nova tarefa</Label>
-            <Input ref={taskTitleRef} id="core-task-title" value={title} maxLength={180} placeholder="O que é necessário fazer?" onChange={event => setTitle(event.target.value)} />
-          </div>
-          <Textarea value={description} onChange={event => setDescription(event.target.value)} placeholder="Descrição (opcional)" rows={2} />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1">
-              <Label htmlFor="core-task-date">Prazo (opcional)</Label>
-              <Input id="core-task-date" type="date" value={dueDate} onChange={event => setDueDate(event.target.value)} />
-            </div>
-            <div className="space-y-1">
-              <Label>Responsável (opcional)</Label>
-              <Select value={assignedTo} onValueChange={setAssignedTo}>
-                <SelectTrigger><SelectValue placeholder="Sem responsável" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="unassigned">Sem responsável</SelectItem>
-                  {assignees.map(person => (
-                    <SelectItem key={person.user_id} value={person.user_id}>
-                      {person.display_name} · {person.workspace_role === 'owner' ? 'Owner' : 'Editor'}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1">
-              <Label>Prioridade</Label>
-              <Select value={priority} onValueChange={(value: 'low' | 'normal' | 'high') => setPriority(value)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="low">Baixa</SelectItem>
-                  <SelectItem value="normal">Normal</SelectItem>
-                  <SelectItem value="high">Alta</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          {projects.length > 0 && <fieldset className="space-y-2"><legend className="text-sm font-medium">Projectos associados (opcional)</legend><div className="grid gap-2 sm:grid-cols-2">{projects.map(project => <label key={project.id} className="flex items-center gap-2 text-sm"><Checkbox checked={selectedProjectIds.includes(project.id)} onCheckedChange={checked => setSelectedProjectIds(current => checked === true ? [...current, project.id] : current.filter(id => id !== project.id))} />{project.name}</label>)}</div></fieldset>}
-          <div className="flex justify-end">
-            <Button onClick={createTask} disabled={!title.trim() || saving}><Plus className="mr-2 h-4 w-4" />Adicionar tarefa</Button>
-          </div>
-        </CardContent></Card>
-      )}
 
       {loadError && !loading && !workspaceLoading ? (
         <QueryState error={`Não foi possível carregar as tarefas. ${loadError}`} onRetry={() => void loadTasks()}>{null}</QueryState>
