@@ -98,12 +98,11 @@ Qualquer pedido comercial que exija alteração de arquitectura, nova funcionali
 
 ### 4.2 Preços e coerência comercial
 
-O documento normativo `docs/product/FKT-MODELO-COMERCIAL.md` define a arquitectura comercial transversal Solo, Pro e Enterprise e os módulos especializados como add-ons. Os preços base dos níveis estão aprovados: Solo 19 €/mês ou 190 €/ano; Pro 59 €/mês ou 590 €/ano; Enterprise desde 199 €/mês ou 1 990 €/ano, sem IVA. Os preços dos módulos e dos restantes add-ons permanecem por definir.
+O documento normativo docs/product/FKT-MODELO-COMERCIAL.md define o FKT Core gratuito e a contratação individual de módulos, sem subscrição paga da plataforma. Os preços mensais sem IVA são: Obras 29 €/69 € (Solo/Pro); Inspeção 19 €/39 €; Conformidade 19 €/49 €; Vistoria 15 €/35 €; Jurídico 19 €/49 €; Veterinária 19 €/49 €. Frotas tem uma componente base de 19 €/49 €, acrescida de valor por viatura ainda por definir. Enterprise é apresentado sob proposta.
 
-Os valores de 29 €, 79 € e 149 € por mês, anteriormente considerados para Works, **não constituem preços aprovados, tabela comercial vigente ou autorização para publicação ou cobrança**. A sua eventual utilização como hipótese de teste exige decisão comercial expressa e compatibilidade com a arquitectura de subscrição transversal. A designação «Equipa» não substitui os níveis oficiais Solo, Pro e Enterprise.
+Os descontos são 5% para dois módulos, 10% para três ou quatro e 15% para cinco ou mais. O pagamento anual tem 10% de desconto; não acumula com o desconto por módulos, aplicando-se apenas o mais vantajoso. O FKT Campo e o FKT Escritório estão incluídos, sem cobrança separada. A disponibilidade operacional de cada módulo deve ser confirmada antes de qualquer proposta.
 
-Não copiar preços de concorrentes. Comparações com produtos de outras categorias servem apenas para contextualizar a percepção de valor e não demonstram equivalência de público, âmbito ou funcionalidades.
-
+Os valores de 29 €, 79 € e 149 € por mês, anteriormente considerados para Works, não constituem a tabela vigente. A arquitectura comercial anterior de subscrição base Solo/Pro/Enterprise foi substituída pela contratação modular aprovada.
 ### 4.3 Mercado inicial
 
 Portugal. Não está prevista expansão para Brasil, PALOP ou outros mercados nesta fase.
@@ -204,7 +203,7 @@ O cálculo deve usar a mesma definição, população e janela temporal. Se a li
 |---|---|---|---|
 | D1 | Posicionamento: «FKT — Gestão técnica com evidência» | 16-12-2026 | Aprovada como orientação estratégica |
 | D2 | Core gratuito, sem promessa de utilização ilimitada; condições conforme modelo comercial | 16-12-2026 | Aprovada como orientação estratégica |
-| D3 | Valores Works de 29 € / 79 € / 149 € por mês não são preços vigentes; eventual teste exige decisão comercial compatível com o modelo transversal | 16-12-2026 | Por validar; não publicar nem cobrar |
+| D3 | Contratação modular: Core gratuito; preços por módulo e escalão Solo/Pro; Enterprise sob proposta; descontos por acumulação e pagamento anual sem acumulação | 02-01-2027 | Aprovada |
 | D4 | Excluir quotas e CAGR genéricos sem dados verificáveis e específicos | 16-12-2026 | Aprovada |
 | D5 | Portugal como mercado inicial; expansão sujeita a cinco critérios cumulativos | 16-12-2026 | Aprovada |
 | D6 | Concorrência analisada por sobreposição real: directa, indirecta e fora do âmbito principal | 16-12-2026 | Aprovada |
