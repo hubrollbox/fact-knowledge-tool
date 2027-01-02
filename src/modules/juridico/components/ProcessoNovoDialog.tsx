@@ -281,7 +281,7 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
               <h3 className="font-medium">Verificação prévia de conflitos de interesses *</h3>
               <p className="text-sm text-muted-foreground">A pesquisa é feita pelo nome e, quando indicado, também pelo NIF. A criação só prossegue depois da revisão humana das correspondências encontradas.</p>
             </div>
-            <Button type="button" variant="outline" onClick={handleSearch} disabled={!clientValid || pesquisar.isPending || !termoActual.trim()}>
+            <Button type="button" variant="outline" onClick={handleSearch} disabled={!clientValid || pesquisar.isPending || termoActual.trim().length < 2}>
               {pesquisar.isPending ? 'A pesquisar…' : 'Verificar conflitos'}
             </Button>
             {resultados !== null && (
