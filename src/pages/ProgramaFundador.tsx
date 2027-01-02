@@ -29,7 +29,7 @@ export default function ProgramaFundador() {
             <Card><CardHeader><CardTitle className="text-2xl">3 meses</CardTitle></CardHeader><CardContent className="text-sm text-muted-foreground">Gratuitos na subscrição base.</CardContent></Card>
             <Card><CardHeader><CardTitle className="text-2xl">50% permanente*</CardTitle></CardHeader><CardContent className="text-sm text-muted-foreground">Desconto na subscrição base após o período gratuito.</CardContent></Card>
           </div>
-          <Button asChild size="lg"><Link to="/contacto">Manifestar interesse <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+          <Button asChild size="lg"><Link to="/contacto?assunto=Programa%20Fundador">Manifestar interesse <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
           <p className="text-xs text-muted-foreground">*Enquanto a subscrição base se mantiver activa, sem interrupção.</p>
         </div>
       </section>
@@ -44,7 +44,7 @@ export default function ProgramaFundador() {
           <h2 className="text-2xl font-bold">Condições e transparência</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">O programa está limitado aos primeiros 20 clientes elegíveis. O benefício aplica-se à subscrição base Solo, Pro ou Enterprise: os primeiros três meses são gratuitos e, depois, aplica-se um desconto de 50% enquanto a subscrição base se mantiver activa sem interrupção. Os módulos especializados, integrações, armazenamento e restantes add-ons não estão incluídos.</p>
           <p className="text-sm leading-relaxed text-muted-foreground">Os preços e as condições gerais dos planos encontram-se na página Preços. A manifestação de interesse não reserva automaticamente uma vaga nem activa descontos. A adesão depende de confirmação de elegibilidade e formalização das condições.</p>
-          <div className="flex flex-wrap gap-3"><Button asChild><Link to="/contacto">Pedir esclarecimentos</Link></Button><Button asChild variant="outline"><Link to="/precos">Voltar a Preços</Link></Button></div>
+          <div className="flex flex-wrap gap-3"><Button asChild><Link to="/contacto?assunto=Programa%20Fundador">Pedir esclarecimentos</Link></Button><Button asChild variant="outline"><Link to="/precos">Voltar a Preços</Link></Button></div>
         </div>
       </section>
     </main>
