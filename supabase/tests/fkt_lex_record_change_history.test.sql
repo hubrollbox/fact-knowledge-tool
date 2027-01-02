@@ -137,9 +137,9 @@ SELECT ok(
 );
 
 SELECT throws_ok(
-  $UPDATE public.juridico_registo_alteracoes
+  $sql$UPDATE public.juridico_registo_alteracoes
       SET estado_novo='{}'::jsonb
-    WHERE registo_id='e2940000-0000-4000-8000-000000000001'$,
+    WHERE registo_id='e2940000-0000-4000-8000-000000000001'$sql$,
   'P0001',
   'FKT Lex change history is append-only',
   'History rows cannot be modified after insertion'
