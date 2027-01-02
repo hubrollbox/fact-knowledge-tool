@@ -134,7 +134,7 @@ SELECT throws_ok(
     '{"nome":"Não deve criar cliente","entity_type":"person"}'::jsonb
   ) $test$,
   '42501',
-  'Inactive Jurídico workspace rejects atomic dossier creation'
+  'Workspace sem permissões ou módulo Jurídico inactivo.'
 );
 
 SELECT ok(
