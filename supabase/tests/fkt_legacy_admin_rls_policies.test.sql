@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(6);
+SELECT plan(7);
 
 SELECT is(
   (
@@ -253,6 +253,20 @@ SELECT ok(
       )
   ),
   'Os helpers privilegiados Inspect/Works usam allow-lists Core sem admin legado'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'alertas'
+      AND policyname = 'alertas_insert'
+      AND cmd = 'INSERT'
+      AND coalesce(with_check, '') ILIKE '%user_id = auth.uid()%'
+      AND coalesce(with_check, '') ILIKE '%workspace_can_write%'
+  ),
+  'A criação directa de alertas só permite destinatário igual ao utilizador autenticado e exige permissão de escrita no workspace'
 );
 
 SELECT * FROM finish();
