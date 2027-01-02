@@ -1,7 +1,8 @@
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
-import { Layers } from 'lucide-react';
+import { ArrowRight, CarFront, Layers, LayoutDashboard } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { getSafeAuthNextPath } from '@/contexts/authRedirect';
 import { Button } from '@/components/ui/button';
@@ -84,7 +85,7 @@ export default function Login() {
     <div className="min-h-screen flex flex-col bg-background">
       <PublicHeader />
       <div className="flex-1 flex items-center justify-center px-4 py-8">
-        <div className="w-full max-w-sm">
+        <div className={`w-full ${requestedNext ? "max-w-sm" : "max-w-3xl"}`}>
           {/* Logo */}
           <div className="flex flex-col items-center mb-8">
             <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-primary mb-4">
@@ -94,12 +95,46 @@ export default function Login() {
             <p className="text-sm text-muted-foreground mt-1">Gestão técnica com evidência</p>
           </div>
 
+          {!requestedNext ? (
+            <div className="grid gap-5 md:grid-cols-2">
+              <Card className="border-border shadow-sm">
+                <CardHeader className="space-y-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10 text-primary"><CarFront className="h-6 w-6" /></div>
+                  <CardTitle className="text-xl">FKT Portal</CardTitle>
+                  <CardDescription className="leading-relaxed">
+                    Acesso destinado a utilizadores externos convidados por uma organização. Consulte apenas as informações, tarefas e operações que lhe foram autorizadas.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button asChild className="w-full">
+                    <Link to="/login?next=%2Fportal">Aceder ao FKT Portal <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                  </Button>
+                  <p className="mt-3 text-xs text-muted-foreground">Necessita de convite ou de acesso concedido pela organização.</p>
+                </CardContent>
+              </Card>
+              <Card className="border-border shadow-sm">
+                <CardHeader className="space-y-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10 text-primary"><LayoutDashboard className="h-6 w-6" /></div>
+                  <CardTitle className="text-xl">Plataforma FKT</CardTitle>
+                  <CardDescription className="leading-relaxed">
+                    Acesso para os utilizadores que gerem a actividade da organização: Core, módulos, operações, documentos, processos e evidências.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button asChild className="w-full" variant="outline">
+                    <Link to="/login?next=%2Fdashboard">Entrar na Plataforma FKT <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                  </Button>
+                  <p className="mt-3 text-xs text-muted-foreground">Aceda com a conta FKT associada à sua organização.</p>
+                </CardContent>
+              </Card>
+            </div>
+          ) : (
           <Card className="border-border shadow-sm">
             <CardHeader className="pb-4">
-              <CardTitle className="text-lg">{mode === 'login' ? 'Entrar' : mode === 'register' ? 'Criar conta' : 'Recuperar palavra-passe'}</CardTitle>
+              <CardTitle className="text-lg">{mode === 'login' ? (nextPath === '/portal' || nextPath?.startsWith('/portal/') ? 'Entrar no FKT Portal' : 'Entrar na Plataforma FKT') : mode === 'register' ? 'Criar conta' : 'Recuperar palavra-passe'}</CardTitle>
               <CardDescription>
                 {mode === 'login'
-                  ? 'Aceda à sua conta de trabalho ou entre através de um convite recebido.'
+                  ? nextPath === '/portal' || nextPath?.startsWith('/portal/') ? 'Autentique-se para continuar para o FKT Portal. O acesso depende do convite e das permissões concedidas pela organização.' : 'Autentique-se para aceder à Plataforma FKT e às áreas autorizadas da sua organização.'
                   : mode === 'register'
                     ? 'Crie uma conta para configurar o FKT Core. Os módulos especializados dependem da respectiva disponibilidade e autorização.'
                     : 'Indique o email da sua conta para receber uma ligação de redefinição.'}
@@ -175,6 +210,7 @@ export default function Login() {
               </div>
             </CardContent>
           </Card>
+          )}
         </div>
       </div>
       <Footer />
