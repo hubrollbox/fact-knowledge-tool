@@ -1,8 +1,7 @@
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { useState } from 'react';
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, CarFront, Layers, LayoutDashboard } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { getSafeAuthNextPath } from '@/contexts/authRedirect';
 import { Button } from '@/components/ui/button';
