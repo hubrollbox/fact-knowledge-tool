@@ -504,8 +504,7 @@ Regra vigente de acesso à conta:
 
 - O FKT Core é gratuito permanentemente; não existe período experimental nem expiração contada desde o onboarding.
 - A conta é bloqueada após 12 meses consecutivos sem actividade funcional iniciada por utilizador autorizado e concluída com sucesso.
-- Uma subscrição activa de qualquer módulo mantém a conta activa até ao termo dessa subscrição, mesmo que já tenham decorrido 12 meses sem actividade.
-- Terminado o período da subscrição, se a conta continuar sem actividade funcional há 12 meses ou mais, aplica-se o bloqueio.
+- A existência de módulos activos, contratados ou de subscrições não dispensa o bloqueio após 12 meses consecutivos sem actividade funcional.
 - Login, navegação, leitura e automações sem acção funcional humana não contam como actividade.
 - A reactivação de um workspace bloqueado é exclusiva do Administrador Global, com motivo obrigatório e auditoria.
 - A data da última actividade funcional humana e a data da reactivação administrativa são guardadas separadamente. A reactivação estabelece uma nova referência temporal para o período de inactividade, mas não é registada como actividade do utilizador.
