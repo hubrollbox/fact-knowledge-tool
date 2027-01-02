@@ -46,9 +46,14 @@ FROM (VALUES
     34
   ),
   (
+    'Ter módulos activos ou contratados dispensa a regra de actividade funcional?',
+    'Não. A existência de módulos activos ou contratados não dispensa nem suspende a regra de actividade funcional. A conta fica sujeita ao bloqueio após 12 meses consecutivos sem actividade funcional elegível. O simples início de sessão, a navegação e a consulta de informação não contam como actividade funcional.',
+    35
+  ),
+  (
     'O FKT Portal já está disponível para utilização geral?',
     'Ainda não. O Portal está em preparação para disponibilização controlada. A implementação no repositório não significa que as migrations estejam aplicadas na Supabase oficial nem que o percurso tenha sido validado com contas reais. Não utilize o Portal com dados reais até ser anunciada a sua disponibilização.',
-    35
+    36
   )
 ) AS v(question, answer, sort_order)
 WHERE NOT EXISTS (
