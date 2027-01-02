@@ -10,14 +10,14 @@ Uma conta pode participar em vários espaços de trabalho, trabalhando num espa�
 
 ## FKT Core
 
-O FKT Core é gratuito permanentemente e pode ser utilizado sem contratar módulos especializados. A conta é bloqueada após 12 meses consecutivos sem actividade funcional iniciada por um utilizador autorizado e concluída com sucesso. Se existir uma subscrição activa de qualquer módulo, a conta mantém-se activa até ao termo dessa subscrição; terminado esse período, aplica-se o bloqueio se a conta continuar sem actividade funcional há 12 meses ou mais. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam como actividade. Inclui gestão de espaços de trabalho, membros, permissões, entidades, catálogo de produtos e serviços, projectos, assuntos, tarefas, agenda, Tesouraria e acompanhamento da actividade.
+O FKT Core é gratuito permanentemente e pode ser utilizado sem contratar módulos especializados. A conta é bloqueada após 12 meses consecutivos sem actividade funcional iniciada por um utilizador autorizado e concluída com sucesso. A existência de módulos activos, contratados ou de subscrições não dispensa esta regra. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam como actividade. Inclui gestão de espaços de trabalho, membros, permissões, entidades, catálogo de produtos e serviços, projectos, assuntos, tarefas, agenda, Tesouraria e acompanhamento da actividade.
 
 - Finance (Tesouraria) é uma área funcional integrada no Core, não um módulo adicional.
 - O FKT Cofre é o serviço documental transversal do Core, partilhado pelas aplicações e módulos autorizados do mesmo workspace. «Arquivo» é uma designação funcional genérica e não o nome oficial do serviço.
 
 ## FKT Portal — acesso externo
 
-O FKT Portal é uma experiência transversal para utilizadores externos à organização que concede o acesso. Existe um portal por organização e uma identidade externa comum; aceitar um convite não cria membership interna nem concede acesso geral ao workspace. A mesma identidade pode ser externa numa organização e interna noutra, com autorização separada por workspace.
+O FKT Portal é uma experiência transversal para utilizadores externos à organização que concede o acesso. Existe um portal por organização e uma identidade externa comum; aceitar um convite não cria membership interna nem concede acesso geral ao workspace. A mesma identidade pode ser externa numa organização e interna noutra, com autorização separada por workspace. A página `/login` apresenta duas opções: acesso ao FKT Portal para utilizadores externos convidados e acesso à Plataforma FKT para utilizadores internos. Ambas usam a autenticação comum, mas encaminham para contextos distintos; a escolha não concede permissões.
 
 O primeiro contexto é o Portal do Motorista no FKT Frotas. Com convite aceite e concessão para uma afectação activa, o motorista pode consultar a viatura atribuída, comunicar ocorrências e acompanhar respostas, consultar tarefas publicadas, responder a checklists, consultar instruções e notificações. Não tem acesso à frota geral, contratos, Tesouraria, dados económicos ou registos de outros motoristas.
 
