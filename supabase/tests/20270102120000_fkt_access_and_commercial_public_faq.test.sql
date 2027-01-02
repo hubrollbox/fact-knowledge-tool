@@ -1,7 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(5);
+SELECT plan(9);
 
 SELECT ok(EXISTS (
   SELECT 1 FROM public.fkt_support_faq
@@ -44,5 +44,38 @@ SELECT ok(EXISTS (
     AND answer ILIKE '%não existe checkout%'
     AND answer ILIKE '%não existe%'
 ), 'A FAQ não anuncia checkout nem cobrança automática');
+
+SELECT ok(EXISTS (
+  SELECT 1 FROM public.fkt_support_faq
+  WHERE module='core' AND is_published
+    AND question='O FKT Portal já está disponível para utilização geral?'
+    AND answer ILIKE '%Ainda não%'
+    AND answer ILIKE '%migrations%'
+), 'A FAQ não apresenta o Portal como operacional antes da validação');
+
+SELECT ok(EXISTS (
+  SELECT 1 FROM public.fkt_support_faq
+  WHERE module='core'
+    AND question='Como inicio sessão no FKT?'
+    AND answer ILIKE '%FKT Portal%'
+    AND answer ILIKE '%Plataforma FKT%'
+    AND answer ILIKE '%não concede permissões%'
+), 'A FAQ de início de sessão descreve as duas opções de acesso');
+
+SELECT ok(EXISTS (
+  SELECT 1 FROM public.fkt_support_faq
+  WHERE module='core'
+    AND question='Como mudo de espaço de trabalho?'
+    AND answer ILIKE '%Não existe selector de workspace no cabeçalho%'
+    AND answer ILIKE '%consola de Administração Global%'
+), 'A FAQ de workspace deixa de anunciar um selector no cabeçalho');
+
+SELECT ok(EXISTS (
+  SELECT 1 FROM public.fkt_support_faq
+  WHERE module='core'
+    AND question='Como termino a sessão no FKT?'
+    AND answer ILIKE '%Definições%'
+    AND answer ILIKE '%Terminar sessão%'
+), 'A FAQ de logout corresponde à página Definições actual');
 
 SELECT * FROM finish();
