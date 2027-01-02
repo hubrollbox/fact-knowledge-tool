@@ -26,9 +26,10 @@ SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module='core' AND is_published
      AND question='Como inicio sessão no FKT?'
-     AND answer ILIKE '%não depende de aprovação manual%'
-     AND answer NOT ILIKE '%conta tem de ter sido aprovada%'),
-  'login FAQ does not require manual account approval for Core'
+     AND answer ILIKE '%FKT Portal%'
+     AND answer ILIKE '%Plataforma FKT%'
+     AND answer ILIKE '%não concede permissões%'),
+  'login FAQ explains the current Portal and platform destination choice'
 );
 
 SELECT ok(
