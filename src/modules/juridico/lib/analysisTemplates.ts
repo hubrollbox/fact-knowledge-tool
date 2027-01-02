@@ -44,6 +44,36 @@ export const modelosAnaliseJuridica: AnaliseTemplate[] = [
     pressupostos: 'Que pressupostos factuais ou jurídicos estão a ser assumidos e carecem de validação?',
     lacunas: 'Que prova da conduta, dano, causalidade, quantificação ou circunstâncias adicionais falta obter?',
   },
+  {
+    id: 'penal',
+    nome: 'Análise penal',
+    descricao: 'Organiza factos, elementos da infracção, prova e explicações alternativas.',
+    raciocinio: 'FACTOS E INTERVENIENTES\nQue condutas são descritas, em que sequência e por que intervenientes? Separar factos documentados, declarações e inferências.\n\nENQUADRAMENTO\nQue norma e versão temporal são invocadas? Identificar jurisdição, vigência e elementos que têm de ser demonstrados, sem antecipar a qualificação.\n\nPROVA E EXPLICAÇÕES ALTERNATIVAS\nQue prova sustenta ou contraria cada elemento? Que explicações alternativas permanecem possíveis?\n\nRESULTADO PROVISÓRIO\nQue elementos estão sustentados, controvertidos ou por confirmar?',
+    argumentosFavoraveis: 'Que prova sustenta cada elemento relevante e a ligação ao interveniente identificado?',
+    argumentosContrarios: 'Que prova, contradição ou explicação alternativa enfraquece a hipótese em análise?',
+    pressupostos: 'Que pressupostos sobre autoria, intenção, contexto ou sequência dos factos carecem de prova?',
+    lacunas: 'Que diligências, documentos, perícias ou testemunhos poderão esclarecer as lacunas identificadas?',
+  },
+  {
+    id: 'laboral',
+    nome: 'Análise laboral',
+    descricao: 'Estrutura relações de trabalho, obrigações, ocorrências e consequências alegadas.',
+    raciocinio: 'RELAÇÃO E CONTEXTO\nQuem são as partes e qual a relação laboral alegada? Identificar contrato, instrumentos aplicáveis e versões.\n\nDIREITOS E OBRIGAÇÕES\nQue deveres, condições ou procedimentos estão em causa e que fontes os sustentam?\n\nOCORRÊNCIAS E PROVA\nO que aconteceu, quando foi comunicado e que registos confirmam ou contestam cada alegação?\n\nRESULTADO PROVISÓRIO\nQue aspectos estão documentados e quais exigem validação?',
+    argumentosFavoraveis: 'Que cláusulas, comunicações, registos de horário, pagamentos ou outros elementos sustentam a posição?',
+    argumentosContrarios: 'Que documentos, práticas, comunicações ou factos podem contrariar a interpretação apresentada?',
+    pressupostos: 'Que pressupostos sobre vínculo, categoria, antiguidade, horário ou instrumentos aplicáveis carecem de confirmação?',
+    lacunas: 'Faltam contrato, aditamentos, recibos, registos de horário, comunicações ou prova de procedimentos?',
+  },
+  {
+    id: 'administrativo',
+    nome: 'Análise administrativa',
+    descricao: 'Organiza a análise de actos, competência, procedimento e fundamentação.',
+    raciocinio: 'ACTO E ENTIDADE\nQue acto ou omissão é analisado, quem o praticou e qual a competência invocada?\n\nPROCEDIMENTO E FUNDAMENTAÇÃO\nQue etapas, audições, notificações e fundamentos constam do processo? Identificar as fontes e versões aplicáveis.\n\nEFEITOS E REACÇÃO\nQue efeitos são alegados, que elementos os demonstram e que meios de reacção são referidos nas fontes? Não calcular prazos sem validação específica.\n\nRESULTADO PROVISÓRIO\nQue aspectos estão documentados, controvertidos ou por confirmar?',
+    argumentosFavoraveis: 'Que elementos sustentam a competência, regularidade do procedimento e fundamentação do acto?',
+    argumentosContrarios: 'Que elementos podem apontar para incompetência, vício procedimental, falta de fundamentação ou outra interpretação?',
+    pressupostos: 'Que pressupostos sobre competência, delegação, notificação, audiência ou regime aplicável carecem de confirmação?',
+    lacunas: 'Faltam o acto integral, prova de notificação, processo administrativo, delegação de competências ou fontes vigentes?',
+  },
 ];
 
 export function obterModeloAnaliseJuridica(id: string) {
