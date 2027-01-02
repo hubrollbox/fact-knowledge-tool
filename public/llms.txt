@@ -6,7 +6,9 @@
 
 O FKT é uma plataforma modular para organizar trabalho, gerir operações e preservar evidências, do campo à decisão. O mercado inicial é Portugal e o idioma é português europeu (PT-PT).
 
-Uma conta pode participar em vários espaços de trabalho, trabalhando num espaço activo de cada vez. Campo e Escritório são dimensões da mesma plataforma.
+Uma conta pode participar em vários espaços de trabalho, trabalhando num espaço activo de cada vez. FKT Campo e FKT Escritório são aplicações da mesma plataforma, com experiências distintas e identidade, workspace, permissões e dados comuns.
+
+A página `/login` apresenta duas opções: acesso ao **FKT Portal**, para pessoas externas convidadas por uma organização, e acesso à **Plataforma FKT**, para utilizadores internos. Ambas usam a autenticação comum FKT, mas encaminham para contextos distintos; a escolha não concede permissões. O Portal depende de convite, concessões específicas e validação de acesso no servidor.
 
 ## Plataforma e serviços transversais
 
