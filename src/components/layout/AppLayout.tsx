@@ -331,7 +331,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   <div className="flex shrink-0 items-center gap-1">
     {canWrite && <DropdownMenu>
       <DropdownMenuTrigger asChild><Button type="button" size="default" className="h-10 gap-2 px-4 font-semibold shadow-sm ring-1 ring-primary/20 hover:shadow-md" aria-label="Criar novo registo"><Plus className="h-5 w-5" /><span>Criar</span></Button></DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[min(72rem,calc(100vw-1.5rem))] p-4">
+      <DropdownMenuContent align="center" className="w-[min(72rem,calc(100vw-1.5rem))] p-4">
         <div className={cn(
           'gap-x-5',
           (1 + (hasOwnerAccess ? 1 : 0) + moduleCreateGroups.length) <= 1
