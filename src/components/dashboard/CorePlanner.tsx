@@ -55,7 +55,7 @@ function formatTaskCountdown(dueDate: string, now: number) {
 
 export function CorePlanner() {
   const { workspace, isLoading: workspaceLoading } = useModuloActivo();
-  const { canWrite } = useWorkspaceRole();
+  const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const [tasks, setTasks] = useState<CoreTask[]>([]);
   const [assignees, setAssignees] = useState<CoreAssignee[]>([]);
   const [projects, setProjects] = useState<CoreProject[]>([]);
@@ -82,7 +82,6 @@ export function CorePlanner() {
     setAssignees([]);
     setProjects([]);
     setTaskProjectIds({});
-    setAssignedTo('unassigned');
     try {
       const { data, error } = await supabase
         .from('core_tasks')
