@@ -145,7 +145,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="modulos" className="border-y border-border bg-secondary/30 px-6 py-20 md:py-24">
+        <section id="modulos" className="border-y border-border bg-background px-6 py-20 md:py-24">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="mx-auto max-w-3xl space-y-4 text-center">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">Módulos especializados</p>
@@ -169,6 +169,16 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <section className="border-t border-border bg-secondary/20 px-6 py-16 md:py-20">
+          <div className="mx-auto max-w-4xl space-y-5 text-center">
+            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Comece a organizar o seu trabalho.</h2>
+            <p className="mx-auto max-w-2xl leading-relaxed text-muted-foreground">Crie gratuitamente a sua conta FKT Core ou consulte as modalidades e condições de utilização da plataforma.</p>
+            <div className="flex flex-col justify-center gap-3 sm:flex-row">
+              <Button asChild size="lg"><Link to="/login?mode=register">Criar conta gratuita <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <Button asChild size="lg" variant="outline"><Link to="/precos">Ver preços</Link></Button>
+            </div>
+          </div>
+        </section>
       </main>
       {showMobileCta && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur md:hidden">
