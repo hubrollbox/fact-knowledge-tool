@@ -259,6 +259,16 @@ SELECT ok(
   'A auditoria distingue o Administrador Global do Owner'
 );
 
+-- Activate the invite as the Global Admin before revoking that authority.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000004', true);
+SELECT public.manage_core_workspace_admin_operation(
+  'b7090000-0000-4000-8000-000000000001',
+  'activate',
+  jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000003', 'token_hash', repeat('3', 64))
+);
+RESET ROLE;
+
 -- The invite was created by a Global Admin. Revoking that authority before
 -- acceptance must invalidate the pending invitation and prevent membership.
 DELETE FROM public.fkt_global_admins
