@@ -20,19 +20,19 @@ O Core não deve ser reduzido a uma camada técnica invisível: tem páginas, op
 
 Estas decisões prevalecem sobre propostas comerciais ou notas históricas incompatíveis:
 
-- O Core é **gratuito permanentemente**, sem preço próprio, subscrição autónoma ou cobrança como add-on.
-- O Core é utilizável como produto autónomo e acompanha a utilização dos módulos sem custo adicional pelo Core.
-- Não existe período experimental nem expiração por decurso de 12 meses desde o onboarding.
-- A conta é bloqueada após 12 meses consecutivos sem actividade funcional iniciada por um utilizador autorizado e concluída com sucesso.
-- Uma subscrição activa de qualquer módulo mantém a conta activa até ao termo dessa subscrição, mesmo que já tenham decorrido 12 meses sem actividade. Terminado esse período, se a conta continuar sem actividade funcional há 12 meses ou mais, aplica-se o bloqueio.
-- Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam como actividade. A reactivação de uma conta bloqueada depende do Administrador Global, com motivo obrigatório e registo de auditoria.
-- Solo, Pro e Enterprise são os níveis comerciais transversais já definidos. Não são planos do Core nem criam uma segunda grelha comercial.
-- Os módulos especializados são add-ons; não ficam automaticamente incluídos por se escolher Solo, Pro ou Enterprise.
-- Programa Fundador: primeiros 20 clientes elegíveis, 3 meses gratuitos e depois 50% de desconto enquanto a subscrição base se mantiver activa sem interrupção. O benefício aplica-se **apenas à subscrição base**, nunca aos módulos ou outros add-ons.
-- Na V1, a aprovação da conta e a activação de módulos são manuais pelo Administrador Global, de acordo com #808. Aprovar uma conta não activa um módulo. A integração futura de pagamentos só poderá activar subscrições após confirmação válida do servidor.
-- Preços base aprovados: Solo 19 €/mês ou 190 €/ano; Pro 59 €/mês ou 590 €/ano; Enterprise desde 199 €/mês ou 1 990 €/ano, sem IVA. A modalidade anual corresponde ao pagamento de 10 mensalidades. Os preços dos módulos, quotas e armazenamento adicional, e a matriz detalhada de entitlements mantêm-se sujeitos a definição própria.
+- O FKT Core é **gratuito permanentemente**, sem preço próprio, subscrição autónoma ou cobrança como add-on.
+- Não existe subscrição paga apenas pelo acesso à plataforma. A cobrança só pode existir quando a organização contrata um ou mais módulos especializados.
+- Solo e Pro são escalões comerciais aplicados ao preço de cada módulo; não são subscrições autónomas da plataforma. Enterprise é apresentado sob proposta.
+- Preços mensais por módulo, sem IVA: Obras — Solo 29 €, Pro 69 €; Inspeção — 19 €, 39 €; Conformidade — 19 €, 49 €; Vistoria — 15 €, 35 €; Jurídico — 19 €, 49 €; Veterinária — 19 €, 49 €; Frotas — base de 19 € ou 49 €, acrescida de componente por viatura ainda por definir. Enterprise: sob proposta.
+- Descontos por acumulação: 2 módulos 5%; 3 a 4 módulos 10%; 5 ou mais módulos 15%.
+- Pagamento anual: 10% de desconto sobre 12 mensalidades. O desconto anual não acumula com o desconto por módulos; aplica-se apenas o mais vantajoso.
+- FKT Campo e FKT Escritório são aplicações da mesma plataforma e não têm cobrança separada nem duplicada.
+- O Programa Fundador prevê condições comerciais especiais para clientes elegíveis, comunicadas e formalizadas individualmente; não divulgar números, limites ou benefícios quantitativos não aprovados.
+- A conta é bloqueada após 12 meses consecutivos sem actividade funcional iniciada por utilizador autorizado e concluída com sucesso. A actividade funcional de qualquer membro autorizado renova o período de actividade da conta. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam. A existência de módulos activos não elimina esta regra; a reactivação depende do Administrador Global, com motivo obrigatório e registo de auditoria.
+- Na V1, a aprovação da conta e a activação de módulos são manuais pelo Administrador Global, de acordo com #808. Aprovar uma conta não activa um módulo.
+- O checkout legado de subscrição base foi desactivado. Não existe checkout nem cobrança automática de módulos. Qualquer integração futura exige implementação e validação próprias, com confirmação válida do servidor.
 
-A documentação normativa destas decisões está em docs/product/FKT-MODELO-COMERCIAL.md e docs/architecture/FKT-MODULAR-ONBOARDING.md; este documento não as substitui.
+A fonte normativa dos preços e condições comerciais é docs/product/FKT-MODELO-COMERCIAL.md. Este catálogo não substitui esse documento.
 
 ## 3. Princípios de arquitectura
 
