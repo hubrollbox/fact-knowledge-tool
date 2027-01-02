@@ -94,7 +94,7 @@ export function rotaParaAlerta(a: Alerta): string {
 // Helper for module code: insert an alert.
 export async function criarAlerta(input: {
   workspace_id: string;
-  user_id?: string | null;
+  user_id: string;
   modulo: AlertaModulo;
   tipo: string;
   titulo: string;
