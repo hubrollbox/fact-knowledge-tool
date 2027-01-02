@@ -19,9 +19,9 @@ Uma selecção guardada só é aceite depois de o workspace voltar a surgir na l
 ## Comportamento da interface
 
 - O primeiro acesso com várias memberships apresenta uma página de escolha.
-- Com um workspace activo e várias opções, o cabeçalho apresenta o selector de workspace, também em ecrãs móveis.
+- Não existe selector de workspace no cabeçalho da aplicação para utilizadores de workspace. A escolha explícita surge no primeiro acesso quando existem várias memberships e nenhum workspace pode ser resolvido automaticamente. O Administrador Global dispõe de selector próprio na consola de Administração Global.
 - A escolha é persistida localmente por utilizador e sincronizada entre componentes/abas.
-- A mudança invalida as queries dependentes de workspace (módulos, preferências, onboarding e papel).
+- A escolha explícita invalida as queries dependentes de workspace (módulos, preferências, onboarding e papel).
 - A cache offline do Works respeita a mesma selecção; não escolhe a primeira membership por ordem de criação nem reutiliza a cache legada criada por essa regra implícita.
 
 ## Segurança
