@@ -132,8 +132,8 @@ export function getPublicPageMetadata(path: string) {
       description: "Consulte os preços aprovados dos planos Solo, Pro e Enterprise, as condições do FKT Core gratuito e os módulos especializados disponíveis.",
     },
     "/precos/programa-fundador": {
-      title: "Programa Fundador FKT — Junte-se aos primeiros 20",
-      description: "Condições de referência do Programa Fundador FKT, limitado aos primeiros 20 clientes elegíveis.",
+      title: "Programa Fundador FKT — Condições para clientes elegíveis",
+      description: "Conheça as condições de referência e os critérios de elegibilidade do Programa Fundador FKT.",
     },
     "/como-funciona": {
       title: "Ver como funciona — FKT",
