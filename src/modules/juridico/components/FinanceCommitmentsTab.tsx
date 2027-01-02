@@ -27,16 +27,17 @@ type Commitment = {
   due_date: string | null;
   created_at: string;
 };
+type CommitmentQuery = {
+  eq: (column: string, value: string) => CommitmentQuery;
+  order: (column: string, options?: { ascending?: boolean }) => CommitmentQuery;
+  range: (from: number, to: number) => PromiseLike<{
+    data: Commitment[] | null;
+    error: { message: string } | null;
+  }>;
+};
 type CommitmentDb = {
   from: (table: 'juridico_finance_commitments') => {
-    select: (columns: string) => {
-      eq: (column: string, value: string) => {
-        order: (column: string, options: { ascending: boolean }) => PromiseLike<{
-          data: Commitment[] | null;
-          error: { message: string } | null;
-        }>;
-      };
-    };
+    select: (columns: string) => CommitmentQuery;
     insert: (values: {
       workspace_id: string;
       processo_id: string;
