@@ -11,6 +11,17 @@
 
 Crie a conta com o endereço de email e a palavra-passe que pretende utilizar. Confirme o endereço através da ligação enviada por email, quando solicitado. Depois da confirmação e da aceitação dos Termos aplicáveis, pode iniciar sessão e configurar o FKT Core.
 
+### Página de acesso — FKT Portal ou Plataforma FKT
+
+A página `/login` apresenta duas opções distintas:
+
+- **FKT Portal:** para pessoas externas convidadas por uma organização. A escolha encaminha a autenticação para o contexto do Portal, sem criar uma conta ou workspace separado.
+- **Plataforma FKT:** para utilizadores que trabalham directamente na organização, com acesso ao FKT Core e aos módulos autorizados.
+
+As duas opções utilizam a mesma identidade e o mesmo serviço de autenticação. A escolha do destino não concede permissões: depois do início de sessão, o servidor valida a relação externa, o convite, a membership, os módulos activos e as permissões aplicáveis. O Portal e a Plataforma mantêm áreas e contextos distintos.
+
+**Estado do Portal:** a existência da opção de acesso e da documentação não prova que o Portal esteja operacional na Supabase oficial. As migrations e a validação runtime com contas reais continuam pendentes; não utilizar com dados reais até confirmação da disponibilização.
+
 Não é necessária aprovação administrativa da conta para aceder ao Core. Se foi convidado para um workspace existente, utilize o mesmo endereço de email do convite e aceite-o depois de iniciar sessão; o convite aplica apenas o papel e os acessos atribuídos.
 
 Na V1 não existem pagamentos nem checkout. O registo cria uma conta FKT e o workspace comum. A Tesouraria é uma capacidade do Core, incluída sem compra, subscrição ou activação separada. Os módulos verticais especializados mantêm regras próprias de disponibilização; a criação da conta não os activa.
