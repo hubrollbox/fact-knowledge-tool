@@ -124,7 +124,7 @@ Se não conseguir, o nome falhou.
 - FKT Obras não representa o FKT. É um módulo. A comunicação institucional apresenta sempre Core + arquitectura modular + módulos como camadas.
 - FKT Frotas está disponível e pode ser activado por workspace, nos termos da configuração e das permissões aplicáveis.
 - O FKT Cofre é o nome oficial do serviço documental transversal. «Arquivo» pode ser usado apenas como designação funcional genérica, não como nome de produto ou serviço.
-- FKT Core é gratuito e deve ser comunicado como tal. A conta é bloqueada após 12 meses consecutivos sem actividade funcional. A subscrição activa de qualquer módulo mantém a conta activa até ao termo dessa subscrição. Esta regra deve ser explicada com clareza nos Termos e Condições, sem ser apresentada como período experimental nem como prazo de gratuitidade. Não divulgar mecanismos administrativos internos de reactivação. Não prometer utilização ilimitada: comunicar apenas limites funcionais ou técnicos efectivamente definidos.
+- FKT Core é gratuito e deve ser comunicado como tal. A conta é bloqueada após 12 meses consecutivos sem actividade funcional; a existência de módulos activos, contratados ou de subscrições não dispensa esta regra. Deve ser explicada com clareza nos Termos e Condições, sem ser apresentada como período experimental nem como prazo de gratuitidade. Não divulgar mecanismos administrativos internos de reactivação. Não prometer utilização ilimitada: comunicar apenas limites funcionais ou técnicos efectivamente definidos.
 
 ## 4. Identidade verbal
 
@@ -283,7 +283,7 @@ Qualquer alteração de estado (de «em preparação» para «disponível», por
 | M11 | Serviços transversais: Tesouraria e FKT Cofre | dez. 2026 | Actualizada |
 | M12 | FKT Frotas disponível; activação por workspace | jan. 2027 | Actualizada |
 | M13 | FKT Cofre é o nome oficial do serviço documental transversal | jan. 2027 | Actualizada |
-| M14 | Bloqueio da conta após 12 meses sem actividade funcional; subscrição activa de qualquer módulo mantém a conta activa até ao seu termo | jan. 2027 | Actualizada |
+| M14 | Bloqueio da conta após 12 meses sem actividade funcional, sem excepção por módulos activos ou subscrições | jan. 2027 | Actualizada |
 | M15 | README do GitHub: corrigir «Gestão com prova» para «Gestão técnica com evidência» | dez. 2026 | Aprovada |
 
 ## 11. Âmbito e exclusões
