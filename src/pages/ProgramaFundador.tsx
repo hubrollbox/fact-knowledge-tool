@@ -8,43 +8,37 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { setPublicPageMetadata } from '@/lib/seo';
 
 const benefits = [
-  'Os primeiros 3 meses da subscrição base são gratuitos.',
-  'Depois dos primeiros 3 meses, aplica-se um desconto de 50% sobre a subscrição base.',
-  'O desconto mantém-se enquanto a subscrição base permanecer activa, sem interrupção.',
-  'O benefício abrange apenas Solo, Pro ou Enterprise.',
-  'Os módulos especializados, integrações, armazenamento, implementação e restantes extras não estão incluídos.',
+  'Condições comerciais especiais para clientes elegíveis.',
+  'Enquadramento adaptado aos módulos e à dimensão da organização.',
+  'Condições comunicadas antes da contratação e formalizadas por escrito.',
 ];
 
 export default function ProgramaFundador() {
-  useEffect(() => setPublicPageMetadata('Programa Fundador FKT — Condições para clientes elegíveis', 'Conheça as condições de referência e os critérios de elegibilidade do Programa Fundador FKT.'), []);
+  useEffect(() => setPublicPageMetadata('Programa Fundador FKT — Condições especiais', 'Conheça o Programa Fundador FKT e solicite informação sobre as condições comerciais para clientes elegíveis.'), []);
   return <div className="min-h-screen flex flex-col bg-background text-foreground">
     <PublicHeader />
     <main className="flex-1">
       <section className="px-6 py-20 md:py-24">
         <div className="mx-auto max-w-4xl space-y-6 text-center">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Programa Fundador</p>
-          <h1 className="text-4xl font-bold tracking-tight md:text-6xl">Conheça o Programa Fundador.</h1>
-          <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">O Programa Fundador atribui condições especiais a clientes elegíveis na subscrição base.</p>
-          <div className="grid gap-4 text-left sm:grid-cols-2">
-            <Card><CardHeader><CardTitle className="text-2xl">3 meses</CardTitle></CardHeader><CardContent className="text-sm text-muted-foreground">Gratuitos na subscrição base.</CardContent></Card>
-            <Card><CardHeader><CardTitle className="text-2xl">50% permanente*</CardTitle></CardHeader><CardContent className="text-sm text-muted-foreground">Desconto na subscrição base após o período gratuito.</CardContent></Card>
-          </div>
-          <Button asChild size="lg"><Link to="/contacto?assunto=Programa%20Fundador">Manifestar interesse <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-          <p className="text-xs text-muted-foreground">*Enquanto a subscrição base se mantiver activa, sem interrupção.</p>
+          <h1 className="text-4xl font-bold tracking-tight md:text-6xl">Faça parte da construção do FKT.</h1>
+          <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">O Programa Fundador prevê condições comerciais especiais para clientes elegíveis que acompanhem as primeiras fases de evolução do FKT.</p>
+          <Card className="mx-auto max-w-2xl text-left"><CardHeader><CardTitle>Condições especiais</CardTitle></CardHeader><CardContent className="text-sm leading-6 text-muted-foreground">O enquadramento comercial é apresentado individualmente, em função dos módulos pretendidos e das condições acordadas com cada organização.</CardContent></Card>
+          <Button asChild size="lg"><Link to="/contacto?assunto=Programa%20Fundador">Solicitar informação <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
         </div>
       </section>
       <section className="border-y border-border bg-secondary/30 px-6 py-16">
         <div className="mx-auto max-w-3xl space-y-6">
-          <h2 className="text-2xl font-bold">O que está incluído</h2>
+          <h2 className="text-2xl font-bold">Princípios do programa</h2>
           <ul className="space-y-3">{benefits.map(item => <li key={item} className="flex gap-3 text-sm leading-relaxed"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><span>{item}</span></li>)}</ul>
         </div>
       </section>
       <section className="px-6 py-16">
         <div className="mx-auto max-w-3xl space-y-4">
           <h2 className="text-2xl font-bold">Condições e transparência</h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">A adesão ao programa depende de confirmação de elegibilidade e formalização das condições. O benefício aplica-se à subscrição base Solo, Pro ou Enterprise: os primeiros três meses são gratuitos e, depois, aplica-se um desconto de 50% enquanto a subscrição base se mantiver activa sem interrupção. Os módulos especializados, integrações, armazenamento e restantes add-ons não estão incluídos.</p>
-          <p className="text-sm leading-relaxed text-muted-foreground">Os preços e as condições gerais dos planos encontram-se na página Preços. A manifestação de interesse não reserva automaticamente uma vaga nem activa descontos. A adesão depende de confirmação de elegibilidade e formalização das condições.</p>
-          <div className="flex flex-wrap gap-3"><Button asChild><Link to="/contacto?assunto=Programa%20Fundador">Pedir esclarecimentos</Link></Button><Button asChild variant="outline"><Link to="/precos">Voltar a Preços</Link></Button></div>
+          <p className="text-sm leading-relaxed text-muted-foreground">A elegibilidade, o âmbito, os benefícios e a duração das condições especiais são confirmados antes de qualquer contratação e constam da proposta ou acordo aplicável. A manifestação de interesse não reserva uma condição nem activa qualquer desconto.</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">O FKT Core mantém-se gratuito nos termos gerais. Não existe uma subscrição paga da plataforma sem contratação de módulos. As condições do Programa Fundador não alteram esta regra.</p>
+          <div className="flex flex-wrap gap-3"><Button asChild><Link to="/contacto?assunto=Programa%20Fundador">Pedir esclarecimentos</Link></Button><Button asChild variant="outline"><Link to="/precos">Consultar preços dos módulos</Link></Button></div>
         </div>
       </section>
     </main>
