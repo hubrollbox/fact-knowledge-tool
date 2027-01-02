@@ -29,7 +29,7 @@ VALUES
  ('b3100000-0000-4000-8000-000000000001','juridico','activated',
   'a3100000-0000-4000-8000-000000000001','FKT Lex controlled test activation v1 — CI fixture');
 
-SELECT plan(6);
+SELECT plan(7);
 
 SELECT ok(
   to_regprocedure('public.create_fkt_lex_dossier(uuid,text,text,text,text,jsonb,text,text,uuid,jsonb)') IS NOT NULL,
