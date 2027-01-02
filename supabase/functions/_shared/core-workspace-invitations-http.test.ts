@@ -312,6 +312,24 @@ Deno.test("workspace invitation handler maps an invitee identity rejection to HT
   assertEquals(calls.some((call) => call.name === "manage_core_workspace_admin_operation"), true);
 });
 
+Deno.test("workspace invitation handler explains revocation after issuer authority loss", async () => {
+  const rawToken = "test-token-with-43-characters-0123456789abc";
+  const { dependencies } = createAuthenticatedDependencies({
+    userId: "a7090000-0000-4000-8000-000000000002",
+    isGlobalAdmin: false,
+    inviteLookup: { workspace_id: WORKSPACE_ID },
+    rpcResponse: {
+      data: { accepted: false, workspace_id: null, revoked: true, reason: "issuer_authority_lost" },
+      error: null,
+    },
+  });
+  const response = await postAction({ action: "accept", token: rawToken }, dependencies);
+  assertEquals(response.status, 410);
+  assertEquals(await response.json(), {
+    error: "Este convite foi invalidado porque quem o emitiu já não tem autoridade para o gerir.",
+  });
+});
+
 Deno.test("workspace invitation handler maps an expired or unavailable invite to HTTP 410", async () => {
   const rawToken = "test-token-with-43-characters-0123456789abc";
   const { dependencies } = createAuthenticatedDependencies({
