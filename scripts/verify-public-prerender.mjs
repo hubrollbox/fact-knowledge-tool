@@ -61,7 +61,7 @@ try {
     { path: "/modulos/compliance", title: "FKT Conformidade — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/modulos/fleet", title: "FKT Frotas — FKT", expectedTypes: ["Organization", "Product", "BreadcrumbList"] },
     { path: "/precos", title: "Planos e preços FKT — Core gratuito, Solo, Pro e Enterprise", expectedTypes: ["Organization", "BreadcrumbList"] },
-    { path: "/precos/programa-fundador", title: "Programa Fundador FKT — Junte-se aos primeiros 20", expectedTypes: ["Organization", "BreadcrumbList"] },
+    { path: "/precos/programa-fundador", title: "Programa Fundador FKT — Condições para clientes elegíveis", expectedTypes: ["Organization", "BreadcrumbList"] },
     { path: "/como-funciona", title: "Ver como funciona — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
     { path: "/novidades", title: "Estado dos módulos e novidades — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
     { path: "/ajuda-suporte", title: "Ajuda e Suporte — FKT", expectedTypes: ["Organization", "BreadcrumbList"] },
