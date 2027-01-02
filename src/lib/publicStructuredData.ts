@@ -33,7 +33,7 @@ const breadcrumbLabels: Record<string, string> = {
   aplicacoes: "Aplicações",
   precos: "Preços",
   "programa-fundador": "Programa Fundador",
-  "como-funciona": "Ver como funciona",
+  "como-funciona": "Como funciona",
   downloads: "Downloads",
   novidades: "Novidades",
   seguranca: "Segurança",
