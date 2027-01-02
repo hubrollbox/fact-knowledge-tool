@@ -75,6 +75,8 @@ BEGIN
     END IF;
     _client_name := NULLIF(pg_catalog.btrim(p_novo_cliente->>'nome'), '');
     _client_type := COALESCE(NULLIF(p_novo_cliente->>'entity_type', ''), 'person');
+    _client_nif := NULLIF(pg_catalog.btrim(p_novo_cliente->>'nif'), '');
+    _client_contact := NULLIF(pg_catalog.btrim(p_novo_cliente->>'contacto'), '');
     IF _client_name IS NULL OR _client_type NOT IN ('person','organization') THEN
       RAISE EXCEPTION 'Os dados do novo cliente são inválidos.'
         USING ERRCODE = '22023';
@@ -84,9 +86,9 @@ BEGIN
       INTO _client_id, _core_entity_id
       FROM public.save_fkt_lex_client_entity(
         p_workspace_id, NULL, _client_type, _client_name,
-        NULLIF(pg_catalog.btrim(p_novo_cliente->>'nif'), ''),
+        _client_nif,
         NULLIF(pg_catalog.btrim(p_novo_cliente->>'email'), ''),
-        NULLIF(pg_catalog.btrim(p_novo_cliente->>'contacto'), ''),
+        _client_contact,
         NULL
       ) AS c;
   ELSE
