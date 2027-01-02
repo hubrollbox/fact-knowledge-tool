@@ -4,17 +4,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
-import {
-  useCreateClienteLex,
-  useClientesLex,
-  useCreateConflitoReviewLex,
-  usePesquisarConflitosLex,
-  type PotencialConflito,
-} from '../hooks/useClientesLex';
-import { useCreateProcesso } from '../hooks/useProcessos';
-import { useQueryClient } from '@tanstack/react-query';
+import { useClientesLex, usePesquisarConflitosLex, type PotencialConflito } from '../hooks/useClientesLex';
+import { useCreateDossierWithClient } from '../hooks/useProcessos';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -55,7 +47,6 @@ type Decisao = 'sem_correspondencia' | 'revisto_sem_impedimento' | 'impedimento'
 
 export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
   const { workspace } = useModuloActivo();
-  const queryClient = useQueryClient();
   const { data: clientes = [], isLoading: clientesLoading } = useClientesLex();
   const [titulo, setTitulo] = useState('');
   const [tipo, setTipo] = useState('civel');
@@ -72,9 +63,7 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
   const [decisao, setDecisao] = useState<Decisao>('');
   const [nota, setNota] = useState('');
   const pesquisar = usePesquisarConflitosLex();
-  const criarRevisao = useCreateConflitoReviewLex();
-  const criarCliente = useCreateClienteLex();
-  const create = useCreateProcesso();
+  const createDossier = useCreateDossierWithClient();
 
   const nomeParaRevisao = clienteModo === 'novo'
     ? clienteNome.trim()
@@ -126,60 +115,24 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
     }
 
     try {
-      const verificacaoConflitoId = await criarRevisao.mutateAsync({
-        termo, resultados, decisao, nota,
-      });
-
-      let cliente = clientes.find(item => item.id === clienteId);
-      if (clienteModo === 'novo') {
-        const created = await criarCliente.mutateAsync({
-          nome: clienteNome.trim(),
-          entity_type: clienteTipo,
-          nif: clienteNif,
-          contacto: clienteContacto,
-          email: clienteEmail,
-        });
-        cliente = {
-          id: created.cliente_id,
-          nome: clienteNome.trim(),
-          nif: clienteNif.trim() || null,
-          contacto: clienteContacto.trim() || null,
-          email: clienteEmail.trim() || null,
-          notas: null,
-          core_entity_id: created.core_entity_id,
-          entity_type: clienteTipo,
-        };
-      }
-      if (!cliente) throw new Error('Não foi possível identificar o cliente seleccionado ou criado.');
-
-      const processo = await create.mutateAsync({
+      await createDossier.mutateAsync({
         titulo: titulo.trim(),
         tipo,
         tribunal: tribunal.trim() || null,
-        verificacao_conflito_id: verificacaoConflitoId,
+        termo,
+        resultados,
+        decisao: decisao as 'sem_correspondencia' | 'revisto_sem_impedimento',
+        nota,
+        clienteId: clienteModo === 'existente' ? clienteId : null,
+        novoCliente: clienteModo === 'novo' ? {
+          nome: clienteNome.trim(),
+          entity_type: clienteTipo,
+          nif: clienteNif.trim(),
+          contacto: clienteContacto.trim(),
+          email: clienteEmail.trim(),
+        } : null,
       });
 
-      const { error: parteError } = await supabase.from('juridico_partes').insert({
-        processo_id: processo.id,
-        workspace_id: workspace.id,
-        tipo: 'cliente',
-        nome: cliente.nome,
-        nif: cliente.nif,
-        contacto: cliente.contacto,
-        cliente_id: cliente.id,
-        core_entity_id: cliente.core_entity_id,
-      });
-      if (parteError) {
-        console.error('[Lex] Dossier criado, mas falhou a associação do cliente:', parteError);
-        toast.error('O dossier foi criado, mas não foi possível associar o cliente.', {
-          description: getCreateErrorMessage(parteError),
-          duration: 10000,
-        });
-        onOpenChange(false);
-        return;
-      }
-
-      await queryClient.invalidateQueries({ queryKey: ['juridico_partes', processo.id] });
       toast.success('Dossier criado com o cliente associado');
       setTitulo('');
       setTipo('civel');
@@ -197,7 +150,7 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
       setNota('');
       onOpenChange(false);
     } catch (error) {
-      console.error('[Lex] Falha ao criar processo/dossier:', error);
+      console.error('[Lex] Falha ao criar dossier e associar cliente:', error);
       toast.error('Não foi possível concluir a criação do dossier', {
         description: getCreateErrorMessage(error),
         duration: 10000,
@@ -205,7 +158,7 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
     }
   };
 
-  const busy = pesquisar.isPending || criarRevisao.isPending || criarCliente.isPending || create.isPending;
+  const busy = pesquisar.isPending || createDossier.isPending;
   const reviewAllowsCreate = resultados !== null && !!decisao && decisao !== 'impedimento';
   const clientValid = clienteModo === 'novo' ? !!clienteNome.trim() : !!clienteId;
 
