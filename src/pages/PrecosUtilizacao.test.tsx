@@ -57,6 +57,13 @@ describe('Preços e utilização — FKT', () => {
     expect(main).toHaveTextContent(/acresce IVA à taxa legal/i);
   });
 
+  it('mantém o Programa Fundador sem divulgar benefícios quantitativos', () => {
+    render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
+    const main = screen.getByRole('main');
+    expect(main).toHaveTextContent(/Programa Fundador/);
+    expect(main).toHaveTextContent(/condições comerciais especiais/i);
+  });
+
   it('não anuncia checkout nem cobrança automática', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
     expect(screen.getByRole('main')).toHaveTextContent(/Não existe checkout nem cobrança automática/i);
