@@ -136,7 +136,7 @@ export default function LandingPage() {
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Aplicação Android dedicada aos fluxos de trabalho no terreno. A versão actual destina-se a testes; a disponibilização geral depende da validação funcional em equipamentos reais.</p>
               </article>
               <article className="rounded-lg border border-border bg-card p-6">
-                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">FKT Escritório · Web · computador e mobile</p>
+                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">FKT Escritório · Web · computador e versão móvel gratuita</p>
                 <h3 className="text-xl font-semibold">Tratar informação, analisar e decidir.</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Organize registos, relacione evidências, desenvolva análises e acompanhe responsabilidades e prazos, com acesso às capacidades do FKT Core e dos módulos autorizados.</p>
               </article>
