@@ -8,6 +8,7 @@ import type { Processo, Prazo } from '../types/juridico';
 import { PartesTab, DocumentosTab, FactosTab, QuestoesTab, FontesTab, AplicacoesTab, ConclusoesTab } from '../components/FIRACSections';
 import { CronologiaTab } from '../components/CronologiaTab';
 import { ActosProcessuaisTab } from '../components/ActosProcessuaisTab';
+import { FinanceCommitmentsTab } from '../components/FinanceCommitmentsTab';
 import { usePrazos, useCreatePrazo, useUpdatePrazo, useDeletePrazo, useConfirmarCalculoPrazo } from '../hooks/usePrazos';
 import { usePartes, useFactos, useQuestoes, useFontes, useAplicacoes, useConclusoes } from '../hooks/useFIRAC';
 import { useDocumentos } from '../hooks/useDocumentos';
@@ -68,7 +69,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
   useEffect(() => {
     const tab = searchParams.get('tab');
     const hash = window.location.hash.slice(1);
-    const allowedTabs = ['resumo', 'cronologia', 'actos', 'factos', 'questoes', 'fontes', 'analise', 'conclusoes', 'partes', 'documentos', 'prazos'];
+    const allowedTabs = ['resumo', 'cronologia', 'actos', 'factos', 'questoes', 'fontes', 'analise', 'conclusoes', 'partes', 'documentos', 'prazos', 'financeiro'];
     if (tab && allowedTabs.includes(tab)) {
       setActiveTab(tab);
       if (hash) setPendingAnchor(hash);
@@ -134,6 +135,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
           <TabsTrigger value="partes"><Users className="mr-1.5 h-3.5 w-3.5" />Partes</TabsTrigger>
           <TabsTrigger value="documentos"><FileText className="mr-1.5 h-3.5 w-3.5" />Documentos</TabsTrigger>
           <TabsTrigger value="prazos"><Calendar className="mr-1.5 h-3.5 w-3.5" />Prazos processuais</TabsTrigger>
+          <TabsTrigger value="financeiro">Honorários e despesas</TabsTrigger>
         </TabsList>
 
         {/* Tab Resumo */}
@@ -163,6 +165,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
         <TabsContent value="prazos">
           <PrazosTab prazos={prazos ?? []} processoId={processoId} />
         </TabsContent>
+        <TabsContent value="financeiro"><FinanceCommitmentsTab processoId={processoId} /></TabsContent>
       </Tabs>
     </div>
   );
