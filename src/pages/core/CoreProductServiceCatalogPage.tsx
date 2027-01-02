@@ -271,8 +271,10 @@ export default function CoreProductServiceCatalogPage() {
   const exportFilteredCsv = () => {
     const headers = ['Tipo', 'Designação', 'Referência', 'Código de barras', 'Descrição', 'Categoria', 'Unidade', 'Preço-base', 'Moeda', 'Activo'];
     const escapeCsv = (value: string | number | boolean | null | undefined) => {
-      const text = value === null || value === undefined ? '' : String(value);
-      return '"' + text.replace(/"/g, '""') + '"';
+      const raw = value === null || value === undefined ? '' : String(value);
+      // Prevent spreadsheet formula injection when opening exported CSV files.
+      const safe = /^[=+@-]/.test(raw.trimStart()) ? "'" + raw : raw;
+      return '"' + safe.replace(/"/g, '""') + '"';
     };
     const rows = filtered.map(item => [
       item.item_type === 'product' ? 'Produto' : 'Serviço',
