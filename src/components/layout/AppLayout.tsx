@@ -168,7 +168,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     const items: { label: string; href: string; icon: React.ElementType; group: string }[] = [];
     if (activeModules.includes('obras')) items.push({ label: 'Nova obra', href: '/obras/nova', icon: HardHat, group: 'FKT Obras' });
     if (activeModules.includes('perito')) items.push({ label: 'Novo processo de vistoria', href: '/perito#novo-processo', icon: ClipboardList, group: 'FKT Vistoria' });
-    if (activeModules.includes('juridico')) items.push({ label: 'Novo processo jurídico', href: '/juridico#novo-processo', icon: Scale, group: 'FKT Jurídico' });
+    if (activeModules.includes('juridico')) items.push({ label: 'Novo dossier jurídico', href: '/juridico#novo-processo', icon: Scale, group: 'FKT Jurídico' });
     if (activeModules.includes('juridico')) items.push({ label: 'Novo cliente', href: '/juridico?criar=cliente', icon: UserCircle, group: 'FKT Jurídico' });
     if (activeModules.includes('compliance')) items.push({ label: 'Nova actividade de tratamento', href: '/compliance#nova-actividade', icon: ShieldCheck, group: 'FKT Conformidade' });
     if (activeModules.includes('canil')) {
