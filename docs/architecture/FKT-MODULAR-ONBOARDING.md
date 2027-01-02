@@ -5,11 +5,11 @@
 Esta secção prevalece sobre decisões e notas históricas incompatíveis abaixo.
 
 - **FKT Core:** gratuito, sem subscrição própria, sem preço e sem pagamento. É um produto funcional autónomo de gestão operacional e, simultaneamente, a base comum dos módulos especializados.
-- **Validade:** o Core é gratuito permanentemente, sem período experimental. A conta é bloqueada após 12 meses consecutivos sem actividade funcional iniciada por utilizador autorizado e concluída com sucesso. Uma subscrição activa de qualquer módulo mantém a conta activa até ao termo da subscrição. Terminado esse período, se a conta continuar sem actividade funcional há 12 meses ou mais, aplica-se o bloqueio. Login, navegação, leitura e automações sem acção funcional humana não contam como actividade.
+- **Validade:** o Core é gratuito permanentemente, sem período experimental. A conta é bloqueada após 12 meses consecutivos sem actividade funcional iniciada por utilizador autorizado e concluída com sucesso. A existência de módulos activos ou contratados não elimina esta regra. Login, navegação, leitura e automações sem acção funcional humana não contam como actividade.
 - **Acesso inicial ao Core:** após registo, confirmação de email (quando exigida) e aceitação dos Termos aplicáveis, a conta pode concluir a configuração e utilizar o Core sem aprovação manual. A decisão manual do Administrador Global aplica-se à activação de módulos operacionais por workspace.
 - **Activação de módulos na V1:** continua a ser individual por workspace e executada pelo Administrador Global, com actor, motivo e data auditáveis. A criação da conta não activa módulos.
 - **Pagamentos futuros:** só depois de a integração estar implementada e validada se aplica a activação comercial após confirmação de pagamento válido pelo servidor. Escolher um plano, iniciar checkout ou receber um callback não verificado não prova pagamento.
-- **Modelo comercial:** Solo, Pro e Enterprise permanecem os níveis comerciais transversais existentes; os módulos especializados continuam add-ons. O Core não ganha níveis comerciais nem uma subscrição própria.
+- **Modelo comercial:** o Core é gratuito; não existe subscrição paga da plataforma sem módulos. Solo e Pro são escalões de preço aplicados a cada módulo especializado; Enterprise é apresentado sob proposta. O cliente contrata apenas os módulos de que necessita. FKT Campo e FKT Escritório não têm cobrança separada.
 - **Registo público:** mantém-se condicionado à resolução do bloqueio de privacidade #473.
 
 O Core gratuito e a sua validade de 12 meses são regras de acesso, não um segundo modelo comercial. Não alterar estas regras nem o comportamento de produção sem decisão específica.
