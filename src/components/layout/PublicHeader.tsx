@@ -24,14 +24,10 @@ export function PublicHeader() {
             <div className="absolute left-0 top-full z-50 hidden min-w-36 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md group-hover:block group-focus-within:block">
               <Link to="/sobre" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Sobre</Link>
               <Link to="/como-funciona" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Como funciona</Link>
-              <div className="group/portal relative">
-                <Link to="/portal-info" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Portal</Link>
-                <div className="absolute left-full top-0 hidden min-w-40 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md group-hover/portal:block group-focus-within/portal:block">
-                  <Link to="/portal" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Aceder ao Portal</Link>
-                </div>
-              </div>
+              <Link to="/portal-info" className="block rounded-sm px-3 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none">Sobre o Portal</Link>
             </div>
           </div>
+          <Button asChild variant="ghost" size="sm"><Link to="/portal">FKT Portal</Link></Button>
           <div className="group relative">
             <Button asChild variant="ghost" size="sm"><Link to="/aplicacoes" aria-haspopup="true">Aplicações</Link></Button>
             <div className="absolute left-0 top-full z-50 hidden min-w-36 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md group-hover:block group-focus-within:block">
@@ -60,19 +56,19 @@ export function PublicHeader() {
               <nav className="flex flex-col gap-1" aria-label="Navegação móvel">
                 <SheetClose asChild><Link to="/#core" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Plataforma</Link></SheetClose>
                 <SheetClose asChild><Link to="/sobre" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Sobre</Link></SheetClose>
-                <SheetClose asChild><Link to="/como-funciona" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Ver como funciona</Link></SheetClose>
-                <SheetClose asChild><Link to="/portal-info" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Portal</Link></SheetClose>
-                <SheetClose asChild><Link to="/portal" className="rounded-md py-2 pl-10 text-sm text-muted-foreground hover:bg-accent">Aceder ao Portal</Link></SheetClose>
+                <SheetClose asChild><Link to="/como-funciona" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Como funciona</Link></SheetClose>
+                <SheetClose asChild><Link to="/portal-info" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Sobre o Portal</Link></SheetClose>
+                <SheetClose asChild><Link to="/portal" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">FKT Portal</Link></SheetClose>
                 <SheetClose asChild><Link to="/aplicacoes" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Aplicações</Link></SheetClose>
                 <SheetClose asChild><Link to="/aplicacoes/addons" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Add-ons</Link></SheetClose>
                 <SheetClose asChild><Link to="/precos" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Preços</Link></SheetClose>
                 <SheetClose asChild><Link to="/precos/programa-fundador" className="rounded-md py-2 pl-6 text-sm text-muted-foreground hover:bg-accent">Programa Fundador</Link></SheetClose>
                 <SheetClose asChild><Link to="/downloads" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Downloads</Link></SheetClose>
-                <SheetClose asChild><Link to="/ajuda-suporte" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Suporte</Link></SheetClose>
+                <SheetClose asChild><Link to="/ajuda-suporte" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Ajuda e suporte</Link></SheetClose>
                 <SheetClose asChild><Link to="/contacto" className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Contacto</Link></SheetClose>
                 <div className="mt-4 border-t border-border pt-4">
                   {!user ? (
-                    <SheetClose asChild><Button asChild className="w-full"><Link to="/login?mode=register">Criar conta gratuita</Link></Button></SheetClose>
+                    <SheetClose asChild><Button asChild className="w-full"><Link to="/login">Entrar</Link></Button></SheetClose>
                   ) : (
                     <SheetClose asChild><Button asChild className="w-full"><Link to="/dashboard">Abrir aplicação</Link></Button></SheetClose>
                   )}
