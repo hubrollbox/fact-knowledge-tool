@@ -128,7 +128,7 @@ export function getPublicPageMetadata(path: string) {
       description: "Conheça os módulos especializados do FKT e consulte o estado real de acesso de cada um."
     },
     "/precos": {
-      title: "Preços FKT — módulos Solo, Pro e Enterprise",
+      title: "Planos e preços FKT — Core gratuito, Solo, Pro e Enterprise",
       description: "Consulte os preços dos módulos FKT. O Core é gratuito; não existe subscrição paga da plataforma sem contratação de módulos.",
     },
     "/precos/programa-fundador": {
