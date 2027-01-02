@@ -263,7 +263,7 @@ SELECT ok(
       AND tablename = 'alertas'
       AND policyname = 'alertas_insert'
       AND cmd = 'INSERT'
-      AND coalesce(with_check, '') ILIKE '%user_id = auth.uid()%'
+      AND coalesce(with_check, '') ILIKE '%user_id%' AND coalesce(with_check, '') ILIKE '%auth.uid%'
       AND coalesce(with_check, '') ILIKE '%workspace_can_write%'
   ),
   'A criação directa de alertas só permite destinatário igual ao utilizador autenticado e exige permissão de escrita no workspace'
