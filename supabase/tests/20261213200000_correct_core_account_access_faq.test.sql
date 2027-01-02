@@ -41,10 +41,11 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module='core' AND is_published
       AND question='Como inicio sessão no FKT?'
-      AND answer ILIKE '%não depende de aprovação manual%'
-      AND answer NOT ILIKE '%conta tem de ter sido aprovada%'
+      AND answer ILIKE '%FKT Portal%'
+      AND answer ILIKE '%Plataforma FKT%'
+      AND answer ILIKE '%não concede permissões%'
   ),
-  'login FAQ no longer blocks pending accounts from initial Core access'
+  'login FAQ reflects the current shared identity and destination routing'
 );
 
 SELECT ok(
