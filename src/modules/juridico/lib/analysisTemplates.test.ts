@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { modelosAnaliseJuridica, obterModeloAnaliseJuridica } from './analysisTemplates';
 
 describe('modelos de análise jurídica', () => {
-  it('provides distinct reusable structures for general, contractual and civil liability analysis', () => {
+  it('provides distinct reusable structures across general, contractual, civil, penal, labour and administrative contexts', () => {
     expect(modelosAnaliseJuridica.map(modelo => modelo.id)).toEqual([
       'firac-geral',
       'contratual',
       'responsabilidade-civil',
+      'penal',
+      'laboral',
+      'administrativo',
     ]);
   });
 
