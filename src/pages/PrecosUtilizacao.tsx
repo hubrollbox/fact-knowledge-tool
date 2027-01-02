@@ -127,7 +127,7 @@ export default function PrecosUtilizacao() {
               </ul>
             </div>
             <p className="mx-auto mt-4 max-w-4xl text-center text-sm leading-6 text-muted-foreground">
-              O FKT Core inclui Tesouraria e FKT Cofre, serviço documental transversal ao espaço de trabalho. A conta pode ser bloqueada após 12 meses consecutivos sem actividade funcional. Iniciar sessão, navegar ou consultar informação não reinicia esse prazo; qualquer membro autorizado que realize uma operação funcional reinicia-o. A reactivação de uma conta bloqueada só pode ser feita pelo Administrador Global — responsável pela administração central da plataforma FKT —, com motivo registado.
+              A conta pode ser bloqueada após 12 meses consecutivos sem actividade funcional, nos termos dos <a className="underline" href="/termos">Termos e Condições</a>.
             </p>
           </div>
         </section>
@@ -158,6 +158,9 @@ export default function PrecosUtilizacao() {
                     <ul className="space-y-2 border-t border-border pt-4 text-sm text-muted-foreground">
                       {plan.points.map((point) => <li key={point} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{point}</span></li>)}
                     </ul>
+                    <Button asChild variant="outline" className="w-full">
+                      <Link to={`/contacto?assunto=${encodeURIComponent(`Plano ${plan.name}`)}`}>Pedir informação sobre {plan.name}</Link>
+                    </Button>
                   </CardContent>
                 </Card>
               ))}
@@ -195,7 +198,7 @@ export default function PrecosUtilizacao() {
                     <CardContent className="flex flex-col justify-between gap-4 text-sm leading-6 text-muted-foreground">
                       <p>{module.tagline ?? module.descricao}</p>
                       <span className="inline-flex items-center font-medium text-foreground">
-                        Conhecer módulo <ArrowRight className="ml-2 h-4 w-4" />
+                        Conhecer {module.nome} <ArrowRight className="ml-2 h-4 w-4" />
                       </span>
                     </CardContent>
                   </Card>
