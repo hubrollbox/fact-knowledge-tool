@@ -116,10 +116,11 @@ O contrato não é apenas um ficheiro no Cofre. O ficheiro é evidência; o cont
 ### 3.5 Honorários, tempo e despesas
 
 - Reutilizar `finance_items`, `finance_transactions`, contas e alocações para os movimentos financeiros autorizados.
+- Implementação inicial em `20270102143000_fkt_lex_commitments_to_finance.sql`: `juridico_finance_commitments` regista honorários, prestações individuais de avença e despesas por dossier. Cada registo gera um único `finance_items` com origem `juridico`; honorários/avenças são valores a receber e despesas valores a pagar. Não cria movimentos ou liquidações.
+- A escrita exige simultaneamente `workspace_can_write`, módulo Jurídico efectivamente activo e capacidade Finance `manage_items`; a leitura exige acesso ao workspace/módulo e `view_finance`. A entidade opcional tem de ser uma parte Core associada ao dossier.
 - A Tesouraria Core não equivale, por si só, a gestão de honorários, avenças, tempos de trabalho ou emissão de facturas.
-- Eventual gestão de honorários deve manter tarifários, registo de tempo, regras de avença e despesas como dados operacionais do domínio, ligados à Tesouraria por referências tipadas.
-- Não criar um ledger paralelo nem anunciar facturação certificada/contabilidade oficial.
-- Não iniciar esta implementação antes de validar o modelo de dados, as permissões e o enquadramento fiscal aplicável.
+- Tarifários, registo de tempo, cálculo de honorários, recorrência automática de avenças e despesas detalhadas continuam a ser dados/fluxos por modelar; não foram inventadas regras de cálculo.
+- Não criar um ledger paralelo nem anunciar facturação certificada/contabilidade oficial. A migration ainda não foi aplicada à Supabase oficial e a validação automatizada está pendente.
 
 ## 4. Serviços Core a reutilizar
 
