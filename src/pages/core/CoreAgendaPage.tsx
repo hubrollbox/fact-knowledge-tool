@@ -354,26 +354,7 @@ export default function CoreAgendaPage() {
             </div>
           </section>
 
-          <section className="min-w-0 space-y-3" aria-labelledby="agenda-selected-day">
-            <div className="flex items-center gap-2">
-              <CalendarDays className="h-4 w-4" aria-hidden="true" />
-              <h2 id="agenda-selected-day" className="font-semibold capitalize">{formatDate(selectedDate)}</h2>
-              <span className="text-sm text-muted-foreground">{selectedItems.length}</span>
-            </div>
-            {selectedItems.length === 0 ? (
-              <Card><CardContent className="py-6 text-center text-sm text-muted-foreground">Não existem registos com datas para este dia.</CardContent></Card>
-            ) : selectedItems.map(item => (
-              <Card key={item.id}><CardContent className="flex items-center gap-3 p-3">
-                <AreaIcon area={item.area} />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{item.title}</p>
-                  <p className="text-xs text-muted-foreground">{item.area} · {item.kind} · {item.source ?? (statusLabels[item.status] ?? item.status)}{item.event_time ? ' · ' + item.event_time : ''}</p>
-                  {item.area === 'Tarefa' && <p className="text-xs text-muted-foreground">Responsável: {item.assignee_name ?? 'Sem responsável'}</p>}
-                </div>
-                {item.href && <Link className="text-sm font-medium text-primary hover:underline" to={item.href}>Abrir</Link>}
-              </CardContent></Card>
-            ))}
-          </section>
+
             </div>
             <div className="min-w-0 space-y-5">
               <CountdownWidgetsBoard />
@@ -399,6 +380,26 @@ export default function CoreAgendaPage() {
                   ))}
                 </section>
               )}
+              <section className="min-w-0 space-y-3" aria-labelledby="agenda-selected-day">
+                <div className="flex items-center gap-2">
+                  <CalendarDays className="h-4 w-4" aria-hidden="true" />
+                  <h2 id="agenda-selected-day" className="font-semibold capitalize">{formatDate(selectedDate)}</h2>
+                  <span className="text-sm text-muted-foreground">{selectedItems.length}</span>
+                </div>
+                {selectedItems.length === 0 ? (
+                  <Card><CardContent className="py-6 text-center text-sm text-muted-foreground">Não existem registos com datas para este dia.</CardContent></Card>
+                ) : selectedItems.map(item => (
+                  <Card key={item.id}><CardContent className="flex items-center gap-3 p-3">
+                    <AreaIcon area={item.area} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium">{item.title}</p>
+                      <p className="text-xs text-muted-foreground">{item.area} · {item.kind} · {item.source ?? (statusLabels[item.status] ?? item.status)}{item.event_time ? ' · ' + item.event_time : ''}</p>
+                      {item.area === 'Tarefa' && <p className="text-xs text-muted-foreground">Responsável: {item.assignee_name ?? 'Sem responsável'}</p>}
+                    </div>
+                    {item.href && <Link className="text-sm font-medium text-primary hover:underline" to={item.href}>Abrir</Link>}
+                  </CardContent></Card>
+                ))}
+              </section>
               <CorePlanner />
             </div>
           </div>
