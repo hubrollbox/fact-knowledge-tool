@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,11 +10,17 @@ import { Footer } from '@/components/layout/Footer';
 import { setPublicPageMetadata } from '@/lib/seo';
 import { supabase } from '@/integrations/supabase/client';
 
+const contactSubjects = ['Pedido de demonstração', 'Informações sobre o FKT Core', 'Informações sobre aplicações FKT', 'Programa Fundador', 'Plano Solo', 'Plano Pro', 'Plano Enterprise', 'Parcerias e outros assuntos'];
+
 export default function Contacto() {
+  const [searchParams] = useSearchParams();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [organisation, setOrganisation] = useState('');
-  const [subject, setSubject] = useState('Pedido de demonstração');
+  const [subject, setSubject] = useState(() => {
+    const requested = searchParams.get('assunto');
+    return contactSubjects.includes(requested ?? '') ? requested! : 'Pedido de demonstração';
+  });
   const [message, setMessage] = useState('');
   const [website, setWebsite] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -77,7 +83,7 @@ export default function Contacto() {
               <div className="space-y-2"><Label htmlFor="contact-email">Email</Label><Input id="contact-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} /></div>
             </div>
             <div className="space-y-2"><Label htmlFor="contact-organisation">Empresa ou actividade (opcional)</Label><Input id="contact-organisation" autoComplete="organization" maxLength={160} value={organisation} onChange={event => setOrganisation(event.target.value)} /></div>
-            <div className="space-y-2"><Label htmlFor="contact-subject">Assunto</Label><select id="contact-subject" value={subject} onChange={event => setSubject(event.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><option>Pedido de demonstração</option><option>Informações sobre o FKT Core</option><option>Informações sobre aplicações FKT</option><option>Parcerias e outros assuntos</option></select></div>
+            <div className="space-y-2"><Label htmlFor="contact-subject">Assunto</Label><select id="contact-subject" value={subject} onChange={event => setSubject(event.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><option>Pedido de demonstração</option><option>Informações sobre o FKT Core</option><option>Informações sobre aplicações FKT</option><option>Programa Fundador</option><option>Plano Solo</option><option>Plano Pro</option><option>Plano Enterprise</option><option>Parcerias e outros assuntos</option></select></div>
             <div className="space-y-2"><Label htmlFor="contact-message">Mensagem</Label><Textarea id="contact-message" required minLength={10} maxLength={4000} rows={6} value={message} onChange={event => setMessage(event.target.value)} placeholder="Descreva brevemente o que pretende conhecer ou resolver." /></div>
             {feedback && <p role="status" aria-live="polite" className={feedback.ok ? "text-sm text-foreground" : "text-sm text-destructive"}>{feedback.text}</p>}
             <Button type="submit" disabled={submitting} className="w-full sm:w-auto"><Send className="mr-2 h-4 w-4" /> {submitting ? "A enviar…" : "Enviar pedido"}</Button>
