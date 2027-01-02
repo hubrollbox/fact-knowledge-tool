@@ -161,7 +161,12 @@ export async function handleRequest(
         const status = error.code === "42501" ? 403 : error.code === "P0002" ? 410 : error.code === "23505" ? 409 : 400;
         return json({ error: error.message }, status);
       }
-      if (!data?.accepted || !data.workspace_id) return json({ error: "Este convite expirou." }, 410);
+      if (!data?.accepted || !data.workspace_id) {
+        const message = data?.reason === "issuer_authority_lost"
+          ? "Este convite foi invalidado porque quem o emitiu já não tem autoridade para o gerir."
+          : "Este convite expirou.";
+        return json({ error: message }, 410);
+      }
       return json({ workspace_id: data.workspace_id, accepted: true });
     }
 
