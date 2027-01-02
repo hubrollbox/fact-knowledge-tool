@@ -2,7 +2,7 @@
 >
 > - O FKT Core é gratuito, sem subscrição própria, preço ou pagamento. É um produto funcional autónomo e a base comum da plataforma.
 > - A conta é bloqueada após 12 meses consecutivos sem actividade funcional iniciada por utilizador autorizado e concluída com sucesso.
-> - Uma subscrição activa de qualquer módulo mantém a conta activa até ao termo da subscrição, mesmo que já tenham decorrido 12 meses sem actividade. Terminado esse período, se a conta continuar sem actividade funcional há 12 meses ou mais, aplica-se o bloqueio.
+> - A existência de módulos activos, contratados ou de subscrições não dispensa o bloqueio após 12 meses consecutivos sem actividade funcional.
 > - Login, navegação, leitura e automações sem acção funcional humana não contam como actividade.
 > - **Na V1, não existe aprovação manual da conta para aceder ao Core.** Após confirmação do email, quando exigida, e aceitação dos Termos aplicáveis, a conta pode concluir a configuração e utilizar o Core. Uma conta explicitamente rejeitada é bloqueada. Esta regra é distinta da activação de módulos.
 > - A activação de módulos é individual por workspace e continua a depender de decisão do Administrador Global, com actor, motivo e data auditáveis. A conta aprovada pode continuar apenas com Core.
