@@ -9,7 +9,8 @@ VALUES
   ('a7090000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'audit-member@example.test', now(), now(), now()),
   ('a7090000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'audit-global@example.test', now(), now(), now()),
   ('a7090000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'audit-other-owner@example.test', now(), now(), now()),
-  ('a7090000-0000-4000-8000-000000000006', 'authenticated', 'authenticated', 'audit-other-member@example.test', now(), now(), now());
+  ('a7090000-0000-4000-8000-000000000006', 'authenticated', 'authenticated', 'audit-other-member@example.test', now(), now(), now()),
+  ('a7090000-0000-4000-8000-000000000007', 'authenticated', 'authenticated', 'audit-revoked-invitee@example.test', now(), now(), now());
 
 UPDATE public.fkt_account_approvals
 SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
@@ -58,7 +59,7 @@ VALUES
    'a7090000-0000-4000-8000-000000000005',
    'pending', repeat('4', 64), now() + interval '1 day');
 
-SELECT plan(25);
+SELECT plan(28);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000001', true);
@@ -240,7 +241,7 @@ SELECT public.manage_core_workspace_admin_operation(
   'create',
   jsonb_build_object(
     'invite_id', 'c7090000-0000-4000-8000-000000000003',
-    'email', 'global-created-invite@example.test',
+    'email', 'audit-revoked-invitee@example.test',
     'role', 'viewer',
     'expires_at', (now() + interval '7 days')::text
   )
@@ -256,6 +257,49 @@ SELECT ok(
       AND operation = 'create_pending_delivery'
   ),
   'A auditoria distingue o Administrador Global do Owner'
+);
+
+-- The invite was created by a Global Admin. Revoking that authority before
+-- acceptance must invalidate the pending invitation and prevent membership.
+DELETE FROM public.fkt_global_admins
+WHERE user_id = 'a7090000-0000-4000-8000-000000000004';
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000007', true);
+SELECT public.manage_core_workspace_admin_operation(
+  'b7090000-0000-4000-8000-000000000001',
+  'accept',
+  jsonb_build_object(
+    'token_hash', repeat('3', 64),
+    'actor_email', 'audit-revoked-invitee@example.test'
+  )
+);
+RESET ROLE;
+
+SELECT is(
+  (SELECT status FROM public.workspace_invites
+   WHERE id = 'c7090000-0000-4000-8000-000000000003'),
+  'revoked',
+  'Um convite de Administrador Global perde validade quando o emissor perde autoridade'
+);
+
+SELECT is(
+  (SELECT count(*)::integer FROM public.workspace_members
+   WHERE workspace_id = 'b7090000-0000-4000-8000-000000000001'
+     AND user_id = 'a7090000-0000-4000-8000-000000000007'),
+  0,
+  'Um convite emitido por Administrador Global entretanto revogado não cria membership'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM private.fkt_workspace_admin_operation_audit
+    WHERE actor_user_id = 'a7090000-0000-4000-8000-000000000007'
+      AND target_id = 'c7090000-0000-4000-8000-000000000003'
+      AND operation = 'revoke_invite_issuer_authority_lost'
+      AND actor_authority = 'invitee'
+  ),
+  'A invalidação por perda de autoridade fica registada na auditoria'
 );
 
 SET LOCAL ROLE authenticated;
