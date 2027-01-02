@@ -10,8 +10,7 @@ import { usePrazosUrgentes } from '../hooks/usePrazos';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { ProcessoCard } from '../components/ProcessoCard';
 import { PrazosBadge } from '../components/PrazosBadge';
-import { Button } from '@/components/ui/button';
-import { Plus, Briefcase, CalendarClock, FileText } from 'lucide-react';
+import { Briefcase, CalendarClock, FileText } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
@@ -95,7 +94,6 @@ export function JuridicoDashboard() {
           error={processosError ? 'Não foi possível carregar os dossiers. Não é possível confirmar se existem dossiers neste workspace.' : null}
           empty={!isLoading && !processosError && !processos?.length}
           emptyMessage="Nenhum dossier criado."
-          emptyAction={canWrite ? <Button variant="outline" onClick={() => setNovoOpen(true)}><Plus className="mr-1.5 h-4 w-4" />Criar primeiro dossier</Button> : null}
           onRetry={() => { void refetchProcessos(); }}
           skeletonRows={3}
         >
