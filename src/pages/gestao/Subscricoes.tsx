@@ -1,166 +1,68 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, CheckCircle2, CreditCard, Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { supabase } from "@/integrations/supabase/client";
-import { useModuloActivo } from "@/hooks/useModuloActivo";
 import { useWorkspaceRole } from "@/hooks/useWorkspaceRole";
 
-type Plan = "solo" | "pro";
-type Interval = "monthly" | "annual";
-type SubscriptionState = "none" | "checkout_pending" | "pending" | "active" | "overdue" | "paused" | "cancelled" | "finished";
-
-const plans: Array<{
-  id: Plan;
-  name: string;
-  monthly: string;
-  annual: string;
-  limits: string[];
-}> = [
-  { id: "solo", name: "Solo", monthly: "19 €/mês", annual: "190 €/ano", limits: ["1 utilizador", "1 workspace", "5 GB de armazenamento base"] },
-  { id: "pro", name: "Pro", monthly: "59 €/mês", annual: "590 €/ano", limits: ["Até 5 utilizadores", "Até 3 workspaces", "50 GB de armazenamento base"] },
+const modulePrices = [
+  ["FKT Obras", "29 €", "69 €"],
+  ["FKT Inspeção", "19 €", "39 €"],
+  ["FKT Conformidade", "19 €", "49 €"],
+  ["FKT Vistoria", "15 €", "35 €"],
+  ["FKT Jurídico", "19 €", "49 €"],
+  ["FKT Veterinária", "19 €", "49 €"],
+  ["FKT Frotas", "19 € + viaturas", "49 € + viaturas"],
 ];
 
-const stateLabels: Record<SubscriptionState, string> = {
-  none: "Sem subscrição base paga",
-  checkout_pending: "Checkout por iniciar",
-  pending: "Pagamento inicial pendente",
-  active: "Subscrição activa",
-  overdue: "Pagamento em atraso",
-  paused: "Subscrição pausada",
-  cancelled: "Subscrição cancelada",
-  finished: "Subscrição concluída",
-};
-
 export default function Subscricoes() {
-  const { workspace } = useModuloActivo();
   const { isOwner } = useWorkspaceRole();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [plan, setPlan] = useState<Plan>("solo");
-  const [interval, setInterval] = useState<Interval>("monthly");
-  const [loading, setLoading] = useState(false);
-  const [confirming, setConfirming] = useState(false);
-  const [subscription, setSubscription] = useState<SubscriptionState>("none");
-  const [confirmedPlan, setConfirmedPlan] = useState<string | null>(null);
-  const [confirmedInterval, setConfirmedInterval] = useState<string | null>(null);
-  const [confirmed, setConfirmed] = useState(false);
-  const confirmationKey = useRef<string | null>(null);
-
-  const confirmSubscription = useCallback(async () => {
-    if (!workspace?.id) return;
-    setConfirming(true);
-    const { data, error } = await supabase.functions.invoke("confirm-core-subscription", {
-      body: { workspace_id: workspace.id },
-    });
-    if (error) {
-      toast.error("Não foi possível confirmar a subscrição na Revolut.");
-      setConfirming(false);
-      return;
-    }
-    const nextState = data?.status as SubscriptionState | undefined;
-    if (nextState && nextState in stateLabels) setSubscription(nextState);
-    setConfirmedPlan(typeof data?.plan === "string" ? data.plan : null);
-    setConfirmedInterval(typeof data?.interval === "string" ? data.interval : null);
-    setConfirmed(data?.confirmed === true);
-    setConfirming(false);
-    if (data?.status === "active" && data?.confirmed === true) {
-      toast.success("Subscrição confirmada pela Revolut.");
-    } else if (data?.status === "pending") {
-      toast.info("O pagamento ainda está pendente na Revolut.");
-    }
-  }, [workspace?.id]);
-
-  useEffect(() => {
-    if (!workspace?.id || confirmationKey.current === workspace.id) return;
-    confirmationKey.current = workspace.id;
-    void confirmSubscription();
-    if (location.search.includes("billing=return")) {
-      navigate(location.pathname, { replace: true });
-    }
-  }, [confirmSubscription, location.pathname, location.search, navigate, workspace?.id]);
-
-  const startCheckout = async () => {
-    if (!workspace?.id || !isOwner) return;
-    setLoading(true);
-    const { data, error } = await supabase.functions.invoke("create-core-subscription-checkout", {
-      body: { workspace_id: workspace.id, plan, interval },
-    });
-    setLoading(false);
-    if (error || typeof data?.checkout_url !== "string" || !data.checkout_url.startsWith("https://")) {
-      toast.error(data?.error ?? "Não foi possível iniciar o pagamento.");
-      return;
-    }
-    window.location.assign(data.checkout_url);
-  };
 
   if (!isOwner) {
-    return <Alert><AlertTitle>Acesso reservado ao proprietário</AlertTitle><AlertDescription>A gestão da subscrição e da facturação pertence ao proprietário do workspace.</AlertDescription></Alert>;
+    return <Card><CardHeader><CardTitle>Acesso reservado ao proprietário</CardTitle><CardDescription>A consulta das condições comerciais da organização está reservada ao proprietário do workspace.</CardDescription></CardHeader></Card>;
   }
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Subscrições e pagamentos</h1>
-        <p className="text-sm text-muted-foreground">Gerir o nível comercial transversal do workspace. Os módulos especializados são contratados separadamente.</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Módulos e condições comerciais</h1>
+        <p className="text-sm text-muted-foreground">O FKT Core é gratuito. Não existe subscrição paga da plataforma sem contratação de módulos.</p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><CreditCard className="h-5 w-5" />Estado da subscrição</CardTitle>
-          <CardDescription>O estado é confirmado no servidor através da Revolut; o regresso do checkout, por si só, não activa uma subscrição.</CardDescription>
+          <CardTitle>FKT Core</CardTitle>
+          <CardDescription>Base transversal gratuita, sem subscrição autónoma nem cobrança adicional quando são contratados módulos.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="font-medium">{stateLabels[subscription]}</p>
-              {confirmedPlan && <p className="text-sm text-muted-foreground">Plano: {confirmedPlan === "solo" ? "Solo" : confirmedPlan === "pro" ? "Pro" : "Enterprise"} · {confirmedInterval === "annual" ? "Anual" : "Mensal"}</p>}
-            </div>
-            <Button type="button" variant="outline" onClick={() => void confirmSubscription()} disabled={confirming || !workspace?.id}>
-              {confirming ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Actualizar estado
-            </Button>
-          </div>
-          {confirmed && <Alert><CheckCircle2 className="h-4 w-4" /><AlertTitle>Pagamento confirmado</AlertTitle><AlertDescription>A Revolut confirma a subscrição como activa.</AlertDescription></Alert>}
-          {subscription === "overdue" && <Alert variant="destructive"><AlertTitle>Pagamento em atraso</AlertTitle><AlertDescription>A subscrição está em atraso. Regularize a situação junto da Revolut.</AlertDescription></Alert>}
+        <CardContent>
+          <p className="text-2xl font-semibold">0 €</p>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Escolher subscrição base</CardTitle>
-          <CardDescription>Valores sem IVA. A modalidade anual corresponde ao pagamento de 10 mensalidades.</CardDescription>
+          <CardTitle>Preços mensais por módulo</CardTitle>
+          <CardDescription>Valores sem IVA. Solo para profissionais individuais; Pro para equipas e organizações; Enterprise sob proposta.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-5">
-          <RadioGroup value={plan} onValueChange={(value) => setPlan(value as Plan)} className="grid gap-3 md:grid-cols-2">
-            {plans.map((item) => (
-              <Label key={item.id} htmlFor={`plan-${item.id}`} className="flex cursor-pointer items-start gap-3 rounded-lg border p-4">
-                <RadioGroupItem id={`plan-${item.id}`} value={item.id} className="mt-1" />
-                <span className="min-w-0 flex-1 space-y-1">
-                  <span className="block font-semibold">{item.name}</span>
-                  <span className="block text-sm">{item.monthly} · {item.annual}</span>
-                  <span className="block text-xs text-muted-foreground">{item.limits.join(" · ")}</span>
-                </span>
-              </Label>
-            ))}
-          </RadioGroup>
-          <div className="space-y-2">
-            <Label>Periodicidade</Label>
-            <RadioGroup value={interval} onValueChange={(value) => setInterval(value as Interval)} className="flex flex-wrap gap-4">
-              <Label className="flex items-center gap-2"><RadioGroupItem value="monthly" />Mensal</Label>
-              <Label className="flex items-center gap-2"><RadioGroupItem value="annual" />Anual (10 mensalidades)</Label>
-            </RadioGroup>
+        <CardContent className="space-y-4">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[460px] text-left text-sm">
+              <thead><tr className="border-b"><th className="py-3 pr-4 font-medium">Módulo</th><th className="py-3 px-2 font-medium">Solo</th><th className="py-3 px-2 font-medium">Pro</th><th className="py-3 pl-2 font-medium">Enterprise</th></tr></thead>
+              <tbody>{modulePrices.map(([name, solo, pro]) => <tr key={name} className="border-b last:border-0"><th scope="row" className="py-3 pr-4 font-medium">{name}</th><td className="px-2 py-3">{solo}</td><td className="px-2 py-3">{pro}</td><td className="py-3 pl-2">Sob proposta</td></tr>)}</tbody>
+            </table>
           </div>
-          <Button type="button" onClick={() => void startCheckout()} disabled={loading || !workspace?.id || subscription === "active" || subscription === "overdue" || subscription === "paused"}>
-            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            Continuar para pagamento <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
-          <p className="text-xs text-muted-foreground">O pagamento será processado pela Revolut em ambiente de teste. A subscrição só fica activa depois de confirmação do estado pela API.</p>
+          <p className="text-xs leading-5 text-muted-foreground">FKT Frotas: acresce uma componente por viatura, ainda por definir. O valor base não constitui o preço final completo.</p>
+          <p className="text-xs leading-5 text-muted-foreground">O pagamento anual tem 10% de desconto. Os descontos por acumulação são 5% para 2 módulos, 10% para 3 a 4 e 15% para 5 ou mais. O desconto anual não acumula com o desconto por módulos; aplica-se apenas o mais vantajoso.</p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Contratação e activação</CardTitle>
+          <CardDescription>O checkout e a cobrança automática ainda não estão disponíveis.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm leading-6 text-muted-foreground">Para solicitar a contratação de módulos ou uma proposta Enterprise, contacte a equipa FKT. A activação de módulos continua sujeita ao processo administrativo em vigor. O FKT Campo e o FKT Escritório estão incluídos, sem cobrança separada.</p>
+          <Button asChild><Link to="/contacto">Contactar a equipa FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
         </CardContent>
       </Card>
     </div>
