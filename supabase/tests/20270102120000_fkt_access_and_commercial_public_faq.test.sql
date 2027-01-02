@@ -1,7 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(9);
+SELECT plan(10);
 
 SELECT ok(EXISTS (
   SELECT 1 FROM public.fkt_support_faq
@@ -44,6 +44,15 @@ SELECT ok(EXISTS (
     AND answer ILIKE '%não existe checkout%'
     AND answer ILIKE '%não existe%'
 ), 'A FAQ não anuncia checkout nem cobrança automática');
+
+SELECT ok(EXISTS (
+  SELECT 1 FROM public.fkt_support_faq
+  WHERE module='core' AND is_published
+    AND question='Ter módulos activos ou contratados dispensa a regra de actividade funcional?'
+    AND answer ILIKE '%não dispensa nem suspende%'
+    AND answer ILIKE '%12 meses consecutivos%'
+    AND answer ILIKE '%não contam como actividade funcional%'
+), 'A FAQ confirma que módulos activos não dispensam a regra de actividade funcional');
 
 SELECT ok(EXISTS (
   SELECT 1 FROM public.fkt_support_faq
