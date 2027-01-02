@@ -60,6 +60,7 @@ BEGIN
   END IF;
   IF (p_decisao = 'sem_correspondencia' AND pg_catalog.jsonb_array_length(p_resultados) <> 0)
      OR (p_decisao = 'revisto_sem_impedimento' AND pg_catalog.jsonb_array_length(p_resultados) = 0)
+     OR p_decisao IS NULL
      OR p_decisao NOT IN ('sem_correspondencia','revisto_sem_impedimento') THEN
     RAISE EXCEPTION 'A decisão de conflitos não corresponde aos resultados apresentados.'
       USING ERRCODE = '23514';
