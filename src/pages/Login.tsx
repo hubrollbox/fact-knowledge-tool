@@ -91,7 +91,7 @@ export default function Login() {
               <Layers className="h-7 w-7 text-primary-foreground" />
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">FKT</h1>
-            <p className="text-sm text-muted-foreground mt-1">Fact Knowledge Tool</p>
+            <p className="text-sm text-muted-foreground mt-1">Gestão técnica com evidência</p>
           </div>
 
           <Card className="border-border shadow-sm">
@@ -99,7 +99,7 @@ export default function Login() {
               <CardTitle className="text-lg">{mode === 'login' ? 'Entrar' : mode === 'register' ? 'Criar conta' : 'Recuperar palavra-passe'}</CardTitle>
               <CardDescription>
                 {mode === 'login'
-                  ? 'Entre para aceder ao seu workspace FKT.'
+                  ? 'Aceda à sua conta de trabalho ou entre através de um convite recebido.'
                   : mode === 'register'
                     ? 'Crie uma conta para configurar o FKT Core. Os módulos especializados dependem da respectiva disponibilidade e autorização.'
                     : 'Indique o email da sua conta para receber uma ligação de redefinição.'}
