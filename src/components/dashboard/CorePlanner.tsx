@@ -1,7 +1,7 @@
 import { QueryState } from '@/components/common/QueryState';
 import { CoreRecordReader } from '@/components/core/CoreRecordReader';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Circle, Plus, Trash2, FolderKanban } from 'lucide-react';
+import { Check, Circle, Trash2, FolderKanban } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
@@ -9,9 +9,6 @@ import { toast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 type CoreTask = {
@@ -58,7 +55,7 @@ function formatTaskCountdown(dueDate: string, now: number) {
 
 export function CorePlanner() {
   const { workspace, isLoading: workspaceLoading } = useModuloActivo();
-  const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
+  const { canWrite } = useWorkspaceRole();
   const [tasks, setTasks] = useState<CoreTask[]>([]);
   const [assignees, setAssignees] = useState<CoreAssignee[]>([]);
   const [projects, setProjects] = useState<CoreProject[]>([]);
