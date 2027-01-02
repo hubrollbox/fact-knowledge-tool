@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import { Loader2, Plus } from 'lucide-react';
 
 type CommitmentType = 'honorario' | 'avenca' | 'despesa';
@@ -118,11 +119,12 @@ export function FinanceCommitmentsTab({ processoId }: { processoId: string }) {
     queryKey: ['juridico-finance-commitments', workspace?.id, processoId],
     enabled: !!workspace?.id && canViewFinance,
     queryFn: async () => {
-      const { data, error } = await commitmentDb.from('juridico_finance_commitments')
+      return fetchAllPages<Commitment>((from, to) => commitmentDb.from('juridico_finance_commitments')
         .select('id,workspace_id,processo_id,entity_id,commitment_type,description,amount,asset_code,due_date,created_at')
-        .eq('processo_id', processoId).order('created_at', { ascending: false });
-      if (error) throw error;
-      return data ?? [];
+        .eq('processo_id', processoId)
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(from, to));
     },
   });
 
