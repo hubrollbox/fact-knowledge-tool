@@ -10,8 +10,7 @@ VALUES
   ('a7090000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'audit-global@example.test', now(), now(), now()),
   ('a7090000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'audit-other-owner@example.test', now(), now(), now()),
   ('a7090000-0000-4000-8000-000000000006', 'authenticated', 'authenticated', 'audit-other-member@example.test', now(), now(), now()),
-  ('a7090000-0000-4000-8000-000000000007', 'authenticated', 'authenticated', 'audit-revoked-invitee@example.test', now(), now(), now()),
-  ('a7090000-0000-4000-8000-000000000008', 'authenticated', 'authenticated', 'audit-second-global@example.test', now(), now(), now());
+  ('a7090000-0000-4000-8000-000000000007', 'authenticated', 'authenticated', 'audit-revoked-invitee@example.test', now(), now(), now());
 
 UPDATE public.fkt_account_approvals
 SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
@@ -20,9 +19,7 @@ WHERE status = 'pending'
   AND user_id IN (SELECT id FROM auth.users WHERE email LIKE 'audit-%@example.test');
 
 INSERT INTO public.fkt_global_admins (user_id, note)
-VALUES
-  ('a7090000-0000-4000-8000-000000000004', 'Fixture de auditoria global'),
-  ('a7090000-0000-4000-8000-000000000008', 'Administrador de reserva da fixture');
+VALUES ('a7090000-0000-4000-8000-000000000004', 'Fixture de auditoria global');
 
 INSERT INTO public.workspaces (id, user_id, modulo, name)
 VALUES (
@@ -272,10 +269,15 @@ SELECT public.manage_core_workspace_admin_operation(
 );
 RESET ROLE;
 
--- The invite was created by a Global Admin. Revoking that authority before
--- acceptance must invalidate the pending invitation and prevent membership.
+-- The singleton Global Admin can only be replaced through the documented
+-- DBA break-glass procedure. Simulate that authority loss inside this rolled-back
+-- test transaction, disabling only the singleton guard for the deletion itself.
+ALTER TABLE public.fkt_global_admins
+  DISABLE TRIGGER protect_fkt_global_admin_singleton;
 DELETE FROM public.fkt_global_admins
 WHERE user_id = 'a7090000-0000-4000-8000-000000000004';
+ALTER TABLE public.fkt_global_admins
+  ENABLE TRIGGER protect_fkt_global_admin_singleton;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000007', true);
