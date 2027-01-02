@@ -20,6 +20,20 @@ O resumo de projectos no painel Hoje apresenta as tarefas associadas por estado:
 
 Não. A aplicação desktop abre directamente no ecrã de início de sessão. As páginas institucionais, informação comercial e conteúdos públicos continuam disponíveis no site FKT.
 
+## Acesso e condições comerciais
+
+### Qual é a diferença entre «FKT Portal» e «Entrar na Plataforma FKT»?
+
+A página de acesso apresenta as duas opções. O FKT Portal destina-se a pessoas externas convidadas por uma organização; a Plataforma FKT destina-se aos utilizadores que trabalham directamente nessa organização. Ambas usam a mesma identidade e autenticação FKT, mas encaminham para contextos diferentes. A escolha não concede permissões nem substitui a validação do convite, da membership e dos acessos no servidor.
+
+### O FKT Core exige uma subscrição?
+
+Não. O FKT Core é gratuito e não existe uma subscrição paga apenas para aceder à plataforma. Os módulos especializados são contratados individualmente, de acordo com os preços e condições apresentados antes de qualquer contratação. A regra de inactividade consta dos Termos e Condições.
+
+### Como são calculados os preços dos módulos?
+
+Os preços Solo e Pro aplicam-se a cada módulo. Existem descontos por acumulação de módulos e uma opção de pagamento anual; os descontos não são acumuláveis e aplica-se apenas o mais vantajoso. O FKT Frotas tem uma componente base acrescida de um valor por viatura, ainda por definir. Consulte a página «Preços» para os valores e condições em vigor. Não existe checkout nem cobrança automática disponível nesta versão.
+
 ## FKT Portal — acesso externo
 
 ### O que é o FKT Portal?
