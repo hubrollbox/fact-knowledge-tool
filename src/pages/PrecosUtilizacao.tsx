@@ -251,9 +251,9 @@ export default function PrecosUtilizacao() {
           <div className="mx-auto max-w-5xl">
             <div className="grid gap-8 rounded-2xl border border-border bg-card p-6 md:grid-cols-[1fr_1fr] md:items-center md:p-10">
               <div className="space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Condição para os primeiros clientes</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Condição para clientes elegíveis</p>
                 <h2 className="text-3xl font-bold tracking-tight">Programa Fundador</h2>
-                <p className="text-muted-foreground">Uma condição especial limitada aos primeiros 20 clientes elegíveis.</p>
+                <p className="text-muted-foreground">Uma condição especial para clientes elegíveis.</p>
                 <Button asChild variant="outline">
                   <Link to="/precos/programa-fundador">Consultar condições <ArrowRight className="ml-2 h-4 w-4" /></Link>
                 </Button>
