@@ -37,8 +37,11 @@ A descrição de um módulo representa o seu âmbito e não prova disponibilidad
 
 ## Modelo comercial
 
-O FKT Core é gratuito permanentemente. Os níveis comerciais transversais têm os seguintes preços base, sem IVA: Solo 19 €/mês ou 190 €/ano; Pro 59 €/mês ou 590 €/ano; Enterprise desde 199 €/mês ou 1 990 €/ano. A modalidade anual corresponde ao pagamento de 10 mensalidades. Os módulos especializados são contratados separadamente, como add-ons; os preços dos módulos e do armazenamento adicional permanecem por definir. O Programa Fundador destina-se a clientes elegíveis: 3 meses gratuitos na subscrição base e, depois, 50% de desconto enquanto a subscrição base se mantiver activa sem interrupção. O benefício abrange apenas Solo, Pro ou Enterprise.
+O FKT Core é permanentemente gratuito, sujeito às condições de utilização e à regra de inactividade descritas nos Termos e Condições. Não existe subscrição paga apenas pelo acesso à plataforma nem cobrança sem contratação de módulos. Os módulos especializados são contratados individualmente, por organização, no escalão Solo ou Pro; Enterprise é apresentado sob proposta. Preços mensais sem IVA: FKT Obras — Solo 29 €, Pro 69 €; FKT Inspeção — 19 €, 39 €; FKT Conformidade — 19 €, 49 €; FKT Vistoria — 15 €, 35 €; FKT Jurídico — 19 €, 49 €; FKT Veterinária — 19 €, 49 €; FKT Frotas — base de 19 € ou 49 €, acrescida de componente por viatura ainda por definir. O valor base de Frotas não é o preço final completo. Enterprise: sob proposta.
 
+Descontos por acumulação: 2 módulos 5%; 3 a 4 módulos 10%; 5 ou mais módulos 15%. Pagamento anual: 10% de desconto sobre 12 mensalidades. O desconto anual não acumula com o desconto por módulos; aplica-se apenas o mais vantajoso. Os valores não incluem IVA. FKT Campo e FKT Escritório estão incluídos na utilização dos módulos, sem cobrança separada. A disponibilidade operacional de cada módulo deve ser consultada na respectiva página.
+
+O Programa Fundador prevê condições comerciais especiais para clientes elegíveis, comunicadas e formalizadas individualmente. Não divulgar números, limites de adesão ou benefícios quantitativos não aprovados. Não existe actualmente checkout ou cobrança automática na plataforma.
 ## Limites de interpretação
 
 O FKT não é uma ferramenta de fact-checking, um ERP genérico, um software de manutenção nem uma plataforma de detecção de desinformação. A experiência móvel não significa que todas as operações funcionem offline.
