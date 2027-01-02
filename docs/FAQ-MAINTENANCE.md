@@ -650,6 +650,6 @@ Foi consultado o ledger de migrations e o conteúdo actual de `public.fkt_suppor
 - A FAQ Core publicada não contém ainda respostas sobre a nova página de acesso dividida nem sobre o modelo de preços modular e os descontos.
 - Foram encontradas respostas publicadas desactualizadas: «Como inicio sessão no FKT?» não distingue Portal/Plataforma; «Como mudo de espaço de trabalho?» ainda refere um selector no cabeçalho; «Como termino a sessão no FKT?» aponta para o menu lateral em vez de Definições.
 - A resposta pública sobre gratuitidade do Core e a resposta sobre bloqueio por inactividade estão correctas e referem que módulos activos não dispensam actividade funcional.
-- Existem FAQ publicadas com `reviewed_at = NULL` em várias categorias de Core, Obras, Inspeção, Vistoria e Veterinária. A presença de uma FAQ publicada não prova que tenha sido revista recentemente.
+- A consulta contou 40 FAQ publicadas com `reviewed_at = NULL`, distribuídas por várias categorias de Core, Obras, Inspeção, Vistoria e Veterinária. A presença de uma FAQ publicada não prova que tenha sido revista recentemente.
 
 A migration `20270102120000_fkt_access_and_commercial_public_faq.sql` prepara as correcções de acesso, workspace e logout, acrescenta respostas sobre preços e checkout e esclarece que o Portal ainda não está disponível para utilização geral. A migration e o teste pgTAP estão apenas em `main`; não foram aplicados nem testados na Supabase oficial.
