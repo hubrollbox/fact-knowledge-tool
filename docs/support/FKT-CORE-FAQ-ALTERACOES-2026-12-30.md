@@ -1,6 +1,6 @@
 # FAQ FKT Core — propostas de actualização
 
-**Data:** 30-12-2026  
+**Data:** 02-01-2027  
 **Estado:** rascunho editorial; não publicado.  
 **Critério:** respostas baseadas nos percursos implementados na `main`. A publicação exige validação na versão disponibilizada e aprovação do Administrador Global.
 
@@ -55,6 +55,10 @@ Com uma concessão activa para uma afectação, pode consultar a viatura atribu�
 ### O motorista pode carregar fotografias ou documentos?
 
 Ainda não. Fotografias/evidências e documentos do Cofre não estão disponíveis no Portal enquanto os controlos antimalware transversais não estiverem concluídos.
+
+### O FKT Portal já está disponível para utilização geral?
+
+Ainda não. O Portal está em preparação para disponibilização controlada. A implementação no repositório não significa que as migrations estejam aplicadas na Supabase oficial nem que o percurso tenha sido validado com contas reais. Não utilizar com dados reais até ser anunciada a sua disponibilização.
 
 ### Como é retirado o acesso?
 
