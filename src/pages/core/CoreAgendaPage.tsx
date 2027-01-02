@@ -354,7 +354,7 @@ export default function CoreAgendaPage() {
             </div>
           </section>
 
-
+              <CorePlanner />
             </div>
             <div className="min-w-0 space-y-5">
               <CountdownWidgetsBoard />
@@ -400,7 +400,6 @@ export default function CoreAgendaPage() {
                   </CardContent></Card>
                 ))}
               </section>
-              <CorePlanner />
             </div>
           </div>
         </div>
