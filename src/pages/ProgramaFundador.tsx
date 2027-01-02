@@ -16,15 +16,15 @@ const benefits = [
 ];
 
 export default function ProgramaFundador() {
-  useEffect(() => setPublicPageMetadata('Programa Fundador FKT — Junte-se aos primeiros 20', 'Conheça as condições de referência do Programa Fundador FKT, limitado aos primeiros 20 clientes elegíveis.'), []);
+  useEffect(() => setPublicPageMetadata('Programa Fundador FKT — Condições para clientes elegíveis', 'Conheça as condições de referência e os critérios de elegibilidade do Programa Fundador FKT.'), []);
   return <div className="min-h-screen flex flex-col bg-background text-foreground">
     <PublicHeader />
     <main className="flex-1">
       <section className="px-6 py-20 md:py-24">
         <div className="mx-auto max-w-4xl space-y-6 text-center">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Programa Fundador</p>
-          <h1 className="text-4xl font-bold tracking-tight md:text-6xl">Junte-se aos primeiros 20.</h1>
-          <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">O Programa Fundador atribui condições especiais aos primeiros 20 clientes elegíveis na subscrição base.</p>
+          <h1 className="text-4xl font-bold tracking-tight md:text-6xl">Conheça o Programa Fundador.</h1>
+          <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">O Programa Fundador atribui condições especiais a clientes elegíveis na subscrição base.</p>
           <div className="grid gap-4 text-left sm:grid-cols-2">
             <Card><CardHeader><CardTitle className="text-2xl">3 meses</CardTitle></CardHeader><CardContent className="text-sm text-muted-foreground">Gratuitos na subscrição base.</CardContent></Card>
             <Card><CardHeader><CardTitle className="text-2xl">50% permanente*</CardTitle></CardHeader><CardContent className="text-sm text-muted-foreground">Desconto na subscrição base após o período gratuito.</CardContent></Card>
@@ -42,7 +42,7 @@ export default function ProgramaFundador() {
       <section className="px-6 py-16">
         <div className="mx-auto max-w-3xl space-y-4">
           <h2 className="text-2xl font-bold">Condições e transparência</h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">O programa está limitado aos primeiros 20 clientes elegíveis. O benefício aplica-se à subscrição base Solo, Pro ou Enterprise: os primeiros três meses são gratuitos e, depois, aplica-se um desconto de 50% enquanto a subscrição base se mantiver activa sem interrupção. Os módulos especializados, integrações, armazenamento e restantes add-ons não estão incluídos.</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">A adesão ao programa depende de confirmação de elegibilidade e formalização das condições. O benefício aplica-se à subscrição base Solo, Pro ou Enterprise: os primeiros três meses são gratuitos e, depois, aplica-se um desconto de 50% enquanto a subscrição base se mantiver activa sem interrupção. Os módulos especializados, integrações, armazenamento e restantes add-ons não estão incluídos.</p>
           <p className="text-sm leading-relaxed text-muted-foreground">Os preços e as condições gerais dos planos encontram-se na página Preços. A manifestação de interesse não reserva automaticamente uma vaga nem activa descontos. A adesão depende de confirmação de elegibilidade e formalização das condições.</p>
           <div className="flex flex-wrap gap-3"><Button asChild><Link to="/contacto?assunto=Programa%20Fundador">Pedir esclarecimentos</Link></Button><Button asChild variant="outline"><Link to="/precos">Voltar a Preços</Link></Button></div>
         </div>
