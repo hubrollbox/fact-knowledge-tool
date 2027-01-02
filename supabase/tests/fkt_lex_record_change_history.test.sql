@@ -28,7 +28,7 @@ VALUES
  ('d2940000-0000-4000-8000-000000000001','b2940000-0000-4000-8000-000000000001',
   'Dossier de teste do histórico','c2940000-0000-4000-8000-000000000001');
 
-SELECT plan(6);
+SELECT plan(7);
 
 SELECT extensions.lives_ok($test$ DO $body$
 DECLARE
