@@ -22,7 +22,7 @@ export default function Definicoes() {
     { title: "Equipa e perfis de acesso", description: "Membros, funções, perfis e permissões.", href: "/gestao#workspace-team", icon: Users, available: true },
     { title: "FKT Portal", description: "Convites e acessos externos ao workspace.", href: "/definicoes/portal", icon: ShieldCheck, available: true },
     { title: "Aplicações e módulos", description: "Módulos activos e respectivas configurações.", href: "/gestao#workspace-modules", icon: Blocks, available: true },
-    { title: "Subscrições e pagamentos", description: "Plano comercial e pagamentos do workspace.", href: "/definicoes/subscricoes", icon: CreditCard, available: true },
+    { title: "Módulos e condições comerciais", description: "Preços por módulo, descontos e condições de contratação.", href: "/definicoes/subscricoes", icon: CreditCard, available: true },
   ];
   const renderItems = (items: SettingsItem[]) => <div className="grid gap-3 md:grid-cols-2">{items.map(({title,description,href,icon:Icon,available}) => {
     const content = <Card className={available ? "h-full transition-colors hover:border-primary/40" : "h-full opacity-75"}><CardContent className="flex items-start gap-3 p-4"><div className="rounded-lg bg-muted p-2"><Icon className="h-5 w-5"/></div><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><p className="font-medium">{title}</p>{available ? <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground"/> : <span className="text-xs text-muted-foreground">Indisponível</span>}</div><p className="mt-1 text-sm text-muted-foreground">{description}</p></div></CardContent></Card>;
