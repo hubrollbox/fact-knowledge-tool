@@ -232,7 +232,7 @@ Esta regra é distinta da timeline transversal descrita neste documento. A timel
 - A actividade relevante é uma operação funcional iniciada por um utilizador e concluída com sucesso.
 - Login, navegação, leitura e automações sem acção funcional humana ficam excluídos.
 - A conta é bloqueada quando completa 12 meses consecutivos sem actividade funcional elegível, contados desde a última operação funcional iniciada por um utilizador autorizado e concluída com sucesso.
-- Uma subscrição activa de qualquer módulo mantém a conta activa até ao termo dessa subscrição, mesmo que o prazo de 12 meses sem actividade já tenha decorrido. Terminado o período da subscrição, se a conta continuar sem actividade funcional há 12 meses ou mais, aplica-se o bloqueio.
+- A existência de módulos activos, contratados ou de subscrições não dispensa a regra de inactividade: a conta é bloqueada após 12 meses consecutivos sem actividade funcional elegível.
 - A cobertura tem de incluir operações Core e operações funcionais dos módulos que contam para a actividade global do workspace, sem duplicar eventos nem tratar eventos de sistema como actividade humana.
 - O registo do contador tem de ser transaccional com a operação funcional ou ser produzido por um mecanismo idempotente que só confirme sucesso depois da operação de origem concluir.
 - Não criar triggers genéricos em massa sobre todas as tabelas com `workspace_id`. O inventário existente demonstra fontes heterogéneas e inclui tabelas de auditoria, eventos automáticos, preferências e administração; uma trigger indiscriminada contaria ruído e operações administrativas.
