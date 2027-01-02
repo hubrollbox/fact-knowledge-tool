@@ -639,3 +639,17 @@ A página `/login` passou a apresentar duas opções distintas: FKT Portal (util
 - A documentação de produto deve manter explícito que o FKT Portal ainda depende da aplicação das migrations e de validação runtime com contas reais.
 
 A auditoria identificou também referências antigas segundo as quais uma subscrição activa de módulo adiaria o bloqueio por inactividade. Foram corrigidas nos documentos normativos e de comunicação encontrados nesta revisão: a existência de módulos activos, contratados ou de subscrições não dispensa os 12 meses de actividade funcional.
+
+
+## Verificação read-only da FAQ oficial — 02-01-2027
+
+Foi consultado o ledger de migrations e o conteúdo actual de `public.fkt_support_faq` na Supabase oficial (`gllrqrqonwuacjxbtgnp`), sem efectuar alterações à base de dados.
+
+- A última migration registada no ledger é `20270101215641`.
+- A migration `20261230300000_fkt_portal_public_faq.sql` não consta do ledger. As FAQ específicas do Portal não estão, por isso, confirmadas como publicadas.
+- A FAQ Core publicada não contém ainda respostas sobre a nova página de acesso dividida nem sobre o modelo de preços modular e os descontos.
+- Foram encontradas respostas publicadas desactualizadas: «Como inicio sessão no FKT?» não distingue Portal/Plataforma; «Como mudo de espaço de trabalho?» ainda refere um selector no cabeçalho; «Como termino a sessão no FKT?» aponta para o menu lateral em vez de Definições.
+- A resposta pública sobre gratuitidade do Core e a resposta sobre bloqueio por inactividade estão correctas e referem que módulos activos não dispensam actividade funcional.
+- Existem FAQ publicadas com `reviewed_at = NULL` em várias categorias de Core, Obras, Inspeção, Vistoria e Veterinária. A presença de uma FAQ publicada não prova que tenha sido revista recentemente.
+
+A migration `20270102120000_fkt_access_and_commercial_public_faq.sql` prepara as correcções de acesso, workspace e logout, acrescenta respostas sobre preços e checkout e esclarece que o Portal ainda não está disponível para utilização geral. A migration e o teste pgTAP estão apenas em `main`; não foram aplicados nem testados na Supabase oficial.
