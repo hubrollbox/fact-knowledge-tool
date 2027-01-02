@@ -152,6 +152,15 @@ export default function PrecosUtilizacao() {
           </div>
         </section>
 
+        <section className="border-y border-border bg-secondary/20 px-6 py-12">
+          <div className="mx-auto flex max-w-4xl flex-col items-center gap-3 text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Condições especiais</p>
+            <h2 className="text-2xl font-bold">Programa Fundador</h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">Condições comerciais especiais para clientes elegíveis, comunicadas e formalizadas individualmente.</p>
+            <Button asChild variant="outline"><Link to="/precos/programa-fundador">Conhecer o Programa Fundador <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+          </div>
+        </section>
+
         <section className="px-6 py-16">
           <div className="mx-auto max-w-4xl space-y-6">
             <div className="space-y-2 text-center"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Perguntas frequentes</p><h2 className="text-3xl font-bold tracking-tight">Condições comerciais</h2></div>
