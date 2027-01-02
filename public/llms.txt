@@ -8,7 +8,7 @@ O FKT é uma plataforma modular para organizar trabalho, gerir operações e pre
 
 Uma conta pode participar em vários espaços de trabalho, trabalhando num espaço activo de cada vez. FKT Campo e FKT Escritório são aplicações da mesma plataforma, com experiências distintas e identidade, workspace, permissões e dados comuns.
 
-A página `/login` apresenta duas opções: acesso ao **FKT Portal**, para pessoas externas convidadas por uma organização, e acesso à **Plataforma FKT**, para utilizadores internos. Ambas usam a autenticação comum FKT, mas encaminham para contextos distintos; a escolha não concede permissões. O Portal depende de convite, concessões específicas e validação de acesso no servidor.
+A página `/login` apresenta duas opções: acesso ao **FKT Portal**, para pessoas externas convidadas por uma organização, e acesso à **Plataforma FKT**, para utilizadores internos. Ambas usam a autenticação comum FKT, mas encaminham para contextos distintos; a escolha não concede permissões. O Portal depende de convite, concessões específicas e validação de acesso no servidor. O Portal ainda não está disponível para utilização geral; a implementação no repositório não confirma a aplicação das migrations nem a validação com contas reais.
 
 ## Plataforma e serviços transversais
 
