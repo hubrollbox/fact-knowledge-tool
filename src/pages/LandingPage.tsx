@@ -127,16 +127,16 @@ export default function LandingPage() {
             <div className="mx-auto max-w-3xl space-y-4 text-center">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">Duas aplicações. Uma só plataforma.</p>
               <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Campo e FKT Escritório: cada aplicação no seu lugar.</h2>
-              <p className="leading-relaxed text-muted-foreground">O FKT disponibiliza duas aplicações ligadas à mesma conta, espaço de trabalho, permissões e dados: uma orientada ao trabalho no terreno e outra ao trabalho de organização e análise. Não são produtos separados nem exigem contas independentes.</p>
+              <p className="leading-relaxed text-muted-foreground">A oferta FKT organiza-se em duas aplicações ligadas à mesma conta, espaço de trabalho, permissões e dados: uma orientada ao trabalho no terreno e outra ao trabalho de organização e análise. Não são produtos separados nem exigem contas independentes.</p>
             </div>
             <div className="grid gap-5 md:grid-cols-2">
               <article className="rounded-lg border border-border bg-card p-6">
-                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">FKT Campo · Android · telemóvel</p>
+                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">FKT Campo · Android · em testes</p>
                 <h3 className="text-xl font-semibold">Actuar e recolher informação no local.</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Consulte a informação necessária e registe observações, ocorrências, tarefas e evidências no terreno, de acordo com as capacidades do módulo e as permissões atribuídas.</p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Aplicação Android dedicada aos fluxos de trabalho no terreno. A versão actual destina-se a testes; a disponibilização geral depende da validação funcional em equipamentos reais.</p>
               </article>
               <article className="rounded-lg border border-border bg-card p-6">
-                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">FKT Escritório · desktop e mobile</p>
+                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">FKT Escritório · Web · computador e mobile</p>
                 <h3 className="text-xl font-semibold">Tratar informação, analisar e decidir.</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Organize registos, relacione evidências, desenvolva análises e acompanhe responsabilidades e prazos, com acesso às capacidades do FKT Core e dos módulos autorizados.</p>
               </article>
