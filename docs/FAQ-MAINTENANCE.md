@@ -626,3 +626,16 @@ Foram revistas as alterações recentes do FKT Core, dos dashboards e das aplica
 A migration `20261229034307_add_core_navigation_and_global_create_faq_drafts.sql` contém três respostas sobre localização das Tarefas e criação global, mas mantém-nas deliberadamente em rascunho (`is_published = false`, `reviewed_at = NULL`). A existência da migration não comprova que tenha sido aplicada à base de dados nem que as respostas estejam publicadas. Não as apresentar como FAQ pública até validar o percurso na versão publicada e confirmar a publicação pelo Administrador Global.
 
 A associação opcional entre tarefas e projectos é uma alteração funcional nova. A proposta está registada em [FKT Core — propostas de actualização de FAQ](support/FKT-CORE-FAQ-ALTERACOES-2026-12-30.md) e permanece em rascunho. Só pode ser publicada depois de validado o percurso na aplicação. Não actualizar `reviewed_at` sem essa verificação.
+
+## Revisão documental — acesso comum e modelo comercial — 02-01-2027
+
+A página `/login` passou a apresentar duas opções distintas: FKT Portal (utilizadores externos convidados) e Plataforma FKT (utilizadores internos). Ambas usam a mesma autenticação, mas encaminham para contextos diferentes; a escolha não concede permissões. O menu público deixou de apresentar um botão autónomo «FKT Portal».
+
+- O manual de utilizador e o README foram alinhados com o novo percurso de acesso.
+- Foi criada a migration `20270102120000_fkt_access_and_commercial_public_faq.sql` com FAQ sobre a distinção dos acessos, identidade comum, Core gratuito, preços/descontos modulares e ausência de checkout.
+- Foi criado o teste pgTAP `20270102120000_fkt_access_and_commercial_public_faq.test.sql`.
+- **Estado de publicação:** migration e teste estão no repositório; não foram aplicados à Supabase oficial nem validados na FAQ publicada. Não afirmar que estas respostas já estão visíveis aos utilizadores.
+- A página pública de preços e a documentação comercial são a fonte para valores exactos. A FAQ resume regras e remete para a página Preços.
+- A documentação de produto deve manter explícito que o FKT Portal ainda depende da aplicação das migrations e de validação runtime com contas reais.
+
+A auditoria identificou também referências antigas segundo as quais uma subscrição activa de módulo adiaria o bloqueio por inactividade. Foram corrigidas nos documentos normativos e de comunicação encontrados nesta revisão: a existência de módulos activos, contratados ou de subscrições não dispensa os 12 meses de actividade funcional.
