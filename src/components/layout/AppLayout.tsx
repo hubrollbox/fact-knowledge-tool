@@ -340,7 +340,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               ? 'columns-1 sm:columns-2'
               : (1 + (hasOwnerAccess ? 1 : 0) + moduleCreateGroups.length) === 3
                 ? 'columns-1 sm:columns-2 lg:columns-3'
-                : 'columns-1 sm:columns-2 lg:columns-3 xl:columns-4'
+                : 'columns-1 sm:columns-2 lg:columns-3'
         )}>
           <section className="mb-4 break-inside-avoid space-y-1" aria-label="Criações Core">
             <p className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-foreground">Core</p>
