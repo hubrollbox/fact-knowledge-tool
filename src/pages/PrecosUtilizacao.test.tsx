@@ -9,63 +9,56 @@ vi.mock('@/contexts/AuthContext', () => ({
 import PrecosUtilizacao from './PrecosUtilizacao';
 
 describe('Preços e utilização — FKT', () => {
-  it('apresenta o Core gratuito e os preços aprovados dos três níveis', () => {
+  it('apresenta o Core gratuito e deixa claro que não existe subscrição sem módulos', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
-
     const main = screen.getByRole('main');
     expect(main).toHaveTextContent(/FKT Core/i);
-    expect(main).toHaveTextContent(/Gratuito/i);
-    expect(main).toHaveTextContent(/Solo/);
+    expect(main).toHaveTextContent(/0 €/);
+    expect(main).toHaveTextContent(/Não existe uma subscrição paga apenas pelo acesso à plataforma/i);
+    expect(main).toHaveTextContent(/Não existe cobrança de subscrição sem módulos/i);
+  });
+
+  it('apresenta os preços mensais aprovados por módulo e escalão', () => {
+    render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
+    const main = screen.getByRole('main');
+    expect(main).toHaveTextContent(/FKT Obras/);
+    expect(main).toHaveTextContent(/29 €/);
+    expect(main).toHaveTextContent(/69 €/);
+    expect(main).toHaveTextContent(/FKT Inspeção/);
     expect(main).toHaveTextContent(/19 €/);
-    expect(main).toHaveTextContent(/190 €/);
-    expect(main).toHaveTextContent(/Pro/);
-    expect(main).toHaveTextContent(/59 €/);
-    expect(main).toHaveTextContent(/590 €/);
-    expect(main).toHaveTextContent(/Enterprise/);
-    expect(main).toHaveTextContent(/Desde 199 €/);
-    expect(main).toHaveTextContent(/Desde 1 990 €/);
+    expect(main).toHaveTextContent(/39 €/);
+    expect(main).toHaveTextContent(/FKT Conformidade/);
+    expect(main).toHaveTextContent(/49 €/);
+    expect(main).toHaveTextContent(/FKT Vistoria/);
+    expect(main).toHaveTextContent(/15 €/);
+    expect(main).toHaveTextContent(/FKT Jurídico/);
+    expect(main).toHaveTextContent(/FKT Veterinária/);
+    expect(main).toHaveTextContent(/FKT Frotas/);
+    expect(main).toHaveTextContent(/Sob proposta/);
+  });
+
+  it('apresenta descontos progressivos e regra de não acumulação', () => {
+    render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
+    const main = screen.getByRole('main');
+    expect(main).toHaveTextContent(/2 módulos/);
+    expect(main).toHaveTextContent(/3 a 4 módulos/);
+    expect(main).toHaveTextContent(/5 ou mais módulos/);
+    expect(main).toHaveTextContent(/5%/);
+    expect(main).toHaveTextContent(/10%/);
+    expect(main).toHaveTextContent(/15%/);
+    expect(main).toHaveTextContent(/aplica-se apenas o desconto mais vantajoso/i);
+  });
+
+  it('inclui Campo e Escritório sem cobrança separada e explicita o IVA', () => {
+    render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
+    const main = screen.getByRole('main');
+    expect(main).toHaveTextContent(/FKT Campo e o FKT Escritório/);
+    expect(main).toHaveTextContent(/não têm cobrança separada/i);
     expect(main).toHaveTextContent(/acresce IVA à taxa legal/i);
   });
 
-  it('apresenta os limites de utilizadores, workspaces e armazenamento acordados', () => {
+  it('não anuncia checkout nem cobrança automática', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
-
-    const main = screen.getByRole('main');
-    expect(main).toHaveTextContent(/1 utilizador/);
-    expect(main).toHaveTextContent(/1 espaço de trabalho/);
-    expect(main).toHaveTextContent(/5 GB/);
-    expect(main).toHaveTextContent(/Até 5 utilizadores/);
-    expect(main).toHaveTextContent(/Até 3 espaços de trabalho/);
-    expect(main).toHaveTextContent(/50 GB/);
-    expect(main).toHaveTextContent(/Desde 10 utilizadores/);
-    expect(main).toHaveTextContent(/Definidos por contrato/);
-  });
-
-  it('explica a modalidade anual de dez mensalidades', () => {
-    render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
-
-    const main = screen.getByRole('main');
-    expect(main).toHaveTextContent(/modalidade anual corresponde ao pagamento de 10 mensalidades/i);
-    expect(main).toHaveTextContent(/2 mensalidades sem cobrança/i);
-  });
-
-  it('mantém o Core gratuito e não o apresenta como período experimental', () => {
-    render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
-
-    const main = screen.getByRole('main');
-    expect(main).toHaveTextContent(/FKT Core é gratuito/i);
-    expect(main).toHaveTextContent(/Sem período experimental/i);
-    expect(main).toHaveTextContent(/12 meses consecutivos sem actividade funcional/i);
-    expect(main).toHaveTextContent(/não existe contratação, checkout ou pagamento online/i);
-    expect(main).toHaveTextContent(/Iniciar sessão, navegar ou consultar informação não reinicia esse prazo/i);
-  });
-
-  it('explica que os módulos são add-ons e o armazenamento adicional é transversal', () => {
-    render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
-
-    const main = screen.getByRole('main');
-    expect(main).toHaveTextContent(/Todos os módulos especializados são add-ons/i);
-    expect(main).toHaveTextContent(/Capacidade adicional: preço a definir/i);
-    expect(main).toHaveTextContent(/Tesouraria/i);
+    expect(screen.getByRole('main')).toHaveTextContent(/Não existe checkout nem cobrança automática/i);
   });
 });
