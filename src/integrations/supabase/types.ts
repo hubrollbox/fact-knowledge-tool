@@ -16420,6 +16420,25 @@ export type Database = {
         }
         Returns: undefined
       }
+      create_fkt_lex_dossier: {
+        Args: {
+          p_cliente_id: string | null
+          p_decisao: string
+          p_nota_revisao: string | null
+          p_novo_cliente: Json | null
+          p_resultados: Json
+          p_termo_pesquisa: string
+          p_tipo: string | null
+          p_titulo: string
+          p_tribunal: string | null
+          p_workspace_id: string
+        }
+        Returns: {
+          processo_id: string
+          cliente_id: string
+          core_entity_id: string
+        }[]
+      }
       save_fkt_lex_client_entity: {
         Args: {
           p_cliente_id: string
