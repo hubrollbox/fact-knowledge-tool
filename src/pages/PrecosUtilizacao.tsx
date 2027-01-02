@@ -127,7 +127,7 @@ export default function PrecosUtilizacao() {
               </ul>
             </div>
             <p className="mx-auto mt-4 max-w-4xl text-center text-sm leading-6 text-muted-foreground">
-              A conta pode ser bloqueada após 12 meses consecutivos sem actividade funcional, nos termos dos <a className="underline" href="/termos">Termos e Condições</a>.
+              A conta pode ser bloqueada após 12 meses consecutivos sem actividade funcional, nos termos dos <Link to="/termos" className="underline">Termos e Condições</Link>.
             </p>
           </div>
         </section>
