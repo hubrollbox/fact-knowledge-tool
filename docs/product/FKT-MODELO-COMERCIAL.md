@@ -1,255 +1,129 @@
 # FKT — Modelo comercial
 
-**Catálogo funcional relacionado:** [FKT Core — catálogo funcional transversal](FKT-CORE-FUNCTIONAL-CATALOG.md). O catálogo descreve o âmbito funcional do Core; este documento continua a ser a fonte normativa das decisões comerciais.
+**Fonte normativa:** este documento fixa a arquitectura comercial e os preços aprovados. A página pública de preços deve reflectir estas regras.  
+**Mercado inicial:** Portugal. **Valores:** euros, sem IVA.  
+**Estado:** modelo modular e tabela Solo/Pro aprovados; componente variável de Frotas por viatura e condições operacionais do Programa Fundador por formalizar.
 
-**Estado:** arquitectura comercial e preços de referência dos níveis aprovados. Valores mensais sem IVA: Solo 19 €, Pro 59 € e Enterprise desde 199 €. A modalidade anual corresponde ao pagamento de 10 mensalidades. Os preços individuais dos módulos e do armazenamento adicional continuam por definir.
+## 1. Princípios comerciais
 
-## 1. Princípio
+- O FKT é uma plataforma única, com FKT Core gratuito e módulos especializados contratados individualmente.
+- **Não existe subscrição paga apenas pelo acesso à plataforma.** Não há cobrança sem contratação de pelo menos um módulo.
+- O cliente paga pelos módulos que utiliza. Solo e Pro são escalões de preço e utilização aplicados a cada módulo; não são subscrições autónomas.
+- Enterprise é apresentado sob proposta, em função dos módulos, dimensão e necessidades da organização.
+- FKT Campo e FKT Escritório são aplicações da mesma plataforma e estão incluídas na utilização dos módulos, sem cobrança duplicada por aplicação.
+- Tesouraria e FKT Cofre são serviços transversais do Core; não são módulos pagos.
 
-O FKT é uma única plataforma modular, constituída pelo FKT Core e por módulos especializados. O modelo comercial é transversal à plataforma:
+## 2. FKT Core
 
-- uma subscrição base, escolhida entre Solo, Pro ou Enterprise;
-- módulos especializados contratados como add-ons;
-- add-ons complementares para capacidades, integrações ou serviços adicionais, quando definidos e disponibilizados.
+O FKT Core é permanentemente gratuito, sem período experimental nem conversão automática para pagamento. Pode ser utilizado sem contratar módulos especializados, sujeito às condições de utilização já definidas.
 
-A subscrição não fica associada a um módulo específico. O cliente escolhe o nível adequado à sua forma de utilização e acrescenta os módulos de que necessita. Não tem de contratar módulos que não utiliza.
+A conta pode ser bloqueada após 12 meses consecutivos sem actividade funcional, de acordo com os Termos e Condições. A actividade funcional realizada por qualquer membro autorizado renova o período de actividade da conta; login, navegação e leitura, por si só, não contam. A existência de módulos activos não elimina esta regra, sem prejuízo das condições específicas de continuidade já previstas nos Termos.
 
-## 2. Níveis de subscrição
+O Core inclui as capacidades transversais comuns, incluindo espaços de trabalho, membros, permissões, entidades, projectos, assuntos, tarefas, agenda, Tesouraria e FKT Cofre, de acordo com o estado funcional documentado.
 
-Os níveis Solo, Pro e Enterprise são transversais a todos os módulos. Definem o enquadramento de utilização, gestão, colaboração e suporte da plataforma; não representam produtos ou subscrições independentes por módulo.
+## 3. Escalões comerciais
 
-### Solo — profissional individual
+### Solo
+Destina-se a profissionais individuais. O preço Solo é aplicado a cada módulo contratado.
 
-Destina-se a profissionais que trabalham individualmente, por conta própria ou em prática autónoma.
+### Pro
+Destina-se a equipas, empresas e organizações que necessitam de colaboração e utilização por vários membros. O preço Pro é aplicado a cada módulo contratado.
 
-Preço aprovado: **19 €/mês** ou **190 €/ano** (10 mensalidades).
+### Enterprise
+Destina-se a organizações com necessidades de dimensão, operação, governação, integração ou suporte específicas. O preço é apresentado sob proposta, considerando os módulos e o âmbito acordado. Não existe preço base de plataforma a cobrar isoladamente.
 
-Limites aprovados:
-- 1 utilizador;
-- 1 workspace;
-- 5 GB de armazenamento base.
+## 4. Tabela de preços por módulo
 
-Orientação:
-- utilização individual;
-- experiência simples e directa;
-- foco na execução do trabalho, incluindo utilização em mobilidade;
-- acesso aos módulos contratados como add-ons, quando disponíveis para este nível.
+Preços mensais por módulo, por organização, sem IVA:
 
-### Pro — equipas, empresas e PME
+| Módulo | Solo | Pro | Enterprise |
+|---|---:|---:|---|
+| FKT Obras | 29 € | 69 € | Sob proposta |
+| FKT Inspeção | 19 € | 39 € | Sob proposta |
+| FKT Conformidade | 19 € | 49 € | Sob proposta |
+| FKT Vistoria | 15 € | 35 € | Sob proposta |
+| FKT Jurídico | 19 € | 49 € | Sob proposta |
+| FKT Veterinária | 19 € | 49 € | Sob proposta |
+| FKT Frotas | 19 € + componente por viatura | 49 € + componente por viatura | Sob proposta |
 
-Destina-se a pequenas e médias empresas e a equipas profissionais.
+**FKT Frotas:** os valores indicados são a componente base. A componente por viatura, a unidade de contagem, os escalões e eventuais mínimos ainda têm de ser definidos e comunicados antes da contratação. Até essa definição, não apresentar o valor base como preço final completo de Frotas.
 
-Preço aprovado: **59 €/mês** ou **590 €/ano** (10 mensalidades).
+A publicação de um preço não significa que o módulo esteja operacional ou imediatamente disponível para activação. A disponibilidade deve continuar a ser indicada pelo estado público de cada módulo.
 
-Limites aprovados:
-- até 5 utilizadores;
-- até 3 workspaces;
-- 50 GB de armazenamento base.
+## 5. Descontos
 
-Orientação:
-- utilização por equipa;
-- gestão de membros, papéis e permissões;
-- colaboração e acompanhamento da actividade;
-- processamento e análise da informação;
-- acesso aos módulos contratados como add-ons, quando disponíveis para este nível.
+### Acumulação de módulos
 
-### Enterprise — grandes empresas e organizações
+O desconto é aplicado ao valor conjunto dos módulos contratados pela organização:
 
-Destina-se a organizações com necessidades operacionais, técnicas ou de governação específicas.
+| Número de módulos | Desconto |
+|---|---:|
+| 1 | 0% |
+| 2 | 5% |
+| 3 a 4 | 10% |
+| 5 ou mais | 15% |
 
-Preço aprovado: **desde 199 €/mês** ou **desde 1 990 €/ano** (10 mensalidades).
+### Pagamento anual
 
-Limites de referência:
-- desde 10 utilizadores;
-- número de workspaces e capacidade de armazenamento definidos por contrato.
+O pagamento anual beneficia de **10% de desconto** sobre o total correspondente a 12 mensalidades.
 
-Orientação:
-- levantamento de necessidades e desenho da solução;
-- gestão organizacional e de múltiplas equipas;
-- configuração e adaptação ao contexto da organização;
-- possibilidade de integrações, quando tecnicamente viáveis e acordadas;
-- implementação acompanhada;
-- suporte especializado e condições de serviço acordadas;
-- acesso aos módulos contratados como add-ons, nos termos definidos para a organização.
+### Não acumulação
 
-Os preços indicados não incluem IVA; acresce IVA à taxa legal em vigor. A modalidade anual corresponde ao pagamento de 10 mensalidades (2 mensalidades sem cobrança).
+O desconto anual e o desconto por acumulação de módulos não são cumulativos. Aplica-se apenas o desconto mais vantajoso. Não acumular estes descontos com campanhas ou condições especiais, salvo se as condições específicas aprovadas o indicarem expressamente.
 
-Enterprise não significa desenvolvimento ilimitado nem disponibilidade automática de qualquer integração. Cada adaptação depende de avaliação, viabilidade, âmbito, orçamento e acordo.
+Os descontos são calculados sobre os preços dos módulos elegíveis, antes de IVA.
 
-## 3. Programa Fundador
+## 6. Enterprise e condições especiais
 
-O Programa Fundador destina-se aos primeiros 20 clientes elegíveis do FKT. Os preços gerais de Solo, Pro e Enterprise estão aprovados e publicados na página Preços.
+As propostas Enterprise são preparadas individualmente. Devem identificar os módulos, quantidade e tipo de utilizadores relevantes, âmbito funcional, integrações, armazenamento, implementação, suporte, periodicidade, IVA e condições de cancelamento.
 
-Benefício definido:
-- os primeiros 20 clientes elegíveis têm os primeiros 3 meses de subscrição base gratuitos;
-- após esse período, beneficiam de 50% de desconto sobre o preço da subscrição base;
-- o desconto de 50% mantém-se enquanto a subscrição base se mantiver activa, sem interrupção.
+Não prometer personalização, integração, disponibilidade, suporte ou níveis de serviço que não estejam implementados e formalmente acordados.
 
-**Âmbito do benefício:** aplica-se exclusivamente à subscrição base Solo, Pro ou Enterprise. Não abrange módulos especializados, add-ons de integração, armazenamento, serviços, implementação assistida ou quaisquer outros extras contratados.
+## 7. Programa Fundador
 
-O programa está limitado aos primeiros 20 clientes elegíveis. O benefício aplica-se à subscrição base Solo, Pro ou Enterprise: três meses gratuitos, seguidos de 50% de desconto enquanto a subscrição base se mantiver activa sem interrupção. Os módulos especializados e restantes add-ons ficam excluídos. A adesão é confirmada antes da contratação; uma manifestação de interesse não activa automaticamente o benefício.
+O Programa Fundador mantém-se como iniciativa de condições comerciais especiais para clientes elegíveis. A elegibilidade, o âmbito, os benefícios, a duração e as condições de aplicação devem ser comunicados e formalizados individualmente antes da contratação.
 
-## 4. Add-ons de módulos
+A comunicação pública não deve divulgar números, limites de adesão ou benefícios quantitativos ainda não aprovados para este modelo modular. A manifestação de interesse não reserva uma condição nem activa automaticamente descontos.
 
-Todos os módulos especializados são add-ons à subscrição base. Não existe um módulo incluído automaticamente na subscrição apenas por se escolher Solo, Pro ou Enterprise.
+## 8. Outros complementos
 
-Catálogo de módulos previsto:
-- **Works** — gestão e acompanhamento de trabalhos e obras;
-- **Inspect** — processos de inspecção, controlo e conformidade operacional;
-- **Perito** — ferramentas especializadas para actividade pericial;
-- **Lex** — apoio a processos de análise e trabalho jurídico;
-- **Vet** — ferramentas especializadas para actividade veterinária;
-- **Compliance** — organização e acompanhamento de obrigações de conformidade.
+- **Armazenamento adicional:** modelo de capacidade base por workspace e capacidade suplementar através de add-on; quotas e preços concretos permanecem por aprovar. A capacidade do FKT Cofre é partilhada pelos módulos autorizados do workspace.
+- **Google e iCloud:** integrações previstas como complementos sem custo adicional planeado; continuam em desenvolvimento e não devem ser apresentadas como disponíveis.
+- **Passe por obra, assinatura digital nos autos, implementação assistida, relatórios avançados, automatizações, integrações externas e suporte especializado:** dependem de especificação, validação, disponibilidade e preço próprios antes de serem oferecidos.
 
-O cliente contrata apenas os módulos de que necessita. A contratação de um módulo não concede acesso automático aos restantes.
+Cada complemento deve indicar âmbito, dependências, preço ou gratuitidade e condições. Não cobrar separadamente por capacidades já incluídas no Core ou no módulo contratado.
 
-A disponibilidade de cada módulo e de cada nível deve respeitar a maturidade do produto, o modelo de utilização e os requisitos técnicos. A activação na V1 continua sujeita a pedido e decisão do Administrador Global, de acordo com o processo funcional existente.
+## 9. Informação antes da contratação
 
-Os preços dos módulos, eventuais diferenças por nível, limites e condições de utilização ainda não estão definidos. Não assumir que todos os módulos terão necessariamente o mesmo preço nem publicar valores antes de decisão expressa.
-
-## 5. Add-ons de integração
-
-### Google
-
-- **Tipo:** add-on de integração;
-- **Preço previsto:** gratuito, sem custo adicional;
-- **Estado:** em desenvolvimento;
-- **Disponibilidade:** ainda não disponível para utilização.
-
-O âmbito exacto dos serviços Google abrangidos, permissões, dados sincronizados e funcionalidades será definido antes da disponibilização.
-
-### iCloud
-
-- **Tipo:** add-on de integração;
-- **Preço previsto:** gratuito, sem custo adicional;
-- **Estado:** em desenvolvimento;
-- **Disponibilidade:** ainda não disponível para utilização.
-
-O âmbito exacto dos serviços iCloud abrangidos, permissões, dados sincronizados e funcionalidades será definido antes da disponibilização.
-
-A indicação de gratuitidade significa que não está previsto cobrar um valor adicional por estes add-ons de integração. Não constitui garantia de que serviços de terceiros, planos externos ou requisitos de conta desses fornecedores sejam gratuitos.
-
-## 6. Outros add-ons projectados
-
-Os seguintes add-ons são prioridades de avaliação comercial com maior probabilidade de venda identificada. Esta prioridade não significa que estejam implementados, aprovados em detalhe, disponíveis ou com preço definido.
-
-| Prioridade | Add-on projectado | Âmbito a avaliar | Estado |
-|---|---|---|---|
-| 1 | Passe por obra | Acesso, utilização ou capacidade associada a uma obra específica; regras e limites por definir | Por especificar |
-| 2 | Armazenamento adicional | Capacidade suplementar para ficheiros, documentos e evidências | Modelo comercial definido: capacidade base por Core/nível + addon por workspace; quotas e preços por aprovar |
-| 3 | Assinatura digital nos autos | Assinatura de autos, requisitos de validade, evidência e integração técnica | Por especificar |
-| 4 | Implementação assistida | Apoio adicional à configuração, parametrização e entrada em funcionamento | Por especificar |
-
-Outros add-ons a considerar numa fase posterior:
-
-| Add-on projectado | Âmbito a avaliar | Estado |
-|---|---|---|
-| Capacidade adicional | Aumento de limites de membros, utilização ou capacidade, quando aplicável | Por definir |
-| Relatórios e análise avançada | Relatórios adicionais, análise e opções de exportação | Por definir |
-| Automatizações | Regras e fluxos automáticos para tarefas repetitivas | Por definir |
-| Integrações externas | Ligações a outros serviços, sujeitas a viabilidade técnica e de segurança | Por definir |
-| Suporte especializado | Âmbito, canais, horários e níveis de serviço adicionais | Por definir |
-| Desenvolvimento específico | Funcionalidades ou adaptações à medida, sujeitas a orçamento e acordo | Por definir |
-
-**Armazenamento adicional — decisão de modelo:** cada workspace terá uma única capacidade base determinada pelo nível aplicável (Core gratuito, Solo, Pro ou Enterprise; as capacidades dos níveis não se acumulam) e poderá contratar capacidade suplementar através deste add-on, independentemente do nível. A quota é partilhada pelo FKT Cofre entre os módulos autorizados do workspace. As capacidades e preços concretos permanecem por aprovar; a especificação está em [FKT — Armazenamento e capacidade adicional](FKT-ARMAZENAMENTO-E-ADDON.md).
-
-A oferta final deve evitar cobrar separadamente por capacidades que já façam parte do nível de subscrição ou do funcionamento normal de um módulo. Cada add-on deve ter âmbito, dependências, preço ou gratuitidade e condições claramente identificados.
-
-## 7. FKT Core
-
-O FKT Core é a fundação comum da plataforma, não um módulo comercial autónomo nem um add-on que tenha de ser comprado separadamente.
-
-O Core assegura as capacidades transversais necessárias à utilização da plataforma, incluindo contas e espaços de trabalho. As condições de acesso, continuidade, suspensão e eventual prorrogação são reguladas pelos Termos e Condições.
-
-**Decisão de produto consolidada — FKT Core gratuito e autónomo**
-
-- O FKT Core é gratuito permanentemente. Não tem preço próprio, não é uma subscrição autónoma e não é um add-on pago.
-- O Core é também um produto funcional de gestão operacional para PME, utilizável sem contratar um módulo especializado, dentro das condições de acesso definidas para o Core.
-- Quando o cliente activa módulos especializados, o Core continua a ser a base comum e acompanha a utilização desses módulos, sem cobrança adicional pelo Core.
-- Não existe trial nem prazo de expiração contado desde o onboarding.
-- A conta é bloqueada após 12 meses consecutivos sem actividade funcional iniciada por um utilizador autorizado e concluída com sucesso. Login, navegação, leitura e automações sem acção funcional iniciada pelo utilizador não contam como actividade.
-- Se existir uma subscrição activa de qualquer módulo, a conta mantém-se activa até ao termo dessa subscrição, mesmo que já tenham decorrido 12 meses sem actividade.
-- Terminado o período da subscrição, se a conta continuar sem actividade funcional há 12 meses ou mais, aplica-se o bloqueio. A reactivação de uma conta bloqueada depende do Administrador Global, mediante motivo obrigatório e registo de auditoria.
-- Solo, Pro e Enterprise mantêm-se como os níveis do modelo comercial transversal existente. Não são níveis do Core nem criam uma segunda grelha de planos.
-- A autonomia funcional do Core é uma decisão de produto; cada funcionalidade deve continuar identificada como implementada, em desenvolvimento ou planeada. O catálogo conceptual não prova disponibilidade técnica.
-
-A comunicação comercial pública não deve divulgar prazos ou mecanismos de controlo interno do Core. Esses aspectos pertencem aos Termos e Condições e às regras administrativas aplicáveis.
-
-A oferta deve distinguir claramente:
-- Core como base comum da plataforma;
-- subscrição transversal Solo, Pro ou Enterprise;
-- módulos especializados contratados como add-ons;
-- add-ons complementares de integração, capacidade ou serviços.
-
-## 8. Adaptação, integrações e suporte
-
-A adaptação deve seguir uma escala clara:
-- **Configuração normal:** opções disponíveis no produto, dentro da subscrição e dos módulos contratados;
-- **Configuração assistida:** parametrização adicional acordada com o cliente;
-- **Adaptação específica:** alteração ou desenvolvimento avaliado separadamente;
-- **Integração:** análise de viabilidade, dependências, segurança, custos e manutenção;
-- **Suporte especializado:** âmbito, canais, horários e tempos de resposta definidos contratualmente quando aplicável.
-
-Não prometer personalização, integração, disponibilidade, tempos de resposta ou suporte que não estejam implementados e formalmente acordados.
-
-## 9. Informação obrigatória antes da contratação
-
-A página pública e a proposta comercial aplicável devem indicar, sem ambiguidades:
-- preço e moeda da subscrição;
-- preço ou gratuitidade de cada add-on;
-- periodicidade, renovação e IVA;
-- nível de subscrição e add-ons contratados;
-- número/tipo de membros e limites relevantes;
+Antes de aceitar uma contratação, a organização deve receber informação clara sobre:
+- módulos e escalões contratados;
+- preço, periodicidade, renovação e IVA;
+- descontos aplicados e respectiva base de cálculo;
+- limites de utilização relevantes;
 - funcionalidades incluídas e excluídas;
-- limites de utilização e armazenamento;
-- configuração e adaptações incluídas;
-- suporte incluído e suporte adicional;
+- armazenamento, configuração, integrações e suporte;
 - condições de cancelamento, suspensão e exportação dos dados;
-- regras de elegibilidade e aplicação do Programa Fundador, quando aplicável.
+- condições especiais ou Programa Fundador, quando aplicável.
 
-Nenhum valor indicativo deve ser apresentado como preço definitivo. Não deve ser cobrado qualquer valor sem apresentação prévia e aceitação das condições comerciais.
+Nenhum valor pode ser cobrado sem apresentação prévia e aceitação expressa das condições comerciais.
 
-## 10. Estado das decisões
+## 10. Estado de implementação
 
-**Arquitectura comercial e preços base aprovados:**
-- Solo: 19 €/mês ou 190 €/ano; 1 utilizador, 1 workspace e 5 GB;
-- Pro: 59 €/mês ou 590 €/ano; até 5 utilizadores, 3 workspaces e 50 GB;
-- Enterprise: desde 199 €/mês ou 1 990 €/ano; desde 10 utilizadores, workspaces e armazenamento por contrato;
-- valores sem IVA; acresce IVA à taxa legal;
-- anual corresponde ao pagamento de 10 mensalidades (2 mensalidades sem cobrança).
+**Aprovado:**
+- FKT Core gratuito, sem cobrança de subscrição de plataforma;
+- contratação modular, sem subscrição paga autónoma;
+- preços Solo e Pro constantes da tabela da secção 4;
+- Enterprise sob proposta;
+- descontos de acumulação de módulos;
+- desconto anual de 10%, não acumulável com o desconto por módulos;
+- FKT Campo e FKT Escritório incluídos, sem cobrança duplicada.
 
-**Arquitectura comercial definida:**
-- plataforma única com FKT Core;
-- subscrição transversal com três níveis: Solo, Pro e Enterprise;
-- todos os módulos especializados são add-ons à subscrição;
-- o cliente contrata apenas os módulos de que necessita;
-- add-ons complementares podem acrescentar capacidades ou serviços;
-- Google e iCloud estão previstos como add-ons gratuitos, actualmente em desenvolvimento;
-- FKT Core não é vendido como subscrição autónoma;
-- prazos e mecanismos internos de controlo do Core são matéria dos Termos e Condições, não da comunicação comercial pública.
+**Por concluir antes de contratação e cobrança:**
+- definir a componente por viatura de FKT Frotas;
+- formalizar regras operacionais e contratuais do Programa Fundador;
+- validar limites e condições funcionais dos escalões Solo e Pro;
+- confirmar a disponibilidade comercial de cada módulo;
+- definir preços e condições dos complementos;
+- implementar e validar um fluxo de contratação, aceitação e cobrança.
 
-**Programa Fundador definido:**
-- limitado aos primeiros 20 clientes elegíveis;
-- 3 meses gratuitos;
-- depois, 50% de desconto enquanto a subscrição base se mantiver activa;
-- desconto aplicável exclusivamente à subscrição base Solo, Pro ou Enterprise;
-- módulos e restantes add-ons ficam excluídos;
-- a adesão e a aplicação do benefício dependem de aceitação das condições específicas apresentadas antes da contratação; o benefício não é activado automaticamente por uma manifestação de interesse.
-
-**Add-ons prioritários para avaliação comercial, ainda sem âmbito técnico final, disponibilidade ou preço:**
-- passe por obra;
-- armazenamento adicional;
-- assinatura digital nos autos;
-- implementação assistida.
-
-**Por definir antes da activação da faturação:**
-- preços e eventuais diferenças por nível para cada módulo;
-- preços e escalões de armazenamento adicional;
-- matriz exacta de funcionalidades por nível e regras de entitlement;
-- regras operacionais e contratuais do Programa Fundador;
-- âmbito técnico e funcional das integrações Google e iCloud;
-- especificação, dependências, prioridade de implementação e preço dos add-ons;
-- condições de configuração assistida, suporte e adaptações específicas;
-- condições de contratação, renovação e cancelamento.
-
-Este documento fixa a arquitectura comercial e as decisões acima identificadas. Não constitui uma tabela de preços, uma promessa de funcionalidades futuras nem uma autorização para activar cobrança ou alterar a configuração técnica da plataforma.
+A aprovação deste modelo comercial não activa checkout, pagamentos, subscrições automáticas ou alterações à base de dados de produção.
