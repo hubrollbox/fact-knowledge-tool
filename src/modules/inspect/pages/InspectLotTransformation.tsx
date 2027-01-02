@@ -172,7 +172,7 @@ function LotTransformationWorkspace() {
     })();
   };
 
-  if (!activeModules.includes('inspect')) return <div className="mx-auto max-w-3xl p-8"><h1 className="text-xl font-semibold">Transformação de lotes</h1><p className="mt-2 text-sm text-muted-foreground">Esta área só está disponível quando o módulo Inspect está activo no workspace.</p><Button asChild className="mt-4" variant="outline"><Link to="/modulos">Ver módulos</Link></Button></div>;
+  if (!activeModules.includes('inspect')) return <div className="mx-auto max-w-3xl p-8"><h1 className="text-xl font-semibold">Transformação de lotes</h1><p className="mt-2 text-sm text-muted-foreground">Esta área só está disponível quando o módulo Inspect está activo no workspace.</p><Button asChild className="mt-4" variant="outline"><Link to="/aplicacoes">Ver módulos</Link></Button></div>;
 
   return (
     <div className="w-full space-y-6">
