@@ -123,10 +123,10 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
           <section className="space-y-3 rounded-md border p-3">
             <div>
               <h3 className="font-medium">Verificação prévia de conflitos de interesses *</h3>
-              <p className="text-sm text-muted-foreground">Pesquise pelo nome ou NIF do cliente/parte antes de abrir o dossier.</p>
+              <p className="text-sm text-muted-foreground">Introduza o nome ou NIF da pessoa/organização a verificar, mesmo que ainda não esteja registada como cliente. Esta pesquisa apenas identifica potenciais conflitos com registos existentes; não selecciona nem cria o cliente.</p>
             </div>
             <div className="flex gap-2">
-              <Input value={termo} onChange={(e) => { setTermo(e.target.value); setResultados(null); setDecisao(''); }} placeholder="Nome ou NIF" />
+              <Input value={termo} onChange={(e) => { setTermo(e.target.value); setResultados(null); setDecisao(''); }} placeholder="Nome ou NIF da pessoa/organização" />
               <Button type="button" variant="outline" onClick={handleSearch} disabled={termo.trim().length < 2 || pesquisar.isPending}>
                 {pesquisar.isPending ? 'A pesquisar…' : 'Pesquisar'}
               </Button>
@@ -169,7 +169,7 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
             <Button type="submit" disabled={!titulo.trim() || !reviewAllowsCreate || busy}>
-              {busy ? 'A criar…' : 'Criar processo'}
+              {busy ? 'A criar…' : 'Criar dossier'}
             </Button>
           </div>
         </form>
