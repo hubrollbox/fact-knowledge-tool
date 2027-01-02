@@ -165,6 +165,7 @@ export function CorePlanner() {
         if (linksError) throw linksError;
       }
       toast({ title: 'Tarefa criada' });
+      window.dispatchEvent(new Event('fkt:core-tasks-changed'));
       if (activeWorkspaceId.current === workspaceId) {
         setTitle(''); setDescription(''); setDueDate(''); setPriority('normal'); setAssignedTo('unassigned'); setSelectedProjectIds([]); setFormOpen(false);
         await loadTasks();
